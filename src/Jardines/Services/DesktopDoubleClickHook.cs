@@ -11,7 +11,7 @@ namespace Jardines.Services;
 /// optionally requiring Ctrl/Shift/Alt. When a modifier is required and the gesture matches,
 /// the second click is swallowed so other desktop tools (e.g. Directory Opus) don't also react.
 /// Everything in the callback is cheap and in-process: icon hit-testing uses the positions the
-/// fence manager already tracks.
+/// garden manager already tracks.
 /// </summary>
 public sealed class DesktopDoubleClickHook : IDisposable
 {

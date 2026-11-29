@@ -7,7 +7,7 @@ public partial class App : Application
 {
     private Mutex? _mutex;
     private bool _ownsMutex;
-    private FenceManager? _manager;
+    private GardenManager? _manager;
     private TrayIcon? _tray;
     private DesktopWatcher? _watcher;
     private DesktopDoubleClickHook? _hook;
@@ -36,7 +36,9 @@ public partial class App : Application
         };
 
         var store = new ConfigStore();
-        _manager = new FenceManager(store.Load(), store);
+        var config = store.Load();
+        Loc.SetLanguage(config.Language);
+        _manager = new GardenManager(config, store);
         _manager.Start();
 
         _tray = new TrayIcon(_manager);

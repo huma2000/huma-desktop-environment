@@ -15,7 +15,7 @@ using static Jardines.Native.NativeMethods;
 
 namespace Jardines.Views;
 
-public sealed class FenceItemView
+public sealed class GardenItemView
 {
     public required string Path { get; init; }
     public required string DisplayName { get; init; }
@@ -23,31 +23,31 @@ public sealed class FenceItemView
 }
 
 /// <summary>
-/// The part of a fence that sits above the desktop icons: title bar, frame and resize edges.
-/// For a standard fence the body is see-through and click-through (the real icons live there,
-/// over a backdrop drawn behind them). A portal fence draws its folder's contents itself.
+/// The part of a garden that sits above the desktop icons: title bar, frame and resize edges.
+/// For a standard garden the body is see-through and click-through (the real icons live there,
+/// over a backdrop drawn behind them). A portal garden draws its folder's contents itself.
 /// </summary>
-public partial class FenceWindow : Window
+public partial class GardenWindow : Window
 {
     private const double TitleDip = 28;
     private const double HitFrameDip = 5;
     private const double CollapsedHeight = TitleDip + 2 + 2 * HitFrameDip;
 
-    private static readonly (string Name, string Hex)[] Palette =
+    private static readonly (string Key, string Hex)[] Palette =
     {
-        ("Charcoal", "#202020"), ("Slate blue", "#1E3A5F"), ("Forest", "#1E4D2B"), ("Teal", "#1E5555"),
-        ("Plum", "#3B1E5F"), ("Wine", "#5F1E2A"), ("Amber", "#6B4A12"), ("Black", "#000000"),
+        ("ColorCharcoal", "#202020"), ("ColorSlateBlue", "#1E3A5F"), ("ColorForest", "#1E4D2B"), ("ColorTeal", "#1E5555"),
+        ("ColorPlum", "#3B1E5F"), ("ColorWine", "#5F1E2A"), ("ColorAmber", "#6B4A12"), ("ColorBlack", "#000000"),
     };
 
-    private readonly FenceManager _manager;
-    private readonly ObservableCollection<FenceItemView> _items = new();
+    private readonly GardenManager _manager;
+    private readonly ObservableCollection<GardenItemView> _items = new();
     private FileSystemWatcher? _portalWatcher;
     private DispatcherTimer? _portalRefresh;
     private bool _hoverExpanded;
     private bool _collapsedView;
     private Point? _dragStart;
 
-    public FenceWindow(FenceModel model, FenceManager manager)
+    public GardenWindow(GardenModel model, GardenManager manager)
     {
         InitializeComponent();
         Model = model;
@@ -62,14 +62,14 @@ public partial class FenceWindow : Window
         RefreshItems();
         SetupPortalWatcher();
 
-        LocationChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
-        SizeChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
-        IsVisibleChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
+        LocationChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
+        SizeChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
+        IsVisibleChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
     }
 
-    public FenceModel Model { get; }
+    public GardenModel Model { get; }
 
-    private bool IsPortal => Model.Kind == FenceKind.Portal;
+    private bool IsPortal => Model.Kind == GardenKind.Portal;
 
     /// <summary>Height in DIPs when not rolled up (comes from the active display layout).</summary>
     public double ExpandedHeight { get; set; } = 230;
@@ -81,8 +81,8 @@ public partial class FenceWindow : Window
 
     public double Scale => VisualTreeHelper.GetDpi(this).DpiScaleX;
 
-    /// <summary>The visible fence (without the invisible resize frame), in screen pixels.</summary>
-    public RECT? FenceRectPx
+    /// <summary>The visible garden (without the invisible resize frame), in screen pixels.</summary>
+    public RECT? GardenRectPx
     {
         get
         {
@@ -108,17 +108,24 @@ public partial class FenceWindow : Window
         }
     }
 
-    /// <summary>Makes the fence taller so all its icons fit.</summary>
+    /// <summary>Makes the garden taller so all its icons fit.</summary>
     public void GrowTo(double heightDip)
     {
         ExpandedHeight = heightDip;
         if (!_collapsedView) Height = heightDip;
     }
 
+    /// <summary>Re-applies translated texts after the language changes.</summary>
+    public void RefreshTexts()
+    {
+        RefreshItems();
+        if (!IsPortal) SetEmptyHint(EmptyHint.Visibility == Visibility.Visible);
+    }
+
     public void SetEmptyHint(bool empty)
     {
         if (IsPortal) return;
-        EmptyHint.Text = "Drag desktop icons here";
+        EmptyHint.Text = Loc.Get("EmptyGarden");
         EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -129,7 +136,7 @@ public partial class FenceWindow : Window
         base.OnSourceInitialized(e);
         var hwnd = new WindowInteropHelper(this).Handle;
 
-        // No taskbar/Alt-Tab entry, and clicking a fence never steals focus from your apps.
+        // No taskbar/Alt-Tab entry, and clicking a garden never steals focus from your apps.
         var ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
         ex = (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW;
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(ex));
@@ -148,7 +155,7 @@ public partial class FenceWindow : Window
             case WM_EXITSIZEMOVE:
                 // The user finished moving or resizing: remember it for the current display setup.
                 if (!_collapsedView) ExpandedHeight = ActualHeight;
-                _manager.OnFenceArrangedByUser(this);
+                _manager.OnGardenArrangedByUser(this);
                 break;
             case WM_WINDOWPOSCHANGING:
                 // Pin to the bottom of the z-order (just above the desktop that owns us).
@@ -179,7 +186,7 @@ public partial class FenceWindow : Window
         catch { c = Colors.Black; }
 
         var opacity = Math.Clamp(Model.Opacity, 0.05, 1.0);
-        // Standard fences: the body stays fully transparent so clicks reach the real icons; the
+        // Standard gardens: the body stays fully transparent so clicks reach the real icons; the
         // color is painted by the backdrop behind the icons. Portals paint their own background.
         Root.Background = IsPortal ? new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B)) : null;
         TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Min(255, opacity * 255 + 60), c.R, c.G, c.B));
@@ -249,10 +256,10 @@ public partial class FenceWindow : Window
         foreach (var p in EnumeratePortal())
         {
             var (name, icon) = ShellInfo.Get(p);
-            _items.Add(new FenceItemView { Path = p, DisplayName = name, Icon = icon });
+            _items.Add(new GardenItemView { Path = p, DisplayName = name, Icon = icon });
         }
 
-        EmptyHint.Text = Directory.Exists(Model.PortalPath) ? "This folder is empty" : "Folder not found:\n" + Model.PortalPath;
+        EmptyHint.Text = Directory.Exists(Model.PortalPath) ? Loc.Get("EmptyFolder") : Loc.Format("FolderNotFound", Model.PortalPath ?? "");
         EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -294,21 +301,21 @@ public partial class FenceWindow : Window
         _portalWatcher.EnableRaisingEvents = true;
     }
 
-    private static FenceItemView? ItemAt(object source)
+    private static GardenItemView? ItemAt(object source)
     {
         var d = source as DependencyObject;
         while (d is not null and not ListBoxItem)
             d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
-        return (d as ListBoxItem)?.DataContext as FenceItemView;
+        return (d as ListBoxItem)?.DataContext as GardenItemView;
     }
 
     private List<string> SelectedPaths() =>
-        ItemsList.SelectedItems.Cast<FenceItemView>().Select(i => i.Path).ToList();
+        ItemsList.SelectedItems.Cast<GardenItemView>().Select(i => i.Path).ToList();
 
     private static void Open(string path)
     {
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-        catch (Exception ex) { MessageBox.Show($"Couldn't open {path}\n\n{ex.Message}", "Jardines"); }
+        catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -351,20 +358,20 @@ public partial class FenceWindow : Window
         {
             if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
             var selected = SelectedPaths();
-            Add(menu, "Open", () => selected.ForEach(Open));
-            Add(menu, "Open file location", () => Process.Start("explorer.exe", $"/select,\"{item.Path}\""));
+            Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
+            Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start("explorer.exe", $"/select,\"{item.Path}\""));
             return;
         }
 
-        Add(menu, "Rename fence…", Rename);
+        Add(menu, Loc.Get("RenameGardenMenu"), Rename);
 
-        var color = new MenuItem { Header = "Color" };
-        foreach (var (name, hex) in Palette)
-            Add(color, name, () => { Model.Color = hex; ApplyAppearance(); _manager.RequestSave(); },
+        var color = new MenuItem { Header = Loc.Get("Color") };
+        foreach (var (key, hex) in Palette)
+            Add(color, Loc.Get(key), () => { Model.Color = hex; ApplyAppearance(); _manager.RequestSave(); },
                 string.Equals(Model.Color, hex, StringComparison.OrdinalIgnoreCase));
         menu.Items.Add(color);
 
-        var opacity = new MenuItem { Header = "Background opacity" };
+        var opacity = new MenuItem { Header = Loc.Get("Opacity") };
         foreach (var v in new[] { 0.15, 0.3, 0.45, 0.6, 0.75, 0.9 })
             Add(opacity, $"{v * 100:0}%", () => { Model.Opacity = v; ApplyAppearance(); _manager.RequestSave(); },
                 Math.Abs(Model.Opacity - v) < 0.01);
@@ -372,23 +379,23 @@ public partial class FenceWindow : Window
 
         if (IsPortal)
         {
-            Add(menu, Model.IsRolledUp ? "Unroll" : "Roll up", ToggleRoll);
-            Add(menu, "Open folder", () => Open(Model.PortalPath!));
+            Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
+            Add(menu, Loc.Get("OpenFolder"), () => Open(Model.PortalPath!));
         }
         else
         {
-            var sort = new MenuItem { Header = "Sort icons" };
-            Add(sort, "By name", () => SortBy(p => Path.GetFileName(p).ToLowerInvariant()));
-            Add(sort, "By type", () => SortBy(p =>
+            var sort = new MenuItem { Header = Loc.Get("SortIcons") };
+            Add(sort, Loc.Get("SortByName"), () => SortBy(p => Path.GetFileName(p).ToLowerInvariant()));
+            Add(sort, Loc.Get("SortByType"), () => SortBy(p =>
                 (Directory.Exists(p) ? "0" : "1" + Path.GetExtension(p).ToLowerInvariant()) + "|" + Path.GetFileName(p).ToLowerInvariant()));
-            Add(sort, "By date modified (newest first)", () => SortBy(p => -File.GetLastWriteTimeUtc(p).Ticks));
+            Add(sort, Loc.Get("SortByDate"), () => SortBy(p => -File.GetLastWriteTimeUtc(p).Ticks));
             menu.Items.Add(sort);
-            Add(menu, "Auto-sort rules…", EditRules);
+            Add(menu, Loc.Get("AutoSortRulesMenu"), EditRules);
         }
 
         menu.Items.Add(new Separator());
-        Add(menu, "New fence", () => _manager.CreateFence("New Fence"));
-        Add(menu, "Delete fence", Delete);
+        Add(menu, Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
+        Add(menu, Loc.Get("DeleteGarden"), Delete);
     }
 
     private static void Add(ItemsControl parent, string header, Action action, bool isChecked = false)
@@ -409,7 +416,7 @@ public partial class FenceWindow : Window
 
     private void Rename()
     {
-        var title = InputDialog.Prompt("Rename fence", "Fence title:", Model.Title);
+        var title = InputDialog.Prompt(Loc.Get("RenameGardenTitle"), Loc.Get("GardenTitleLabel"), Model.Title);
         if (string.IsNullOrWhiteSpace(title)) return;
         Model.Title = title.Trim();
         ApplyAppearance();
@@ -418,22 +425,23 @@ public partial class FenceWindow : Window
 
     private void EditRules()
     {
-        var text = InputDialog.Prompt("Auto-sort rules",
-            $"New desktop items of these types will be moved into \"{Model.Title}\" automatically.\n" +
-            "Separate with commas, e.g.  .pdf, .docx, folder",
-            string.Join(", ", Model.AutoCollect));
+        // Rules are stored with the language-neutral keyword "folder"; show and accept the translated one too.
+        var keyword = Loc.Get("FolderKeyword");
+        var text = InputDialog.Prompt(Loc.Get("AutoSortRulesTitle"),
+            Loc.Format("AutoSortRulesPrompt", Model.Title, keyword),
+            string.Join(", ", Model.AutoCollect.Select(r => r == "folder" ? keyword : r)));
         if (text is null) return;
 
         Model.AutoCollect = text
             .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(r => r.ToLowerInvariant())
-            .Select(r => r == "folder" || r.StartsWith('.') ? r : "." + r)
+            .Select(r => r == "folder" || r == keyword.ToLowerInvariant() ? "folder" : r.StartsWith('.') ? r : "." + r)
             .Distinct()
             .ToList();
         _manager.RequestSave();
 
         if (Model.AutoCollect.Count > 0 &&
-            MessageBox.Show("Sort matching icons that are already on the desktop now?", "Jardines",
+            MessageBox.Show(Loc.Get("ConfirmSortExisting"), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _manager.ApplyRulesNow();
@@ -443,12 +451,12 @@ public partial class FenceWindow : Window
     private void Delete()
     {
         var detail = IsPortal
-            ? "The folder itself is not touched."
-            : "Its icons stay on the desktop where they are. Nothing is deleted.";
-        if (MessageBox.Show($"Delete the fence \"{Model.Title}\"?\n{detail}", "Jardines",
+            ? Loc.Get("DeleteDetailPortal")
+            : Loc.Get("DeleteDetailGarden");
+        if (MessageBox.Show(Loc.Format("ConfirmDelete", Model.Title, detail), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
-            _manager.DeleteFence(Model);
+            _manager.DeleteGarden(Model);
         }
     }
 }

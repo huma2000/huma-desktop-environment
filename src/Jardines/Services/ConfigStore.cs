@@ -19,24 +19,7 @@ public sealed class ConfigStore
     public string ConfigPath => Path.Combine(Folder, "config.json");
     public string SnapshotFolder => Path.Combine(Folder, "snapshots");
 
-    public AppConfig Load() => LoadFrom(ConfigPath) ?? LoadLegacy() ?? new AppConfig();
-
-    /// <summary>The project was first called Paddock; pick up a config saved under that name (read-only).</summary>
-    private AppConfig? LoadLegacy()
-    {
-        var legacy = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Paddock", "config.json");
-        try
-        {
-            if (!File.Exists(legacy)) return null;
-            var json = File.ReadAllText(legacy).Replace("\"HiddenByPaddock\"", "\"HiddenByJardines\"");
-            return JsonSerializer.Deserialize<AppConfig>(json, Json);
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Could not import the old Paddock config", ex);
-            return null;
-        }
-    }
+    public AppConfig Load() => LoadFrom(ConfigPath) ?? new AppConfig();
 
     public AppConfig? LoadFrom(string path)
     {

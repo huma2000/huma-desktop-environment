@@ -4,7 +4,7 @@ using Jardines.Native;
 namespace Jardines.Services;
 
 /// <summary>
-/// Runs the fence backdrops on their own thread. They are child windows of Explorer's desktop,
+/// Runs the garden backdrops on their own thread. They are child windows of Explorer's desktop,
 /// which ties Explorer's input to the thread that owns them; keeping that thread tiny means a
 /// busy Jardines UI can never make the desktop unresponsive.
 /// </summary>

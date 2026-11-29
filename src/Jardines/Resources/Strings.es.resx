@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NewGarden" xml:space="preserve"><value>Nuevo jardín</value></data>
+  <data name="NewPortal" xml:space="preserve"><value>Nuevo portal de carpeta…</value></data>
+  <data name="ChoosePortalFolder" xml:space="preserve"><value>Elige una carpeta para mostrarla en un jardín portal</value></data>
+  <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Desactivar «Organizar iconos automáticamente» del escritorio (necesario para los jardines)</value></data>
+  <data name="ShowGardens" xml:space="preserve"><value>Mostrar jardines e iconos</value></data>
+  <data name="HideGardens" xml:space="preserve"><value>Ocultar jardines e iconos</value></data>
+  <data name="QuickHideMenu" xml:space="preserve"><value>Ocultación rápida en el escritorio</value></data>
+  <data name="TriggerCtrl" xml:space="preserve"><value>Ctrl + doble clic</value></data>
+  <data name="TriggerShift" xml:space="preserve"><value>Mayús + doble clic</value></data>
+  <data name="TriggerAlt" xml:space="preserve"><value>Alt + doble clic</value></data>
+  <data name="TriggerPlain" xml:space="preserve"><value>Doble clic (sin tecla)</value></data>
+  <data name="TriggerOff" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="ApplyRules" xml:space="preserve"><value>Aplicar ahora las reglas de orden</value></data>
+  <data name="RulesApplied" xml:space="preserve"><value>Se han ordenado {0} elemento(s) en jardines.</value></data>
+  <data name="Snapshots" xml:space="preserve"><value>Instantáneas de la disposición</value></data>
+  <data name="SaveSnapshot" xml:space="preserve"><value>Guardar la disposición actual</value></data>
+  <data name="SnapshotSaved" xml:space="preserve"><value>Instantánea de la disposición guardada.</value></data>
+  <data name="RestoreSnapshot" xml:space="preserve"><value>Restaurar {0}</value></data>
+  <data name="ConfirmRestore" xml:space="preserve"><value>¿Reemplazar los jardines actuales por esta instantánea?</value></data>
+  <data name="DisplayLayouts" xml:space="preserve"><value>Disposiciones por pantalla</value></data>
+  <data name="MonitorPrimary" xml:space="preserve"><value>Principal: {0}×{1} al {2} %</value></data>
+  <data name="MonitorOther" xml:space="preserve"><value>Monitor {3}: {0}×{1} al {2} %</value></data>
+  <data name="LayoutsRemembered" xml:space="preserve"><value>{0} configuración(es) de pantalla recordada(s)</value></data>
+  <data name="ReapplyLayout" xml:space="preserve"><value>Volver a aplicar la disposición de esta configuración de pantalla</value></data>
+  <data name="ForgetLayouts" xml:space="preserve"><value>Olvidar las disposiciones de otras configuraciones de pantalla…</value></data>
+  <data name="ConfirmForgetLayouts" xml:space="preserve"><value>¿Olvidar las posiciones de los jardines guardadas para todas las configuraciones de pantalla excepto la actual?</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>Automático (igual que Windows)</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="OpenSettingsFolder" xml:space="preserve"><value>Abrir la carpeta de configuración</value></data>
+  <data name="Exit" xml:space="preserve"><value>Salir</value></data>
+  <data name="ArrangePrompt" xml:space="preserve"><value>Jardines coloca los iconos del escritorio dentro de los jardines. Para ello, dos opciones del escritorio deben estar desactivadas:
+
+    • Organizar iconos automáticamente
+    • Alinear iconos a la cuadrícula
+
+¿Desactivarlas ahora? (Clic derecho en el escritorio → Ver. Tus iconos no se moverán hasta que los pongas en un jardín.)</value></data>
+  <data name="ColorCharcoal" xml:space="preserve"><value>Carbón</value></data>
+  <data name="ColorSlateBlue" xml:space="preserve"><value>Azul pizarra</value></data>
+  <data name="ColorForest" xml:space="preserve"><value>Bosque</value></data>
+  <data name="ColorTeal" xml:space="preserve"><value>Verde azulado</value></data>
+  <data name="ColorPlum" xml:space="preserve"><value>Ciruela</value></data>
+  <data name="ColorWine" xml:space="preserve"><value>Vino</value></data>
+  <data name="ColorAmber" xml:space="preserve"><value>Ámbar</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Negro</value></data>
+  <data name="EmptyGarden" xml:space="preserve"><value>Arrastra aquí iconos del escritorio</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>Esta carpeta está vacía</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Carpeta no encontrada:
+{0}</value></data>
+  <data name="CouldNotOpen" xml:space="preserve"><value>No se pudo abrir {0}
+
+{1}</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="OpenFileLocation" xml:space="preserve"><value>Abrir la ubicación del archivo</value></data>
+  <data name="RenameGardenMenu" xml:space="preserve"><value>Cambiar el nombre del jardín…</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Opacidad del fondo</value></data>
+  <data name="RollUp" xml:space="preserve"><value>Plegar</value></data>
+  <data name="Unroll" xml:space="preserve"><value>Desplegar</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="SortIcons" xml:space="preserve"><value>Ordenar iconos</value></data>
+  <data name="SortByName" xml:space="preserve"><value>Por nombre</value></data>
+  <data name="SortByType" xml:space="preserve"><value>Por tipo</value></data>
+  <data name="SortByDate" xml:space="preserve"><value>Por fecha de modificación (más recientes primero)</value></data>
+  <data name="AutoSortRulesMenu" xml:space="preserve"><value>Reglas de orden automático…</value></data>
+  <data name="DeleteGarden" xml:space="preserve"><value>Eliminar jardín</value></data>
+  <data name="RenameGardenTitle" xml:space="preserve"><value>Cambiar el nombre del jardín</value></data>
+  <data name="GardenTitleLabel" xml:space="preserve"><value>Nombre del jardín:</value></data>
+  <data name="AutoSortRulesTitle" xml:space="preserve"><value>Reglas de orden automático</value></data>
+  <data name="AutoSortRulesPrompt" xml:space="preserve"><value>Los elementos nuevos del escritorio de estos tipos se moverán a «{0}» automáticamente.
+Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
+  <data name="FolderKeyword" xml:space="preserve"><value>carpeta</value></data>
+  <data name="ConfirmSortExisting" xml:space="preserve"><value>¿Ordenar ahora los iconos que coinciden y ya están en el escritorio?</value></data>
+  <data name="DeleteDetailPortal" xml:space="preserve"><value>La carpeta en sí no se modifica.</value></data>
+  <data name="DeleteDetailGarden" xml:space="preserve"><value>Sus iconos se quedan en el escritorio donde están. No se elimina nada.</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>¿Eliminar el jardín «{0}»?
+{1}</value></data>
+  <data name="OK" xml:space="preserve"><value>Aceptar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+</root>

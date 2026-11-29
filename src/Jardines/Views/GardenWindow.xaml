@@ -1,7 +1,7 @@
-<Window x:Class="Jardines.Views.FenceWindow"
+<Window x:Class="Jardines.Views.GardenWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Fence"
+        Title="Garden"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -19,8 +19,8 @@
                       CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
-    <!-- This window is the fence's "chrome" and sits above the desktop icons. Fully transparent
-         pixels let the mouse through, so the body of a standard fence goes straight to the real
+    <!-- This window is the garden's "chrome" and sits above the desktop icons. Fully transparent
+         pixels let the mouse through, so the body of a standard garden goes straight to the real
          icons underneath. The almost-transparent frame is what makes the edges resizable. -->
     <Border x:Name="HitFrame" BorderThickness="5" BorderBrush="#01000000">
         <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="#40FFFFFF"
@@ -48,7 +48,7 @@
                                TextWrapping="Wrap" TextAlignment="Center" Margin="12"
                                IsHitTestVisible="False" Visibility="Collapsed" />
 
-                    <!-- Portal fences only: Jardines draws the folder's contents itself. -->
+                    <!-- Portal gardens only: Jardines draws the folder's contents itself. -->
                     <ListBox x:Name="ItemsList" Visibility="Collapsed"
                              Background="Transparent" BorderThickness="0" Padding="4"
                              SelectionMode="Extended"

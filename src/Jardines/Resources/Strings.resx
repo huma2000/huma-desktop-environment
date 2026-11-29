@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NewGarden" xml:space="preserve"><value>New garden</value></data>
+  <data name="NewPortal" xml:space="preserve"><value>New folder portal…</value></data>
+  <data name="ChoosePortalFolder" xml:space="preserve"><value>Choose a folder to show in a portal garden</value></data>
+  <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Turn off desktop "Auto arrange icons" (needed for gardens)</value></data>
+  <data name="ShowGardens" xml:space="preserve"><value>Show gardens and icons</value></data>
+  <data name="HideGardens" xml:space="preserve"><value>Hide gardens and icons</value></data>
+  <data name="QuickHideMenu" xml:space="preserve"><value>Quick-hide on the desktop</value></data>
+  <data name="TriggerCtrl" xml:space="preserve"><value>Ctrl + double-click</value></data>
+  <data name="TriggerShift" xml:space="preserve"><value>Shift + double-click</value></data>
+  <data name="TriggerAlt" xml:space="preserve"><value>Alt + double-click</value></data>
+  <data name="TriggerPlain" xml:space="preserve"><value>Double-click (no key)</value></data>
+  <data name="TriggerOff" xml:space="preserve"><value>Off</value></data>
+  <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
+  <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
+  <data name="Snapshots" xml:space="preserve"><value>Layout snapshots</value></data>
+  <data name="SaveSnapshot" xml:space="preserve"><value>Save current layout</value></data>
+  <data name="SnapshotSaved" xml:space="preserve"><value>Layout snapshot saved.</value></data>
+  <data name="RestoreSnapshot" xml:space="preserve"><value>Restore {0}</value></data>
+  <data name="ConfirmRestore" xml:space="preserve"><value>Replace the current gardens with this snapshot?</value></data>
+  <data name="DisplayLayouts" xml:space="preserve"><value>Display layouts</value></data>
+  <data name="MonitorPrimary" xml:space="preserve"><value>Primary: {0}×{1} at {2}%</value></data>
+  <data name="MonitorOther" xml:space="preserve"><value>Monitor {3}: {0}×{1} at {2}%</value></data>
+  <data name="LayoutsRemembered" xml:space="preserve"><value>{0} display setup(s) remembered</value></data>
+  <data name="ReapplyLayout" xml:space="preserve"><value>Re-apply layout for this display setup</value></data>
+  <data name="ForgetLayouts" xml:space="preserve"><value>Forget layouts of other display setups…</value></data>
+  <data name="ConfirmForgetLayouts" xml:space="preserve"><value>Forget the garden positions saved for every display setup except the current one?</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>Automatic (same as Windows)</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="OpenSettingsFolder" xml:space="preserve"><value>Open settings folder</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="ArrangePrompt" xml:space="preserve"><value>Jardines arranges your desktop icons inside gardens. For that, two desktop options must be off:
+
+    • Auto arrange icons
+    • Align icons to grid
+
+Turn them off now? (Desktop right-click → View. Your icons won't move until you put them in a garden.)</value></data>
+  <data name="ColorCharcoal" xml:space="preserve"><value>Charcoal</value></data>
+  <data name="ColorSlateBlue" xml:space="preserve"><value>Slate blue</value></data>
+  <data name="ColorForest" xml:space="preserve"><value>Forest</value></data>
+  <data name="ColorTeal" xml:space="preserve"><value>Teal</value></data>
+  <data name="ColorPlum" xml:space="preserve"><value>Plum</value></data>
+  <data name="ColorWine" xml:space="preserve"><value>Wine</value></data>
+  <data name="ColorAmber" xml:space="preserve"><value>Amber</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="EmptyGarden" xml:space="preserve"><value>Drag desktop icons here</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>This folder is empty</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Folder not found:
+{0}</value></data>
+  <data name="CouldNotOpen" xml:space="preserve"><value>Couldn't open {0}
+
+{1}</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenFileLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="RenameGardenMenu" xml:space="preserve"><value>Rename garden…</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Background opacity</value></data>
+  <data name="RollUp" xml:space="preserve"><value>Roll up</value></data>
+  <data name="Unroll" xml:space="preserve"><value>Unroll</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="SortIcons" xml:space="preserve"><value>Sort icons</value></data>
+  <data name="SortByName" xml:space="preserve"><value>By name</value></data>
+  <data name="SortByType" xml:space="preserve"><value>By type</value></data>
+  <data name="SortByDate" xml:space="preserve"><value>By date modified (newest first)</value></data>
+  <data name="AutoSortRulesMenu" xml:space="preserve"><value>Auto-sort rules…</value></data>
+  <data name="DeleteGarden" xml:space="preserve"><value>Delete garden</value></data>
+  <data name="RenameGardenTitle" xml:space="preserve"><value>Rename garden</value></data>
+  <data name="GardenTitleLabel" xml:space="preserve"><value>Garden title:</value></data>
+  <data name="AutoSortRulesTitle" xml:space="preserve"><value>Auto-sort rules</value></data>
+  <data name="AutoSortRulesPrompt" xml:space="preserve"><value>New desktop items of these types will be moved into "{0}" automatically.
+Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
+  <data name="FolderKeyword" xml:space="preserve"><value>folder</value></data>
+  <data name="ConfirmSortExisting" xml:space="preserve"><value>Sort matching icons that are already on the desktop now?</value></data>
+  <data name="DeleteDetailPortal" xml:space="preserve"><value>The folder itself is not touched.</value></data>
+  <data name="DeleteDetailGarden" xml:space="preserve"><value>Its icons stay on the desktop where they are. Nothing is deleted.</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>Delete the garden "{0}"?
+{1}</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+</root>

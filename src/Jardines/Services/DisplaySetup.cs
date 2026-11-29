@@ -7,7 +7,7 @@ public sealed record MonitorInfo(string Device, RECT Bounds, RECT Work, double S
 
 /// <summary>
 /// A snapshot of the connected monitors. <see cref="Key"/> identifies the setup (which monitors,
-/// their resolution, arrangement and scaling) so fences can keep a separate layout per setup.
+/// their resolution, arrangement and scaling) so gardens can keep a separate layout per setup.
 /// All rectangles are physical pixels.
 /// </summary>
 public sealed class DisplaySetup
@@ -59,7 +59,7 @@ public sealed class DisplaySetup
     }
 
     public string Describe() => string.Join("\n", Monitors.Select((m, i) =>
-        $"{(m.IsPrimary ? "Primary" : $"Monitor {i + 1}")}: {m.Bounds.Width}×{m.Bounds.Height} at {Math.Round(m.Scale * 100)}%"));
+        Loc.Format(m.IsPrimary ? "MonitorPrimary" : "MonitorOther", m.Bounds.Width, m.Bounds.Height, Math.Round(m.Scale * 100), i + 1)));
 
     private static MonitorInfo? Describe(IntPtr hMon)
     {
@@ -71,14 +71,14 @@ public sealed class DisplaySetup
     }
 }
 
-/// <summary>Converts between window pixels and per-monitor <see cref="FencePlacement"/>s.</summary>
+/// <summary>Converts between window pixels and per-monitor <see cref="GardenPlacement"/>s.</summary>
 public static class PlacementMath
 {
-    public static FencePlacement Capture(RECT px, double expandedHeightDip, DisplaySetup setup)
+    public static GardenPlacement Capture(RECT px, double expandedHeightDip, DisplaySetup setup)
     {
         var m = setup.FromRect(px);
         var wa = m.Work;
-        return new FencePlacement
+        return new GardenPlacement
         {
             Monitor = m.Device,
             X = (px.Left - wa.Left) / m.Scale,
@@ -94,7 +94,7 @@ public static class PlacementMath
     /// Maps a placement saved for another display setup onto this one: same monitor if it's still
     /// connected (otherwise the primary), same relative position, same logical size.
     /// </summary>
-    public static FencePlacement Remap(FencePlacement p, DisplaySetup setup)
+    public static GardenPlacement Remap(GardenPlacement p, DisplaySetup setup)
     {
         var m = setup.ByDevice(p.Monitor) ?? setup.Primary;
         var waW = m.Work.Width / m.Scale;
@@ -103,7 +103,7 @@ public static class PlacementMath
         var height = Math.Min(p.Height, waH);
         var x = Math.Clamp(p.RelX * waW, 0, Math.Max(0, waW - width));
         var y = Math.Clamp(p.RelY * waH, 0, Math.Max(0, waH - height));
-        return new FencePlacement
+        return new GardenPlacement
         {
             Monitor = m.Device,
             X = x,
@@ -116,7 +116,7 @@ public static class PlacementMath
     }
 
     /// <summary>Window rectangle in physical pixels, kept fully inside the monitor's work area.</summary>
-    public static RECT ToPixels(FencePlacement p, double visibleHeightDip, DisplaySetup setup)
+    public static RECT ToPixels(GardenPlacement p, double visibleHeightDip, DisplaySetup setup)
     {
         var m = setup.ByDevice(p.Monitor) ?? setup.Primary;
         var wa = m.Work;

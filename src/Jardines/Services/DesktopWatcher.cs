@@ -3,12 +3,12 @@ using System.Windows.Threading;
 
 namespace Jardines.Services;
 
-/// <summary>Watches the user's Desktop folder to drive auto-sort rules and keep fences in sync.</summary>
+/// <summary>Watches the user's Desktop folder to drive auto-sort rules and keep gardens in sync.</summary>
 public sealed class DesktopWatcher : IDisposable
 {
     private readonly FileSystemWatcher _watcher;
 
-    public DesktopWatcher(FenceManager manager, Dispatcher dispatcher)
+    public DesktopWatcher(GardenManager manager, Dispatcher dispatcher)
     {
         _watcher = new FileSystemWatcher(DesktopPaths.UserDesktop)
         {

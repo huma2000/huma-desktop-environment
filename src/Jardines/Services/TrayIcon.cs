@@ -10,11 +10,11 @@ namespace Jardines.Services;
 
 public sealed class TrayIcon : IDisposable
 {
-    private readonly FenceManager _manager;
+    private readonly GardenManager _manager;
     private readonly Forms.NotifyIcon _icon;
     private readonly Forms.ContextMenuStrip _menu = new();
 
-    public TrayIcon(FenceManager manager)
+    public TrayIcon(GardenManager manager)
     {
         _manager = manager;
         _menu.Opening += (_, e) => { Build(); e.Cancel = false; };
@@ -33,29 +33,29 @@ public sealed class TrayIcon : IDisposable
     private void Build()
     {
         _menu.Items.Clear();
-        Add("New fence", () => _manager.CreateFence("New Fence"));
-        Add("New folder portal…", NewPortal);
+        Add(Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
+        Add(Loc.Get("NewPortal"), NewPortal);
         _menu.Items.Add(new Forms.ToolStripSeparator());
 
         if (_manager.ArrangeBlocked)
         {
-            Add("⚠ Turn off desktop \"Auto arrange icons\" (needed for fences)", _manager.FixArrangeFlags);
+            Add(Loc.Get("FixAutoArrange"), _manager.FixArrangeFlags);
             _menu.Items.Add(new Forms.ToolStripSeparator());
         }
 
-        Add(_manager.FencesHidden ? "Show fences and icons" : "Hide fences and icons", _manager.ToggleQuickHide);
+        Add(Loc.Get(_manager.GardensHidden ? "ShowGardens" : "HideGardens"), _manager.ToggleQuickHide);
 
-        var trigger = new Forms.ToolStripMenuItem("Quick-hide on the desktop");
-        foreach (var (label, value) in new[]
+        var trigger = new Forms.ToolStripMenuItem(Loc.Get("QuickHideMenu"));
+        foreach (var (key, value) in new[]
                  {
-                     ("Ctrl + double-click", QuickHideTrigger.CtrlDoubleClick),
-                     ("Shift + double-click", QuickHideTrigger.ShiftDoubleClick),
-                     ("Alt + double-click", QuickHideTrigger.AltDoubleClick),
-                     ("Double-click (no key)", QuickHideTrigger.DoubleClick),
-                     ("Off", QuickHideTrigger.Off),
+                     ("TriggerCtrl", QuickHideTrigger.CtrlDoubleClick),
+                     ("TriggerShift", QuickHideTrigger.ShiftDoubleClick),
+                     ("TriggerAlt", QuickHideTrigger.AltDoubleClick),
+                     ("TriggerPlain", QuickHideTrigger.DoubleClick),
+                     ("TriggerOff", QuickHideTrigger.Off),
                  })
         {
-            trigger.DropDownItems.Add(new Forms.ToolStripMenuItem(label, null, (_, _) =>
+            trigger.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Get(key), null, (_, _) =>
             {
                 _manager.Config.QuickHideTrigger = value;
                 _manager.RequestSave();
@@ -63,56 +63,65 @@ public sealed class TrayIcon : IDisposable
         }
         _menu.Items.Add(trigger);
 
-        Add("Apply sorting rules now", () =>
+        Add(Loc.Get("ApplyRules"), () =>
         {
             var n = _manager.ApplyRulesNow();
-            _icon.ShowBalloonTip(2000, "Jardines", $"Sorted {n} item(s) into fences.", Forms.ToolTipIcon.Info);
+            _icon.ShowBalloonTip(2000, "Jardines", Loc.Format("RulesApplied", n), Forms.ToolTipIcon.Info);
         });
 
-        var snapshots = new Forms.ToolStripMenuItem("Layout snapshots");
-        snapshots.DropDownItems.Add("Save current layout", null, (_, _) =>
+        var snapshots = new Forms.ToolStripMenuItem(Loc.Get("Snapshots"));
+        snapshots.DropDownItems.Add(Loc.Get("SaveSnapshot"), null, (_, _) =>
         {
             _manager.SaveSnapshot();
-            _icon.ShowBalloonTip(2000, "Jardines", "Layout snapshot saved.", Forms.ToolTipIcon.Info);
+            _icon.ShowBalloonTip(2000, "Jardines", Loc.Get("SnapshotSaved"), Forms.ToolTipIcon.Info);
         });
         var saved = _manager.Store.ListSnapshots().Take(15).ToList();
         if (saved.Count > 0) snapshots.DropDownItems.Add(new Forms.ToolStripSeparator());
         foreach (var file in saved)
         {
-            snapshots.DropDownItems.Add("Restore " + Path.GetFileNameWithoutExtension(file), null, (_, _) =>
+            snapshots.DropDownItems.Add(Loc.Format("RestoreSnapshot", Path.GetFileNameWithoutExtension(file)), null, (_, _) =>
             {
-                if (Confirm("Replace the current fences with this snapshot?"))
+                if (Confirm(Loc.Get("ConfirmRestore")))
                     _manager.RestoreSnapshot(file);
             });
         }
         _menu.Items.Add(snapshots);
 
-        var displays = new Forms.ToolStripMenuItem("Display layouts");
+        var displays = new Forms.ToolStripMenuItem(Loc.Get("DisplayLayouts"));
         foreach (var line in _manager.Display.Describe().Split('\n'))
             displays.DropDownItems.Add(new Forms.ToolStripMenuItem(line) { Enabled = false });
-        displays.DropDownItems.Add(new Forms.ToolStripMenuItem($"{_manager.SavedLayoutCount} display setup(s) remembered") { Enabled = false });
+        displays.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Format("LayoutsRemembered", _manager.SavedLayoutCount)) { Enabled = false });
         displays.DropDownItems.Add(new Forms.ToolStripSeparator());
-        displays.DropDownItems.Add("Re-apply layout for this display setup", null, (_, _) => _manager.ApplyDisplayLayout());
-        displays.DropDownItems.Add("Forget layouts of other display setups…", null, (_, _) =>
+        displays.DropDownItems.Add(Loc.Get("ReapplyLayout"), null, (_, _) => _manager.ApplyDisplayLayout());
+        displays.DropDownItems.Add(Loc.Get("ForgetLayouts"), null, (_, _) =>
         {
-            if (Confirm("Forget the fence positions saved for every display setup except the current one?"))
+            if (Confirm(Loc.Get("ConfirmForgetLayouts")))
                 _manager.ForgetOtherDisplayLayouts();
         });
         _menu.Items.Add(displays);
 
         _menu.Items.Add(new Forms.ToolStripSeparator());
-        Check("Start with Windows", StartupRegistration.IsEnabled, () => StartupRegistration.Set(!StartupRegistration.IsEnabled));
-        Add("Open settings folder", () => Process.Start("explorer.exe", _manager.Store.Folder));
+        var language = new Forms.ToolStripMenuItem(Loc.Get("Language"));
+        foreach (var (code, name) in new[] { (Loc.Automatic, Loc.Get("LanguageAuto")) }.Concat(Loc.Languages))
+        {
+            language.DropDownItems.Add(new Forms.ToolStripMenuItem(name, null, (_, _) => _manager.SetLanguage(code))
+            {
+                Checked = string.Equals(_manager.Config.Language, code, StringComparison.OrdinalIgnoreCase),
+            });
+        }
+        _menu.Items.Add(language);
+        Check(Loc.Get("StartWithWindows"), StartupRegistration.IsEnabled, () => StartupRegistration.Set(!StartupRegistration.IsEnabled));
+        Add(Loc.Get("OpenSettingsFolder"), () => Process.Start("explorer.exe", _manager.Store.Folder));
         _menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("Exit", () => Application.Current.Shutdown());
+        Add(Loc.Get("Exit"), () => Application.Current.Shutdown());
     }
 
     private void NewPortal()
     {
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose a folder to show in a portal fence" };
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Loc.Get("ChoosePortalFolder") };
         if (dlg.ShowDialog() != true) return;
         var name = Path.GetFileName(dlg.FolderName.TrimEnd('\\'));
-        _manager.CreateFence(string.IsNullOrEmpty(name) ? dlg.FolderName : name, FenceKind.Portal, dlg.FolderName);
+        _manager.CreateGarden(string.IsNullOrEmpty(name) ? dlg.FolderName : name, GardenKind.Portal, dlg.FolderName);
     }
 
     private void Add(string text, Action action) => _menu.Items.Add(text, null, (_, _) => action());

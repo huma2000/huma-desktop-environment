@@ -2,8 +2,8 @@ using System.Text.Json.Serialization;
 
 namespace Jardines.Models;
 
-/// <summary>A fence's position on one monitor, in DIPs relative to that monitor's work area.</summary>
-public sealed class FencePlacement
+/// <summary>A garden's position on one monitor, in DIPs relative to that monitor's work area.</summary>
+public sealed class GardenPlacement
 {
     /// <summary>Monitor device name, e.g. \\.\DISPLAY1.</summary>
     public string Monitor { get; set; } = "";
@@ -17,9 +17,9 @@ public sealed class FencePlacement
     public double Height { get; set; } = 230;
 }
 
-public enum FenceKind
+public enum GardenKind
 {
-    /// <summary>Groups real desktop icons, which Jardines arranges inside the fence.</summary>
+    /// <summary>Groups real desktop icons, which Jardines arranges inside the garden.</summary>
     Standard,
     /// <summary>Live view of a folder anywhere on disk.</summary>
     Portal,
@@ -34,23 +34,23 @@ public enum QuickHideTrigger
     AltDoubleClick,
 }
 
-public sealed class FenceModel
+public sealed class GardenModel
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public string Title { get; set; } = "New Fence";
-    public FenceKind Kind { get; set; } = FenceKind.Standard;
+    public string Title { get; set; } = "New Garden";
+    public GardenKind Kind { get; set; } = GardenKind.Standard;
     public string? PortalPath { get; set; }
 
     /// <summary>
-    /// Where the fence sits, per display setup (see <c>DisplaySetup.Key</c>). Switching monitors,
+    /// Where the garden sits, per display setup (see <c>DisplaySetup.Key</c>). Switching monitors,
     /// resolution or scaling restores the placement saved for that setup.
     /// </summary>
-    public Dictionary<string, FencePlacement> Placements { get; set; } = new();
+    public Dictionary<string, GardenPlacement> Placements { get; set; } = new();
 
-    /// <summary>The display setup the user last moved/resized this fence in; used to derive new ones.</summary>
+    /// <summary>The display setup the user last moved/resized this garden in; used to derive new ones.</summary>
     public string? LastLayout { get; set; }
 
-    /// <summary>Portal fences only: collapsed to the title bar.</summary>
+    /// <summary>Portal gardens only: collapsed to the title bar.</summary>
     public bool IsRolledUp { get; set; }
 
     public string Color { get; set; } = "#202020";
@@ -58,26 +58,23 @@ public sealed class FenceModel
     public double Opacity { get; set; } = 0.55;
 
     /// <summary>
-    /// Standard fences: desktop items (parsing names, i.e. full paths or ::{CLSID}) in display order.
-    /// The icons themselves stay on the desktop; Jardines only positions them inside the fence.
+    /// Standard gardens: desktop items (parsing names, i.e. full paths or ::{CLSID}) in display order.
+    /// The icons themselves stay on the desktop; Jardines only positions them inside the garden.
     /// </summary>
     public List<string> Items { get; set; } = new();
 
     /// <summary>Extensions (".pdf") or the keyword "folder" that new desktop items are auto-sorted by.</summary>
     public List<string> AutoCollect { get; set; } = new();
-
-    // v0.1 single-monitor geometry (DIPs). Only read to migrate old configs.
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Left { get; set; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Top { get; set; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Width { get; set; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Height { get; set; }
 }
 
 public sealed class AppConfig
 {
-    public int Version { get; set; } = 3;
+    public int Version { get; set; } = 4;
 
-    /// <summary>What shows/hides all fences and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
+    /// <summary>UI language code ("en", "es") or "auto" to follow Windows.</summary>
+    public string Language { get; set; } = "auto";
+
+    /// <summary>What shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
     public QuickHideTrigger QuickHideTrigger { get; set; } = QuickHideTrigger.CtrlDoubleClick;
 
     /// <summary>
@@ -86,13 +83,8 @@ public sealed class AppConfig
     /// </summary>
     public bool IconsHiddenByJardines { get; set; }
 
-    public List<FenceModel> Fences { get; set; } = new();
+    public List<GardenModel> Gardens { get; set; } = new();
 
-    // ---- older versions, only read to migrate
-
-    /// <summary>v0.1: on/off switch for plain double-click quick-hide.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? QuickHideEnabled { get; set; }
-
-    /// <summary>v0.1–v0.2 hid fenced files with the Hidden attribute; these get un-hidden on start.</summary>
+    /// <summary>v0.1–v0.2 hid grouped files with the Hidden attribute; these get un-hidden on start.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? HiddenByJardines { get; set; }
 }

@@ -7,11 +7,11 @@ using Imaging = System.Drawing.Imaging;
 
 namespace Jardines.Native;
 
-/// <summary>What a fence backdrop should look like. <see cref="Rect"/> is in screen pixels.</summary>
+/// <summary>What a garden backdrop should look like. <see cref="Rect"/> is in screen pixels.</summary>
 public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible);
 
 /// <summary>
-/// The colored panel of a fence, drawn as a layered child window of the desktop that sits
+/// The colored panel of a garden, drawn as a layered child window of the desktop that sits
 /// between the wallpaper and the icons. Must be used on the backdrop thread only.
 /// </summary>
 internal sealed class BackdropWindow
@@ -39,7 +39,7 @@ internal sealed class BackdropWindow
         var (parent, insertAfter) = DesktopShell.FindBackdropLayer();
         if (parent == IntPtr.Zero)
         {
-            if (!_loggedMissingLayer) Log.Error("Desktop backdrop layer not found; fences will show without a background.");
+            if (!_loggedMissingLayer) Log.Error("Desktop backdrop layer not found; gardens will show without a background.");
             _loggedMissingLayer = true;
             return null;
         }
@@ -61,7 +61,7 @@ internal sealed class BackdropWindow
             WS_CHILD | WS_CLIPSIBLINGS, 0, 0, 1, 1, parent, IntPtr.Zero, hInstance, IntPtr.Zero);
         if (hwnd == IntPtr.Zero)
         {
-            Log.Error($"Creating a fence backdrop failed: {Marshal.GetLastWin32Error()}");
+            Log.Error($"Creating a garden backdrop failed: {Marshal.GetLastWin32Error()}");
             return null;
         }
         return new BackdropWindow(hwnd, parent, insertAfter);

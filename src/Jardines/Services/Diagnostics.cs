@@ -13,6 +13,14 @@ internal static class Diagnostics
         var sb = new StringBuilder();
         try
         {
+            foreach (var (code, _) in Loc.Languages)
+            {
+                Loc.SetLanguage(code);
+                sb.AppendLine($"Language {code}: {Loc.Get("NewGarden")} | {Loc.Format("RulesApplied", 3)}");
+            }
+            Loc.SetLanguage(Loc.Automatic);
+            sb.AppendLine($"Language auto ({Loc.Culture.Name}): {Loc.Get("NewGarden")}");
+
             var progman = DesktopShell.Progman;
             sb.AppendLine($"Progman: 0x{progman:X}");
             for (var c = FindWindowEx(progman, IntPtr.Zero, null, null); c != IntPtr.Zero; c = FindWindowEx(progman, c, null, null))

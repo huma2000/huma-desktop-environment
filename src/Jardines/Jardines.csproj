@@ -10,9 +10,13 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Jardines</AssemblyName>
     <RootNamespace>Jardines</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.4.0</Version>
     <Product>Jardines</Product>
-    <Description>Organize your Windows desktop into fenced areas.</Description>
+    <Description>Organize your Windows desktop icons into gardens.</Description>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Only ship the satellite resources for languages Jardines is translated into. -->
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
     <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>

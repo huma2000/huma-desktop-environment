@@ -37,7 +37,7 @@ public static class NativeMethods
         public POINT(int x, int y) { X = x; Y = y; }
     }
 
-    // ---- window creation / layered drawing (fence backdrops)
+    // ---- window creation / layered drawing (garden backdrops)
     public const int WM_ENTERSIZEMOVE = 0x0231;
     public const long WS_EX_LAYERED = 0x00080000;
     public const long WS_EX_TRANSPARENT = 0x00000020;
