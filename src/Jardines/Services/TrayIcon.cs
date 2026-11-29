@@ -33,9 +33,43 @@ public sealed class TrayIcon : IDisposable
     private void Build()
     {
         _menu.Items.Clear();
-        Add(Loc.Get("SettingsMenu"), () => Views.SettingsWindow.Open(_manager));
+        AddWithShortcut(Loc.Get("SettingsMenu"), _manager.Config.Shortcuts.OpenSettings, () => Views.SettingsWindow.Open(_manager));
+        AddWithShortcut(Loc.Get("SearchMenu"), _manager.Config.Shortcuts.Search, () => Views.SearchWindow.Open(_manager));
+        AddWithShortcut(Loc.Get(_manager.IsPeeking ? "EndPeekMenu" : "PeekMenu"), _manager.Config.Shortcuts.Peek, _manager.TogglePeek);
+
+        var pages = new Forms.ToolStripMenuItem(Loc.Get("PagesMenu"));
+        for (var i = 0; i < _manager.Config.Pages.Count; i++)
+        {
+            var index = i;
+            pages.DropDownItems.Add(new Forms.ToolStripMenuItem(_manager.PageName(i), null, (_, _) => _manager.SetPage(index))
+            {
+                Checked = i == _manager.Config.CurrentPage,
+            });
+        }
+        pages.DropDownItems.Add(new Forms.ToolStripSeparator());
+        pages.DropDownItems.Add(Loc.Get("NewPageMenu"), null, (_, _) =>
+        {
+            var name = Views.InputDialog.Prompt(Loc.Get("NewPageTitle"), Loc.Get("PageNameLabel"), Loc.Format("PageNumber", _manager.Config.Pages.Count + 1));
+            if (!string.IsNullOrWhiteSpace(name)) _manager.SetPage(_manager.AddPage(name.Trim()));
+        });
+        pages.DropDownItems.Add(Loc.Get("RenamePageMenu"), null, (_, _) =>
+        {
+            var page = _manager.Config.CurrentPage;
+            var name = Views.InputDialog.Prompt(Loc.Get("RenamePageTitle"), Loc.Get("PageNameLabel"), _manager.PageName(page));
+            if (!string.IsNullOrWhiteSpace(name)) _manager.RenamePage(page, name.Trim());
+        });
+        if (_manager.Config.Pages.Count > 1)
+        {
+            pages.DropDownItems.Add(Loc.Get("DeletePageMenu"), null, (_, _) =>
+            {
+                var page = _manager.Config.CurrentPage;
+                var into = _manager.PageName(page == 0 ? 1 : page - 1);
+                if (Confirm(Loc.Format("ConfirmDeletePage", _manager.PageName(page), into))) _manager.DeletePage(page);
+            });
+        }
+        _menu.Items.Add(pages);
         _menu.Items.Add(new Forms.ToolStripSeparator());
-        Add(Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
+        AddWithShortcut(Loc.Get("NewGarden"), _manager.Config.Shortcuts.NewGarden, () => _manager.CreateGarden(Loc.Get("NewGarden")));
         Add(Loc.Get("NewPortal"), NewPortal);
         _menu.Items.Add(new Forms.ToolStripSeparator());
 
@@ -45,31 +79,14 @@ public sealed class TrayIcon : IDisposable
             _menu.Items.Add(new Forms.ToolStripSeparator());
         }
 
-        Add(Loc.Get(_manager.GardensHidden ? "ShowGardens" : "HideGardens"), _manager.ToggleQuickHide);
-
-        var trigger = new Forms.ToolStripMenuItem(Loc.Get("QuickHideMenu"));
-        foreach (var (key, value) in new[]
-                 {
-                     ("TriggerCtrl", QuickHideTrigger.CtrlDoubleClick),
-                     ("TriggerShift", QuickHideTrigger.ShiftDoubleClick),
-                     ("TriggerAlt", QuickHideTrigger.AltDoubleClick),
-                     ("TriggerPlain", QuickHideTrigger.DoubleClick),
-                     ("TriggerOff", QuickHideTrigger.Off),
-                 })
+        var shortcuts = _manager.Config.Shortcuts;
+        AddWithShortcut(Loc.Get(_manager.GardensHidden ? "ShowGardens" : "HideGardens"), shortcuts.ToggleGardens, _manager.ToggleQuickHide);
+        Check(Loc.Format("DrawGardensMenu", Gestures.Describe(shortcuts.DrawGarden, drag: true)), shortcuts.DrawGarden.Enabled, () =>
         {
-            trigger.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Get(key), null, (_, _) =>
-            {
-                _manager.Config.QuickHideTrigger = value;
-                _manager.RequestSave();
-            }) { Checked = _manager.Config.QuickHideTrigger == value });
-        }
-        _menu.Items.Add(trigger);
-
-        Check(Loc.Get("DrawToCreate"), _manager.Config.DrawToCreate, () =>
-        {
-            _manager.Config.DrawToCreate = !_manager.Config.DrawToCreate;
+            shortcuts.DrawGarden.Enabled = !shortcuts.DrawGarden.Enabled;
             _manager.RequestSave();
         });
+        Add(Loc.Get("ShortcutsMenu"), () => Views.SettingsWindow.OpenShortcuts(_manager));
         Check(Loc.Get("PushIconsAside"), _manager.Config.PushIconsAside, () =>
         {
             _manager.Config.PushIconsAside = !_manager.Config.PushIconsAside;
@@ -176,6 +193,13 @@ public sealed class TrayIcon : IDisposable
     }
 
     private void Add(string text, Action action) => _menu.Items.Add(text, null, (_, _) => action());
+
+    /// <summary>A menu item that shows its keyboard shortcut on the right.</summary>
+    private void AddWithShortcut(string text, string? shortcut, Action action) =>
+        _menu.Items.Add(new Forms.ToolStripMenuItem(text, null, (_, _) => action())
+        {
+            ShortcutKeyDisplayString = string.IsNullOrWhiteSpace(shortcut) ? null : shortcut,
+        });
 
     private void Check(string text, bool isChecked, Action toggle) =>
         _menu.Items.Add(new Forms.ToolStripMenuItem(text, null, (_, _) => toggle()) { Checked = isChecked });

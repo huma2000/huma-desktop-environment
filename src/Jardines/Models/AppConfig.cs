@@ -142,28 +142,222 @@ public sealed class GardenModel
     /// <summary>Icon view: lines of text a name may take (1–3).</summary>
     public int LabelLines { get; set; } = 2;
 
-    /// <summary>
-    /// Standard gardens: desktop items (parsing names, i.e. full paths or ::{CLSID}) in display order.
-    /// The icons themselves stay on the desktop; Jardines only positions them inside the garden.
-    /// </summary>
-    public List<string> Items { get; set; } = new();
+    /// <summary>The desktop page the garden is on (index into <see cref="AppConfig.Pages"/>).</summary>
+    public int Page { get; set; }
 
-    /// <summary>Extensions (".pdf") or the keyword "folder" that new desktop items are auto-sorted by.</summary>
-    public List<string> AutoCollect { get; set; } = new();
+    /// <summary>
+    /// Standard gardens: groups of desktop items, shown one at a time (a single tab shows no tab
+    /// strip). Items are parsing names (full paths or ::{CLSID}) in display order. The icons stay on
+    /// the desktop: Jardines positions the active tab's icons inside the garden and parks the rest.
+    /// </summary>
+    public List<GardenTab> Tabs { get; set; } = new();
+    public int ActiveTab { get; set; }
+
+    /// <summary>The active tab's items (the list itself, so changes go straight into the tab).</summary>
+    [JsonIgnore]
+    public List<string> Items
+    {
+        get
+        {
+            Normalize();
+            return Tabs[ActiveTab].Items;
+        }
+    }
+
+    /// <summary>Items of every tab: everything that belongs to this garden.</summary>
+    [JsonIgnore]
+    public IEnumerable<string> AllItems
+    {
+        get
+        {
+            Normalize();
+            return Tabs.SelectMany(t => t.Items);
+        }
+    }
+
+    /// <summary>Items of the tabs that aren't shown (their icons are parked).</summary>
+    [JsonIgnore]
+    public IEnumerable<string> InactiveItems
+    {
+        get
+        {
+            Normalize();
+            return Tabs.Where((_, i) => i != ActiveTab).SelectMany(t => t.Items);
+        }
+    }
+
+    public GardenTab? TabContaining(string name) =>
+        Tabs.FirstOrDefault(t => t.Items.Contains(name, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Before v0.8 a garden had one list of items; read it into the first tab.</summary>
+    [JsonPropertyName("Items")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? LegacyItems { get; set; }
+
+    /// <summary>Before v0.8 rules were extensions per garden; turned into <see cref="AppConfig.Rules"/> on start.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? AutoCollect { get; set; }
+
+    /// <summary>Makes sure there's at least one tab and the active one exists.</summary>
+    public void Normalize()
+    {
+        if (Tabs.Count == 0)
+        {
+            Tabs.Add(new GardenTab { Items = LegacyItems ?? new() });
+            LegacyItems = null;
+        }
+        else if (LegacyItems is { Count: > 0 })
+        {
+            Tabs[0].Items.AddRange(LegacyItems.Where(i => !Tabs[0].Items.Contains(i, StringComparer.OrdinalIgnoreCase)));
+            LegacyItems = null;
+        }
+        ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
+    }
+}
+
+/// <summary>One group of icons in a garden.</summary>
+public sealed class GardenTab
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+    public List<string> Items { get; set; } = new();
+}
+
+public enum RuleKind
+{
+    Any,
+    Files,
+    Folders,
+}
+
+/// <summary>
+/// Sends new desktop items into a garden. Every condition that is set must match; rules are tried
+/// in order (the first match wins), so their order is their priority.
+/// </summary>
+public sealed class SortRule
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public bool Enabled { get; set; } = true;
+    /// <summary>The garden items go to, and optionally which of its tabs (null: the tab shown at the time).</summary>
+    public Guid Garden { get; set; }
+    public Guid? Tab { get; set; }
+
+    public RuleKind Kind { get; set; } = RuleKind.Any;
+    /// <summary>Extensions with their dot (".pdf").</summary>
+    public List<string> Extensions { get; set; } = new();
+    /// <summary>Wildcard patterns on the name, separated by ";" (e.g. "invoice*;*report*").</summary>
+    public string? NamePattern { get; set; }
+    /// <summary>A regular expression on the name (case-insensitive).</summary>
+    public string? Regex { get; set; }
+    public long? MinSizeKB { get; set; }
+    public long? MaxSizeKB { get; set; }
+    /// <summary>Last modified at most this many days ago.</summary>
+    public int? ModifiedWithinDays { get; set; }
+    /// <summary>Last modified at least this many days ago.</summary>
+    public int? OlderThanDays { get; set; }
+}
+
+/// <summary>Only read from config files written before shortcuts moved to <see cref="ShortcutSettings"/>.</summary>
+public sealed class HotkeySettings
+{
+    public string? Peek { get; set; }
+    public string? Search { get; set; }
+    public string? NextPage { get; set; }
+    public string? PreviousPage { get; set; }
+}
+
+public enum MouseButtonChoice { Left, Right, Middle, X1, X2 }
+
+public enum ClickKind { DoubleClick, Click }
+
+/// <summary>What double-clicking a garden's title does.</summary>
+public enum TitleDoubleClickAction { RollUp, Rename, OpenSettings, Nothing }
+
+/// <summary>What double-clicking one of a garden's tabs does.</summary>
+public enum TabDoubleClickAction { Rename, Nothing }
+
+/// <summary>A mouse gesture on empty desktop space: a button, how it's clicked, and the keys held down.</summary>
+public sealed class MouseGestureSetting
+{
+    public bool Enabled { get; set; } = true;
+    public MouseButtonChoice Button { get; set; } = MouseButtonChoice.Left;
+    /// <summary>Click or double-click (ignored for gestures that are drags).</summary>
+    public ClickKind Click { get; set; } = ClickKind.DoubleClick;
+    /// <summary>Keys that must be held, exactly, e.g. "Ctrl+Shift" ("" for none).</summary>
+    public string Modifiers { get; set; } = "";
+}
+
+/// <summary>
+/// Every keyboard shortcut and mouse gesture Jardines reacts to. Keys are text like "Win+Alt+Space"
+/// or "Escape"; modifier sets are text like "Ctrl+Shift". An empty shortcut is off.
+/// </summary>
+public sealed class ShortcutSettings
+{
+    // ---- global keyboard shortcuts (work in every app)
+    // Defaults chosen among combinations Windows and common tools leave free (many Win+Alt+letter ones are taken).
+    public string Peek { get; set; } = "Win+Alt+Space";
+    public string Search { get; set; } = "Win+Alt+J";
+    public string NextPage { get; set; } = "Win+Alt+PageDown";
+    public string PreviousPage { get; set; } = "Win+Alt+PageUp";
+    public string ToggleGardens { get; set; } = "";
+    public string NewGarden { get; set; } = "";
+    public string OpenSettings { get; set; } = "";
+
+    // ---- while peeking
+    public string EndPeek { get; set; } = "Escape";
+    public bool ClickOutsideEndsPeek { get; set; } = true;
+
+    // ---- the search box
+    public string SearchOpen { get; set; } = "Enter";
+    public string SearchReveal { get; set; } = "Alt+Enter";
+    public string SearchClose { get; set; } = "Escape";
+    public string SearchNext { get; set; } = "Down";
+    public string SearchPrevious { get; set; } = "Up";
+
+    // ---- the mouse on empty desktop space
+    /// <summary>Shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
+    public MouseGestureSetting QuickHide { get; set; } = new() { Button = MouseButtonChoice.Left, Click = ClickKind.DoubleClick, Modifiers = "Ctrl" };
+    /// <summary>Dragging with this button draws a new garden.</summary>
+    public MouseGestureSetting DrawGarden { get; set; } = new() { Button = MouseButtonChoice.Right, Modifiers = "" };
+    public string DrawCancel { get; set; } = "Escape";
+    /// <summary>Keys to hold for the wheel to switch pages ("" for none).</summary>
+    public string PageWheelModifiers { get; set; } = "";
+    public bool InvertPageWheel { get; set; }
+    /// <summary>Rows a scrolling garden moves per wheel notch.</summary>
+    public int WheelRowsPerNotch { get; set; } = 1;
+
+    // ---- moving and dropping
+    /// <summary>Held while moving or resizing a garden: no snapping.</summary>
+    public string FreeMoveModifiers { get; set; } = "Alt";
+    /// <summary>Held while dropping files on a garden: copy them.</summary>
+    public string DropCopyModifiers { get; set; } = "Ctrl";
+    /// <summary>Held while dropping files on a garden: move them.</summary>
+    public string DropMoveModifiers { get; set; } = "Shift";
+    /// <summary>Held while right-clicking an icon a garden draws: the extended Windows menu.</summary>
+    public string ExtendedMenuModifiers { get; set; } = "Shift";
+
+    // ---- gardens
+    public TitleDoubleClickAction TitleDoubleClick { get; set; } = TitleDoubleClickAction.RollUp;
+    public TabDoubleClickAction TabDoubleClick { get; set; } = TabDoubleClickAction.Rename;
+    /// <summary>Hovering over a rolled-up garden's title opens it for a look.</summary>
+    public bool HoverOpensRolledUp { get; set; } = true;
+    public int HoverDelayMs { get; set; }
 }
 
 public sealed class AppConfig
 {
-    public int Version { get; set; } = 7;
+    public int Version { get; set; } = 8;
 
     /// <summary>UI language code ("en", "es") or "auto" to follow Windows.</summary>
     public string Language { get; set; } = "auto";
 
-    /// <summary>What shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
-    public QuickHideTrigger QuickHideTrigger { get; set; } = QuickHideTrigger.CtrlDoubleClick;
+    /// <summary>Every shortcut and mouse gesture (see <see cref="ShortcutSettings"/>).</summary>
+    public ShortcutSettings Shortcuts { get; set; } = new();
 
-    /// <summary>Right-drag on empty desktop space draws a new garden.</summary>
-    public bool DrawToCreate { get; set; } = true;
+    // Settings from older versions, moved into Shortcuts on start (see MigrateShortcuts).
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public QuickHideTrigger? QuickHideTrigger { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? DrawToCreate { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public HotkeySettings? Hotkeys { get; set; }
 
     /// <summary>Loose icons a garden is moved or resized over are moved out of its way.</summary>
     public bool PushIconsAside { get; set; } = true;
@@ -191,6 +385,66 @@ public sealed class AppConfig
     public bool IconsParkedByJardines { get; set; }
 
     public List<GardenModel> Gardens { get; set; } = new();
+
+    /// <summary>Sorting rules, in priority order.</summary>
+    public List<SortRule> Rules { get; set; } = new();
+
+    /// <summary>Desktop page names (at least one). Each garden lives on one page.</summary>
+    public List<string> Pages { get; set; } = new();
+    public int CurrentPage { get; set; }
+    /// <summary>The mouse wheel (or a touchpad swipe) over empty desktop space switches pages.</summary>
+    public bool WheelSwitchesPages { get; set; } = true;
+
+    /// <summary>Fills in what older config files lack and keeps indexes in range.</summary>
+    public void Normalize()
+    {
+        if (Pages.Count == 0) Pages.Add("");
+        CurrentPage = Math.Clamp(CurrentPage, 0, Pages.Count - 1);
+        Shortcuts ??= new ShortcutSettings();
+        Shortcuts.QuickHide ??= new MouseGestureSetting();
+        Shortcuts.DrawGarden ??= new MouseGestureSetting { Button = MouseButtonChoice.Right };
+        Shortcuts.WheelRowsPerNotch = Math.Clamp(Shortcuts.WheelRowsPerNotch, 1, 10);
+        Shortcuts.HoverDelayMs = Math.Clamp(Shortcuts.HoverDelayMs, 0, 3000);
+        MigrateShortcuts();
+        foreach (var g in Gardens)
+        {
+            g.Normalize();
+            g.Page = Math.Clamp(g.Page, 0, Pages.Count - 1);
+        }
+    }
+
+    /// <summary>Moves the quick-hide choice, the draw toggle and the first shortcuts of older versions into <see cref="Shortcuts"/>.</summary>
+    private void MigrateShortcuts()
+    {
+        if (QuickHideTrigger is { } trigger)
+        {
+            var q = Shortcuts.QuickHide;
+            q.Button = MouseButtonChoice.Left;
+            q.Click = ClickKind.DoubleClick;
+            q.Enabled = trigger != Models.QuickHideTrigger.Off;
+            q.Modifiers = trigger switch
+            {
+                Models.QuickHideTrigger.CtrlDoubleClick => "Ctrl",
+                Models.QuickHideTrigger.ShiftDoubleClick => "Shift",
+                Models.QuickHideTrigger.AltDoubleClick => "Alt",
+                _ => "",
+            };
+            QuickHideTrigger = null;
+        }
+        if (DrawToCreate is { } draw)
+        {
+            Shortcuts.DrawGarden.Enabled = draw;
+            DrawToCreate = null;
+        }
+        if (Hotkeys is { } keys)
+        {
+            if (keys.Peek is not null) Shortcuts.Peek = keys.Peek;
+            if (keys.Search is not null) Shortcuts.Search = keys.Search;
+            if (keys.NextPage is not null) Shortcuts.NextPage = keys.NextPage;
+            if (keys.PreviousPage is not null) Shortcuts.PreviousPage = keys.PreviousPage;
+            Hotkeys = null;
+        }
+    }
 
     /// <summary>v0.1–v0.2 hid grouped files with the Hidden attribute; these get un-hidden on start.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? HiddenByJardines { get; set; }

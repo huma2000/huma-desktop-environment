@@ -63,12 +63,16 @@ public partial class App : Application
         _hook = new DesktopMouseHook(Dispatcher, _manager);
         _hook.Install();
 
+        Hotkeys.Initialize(_manager);
+        _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
+
         // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.
         SessionEnding += (_, _) => _manager.OnSessionEnding();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Hotkeys.Shutdown();
         _hook?.Dispose();
         _watcher?.Dispose();
         _manager?.Shutdown();

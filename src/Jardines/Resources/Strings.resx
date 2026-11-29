@@ -11,13 +11,6 @@
   <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Turn off desktop "Auto arrange icons" (needed for gardens)</value></data>
   <data name="ShowGardens" xml:space="preserve"><value>Show gardens and icons</value></data>
   <data name="HideGardens" xml:space="preserve"><value>Hide gardens and icons</value></data>
-  <data name="QuickHideMenu" xml:space="preserve"><value>Quick-hide on the desktop</value></data>
-  <data name="TriggerCtrl" xml:space="preserve"><value>Ctrl + double-click</value></data>
-  <data name="TriggerShift" xml:space="preserve"><value>Shift + double-click</value></data>
-  <data name="TriggerAlt" xml:space="preserve"><value>Alt + double-click</value></data>
-  <data name="TriggerPlain" xml:space="preserve"><value>Double-click (no key)</value></data>
-  <data name="TriggerOff" xml:space="preserve"><value>Off</value></data>
-  <data name="DrawToCreate" xml:space="preserve"><value>Right-drag on the desktop draws a new garden</value></data>
   <data name="PushIconsAside" xml:space="preserve"><value>Move icons out of a garden's way</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
@@ -165,6 +158,141 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="RulesHint" xml:space="preserve"><value>File types that go straight into this garden, e.g. .pdf, .docx, {0}</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
   <data name="LabelLinesSetting" xml:space="preserve"><value>Lines per name</value></data>
+  <data name="TabsMenu" xml:space="preserve"><value>Tabs</value></data>
+  <data name="FirstTabName" xml:space="preserve"><value>Main</value></data>
+  <data name="TabNumber" xml:space="preserve"><value>Tab {0}</value></data>
+  <data name="TabTooltip" xml:space="preserve"><value>Click to show it · double-click to rename · drop desktop icons here to move them into this tab</value></data>
+  <data name="NewTabMenu" xml:space="preserve"><value>New tab…</value></data>
+  <data name="RenameTabMenu" xml:space="preserve"><value>Rename tab…</value></data>
+  <data name="DeleteTabMenu" xml:space="preserve"><value>Delete tab</value></data>
+  <data name="NewTabTitle" xml:space="preserve"><value>New tab</value></data>
+  <data name="RenameTabTitle" xml:space="preserve"><value>Rename tab</value></data>
+  <data name="TabNameLabel" xml:space="preserve"><value>Tab name:</value></data>
+  <data name="ConfirmDeleteTab" xml:space="preserve"><value>Delete the tab “{0}”? Its icons move to “{1}”.</value></data>
+  <data name="TabsHint" xml:space="preserve"><value>Only the selected tab’s icons are shown; the others wait off screen. Select a tab here to show it.</value></data>
+  <data name="PagesMenu" xml:space="preserve"><value>Desktop pages</value></data>
+  <data name="PagesHeading" xml:space="preserve"><value>Desktop pages</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="PageLabel" xml:space="preserve"><value>Desktop page</value></data>
+  <data name="MoveToPageMenu" xml:space="preserve"><value>Move to page</value></data>
+  <data name="NewPageMenu" xml:space="preserve"><value>New page…</value></data>
+  <data name="NewPageTitle" xml:space="preserve"><value>New desktop page</value></data>
+  <data name="PageNameLabel" xml:space="preserve"><value>Page name:</value></data>
+  <data name="RenamePageMenu" xml:space="preserve"><value>Rename this page…</value></data>
+  <data name="RenamePageTitle" xml:space="preserve"><value>Rename page</value></data>
+  <data name="DeletePageMenu" xml:space="preserve"><value>Delete this page</value></data>
+  <data name="ConfirmDeletePage" xml:space="preserve"><value>Delete the page “{0}”? Its gardens move to “{1}”.</value></data>
+  <data name="WheelSwitchesPages" xml:space="preserve"><value>Mouse wheel or touchpad swipe on empty desktop switches pages</value></data>
+  <data name="PagesHint" xml:space="preserve"><value>Each garden lives on one page; loose desktop icons show on every page. Double-click a page to go to it.</value></data>
+  <data name="CurrentPageMark" xml:space="preserve"><value>(shown)</value></data>
+  <data name="PeekMenu" xml:space="preserve"><value>Peek at gardens</value></data>
+  <data name="EndPeekMenu" xml:space="preserve"><value>End peek</value></data>
+  <data name="SearchMenu" xml:space="preserve"><value>Search gardens…</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search all gardens</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: open · {1}: show in its garden · {2}: close</value></data>
+  <data name="HotkeyPeek" xml:space="preserve"><value>Peek at gardens</value></data>
+  <data name="HotkeySearch" xml:space="preserve"><value>Search gardens</value></data>
+  <data name="HotkeyNextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="HotkeyPreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="HotkeyNone" xml:space="preserve"><value>(none)</value></data>
+  <data name="HotkeyInUse" xml:space="preserve"><value>In use by another app</value></data>
+  <data name="HotkeyPress" xml:space="preserve"><value>Press the keys…</value></data>
+  <data name="HotkeyNeedsModifier" xml:space="preserve"><value>Add Ctrl, Alt or Win</value></data>
+  <data name="SettingsRules" xml:space="preserve"><value>Rules</value></data>
+  <data name="EditRulesButton" xml:space="preserve"><value>Edit rules…</value></data>
+  <data name="RulesCount" xml:space="preserve"><value>{0} rule(s)</value></data>
+  <data name="RulesOrderHint" xml:space="preserve"><value>Rules are tried from the top; the first one that matches decides. Move rules up or down to change their priority.</value></data>
+  <data name="AddRuleButton" xml:space="preserve"><value>Add rule</value></data>
+  <data name="MoveUpButton" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDownButton" xml:space="preserve"><value>Move down</value></data>
+  <data name="RenameButton" xml:space="preserve"><value>Rename…</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="ClearButton" xml:space="preserve"><value>Clear</value></data>
+  <data name="RuleEnabled" xml:space="preserve"><value>Rule enabled</value></data>
+  <data name="RuleGarden" xml:space="preserve"><value>Send to garden</value></data>
+  <data name="RuleTab" xml:space="preserve"><value>Tab</value></data>
+  <data name="RuleTabShown" xml:space="preserve"><value>The tab shown at the time</value></data>
+  <data name="RuleWhen" xml:space="preserve"><value>When all of these match</value></data>
+  <data name="RuleKind" xml:space="preserve"><value>Type</value></data>
+  <data name="RuleKindAny" xml:space="preserve"><value>Files and folders</value></data>
+  <data name="RuleKindFiles" xml:space="preserve"><value>Files only</value></data>
+  <data name="RuleKindFolders" xml:space="preserve"><value>Folders only</value></data>
+  <data name="RuleExtensions" xml:space="preserve"><value>Extensions</value></data>
+  <data name="RuleNamePattern" xml:space="preserve"><value>Name matches</value></data>
+  <data name="RuleNamePatternHint" xml:space="preserve"><value>Wildcards: * any text, ? one character. Several patterns separated by ; (e.g. invoice*;*receipt*)</value></data>
+  <data name="RuleRegex" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="RegexInvalid" xml:space="preserve"><value>Not a valid regular expression</value></data>
+  <data name="RuleSize" xml:space="preserve"><value>Size</value></data>
+  <data name="RuleModified" xml:space="preserve"><value>Last modified</value></data>
+  <data name="RuleDateAny" xml:space="preserve"><value>Any time</value></data>
+  <data name="RuleDateWithin" xml:space="preserve"><value>In the last</value></data>
+  <data name="RuleDateOlder" xml:space="preserve"><value>More than</value></data>
+  <data name="RuleDaysUnit" xml:space="preserve"><value>days</value></data>
+  <data name="RuleWithinDaysShort" xml:space="preserve"><value>last {0} days</value></data>
+  <data name="RuleOlderDaysShort" xml:space="preserve"><value>older than {0} days</value></data>
+  <data name="RuleNoConditions" xml:space="preserve"><value>(no conditions: never matches)</value></data>
+  <data name="RuleMissingGarden" xml:space="preserve"><value>(deleted garden)</value></data>
+  <data name="RuleHint" xml:space="preserve"><value>Empty fields are ignored. Rules apply to new desktop items as they appear, and to existing ones with “Apply sorting rules now”.</value></data>
+  <data name="SettingsShortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="ShortcutsMenu" xml:space="preserve"><value>Shortcuts…</value></data>
+  <data name="DrawGardensMenu" xml:space="preserve"><value>Draw gardens with the mouse ({0})</value></data>
+  <data name="ShortcutsGlobalHeading" xml:space="preserve"><value>Keyboard shortcuts that work everywhere</value></data>
+  <data name="ShortcutsGlobalHint" xml:space="preserve"><value>Click a box and press the keys. These work in every app, so they need Ctrl, Alt or Win (or a function key). Jardines tells you when another app already uses one.</value></data>
+  <data name="HotkeyToggleGardens" xml:space="preserve"><value>Show or hide gardens and icons</value></data>
+  <data name="HotkeyNewGarden" xml:space="preserve"><value>New garden</value></data>
+  <data name="HotkeyOpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="HotkeyDuplicate" xml:space="preserve"><value>Same as “{0}”</value></data>
+  <data name="ShortcutsPeekHeading" xml:space="preserve"><value>While peeking</value></data>
+  <data name="ShortcutEndPeek" xml:space="preserve"><value>End peek</value></data>
+  <data name="ShortcutClickOutsideEndsPeek" xml:space="preserve"><value>Clicking outside the gardens ends peek</value></data>
+  <data name="ShortcutsSearchHeading" xml:space="preserve"><value>Search box</value></data>
+  <data name="ShortcutSearchOpen" xml:space="preserve"><value>Open the item</value></data>
+  <data name="ShortcutSearchReveal" xml:space="preserve"><value>Show it in its garden</value></data>
+  <data name="ShortcutSearchClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ShortcutSearchNext" xml:space="preserve"><value>Next result</value></data>
+  <data name="ShortcutSearchPrevious" xml:space="preserve"><value>Previous result</value></data>
+  <data name="ShortcutsMouseHeading" xml:space="preserve"><value>The mouse on empty desktop space</value></data>
+  <data name="ShortcutQuickHide" xml:space="preserve"><value>Show or hide gardens and icons</value></data>
+  <data name="ShortcutDrawGarden" xml:space="preserve"><value>Draw a new garden</value></data>
+  <data name="ShortcutDrawCancel" xml:space="preserve"><value>Cancel drawing</value></data>
+  <data name="ShortcutPageWheelKeys" xml:space="preserve"><value>Keys to hold for the wheel to switch pages</value></data>
+  <data name="ShortcutInvertPageWheel" xml:space="preserve"><value>Reverse the direction of page switching</value></data>
+  <data name="ShortcutWheelRows" xml:space="preserve"><value>Rows a scrolling garden moves per wheel notch</value></data>
+  <data name="GestureEnabled" xml:space="preserve"><value>On</value></data>
+  <data name="GestureDragSuffix" xml:space="preserve"><value>+ drag</value></data>
+  <data name="ClickKindDouble" xml:space="preserve"><value>Double-click</value></data>
+  <data name="ClickKindSingle" xml:space="preserve"><value>Click</value></data>
+  <data name="MouseButtonLeft" xml:space="preserve"><value>Left button</value></data>
+  <data name="MouseButtonRight" xml:space="preserve"><value>Right button</value></data>
+  <data name="MouseButtonMiddle" xml:space="preserve"><value>Middle button</value></data>
+  <data name="MouseButtonX1" xml:space="preserve"><value>Back button (X1)</value></data>
+  <data name="MouseButtonX2" xml:space="preserve"><value>Forward button (X2)</value></data>
+  <data name="GestureOff" xml:space="preserve"><value>off</value></data>
+  <data name="GestureDrag" xml:space="preserve"><value>drag with the {0}</value></data>
+  <data name="GestureClick" xml:space="preserve"><value>click with the {0}</value></data>
+  <data name="GestureDoubleClick" xml:space="preserve"><value>double-click with the {0}</value></data>
+  <data name="GestureClash" xml:space="preserve"><value>Showing/hiding and drawing use the same button and keys: only one of them will work.</value></data>
+  <data name="GestureLeftDrag" xml:space="preserve"><value>Dragging with the left button and no keys is how you select desktop icons; drawing gardens that way would replace it.</value></data>
+  <data name="GestureLeftClick" xml:space="preserve"><value>A plain left click on the desktop happens all the time; showing/hiding on it would get in the way.</value></data>
+  <data name="ShortcutsKeysHeading" xml:space="preserve"><value>Keys held with the mouse</value></data>
+  <data name="ShortcutsKeysHint" xml:space="preserve"><value>Leave all boxes unticked to switch a feature off.</value></data>
+  <data name="ShortcutFreeMove" xml:space="preserve"><value>Move or resize a garden without snapping</value></data>
+  <data name="ShortcutDropCopy" xml:space="preserve"><value>Copy when dropping files on a garden</value></data>
+  <data name="ShortcutDropMove" xml:space="preserve"><value>Move when dropping files on a garden</value></data>
+  <data name="ShortcutExtendedMenu" xml:space="preserve"><value>Extended Windows menu on drawn icons</value></data>
+  <data name="ShortcutsGardensHeading" xml:space="preserve"><value>Gardens</value></data>
+  <data name="ShortcutTitleDoubleClick" xml:space="preserve"><value>Double-clicking a garden’s title</value></data>
+  <data name="ShortcutTabDoubleClick" xml:space="preserve"><value>Double-clicking a tab</value></data>
+  <data name="ActionRollUp" xml:space="preserve"><value>Roll up / unroll</value></data>
+  <data name="ActionRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="ActionOpenSettings" xml:space="preserve"><value>Open its settings</value></data>
+  <data name="ActionNothing" xml:space="preserve"><value>Nothing</value></data>
+  <data name="ShortcutHoverOpens" xml:space="preserve"><value>Hovering over a rolled-up garden opens it for a look</value></data>
+  <data name="ShortcutHoverDelay" xml:space="preserve"><value>Wait before opening on hover</value></data>
+  <data name="HoverDelayNone" xml:space="preserve"><value>No delay</value></data>
+  <data name="Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="ResetShortcuts" xml:space="preserve"><value>Reset all shortcuts</value></data>
+  <data name="ConfirmResetShortcuts" xml:space="preserve"><value>Put every shortcut and mouse gesture back to how Jardines comes?</value></data>
   <data name="OK" xml:space="preserve"><value>OK</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

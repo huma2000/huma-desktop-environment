@@ -6,7 +6,8 @@ namespace Jardines.Services;
 
 /// <summary>
 /// Files dropped onto a portal garden are copied or moved into its folder, with Explorer's rules:
-/// move on the same drive, copy to another drive, Ctrl forces a copy and Shift a move.
+/// move on the same drive, copy to another drive; the keys set in the shortcuts (Ctrl and Shift by
+/// default) force a copy or a move.
 /// The work is done by the shell (progress, "replace or skip" questions, undo with Ctrl+Z in Explorer).
 /// </summary>
 public static class PortalDrop
@@ -15,7 +16,9 @@ public static class PortalDrop
         data.GetDataPresent(DataFormats.FileDrop) ? data.GetData(DataFormats.FileDrop) as string[] : null;
 
     /// <summary>What dropping these files into <paramref name="targetDir"/> would do.</summary>
-    public static DragDropEffects Choose(string[] sources, string targetDir, DragDropKeyStates keys, DragDropEffects allowed)
+    /// <param name="forceCopy">The "copy" keys are held.</param>
+    /// <param name="forceMove">The "move" keys are held.</param>
+    public static DragDropEffects Choose(string[] sources, string targetDir, bool forceCopy, bool forceMove, DragDropEffects allowed)
     {
         if (sources.Length == 0 || !Directory.Exists(targetDir)) return DragDropEffects.None;
 
@@ -29,8 +32,8 @@ public static class PortalDrop
         }
 
         DragDropEffects wanted;
-        if ((keys & DragDropKeyStates.ControlKey) != 0) wanted = DragDropEffects.Copy;
-        else if ((keys & DragDropKeyStates.ShiftKey) != 0) wanted = DragDropEffects.Move;
+        if (forceCopy) wanted = DragDropEffects.Copy;
+        else if (forceMove) wanted = DragDropEffects.Move;
         else wanted = sources.All(s => Same(Path.GetPathRoot(Normalize(s)) ?? "", Path.GetPathRoot(target) ?? ""))
             ? DragDropEffects.Move
             : DragDropEffects.Copy;

@@ -66,7 +66,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition x:Name="TitleRight" Width="*" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- A garden with several tabs shows them here instead of its title. -->
+                        <StackPanel x:Name="TabStrip" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="Collapsed" />
+                        <StackPanel x:Name="TitleStack" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Image x:Name="TitleIconImage" Margin="0,0,6,0" Visibility="Collapsed"
                                    VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"

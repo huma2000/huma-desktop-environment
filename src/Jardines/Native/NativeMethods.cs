@@ -48,7 +48,7 @@ public static class NativeMethods
     public static readonly IntPtr HWND_TOP = IntPtr.Zero;
     public const uint SMTO_NORMAL = 0;
     public const uint ULW_ALPHA = 2;
-    public const int VK_LBUTTON = 0x01, VK_RBUTTON = 0x02, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
+    public const int VK_LBUTTON = 0x01, VK_RBUTTON = 0x02, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12, VK_LWIN = 0x5B, VK_RWIN = 0x5C;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct SIZE { public int cx, cy; }
@@ -210,6 +210,7 @@ public static class NativeMethods
     public const int WM_RBUTTONDOWN = 0x0204;
     public const int WM_RBUTTONUP = 0x0205;
     public const int WM_MOUSEWHEEL = 0x020A;
+    public const int WM_MOUSEHWHEEL = 0x020E;
     public const uint LLMHF_INJECTED = 0x1;
     public const int VK_ESCAPE = 0x1B;
     public const int SM_CXDRAG = 68;

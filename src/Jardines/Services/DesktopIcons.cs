@@ -93,6 +93,16 @@ public sealed class DesktopIcons
         if (hr != 0) Log.Error($"Positioning desktop icons failed: 0x{hr:X8}");
     }
 
+    /// <summary>Selects one desktop icon (and only that one), like clicking it.</summary>
+    public void Select(string name)
+    {
+        using var snap = Snapshot();
+        if (snap?.ByName.GetValueOrDefault(name) is not { } icon || View is not { } view) return;
+        const uint SVSI_SELECT = 0x1, SVSI_DESELECTOTHERS = 0x4, SVSI_ENSUREVISIBLE = 0x8, SVSI_FOCUSED = 0x10;
+        view.SelectAndPositionItems(1, new[] { icon.Pidl }, new[] { icon.Position },
+            SVSI_SELECT | SVSI_DESELECTOTHERS | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
+    }
+
     /// <summary>Explorer's "Auto arrange icons" / "Align icons to grid", or null if unknown.</summary>
     public (bool AutoArrange, bool SnapToGrid)? GetArrangeFlags()
     {

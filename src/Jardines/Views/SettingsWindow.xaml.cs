@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Jardines.Models;
 using Jardines.Services;
@@ -18,6 +19,7 @@ public partial class SettingsWindow : Window
 
     private readonly GardenManager _manager;
     private GardenModel? _garden;
+    private SortRule? _rule;
     /// <summary>Filling the controls: their change events must not write back. True until set up (XAML loading fires them too).</summary>
     private bool _loading = true;
 
@@ -27,8 +29,16 @@ public partial class SettingsWindow : Window
         _manager = manager;
         Localize();
         LoadGeneral();
+        BuildShortcutsPage();
         RefreshGardenList(null);
-        Activated += (_, _) => RefreshGardenList(_garden); // gardens may have been added or deleted meanwhile
+        LoadRules(null);
+        Activated += (_, _) =>
+        {
+            // Gardens, pages or rules may have changed meanwhile (menus, drawing a garden…).
+            RefreshGardenList(_garden);
+            LoadRules(_rule);
+            LoadPages();
+        };
         Closed += (_, _) => _open = null;
     }
 
@@ -44,6 +54,22 @@ public partial class SettingsWindow : Window
         if (!_open.IsVisible) _open.Show();
         if (_open.WindowState == WindowState.Minimized) _open.WindowState = WindowState.Normal;
         _open.Activate();
+    }
+
+    /// <summary>Opens the Rules tab, on a rule for this garden (a new one if it has none).</summary>
+    public static void OpenRules(GardenManager manager, GardenModel garden)
+    {
+        Open(manager);
+        var w = _open!;
+        w.Tabs.SelectedItem = w.RulesTab;
+        var rule = manager.Config.Rules.FirstOrDefault(r => r.Garden == garden.Id);
+        if (rule is null)
+        {
+            rule = new SortRule { Garden = garden.Id, Kind = RuleKind.Files };
+            manager.Config.Rules.Add(rule);
+            manager.RequestSave();
+        }
+        w.LoadRules(rule);
     }
 
     // ------------------------------------------------------------ helpers
@@ -74,10 +100,8 @@ public partial class SettingsWindow : Window
         L_Theme.Text = Loc.Get("ThemeMenu");
         StartWithWindowsBox.Content = Loc.Get("StartWithWindows");
         H_Desktop.Text = Loc.Get("SettingsDesktop");
-        L_QuickHide.Text = Loc.Get("QuickHideMenu");
         L_DesktopIconSize.Text = Loc.Get("DesktopIconSize");
         T_DesktopIconSizeHint.Text = Loc.Get("DesktopIconSizeHint");
-        DrawToCreateBox.Content = Loc.Get("DrawToCreate");
         PushAsideBox.Content = Loc.Get("PushIconsAside");
         H_Snapping.Text = Loc.Get("SnappingMenu");
         SnapEdgesBox.Content = Loc.Get("SnapToEdges");
@@ -97,7 +121,6 @@ public partial class SettingsWindow : Window
         T_IconStyleHint.Text = Loc.Get("IconStyleHint");
         L_Overflow.Text = Loc.Get("OverflowMenu");
         L_Rules.Text = Loc.Get("AutoSortRulesTitle");
-        T_RulesHint.Text = Loc.Format("RulesHint", Loc.Get("FolderKeyword"));
         H_Look.Text = Loc.Get("AppearanceMenu");
         L_Color.Text = Loc.Get("Color");
         L_Opacity.Text = Loc.Get("Opacity");
@@ -117,6 +140,42 @@ public partial class SettingsWindow : Window
         ShowLabelsBox.Content = Loc.Get("ShowLabels");
         L_LabelLines.Text = Loc.Get("LabelLinesSetting");
         DeleteButton.Content = Loc.Get("DeleteGarden");
+
+        H_Pages.Text = Loc.Get("PagesHeading");
+        WheelPagesBox.Content = Loc.Get("WheelSwitchesPages");
+        AddPageButton.Content = Loc.Get("NewPageMenu");
+        RenamePageButton.Content = Loc.Get("RenameButton");
+        DeletePageButton.Content = Loc.Get("DeleteButton");
+        T_PagesHint.Text = Loc.Get("PagesHint");
+
+        L_Page.Text = Loc.Get("PageLabel");
+        EditRulesButton.Content = Loc.Get("EditRulesButton");
+        H_Tabs.Text = Loc.Get("TabsMenu");
+        AddTabButton.Content = Loc.Get("NewTabMenu");
+        RenameTabButton.Content = Loc.Get("RenameButton");
+        DeleteTabButton.Content = Loc.Get("DeleteButton");
+        T_TabsHint.Text = Loc.Get("TabsHint");
+
+        RulesTab.Header = Loc.Get("SettingsRules");
+        T_RulesOrder.Text = Loc.Get("RulesOrderHint");
+        AddRuleButton.Content = Loc.Get("AddRuleButton");
+        DeleteRuleButton.Content = Loc.Get("DeleteButton");
+        RuleUpButton.Content = Loc.Get("MoveUpButton");
+        RuleDownButton.Content = Loc.Get("MoveDownButton");
+        ApplyRulesButton.Content = Loc.Get("ApplyRules");
+        RuleEnabledBox.Content = Loc.Get("RuleEnabled");
+        L_RuleGarden.Text = Loc.Get("RuleGarden");
+        L_RuleTab.Text = Loc.Get("RuleTab");
+        H_RuleWhen.Text = Loc.Get("RuleWhen");
+        L_RuleKind.Text = Loc.Get("RuleKind");
+        L_RuleExtensions.Text = Loc.Get("RuleExtensions");
+        L_RulePattern.Text = Loc.Get("RuleNamePattern");
+        T_RulePatternHint.Text = Loc.Get("RuleNamePatternHint");
+        L_RuleRegex.Text = Loc.Get("RuleRegex");
+        L_RuleSize.Text = Loc.Get("RuleSize");
+        L_RuleDate.Text = Loc.Get("RuleModified");
+        L_RuleDays.Text = Loc.Get("RuleDaysUnit");
+        T_RuleHint.Text = Loc.Get("RuleHint");
     }
 
     // ------------------------------------------------------------ General tab
@@ -134,24 +193,71 @@ public partial class SettingsWindow : Window
         Select(ThemeBox, c.Theme);
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled;
 
-        Fill(QuickHideBox, new[]
-        {
-            ("TriggerCtrl", QuickHideTrigger.CtrlDoubleClick), ("TriggerShift", QuickHideTrigger.ShiftDoubleClick),
-            ("TriggerAlt", QuickHideTrigger.AltDoubleClick), ("TriggerPlain", QuickHideTrigger.DoubleClick), ("TriggerOff", QuickHideTrigger.Off),
-        }.Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
-        Select(QuickHideBox, c.QuickHideTrigger);
 
         Fill(DesktopIconSizeBox, new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 96) }.Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
         Select(DesktopIconSizeBox, _manager.DesktopIconSize);
 
-        DrawToCreateBox.IsChecked = c.DrawToCreate;
         PushAsideBox.IsChecked = c.PushIconsAside;
         SnapEdgesBox.IsChecked = c.SnapToEdges;
         SnapGardensBox.IsChecked = c.SnapToGardens;
         SnapGridBox.IsChecked = c.SnapToGrid;
         GridSizeSlider.Value = Math.Clamp(c.GridSize, 4, 64);
         GridSizeText.Text = $"{GridSizeSlider.Value:0}";
+        WheelPagesBox.IsChecked = c.WheelSwitchesPages;
         _loading = false;
+        LoadPages();
+    }
+
+    private void LoadPages()
+    {
+        var selected = PageList.SelectedIndex;
+        PageList.Items.Clear();
+        for (var i = 0; i < _manager.Config.Pages.Count; i++)
+        {
+            var current = i == _manager.Config.CurrentPage ? "  " + Loc.Get("CurrentPageMark") : "";
+            PageList.Items.Add(new ListBoxItem { Content = _manager.PageName(i) + current, Tag = i });
+        }
+        PageList.SelectedIndex = Math.Clamp(selected < 0 ? _manager.Config.CurrentPage : selected, 0, PageList.Items.Count - 1);
+        DeletePageButton.IsEnabled = _manager.Config.Pages.Count > 1;
+    }
+
+    private int SelectedPage => PageList.SelectedItem is ListBoxItem { Tag: int i } ? i : _manager.Config.CurrentPage;
+
+    private void OnAddPage(object sender, RoutedEventArgs e)
+    {
+        var name = InputDialog.Prompt(Loc.Get("NewPageTitle"), Loc.Get("PageNameLabel"), Loc.Format("PageNumber", _manager.Config.Pages.Count + 1));
+        if (string.IsNullOrWhiteSpace(name)) return;
+        _manager.AddPage(name.Trim());
+        LoadPages();
+        LoadGarden(_garden);
+    }
+
+    private void OnRenamePage(object sender, RoutedEventArgs e)
+    {
+        var page = SelectedPage;
+        var name = InputDialog.Prompt(Loc.Get("RenamePageTitle"), Loc.Get("PageNameLabel"), _manager.PageName(page));
+        if (string.IsNullOrWhiteSpace(name)) return;
+        _manager.RenamePage(page, name.Trim());
+        LoadPages();
+        LoadGarden(_garden);
+    }
+
+    private void OnDeletePage(object sender, RoutedEventArgs e)
+    {
+        var page = SelectedPage;
+        var into = _manager.PageName(page == 0 ? 1 : page - 1);
+        if (MessageBox.Show(this, Loc.Format("ConfirmDeletePage", _manager.PageName(page), into), "Jardines",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _manager.DeletePage(page);
+        LoadPages();
+        LoadGarden(_garden);
+    }
+
+    /// <summary>Double-click a page to go to it.</summary>
+    private void OnPageDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        _manager.SetPage(SelectedPage);
+        LoadPages();
     }
 
     private void OnGeneralChanged(object sender, RoutedEventArgs e)
@@ -172,15 +278,14 @@ public partial class SettingsWindow : Window
             Theme.Apply(theme);
         }
         if (StartWithWindowsBox.IsChecked != StartupRegistration.IsEnabled) StartupRegistration.Set(StartWithWindowsBox.IsChecked == true);
-        if (QuickHideBox.SelectedItem is ComboBoxItem { Tag: QuickHideTrigger trigger }) c.QuickHideTrigger = trigger;
         if (DesktopIconSizeBox.SelectedItem is ComboBoxItem { Tag: int size } && size != _manager.DesktopIconSize) _manager.SetDesktopIconSize(size);
 
-        c.DrawToCreate = DrawToCreateBox.IsChecked == true;
         c.PushIconsAside = PushAsideBox.IsChecked == true;
         c.SnapToEdges = SnapEdgesBox.IsChecked == true;
         c.SnapToGardens = SnapGardensBox.IsChecked == true;
         c.SnapToGrid = SnapGridBox.IsChecked == true;
         c.GridSize = (int)GridSizeSlider.Value;
+        c.WheelSwitchesPages = WheelPagesBox.IsChecked == true;
         GridSizeText.Text = $"{c.GridSize}";
         _manager.RequestSave();
     }
@@ -223,14 +328,22 @@ public partial class SettingsWindow : Window
         RolledUpBox.IsChecked = g.IsRolledUp;
         LockedBox.IsChecked = g.Locked;
 
-        foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, T_RulesHint })
+        foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, TabsSection })
             row.Visibility = portal ? Visibility.Collapsed : Visibility.Visible;
+        Fill(PageBox, Enumerable.Range(0, _manager.Config.Pages.Count).Select(i => (_manager.PageName(i), (object)i)));
+        Select(PageBox, g.Page);
+        var ruleCount = _manager.Config.Rules.Count(r => r.Garden == g.Id);
+        RulesSummary.Text = Loc.Format("RulesCount", ruleCount);
+        TabList.Items.Clear();
+        for (var i = 0; i < g.Tabs.Count; i++)
+            TabList.Items.Add(new ListBoxItem { Content = GardenManager.TabName(g, i) + $"  ({g.Tabs[i].Items.Count})", Tag = i });
+        TabList.SelectedIndex = g.ActiveTab;
+        DeleteTabButton.IsEnabled = g.Tabs.Count > 1;
         Fill(IconStyleBox, GardenOptions.IconStyles.Select(s => (Loc.Get(s.Key), (object)s.Value)));
         Select(IconStyleBox, g.IconStyle);
         Fill(OverflowBox, GardenOptions.Overflows.Select(o => (Loc.Get(o.Key), (object)o.Value)));
         Select(OverflowBox, g.EffectiveOverflow);
         OverflowBox.IsEnabled = !g.Locked && g.IconStyle == GardenIconStyle.Desktop;
-        RulesBox.Text = GardenOptions.FormatRules(g.AutoCollect);
 
         Fill(ColorBox, GardenOptions.Palette.Select(p => (Loc.Get(p.Key), (object)p.Value)));
         if (!GardenOptions.Palette.Any(p => string.Equals(p.Value, g.Color, StringComparison.OrdinalIgnoreCase)))
@@ -280,6 +393,8 @@ public partial class SettingsWindow : Window
             if (GardenList.SelectedItem is ListBoxItem item) item.Content = ListName(g);
         }
 
+        if (PageBox.SelectedItem is ComboBoxItem { Tag: int page } && page != g.Page) _manager.MoveGardenToPage(g, page);
+
         var wasRolledUp = g.IsRolledUp;
         g.IsRolledUp = RolledUpBox.IsChecked == true;
         if (wasRolledUp && !g.IsRolledUp && g.Kind == GardenKind.Standard) _manager.PushAsideSoon(g);
@@ -317,14 +432,209 @@ public partial class SettingsWindow : Window
         if (sender != TitleBox) LoadGarden(g);
     }
 
-    private void OnRulesCommitted(object sender, RoutedEventArgs e)
+    private void OnEditRules(object sender, RoutedEventArgs e)
     {
-        if (_loading || _garden is not { } g) return;
-        var rules = GardenOptions.ParseRules(RulesBox.Text);
-        if (rules.SequenceEqual(g.AutoCollect)) return;
-        g.AutoCollect = rules;
-        RulesBox.Text = GardenOptions.FormatRules(rules);
+        if (_garden is { } g) OpenRules(_manager, g);
+    }
+
+    private void OnTabSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || _garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index }) return;
+        _manager.SwitchTab(g, index); // shows that tab in the garden
+    }
+
+    private void OnAddTab(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g) return;
+        var name = InputDialog.Prompt(Loc.Get("NewTabTitle"), Loc.Get("TabNameLabel"), Loc.Format("TabNumber", g.Tabs.Count + 1));
+        if (string.IsNullOrWhiteSpace(name)) return;
+        _manager.AddTab(g, name.Trim());
+        LoadGarden(g);
+    }
+
+    private void OnRenameTab(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index }) return;
+        var name = InputDialog.Prompt(Loc.Get("RenameTabTitle"), Loc.Get("TabNameLabel"), GardenManager.TabName(g, index));
+        if (string.IsNullOrWhiteSpace(name)) return;
+        _manager.RenameTab(g, index, name.Trim());
+        LoadGarden(g);
+    }
+
+    private void OnDeleteTab(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index } || g.Tabs.Count < 2) return;
+        var into = GardenManager.TabName(g, index == 0 ? 1 : index - 1);
+        if (MessageBox.Show(this, Loc.Format("ConfirmDeleteTab", GardenManager.TabName(g, index), into), "Jardines",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _manager.DeleteTab(g, index);
+        LoadGarden(g);
+    }
+
+    // ------------------------------------------------------------ Rules tab
+
+    private IEnumerable<GardenModel> StandardGardens => _manager.Config.Gardens.Where(g => g.Kind == GardenKind.Standard);
+
+    private string GardenTitle(Guid id) =>
+        _manager.Config.Gardens.FirstOrDefault(g => g.Id == id)?.Title ?? Loc.Get("RuleMissingGarden");
+
+    private void LoadRules(SortRule? select)
+    {
+        _loading = true;
+        RuleList.Items.Clear();
+        foreach (var r in _manager.Config.Rules)
+        {
+            RuleList.Items.Add(new ListBoxItem
+            {
+                Content = new TextBlock { Text = RuleEngine.Describe(r, GardenTitle(r.Garden)), TextWrapping = TextWrapping.Wrap },
+                Tag = r,
+                Opacity = r.Enabled && RuleEngine.HasConditions(r) ? 1 : 0.5,
+            });
+        }
+        var target = select is not null && _manager.Config.Rules.Contains(select) ? select : _manager.Config.Rules.FirstOrDefault();
+        RuleList.SelectedItem = RuleList.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag == target);
+        _loading = false;
+        LoadRule(target);
+    }
+
+    private void OnRuleSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        LoadRule((RuleList.SelectedItem as ListBoxItem)?.Tag as SortRule);
+    }
+
+    private void LoadRule(SortRule? r)
+    {
+        _rule = r;
+        RuleEditor.Visibility = r is null ? Visibility.Collapsed : Visibility.Visible;
+        DeleteRuleButton.IsEnabled = RuleUpButton.IsEnabled = RuleDownButton.IsEnabled = r is not null;
+        if (r is null) return;
+
+        _loading = true;
+        RuleEnabledBox.IsChecked = r.Enabled;
+        Fill(RuleGardenBox, StandardGardens.Select(g => (g.Title, (object)g.Id)));
+        Select(RuleGardenBox, r.Garden);
+        var garden = StandardGardens.FirstOrDefault(g => g.Id == r.Garden);
+        Fill(RuleTabBox, new[] { (Loc.Get("RuleTabShown"), (object)Guid.Empty) }
+            .Concat((garden?.Tabs ?? new()).Select((t, i) => (GardenManager.TabName(garden!, i), (object)t.Id))));
+        Select(RuleTabBox, r.Tab ?? Guid.Empty);
+        RuleTabBox.IsEnabled = garden is { Tabs.Count: > 1 };
+
+        Fill(RuleKindBox, new[] { ("RuleKindAny", RuleKind.Any), ("RuleKindFiles", RuleKind.Files), ("RuleKindFolders", RuleKind.Folders) }
+            .Select(k => (Loc.Get(k.Item1), (object)k.Item2)));
+        Select(RuleKindBox, r.Kind);
+        RuleExtensionsBox.Text = string.Join(", ", r.Extensions);
+        RulePatternBox.Text = r.NamePattern ?? "";
+        RuleRegexBox.Text = r.Regex ?? "";
+        RuleMinSizeBox.Text = r.MinSizeKB?.ToString() ?? "";
+        RuleMaxSizeBox.Text = r.MaxSizeKB?.ToString() ?? "";
+
+        Fill(RuleDateBox, new[] { ("RuleDateAny", 0), ("RuleDateWithin", 1), ("RuleDateOlder", 2) }.Select(d => (Loc.Get(d.Item1), (object)d.Item2)));
+        var mode = r.ModifiedWithinDays is not null ? 1 : r.OlderThanDays is not null ? 2 : 0;
+        Select(RuleDateBox, mode);
+        RuleDaysBox.Text = (r.ModifiedWithinDays ?? r.OlderThanDays)?.ToString() ?? "";
+        RuleDaysBox.IsEnabled = mode != 0;
+        UpdateRegexStatus();
+        _loading = false;
+    }
+
+    private void OnRuleChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _rule is not { } r) return;
+        r.Enabled = RuleEnabledBox.IsChecked == true;
+        if (RuleGardenBox.SelectedItem is ComboBoxItem { Tag: Guid garden } && garden != r.Garden)
+        {
+            r.Garden = garden;
+            r.Tab = null; // tabs belong to the old garden
+        }
+        else if (RuleTabBox.SelectedItem is ComboBoxItem { Tag: Guid tab })
+        {
+            r.Tab = tab == Guid.Empty ? null : tab;
+        }
+        if (RuleKindBox.SelectedItem is ComboBoxItem { Tag: RuleKind kind }) r.Kind = kind;
+        CommitRuleTexts(r);
+        RuleSaved(r);
+    }
+
+    private void OnRuleTextCommitted(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _rule is not { } r) return;
+        CommitRuleTexts(r);
+        RuleSaved(r);
+    }
+
+    private void CommitRuleTexts(SortRule r)
+    {
+        r.Extensions = GardenOptions.ParseRules(RuleExtensionsBox.Text).Where(x => x != "folder").ToList();
+        r.NamePattern = string.IsNullOrWhiteSpace(RulePatternBox.Text) ? null : RulePatternBox.Text.Trim();
+        r.Regex = string.IsNullOrWhiteSpace(RuleRegexBox.Text) ? null : RuleRegexBox.Text.Trim();
+        r.MinSizeKB = long.TryParse(RuleMinSizeBox.Text.Trim(), out var min) && min >= 0 ? min : null;
+        r.MaxSizeKB = long.TryParse(RuleMaxSizeBox.Text.Trim(), out var max) && max >= 0 ? max : null;
+        var days = int.TryParse(RuleDaysBox.Text.Trim(), out var d) && d >= 0 ? d : (int?)null;
+        var mode = RuleDateBox.SelectedItem is ComboBoxItem { Tag: int m } ? m : 0;
+        r.ModifiedWithinDays = mode == 1 ? days ?? 7 : null;
+        r.OlderThanDays = mode == 2 ? days ?? 30 : null;
+    }
+
+    /// <summary>Saves and refreshes the list (and the editor, for fields that depend on others).</summary>
+    private void RuleSaved(SortRule r)
+    {
         _manager.RequestSave();
+        LoadRules(r);
+    }
+
+    private void OnRegexTyped(object sender, TextChangedEventArgs e) => UpdateRegexStatus();
+
+    private void UpdateRegexStatus()
+    {
+        var text = RuleRegexBox.Text.Trim();
+        var valid = text.Length == 0 || RuleEngine.IsValidRegex(text);
+        RuleRegexStatus.Text = valid ? "" : Loc.Get("RegexInvalid");
+        RuleRegexStatus.Foreground = Brushes.IndianRed;
+    }
+
+    private void OnAddRule(object sender, RoutedEventArgs e)
+    {
+        var garden = _garden is { Kind: GardenKind.Standard } g ? g : StandardGardens.FirstOrDefault();
+        if (garden is null) return;
+        var rule = new SortRule { Garden = garden.Id, Kind = RuleKind.Files };
+        _manager.Config.Rules.Add(rule);
+        _manager.RequestSave();
+        LoadRules(rule);
+    }
+
+    private void OnDeleteRule(object sender, RoutedEventArgs e)
+    {
+        if (_rule is not { } r) return;
+        var index = _manager.Config.Rules.IndexOf(r);
+        _manager.Config.Rules.Remove(r);
+        _manager.RequestSave();
+        LoadRules(_manager.Config.Rules.ElementAtOrDefault(Math.Max(0, index - 1)));
+    }
+
+    private void OnRuleUp(object sender, RoutedEventArgs e) => MoveRule(-1);
+
+    private void OnRuleDown(object sender, RoutedEventArgs e) => MoveRule(+1);
+
+    /// <summary>Rules are tried from the top: moving one changes its priority.</summary>
+    private void MoveRule(int by)
+    {
+        if (_rule is not { } r) return;
+        var rules = _manager.Config.Rules;
+        var i = rules.IndexOf(r);
+        var j = Math.Clamp(i + by, 0, rules.Count - 1);
+        if (i == j) return;
+        rules.RemoveAt(i);
+        rules.Insert(j, r);
+        _manager.RequestSave();
+        LoadRules(r);
+    }
+
+    private void OnApplyRules(object sender, RoutedEventArgs e)
+    {
+        if (_rule is { } r) CommitRuleTexts(r);
+        var moved = _manager.ApplyRulesNow();
+        ApplyRulesResult.Text = "  " + Loc.Format("RulesApplied", moved);
     }
 
     private void OnChooseIcon(object sender, RoutedEventArgs e)

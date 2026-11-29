@@ -52,16 +52,18 @@ What Jardines can do today, and what's planned.
 - [x] Per-garden icon size, labels and views for standard gardens: the "Drawn by Jardines" icon style (the real icons are parked; the Windows context menu, rename, drag in and out still work)
 - [x] Settings window (tray → Settings…, or a garden's menu), as an alternative to the context menus
 
-## Next up
+## Done in v0.8
+- [x] Richer rules: file/folder type, extensions, name wildcards, regular expressions, size range, modified within / older than N days; rules have a priority order and can target a tab (Settings → Rules)
+- [x] Tabs inside a garden: several groups of icons, one shown at a time (the others are parked); drop icons on a tab to move them there
+- [x] Desktop pages: each garden lives on a page; switch with the mouse wheel or a touchpad swipe on empty desktop, shortcuts or the tray
+- [x] "Peek" shortcut (Win+Alt+Space): gardens come above all windows, drawing their icons themselves; Esc, the shortcut or a click elsewhere ends it
+- [x] Search across all gardens, tabs, pages and portals (Win+Alt+J): open an item, or show it in its garden
+- [x] Every shortcut and mouse gesture is customizable (Settings → Shortcuts): global keys, the end-peek and search-box keys, the desktop mouse gestures (button, click or double-click, keys), the wheel, the keys held while moving or dropping, and title/tab double-click actions; with warnings for keys taken by other apps, duplicates and clashing gestures
 
-## Organization
-- [ ] Richer rules: name patterns, date ranges, file size, regex, rule priority
-- [ ] Tabs inside a garden (several groups in one garden)
-- [ ] Desktop pages: swipe between several full desktops of gardens
-- [ ] "Peek" hotkey that brings gardens above all windows temporarily
-- [ ] Search across all gardens
+- [x] Unit tests (xUnit, `dotnet test`): the rule engine, the config model and its migrations, config files, shortcut text
+
+## Next up
 
 ## Robustness
 - [ ] Installer / uninstaller
-- [ ] Unit tests for the rule engine and config handling
 - [ ] More languages

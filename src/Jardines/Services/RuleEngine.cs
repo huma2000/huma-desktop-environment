@@ -1,0 +1,138 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using Jardines.Models;
+
+namespace Jardines.Services;
+
+/// <summary>Decides which garden a desktop item goes to, from the rules in priority order.</summary>
+public static class RuleEngine
+{
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>What rules look at, read once per item.</summary>
+    public sealed record Facts(string Name, bool IsFolder, long SizeBytes, DateTime Modified)
+    {
+        public string Extension => IsFolder ? "" : Path.GetExtension(Name).ToLowerInvariant();
+    }
+
+    public static Facts? Read(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+                return new Facts(Path.GetFileName(path.TrimEnd('\\')), true, 0, Directory.GetLastWriteTime(path));
+            if (File.Exists(path))
+            {
+                var info = new FileInfo(path);
+                return new Facts(info.Name, false, info.Length, info.LastWriteTime);
+            }
+        }
+        catch
+        {
+            // Gone or not readable: no rule applies.
+        }
+        return null;
+    }
+
+    /// <summary>A rule needs at least one real condition; "any item" alone would swallow the desktop.</summary>
+    public static bool HasConditions(SortRule r) =>
+        r.Kind != RuleKind.Any || r.Extensions.Count > 0 || !string.IsNullOrWhiteSpace(r.NamePattern) ||
+        !string.IsNullOrWhiteSpace(r.Regex) || r.MinSizeKB is not null || r.MaxSizeKB is not null ||
+        r.ModifiedWithinDays is not null || r.OlderThanDays is not null;
+
+    public static bool Matches(SortRule r, Facts f, DateTime now)
+    {
+        if (!r.Enabled || !HasConditions(r)) return false;
+
+        if (r.Kind == RuleKind.Files && f.IsFolder) return false;
+        if (r.Kind == RuleKind.Folders && !f.IsFolder) return false;
+        if (r.Extensions.Count > 0 && !r.Extensions.Contains(f.Extension, StringComparer.OrdinalIgnoreCase)) return false;
+        if (!string.IsNullOrWhiteSpace(r.NamePattern) && !MatchesWildcards(r.NamePattern, f.Name)) return false;
+        if (!string.IsNullOrWhiteSpace(r.Regex) && !MatchesRegex(r.Regex, f.Name)) return false;
+
+        // Size limits only make sense for files.
+        if ((r.MinSizeKB is not null || r.MaxSizeKB is not null) && f.IsFolder) return false;
+        if (r.MinSizeKB is { } min && f.SizeBytes < min * 1024) return false;
+        if (r.MaxSizeKB is { } max && f.SizeBytes > max * 1024) return false;
+
+        var age = now - f.Modified;
+        if (r.ModifiedWithinDays is { } within && age > TimeSpan.FromDays(within)) return false;
+        if (r.OlderThanDays is { } older && age < TimeSpan.FromDays(older)) return false;
+        return true;
+    }
+
+    /// <summary>The first enabled rule (in priority order) that matches and whose garden still exists.</summary>
+    public static SortRule? FirstMatch(IEnumerable<SortRule> rules, Facts f, DateTime now, Func<Guid, bool> gardenExists) =>
+        rules.FirstOrDefault(r => gardenExists(r.Garden) && Matches(r, f, now));
+
+    /// <summary>"invoice*;*report*" — any of the patterns, against the whole name, ignoring case.</summary>
+    public static bool MatchesWildcards(string patterns, string name)
+    {
+        foreach (var p in patterns.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var regex = "^" + System.Text.RegularExpressions.Regex.Escape(p).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, regex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout))
+                return true;
+        }
+        return false;
+    }
+
+    public static bool MatchesRegex(string pattern, string name)
+    {
+        try
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(name, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout);
+        }
+        catch (ArgumentException)
+        {
+            return false; // invalid pattern: the settings window points it out
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
+
+    public static bool IsValidRegex(string pattern)
+    {
+        try
+        {
+            _ = new Regex(pattern, RegexOptions.None, RegexTimeout);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Turns the per-garden extension lists of older versions into rules (keeping their order).</summary>
+    public static List<SortRule> FromLegacy(GardenModel garden)
+    {
+        var rules = new List<SortRule>();
+        if (garden.AutoCollect is not { Count: > 0 } legacy) return rules;
+        var extensions = legacy.Where(r => r != "folder").ToList();
+        if (extensions.Count > 0) rules.Add(new SortRule { Garden = garden.Id, Kind = RuleKind.Files, Extensions = extensions });
+        if (legacy.Contains("folder")) rules.Add(new SortRule { Garden = garden.Id, Kind = RuleKind.Folders });
+        return rules;
+    }
+
+    /// <summary>A short description for the list of rules.</summary>
+    public static string Describe(SortRule r, string gardenTitle)
+    {
+        var parts = new List<string>();
+        if (r.Kind == RuleKind.Files) parts.Add(Loc.Get("RuleKindFiles"));
+        if (r.Kind == RuleKind.Folders) parts.Add(Loc.Get("RuleKindFolders"));
+        if (r.Extensions.Count > 0) parts.Add(string.Join(" ", r.Extensions));
+        if (!string.IsNullOrWhiteSpace(r.NamePattern)) parts.Add($"\"{r.NamePattern}\"");
+        if (!string.IsNullOrWhiteSpace(r.Regex)) parts.Add($"/{r.Regex}/");
+        if (r.MinSizeKB is { } min) parts.Add($"≥ {FormatKB(min)}");
+        if (r.MaxSizeKB is { } max) parts.Add($"≤ {FormatKB(max)}");
+        if (r.ModifiedWithinDays is { } within) parts.Add(Loc.Format("RuleWithinDaysShort", within));
+        if (r.OlderThanDays is { } older) parts.Add(Loc.Format("RuleOlderDaysShort", older));
+        var what = parts.Count > 0 ? string.Join(", ", parts) : Loc.Get("RuleNoConditions");
+        return $"{what} → {gardenTitle}";
+    }
+
+    private static string FormatKB(long kb) => kb >= 1024 * 1024 ? $"{kb / (1024.0 * 1024):0.#} GB" : kb >= 1024 ? $"{kb / 1024.0:0.#} MB" : $"{kb} KB";
+}

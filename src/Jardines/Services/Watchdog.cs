@@ -111,7 +111,7 @@ internal static class Watchdog
     private static NativeMethods.POINT? AnchorOf(AppConfig config, string name, DisplaySetup display)
     {
         var garden = config.Gardens.FirstOrDefault(g =>
-            g.Kind == GardenKind.Standard && g.Items.Contains(name, StringComparer.OrdinalIgnoreCase));
+            g.Kind == GardenKind.Standard && g.AllItems.Contains(name, StringComparer.OrdinalIgnoreCase));
         if (garden is null) return null;
 
         var placement = garden.Placements.GetValueOrDefault(display.Key)

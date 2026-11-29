@@ -6,12 +6,12 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features (v0.7)
+## Features (v0.8)
 
 | Feature | How to use it |
 |---|---|
 | **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag the edges to resize. Right-click the title for options. |
-| **Draw a garden** | Right-drag on empty desktop space to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Switch it off from the tray → *Right-drag on the desktop draws a new garden*. |
+| **Draw a garden** | Right-drag on empty desktop space (by default) to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Button, keys and cancel key: Settings → *Shortcuts*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
 | **Take icons out** | Drag them out of the garden onto the desktop. |
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
@@ -24,12 +24,17 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
-| **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** to move freely. |
+| **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Theme** | Tray → *Theme*: same as Windows, light or dark. Text on each garden picks the color that reads best on it. |
 | **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
-| **Quick-hide** | **Ctrl + double-click** empty desktop space to hide or show all gardens and icons. Tray → *Quick-hide on the desktop* switches to Shift/Alt + double-click, plain double-click, or off. When a key is required, Jardines swallows that double-click so other desktop tools don't also react. |
-| **Auto-sort rules** | Right-click a garden → *Auto-sort rules…* (e.g. `.pdf, .docx, folder`). New desktop items that match go straight into that garden. |
+| **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. |
+| **Sorting rules** | Settings → *Rules* (or right-click a garden → *Auto-sort rules…*). A rule sends new desktop items into a garden (optionally a specific tab) when all its conditions match: files or folders, extensions, name wildcards (`invoice*;*receipt*`), a regular expression, a size range, modified in the last N days or more than N days ago. Rules are tried from the top, so their order is their priority. *Apply sorting rules now* sorts what's already on the desktop. |
+| **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. |
+| **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
+| **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. |
+| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon). |
+| **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Jardines warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
 | **Sorting** | Right-click a garden → *Sort icons* (name, type or date). |
 | **Layout snapshots** | Tray → *Layout snapshots* saves and restores the whole layout. |
 | **Multi-monitor layouts** | Gardens remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each garden goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. |
@@ -84,6 +89,7 @@ Requirements: Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/d
 ```powershell
 dotnet build
 dotnet run --project src/Jardines
+dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
@@ -128,12 +134,22 @@ src/Jardines/
     WallpaperBlur.cs         blurred copy of the wallpaper for frosted backgrounds
     Snapping.cs              snapping gardens to edges, each other and a grid
     GardenOptions.cs         choices shared by garden menus and the settings window
+    RuleEngine.cs            sorting rules: matching, priority, descriptions
+    Hotkeys.cs               global keyboard shortcuts (peek, search, pages)
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
   Native/                    Win32 / shell interop, backdrop window
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
-  Views/SettingsWindow.xaml  the settings window
+  Views/SettingsWindow.xaml  the settings window (General, Gardens, Rules)
+  Views/SearchWindow.xaml    search across all gardens
+  Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
+  Views/Controls.xaml        themed control styles shared by those windows
+tests/Jardines.Tests/        unit tests (xUnit)
+  RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
+  ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
+  ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
+  ShortcutTextTests.cs       shortcuts and typed rules as stored text
 tools/make_resx.py           generates the .resx translation files
 ```
 

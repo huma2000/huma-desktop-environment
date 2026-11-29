@@ -11,13 +11,6 @@
   <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Desactivar «Organizar iconos automáticamente» del escritorio (necesario para los jardines)</value></data>
   <data name="ShowGardens" xml:space="preserve"><value>Mostrar jardines e iconos</value></data>
   <data name="HideGardens" xml:space="preserve"><value>Ocultar jardines e iconos</value></data>
-  <data name="QuickHideMenu" xml:space="preserve"><value>Ocultación rápida en el escritorio</value></data>
-  <data name="TriggerCtrl" xml:space="preserve"><value>Ctrl + doble clic</value></data>
-  <data name="TriggerShift" xml:space="preserve"><value>Mayús + doble clic</value></data>
-  <data name="TriggerAlt" xml:space="preserve"><value>Alt + doble clic</value></data>
-  <data name="TriggerPlain" xml:space="preserve"><value>Doble clic (sin tecla)</value></data>
-  <data name="TriggerOff" xml:space="preserve"><value>Desactivada</value></data>
-  <data name="DrawToCreate" xml:space="preserve"><value>Arrastrar con el botón derecho en el escritorio dibuja un jardín nuevo</value></data>
   <data name="PushIconsAside" xml:space="preserve"><value>Apartar los iconos del camino de un jardín</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Aplicar ahora las reglas de orden</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Se han ordenado {0} elemento(s) en jardines.</value></data>
@@ -165,6 +158,141 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="RulesHint" xml:space="preserve"><value>Tipos de archivo que van directamente a este jardín, p. ej. .pdf, .docx, {0}</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>Elementos</value></data>
   <data name="LabelLinesSetting" xml:space="preserve"><value>Líneas por nombre</value></data>
+  <data name="TabsMenu" xml:space="preserve"><value>Pestañas</value></data>
+  <data name="FirstTabName" xml:space="preserve"><value>Principal</value></data>
+  <data name="TabNumber" xml:space="preserve"><value>Pestaña {0}</value></data>
+  <data name="TabTooltip" xml:space="preserve"><value>Clic para mostrarla · doble clic para cambiar el nombre · suelta aquí iconos del escritorio para moverlos a esta pestaña</value></data>
+  <data name="NewTabMenu" xml:space="preserve"><value>Nueva pestaña…</value></data>
+  <data name="RenameTabMenu" xml:space="preserve"><value>Cambiar el nombre de la pestaña…</value></data>
+  <data name="DeleteTabMenu" xml:space="preserve"><value>Eliminar pestaña</value></data>
+  <data name="NewTabTitle" xml:space="preserve"><value>Nueva pestaña</value></data>
+  <data name="RenameTabTitle" xml:space="preserve"><value>Cambiar el nombre de la pestaña</value></data>
+  <data name="TabNameLabel" xml:space="preserve"><value>Nombre de la pestaña:</value></data>
+  <data name="ConfirmDeleteTab" xml:space="preserve"><value>¿Eliminar la pestaña «{0}»? Sus iconos pasan a «{1}».</value></data>
+  <data name="TabsHint" xml:space="preserve"><value>Solo se muestran los iconos de la pestaña seleccionada; los demás esperan fuera de la pantalla. Selecciona una pestaña aquí para mostrarla.</value></data>
+  <data name="PagesMenu" xml:space="preserve"><value>Páginas del escritorio</value></data>
+  <data name="PagesHeading" xml:space="preserve"><value>Páginas del escritorio</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Página {0}</value></data>
+  <data name="PageLabel" xml:space="preserve"><value>Página del escritorio</value></data>
+  <data name="MoveToPageMenu" xml:space="preserve"><value>Mover a la página</value></data>
+  <data name="NewPageMenu" xml:space="preserve"><value>Nueva página…</value></data>
+  <data name="NewPageTitle" xml:space="preserve"><value>Nueva página del escritorio</value></data>
+  <data name="PageNameLabel" xml:space="preserve"><value>Nombre de la página:</value></data>
+  <data name="RenamePageMenu" xml:space="preserve"><value>Cambiar el nombre de esta página…</value></data>
+  <data name="RenamePageTitle" xml:space="preserve"><value>Cambiar el nombre de la página</value></data>
+  <data name="DeletePageMenu" xml:space="preserve"><value>Eliminar esta página</value></data>
+  <data name="ConfirmDeletePage" xml:space="preserve"><value>¿Eliminar la página «{0}»? Sus jardines pasan a «{1}».</value></data>
+  <data name="WheelSwitchesPages" xml:space="preserve"><value>La rueda del ratón o deslizar en el panel táctil sobre el escritorio vacío cambia de página</value></data>
+  <data name="PagesHint" xml:space="preserve"><value>Cada jardín está en una página; los iconos sueltos del escritorio se ven en todas. Haz doble clic en una página para ir a ella.</value></data>
+  <data name="CurrentPageMark" xml:space="preserve"><value>(visible)</value></data>
+  <data name="PeekMenu" xml:space="preserve"><value>Echar un vistazo a los jardines</value></data>
+  <data name="EndPeekMenu" xml:space="preserve"><value>Terminar el vistazo</value></data>
+  <data name="SearchMenu" xml:space="preserve"><value>Buscar en los jardines…</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar en todos los jardines</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: abrir · {1}: mostrar en su jardín · {2}: cerrar</value></data>
+  <data name="HotkeyPeek" xml:space="preserve"><value>Vistazo a los jardines</value></data>
+  <data name="HotkeySearch" xml:space="preserve"><value>Buscar en los jardines</value></data>
+  <data name="HotkeyNextPage" xml:space="preserve"><value>Página siguiente</value></data>
+  <data name="HotkeyPreviousPage" xml:space="preserve"><value>Página anterior</value></data>
+  <data name="HotkeyNone" xml:space="preserve"><value>(ninguno)</value></data>
+  <data name="HotkeyInUse" xml:space="preserve"><value>Lo usa otra aplicación</value></data>
+  <data name="HotkeyPress" xml:space="preserve"><value>Pulsa las teclas…</value></data>
+  <data name="HotkeyNeedsModifier" xml:space="preserve"><value>Añade Ctrl, Alt o Win</value></data>
+  <data name="SettingsRules" xml:space="preserve"><value>Reglas</value></data>
+  <data name="EditRulesButton" xml:space="preserve"><value>Editar reglas…</value></data>
+  <data name="RulesCount" xml:space="preserve"><value>{0} regla(s)</value></data>
+  <data name="RulesOrderHint" xml:space="preserve"><value>Las reglas se prueban de arriba abajo; decide la primera que coincide. Sube o baja una regla para cambiar su prioridad.</value></data>
+  <data name="AddRuleButton" xml:space="preserve"><value>Añadir regla</value></data>
+  <data name="MoveUpButton" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDownButton" xml:space="preserve"><value>Bajar</value></data>
+  <data name="RenameButton" xml:space="preserve"><value>Cambiar nombre…</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="ClearButton" xml:space="preserve"><value>Quitar</value></data>
+  <data name="RuleEnabled" xml:space="preserve"><value>Regla activada</value></data>
+  <data name="RuleGarden" xml:space="preserve"><value>Enviar al jardín</value></data>
+  <data name="RuleTab" xml:space="preserve"><value>Pestaña</value></data>
+  <data name="RuleTabShown" xml:space="preserve"><value>La pestaña visible en ese momento</value></data>
+  <data name="RuleWhen" xml:space="preserve"><value>Cuando se cumple todo esto</value></data>
+  <data name="RuleKind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="RuleKindAny" xml:space="preserve"><value>Archivos y carpetas</value></data>
+  <data name="RuleKindFiles" xml:space="preserve"><value>Solo archivos</value></data>
+  <data name="RuleKindFolders" xml:space="preserve"><value>Solo carpetas</value></data>
+  <data name="RuleExtensions" xml:space="preserve"><value>Extensiones</value></data>
+  <data name="RuleNamePattern" xml:space="preserve"><value>El nombre coincide con</value></data>
+  <data name="RuleNamePatternHint" xml:space="preserve"><value>Comodines: * cualquier texto, ? un carácter. Varios patrones separados por ; (p. ej. factura*;*recibo*)</value></data>
+  <data name="RuleRegex" xml:space="preserve"><value>Expresión regular</value></data>
+  <data name="RegexInvalid" xml:space="preserve"><value>No es una expresión regular válida</value></data>
+  <data name="RuleSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="RuleModified" xml:space="preserve"><value>Última modificación</value></data>
+  <data name="RuleDateAny" xml:space="preserve"><value>Cuando sea</value></data>
+  <data name="RuleDateWithin" xml:space="preserve"><value>En los últimos</value></data>
+  <data name="RuleDateOlder" xml:space="preserve"><value>Hace más de</value></data>
+  <data name="RuleDaysUnit" xml:space="preserve"><value>días</value></data>
+  <data name="RuleWithinDaysShort" xml:space="preserve"><value>últimos {0} días</value></data>
+  <data name="RuleOlderDaysShort" xml:space="preserve"><value>de hace más de {0} días</value></data>
+  <data name="RuleNoConditions" xml:space="preserve"><value>(sin condiciones: nunca coincide)</value></data>
+  <data name="RuleMissingGarden" xml:space="preserve"><value>(jardín eliminado)</value></data>
+  <data name="RuleHint" xml:space="preserve"><value>Los campos vacíos no cuentan. Las reglas se aplican a los elementos nuevos del escritorio al aparecer, y a los existentes con «Aplicar ahora las reglas de orden».</value></data>
+  <data name="SettingsShortcuts" xml:space="preserve"><value>Atajos</value></data>
+  <data name="ShortcutsMenu" xml:space="preserve"><value>Atajos…</value></data>
+  <data name="DrawGardensMenu" xml:space="preserve"><value>Dibujar jardines con el ratón ({0})</value></data>
+  <data name="ShortcutsGlobalHeading" xml:space="preserve"><value>Atajos de teclado que funcionan en todas partes</value></data>
+  <data name="ShortcutsGlobalHint" xml:space="preserve"><value>Haz clic en un cuadro y pulsa las teclas. Funcionan en cualquier aplicación, así que necesitan Ctrl, Alt o Win (o una tecla de función). Jardines avisa si otra aplicación ya usa uno.</value></data>
+  <data name="HotkeyToggleGardens" xml:space="preserve"><value>Mostrar u ocultar jardines e iconos</value></data>
+  <data name="HotkeyNewGarden" xml:space="preserve"><value>Nuevo jardín</value></data>
+  <data name="HotkeyOpenSettings" xml:space="preserve"><value>Abrir la configuración</value></data>
+  <data name="HotkeyDuplicate" xml:space="preserve"><value>Igual que «{0}»</value></data>
+  <data name="ShortcutsPeekHeading" xml:space="preserve"><value>Durante el vistazo</value></data>
+  <data name="ShortcutEndPeek" xml:space="preserve"><value>Terminar el vistazo</value></data>
+  <data name="ShortcutClickOutsideEndsPeek" xml:space="preserve"><value>Hacer clic fuera de los jardines termina el vistazo</value></data>
+  <data name="ShortcutsSearchHeading" xml:space="preserve"><value>Cuadro de búsqueda</value></data>
+  <data name="ShortcutSearchOpen" xml:space="preserve"><value>Abrir el elemento</value></data>
+  <data name="ShortcutSearchReveal" xml:space="preserve"><value>Mostrarlo en su jardín</value></data>
+  <data name="ShortcutSearchClose" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="ShortcutSearchNext" xml:space="preserve"><value>Resultado siguiente</value></data>
+  <data name="ShortcutSearchPrevious" xml:space="preserve"><value>Resultado anterior</value></data>
+  <data name="ShortcutsMouseHeading" xml:space="preserve"><value>El ratón en el escritorio vacío</value></data>
+  <data name="ShortcutQuickHide" xml:space="preserve"><value>Mostrar u ocultar jardines e iconos</value></data>
+  <data name="ShortcutDrawGarden" xml:space="preserve"><value>Dibujar un jardín nuevo</value></data>
+  <data name="ShortcutDrawCancel" xml:space="preserve"><value>Cancelar el dibujo</value></data>
+  <data name="ShortcutPageWheelKeys" xml:space="preserve"><value>Teclas que mantener para que la rueda cambie de página</value></data>
+  <data name="ShortcutInvertPageWheel" xml:space="preserve"><value>Invertir el sentido del cambio de página</value></data>
+  <data name="ShortcutWheelRows" xml:space="preserve"><value>Filas que avanza un jardín con desplazamiento por cada paso de la rueda</value></data>
+  <data name="GestureEnabled" xml:space="preserve"><value>Activado</value></data>
+  <data name="GestureDragSuffix" xml:space="preserve"><value>+ arrastrar</value></data>
+  <data name="ClickKindDouble" xml:space="preserve"><value>Doble clic</value></data>
+  <data name="ClickKindSingle" xml:space="preserve"><value>Clic</value></data>
+  <data name="MouseButtonLeft" xml:space="preserve"><value>Botón izquierdo</value></data>
+  <data name="MouseButtonRight" xml:space="preserve"><value>Botón derecho</value></data>
+  <data name="MouseButtonMiddle" xml:space="preserve"><value>Botón central</value></data>
+  <data name="MouseButtonX1" xml:space="preserve"><value>Botón atrás (X1)</value></data>
+  <data name="MouseButtonX2" xml:space="preserve"><value>Botón adelante (X2)</value></data>
+  <data name="GestureOff" xml:space="preserve"><value>desactivado</value></data>
+  <data name="GestureDrag" xml:space="preserve"><value>arrastrar con el {0}</value></data>
+  <data name="GestureClick" xml:space="preserve"><value>clic con el {0}</value></data>
+  <data name="GestureDoubleClick" xml:space="preserve"><value>doble clic con el {0}</value></data>
+  <data name="GestureClash" xml:space="preserve"><value>Mostrar/ocultar y dibujar usan el mismo botón y teclas: solo funcionará uno de los dos.</value></data>
+  <data name="GestureLeftDrag" xml:space="preserve"><value>Arrastrar con el botón izquierdo sin teclas es como se seleccionan los iconos del escritorio; dibujar jardines así lo sustituiría.</value></data>
+  <data name="GestureLeftClick" xml:space="preserve"><value>Un clic izquierdo normal en el escritorio ocurre constantemente; mostrar/ocultar con él molestaría.</value></data>
+  <data name="ShortcutsKeysHeading" xml:space="preserve"><value>Teclas que se mantienen con el ratón</value></data>
+  <data name="ShortcutsKeysHint" xml:space="preserve"><value>Deja todas las casillas sin marcar para desactivar la función.</value></data>
+  <data name="ShortcutFreeMove" xml:space="preserve"><value>Mover o cambiar el tamaño de un jardín sin ajuste</value></data>
+  <data name="ShortcutDropCopy" xml:space="preserve"><value>Copiar al soltar archivos en un jardín</value></data>
+  <data name="ShortcutDropMove" xml:space="preserve"><value>Mover al soltar archivos en un jardín</value></data>
+  <data name="ShortcutExtendedMenu" xml:space="preserve"><value>Menú ampliado de Windows en los iconos dibujados</value></data>
+  <data name="ShortcutsGardensHeading" xml:space="preserve"><value>Jardines</value></data>
+  <data name="ShortcutTitleDoubleClick" xml:space="preserve"><value>Doble clic en el título de un jardín</value></data>
+  <data name="ShortcutTabDoubleClick" xml:space="preserve"><value>Doble clic en una pestaña</value></data>
+  <data name="ActionRollUp" xml:space="preserve"><value>Plegar / desplegar</value></data>
+  <data name="ActionRename" xml:space="preserve"><value>Cambiar el nombre</value></data>
+  <data name="ActionOpenSettings" xml:space="preserve"><value>Abrir su configuración</value></data>
+  <data name="ActionNothing" xml:space="preserve"><value>Nada</value></data>
+  <data name="ShortcutHoverOpens" xml:space="preserve"><value>Pasar el ratón por un jardín plegado lo abre para echar un vistazo</value></data>
+  <data name="ShortcutHoverDelay" xml:space="preserve"><value>Espera antes de abrir al pasar el ratón</value></data>
+  <data name="HoverDelayNone" xml:space="preserve"><value>Sin espera</value></data>
+  <data name="Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="ResetShortcuts" xml:space="preserve"><value>Restablecer todos los atajos</value></data>
+  <data name="ConfirmResetShortcuts" xml:space="preserve"><value>¿Devolver todos los atajos y gestos del ratón a como vienen en Jardines?</value></data>
   <data name="OK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

@@ -96,7 +96,8 @@ internal sealed class ShellContextMenu
     /// </summary>
     /// <param name="rename">Called instead of the shell's "Rename", which needs a folder view to work.</param>
     /// <returns>false if the items aren't desktop items the shell can show a menu for.</returns>
-    public bool Show(IntPtr owner, IReadOnlyList<string> items, POINT at, Action<string> rename, IReadOnlyList<Extra> extras)
+    /// <param name="extended">Show the extended menu (what Shift+right-click shows in Explorer).</param>
+    public bool Show(IntPtr owner, IReadOnlyList<string> items, POINT at, Action<string> rename, IReadOnlyList<Extra> extras, bool extended)
     {
         if (SHGetDesktopFolder(out var desktop) != 0 || desktop is null) return false;
         var pidls = new List<IntPtr>();
@@ -122,7 +123,7 @@ internal sealed class ShellContextMenu
             _menu3 = menu as IContextMenu3;
 
             hmenu = CreatePopupMenu();
-            var flags = CMF_NORMAL | CMF_CANRENAME | (IsKeyDown(VK_SHIFT) ? CMF_EXTENDEDVERBS : 0);
+            var flags = CMF_NORMAL | CMF_CANRENAME | (extended ? CMF_EXTENDEDVERBS : 0);
             if (menu.QueryContextMenu(hmenu, 0, FirstShellId, LastShellId, flags) < 0) return false;
 
             if (extras.Count > 0)

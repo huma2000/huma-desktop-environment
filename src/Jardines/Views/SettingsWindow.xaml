@@ -9,245 +9,11 @@
 
     <!-- Controls styled with the theme brushes from App.xaml, so the window follows light/dark. -->
     <Window.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="Heading" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,14,0,6" />
-        </Style>
-        <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuDisabled}" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Margin" Value="0,2,0,6" />
-        </Style>
-
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Margin" Value="0,5" />
-        </Style>
-
-        <Style TargetType="TextBox">
-            <Setter Property="Background" Value="{DynamicResource Jardines.InputBackground}" />
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="CaretBrush" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Jardines.MenuBorder}" />
-            <Setter Property="Padding" Value="5,4" />
-        </Style>
-
-        <Style TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Padding" Value="12,5" />
-            <Setter Property="Margin" Value="0,0,8,0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{DynamicResource Jardines.InputBackground}"
-                                BorderBrush="{DynamicResource Jardines.MenuBorder}" BorderThickness="1" CornerRadius="4"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3" Padding="8,4">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuSeparator}" />
-                            </Trigger>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="MinWidth" Value="200" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="MaxDropDownHeight" Value="320" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton Focusable="False" ClickMode="Press"
-                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="Bd" Background="{DynamicResource Jardines.InputBackground}"
-                                                BorderBrush="{DynamicResource Jardines.MenuBorder}" BorderThickness="1" CornerRadius="4">
-                                            <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
-                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"
-                                                       Foreground="{DynamicResource Jardines.MenuForeground}" />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              Margin="9,5,30,5" VerticalAlignment="Center" IsHitTestVisible="False" />
-                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
-                                   Focusable="False" PopupAnimation="Fade">
-                                <Border Background="{DynamicResource Jardines.MenuBackground}"
-                                        BorderBrush="{DynamicResource Jardines.MenuBorder}" BorderThickness="1" CornerRadius="4"
-                                        Padding="3" Margin="0,2,0,0"
-                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <ScrollViewer CanContentScroll="True">
-                                        <VirtualizingStackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ListBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,7" Margin="0,1">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuSeparator}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd" Padding="14,8" Margin="0,0,4,0" CornerRadius="4,4,0,0" Background="Transparent"
-                                BorderThickness="0,0,0,2" BorderBrush="Transparent">
-                            <ContentPresenter ContentSource="Header" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A90E2" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="TabControl">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabControl">
-                        <DockPanel>
-                            <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="16,10,16,0" />
-                            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Jardines.MenuBorder}">
-                                <ContentPresenter ContentSource="SelectedContent" />
-                            </Border>
-                        </DockPanel>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- A thin scrollbar in the theme's colors. -->
-        <Style TargetType="ScrollBar">
-            <Setter Property="Width" Value="10" />
-            <Setter Property="MinWidth" Value="10" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ScrollBar">
-                        <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="2">
-                            <Track.Thumb>
-                                <Thumb>
-                                    <Thumb.Template>
-                                        <ControlTemplate TargetType="Thumb">
-                                            <Border Background="{DynamicResource Jardines.MenuDisabled}" CornerRadius="3" Opacity="0.7" />
-                                        </ControlTemplate>
-                                    </Thumb.Template>
-                                </Thumb>
-                            </Track.Thumb>
-                        </Track>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="Orientation" Value="Horizontal">
-                    <Setter Property="Width" Value="Auto" />
-                    <Setter Property="Height" Value="10" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ScrollBar">
-                                <Track x:Name="PART_Track" Margin="2">
-                                    <Track.Thumb>
-                                        <Thumb>
-                                            <Thumb.Template>
-                                                <ControlTemplate TargetType="Thumb">
-                                                    <Border Background="{DynamicResource Jardines.MenuDisabled}" CornerRadius="3" Opacity="0.7" />
-                                                </ControlTemplate>
-                                            </Thumb.Template>
-                                        </Thumb>
-                                    </Track.Thumb>
-                                </Track>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Label / control rows. -->
-        <Style x:Key="Row" TargetType="DockPanel">
-            <Setter Property="Margin" Value="0,4" />
-            <Setter Property="LastChildFill" Value="False" />
-        </Style>
-        <Style x:Key="Label" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
-            <Setter Property="Width" Value="190" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="DockPanel.Dock" Value="Left" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
 
     <TabControl x:Name="Tabs">
@@ -268,15 +34,10 @@
 
                     <TextBlock x:Name="H_Desktop" Style="{StaticResource Heading}" Text="Desktop" />
                     <DockPanel Style="{StaticResource Row}">
-                        <TextBlock x:Name="L_QuickHide" Style="{StaticResource Label}" Text="Quick-hide" />
-                        <ComboBox x:Name="QuickHideBox" SelectionChanged="OnGeneralChanged" />
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource Row}">
                         <TextBlock x:Name="L_DesktopIconSize" Style="{StaticResource Label}" Text="Desktop icon size" />
                         <ComboBox x:Name="DesktopIconSizeBox" SelectionChanged="OnGeneralChanged" />
                     </DockPanel>
                     <TextBlock x:Name="T_DesktopIconSizeHint" Style="{StaticResource Hint}" />
-                    <CheckBox x:Name="DrawToCreateBox" Click="OnGeneralChanged" />
                     <CheckBox x:Name="PushAsideBox" Click="OnGeneralChanged" />
 
                     <TextBlock x:Name="H_Snapping" Style="{StaticResource Heading}" Text="Snapping" />
@@ -290,7 +51,29 @@
                         <TextBlock x:Name="GridSizeText" Margin="10,0,0,0" />
                     </DockPanel>
                     <TextBlock x:Name="T_SnapHint" Style="{StaticResource Hint}" />
+
+                    <TextBlock x:Name="H_Pages" Style="{StaticResource Heading}" />
+                    <CheckBox x:Name="WheelPagesBox" Click="OnGeneralChanged" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <ListBox x:Name="PageList" Height="120" Width="390"
+                                 Background="{DynamicResource Jardines.InputBackground}" BorderBrush="{DynamicResource Jardines.MenuBorder}"
+                                 MouseDoubleClick="OnPageDoubleClick" />
+                        <StackPanel Margin="8,0,0,0">
+                            <Button x:Name="AddPageButton" Click="OnAddPage" Margin="0,0,0,6" />
+                            <Button x:Name="RenamePageButton" Click="OnRenamePage" Margin="0,0,0,6" />
+                            <Button x:Name="DeletePageButton" Click="OnDeletePage" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock x:Name="T_PagesHint" Style="{StaticResource Hint}" />
+
                 </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- ===================================================== Shortcuts (built in code) -->
+        <TabItem x:Name="ShortcutsTab" Header="Shortcuts">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ShortcutsPanel" Margin="24,8,24,20" />
             </ScrollViewer>
         </TabItem>
 
@@ -325,6 +108,10 @@
                             <Button x:Name="OpenFolderButton" DockPanel.Dock="Right" Click="OnOpenFolder" Margin="8,0,0,0" />
                             <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis" MaxWidth="300" />
                         </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_Page" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="PageBox" SelectionChanged="OnGardenChanged" />
+                        </DockPanel>
                         <CheckBox x:Name="RolledUpBox" Click="OnGardenChanged" />
                         <CheckBox x:Name="LockedBox" Click="OnGardenChanged" />
                         <DockPanel x:Name="IconStyleRow" Style="{StaticResource Row}">
@@ -338,9 +125,23 @@
                         </DockPanel>
                         <DockPanel x:Name="RulesRow" Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Rules" Style="{StaticResource Label}" />
-                            <TextBox x:Name="RulesBox" Width="260" LostKeyboardFocus="OnRulesCommitted" />
+                            <Button x:Name="EditRulesButton" Click="OnEditRules" />
+                            <TextBlock x:Name="RulesSummary" Margin="4,0,0,0" FontSize="12" Foreground="{DynamicResource Jardines.MenuDisabled}" />
                         </DockPanel>
-                        <TextBlock x:Name="T_RulesHint" Style="{StaticResource Hint}" />
+
+                        <StackPanel x:Name="TabsSection">
+                            <TextBlock x:Name="H_Tabs" Style="{StaticResource Heading}" />
+                            <DockPanel Style="{StaticResource Row}" LastChildFill="True">
+                                <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                                    <Button x:Name="AddTabButton" Click="OnAddTab" Margin="0,0,0,6" />
+                                    <Button x:Name="RenameTabButton" Click="OnRenameTab" Margin="0,0,0,6" />
+                                    <Button x:Name="DeleteTabButton" Click="OnDeleteTab" />
+                                </StackPanel>
+                                <ListBox x:Name="TabList" Height="110" Background="{DynamicResource Jardines.InputBackground}"
+                                         BorderBrush="{DynamicResource Jardines.MenuBorder}" SelectionChanged="OnTabSelected" />
+                            </DockPanel>
+                            <TextBlock x:Name="T_TabsHint" Style="{StaticResource Hint}" />
+                        </StackPanel>
 
                         <TextBlock x:Name="H_Look" Style="{StaticResource Heading}" />
                         <DockPanel Style="{StaticResource Row}">
@@ -395,6 +196,84 @@
                         </StackPanel>
 
                         <Button x:Name="DeleteButton" Click="OnDeleteGarden" HorizontalAlignment="Left" Margin="0,22,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+        <!-- ===================================================== Rules -->
+        <TabItem x:Name="RulesTab" Header="Rules">
+            <Grid Margin="16,12,16,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <WrapPanel>
+                            <Button x:Name="AddRuleButton" Click="OnAddRule" Margin="0,0,6,6" />
+                            <Button x:Name="DeleteRuleButton" Click="OnDeleteRule" Margin="0,0,6,6" />
+                            <Button x:Name="RuleUpButton" Click="OnRuleUp" Margin="0,0,6,6" />
+                            <Button x:Name="RuleDownButton" Click="OnRuleDown" Margin="0,0,6,6" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button x:Name="ApplyRulesButton" Click="OnApplyRules" />
+                            <TextBlock x:Name="ApplyRulesResult" FontSize="12" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <TextBlock x:Name="T_RulesOrder" DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                    <ListBox x:Name="RuleList" Background="{DynamicResource Jardines.InputBackground}"
+                             BorderBrush="{DynamicResource Jardines.MenuBorder}" Padding="3"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnRuleSelected" />
+                </DockPanel>
+
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="RuleEditor" Margin="0,0,8,0">
+                        <CheckBox x:Name="RuleEnabledBox" Click="OnRuleChanged" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleGarden" Style="{StaticResource Label}" Width="150" />
+                            <ComboBox x:Name="RuleGardenBox" SelectionChanged="OnRuleChanged" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleTab" Style="{StaticResource Label}" Width="150" />
+                            <ComboBox x:Name="RuleTabBox" SelectionChanged="OnRuleChanged" />
+                        </DockPanel>
+
+                        <TextBlock x:Name="H_RuleWhen" Style="{StaticResource Heading}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleKind" Style="{StaticResource Label}" Width="150" />
+                            <ComboBox x:Name="RuleKindBox" SelectionChanged="OnRuleChanged" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleExtensions" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RuleExtensionsBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RulePattern" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RulePatternBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
+                        </DockPanel>
+                        <TextBlock x:Name="T_RulePatternHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleRegex" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RuleRegexBox" Width="240" FontFamily="Consolas" LostKeyboardFocus="OnRuleTextCommitted"
+                                     TextChanged="OnRegexTyped" />
+                            <TextBlock x:Name="RuleRegexStatus" Margin="8,0,0,0" FontSize="12" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleSize" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RuleMinSizeBox" Width="90" LostKeyboardFocus="OnRuleTextCommitted" />
+                            <TextBlock Text="–" Margin="8,0" />
+                            <TextBox x:Name="RuleMaxSizeBox" Width="90" LostKeyboardFocus="OnRuleTextCommitted" />
+                            <TextBlock Text="KB" Margin="8,0,0,0" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleDate" Style="{StaticResource Label}" Width="150" />
+                            <ComboBox x:Name="RuleDateBox" SelectionChanged="OnRuleChanged" MinWidth="170" />
+                            <TextBox x:Name="RuleDaysBox" Width="60" Margin="8,0,0,0" LostKeyboardFocus="OnRuleTextCommitted" />
+                            <TextBlock x:Name="L_RuleDays" Margin="8,0,0,0" />
+                        </DockPanel>
+                        <TextBlock x:Name="T_RuleHint" Style="{StaticResource Hint}" Margin="0,10,0,0" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

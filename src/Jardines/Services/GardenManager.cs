@@ -95,7 +95,7 @@ public sealed class GardenManager
 
     public GardenManager(AppConfig config, ConfigStore store)
     {
-        Config = config;
+        Config = Prepare(config);
         _store = store;
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
         _displayTimer.Tick += (_, _) => { _displayTimer.Stop(); ApplyDisplayLayout(); };
@@ -109,6 +109,31 @@ public sealed class GardenManager
     }
 
     public AppConfig Config { get; private set; }
+
+    /// <summary>Brings a loaded config up to date: tabs, pages, and rules from older versions.</summary>
+    internal static AppConfig Prepare(AppConfig config)
+    {
+        config.Version = Math.Max(config.Version, 8);
+        config.Normalize();
+        foreach (var g in config.Gardens)
+        {
+            config.Rules.AddRange(RuleEngine.FromLegacy(g));
+            g.AutoCollect = null;
+        }
+        return config;
+    }
+
+    /// <summary>Raised when the desktop page changes (for the page indicator).</summary>
+    public event Action? PageChanged;
+
+    /// <summary>Raised when peeking starts or stops.</summary>
+    public event Action<bool>? PeekChanged;
+
+    /// <summary>Gardens are shown above all windows right now (see <see cref="SetPeek"/>).</summary>
+    public bool IsPeeking { get; private set; }
+
+    /// <summary>Whether a garden is on screen right now: on the current page and not quick-hidden.</summary>
+    private bool IsShownNow(GardenModel f) => !GardensHidden && f.Page == Config.CurrentPage;
     public ConfigStore Store => _store;
     public bool GardensHidden { get; private set; }
 
@@ -293,7 +318,7 @@ public sealed class GardenManager
 
     private GardenModel AddGardenModel(string title, GardenKind kind, string? portalPath, MonitorInfo monitor, int slot)
     {
-        var f = new GardenModel { Title = title, Kind = kind, PortalPath = portalPath };
+        var f = new GardenModel { Title = title, Kind = kind, PortalPath = portalPath, Page = Config.CurrentPage };
         f.Placements[_display.Key] = NewPlacement(monitor, slot);
         f.LastLayout = _display.Key;
         Config.Gardens.Add(f);
@@ -316,13 +341,14 @@ public sealed class GardenManager
     public void DeleteGarden(GardenModel f)
     {
         var anchor = AnchorOf(f);
-        foreach (var name in f.Items)
+        foreach (var name in f.AllItems)
         {
             _expected.Remove(name);
             // Parked icons become loose; the next poll brings them back where the garden was.
             if (_parked.Remove(name) && anchor is { } a) _rescueAnchors[name] = a;
         }
         Config.Gardens.Remove(f);
+        Config.Rules.RemoveAll(r => r.Garden == f.Id);
         if (_views.Remove(f.Id, out var v))
         {
             v.Backdrop.Destroy();
@@ -346,7 +372,7 @@ public sealed class GardenManager
         PlaceWindow(w);   // position before it becomes visible
         w.Show();
         PlaceWindow(w);   // Show() can nudge WPF's idea of the size; re-assert it
-        if (GardensHidden) w.Hide();
+        if (!IsShownNow(f)) w.Hide();
         UpdateBackdrop(view);
         LayoutSoon(f.Id);
     }
@@ -504,7 +530,12 @@ public sealed class GardenManager
         foreach (var v in _views.Values)
         {
             var w = v.Window;
-            if (w.Model.Kind != GardenKind.Standard || !w.IsVisible) continue;
+            if (w.Model.Kind != GardenKind.Standard) continue;
+            if (!w.IsVisible)
+            {
+                if (w.Model.Page != Config.CurrentPage) rolledUp.Add(w.Model); // on another page: park its icons
+                continue;
+            }
             if (w.IsCollapsedView || w.Model.IconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
             else if (TryGetGrid(w, snap, out var g)) grids[w.Model] = g;
         }
@@ -621,7 +652,7 @@ public sealed class GardenManager
     /// </summary>
     private void RemoveName(GardenModel f, string name)
     {
-        f.Items.RemoveAll(n => Names.Equals(n, name));
+        foreach (var tab in f.Tabs) tab.Items.RemoveAll(n => Names.Equals(n, name));
         _parked.Remove(name);
     }
 
@@ -695,6 +726,17 @@ public sealed class GardenManager
                 parking = true;
                 if (!IconParking.IsParked(now, snap.Spacing)) moves.Add((icon.Pidl, IconParking.Point));
             }
+        }
+
+        // Icons of the other tabs wait off screen.
+        foreach (var name in f.InactiveItems)
+        {
+            if (!snap.ByName.TryGetValue(name, out var icon)) continue;
+            var now = fromExpected && _expected.TryGetValue(name, out var e) ? e : icon.Position;
+            _expected[name] = IconParking.Point;
+            _parked.Add(name);
+            parking = true;
+            if (!IconParking.IsParked(now, snap.Spacing)) moves.Add((icon.Pidl, IconParking.Point));
         }
 
         if (parking && !Config.IconsParkedByJardines)
@@ -790,9 +832,9 @@ public sealed class GardenManager
     {
         if (Config.Gardens.FirstOrDefault(g => g.Id == gardenId) is not { } f) return;
         var total = _wheel.GetValueOrDefault(gardenId) + delta;
-        var notches = total / 120; // one row per notch
+        var notches = total / 120;
         _wheel[gardenId] = total - notches * 120;
-        if (notches != 0) ScrollTo(f, f.ScrollRow - notches, animate: true);
+        if (notches != 0) ScrollTo(f, f.ScrollRow - notches * Config.Shortcuts.WheelRowsPerNotch, animate: true);
     }
 
     /// <summary>Shows the given icon row at the top of a scrolling garden, gliding there if <paramref name="animate"/>.</summary>
@@ -996,7 +1038,7 @@ public sealed class GardenManager
             Bottom = Math.Max(drawn.Bottom, drawn.Top + minH) + frame,
         };
 
-        var f = new GardenModel { Title = Loc.Get("NewGarden") };
+        var f = new GardenModel { Title = Loc.Get("NewGarden"), Page = Config.CurrentPage };
         f.Placements[_display.Key] = PlacementMath.Capture(px, px.Height / m.Scale, _display);
         f.LastLayout = _display.Key;
 
@@ -1046,25 +1088,275 @@ public sealed class GardenManager
     // ---------------------------------------------------------------- items
 
     public GardenModel? FindGardenContaining(string name) =>
-        Config.Gardens.FirstOrDefault(f => f.Kind == GardenKind.Standard && f.Items.Contains(name, Names));
+        Config.Gardens.FirstOrDefault(f => f.Kind == GardenKind.Standard && f.AllItems.Contains(name, Names));
 
-    /// <summary>Puts desktop items into a garden (pulling them out of any other garden).</summary>
-    public void AddItems(GardenModel target, IEnumerable<string> names)
+    /// <summary>
+    /// Puts desktop items into a garden, in the given tab (default: the one shown), pulling them out
+    /// of any other garden or tab.
+    /// </summary>
+    public void AddItems(GardenModel target, IEnumerable<string> names, Guid? tab = null)
     {
         if (target.Kind != GardenKind.Standard) return;
+        var list = tab is { } id && target.Tabs.FirstOrDefault(t => t.Id == id) is { } chosen ? chosen.Items : target.Items;
         foreach (var name in names)
         {
+            if (list.Contains(name, Names)) continue;
             if (FindGardenContaining(name) is { } owner)
             {
-                if (owner == target) continue;
                 RemoveName(owner, name);
                 LayoutSoon(owner.Id);
             }
-            target.Items.Add(name);
+            list.Add(name);
             _expected.Remove(name);
         }
         LayoutSoon(target.Id);
         RequestSave();
+    }
+
+    // ---------------------------------------------------------------- tabs
+
+    /// <summary>Shows another tab: its icons come into the garden, the others are parked.</summary>
+    public void SwitchTab(GardenModel f, int index)
+    {
+        if (index < 0 || index >= f.Tabs.Count || index == f.ActiveTab) return;
+        f.ActiveTab = index;
+        f.ScrollRow = 0;
+        _scrollAnims.Remove(f.Id);
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
+        RequestLayout(f);
+        RequestSave();
+    }
+
+    public void AddTab(GardenModel f, string name)
+    {
+        f.Normalize();
+        // The first tab of a garden gets a name too once there is a second one.
+        if (f.Tabs.Count == 1 && string.IsNullOrWhiteSpace(f.Tabs[0].Name)) f.Tabs[0].Name = Loc.Get("FirstTabName");
+        f.Tabs.Add(new GardenTab { Name = name });
+        SwitchTab(f, f.Tabs.Count - 1);
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
+        RequestSave();
+    }
+
+    public void RenameTab(GardenModel f, int index, string name)
+    {
+        if (index < 0 || index >= f.Tabs.Count) return;
+        f.Tabs[index].Name = name;
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
+        RequestSave();
+    }
+
+    /// <summary>Deletes a tab; its icons move to the tab before it (nothing leaves the garden).</summary>
+    public void DeleteTab(GardenModel f, int index)
+    {
+        if (f.Tabs.Count <= 1 || index < 0 || index >= f.Tabs.Count) return;
+        var removed = f.Tabs[index];
+        var into = f.Tabs[index == 0 ? 1 : index - 1];
+        into.Items.AddRange(removed.Items.Where(i => !into.Items.Contains(i, Names)));
+        f.Tabs.RemoveAt(index);
+        foreach (var rule in Config.Rules.Where(r => r.Tab == removed.Id)) rule.Tab = into.Id;
+        f.ActiveTab = Math.Max(0, f.Tabs.IndexOf(into));
+        f.ScrollRow = 0;
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
+        RequestLayout(f);
+        RequestSave();
+    }
+
+    // ---------------------------------------------------------------- desktop pages
+
+    public void SetPage(int page)
+    {
+        page = Math.Clamp(page, 0, Config.Pages.Count - 1);
+        if (page == Config.CurrentPage) return;
+        if (IsPeeking) SetPeek(false);
+        Config.CurrentPage = page;
+        foreach (var v in _views.Values)
+        {
+            if (IsShownNow(v.Window.Model)) v.Window.Show();
+            else v.Window.Hide();
+            UpdateBackdrop(v);
+            LayoutSoon(v.Window.Model.Id); // icons of the gardens that left are parked, the others come back
+        }
+        PublishGardenRects();
+        PageChanged?.Invoke();
+        RequestSave();
+    }
+
+    public void NextPage() => SetPage((Config.CurrentPage + 1) % Config.Pages.Count);
+
+    public void PreviousPage() => SetPage((Config.CurrentPage - 1 + Config.Pages.Count) % Config.Pages.Count);
+
+    /// <summary>Display name of a page ("Page 2" when it has none).</summary>
+    public string PageName(int page) =>
+        page >= 0 && page < Config.Pages.Count && !string.IsNullOrWhiteSpace(Config.Pages[page])
+            ? Config.Pages[page]
+            : Loc.Format("PageNumber", page + 1);
+
+    public int AddPage(string name)
+    {
+        Config.Pages.Add(name);
+        RequestSave();
+        return Config.Pages.Count - 1;
+    }
+
+    public void RenamePage(int page, string name)
+    {
+        if (page < 0 || page >= Config.Pages.Count) return;
+        Config.Pages[page] = name;
+        PageChanged?.Invoke();
+        RequestSave();
+    }
+
+    /// <summary>Deletes a page; its gardens move to the page before it.</summary>
+    public void DeletePage(int page)
+    {
+        if (Config.Pages.Count <= 1 || page < 0 || page >= Config.Pages.Count) return;
+        var into = page == 0 ? 0 : page - 1;
+        foreach (var g in Config.Gardens)
+        {
+            if (g.Page == page) g.Page = into;
+            else if (g.Page > page) g.Page--;
+        }
+        Config.Pages.RemoveAt(page);
+        var current = Config.CurrentPage;
+        if (current >= page && current > 0) current--;
+        Config.CurrentPage = -1; // force SetPage to re-show everything
+        SetPage(current);
+    }
+
+    public void MoveGardenToPage(GardenModel f, int page)
+    {
+        if (page < 0 || page >= Config.Pages.Count || f.Page == page) return;
+        f.Page = page;
+        if (_views.TryGetValue(f.Id, out var v))
+        {
+            if (IsShownNow(f)) v.Window.Show();
+            else v.Window.Hide();
+            UpdateBackdrop(v);
+        }
+        PublishGardenRects();
+        LayoutSoon(f.Id);
+        RequestSave();
+    }
+
+    private int _pageWheel;
+    private DateTime _lastPageSwitch;
+
+    /// <summary>
+    /// Wheel or touchpad swipe over empty desktop space. Touchpads send many small steps, so they add
+    /// up to one page per gesture.
+    /// </summary>
+    public void PageWheel(int delta, bool horizontal)
+    {
+        if (Config.Pages.Count < 2) return;
+        _pageWheel += delta;
+        if (Math.Abs(_pageWheel) < 120) return;
+        var forward = horizontal ? _pageWheel > 0 : _pageWheel < 0; // swipe left / wheel down: next page
+        if (Config.Shortcuts.InvertPageWheel) forward = !forward;
+        _pageWheel = 0;
+        if (DateTime.UtcNow - _lastPageSwitch < TimeSpan.FromMilliseconds(400)) return;
+        _lastPageSwitch = DateTime.UtcNow;
+        if (forward) NextPage();
+        else PreviousPage();
+    }
+
+    // ---------------------------------------------------------------- peek
+
+    public void TogglePeek() => SetPeek(!IsPeeking);
+
+    /// <summary>
+    /// Brings the current page's gardens above all windows for a moment. Real desktop icons can't be
+    /// raised above windows, so each garden draws its icons itself while peeking.
+    /// </summary>
+    public void SetPeek(bool on)
+    {
+        if (on == IsPeeking) return;
+        if (on && GardensHidden) SetGardensHidden(false);
+        IsPeeking = on;
+        foreach (var v in _views.Values)
+            if (v.Window.IsVisible) v.Window.SetPeek(on);
+        _hitTest = _hitTest.WithPeeking(on);
+        PeekChanged?.Invoke(on);
+    }
+
+    // ---------------------------------------------------------------- finding things
+
+    /// <summary>One thing that search can find.</summary>
+    public sealed record SearchEntry(GardenModel Garden, int Tab, string Path, string Name, string Where);
+
+    /// <summary>Everything in every garden (all tabs, all pages) and the top level of every portal.</summary>
+    public List<SearchEntry> SearchEntries()
+    {
+        var entries = new List<SearchEntry>();
+        foreach (var g in Config.Gardens.ToList())
+        {
+            var page = Config.Pages.Count > 1 ? " · " + PageName(g.Page) : "";
+            if (g.Kind == GardenKind.Portal)
+            {
+                if (string.IsNullOrEmpty(g.PortalPath) || !Directory.Exists(g.PortalPath)) continue;
+                try
+                {
+                    foreach (var info in new DirectoryInfo(g.PortalPath).EnumerateFileSystemInfos().Take(5000))
+                    {
+                        if ((info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+                        entries.Add(new SearchEntry(g, 0, info.FullName, info.Name, g.Title + page));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Listing portal {g.PortalPath} for search failed", ex);
+                }
+                continue;
+            }
+            for (var t = 0; t < g.Tabs.Count; t++)
+            {
+                var where = g.Title + (g.Tabs.Count > 1 ? " › " + TabName(g, t) : "") + page;
+                foreach (var item in g.Tabs[t].Items.ToList())
+                    entries.Add(new SearchEntry(g, t, item, DisplayNameOf(item), where));
+            }
+        }
+        return entries;
+    }
+
+    public static string TabName(GardenModel g, int index) =>
+        index >= 0 && index < g.Tabs.Count && !string.IsNullOrWhiteSpace(g.Tabs[index].Name)
+            ? g.Tabs[index].Name
+            : Loc.Format("TabNumber", index + 1);
+
+    private static string DisplayNameOf(string item) =>
+        item.StartsWith("::", StringComparison.Ordinal) ? ShellInfo.Describe("shell:" + item).DisplayName : Path.GetFileName(item);
+
+    /// <summary>
+    /// Shows where something is: switches to its page and tab, opens or scrolls its garden to it,
+    /// and selects it (the real desktop icon, or the item in a garden that draws its items).
+    /// </summary>
+    public void Reveal(GardenModel f, int tab, string item)
+    {
+        if (GardensHidden) SetGardensHidden(false);
+        if (IsPeeking) SetPeek(false);
+        if (f.Page != Config.CurrentPage) SetPage(f.Page);
+        if (f.Kind == GardenKind.Standard && tab != f.ActiveTab) SwitchTab(f, tab);
+        if (!_views.TryGetValue(f.Id, out var v)) return;
+
+        v.Window.Reveal(item);
+        if (f.DrawsItems) return;
+
+        // A scrolling garden scrolls the icon into view (its row near the middle).
+        if (f.EffectiveOverflow == GardenOverflow.Scroll && _snapshot is { } snap && TryGetGrid(v.Window, snap, out var g))
+        {
+            var index = f.Items.Where(snap.ByName.ContainsKey).ToList().FindIndex(n => Names.Equals(n, item));
+            if (index >= 0) ScrollTo(f, Math.Max(0, index / g.Cols - g.RowsShown / 2), animate: false);
+        }
+        RequestLayout(f);
+
+        // Select the real icon once it's in place.
+        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        t.Tick += (_, _) =>
+        {
+            t.Stop();
+            _icons.Select(item);
+        };
+        t.Start();
     }
 
     // ---------------------------------------------------------------- quick-hide
@@ -1075,10 +1367,11 @@ public sealed class GardenManager
     {
         GardensHidden = hidden;
         Config.IconsHiddenByJardines = hidden; // so a crash while hidden is undone on next start
+        if (hidden && IsPeeking) SetPeek(false);
         foreach (var v in _views.Values)
         {
-            if (hidden) v.Window.Hide();
-            else v.Window.Show();
+            if (IsShownNow(v.Window.Model)) v.Window.Show();
+            else v.Window.Hide();
             UpdateBackdrop(v);
         }
         DesktopShell.SetIconsVisible(!hidden);
@@ -1089,13 +1382,14 @@ public sealed class GardenManager
 
     // ---------------------------------------------------------------- rules + desktop changes
 
-    private GardenModel? MatchRule(string path)
+    /// <summary>The garden (and tab) the first matching rule sends this item to.</summary>
+    private (GardenModel Garden, Guid? Tab)? MatchRule(string path)
     {
-        var isDir = Directory.Exists(path);
-        var ext = Path.GetExtension(path).ToLowerInvariant();
-        return Config.Gardens.FirstOrDefault(f =>
-            f.Kind == GardenKind.Standard &&
-            f.AutoCollect.Any(r => isDir ? r == "folder" : r == ext));
+        if (RuleEngine.Read(path) is not { } facts) return null;
+        var gardens = Config.Gardens.Where(g => g.Kind == GardenKind.Standard).ToDictionary(g => g.Id);
+        if (RuleEngine.FirstMatch(Config.Rules, facts, DateTime.Now, gardens.ContainsKey) is not { } rule) return null;
+        var garden = gardens[rule.Garden];
+        return (garden, rule.Tab is { } tab && garden.Tabs.Any(t => t.Id == tab) ? tab : null);
     }
 
     private static bool IsSortable(string path)
@@ -1115,7 +1409,7 @@ public sealed class GardenManager
             return;
         }
         if (!File.Exists(path) && !Directory.Exists(path) || !IsSortable(path)) return;
-        if (MatchRule(path) is { } target) AddItems(target, new[] { path });
+        if (MatchRule(path) is { } target) AddItems(target.Garden, new[] { path }, target.Tab);
     }
 
     public void OnDesktopItemRenamed(string oldPath, string newPath)
@@ -1125,7 +1419,8 @@ public sealed class GardenManager
             OnDesktopItemCreated(newPath);
             return;
         }
-        f.Items[f.Items.FindIndex(n => Names.Equals(n, oldPath))] = newPath;
+        var tabItems = f.TabContaining(oldPath)!.Items;
+        tabItems[tabItems.FindIndex(n => Names.Equals(n, oldPath))] = newPath;
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
         if (_parked.Remove(oldPath)) _parked.Add(newPath);
@@ -1160,7 +1455,7 @@ public sealed class GardenManager
         {
             if (FindGardenContaining(p) is not null || !IsSortable(p)) continue;
             if (MatchRule(p) is not { } target) continue;
-            AddItems(target, new[] { p });
+            AddItems(target.Garden, new[] { p }, target.Tab);
             moved++;
         }
         Poll();
@@ -1184,12 +1479,17 @@ public sealed class GardenManager
         _views.Clear();
         _reloading = false;
 
-        cfg.QuickHideTrigger = Config.QuickHideTrigger;
         cfg.Language = Config.Language;
         cfg.HiddenByJardines = null;
         cfg.IconsHiddenByJardines = false;
         cfg.IconsParkedByJardines = Config.IconsParkedByJardines || _parked.Count > 0;
-        Config = cfg;
+        if (IsPeeking) SetPeek(false);
+        // App-wide preferences stay as they are now; a snapshot is about the gardens.
+        var keep = Config;
+        Config = Prepare(cfg);
+        Config.Shortcuts = keep.Shortcuts;
+        Config.Theme = keep.Theme;
+        Config.WheelSwitchesPages = keep.WheelSwitchesPages;
 
         if (GardensHidden) SetGardensHidden(false);
         _expected.Clear();

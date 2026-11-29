@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Jardines</AssemblyName>
     <RootNamespace>Jardines</RootNamespace>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <Product>Jardines</Product>
     <Description>Organize your Windows desktop icons into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
@@ -20,6 +20,11 @@
     <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
+
+  <!-- The unit tests can reach internal helpers (e.g. preparing a loaded config). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Jardines.Tests" />
+  </ItemGroup>
 
   <!-- WinForms is only used for the tray icon; keep its namespaces out of the global usings
        so they don't collide with WPF types (Application, MessageBox, Point, ...). -->

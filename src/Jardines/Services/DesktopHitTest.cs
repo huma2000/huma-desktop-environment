@@ -9,28 +9,38 @@ namespace Jardines.Services;
 /// </summary>
 public sealed class DesktopHitTest
 {
-    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), Array.Empty<(Guid, RECT)>(), hidden: false);
+    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), Array.Empty<(Guid, RECT)>(), hidden: false, peeking: false);
 
     private readonly RECT[] _icons;
     private readonly RECT[] _gardens;
     private readonly (Guid Garden, RECT Body)[] _scrollables;
     private readonly bool _hidden;
 
+    /// <summary>Gardens are peeking above all windows: a click anywhere else ends it.</summary>
+    public bool Peeking { get; }
+
     /// <param name="icons">Icon cells.</param>
     /// <param name="gardens">Visible garden windows, including their resize frames.</param>
     /// <param name="scrollables">Bodies of gardens that scroll (the mouse wheel over them scrolls).</param>
     /// <param name="hidden">Quick-hide has the gardens and icons hidden.</param>
-    public DesktopHitTest(RECT[] icons, RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden)
+    /// <param name="peeking">Gardens are peeking above all windows.</param>
+    public DesktopHitTest(RECT[] icons, RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden, bool peeking)
     {
         _icons = icons;
         _gardens = gardens;
         _scrollables = scrollables;
         _hidden = hidden;
+        Peeking = peeking;
     }
 
-    public DesktopHitTest WithGardens(RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden) => new(_icons, gardens, scrollables, hidden);
+    public DesktopHitTest WithGardens(RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden) => new(_icons, gardens, scrollables, hidden, Peeking);
 
-    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _scrollables, _hidden);
+    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _scrollables, _hidden, Peeking);
+
+    public DesktopHitTest WithPeeking(bool peeking) => new(_icons, _gardens, _scrollables, _hidden, peeking);
+
+    /// <summary>Is this point on a garden (including its resize frame)?</summary>
+    public bool IsInGarden(POINT p) => Any(_gardens, p);
 
     /// <summary>The scrolling garden whose body is under this point, if any.</summary>
     public Guid? ScrollableAt(POINT p)

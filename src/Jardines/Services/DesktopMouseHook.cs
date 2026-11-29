@@ -7,28 +7,33 @@ using static Jardines.Native.NativeMethods;
 namespace Jardines.Services;
 
 /// <summary>
-/// One low-level mouse hook for the desktop gestures:
+/// One low-level mouse hook for the gestures on empty desktop space. Which button, click or
+/// double-click, and which keys must be held all come from <see cref="ShortcutSettings"/>:
 /// <list type="bullet">
-/// <item>Quick-hide: double-click on empty desktop space (not on an icon), optionally with
-/// Ctrl/Shift/Alt. When a modifier is required, the second click is swallowed so other desktop
-/// tools (e.g. Directory Opus) don't also react.</item>
-/// <item>Draw to create: right-drag on empty desktop space draws a new garden. The right
-/// button-down is held back until it's clear whether this is a drag; a plain right-click is
-/// replayed, so the desktop context menu still works as usual.</item>
+/// <item>Quick-hide: a click or double-click shows/hides all gardens and icons. When the gesture
+/// isn't a plain left double-click, its clicks are swallowed so other desktop tools (e.g.
+/// Directory Opus) don't also react.</item>
+/// <item>Draw a garden: dragging with the chosen button draws one. The button-down is held back
+/// until it's clear whether this is a drag; a plain click is replayed, so the desktop's own
+/// click (e.g. its context menu) still works as usual. The cancel key stops a drawing.</item>
+/// <item>Wheel: over a scrolling garden it scrolls it; over empty desktop it switches pages.</item>
 /// <item>Mouse-up on the desktop: tells the garden manager to look at the icons now (an icon
 /// was probably just dropped), so it doesn't need to poll often.</item>
 /// </list>
 /// Every mouse event on the system waits for this hook, so it runs on its own thread with a
 /// bare message loop: a busy or blocked UI thread can't slow the mouse down (or get the hook
 /// dropped by Windows for timing out). The hook reads only the immutable
-/// <see cref="DesktopHitTest"/> the garden manager publishes and posts actions to the UI thread.
+/// <see cref="DesktopHitTest"/> the garden manager publishes (and the settings, which it only
+/// reads) and posts actions to the UI thread.
 /// </summary>
 public sealed class DesktopMouseHook : IDisposable
 {
     private enum DrawState { None, Pending, Drawing, Cancelled }
 
-    /// <summary>Posted to the hook thread: replay the held-back right-click.</summary>
-    private const uint WM_REPLAY_RIGHT_CLICK = 0x8000 + 1; // WM_APP + 1
+    /// <summary>Posted to the hook thread: replay the held-back click (wParam: the button).</summary>
+    private const uint WM_REPLAY_CLICK = 0x8000 + 1; // WM_APP + 1
+    private const int WM_MBUTTONDOWN = 0x0207, WM_MBUTTONUP = 0x0208, WM_XBUTTONDOWN = 0x020B, WM_XBUTTONUP = 0x020C;
+    private const int ButtonCount = 5;
 
     private readonly Dispatcher _ui;
     private readonly GardenManager _manager;
@@ -39,9 +44,12 @@ public sealed class DesktopMouseHook : IDisposable
     private IntPtr _hook;
 
     // Hook thread only.
-    private uint _lastTime;
-    private POINT _lastPt;
+    private readonly uint[] _lastDownTime = new uint[ButtonCount];
+    private readonly POINT[] _lastDownPt = new POINT[ButtonCount];
+    /// <summary>Buttons whose down was swallowed, so their up is swallowed too.</summary>
+    private readonly bool[] _swallowUp = new bool[ButtonCount];
     private DrawState _draw;
+    private MouseButtonChoice _drawButton;
     private POINT _drawStart;
     private POINT _drawNow;
 
@@ -57,6 +65,8 @@ public sealed class DesktopMouseHook : IDisposable
         _proc = HookProc;
     }
 
+    private ShortcutSettings Shortcuts => _manager.Config.Shortcuts;
+
     public void Install()
     {
         using var ready = new ManualResetEventSlim();
@@ -70,9 +80,9 @@ public sealed class DesktopMouseHook : IDisposable
             // Low-level hooks are called through the installing thread's message loop.
             while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
             {
-                if (msg.hwnd == IntPtr.Zero && msg.message == WM_REPLAY_RIGHT_CLICK)
+                if (msg.hwnd == IntPtr.Zero && msg.message == WM_REPLAY_CLICK)
                 {
-                    ReplayRightClick();
+                    ReplayClick((MouseButtonChoice)msg.wParam.ToInt32());
                     continue;
                 }
                 TranslateMessage(ref msg);
@@ -96,7 +106,7 @@ public sealed class DesktopMouseHook : IDisposable
             try
             {
                 var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-                // Injected input includes our own replayed right-click; let it all through untouched.
+                // Injected input includes our own replayed clicks; let it all through untouched.
                 if ((info.flags & LLMHF_INJECTED) == 0 && Handle((int)wParam, info))
                     return new IntPtr(1); // swallow
             }
@@ -108,96 +118,123 @@ public sealed class DesktopMouseHook : IDisposable
         return CallNextHookEx(_hook, nCode, wParam, lParam);
     }
 
+    /// <summary>Which button a button message is about, and whether it's a press.</summary>
+    private static (MouseButtonChoice Button, bool Down)? ButtonOf(int msg, MSLLHOOKSTRUCT info)
+    {
+        var x = (info.mouseData >> 16) == 2 ? MouseButtonChoice.X2 : MouseButtonChoice.X1;
+        return msg switch
+        {
+            WM_LBUTTONDOWN => (MouseButtonChoice.Left, true),
+            WM_LBUTTONUP => (MouseButtonChoice.Left, false),
+            WM_RBUTTONDOWN => (MouseButtonChoice.Right, true),
+            WM_RBUTTONUP => (MouseButtonChoice.Right, false),
+            WM_MBUTTONDOWN => (MouseButtonChoice.Middle, true),
+            WM_MBUTTONUP => (MouseButtonChoice.Middle, false),
+            WM_XBUTTONDOWN => (x, true),
+            WM_XBUTTONUP => (x, false),
+            _ => null,
+        };
+    }
+
     /// <returns>true if this mouse message should be swallowed.</returns>
     private bool Handle(int msg, MSLLHOOKSTRUCT info)
     {
         switch (msg)
         {
-            case WM_LBUTTONDOWN:
-                return HandleLeftDown(info);
-            case WM_LBUTTONUP:
-                if (DesktopShell.IsDesktopAt(info.pt)) _ui.InvokeAsync(_manager.OnDesktopMouseUp);
-                return false;
-            case WM_RBUTTONDOWN:
-                return HandleRightDown(info.pt);
             case WM_MOUSEMOVE:
                 if (_draw is DrawState.Pending or DrawState.Drawing) HandleDrawMove(info.pt);
                 return false;
-            case WM_RBUTTONUP:
-                return HandleRightUp(info.pt);
             case WM_MOUSEWHEEL:
-                return HandleWheel(info);
-            default:
-                return false;
+                return HandleWheel(info, horizontal: false);
+            case WM_MOUSEHWHEEL:
+                return HandleWheel(info, horizontal: true);
         }
+
+        if (ButtonOf(msg, info) is not { } press) return false;
+        var (button, down) = press;
+        var b = (int)button;
+
+        if (down)
+        {
+            // While gardens peek above all windows, a click anywhere else can put them back.
+            if (_manager.HitTest.Peeking && Shortcuts.ClickOutsideEndsPeek && !_manager.HitTest.IsInGarden(info.pt))
+                _ui.InvokeAsync(() => _manager.SetPeek(false));
+
+            _swallowUp[b] = false;
+            var swallow = HandleDrawDown(button, info.pt) || HandleQuickHide(button, info);
+            _swallowUp[b] = swallow;
+            return swallow;
+        }
+
+        if (button == MouseButtonChoice.Left && DesktopShell.IsDesktopAt(info.pt)) _ui.InvokeAsync(_manager.OnDesktopMouseUp);
+        if (_draw != DrawState.None && button == _drawButton) return HandleDrawUp(info.pt);
+        var swallowUp = _swallowUp[b];
+        _swallowUp[b] = false;
+        return swallowUp;
     }
+
+    /// <summary>Empty desktop space: the desktop itself, no icon and no garden under the point.</summary>
+    private bool IsEmptyDesktop(POINT pt) =>
+        DesktopShell.IsDesktopAt(pt) && !_manager.HitTest.IsIconAt(pt) && !_manager.HitTest.IsInGarden(pt);
 
     // ------------------------------------------------------------ quick-hide
 
-    private bool HandleLeftDown(MSLLHOOKSTRUCT info)
+    private bool HandleQuickHide(MouseButtonChoice button, MSLLHOOKSTRUCT info)
     {
-        var isDouble = _lastTime != 0
-            && unchecked(info.time - _lastTime) <= GetDoubleClickTime()
-            && Math.Abs(info.pt.X - _lastPt.X) <= GetSystemMetrics(SM_CXDOUBLECLK) / 2
-            && Math.Abs(info.pt.Y - _lastPt.Y) <= GetSystemMetrics(SM_CYDOUBLECLK) / 2;
+        var g = Shortcuts.QuickHide;
+        var b = (int)button;
 
-        if (!isDouble)
+        bool isDouble;
+        if (g.Click == ClickKind.DoubleClick)
         {
-            _lastTime = info.time;
-            _lastPt = info.pt;
-            return false;
+            isDouble = _lastDownTime[b] != 0
+                && unchecked(info.time - _lastDownTime[b]) <= GetDoubleClickTime()
+                && Math.Abs(info.pt.X - _lastDownPt[b].X) <= GetSystemMetrics(SM_CXDOUBLECLK) / 2
+                && Math.Abs(info.pt.Y - _lastDownPt[b].Y) <= GetSystemMetrics(SM_CYDOUBLECLK) / 2;
+            if (!isDouble)
+            {
+                _lastDownTime[b] = info.time;
+                _lastDownPt[b] = info.pt;
+                return false;
+            }
+            _lastDownTime[b] = 0;
         }
-        _lastTime = 0;
 
-        var trigger = _manager.Config.QuickHideTrigger;
-        if (trigger == QuickHideTrigger.Off || !ModifierMatches(trigger)) return false;
+        if (!g.Enabled || button != g.Button || !Gestures.HeldExactly(g.Modifiers)) return false;
+        // The desktop under a quick-hidden desktop has no icons to hit; otherwise only empty space counts.
         if (!DesktopShell.IsDesktopAt(info.pt) || _manager.HitTest.IsIconAt(info.pt)) return false;
 
         _ui.InvokeAsync(_manager.ToggleQuickHide);
-        return trigger != QuickHideTrigger.DoubleClick;
+        // A plain left double-click is also Explorer's; anything else is ours alone.
+        return !(button == MouseButtonChoice.Left && g.Click == ClickKind.DoubleClick && Gestures.ParseModifiers(g.Modifiers) == Gestures.Mods.None);
     }
 
-    private static bool ModifierMatches(QuickHideTrigger t) => t switch
+    // ------------------------------------------------------------ draw a garden
+
+    private bool HandleDrawDown(MouseButtonChoice button, POINT pt)
     {
-        QuickHideTrigger.DoubleClick => true,
-        QuickHideTrigger.CtrlDoubleClick => IsKeyDown(VK_CONTROL),
-        QuickHideTrigger.ShiftDoubleClick => IsKeyDown(VK_SHIFT),
-        QuickHideTrigger.AltDoubleClick => IsKeyDown(VK_MENU),
-        _ => false,
-    };
-
-    // ------------------------------------------------------------ scrolling gardens
-
-    /// <summary>
-    /// The body of a standard garden is click-through, so the wheel would go to the desktop (which
-    /// ignores it). Over a scrolling garden's body, it scrolls the garden instead.
-    /// </summary>
-    private bool HandleWheel(MSLLHOOKSTRUCT info)
-    {
-        if (_manager.HitTest.ScrollableAt(info.pt) is not { } garden || !DesktopShell.IsDesktopAt(info.pt)) return false;
-        var delta = (short)(info.mouseData >> 16); // positive: wheel turned away from the user (scroll up)
-        if (delta == 0) return false;
-        _ui.InvokeAsync(() => _manager.ScrollWheel(garden, delta));
-        return true;
-    }
-
-    // ------------------------------------------------------------ draw to create
-
-    private bool HandleRightDown(POINT pt)
-    {
-        _draw = DrawState.None;
-        if (!_manager.Config.DrawToCreate || !DesktopShell.IsDesktopAt(pt) || !_manager.HitTest.CanDrawAt(pt)) return false;
+        var g = Shortcuts.DrawGarden;
+        if (_draw != DrawState.None) return false;
+        if (!g.Enabled || button != g.Button || !Gestures.HeldExactly(g.Modifiers) || !_manager.HitTest.CanDrawAt(pt) || !IsEmptyDesktop(pt))
+            return false;
 
         // Hold the click back: if the mouse moves it's a drawing, otherwise it gets replayed.
         _draw = DrawState.Pending;
+        _drawButton = button;
         _drawStart = _drawNow = pt;
         return true;
+    }
+
+    private bool CancelKeyDown()
+    {
+        var vk = Gestures.VirtualKey(Shortcuts.DrawCancel);
+        return vk != 0 && IsKeyDown((int)vk);
     }
 
     private void HandleDrawMove(POINT pt)
     {
         _drawNow = pt;
-        if (IsKeyDown(VK_ESCAPE))
+        if (CancelKeyDown())
         {
             _draw = DrawState.Cancelled;
             HideOverlay();
@@ -230,17 +267,17 @@ public sealed class DesktopMouseHook : IDisposable
         }, DispatcherPriority.Render);
     }
 
-    private bool HandleRightUp(POINT pt)
+    private bool HandleDrawUp(POINT pt)
     {
         var state = _draw;
         _draw = DrawState.None;
         switch (state)
         {
             case DrawState.Pending:
-                // It was just a right-click: give it to the desktop after all, once this hook call returns.
-                PostThreadMessage(_threadId, WM_REPLAY_RIGHT_CLICK, IntPtr.Zero, IntPtr.Zero);
+                // It was just a click: give it to the desktop after all, once this hook call returns.
+                PostThreadMessage(_threadId, WM_REPLAY_CLICK, (IntPtr)(int)_drawButton, IntPtr.Zero);
                 return true;
-            case DrawState.Drawing when IsKeyDown(VK_ESCAPE):
+            case DrawState.Drawing when CancelKeyDown():
                 HideOverlay();
                 return true;
             case DrawState.Drawing:
@@ -249,10 +286,8 @@ public sealed class DesktopMouseHook : IDisposable
                 HideOverlay();
                 _ui.InvokeAsync(() => _manager.CreateGardenFromDrawing(r));
                 return true;
-            case DrawState.Cancelled:
+            default: // cancelled
                 return true;
-            default:
-                return false;
         }
     }
 
@@ -270,16 +305,54 @@ public sealed class DesktopMouseHook : IDisposable
         Bottom = Math.Max(_drawStart.Y, _drawNow.Y) + 1,
     };
 
-    /// <summary>Sends the held-back right-click; it comes back through the hook flagged as injected.</summary>
-    private static void ReplayRightClick()
+    /// <summary>Sends the held-back click; it comes back through the hook flagged as injected.</summary>
+    private static void ReplayClick(MouseButtonChoice button)
     {
+        var (down, up, data) = button switch
+        {
+            MouseButtonChoice.Left => (0x0002u, 0x0004u, 0u),
+            MouseButtonChoice.Right => (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, 0u),
+            MouseButtonChoice.Middle => (0x0020u, 0x0040u, 0u),
+            MouseButtonChoice.X1 => (0x0080u, 0x0100u, 1u),
+            _ => (0x0080u, 0x0100u, 2u),
+        };
         var inputs = new[]
         {
-            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = MOUSEEVENTF_RIGHTDOWN } },
-            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = MOUSEEVENTF_RIGHTUP } },
+            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = down, mouseData = data } },
+            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = up, mouseData = data } },
         };
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
-            Log.Error($"Replaying the desktop right-click failed: {Marshal.GetLastWin32Error()}");
+            Log.Error($"Replaying the desktop click failed: {Marshal.GetLastWin32Error()}");
+    }
+
+    // ------------------------------------------------------------ wheel
+
+    /// <summary>
+    /// The desktop ignores the mouse wheel, so Jardines gives it two jobs there. Over a scrolling
+    /// garden's (click-through) body it scrolls the garden; over empty desktop space it switches
+    /// desktop pages (a sideways touchpad swipe arrives as a horizontal wheel), if the keys the
+    /// settings ask for are held.
+    /// </summary>
+    private bool HandleWheel(MSLLHOOKSTRUCT info, bool horizontal)
+    {
+        var delta = (short)(info.mouseData >> 16); // vertical: positive = away from the user; horizontal: positive = right
+        if (delta == 0 || !DesktopShell.IsDesktopAt(info.pt)) return false;
+        var hit = _manager.HitTest;
+
+        if (!horizontal && hit.ScrollableAt(info.pt) is { } garden)
+        {
+            _ui.InvokeAsync(() => _manager.ScrollWheel(garden, delta));
+            return true;
+        }
+
+        var config = _manager.Config;
+        if (config.WheelSwitchesPages && config.Pages.Count > 1 && Gestures.HeldExactly(Shortcuts.PageWheelModifiers) &&
+            !hit.IsInGarden(info.pt) && !hit.IsIconAt(info.pt))
+        {
+            _ui.InvokeAsync(() => _manager.PageWheel(delta, horizontal));
+            return true;
+        }
+        return false;
     }
 
     public void Dispose()
