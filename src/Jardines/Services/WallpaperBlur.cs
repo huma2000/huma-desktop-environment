@@ -136,7 +136,7 @@ public sealed class WallpaperBlur : IDisposable
                 Bottom = monitors.Max(m => m.Rect.Bottom),
             };
 
-            var images = new Dictionary<string, Drawing.Image?>(StringComparer.OrdinalIgnoreCase);
+            var images = new Dictionary<string, Wallpaper?>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 foreach (var (rect, path) in monitors)
@@ -147,7 +147,7 @@ public sealed class WallpaperBlur : IDisposable
             }
             finally
             {
-                foreach (var image in images.Values) image?.Dispose();
+                foreach (var image in images.Values) image?.Image.Dispose();
             }
         }
         catch (Exception ex)
@@ -157,15 +157,27 @@ public sealed class WallpaperBlur : IDisposable
         }
     }
 
-    private static Drawing.Image? Load(string path)
+    /// <summary>
+    /// Loads the wallpaper, keeping only a copy small enough for the quarter-resolution render (a big
+    /// wallpaper would otherwise sit in memory at full size, in every thread's cache).
+    /// </summary>
+    private static Wallpaper? Load(string path)
     {
+        const long MaxFileBytes = 200L * 1024 * 1024;
+        const long MaxPixels = 300L * 1000 * 1000; // ~17,000 × 17,000: beyond this, decoding alone would exhaust memory
+        const int MaxSide = 4096;                  // plenty for a quarter of even a spanned multi-monitor desktop
+
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
         try
         {
+            if (new FileInfo(path).Length > MaxFileBytes) return null;
             // Read into memory so the wallpaper file isn't kept locked.
             using var stream = new MemoryStream(File.ReadAllBytes(path));
-            using var image = Drawing.Image.FromStream(stream);
-            return new Drawing.Bitmap(image);
+            using var image = Drawing.Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
+            if ((long)image.Width * image.Height > MaxPixels) return null;
+            var scale = Math.Min(1.0, (double)MaxSide / Math.Max(image.Width, image.Height));
+            var size = new Drawing.Size(Math.Max(1, (int)(image.Width * scale)), Math.Max(1, (int)(image.Height * scale)));
+            return new Wallpaper(new Drawing.Bitmap(image, size), image.Size);
         }
         catch (Exception ex)
         {
@@ -175,7 +187,10 @@ public sealed class WallpaperBlur : IDisposable
     }
 
     /// <summary>One monitor's wallpaper as Windows shows it, at 1/<see cref="Downscale"/> size, blurred.</summary>
-    private static Drawing.Bitmap Render(RECT monitor, Drawing.Image? image, WallpaperPosition position, Drawing.Color background, RECT span)
+    /// <summary>A (possibly reduced) copy of the wallpaper, and its real size, which decides how it's placed.</summary>
+    private sealed record Wallpaper(Drawing.Image Image, Drawing.Size Native);
+
+    private static Drawing.Bitmap Render(RECT monitor, Wallpaper? image, WallpaperPosition position, Drawing.Color background, RECT span)
     {
         var w = Math.Max(1, monitor.Width / Downscale);
         var h = Math.Max(1, monitor.Height / Downscale);
@@ -195,9 +210,11 @@ public sealed class WallpaperBlur : IDisposable
         return bmp;
     }
 
-    private static void DrawPlaced(Drawing.Graphics g, Drawing.Image image, RECT monitor, WallpaperPosition position, RECT span)
+    private static void DrawPlaced(Drawing.Graphics g, Wallpaper wallpaper, RECT monitor, WallpaperPosition position, RECT span)
     {
-        float mw = monitor.Width, mh = monitor.Height, iw = image.Width, ih = image.Height;
+        // Laid out at the picture's real size (center and tile depend on it), drawn from the reduced copy.
+        var image = wallpaper.Image;
+        float mw = monitor.Width, mh = monitor.Height, iw = wallpaper.Native.Width, ih = wallpaper.Native.Height;
         switch (position)
         {
             case WallpaperPosition.Tile:

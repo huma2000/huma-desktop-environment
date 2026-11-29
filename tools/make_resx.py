@@ -311,6 +311,9 @@ S = [
     ("ResetShortcuts", "Reset all shortcuts", "Restablecer todos los atajos"),
     ("ConfirmResetShortcuts", "Put every shortcut and mouse gesture back to how Jardines comes?", "¿Devolver todos los atajos y gestos del ratón a como vienen en Jardines?"),
 
+    ("InvalidName", "“{0}” can’t be used as a name: it can’t contain any of  < > : / | ? * and quotes or backslashes, nor end with a dot.",
+     "«{0}» no sirve como nombre: no puede contener  < > : / | ? * ni comillas o barras invertidas, ni terminar en punto."),
+
     ("OK", "OK", "Aceptar"),
     ("Cancel", "Cancel", "Cancelar"),
 ]

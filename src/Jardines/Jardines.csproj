@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Jardines</AssemblyName>
     <RootNamespace>Jardines</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Product>Jardines</Product>
     <Description>Organize your Windows desktop icons into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

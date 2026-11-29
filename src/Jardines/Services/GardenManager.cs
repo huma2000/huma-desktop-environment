@@ -1285,38 +1285,50 @@ public sealed class GardenManager
     public sealed record SearchEntry(GardenModel Garden, int Tab, string Path, string Name, string Where);
 
     /// <summary>Everything in every garden (all tabs, all pages) and the top level of every portal.</summary>
+    /// <summary>Everything in every garden (all tabs, all pages). Quick: just the lists Jardines keeps. UI thread.</summary>
     public List<SearchEntry> SearchEntries()
     {
         var entries = new List<SearchEntry>();
-        foreach (var g in Config.Gardens.ToList())
+        foreach (var g in Config.Gardens.Where(g => g.Kind == GardenKind.Standard))
         {
-            var page = Config.Pages.Count > 1 ? " · " + PageName(g.Page) : "";
-            if (g.Kind == GardenKind.Portal)
-            {
-                if (string.IsNullOrEmpty(g.PortalPath) || !Directory.Exists(g.PortalPath)) continue;
-                try
-                {
-                    foreach (var info in new DirectoryInfo(g.PortalPath).EnumerateFileSystemInfos().Take(5000))
-                    {
-                        if ((info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
-                        entries.Add(new SearchEntry(g, 0, info.FullName, info.Name, g.Title + page));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error($"Listing portal {g.PortalPath} for search failed", ex);
-                }
-                continue;
-            }
             for (var t = 0; t < g.Tabs.Count; t++)
             {
-                var where = g.Title + (g.Tabs.Count > 1 ? " › " + TabName(g, t) : "") + page;
-                foreach (var item in g.Tabs[t].Items.ToList())
+                var where = g.Title + (g.Tabs.Count > 1 ? " › " + TabName(g, t) : "") + PageSuffix(g);
+                foreach (var item in g.Tabs[t].Items)
                     entries.Add(new SearchEntry(g, t, item, DisplayNameOf(item), where));
             }
         }
         return entries;
     }
+
+    /// <summary>The portals to list for search, read on the UI thread so the listing can run elsewhere.</summary>
+    public List<(GardenModel Garden, string Folder, string Where)> SearchPortals() =>
+        Config.Gardens
+            .Where(g => g.Kind == GardenKind.Portal && !string.IsNullOrEmpty(g.PortalPath))
+            .Select(g => (g, g.PortalPath!, g.Title + PageSuffix(g)))
+            .ToList();
+
+    /// <summary>The top level of a portal's folder. Can be slow (network folders): call it off the UI thread.</summary>
+    public static List<SearchEntry> ListPortal(GardenModel garden, string folder, string where)
+    {
+        var entries = new List<SearchEntry>();
+        try
+        {
+            if (!Directory.Exists(folder)) return entries;
+            foreach (var info in new DirectoryInfo(folder).EnumerateFileSystemInfos().Take(5000))
+            {
+                if ((info.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
+                entries.Add(new SearchEntry(garden, 0, info.FullName, info.Name, where));
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Listing portal {folder} for search failed", ex);
+        }
+        return entries;
+    }
+
+    private string PageSuffix(GardenModel g) => Config.Pages.Count > 1 ? " · " + PageName(g.Page) : "";
 
     public static string TabName(GardenModel g, int index) =>
         index >= 0 && index < g.Tabs.Count && !string.IsNullOrWhiteSpace(g.Tabs[index].Name)

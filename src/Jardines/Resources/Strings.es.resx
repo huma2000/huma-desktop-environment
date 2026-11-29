@@ -293,6 +293,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="ResetShortcuts" xml:space="preserve"><value>Restablecer todos los atajos</value></data>
   <data name="ConfirmResetShortcuts" xml:space="preserve"><value>¿Devolver todos los atajos y gestos del ratón a como vienen en Jardines?</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>«{0}» no sirve como nombre: no puede contener  &lt; &gt; : / | ? * ni comillas o barras invertidas, ni terminar en punto.</value></data>
   <data name="OK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

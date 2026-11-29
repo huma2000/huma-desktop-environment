@@ -39,7 +39,11 @@ public partial class SettingsWindow : Window
             LoadRules(_rule);
             LoadPages();
         };
-        Closed += (_, _) => _open = null;
+        Closed += (_, _) =>
+        {
+            _open = null;
+            Hotkeys.Suspend(false); // in case it closed while a shortcut box was recording
+        };
     }
 
     /// <summary>Opens the settings (or brings them to the front), optionally on one garden's page.</summary>

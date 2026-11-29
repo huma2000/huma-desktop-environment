@@ -1359,8 +1359,16 @@ public partial class GardenWindow : Window
                     new(Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null)),
                 };
                 _shellMenu = new ShellContextMenu();
-                try { _shellMenu.Show(Hwnd, selected, at, RenameMember, extras, Gestures.HeldAll(_manager.Config.Shortcuts.ExtendedMenuModifiers)); }
+                bool shown;
+                try { shown = _shellMenu.Show(Hwnd, selected, at, RenameMember, extras, Gestures.HeldAll(_manager.Config.Shortcuts.ExtendedMenuModifiers)); }
                 finally { _shellMenu = null; }
+                if (shown) return;
+
+                // Windows couldn't build its menu (e.g. the item is no longer on the desktop): offer the basics.
+                e.Handled = false;
+                Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
+                Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start(DesktopPaths.Explorer, $"/select,\"{item.Path}\""));
+                Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 return;
             }
             Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
@@ -1544,9 +1552,16 @@ public partial class GardenWindow : Window
     private void RenameMember(string path)
     {
         if (path.StartsWith("::", StringComparison.Ordinal)) return;
-        var name = InputDialog.Prompt(Loc.Get("RenameItemTitle"), Loc.Get("RenameItemLabel"), Path.GetFileName(path));
-        if (string.IsNullOrWhiteSpace(name) || name == Path.GetFileName(path)) return;
-        var target = Path.Combine(Path.GetDirectoryName(path)!, name.Trim());
+        var name = InputDialog.Prompt(Loc.Get("RenameItemTitle"), Loc.Get("RenameItemLabel"), Path.GetFileName(path))?.Trim();
+        if (string.IsNullOrEmpty(name) || name == Path.GetFileName(path)) return;
+        // Only ever a new name in the same folder: no separators ("..\x" would move the file elsewhere),
+        // no characters Windows doesn't allow, and not "." or "..".
+        if (!FileNames.IsValidName(name))
+        {
+            MessageBox.Show(Loc.Format("InvalidName", name), "Jardines");
+            return;
+        }
+        var target = Path.Combine(Path.GetDirectoryName(path)!, name);
         try
         {
             if (Directory.Exists(path)) Directory.Move(path, target);

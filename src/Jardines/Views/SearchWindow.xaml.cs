@@ -34,6 +34,7 @@ public partial class SearchWindow : Window
         InitializeComponent();
         _manager = manager;
         _entries = manager.SearchEntries();
+        LoadPortalsInBackground();
         Placeholder.Text = Loc.Get("SearchPlaceholder");
         var k = manager.Config.Shortcuts;
         Hint.Text = Loc.Format("SearchHint", k.SearchOpen, k.SearchReveal, k.SearchClose);
@@ -42,6 +43,30 @@ public partial class SearchWindow : Window
         Closing += (_, _) => _closing = true;
         Closed += (_, _) => _open = null;
         Loaded += (_, _) => PlaceOnScreen();
+    }
+
+    /// <summary>Icons already looked up, so typing doesn't ask the shell again for the same items.</summary>
+    private readonly Dictionary<string, ImageSource?> _icons = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Portal folders can be slow to list (network drives): they join the results when ready.</summary>
+    private void LoadPortalsInBackground()
+    {
+        foreach (var (garden, folder, where) in _manager.SearchPortals())
+        {
+            Task.Run(() => GardenManager.ListPortal(garden, folder, where)).ContinueWith(t => Dispatcher.InvokeAsync(() =>
+            {
+                if (_closing || t.IsFaulted || t.Result.Count == 0) return;
+                _entries.AddRange(t.Result);
+                OnQueryChanged(this, null!); // show matches from the portal too
+            }));
+        }
+    }
+
+    private ImageSource? IconOf(string path)
+    {
+        if (_icons.TryGetValue(path, out var icon)) return icon;
+        var shellPath = path.StartsWith("::", StringComparison.Ordinal) ? "shell:" + path : path;
+        return _icons[path] = ShellInfo.Icon(ShellInfo.Describe(shellPath).IconIndex, 32);
     }
 
     public static void Open(GardenManager manager)
@@ -73,6 +98,7 @@ public partial class SearchWindow : Window
     {
         var q = Query.Text.Trim();
         Placeholder.Visibility = Query.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var selected = (Results.SelectedItem as Result)?.Entry; // kept when portal results arrive mid-typing
         Results.Items.Clear();
         if (q.Length == 0) return;
 
@@ -90,12 +116,11 @@ public partial class SearchWindow : Window
             .Where(m => m.Score >= 0)
             .OrderBy(m => m.Score).ThenBy(m => m.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
             .Take(MaxResults);
-        foreach (var (entry, _) in matches)
-        {
-            var path = entry.Path.StartsWith("::", StringComparison.Ordinal) ? "shell:" + entry.Path : entry.Path;
-            Results.Items.Add(new Result(entry, ShellInfo.Icon(ShellInfo.Describe(path).IconIndex, 32)));
-        }
-        if (Results.Items.Count > 0) Results.SelectedIndex = 0;
+        foreach (var (entry, _) in matches) Results.Items.Add(new Result(entry, IconOf(entry.Path)));
+        if (Results.Items.Count == 0) return;
+        var keep = Results.Items.Cast<Result>().FirstOrDefault(r => r.Entry == selected);
+        if (keep is not null) Results.SelectedItem = keep;
+        else Results.SelectedIndex = 0;
     }
 
     /// <summary>The search box's keys, as set in the shortcuts (Enter, Alt+Enter, Esc, ↓, ↑ by default).</summary>

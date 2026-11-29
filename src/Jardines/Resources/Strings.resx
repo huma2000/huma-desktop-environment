@@ -293,6 +293,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="ResetShortcuts" xml:space="preserve"><value>Reset all shortcuts</value></data>
   <data name="ConfirmResetShortcuts" xml:space="preserve"><value>Put every shortcut and mouse gesture back to how Jardines comes?</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>“{0}” can’t be used as a name: it can’t contain any of  &lt; &gt; : / | ? * and quotes or backslashes, nor end with a dot.</value></data>
   <data name="OK" xml:space="preserve"><value>OK</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

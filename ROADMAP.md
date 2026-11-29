@@ -62,6 +62,9 @@ What Jardines can do today, and what's planned.
 
 - [x] Unit tests (xUnit, `dotnet test`): the rule engine, the config model and its migrations, config files, shortcut text
 
+## Done in v0.8.1
+- [x] Optimization and security pass: renaming a drawn icon only ever renames it (no paths), a fallback menu when Windows can't build its context menu, a thread-safe log that rolls over at 1 MB, bounded wallpaper loading for blurred backgrounds, search that lists portals in the background, shortcuts always switched back on when the settings close
+
 ## Next up
 
 ## Robustness

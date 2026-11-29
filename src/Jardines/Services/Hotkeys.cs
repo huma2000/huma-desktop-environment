@@ -112,7 +112,7 @@ public static class Hotkeys
     private static void Register(string name, string? gesture, Action action)
     {
         Unregister(name);
-        Failed.Remove(name);
+        var failedBefore = Failed.Remove(name);
         if (string.IsNullOrWhiteSpace(gesture) || _window is null) return;
         if (!Gestures.TryParseKey(gesture, out var mods, out var key))
         {
@@ -124,7 +124,8 @@ public static class Hotkeys
         if (!RegisterHotKey(_window.Handle, id, Gestures.HotkeyModifiers(mods) | MOD_NOREPEAT, vk))
         {
             Failed.Add(name);
-            Log.Error($"The shortcut {gesture} ({name}) is already in use by another app.");
+            // Rebinding happens often (every settings change): note it once, not every time.
+            if (!failedBefore) Log.Error($"The shortcut {gesture} ({name}) is already in use by another app.");
             return;
         }
         Registered[name] = (id, action);
