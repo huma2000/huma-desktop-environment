@@ -1,4 +1,3 @@
-using Jardines.Native;
 using static Jardines.Native.NativeMethods;
 
 namespace Jardines.Services;
@@ -23,10 +22,9 @@ public sealed class DesktopChangeMonitor : IDisposable
         _proc = OnEvent;
     }
 
-    /// <summary>Hooks the current desktop icon list (again, if Explorer restarted). Cheap when nothing changed.</summary>
-    public void EnsureAttached()
+    /// <summary>Hooks this desktop icon list window (again, if Explorer restarted). Cheap when nothing changed.</summary>
+    public void EnsureAttached(IntPtr lv)
     {
-        var lv = DesktopShell.FindListView();
         if (lv == _listView && (_hook != IntPtr.Zero || lv == IntPtr.Zero)) return;
 
         Detach();

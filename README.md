@@ -92,7 +92,8 @@ src/Jardines/
     BackdropHost.cs          garden backdrops on their own thread
     DisplaySetup.cs          monitor setups + per-setup garden placement
     DesktopWatcher.cs        reacts to new/renamed/deleted desktop files
-    DesktopMouseHook.cs      desktop gestures: quick-hide, right-drag to draw a garden
+    DesktopMouseHook.cs      desktop gestures (quick-hide, right-drag to draw), on its own thread
+    DesktopHitTest.cs        icon/garden rectangles the mouse hook reads without the UI thread
     DesktopChangeMonitor.cs  Explorer desktop change events (replaces constant polling)
     PortalDrop.cs            copy/move files dropped onto a portal
     Loc.cs                   language selection + string lookup

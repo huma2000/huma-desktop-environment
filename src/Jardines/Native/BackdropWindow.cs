@@ -24,6 +24,8 @@ internal sealed class BackdropWindow
     private readonly IntPtr _hwnd;
     private readonly IntPtr _parent;
     private readonly IntPtr _insertAfter;
+    /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint.</summary>
+    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius)? _painted;
 
     private BackdropWindow(IntPtr hwnd, IntPtr parent, IntPtr insertAfter)
     {
@@ -74,13 +76,19 @@ internal sealed class BackdropWindow
         if (!s.Visible || w <= 0 || h <= 0)
         {
             ShowWindow(_hwnd, SW_HIDE);
+            _painted = null;
             return;
         }
 
         var pos = new POINT(s.Rect.Left, s.Rect.Top);
         ScreenToClient(_parent, ref pos);
         SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-        LayeredPaint.Present(_hwnd, LayeredPaint.RoundedPanel(w, h, Drawing.Color.FromArgb(s.Alpha, s.Color), s.Radius), w, h);
+
+        var look = (w, h, s.Color, s.Alpha, s.Radius);
+        if (_painted == look) return; // just moved: the layered content stays as it is
+        var fill = Drawing.Color.FromArgb(s.Alpha, s.Color);
+        LayeredPaint.Present(_hwnd, w, h, g => LayeredPaint.RoundedPanel(g, w, h, fill, s.Radius));
+        _painted = look;
     }
 
     public void Destroy()
@@ -92,8 +100,11 @@ internal sealed class BackdropWindow
 /// <summary>Paints per-pixel-alpha layered windows (garden backdrops, the drawing overlay).</summary>
 internal static class LayeredPaint
 {
-    /// <summary>Shows premultiplied BGRA pixels (top-down) in a layered window, at its current position.</summary>
-    public static void Present(IntPtr hwnd, byte[] pixels, int w, int h)
+    /// <summary>
+    /// Paints a layered window's content at its current position. GDI+ draws straight into the
+    /// DIB that UpdateLayeredWindow reads, so there is no intermediate buffer or copy.
+    /// </summary>
+    public static void Present(IntPtr hwnd, int w, int h, Action<Drawing.Graphics> paint)
     {
         var screenDc = GetDC(IntPtr.Zero);
         var memDc = CreateCompatibleDC(screenDc);
@@ -101,7 +112,7 @@ internal static class LayeredPaint
         {
             biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
             biWidth = w,
-            biHeight = -h, // top-down
+            biHeight = -h, // top-down, so the DIB's layout matches a GDI+ bitmap's
             biPlanes = 1,
             biBitCount = 32,
         };
@@ -109,7 +120,15 @@ internal static class LayeredPaint
         try
         {
             if (dib == IntPtr.Zero) return;
-            Marshal.Copy(pixels, 0, bits, Math.Min(pixels.Length, w * h * 4));
+            using (var bmp = new Drawing.Bitmap(w, h, w * 4, Imaging.PixelFormat.Format32bppPArgb, bits))
+            using (var g = Drawing.Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias;
+                g.Clear(Drawing.Color.Transparent);
+                paint(g);
+                g.Flush(Drawing2D.FlushIntention.Sync);
+            }
+
             var old = SelectObject(memDc, dib);
             var size = new SIZE { cx = w, cy = h };
             var src = new POINT(0, 0);
@@ -125,35 +144,18 @@ internal static class LayeredPaint
         }
     }
 
-    /// <summary>Rounded, translucent rectangle (optionally outlined) as premultiplied BGRA, top-down.</summary>
-    public static byte[] RoundedPanel(int w, int h, Drawing.Color fill, int radius, Drawing.Color? outline = null, float outlineWidth = 0)
+    /// <summary>Paints a rounded, translucent rectangle filling w×h, optionally with a dashed outline.</summary>
+    public static void RoundedPanel(Drawing.Graphics g, int w, int h, Drawing.Color fill, int radius,
+                                    Drawing.Color? outline = null, float outlineWidth = 0)
     {
-        using var bmp = new Drawing.Bitmap(w, h, Imaging.PixelFormat.Format32bppPArgb);
-        using (var g = Drawing.Graphics.FromImage(bmp))
+        var inset = Math.Max(0.5f, outlineWidth / 2);
+        using var path = RoundedRect(new Drawing.RectangleF(inset, inset, w - 2 * inset, h - 2 * inset), radius);
+        using var brush = new Drawing.SolidBrush(fill);
+        g.FillPath(brush, path);
+        if (outline is { } c && outlineWidth > 0)
         {
-            g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias;
-            g.Clear(Drawing.Color.Transparent);
-            var inset = Math.Max(0.5f, outlineWidth / 2);
-            using var path = RoundedRect(new Drawing.RectangleF(inset, inset, w - 2 * inset, h - 2 * inset), radius);
-            using var brush = new Drawing.SolidBrush(fill);
-            g.FillPath(brush, path);
-            if (outline is { } c && outlineWidth > 0)
-            {
-                using var pen = new Drawing.Pen(c, outlineWidth) { DashStyle = Drawing2D.DashStyle.Dash };
-                g.DrawPath(pen, path);
-            }
-        }
-        var data = bmp.LockBits(new Drawing.Rectangle(0, 0, w, h), Imaging.ImageLockMode.ReadOnly, Imaging.PixelFormat.Format32bppPArgb);
-        try
-        {
-            var buffer = new byte[w * h * 4];
-            for (var y = 0; y < h; y++)
-                Marshal.Copy(data.Scan0 + y * data.Stride, buffer, y * w * 4, w * 4);
-            return buffer;
-        }
-        finally
-        {
-            bmp.UnlockBits(data);
+            using var pen = new Drawing.Pen(c, outlineWidth) { DashStyle = Drawing2D.DashStyle.Dash };
+            g.DrawPath(pen, path);
         }
     }
 

@@ -11,8 +11,9 @@ public sealed record DesktopIcon(string Name, IntPtr Pidl, POINT Position);
 /// <summary>All desktop icons at one moment. Owns the item IDs; dispose when replaced.</summary>
 public sealed class IconSnapshot : IDisposable
 {
-    public IconSnapshot(List<DesktopIcon> icons, POINT spacing, POINT origin)
+    public IconSnapshot(List<DesktopIcon> icons, POINT spacing, POINT origin, IntPtr listView)
     {
+        ListView = listView;
         Icons = icons;
         Spacing = spacing;
         Origin = origin;
@@ -26,6 +27,8 @@ public sealed class IconSnapshot : IDisposable
     public POINT Spacing { get; }
     /// <summary>Screen position (physical px) of the desktop view's (0,0).</summary>
     public POINT Origin { get; }
+    /// <summary>Explorer's desktop icon list window the snapshot was read from.</summary>
+    public IntPtr ListView { get; }
 
     public void Dispose()
     {
@@ -79,7 +82,7 @@ public sealed class DesktopIcons
         var origin = new POINT(0, 0);
         var lv = DesktopShell.FindListView();
         if (lv != IntPtr.Zero) ClientToScreen(lv, ref origin);
-        return new IconSnapshot(icons, spacing, origin);
+        return new IconSnapshot(icons, spacing, origin, lv);
     }
 
     public void Position(IReadOnlyList<(IntPtr Pidl, POINT At)> moves)

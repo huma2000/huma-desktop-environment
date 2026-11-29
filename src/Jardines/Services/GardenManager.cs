@@ -64,7 +64,7 @@ public sealed class GardenManager
     private readonly DispatcherTimer _liveTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private DisplaySetup _display = DisplaySetup.Current();
     private IconSnapshot? _snapshot;
-    private List<RECT> _iconRects = new();
+    private volatile DesktopHitTest _hitTest = DesktopHitTest.Empty;
     private GardenWindow? _interacting;
     private bool _layoutAll = true;
     private bool _shuttingDown;
@@ -108,7 +108,7 @@ public sealed class GardenManager
         SaveNow();
 
         CheckArrangeFlags(askToFix: true);
-        _changes.EnsureAttached();
+        _changes.EnsureAttached(DesktopShell.FindListView());
         _pollTimer.Start();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -310,6 +310,7 @@ public sealed class GardenManager
     {
         view.Backdrop.Destroy();
         if (_views.TryGetValue(f.Id, out var current) && current == view) _views.Remove(f.Id);
+        PublishGardenRects();
         if (_interacting == view.Window) _interacting = null;
         if (_shuttingDown || _reloading || !Config.Gardens.Contains(f)) return;
 
@@ -341,6 +342,7 @@ public sealed class GardenManager
     {
         if (!TryGetView(w, out var v)) return;
         UpdateBackdrop(v);
+        PublishGardenRects();
         if (w.Model.Kind != GardenKind.Standard) return;
 
         if (_interacting == w)
@@ -428,19 +430,19 @@ public sealed class GardenManager
     {
         if (_shuttingDown || GardensHidden || _interacting is not null) return;
         _pollSoonTimer.Stop();
-        _changes.EnsureAttached(); // re-subscribes after an Explorer restart
 
         var snap = _icons.Snapshot();
         if (snap is null) return;
+        _changes.EnsureAttached(snap.ListView); // re-subscribes after an Explorer restart
         _snapshot?.Dispose();
         _snapshot = snap;
-        _iconRects = snap.Icons.Select(i => new RECT
+        _hitTest = _hitTest.WithIcons(snap.Icons.Select(i => new RECT
         {
             Left = snap.Origin.X + i.Position.X,
             Top = snap.Origin.Y + i.Position.Y,
             Right = snap.Origin.X + i.Position.X + snap.Spacing.X,
             Bottom = snap.Origin.Y + i.Position.Y + snap.Spacing.Y,
-        }).ToList();
+        }).ToArray());
 
         // With "Auto arrange" on, Explorer moves icons back as soon as we place them; don't fight it.
         ArrangeBlocked = _icons.GetArrangeFlags()?.AutoArrange == true;
@@ -691,11 +693,6 @@ public sealed class GardenManager
 
     // ---------------------------------------------------------------- drawing new gardens
 
-    /// <summary>Used by the mouse hook: can a garden be drawn starting at this screen point?</summary>
-    public bool CanDrawAt(POINT p) =>
-        !GardensHidden && !IsIconAt(p) &&
-        !_views.Values.Any(v => v.Window.IsVisible && GetWindowRect(v.Window.Hwnd, out var r) && Contains(r, p));
-
     /// <summary>
     /// Creates a garden where the user drew one (<paramref name="drawn"/> is in screen pixels).
     /// Loose icons inside the drawn area become its first members.
@@ -739,9 +736,19 @@ public sealed class GardenManager
         if (_views.TryGetValue(f.Id, out var v)) v.Window.PromptRename();
     }
 
-    /// <summary>Used by the quick-hide hook: is there a desktop icon under this screen point?</summary>
-    public bool IsIconAt(POINT p) =>
-        !GardensHidden && _iconRects.Any(r => p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom);
+    /// <summary>
+    /// Icons and gardens as the mouse hook sees them. Safe to read from any thread; replaced
+    /// (never changed) on the UI thread.
+    /// </summary>
+    public DesktopHitTest HitTest => _hitTest;
+
+    private void PublishGardenRects()
+    {
+        var rects = new List<RECT>(_views.Count);
+        foreach (var v in _views.Values)
+            if (v.Window.IsVisible && GetWindowRect(v.Window.Hwnd, out var r)) rects.Add(r);
+        _hitTest = _hitTest.WithGardens(rects.ToArray(), GardensHidden);
+    }
 
     // ---------------------------------------------------------------- items
 
@@ -782,6 +789,7 @@ public sealed class GardenManager
             UpdateBackdrop(v);
         }
         DesktopShell.SetIconsVisible(!hidden);
+        PublishGardenRects();
         if (!hidden) RequestPoll();
         SaveNow();
     }

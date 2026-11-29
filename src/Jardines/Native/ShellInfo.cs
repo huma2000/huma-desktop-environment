@@ -14,7 +14,8 @@ internal static class ShellInfo
     private static IntPtr _imageList;
     private static readonly Dictionary<int, ImageSource> IconCache = new();
 
-    public static (string DisplayName, ImageSource? Icon) Get(string path)
+    /// <summary>Display name and system image-list index (-1 if unknown). Safe on any thread.</summary>
+    public static (string DisplayName, int IconIndex) Describe(string path)
     {
         var info = new SHFILEINFO();
         var ok = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(),
@@ -23,9 +24,11 @@ internal static class ShellInfo
         var name = ok && !string.IsNullOrEmpty(info.szDisplayName)
             ? info.szDisplayName
             : System.IO.Path.GetFileName(path.TrimEnd('\\'));
-
-        return (name, ok ? GetIcon(info.iIcon) : null);
+        return (name, ok ? info.iIcon : -1);
     }
+
+    /// <summary>The 48px icon for an image-list index (cached). UI thread only.</summary>
+    public static ImageSource? Icon(int index) => index < 0 ? null : GetIcon(index);
 
     private static ImageSource? GetIcon(int index)
     {

@@ -29,12 +29,10 @@ internal sealed class DrawOverlayWindow
         if (!EnsureWindow()) return;
 
         SetWindowPos(_hwnd, HWND_TOPMOST, r.Left, r.Top, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-        var pixels = LayeredPaint.RoundedPanel(w, h,
-            Drawing.Color.FromArgb(70, 74, 144, 226),
-            (int)Math.Round(8 * scale),
-            Drawing.Color.FromArgb(230, 255, 255, 255),
-            (float)Math.Max(1, Math.Round(1.5 * scale)));
-        LayeredPaint.Present(_hwnd, pixels, w, h);
+        var radius = (int)Math.Round(8 * scale);
+        var outline = (float)Math.Max(1, Math.Round(1.5 * scale));
+        LayeredPaint.Present(_hwnd, w, h, g => LayeredPaint.RoundedPanel(g, w, h,
+            Drawing.Color.FromArgb(70, 74, 144, 226), radius, Drawing.Color.FromArgb(230, 255, 255, 255), outline));
     }
 
     public void Hide()

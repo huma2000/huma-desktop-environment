@@ -50,6 +50,7 @@ public partial class GardenWindow : Window
     private bool _hoverExpanded;
     private bool _collapsedView;
     private Point? _dragStart;
+    private int _refreshVersion;
 
     public GardenWindow(GardenModel model, GardenManager manager)
     {
@@ -253,27 +254,40 @@ public partial class GardenWindow : Window
 
     // ------------------------------------------------------------ portal items
 
+    /// <summary>
+    /// Re-reads the portal's folder. Listing it and asking the shell for names and icons can be slow
+    /// (big or network folders), so that runs on a worker thread; only the result is applied here.
+    /// </summary>
     public void RefreshItems()
     {
         if (!IsPortal) return;
+        var version = ++_refreshVersion;
+        var path = Model.PortalPath;
 
-        _items.Clear();
-        foreach (var p in EnumeratePortal())
+        Task.Run(() =>
         {
-            var (name, icon) = ShellInfo.Get(p);
-            _items.Add(new GardenItemView { Path = p, DisplayName = name, Icon = icon });
-        }
+            var exists = !string.IsNullOrEmpty(path) && Directory.Exists(path);
+            var entries = exists ? EnumeratePortal(path!).Select(p => (Path: p, Info: ShellInfo.Describe(p))).ToList() : new();
+            return (exists, entries);
+        }).ContinueWith(t => Dispatcher.InvokeAsync(() =>
+        {
+            if (version != _refreshVersion || t.IsFaulted) return; // a newer refresh is on its way
+            var (exists, entries) = t.Result;
 
-        EmptyHint.Text = Directory.Exists(Model.PortalPath) ? Loc.Get("EmptyFolder") : Loc.Format("FolderNotFound", Model.PortalPath ?? "");
-        EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            _items.Clear();
+            foreach (var (p, info) in entries)
+                _items.Add(new GardenItemView { Path = p, DisplayName = info.DisplayName, Icon = ShellInfo.Icon(info.IconIndex) });
+
+            EmptyHint.Text = exists ? Loc.Get("EmptyFolder") : Loc.Format("FolderNotFound", path ?? "");
+            EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }));
     }
 
-    private List<string> EnumeratePortal()
+    private static List<string> EnumeratePortal(string folder)
     {
-        if (string.IsNullOrEmpty(Model.PortalPath) || !Directory.Exists(Model.PortalPath)) return new();
         try
         {
-            return new DirectoryInfo(Model.PortalPath).EnumerateFileSystemInfos()
+            return new DirectoryInfo(folder).EnumerateFileSystemInfos()
                 .Where(i => (i.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
                 .OrderBy(i => i is FileInfo)              // folders first
                 .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -282,7 +296,7 @@ public partial class GardenWindow : Window
         }
         catch (Exception ex)
         {
-            Log.Error($"Reading portal {Model.PortalPath} failed", ex);
+            Log.Error($"Reading portal {folder} failed", ex);
             return new();
         }
     }
@@ -410,7 +424,7 @@ public partial class GardenWindow : Window
             if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
             var selected = SelectedPaths();
             Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
-            Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start("explorer.exe", $"/select,\"{item.Path}\""));
+            Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start(DesktopPaths.Explorer, $"/select,\"{item.Path}\""));
             return;
         }
 

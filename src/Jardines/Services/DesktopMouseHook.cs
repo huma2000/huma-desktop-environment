@@ -18,48 +18,92 @@ namespace Jardines.Services;
 /// <item>Mouse-up on the desktop: tells the garden manager to look at the icons now (an icon
 /// was probably just dropped), so it doesn't need to poll often.</item>
 /// </list>
-/// The hook runs on the UI thread and must return quickly: it only does cheap checks against
-/// state the garden manager already tracks and posts everything else to the dispatcher.
+/// Every mouse event on the system waits for this hook, so it runs on its own thread with a
+/// bare message loop: a busy or blocked UI thread can't slow the mouse down (or get the hook
+/// dropped by Windows for timing out). The hook reads only the immutable
+/// <see cref="DesktopHitTest"/> the garden manager publishes and posts actions to the UI thread.
 /// </summary>
 public sealed class DesktopMouseHook : IDisposable
 {
     private enum DrawState { None, Pending, Drawing, Cancelled }
 
-    private readonly Dispatcher _dispatcher;
+    /// <summary>Posted to the hook thread: replay the held-back right-click.</summary>
+    private const uint WM_REPLAY_RIGHT_CLICK = 0x8000 + 1; // WM_APP + 1
+
+    private readonly Dispatcher _ui;
     private readonly GardenManager _manager;
     private readonly LowLevelMouseProc _proc; // keep the delegate alive while hooked
-    private readonly DrawOverlayWindow _overlay = new();
+    private readonly DrawOverlayWindow _overlay = new(); // UI thread only
+    private Thread? _thread;
+    private uint _threadId;
     private IntPtr _hook;
 
+    // Hook thread only.
     private uint _lastTime;
     private POINT _lastPt;
-
     private DrawState _draw;
     private POINT _drawStart;
     private POINT _drawNow;
+
+    // Shared between the hook thread and the UI thread.
+    private readonly object _overlayLock = new();
+    private RECT? _overlayRect;
     private bool _overlayScheduled;
 
-    public DesktopMouseHook(Dispatcher dispatcher, GardenManager manager)
+    public DesktopMouseHook(Dispatcher ui, GardenManager manager)
     {
-        _dispatcher = dispatcher;
+        _ui = ui;
         _manager = manager;
         _proc = HookProc;
     }
 
     public void Install()
     {
-        _hook = SetWindowsHookEx(WH_MOUSE_LL, _proc, GetModuleHandle(null), 0);
-        if (_hook == IntPtr.Zero) Log.Error($"Installing mouse hook failed: {Marshal.GetLastWin32Error()}");
+        using var ready = new ManualResetEventSlim();
+        _thread = new Thread(() =>
+        {
+            _threadId = GetCurrentThreadId();
+            _hook = SetWindowsHookEx(WH_MOUSE_LL, _proc, GetModuleHandle(null), 0);
+            if (_hook == IntPtr.Zero) Log.Error($"Installing mouse hook failed: {Marshal.GetLastWin32Error()}");
+            ready.Set();
+
+            // Low-level hooks are called through the installing thread's message loop.
+            while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
+            {
+                if (msg.hwnd == IntPtr.Zero && msg.message == WM_REPLAY_RIGHT_CLICK)
+                {
+                    ReplayRightClick();
+                    continue;
+                }
+                TranslateMessage(ref msg);
+                DispatchMessage(ref msg);
+            }
+            if (_hook != IntPtr.Zero) UnhookWindowsHookEx(_hook);
+            _hook = IntPtr.Zero;
+        })
+        {
+            IsBackground = true,
+            Name = "Jardines mouse hook",
+        };
+        _thread.Start();
+        ready.Wait();
     }
 
     private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
         if (nCode >= 0)
         {
-            var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-            // Injected input includes our own replayed right-click; let it all through untouched.
-            if ((info.flags & LLMHF_INJECTED) == 0 && Handle((int)wParam, info))
-                return new IntPtr(1); // swallow
+            try
+            {
+                var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+                // Injected input includes our own replayed right-click; let it all through untouched.
+                if ((info.flags & LLMHF_INJECTED) == 0 && Handle((int)wParam, info))
+                    return new IntPtr(1); // swallow
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Mouse hook error", ex); // never let an exception escape into the input system
+            }
         }
         return CallNextHookEx(_hook, nCode, wParam, lParam);
     }
@@ -72,7 +116,7 @@ public sealed class DesktopMouseHook : IDisposable
             case WM_LBUTTONDOWN:
                 return HandleLeftDown(info);
             case WM_LBUTTONUP:
-                if (DesktopShell.IsDesktopAt(info.pt)) _dispatcher.InvokeAsync(_manager.OnDesktopMouseUp);
+                if (DesktopShell.IsDesktopAt(info.pt)) _ui.InvokeAsync(_manager.OnDesktopMouseUp);
                 return false;
             case WM_RBUTTONDOWN:
                 return HandleRightDown(info.pt);
@@ -105,9 +149,9 @@ public sealed class DesktopMouseHook : IDisposable
 
         var trigger = _manager.Config.QuickHideTrigger;
         if (trigger == QuickHideTrigger.Off || !ModifierMatches(trigger)) return false;
-        if (!DesktopShell.IsDesktopAt(info.pt) || _manager.IsIconAt(info.pt)) return false;
+        if (!DesktopShell.IsDesktopAt(info.pt) || _manager.HitTest.IsIconAt(info.pt)) return false;
 
-        _dispatcher.InvokeAsync(_manager.ToggleQuickHide);
+        _ui.InvokeAsync(_manager.ToggleQuickHide);
         return trigger != QuickHideTrigger.DoubleClick;
     }
 
@@ -125,7 +169,7 @@ public sealed class DesktopMouseHook : IDisposable
     private bool HandleRightDown(POINT pt)
     {
         _draw = DrawState.None;
-        if (!_manager.Config.DrawToCreate || !DesktopShell.IsDesktopAt(pt) || !_manager.CanDrawAt(pt)) return false;
+        if (!_manager.Config.DrawToCreate || !DesktopShell.IsDesktopAt(pt) || !_manager.HitTest.CanDrawAt(pt)) return false;
 
         // Hold the click back: if the mouse moves it's a drawing, otherwise it gets replayed.
         _draw = DrawState.Pending;
@@ -139,7 +183,7 @@ public sealed class DesktopMouseHook : IDisposable
         if (IsKeyDown(VK_ESCAPE))
         {
             _draw = DrawState.Cancelled;
-            _dispatcher.InvokeAsync(_overlay.Hide);
+            HideOverlay();
             return;
         }
 
@@ -151,14 +195,21 @@ public sealed class DesktopMouseHook : IDisposable
             _draw = DrawState.Drawing;
         }
 
-        if (_overlayScheduled) return; // coalesce: the overlay catches up with the latest point
-        _overlayScheduled = true;
-        _dispatcher.InvokeAsync(() =>
+        lock (_overlayLock)
         {
-            _overlayScheduled = false;
-            if (_draw != DrawState.Drawing) return;
-            var r = DrawnRect;
-            _overlay.Show(r, _manager.Display.FromRect(r).Scale);
+            _overlayRect = DrawnRect;
+            if (_overlayScheduled) return; // coalesce: the overlay catches up with the latest rectangle
+            _overlayScheduled = true;
+        }
+        _ui.InvokeAsync(() =>
+        {
+            RECT? r;
+            lock (_overlayLock)
+            {
+                r = _overlayRect;
+                _overlayScheduled = false;
+            }
+            if (r is { } rect) _overlay.Show(rect, _manager.Display.FromRect(rect).Scale);
         }, DispatcherPriority.Render);
     }
 
@@ -169,26 +220,29 @@ public sealed class DesktopMouseHook : IDisposable
         switch (state)
         {
             case DrawState.Pending:
-                // It was just a right-click: give it to the desktop after all.
-                _dispatcher.InvokeAsync(ReplayRightClick);
+                // It was just a right-click: give it to the desktop after all, once this hook call returns.
+                PostThreadMessage(_threadId, WM_REPLAY_RIGHT_CLICK, IntPtr.Zero, IntPtr.Zero);
                 return true;
             case DrawState.Drawing when IsKeyDown(VK_ESCAPE):
-                _dispatcher.InvokeAsync(_overlay.Hide);
+                HideOverlay();
                 return true;
             case DrawState.Drawing:
                 _drawNow = pt;
                 var r = DrawnRect;
-                _dispatcher.InvokeAsync(() =>
-                {
-                    _overlay.Hide();
-                    _manager.CreateGardenFromDrawing(r);
-                });
+                HideOverlay();
+                _ui.InvokeAsync(() => _manager.CreateGardenFromDrawing(r));
                 return true;
             case DrawState.Cancelled:
                 return true;
             default:
                 return false;
         }
+    }
+
+    private void HideOverlay()
+    {
+        lock (_overlayLock) _overlayRect = null; // a queued update then does nothing
+        _ui.InvokeAsync(_overlay.Hide);
     }
 
     private RECT DrawnRect => new()
@@ -199,6 +253,7 @@ public sealed class DesktopMouseHook : IDisposable
         Bottom = Math.Max(_drawStart.Y, _drawNow.Y) + 1,
     };
 
+    /// <summary>Sends the held-back right-click; it comes back through the hook flagged as injected.</summary>
     private static void ReplayRightClick()
     {
         var inputs = new[]
@@ -212,8 +267,12 @@ public sealed class DesktopMouseHook : IDisposable
 
     public void Dispose()
     {
-        if (_hook != IntPtr.Zero) UnhookWindowsHookEx(_hook);
-        _hook = IntPtr.Zero;
+        if (_thread is not null)
+        {
+            PostThreadMessage(_threadId, WM_QUIT, IntPtr.Zero, IntPtr.Zero);
+            _thread.Join(TimeSpan.FromSeconds(2));
+            _thread = null;
+        }
         _overlay.Destroy();
     }
 }
