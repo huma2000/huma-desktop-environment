@@ -63,6 +63,17 @@ public sealed class TrayIcon : IDisposable
         }
         _menu.Items.Add(trigger);
 
+        Check(Loc.Get("DrawToCreate"), _manager.Config.DrawToCreate, () =>
+        {
+            _manager.Config.DrawToCreate = !_manager.Config.DrawToCreate;
+            _manager.RequestSave();
+        });
+        Check(Loc.Get("PushIconsAside"), _manager.Config.PushIconsAside, () =>
+        {
+            _manager.Config.PushIconsAside = !_manager.Config.PushIconsAside;
+            _manager.RequestSave();
+        });
+
         Add(Loc.Get("ApplyRules"), () =>
         {
             var n = _manager.ApplyRulesNow();

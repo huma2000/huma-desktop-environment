@@ -79,8 +79,22 @@ internal sealed class BackdropWindow
 
         var pos = new POINT(s.Rect.Left, s.Rect.Top);
         ScreenToClient(_parent, ref pos);
-        var pixels = Render(w, h, s);
+        SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        LayeredPaint.Present(_hwnd, LayeredPaint.RoundedPanel(w, h, Drawing.Color.FromArgb(s.Alpha, s.Color), s.Radius), w, h);
+    }
 
+    public void Destroy()
+    {
+        if (IsWindow(_hwnd)) DestroyWindow(_hwnd);
+    }
+}
+
+/// <summary>Paints per-pixel-alpha layered windows (garden backdrops, the drawing overlay).</summary>
+internal static class LayeredPaint
+{
+    /// <summary>Shows premultiplied BGRA pixels (top-down) in a layered window, at its current position.</summary>
+    public static void Present(IntPtr hwnd, byte[] pixels, int w, int h)
+    {
         var screenDc = GetDC(IntPtr.Zero);
         var memDc = CreateCompatibleDC(screenDc);
         var header = new BITMAPINFOHEADER
@@ -97,13 +111,10 @@ internal sealed class BackdropWindow
             if (dib == IntPtr.Zero) return;
             Marshal.Copy(pixels, 0, bits, Math.Min(pixels.Length, w * h * 4));
             var old = SelectObject(memDc, dib);
-
-            SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             var size = new SIZE { cx = w, cy = h };
             var src = new POINT(0, 0);
             var blend = new BLENDFUNCTION { BlendOp = 0, SourceConstantAlpha = 255, AlphaFormat = 1 /* AC_SRC_ALPHA */ };
-            UpdateLayeredWindow(_hwnd, screenDc, IntPtr.Zero, ref size, memDc, ref src, 0, ref blend, ULW_ALPHA);
-
+            UpdateLayeredWindow(hwnd, screenDc, IntPtr.Zero, ref size, memDc, ref src, 0, ref blend, ULW_ALPHA);
             SelectObject(memDc, old);
         }
         finally
@@ -114,22 +125,23 @@ internal sealed class BackdropWindow
         }
     }
 
-    public void Destroy()
-    {
-        if (IsWindow(_hwnd)) DestroyWindow(_hwnd);
-    }
-
-    /// <summary>Rounded, translucent rectangle as premultiplied BGRA, top-down.</summary>
-    private static byte[] Render(int w, int h, BackdropState s)
+    /// <summary>Rounded, translucent rectangle (optionally outlined) as premultiplied BGRA, top-down.</summary>
+    public static byte[] RoundedPanel(int w, int h, Drawing.Color fill, int radius, Drawing.Color? outline = null, float outlineWidth = 0)
     {
         using var bmp = new Drawing.Bitmap(w, h, Imaging.PixelFormat.Format32bppPArgb);
         using (var g = Drawing.Graphics.FromImage(bmp))
         {
             g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Drawing.Color.Transparent);
-            using var path = RoundedRect(new Drawing.RectangleF(0.5f, 0.5f, w - 1, h - 1), s.Radius);
-            using var fill = new Drawing.SolidBrush(Drawing.Color.FromArgb(s.Alpha, s.Color));
-            g.FillPath(fill, path);
+            var inset = Math.Max(0.5f, outlineWidth / 2);
+            using var path = RoundedRect(new Drawing.RectangleF(inset, inset, w - 2 * inset, h - 2 * inset), radius);
+            using var brush = new Drawing.SolidBrush(fill);
+            g.FillPath(brush, path);
+            if (outline is { } c && outlineWidth > 0)
+            {
+                using var pen = new Drawing.Pen(c, outlineWidth) { DashStyle = Drawing2D.DashStyle.Dash };
+                g.DrawPath(pen, path);
+            }
         }
         var data = bmp.LockBits(new Drawing.Rectangle(0, 0, w, h), Imaging.ImageLockMode.ReadOnly, Imaging.PixelFormat.Format32bppPArgb);
         try

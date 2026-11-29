@@ -29,13 +29,15 @@ What Jardines can do today, and what's planned.
 - [x] Multilingual interface: English and Spanish (garden / jardín), switchable from the tray
 - [x] BSD 3-Clause license
 
+## Done in v0.5
+- [x] **Draw to create**: right-drag on empty desktop to draw a new garden (icons inside it join it; Esc cancels)
+- [x] **Drop into portals**: files dropped on a portal are copied or moved into its folder (or into a subfolder dropped on)
+- [x] Loose icons are pushed out of the way when a garden is moved, resized, grown or created over them
+- [x] Lighter polling: Jardines reacts to Explorer's desktop change events and mouse releases, with a slow safety-net poll
+
 ## Next up
 - [ ] **Roll-up for standard gardens**, done crash-safely (v0.3 removed it: it relied on hiding files)
 - [ ] **Scrolling gardens** instead of growing, for gardens with many icons
-- [ ] **Draw to create**: right-click and drag on empty desktop to draw a new garden
-- [ ] **Drop into portals**: copy or move files into the portal's folder
-- [ ] Push loose icons out of the way when a garden is moved or resized over them
-- [ ] Lighter polling: react to Explorer change notifications instead of reading every icon
 
 ## Organization
 - [ ] Richer rules: name patterns, date ranges, file size, regex, rule priority

@@ -30,7 +30,11 @@ public sealed class GardenItemView
 public partial class GardenWindow : Window
 {
     private const double TitleDip = 28;
-    private const double HitFrameDip = 5;
+    /// <summary>Invisible resize frame around the visible garden.</summary>
+    public const double HitFrameDip = 5;
+    /// <summary>Smallest garden that drawing one on the desktop creates.</summary>
+    public const double MinGardenWidthDip = 120;
+    public const double MinGardenHeightDip = 80;
     private const double CollapsedHeight = TitleDip + 2 + 2 * HitFrameDip;
 
     private static readonly (string Key, string Hex)[] Palette =
@@ -61,6 +65,7 @@ public partial class GardenWindow : Window
         ApplyRollState();
         RefreshItems();
         SetupPortalWatcher();
+        SetupPortalDrop();
 
         LocationChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
         SizeChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
@@ -301,6 +306,52 @@ public partial class GardenWindow : Window
         _portalWatcher.EnableRaisingEvents = true;
     }
 
+    // ------------------------------------------------------------ dropping files into a portal
+
+    private void SetupPortalDrop()
+    {
+        if (!IsPortal) return;
+        Root.AllowDrop = true;
+        Root.DragEnter += OnPortalDragOver;
+        Root.DragOver += OnPortalDragOver;
+        Root.DragLeave += (_, _) => SetDropHighlight(false);
+        Root.Drop += OnPortalDrop;
+    }
+
+    /// <summary>A folder in the portal under the mouse takes the drop; anywhere else, the portal's folder does.</summary>
+    private string? DropTarget(DragEventArgs e) =>
+        ItemAt(e.OriginalSource) is { } item && Directory.Exists(item.Path) ? item.Path : Model.PortalPath;
+
+    private DragDropEffects DropEffect(DragEventArgs e, out string[]? files, out string? target)
+    {
+        files = PortalDrop.FilesIn(e.Data);
+        target = DropTarget(e);
+        return files is null || target is null
+            ? DragDropEffects.None
+            : PortalDrop.Choose(files, target, e.KeyStates, e.AllowedEffects);
+    }
+
+    private void OnPortalDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = DropEffect(e, out _, out _);
+        SetDropHighlight(e.Effects != DragDropEffects.None);
+        e.Handled = true;
+    }
+
+    private void OnPortalDrop(object sender, DragEventArgs e)
+    {
+        SetDropHighlight(false);
+        var effect = DropEffect(e, out var files, out var target);
+        if (effect != DragDropEffects.None) PortalDrop.Run(files!, target!, effect);
+        // After a move we did the work ourselves; reporting "move" could make the source delete
+        // the originals on its own, so report nothing for it.
+        e.Effects = effect == DragDropEffects.Move ? DragDropEffects.None : effect;
+        e.Handled = true;
+    }
+
+    private void SetDropHighlight(bool on) =>
+        Root.BorderBrush = new SolidColorBrush(on ? Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+
     private static GardenItemView? ItemAt(object source)
     {
         var d = source as DependencyObject;
@@ -363,7 +414,7 @@ public partial class GardenWindow : Window
             return;
         }
 
-        Add(menu, Loc.Get("RenameGardenMenu"), Rename);
+        Add(menu, Loc.Get("RenameGardenMenu"), PromptRename);
 
         var color = new MenuItem { Header = Loc.Get("Color") };
         foreach (var (key, hex) in Palette)
@@ -414,7 +465,8 @@ public partial class GardenWindow : Window
         _manager.RequestSave();
     }
 
-    private void Rename()
+    /// <summary>Asks for a new title (also used right after drawing a new garden).</summary>
+    public void PromptRename()
     {
         var title = InputDialog.Prompt(Loc.Get("RenameGardenTitle"), Loc.Get("GardenTitleLabel"), Model.Title);
         if (string.IsNullOrWhiteSpace(title)) return;

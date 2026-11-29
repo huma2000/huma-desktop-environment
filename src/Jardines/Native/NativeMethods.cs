@@ -198,6 +198,76 @@ public static class NativeMethods
     [DllImport("shell32.dll")] public static extern int SHGetImageList(int iImageList, ref Guid riid, out IntPtr ppv);
     [DllImport("comctl32.dll")] public static extern IntPtr ImageList_GetIcon(IntPtr himl, int i, uint flags);
 
+    // ---- mouse hook: right-drag drawing, mouse-up notifications, replaying a swallowed click
+    public const int WM_MOUSEMOVE = 0x0200;
+    public const int WM_LBUTTONUP = 0x0202;
+    public const int WM_RBUTTONDOWN = 0x0204;
+    public const int WM_RBUTTONUP = 0x0205;
+    public const uint LLMHF_INJECTED = 0x1;
+    public const int VK_ESCAPE = 0x1B;
+    public const int SM_CXDRAG = 68;
+    public const int SM_CYDRAG = 69;
+    public const uint INPUT_MOUSE = 0;
+    public const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
+    public const uint MOUSEEVENTF_RIGHTUP = 0x0010;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MOUSEINPUT
+    {
+        public int dx, dy;
+        public uint mouseData, dwFlags, time;
+        public IntPtr dwExtraInfo;
+    }
+
+    /// <summary>INPUT with only the mouse member of the union (the largest one, so the size is right).</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct INPUT
+    {
+        public uint type;
+        public MOUSEINPUT mi;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+    // ---- top-most overlay (the rectangle shown while drawing a garden)
+    public const uint WS_POPUP = 0x80000000;
+    public const long WS_EX_TOPMOST = 0x00000008;
+    public static readonly IntPtr HWND_TOPMOST = new(-1);
+
+    // ---- desktop change notifications (accessibility events from Explorer's icon list)
+    public const uint EVENT_OBJECT_CREATE = 0x8000;
+    public const uint EVENT_OBJECT_NAMECHANGE = 0x800C;
+    public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
+    public const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
+
+    public delegate void WinEventProc(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmod, WinEventProc proc, uint idProcess, uint idThread, uint flags);
+    [DllImport("user32.dll")] public static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint processId);
+
+    // ---- file operations (dropping into portals)
+    public const uint FO_MOVE = 0x0001;
+    public const uint FO_COPY = 0x0002;
+    public const ushort FOF_RENAMEONCOLLISION = 0x0008;
+    public const ushort FOF_ALLOWUNDO = 0x0040;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct SHFILEOPSTRUCT
+    {
+        public IntPtr hwnd;
+        public uint wFunc;
+        public string pFrom;
+        public string pTo;
+        public ushort fFlags;
+        public bool fAnyOperationsAborted;
+        public IntPtr hNameMappings;
+        public string? lpszProgressTitle;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
+
     public static string ClassOf(IntPtr h)
     {
         if (h == IntPtr.Zero) return string.Empty;

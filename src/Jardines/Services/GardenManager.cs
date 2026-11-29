@@ -52,7 +52,15 @@ public sealed class GardenManager
     private readonly HashSet<Guid> _layoutSoon = new();
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private readonly DispatcherTimer _displayTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
-    private readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    /// <summary>Safety net only: changes normally arrive as desktop events or mouse-ups (see <see cref="RequestPoll"/>).</summary>
+    private readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(4) };
+    /// <summary>Throttles event-driven polls (Explorer raises several events per change).</summary>
+    private readonly DispatcherTimer _pollSoonTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    /// <summary>A second look shortly after moving icons or a mouse-up, for changes that land late.</summary>
+    private readonly DispatcherTimer _followUpTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    private readonly DesktopChangeMonitor _changes;
+    /// <summary>Gardens that were just moved, resized or created: loose icons under them get pushed aside.</summary>
+    private readonly HashSet<Guid> _pushSoon = new();
     private readonly DispatcherTimer _liveTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private DisplaySetup _display = DisplaySetup.Current();
     private IconSnapshot? _snapshot;
@@ -69,6 +77,9 @@ public sealed class GardenManager
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
         _displayTimer.Tick += (_, _) => { _displayTimer.Stop(); ApplyDisplayLayout(); };
         _pollTimer.Tick += (_, _) => Poll();
+        _pollSoonTimer.Tick += (_, _) => { _pollSoonTimer.Stop(); Poll(); };
+        _followUpTimer.Tick += (_, _) => { _followUpTimer.Stop(); Poll(); };
+        _changes = new DesktopChangeMonitor(RequestPoll);
         _liveTimer.Tick += (_, _) => { _liveTimer.Stop(); LiveLayout(); };
     }
 
@@ -97,6 +108,7 @@ public sealed class GardenManager
         SaveNow();
 
         CheckArrangeFlags(askToFix: true);
+        _changes.EnsureAttached();
         _pollTimer.Start();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -155,6 +167,7 @@ public sealed class GardenManager
         _icons.DisableArrangeFlags();
         ArrangeBlocked = false;
         _layoutAll = true;
+        RequestPoll();
     }
 
     // ---------------------------------------------------------------- display layouts
@@ -184,6 +197,7 @@ public sealed class GardenManager
         _display = DisplaySetup.Current();
         foreach (var v in _views.Values) PlaceWindow(v.Window);
         _layoutAll = true; // icon coordinates shift with the monitors
+        RequestPoll();
         RequestSave();
     }
 
@@ -255,6 +269,7 @@ public sealed class GardenManager
         // New gardens appear on the monitor you're working on, cascaded.
         var f = AddGardenModel(title, kind, portalPath, _display.AtCursor(), slot: Config.Gardens.Count % 8);
         OpenView(f);
+        _pushSoon.Add(f.Id);
         RequestSave();
         return f;
     }
@@ -288,7 +303,7 @@ public sealed class GardenManager
         PlaceWindow(w);   // Show() can nudge WPF's idea of the size; re-assert it
         if (GardensHidden) w.Hide();
         UpdateBackdrop(view);
-        _layoutSoon.Add(f.Id);
+        LayoutSoon(f.Id);
     }
 
     private void OnWindowClosed(GardenModel f, GardenView view)
@@ -334,7 +349,7 @@ public sealed class GardenManager
         }
         else
         {
-            _layoutSoon.Add(w.Model.Id);
+            LayoutSoon(w.Model.Id);
         }
     }
 
@@ -361,6 +376,7 @@ public sealed class GardenManager
             RequestSave();
         }
         _layoutSoon.Add(w.Model.Id);
+        _pushSoon.Add(w.Model.Id);
         Poll();
     }
 
@@ -388,9 +404,31 @@ public sealed class GardenManager
 
     // ---------------------------------------------------------------- icon arrangement
 
+    /// <summary>Look at the desktop icons soon (coalesces bursts of change notifications).</summary>
+    public void RequestPoll()
+    {
+        if (!_shuttingDown && !_pollSoonTimer.IsEnabled) _pollSoonTimer.Start();
+    }
+
+    /// <summary>Mouse released over the desktop: an icon may just have been dropped into or out of a garden.</summary>
+    public void OnDesktopMouseUp()
+    {
+        RequestPoll();
+        _followUpTimer.Stop();
+        _followUpTimer.Start();
+    }
+
+    private void LayoutSoon(Guid id)
+    {
+        _layoutSoon.Add(id);
+        RequestPoll();
+    }
+
     private void Poll()
     {
         if (_shuttingDown || GardensHidden || _interacting is not null) return;
+        _pollSoonTimer.Stop();
+        _changes.EnsureAttached(); // re-subscribes after an Explorer restart
 
         var snap = _icons.Snapshot();
         if (snap is null) return;
@@ -426,8 +464,17 @@ public sealed class GardenManager
         foreach (var f in grids.Keys.Where(f => _layoutSoon.Contains(f.Id))) dirty.Add(f);
         _layoutSoon.Clear();
 
+        var moved = false;
         foreach (var f in dirty)
-            if (grids.TryGetValue(f, out var g)) Layout(f, g, snap, force: false);
+            if (grids.TryGetValue(f, out var g)) moved |= Layout(f, g, snap, force: false);
+
+        if (_pushSoon.Count > 0)
+        {
+            if (Config.PushIconsAside) moved |= PushLooseIcons(snap);
+            _pushSoon.Clear();
+        }
+        // Check that the moves landed (and retry the ones that didn't) without waiting for the safety-net poll.
+        if (moved && !_followUpTimer.IsEnabled) _followUpTimer.Start();
 
         _lastSeen = new Dictionary<string, POINT>(Names);
         foreach (var i in snap.Icons) _lastSeen[i.Name] = i.Position;
@@ -514,7 +561,8 @@ public sealed class GardenManager
     }
 
     /// <summary>Puts a garden's icons on its grid, in order, and grows the garden if they don't fit.</summary>
-    private void Layout(GardenModel f, GardenGrid grid, IconSnapshot snap, bool force)
+    /// <returns>true if any icon had to be moved.</returns>
+    private bool Layout(GardenModel f, GardenGrid grid, IconSnapshot snap, bool force)
     {
         var present = f.Items.Where(snap.ByName.ContainsKey).Select(n => snap.ByName[n]).ToList();
         var moves = new List<(IntPtr, POINT)>();
@@ -526,10 +574,11 @@ public sealed class GardenManager
         }
         _icons.Position(moves);
 
-        if (force || present.Count == 0) return;
+        if (force || present.Count == 0) return moves.Count > 0;
         var rows = (present.Count + grid.Cols - 1) / grid.Cols;
         var missing = rows * grid.CellH - grid.Body.Height;
         if (missing > 0) Grow(f, missing);
+        return moves.Count > 0;
     }
 
     private void Grow(GardenModel f, int missingPx)
@@ -543,6 +592,7 @@ public sealed class GardenManager
 
         w.GrowTo(newHeight);
         if (f.Placements.TryGetValue(_display.Key, out var p)) p.Height = newHeight;
+        _pushSoon.Add(f.Id);
         RequestSave();
     }
 
@@ -550,6 +600,143 @@ public sealed class GardenManager
     {
         if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard) return;
         if (TryGetGrid(w, _snapshot, out var g)) Layout(w.Model, g, _snapshot, force: true);
+    }
+
+    // ---------------------------------------------------------------- pushing loose icons aside
+
+    /// <summary>
+    /// Loose icons (in no garden) that a just-moved, resized or created garden now covers are moved
+    /// to the nearest free spot on the desktop, so nothing ends up hidden behind a garden.
+    /// </summary>
+    /// <returns>true if any icon was moved.</returns>
+    private bool PushLooseIcons(IconSnapshot snap)
+    {
+        var sp = snap.Spacing;
+        if (sp.X <= 0 || sp.Y <= 0) return false;
+
+        var visible = _views.Values.Where(v => v.Window.IsVisible).ToList();
+        var pushers = visible.Where(v => _pushSoon.Contains(v.Window.Model.Id))
+            .Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
+        if (pushers.Count == 0) return false;
+        var gardens = visible.Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
+
+        RECT Cell(POINT pos) => new()
+        {
+            Left = snap.Origin.X + pos.X,
+            Top = snap.Origin.Y + pos.Y,
+            Right = snap.Origin.X + pos.X + sp.X,
+            Bottom = snap.Origin.Y + pos.Y + sp.Y,
+        };
+        static POINT Center(RECT r) => new((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
+
+        var toPush = snap.Icons
+            .Where(i => FindGardenContaining(i.Name) is null && pushers.Any(g => Contains(g, Center(Cell(i.Position)))))
+            .OrderBy(i => i.Position.Y).ThenBy(i => i.Position.X)
+            .ToList();
+        if (toPush.Count == 0) return false;
+
+        var pushed = toPush.Select(i => i.Name).ToHashSet(Names);
+        var occupied = snap.Icons.Where(i => !pushed.Contains(i.Name))
+            .Select(i => Cell(_expected.TryGetValue(i.Name, out var e) ? e : i.Position))
+            .ToList();
+
+        var moves = new List<(IntPtr, POINT)>();
+        foreach (var icon in toPush)
+        {
+            if (FindFreeCell(icon.Position, sp, Cell, gardens, occupied) is not { } pos) continue;
+            moves.Add((icon.Pidl, pos));
+            occupied.Add(Cell(pos));
+        }
+        _icons.Position(moves);
+        return moves.Count > 0;
+    }
+
+    /// <summary>
+    /// The nearest icon position (stepping in whole icon cells from <paramref name="from"/>) that is
+    /// fully on a monitor's work area and clear of gardens and other icons.
+    /// </summary>
+    private POINT? FindFreeCell(POINT from, POINT sp, Func<POINT, RECT> cell, List<RECT> gardens, List<RECT> occupied)
+    {
+        const int maxRings = 60;
+        for (var ring = 1; ring <= maxRings; ring++)
+        {
+            POINT? best = null;
+            var bestDist = long.MaxValue;
+            for (var dy = -ring; dy <= ring; dy++)
+            {
+                for (var dx = -ring; dx <= ring; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != ring) continue; // ring perimeter only
+                    var pos = new POINT(from.X + dx * sp.X, from.Y + dy * sp.Y);
+                    var r = cell(pos);
+                    if (!_display.Monitors.Any(m => Inside(r, m.Work))) continue;
+                    if (gardens.Any(g => Intersects(g, r)) || occupied.Any(o => Intersects(o, r))) continue;
+
+                    var dist = (long)dx * dx * sp.X * sp.X + (long)dy * dy * sp.Y * sp.Y;
+                    if (dist < bestDist) (best, bestDist) = (pos, dist);
+                }
+            }
+            if (best is not null) return best;
+        }
+        return null;
+    }
+
+    private static bool Contains(RECT r, POINT p) => p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
+
+    private static bool Inside(RECT inner, RECT outer) =>
+        inner.Left >= outer.Left && inner.Top >= outer.Top && inner.Right <= outer.Right && inner.Bottom <= outer.Bottom;
+
+    private static bool Intersects(RECT a, RECT b) =>
+        a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom;
+
+    // ---------------------------------------------------------------- drawing new gardens
+
+    /// <summary>Used by the mouse hook: can a garden be drawn starting at this screen point?</summary>
+    public bool CanDrawAt(POINT p) =>
+        !GardensHidden && !IsIconAt(p) &&
+        !_views.Values.Any(v => v.Window.IsVisible && GetWindowRect(v.Window.Hwnd, out var r) && Contains(r, p));
+
+    /// <summary>
+    /// Creates a garden where the user drew one (<paramref name="drawn"/> is in screen pixels).
+    /// Loose icons inside the drawn area become its first members.
+    /// </summary>
+    public void CreateGardenFromDrawing(RECT drawn)
+    {
+        if (_shuttingDown || GardensHidden) return;
+        _display = DisplaySetup.Current();
+        var m = _display.FromRect(drawn);
+
+        var frame = (int)Math.Round(GardenWindow.HitFrameDip * m.Scale);
+        var minW = (int)Math.Round(GardenWindow.MinGardenWidthDip * m.Scale);
+        var minH = (int)Math.Round(GardenWindow.MinGardenHeightDip * m.Scale);
+        var px = new RECT
+        {
+            Left = drawn.Left - frame,
+            Top = drawn.Top - frame,
+            Right = Math.Max(drawn.Right, drawn.Left + minW) + frame,
+            Bottom = Math.Max(drawn.Bottom, drawn.Top + minH) + frame,
+        };
+
+        var f = new GardenModel { Title = Loc.Get("NewGarden") };
+        f.Placements[_display.Key] = PlacementMath.Capture(px, px.Height / m.Scale, _display);
+        f.LastLayout = _display.Key;
+
+        if (_snapshot is { } snap)
+        {
+            var inside = snap.Icons
+                .Where(i => FindGardenContaining(i.Name) is null && Contains(drawn, new POINT(
+                    snap.Origin.X + i.Position.X + snap.Spacing.X / 2,
+                    snap.Origin.Y + i.Position.Y + snap.Spacing.Y / 2)))
+                .OrderBy(i => i.Position.Y).ThenBy(i => i.Position.X)
+                .Select(i => i.Name);
+            f.Items.AddRange(inside);
+            foreach (var name in f.Items) _expected.Remove(name);
+        }
+
+        Config.Gardens.Add(f);
+        OpenView(f);
+        RequestSave();
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.PromptRename();
     }
 
     /// <summary>Used by the quick-hide hook: is there a desktop icon under this screen point?</summary>
@@ -571,12 +758,12 @@ public sealed class GardenManager
             {
                 if (owner == target) continue;
                 RemoveName(owner, name);
-                _layoutSoon.Add(owner.Id);
+                LayoutSoon(owner.Id);
             }
             target.Items.Add(name);
             _expected.Remove(name);
         }
-        _layoutSoon.Add(target.Id);
+        LayoutSoon(target.Id);
         RequestSave();
     }
 
@@ -595,6 +782,7 @@ public sealed class GardenManager
             UpdateBackdrop(v);
         }
         DesktopShell.SetIconsVisible(!hidden);
+        if (!hidden) RequestPoll();
         SaveNow();
     }
 
@@ -622,7 +810,7 @@ public sealed class GardenManager
         {
             // Saved by delete + recreate: Explorer may have put it elsewhere. Put it back.
             _expected.Remove(path);
-            _layoutSoon.Add(owner.Id);
+            LayoutSoon(owner.Id);
             return;
         }
         if (!File.Exists(path) && !Directory.Exists(path) || !IsSortable(path)) return;
@@ -655,7 +843,7 @@ public sealed class GardenManager
             if (FindGardenContaining(path) is { } f)
             {
                 RemoveName(f, path);
-                _layoutSoon.Add(f.Id); // close the gap
+                LayoutSoon(f.Id); // close the gap
                 RequestSave();
             }
         };
@@ -723,7 +911,8 @@ public sealed class GardenManager
     public void Shutdown()
     {
         _shuttingDown = true;
-        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _liveTimer }) t.Stop();
+        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer }) t.Stop();
+        _changes.Dispose();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 

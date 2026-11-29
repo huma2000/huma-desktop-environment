@@ -6,16 +6,18 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features (v0.4)
+## Features (v0.5)
 
 | Feature | How to use it |
 |---|---|
 | **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag the edges to resize. Right-click the title for options. |
+| **Draw a garden** | Right-drag on empty desktop space to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Switch it off from the tray → *Right-drag on the desktop draws a new garden*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
 | **Take icons out** | Drag them out of the garden onto the desktop. |
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
-| **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. |
+| **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
+| **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space to hide or show all gardens and icons. Tray → *Quick-hide on the desktop* switches to Shift/Alt + double-click, plain double-click, or off. When a key is required, Jardines swallows that double-click so other desktop tools don't also react. |
 | **Auto-sort rules** | Right-click a garden → *Auto-sort rules…* (e.g. `.pdf, .docx, folder`). New desktop items that match go straight into that garden. |
 | **Appearance** | Right-click a garden → *Color* / *Background opacity*. |
@@ -36,6 +38,10 @@ A garden never hides anything. Its icons stay ordinary desktop icons; Jardines o
 
 Membership follows the icons: an icon you drop inside a garden joins it, one you drag out
 leaves it. Gardens grow taller automatically when their icons don't fit.
+
+Jardines doesn't keep re-reading every icon. It listens for the change events Explorer's
+desktop icon list raises (icons added, removed, moved, renamed) and for mouse releases on the
+desktop, then takes one look. A slow poll every few seconds is only a safety net.
 
 **Crash-safe:** if Jardines stops, crashes or is uninstalled, your icons are still normal,
 visible desktop icons, left where they were. Nothing is hidden and no file is ever moved.
@@ -86,7 +92,9 @@ src/Jardines/
     BackdropHost.cs          garden backdrops on their own thread
     DisplaySetup.cs          monitor setups + per-setup garden placement
     DesktopWatcher.cs        reacts to new/renamed/deleted desktop files
-    DesktopDoubleClickHook.cs  quick-hide gesture
+    DesktopMouseHook.cs      desktop gestures: quick-hide, right-drag to draw a garden
+    DesktopChangeMonitor.cs  Explorer desktop change events (replaces constant polling)
+    PortalDrop.cs            copy/move files dropped onto a portal
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots

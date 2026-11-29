@@ -17,6 +17,8 @@
   <data name="TriggerAlt" xml:space="preserve"><value>Alt + double-click</value></data>
   <data name="TriggerPlain" xml:space="preserve"><value>Double-click (no key)</value></data>
   <data name="TriggerOff" xml:space="preserve"><value>Off</value></data>
+  <data name="DrawToCreate" xml:space="preserve"><value>Right-drag on the desktop draws a new garden</value></data>
+  <data name="PushIconsAside" xml:space="preserve"><value>Move icons out of a garden's way</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
   <data name="Snapshots" xml:space="preserve"><value>Layout snapshots</value></data>

@@ -1,0 +1,100 @@
+using System.IO;
+using System.Windows;
+using static Jardines.Native.NativeMethods;
+
+namespace Jardines.Services;
+
+/// <summary>
+/// Files dropped onto a portal garden are copied or moved into its folder, with Explorer's rules:
+/// move on the same drive, copy to another drive, Ctrl forces a copy and Shift a move.
+/// The work is done by the shell (progress, "replace or skip" questions, undo with Ctrl+Z in Explorer).
+/// </summary>
+public static class PortalDrop
+{
+    public static string[]? FilesIn(IDataObject data) =>
+        data.GetDataPresent(DataFormats.FileDrop) ? data.GetData(DataFormats.FileDrop) as string[] : null;
+
+    /// <summary>What dropping these files into <paramref name="targetDir"/> would do.</summary>
+    public static DragDropEffects Choose(string[] sources, string targetDir, DragDropKeyStates keys, DragDropEffects allowed)
+    {
+        if (sources.Length == 0 || !Directory.Exists(targetDir)) return DragDropEffects.None;
+
+        var target = Normalize(targetDir);
+        foreach (var s in sources)
+        {
+            var src = Normalize(s);
+            // A folder can't go into itself or into one of its own subfolders.
+            if (Directory.Exists(s) && (Same(src, target) || target.StartsWith(src + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                return DragDropEffects.None;
+        }
+
+        DragDropEffects wanted;
+        if ((keys & DragDropKeyStates.ControlKey) != 0) wanted = DragDropEffects.Copy;
+        else if ((keys & DragDropKeyStates.ShiftKey) != 0) wanted = DragDropEffects.Move;
+        else wanted = sources.All(s => Same(Path.GetPathRoot(Normalize(s)) ?? "", Path.GetPathRoot(target) ?? ""))
+            ? DragDropEffects.Move
+            : DragDropEffects.Copy;
+
+        if ((allowed & wanted) == 0) wanted = (allowed & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy
+            : (allowed & DragDropEffects.Move) != 0 ? DragDropEffects.Move
+            : DragDropEffects.None;
+
+        // Moving files into the folder they're already in does nothing.
+        if (wanted == DragDropEffects.Move && sources.All(s => Same(Path.GetDirectoryName(Normalize(s)) ?? "", target)))
+            return DragDropEffects.None;
+        return wanted;
+    }
+
+    /// <summary>
+    /// Starts the copy/move on its own thread and returns at once: the drag source (often
+    /// Explorer) waits until the drop returns, so doing the work here would freeze it.
+    /// </summary>
+    public static void Run(string[] sources, string targetDir, DragDropEffects effect)
+    {
+        if (effect is not (DragDropEffects.Copy or DragDropEffects.Move)) return;
+
+        var target = Normalize(targetDir);
+        // Copying a file into its own folder makes "name - Copy", like Explorer does.
+        var flags = FOF_ALLOWUNDO;
+        if (sources.Any(s => Same(Path.GetDirectoryName(Normalize(s)) ?? "", target))) flags |= FOF_RENAMEONCOLLISION;
+
+        var op = new SHFILEOPSTRUCT
+        {
+            wFunc = effect == DragDropEffects.Move ? FO_MOVE : FO_COPY,
+            pFrom = string.Join('\0', sources) + "\0\0",
+            pTo = target + "\0\0",
+            fFlags = flags,
+        };
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var hr = SHFileOperation(ref op);
+                if (hr != 0 && !op.fAnyOperationsAborted) Log.Error($"Copying/moving into {target} failed: 0x{hr:X}");
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Copying/moving into {target} failed", ex);
+            }
+        })
+        {
+            IsBackground = false, // let a running copy finish even if Jardines is closing
+            Name = "Jardines file operation",
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+    }
+
+    private static string Normalize(string p)
+    {
+        string full;
+        try { full = Path.GetFullPath(p); }
+        catch { full = p; }
+        // Keep the separator of a drive root ("C:\"): "C:" alone means "current folder on C".
+        var root = Path.GetPathRoot(full) ?? "";
+        return full.Length > root.Length ? full.TrimEnd(Path.DirectorySeparatorChar) : full;
+    }
+
+    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+}

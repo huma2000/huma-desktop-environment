@@ -69,13 +69,19 @@ public sealed class GardenModel
 
 public sealed class AppConfig
 {
-    public int Version { get; set; } = 4;
+    public int Version { get; set; } = 5;
 
     /// <summary>UI language code ("en", "es") or "auto" to follow Windows.</summary>
     public string Language { get; set; } = "auto";
 
     /// <summary>What shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
     public QuickHideTrigger QuickHideTrigger { get; set; } = QuickHideTrigger.CtrlDoubleClick;
+
+    /// <summary>Right-drag on empty desktop space draws a new garden.</summary>
+    public bool DrawToCreate { get; set; } = true;
+
+    /// <summary>Loose icons a garden is moved or resized over are moved out of its way.</summary>
+    public bool PushIconsAside { get; set; } = true;
 
     /// <summary>
     /// True while quick-hide has the desktop icons switched off, so a crash can't leave them hidden:

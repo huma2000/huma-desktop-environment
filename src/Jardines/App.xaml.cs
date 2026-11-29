@@ -10,7 +10,7 @@ public partial class App : Application
     private GardenManager? _manager;
     private TrayIcon? _tray;
     private DesktopWatcher? _watcher;
-    private DesktopDoubleClickHook? _hook;
+    private DesktopMouseHook? _hook;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -44,8 +44,7 @@ public partial class App : Application
         _tray = new TrayIcon(_manager);
         _watcher = new DesktopWatcher(_manager, Dispatcher);
 
-        _hook = new DesktopDoubleClickHook(Dispatcher, () => _manager.Config.QuickHideTrigger, _manager.IsIconAt);
-        _hook.DesktopDoubleClicked += _manager.ToggleQuickHide;
+        _hook = new DesktopMouseHook(Dispatcher, _manager);
         _hook.Install();
     }
 
