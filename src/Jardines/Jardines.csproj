@@ -8,10 +8,10 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>Paddock</AssemblyName>
-    <RootNamespace>Paddock</RootNamespace>
+    <AssemblyName>Jardines</AssemblyName>
+    <RootNamespace>Jardines</RootNamespace>
     <Version>0.1.0</Version>
-    <Product>Paddock</Product>
+    <Product>Jardines</Product>
     <Description>Organize your Windows desktop into fenced areas.</Description>
     <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>

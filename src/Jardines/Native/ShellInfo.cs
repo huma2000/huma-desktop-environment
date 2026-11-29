@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using static Paddock.Native.NativeMethods;
+using static Jardines.Native.NativeMethods;
 
-namespace Paddock.Native;
+namespace Jardines.Native;
 
 /// <summary>Display names and 48px shell icons, cached by system image-list index.</summary>
 internal static class ShellInfo

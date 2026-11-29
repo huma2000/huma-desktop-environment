@@ -8,12 +8,12 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Paddock.Models;
-using Paddock.Native;
-using Paddock.Services;
-using static Paddock.Native.NativeMethods;
+using Jardines.Models;
+using Jardines.Native;
+using Jardines.Services;
+using static Jardines.Native.NativeMethods;
 
-namespace Paddock.Views;
+namespace Jardines.Views;
 
 public sealed class FenceItemView
 {
@@ -25,7 +25,7 @@ public sealed class FenceItemView
 public partial class FenceWindow : Window
 {
     private const double CollapsedHeight = 30;
-    private const string InternalFormat = "Paddock.FenceItems";
+    private const string InternalFormat = "Jardines.FenceItems";
     private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
 
     private static readonly (string Name, string Hex)[] Palette =
@@ -40,7 +40,6 @@ public partial class FenceWindow : Window
     private DispatcherTimer? _portalRefresh;
     private bool _hoverExpanded;
     private bool _collapsedView;
-    private bool _ready;
     private Point? _dragStart;
 
     public FenceWindow(FenceModel model, FenceManager manager)
@@ -52,18 +51,34 @@ public partial class FenceWindow : Window
         Root.ContextMenu = new ContextMenu();
         Root.ContextMenu.Closed += (_, _) => { if (!IsMouseOver) CollapseHover(); };
 
-        Left = model.Left;
-        Top = model.Top;
-        Width = model.Width;
         ApplyAppearance();
         ApplyRollState();
         RefreshItems();
         SetupPortalWatcher();
-
-        Loaded += (_, _) => _ready = true;
     }
 
     public FenceModel Model { get; }
+
+    /// <summary>Height in DIPs when not rolled up (comes from the active display layout).</summary>
+    public double ExpandedHeight { get; set; } = 230;
+
+    /// <summary>Height in DIPs the window should have right now (rolled up or not).</summary>
+    public double VisibleHeightDip => _collapsedView ? CollapsedHeight : ExpandedHeight;
+
+    public IntPtr Hwnd => new WindowInteropHelper(this).EnsureHandle();
+
+    /// <summary>Positions the window in physical pixels (works across monitors with different DPI).</summary>
+    public void Place(RECT r)
+    {
+        var hwnd = Hwnd;
+        // Crossing onto a monitor with another DPI makes WPF rescale the window (WM_DPICHANGED),
+        // so a second pass re-applies the exact size we want.
+        for (var pass = 0; pass < 2; pass++)
+        {
+            SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Width, r.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+            if (GetWindowRect(hwnd, out var now) && now.Equals(r)) break;
+        }
+    }
 
     // ------------------------------------------------------------ desktop attachment
 
@@ -81,9 +96,15 @@ public partial class FenceWindow : Window
         SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
-    private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_WINDOWPOSCHANGING)
+        if (msg == WM_EXITSIZEMOVE)
+        {
+            // The user finished moving or resizing: remember it for the current display setup.
+            if (!_collapsedView) ExpandedHeight = ActualHeight;
+            _manager.OnFenceArrangedByUser(this);
+        }
+        else if (msg == WM_WINDOWPOSCHANGING)
         {
             // Pin to the bottom of the z-order (just above the desktop that owns us).
             var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
@@ -124,7 +145,7 @@ public partial class FenceWindow : Window
         _collapsedView = Model.IsRolledUp && !_hoverExpanded;
         Body.Visibility = _collapsedView ? Visibility.Collapsed : Visibility.Visible;
         TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
-        Height = _collapsedView ? CollapsedHeight : Model.Height;
+        Height = VisibleHeightDip;
     }
 
     private void ToggleRoll()
@@ -155,22 +176,6 @@ public partial class FenceWindow : Window
     {
         if (Root.ContextMenu?.IsOpen == true) return;
         CollapseHover();
-    }
-
-    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (!_ready) return;
-        Model.Width = ActualWidth;
-        if (!_collapsedView) Model.Height = ActualHeight;
-        _manager.RequestSave();
-    }
-
-    private void OnLocationChanged(object? sender, EventArgs e)
-    {
-        if (!_ready) return;
-        Model.Left = Left;
-        Model.Top = Top;
-        _manager.RequestSave();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -258,7 +263,7 @@ public partial class FenceWindow : Window
     private static void Open(string path)
     {
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-        catch (Exception ex) { MessageBox.Show($"Couldn't open {path}\n\n{ex.Message}", "Paddock"); }
+        catch (Exception ex) { MessageBox.Show($"Couldn't open {path}\n\n{ex.Message}", "Jardines"); }
     }
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -455,7 +460,7 @@ public partial class FenceWindow : Window
         _manager.RequestSave();
 
         if (Model.AutoCollect.Count > 0 &&
-            MessageBox.Show("Sort matching items that are already on the desktop now?", "Paddock",
+            MessageBox.Show("Sort matching items that are already on the desktop now?", "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _manager.ApplyRulesNow();
@@ -467,7 +472,7 @@ public partial class FenceWindow : Window
         var detail = Model.Kind == FenceKind.Portal
             ? "The folder itself is not touched."
             : "Its items go back to the desktop. Nothing is deleted from disk.";
-        if (MessageBox.Show($"Delete the fence \"{Model.Title}\"?\n{detail}", "Paddock",
+        if (MessageBox.Show($"Delete the fence \"{Model.Title}\"?\n{detail}", "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _manager.DeleteFence(Model);

@@ -1,4 +1,4 @@
-<Window x:Class="Paddock.Views.FenceWindow"
+<Window x:Class="Jardines.Views.FenceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Fence"
@@ -14,9 +14,9 @@
         DragOver="OnDragOver"
         Drop="OnDrop"
         MouseEnter="OnMouseEnterWindow"
-        MouseLeave="OnMouseLeaveWindow"
-        SizeChanged="OnSizeChanged"
-        LocationChanged="OnLocationChanged">
+        Width="340" Height="230"
+        Left="-32000" Top="-32000"
+        MouseLeave="OnMouseLeaveWindow">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"

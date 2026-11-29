@@ -1,11 +1,11 @@
 using System.IO;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 internal static class Log
 {
     private static readonly string LogPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Paddock", "paddock.log");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "jardines.log");
 
     public static void Error(string message, Exception? ex = null)
     {

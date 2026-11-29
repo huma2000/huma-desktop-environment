@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows.Threading;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 /// <summary>Watches the user's Desktop folder to drive auto-sort rules and keep fences in sync.</summary>
 public sealed class DesktopWatcher : IDisposable

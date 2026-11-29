@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using System.Windows.Threading;
-using Paddock.Native;
-using static Paddock.Native.NativeMethods;
+using Jardines.Native;
+using static Jardines.Native.NativeMethods;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 /// <summary>
 /// Detects a double-click on empty desktop space (not on an icon) via a low-level mouse hook.

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace Paddock.Views;
+namespace Jardines.Views;
 
 /// <summary>Minimal one-line text prompt.</summary>
 public sealed class InputDialog : Window

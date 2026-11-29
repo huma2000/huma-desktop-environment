@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 /// <summary>
 /// Keeps fenced desktop items from also showing on the native desktop by toggling their

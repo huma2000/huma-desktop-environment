@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
-using Paddock.Models;
-using Paddock.Native;
+using Jardines.Models;
+using Jardines.Native;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 public sealed class TrayIcon : IDisposable
 {
@@ -23,7 +23,7 @@ public sealed class TrayIcon : IDisposable
         _icon = new Forms.NotifyIcon
         {
             Icon = CreateIcon(),
-            Text = "Paddock",
+            Text = "Jardines",
             Visible = true,
             ContextMenuStrip = _menu,
         };
@@ -46,14 +46,14 @@ public sealed class TrayIcon : IDisposable
         Add("Apply sorting rules now", () =>
         {
             var n = _manager.ApplyRulesNow();
-            _icon.ShowBalloonTip(2000, "Paddock", $"Sorted {n} item(s) into fences.", Forms.ToolTipIcon.Info);
+            _icon.ShowBalloonTip(2000, "Jardines", $"Sorted {n} item(s) into fences.", Forms.ToolTipIcon.Info);
         });
 
         var snapshots = new Forms.ToolStripMenuItem("Layout snapshots");
         snapshots.DropDownItems.Add("Save current layout", null, (_, _) =>
         {
             _manager.SaveSnapshot();
-            _icon.ShowBalloonTip(2000, "Paddock", "Layout snapshot saved.", Forms.ToolTipIcon.Info);
+            _icon.ShowBalloonTip(2000, "Jardines", "Layout snapshot saved.", Forms.ToolTipIcon.Info);
         });
         var saved = _manager.Store.ListSnapshots().Take(15).ToList();
         if (saved.Count > 0) snapshots.DropDownItems.Add(new Forms.ToolStripSeparator());
@@ -66,6 +66,19 @@ public sealed class TrayIcon : IDisposable
             });
         }
         _menu.Items.Add(snapshots);
+
+        var displays = new Forms.ToolStripMenuItem("Display layouts");
+        foreach (var line in _manager.Display.Describe().Split('\n'))
+            displays.DropDownItems.Add(new Forms.ToolStripMenuItem(line) { Enabled = false });
+        displays.DropDownItems.Add(new Forms.ToolStripMenuItem($"{_manager.SavedLayoutCount} display setup(s) remembered") { Enabled = false });
+        displays.DropDownItems.Add(new Forms.ToolStripSeparator());
+        displays.DropDownItems.Add("Re-apply layout for this display setup", null, (_, _) => _manager.ApplyDisplayLayout());
+        displays.DropDownItems.Add("Forget layouts of other display setups…", null, (_, _) =>
+        {
+            if (Confirm("Forget the fence positions saved for every display setup except the current one?"))
+                _manager.ForgetOtherDisplayLayouts();
+        });
+        _menu.Items.Add(displays);
 
         _menu.Items.Add(new Forms.ToolStripSeparator());
         Check("Start with Windows", StartupRegistration.IsEnabled, () => StartupRegistration.Set(!StartupRegistration.IsEnabled));
@@ -93,7 +106,7 @@ public sealed class TrayIcon : IDisposable
         _menu.Items.Add(new Forms.ToolStripMenuItem(text, null, (_, _) => toggle()) { Checked = isChecked });
 
     private static bool Confirm(string text) =>
-        MessageBox.Show(text, "Paddock", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        MessageBox.Show(text, "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     private static Drawing.Icon CreateIcon()
     {

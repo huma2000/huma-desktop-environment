@@ -1,12 +1,12 @@
 using Microsoft.Win32;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 /// <summary>Per-user "start with Windows" via the HKCU Run key.</summary>
 internal static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Paddock";
+    private const string ValueName = "Jardines";
 
     public static bool IsEnabled
     {

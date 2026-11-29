@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap tracks how close Paddock is to the feature set of a full desktop organizer like Fences 7.
+This roadmap tracks how close Jardines is to the feature set of a full desktop organizer like Fences 7.
 
 ## Done in v0.1
 - [x] Fences on the desktop layer: move, resize, survive Win+D, recover after Explorer restarts
@@ -13,6 +13,15 @@ This roadmap tracks how close Paddock is to the feature set of a full desktop or
 - [x] Sort by name, type and date
 - [x] Layout snapshots (save and restore)
 - [x] Start with Windows, single instance, tray menu
+
+## Done in v0.2
+- [x] Renamed to Jardines; settings from the earlier name are imported automatically
+- [x] Multi-monitor and resolution-aware layouts (positions saved per display setup)
+- [x] Mixed-DPI positioning (fences placed in physical pixels per monitor)
+
+## In progress
+- [ ] Quick-hide trigger with a modifier key (Ctrl/Shift/Alt + double-click), so it doesn't clash with Directory Opus
+- [ ] Crash-safe fences: keep real desktop icons visible and position them inside fences, instead of hiding files
 
 ## Next up
 - [ ] **Draw to create**: right-click and drag on empty desktop to draw a new fence
@@ -38,8 +47,6 @@ This roadmap tracks how close Paddock is to the feature set of a full desktop or
 - [ ] Dark/light theme following Windows
 
 ## Robustness
-- [ ] Multi-monitor and resolution-aware layouts (store positions per display setup)
-- [ ] Mixed-DPI positioning
 - [ ] Settings window, as an alternative to context menus
 - [ ] Installer / uninstaller that restores hidden items
 - [ ] Unit tests for the rule engine and config migration

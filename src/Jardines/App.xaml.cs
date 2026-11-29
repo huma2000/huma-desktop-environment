@@ -1,7 +1,7 @@
 using System.Windows;
-using Paddock.Services;
+using Jardines.Services;
 
-namespace Paddock;
+namespace Jardines;
 
 public partial class App : Application
 {
@@ -14,7 +14,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _mutex = new Mutex(true, @"Local\Paddock.SingleInstance", out _ownsMutex);
+        _mutex = new Mutex(true, @"Local\Jardines.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)
         {
             Shutdown();

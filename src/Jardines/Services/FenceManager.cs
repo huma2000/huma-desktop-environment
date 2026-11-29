@@ -2,11 +2,12 @@ using System.IO;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Paddock.Models;
-using Paddock.Native;
-using Paddock.Views;
+using Microsoft.Win32;
+using Jardines.Models;
+using Jardines.Native;
+using Jardines.Views;
 
-namespace Paddock.Services;
+namespace Jardines.Services;
 
 /// <summary>Owns the configuration, the fence windows and all item bookkeeping.</summary>
 public sealed class FenceManager
@@ -16,6 +17,8 @@ public sealed class FenceManager
     private readonly ConfigStore _store;
     private readonly Dictionary<Guid, FenceWindow> _windows = new();
     private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _displayTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
+    private DisplaySetup _display = DisplaySetup.Current();
     private bool _shuttingDown;
     private bool _reloading;
 
@@ -23,7 +26,7 @@ public sealed class FenceManager
     {
         Config = config;
         _store = store;
-        Desktop = new DesktopItems(config.HiddenByPaddock);
+        Desktop = new DesktopItems(config.HiddenByJardines);
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
     }
@@ -39,13 +42,137 @@ public sealed class FenceManager
     public void Start()
     {
         Reconcile();
+        _display = DisplaySetup.Current();
+        MigrateSingleMonitorGeometry();
         if (Config.Fences.Count == 0)
-        {
-            var wa = SystemParameters.WorkArea;
-            Config.Fences.Add(new FenceModel { Title = "Drop desktop items here", Left = wa.Left + 40, Top = wa.Top + 40 });
-        }
+            AddFenceModel("Drop desktop items here", FenceKind.Standard, null, _display.Primary, slot: 0);
         foreach (var f in Config.Fences) OpenWindow(f);
         SaveNow();
+
+        _displayTimer.Tick += (_, _) => { _displayTimer.Stop(); ApplyDisplayLayout(); };
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+    }
+
+    // ---------------------------------------------------------------- display layouts
+
+    /// <summary>The current monitor setup. Fences keep one placement per setup.</summary>
+    public DisplaySetup Display => _display;
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => ScheduleDisplayLayout();
+
+    private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        // Taskbar moves/resizes and scaling changes arrive as Desktop/Window preference changes.
+        if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.Window) ScheduleDisplayLayout();
+    }
+
+    private void ScheduleDisplayLayout() => _displayTimer.Dispatcher.InvokeAsync(() =>
+    {
+        // Monitors often report several changes in a row (e.g. waking up); act once they settle.
+        _displayTimer.Stop();
+        _displayTimer.Start();
+    });
+
+    /// <summary>Re-places every fence for the display setup that's connected now.</summary>
+    public void ApplyDisplayLayout()
+    {
+        if (_shuttingDown) return;
+        _display = DisplaySetup.Current();
+        foreach (var w in _windows.Values) PlaceWindow(w);
+        RequestSave();
+    }
+
+    /// <summary>The placement for the current setup, deriving (and saving) one if this setup is new.</summary>
+    private FencePlacement PlacementFor(FenceModel f)
+    {
+        if (f.Placements.TryGetValue(_display.Key, out var p)) return p;
+
+        var source = (f.LastLayout is not null && f.Placements.TryGetValue(f.LastLayout, out var last) ? last : null)
+                     ?? f.Placements.Values.FirstOrDefault();
+        p = source is not null
+            ? PlacementMath.Remap(source, _display)
+            : NewPlacement(_display.Primary, slot: 0);
+        f.Placements[_display.Key] = p;
+        return p;
+    }
+
+    private void PlaceWindow(FenceWindow w)
+    {
+        var p = PlacementFor(w.Model);
+        w.ExpandedHeight = p.Height;
+        w.Place(PlacementMath.ToPixels(p, w.VisibleHeightDip, _display));
+    }
+
+    /// <summary>Called when the user finishes moving or resizing a fence.</summary>
+    public void OnFenceArrangedByUser(FenceWindow w)
+    {
+        if (!NativeMethods.GetWindowRect(w.Hwnd, out var px)) return;
+        _display = DisplaySetup.Current();
+        var p = PlacementMath.Capture(px, w.ExpandedHeight, _display);
+        w.Model.Placements[_display.Key] = p;
+        w.Model.LastLayout = _display.Key;
+        RequestSave();
+    }
+
+    public int SavedLayoutCount =>
+        Config.Fences.SelectMany(f => f.Placements.Keys).Distinct().Count();
+
+    /// <summary>Drops the placements saved for display setups other than the current one.</summary>
+    public void ForgetOtherDisplayLayouts()
+    {
+        foreach (var f in Config.Fences)
+        {
+            foreach (var key in f.Placements.Keys.Where(k => k != _display.Key).ToList()) f.Placements.Remove(key);
+            if (f.Placements.ContainsKey(_display.Key)) f.LastLayout = _display.Key;
+        }
+        SaveNow();
+    }
+
+    private static FencePlacement NewPlacement(MonitorInfo m, int slot)
+    {
+        var x = 60.0 + slot * 36;
+        var y = 60.0 + slot * 36;
+        var waW = m.Work.Width / m.Scale;
+        var waH = m.Work.Height / m.Scale;
+        return new FencePlacement
+        {
+            Monitor = m.Device,
+            X = x,
+            Y = y,
+            RelX = waW > 0 ? x / waW : 0,
+            RelY = waH > 0 ? y / waH : 0,
+        };
+    }
+
+    private FenceModel AddFenceModel(string title, FenceKind kind, string? portalPath, MonitorInfo monitor, int slot)
+    {
+        var f = new FenceModel { Title = title, Kind = kind, PortalPath = portalPath };
+        f.Placements[_display.Key] = NewPlacement(monitor, slot);
+        f.LastLayout = _display.Key;
+        Config.Fences.Add(f);
+        return f;
+    }
+
+    /// <summary>v0.1 stored one DIP position per fence; turn it into a placement for today's setup.</summary>
+    private void MigrateSingleMonitorGeometry()
+    {
+        foreach (var f in Config.Fences.Where(f => f.Placements.Count == 0 && f.Left is not null))
+        {
+            var s = _display.Primary.Scale;
+            var left = (int)Math.Round(f.Left!.Value * s);
+            var top = (int)Math.Round((f.Top ?? 0) * s);
+            var px = new NativeMethods.RECT
+            {
+                Left = left,
+                Top = top,
+                Right = left + (int)Math.Round((f.Width ?? 340) * s),
+                Bottom = top + (int)Math.Round((f.Height ?? 230) * s),
+            };
+            f.Placements[_display.Key] = PlacementMath.Capture(px, f.Height ?? 230, _display);
+            f.LastLayout = _display.Key;
+            f.Left = f.Top = f.Width = f.Height = null;
+        }
     }
 
     /// <summary>Make the Hidden attributes on disk match what the fences say (e.g. after a crash).</summary>
@@ -63,17 +190,9 @@ public sealed class FenceManager
     public FenceModel CreateFence(string title, FenceKind kind = FenceKind.Standard, string? portalPath = null)
     {
         if (FencesHidden) SetFencesHidden(false);
-        var wa = SystemParameters.WorkArea;
-        var n = Config.Fences.Count % 8;
-        var f = new FenceModel
-        {
-            Title = title,
-            Kind = kind,
-            PortalPath = portalPath,
-            Left = wa.Left + 60 + n * 36,
-            Top = wa.Top + 60 + n * 36,
-        };
-        Config.Fences.Add(f);
+        _display = DisplaySetup.Current();
+        // New fences appear on the monitor you're working on, cascaded.
+        var f = AddFenceModel(title, kind, portalPath, _display.AtCursor(), slot: Config.Fences.Count % 8);
         OpenWindow(f);
         RequestSave();
         return f;
@@ -96,7 +215,9 @@ public sealed class FenceManager
         if (progman != IntPtr.Zero) new WindowInteropHelper(w).Owner = progman;
         w.Closed += (_, _) => OnWindowClosed(f, w);
         _windows[f.Id] = w;
+        PlaceWindow(w);   // position before it becomes visible
         w.Show();
+        PlaceWindow(w);   // Show() can nudge WPF's idea of the size; re-assert it
         if (FencesHidden) w.Hide();
     }
 
@@ -293,12 +414,13 @@ public sealed class FenceManager
         _reloading = false;
 
         // The hidden-file list reflects what's on disk right now, not what the snapshot saw.
-        cfg.HiddenByPaddock = Config.HiddenByPaddock;
+        cfg.HiddenByJardines = Config.HiddenByJardines;
         cfg.QuickHideEnabled = Config.QuickHideEnabled;
         Config = cfg;
 
         if (FencesHidden) SetFencesHidden(false);
         Reconcile();
+        MigrateSingleMonitorGeometry();   // snapshots taken with v0.1
         foreach (var f in Config.Fences) OpenWindow(f);
         SaveNow();
     }
@@ -321,6 +443,9 @@ public sealed class FenceManager
     {
         _shuttingDown = true;
         _saveTimer.Stop();
+        _displayTimer.Stop();
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         if (FencesHidden) DesktopShell.SetIconsVisible(true);
         SaveNow();
         foreach (var w in _windows.Values.ToList()) w.Close();

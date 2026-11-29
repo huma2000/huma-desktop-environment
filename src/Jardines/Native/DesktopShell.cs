@@ -1,6 +1,6 @@
-using static Paddock.Native.NativeMethods;
+using static Jardines.Native.NativeMethods;
 
-namespace Paddock.Native;
+namespace Jardines.Native;
 
 /// <summary>Helpers for talking to Explorer's desktop window (Progman / WorkerW / SHELLDLL_DefView).</summary>
 internal static class DesktopShell

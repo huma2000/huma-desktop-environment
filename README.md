@@ -1,10 +1,10 @@
-# Paddock
+# Jardines
 
 Organize your Windows desktop into **fences**: labeled, translucent areas that group your
-desktop icons. Paddock is an independent, open project inspired by desktop-organizer tools
+desktop icons. Jardines is an independent, open project inspired by desktop-organizer tools
 such as Stardock Fences. It is not affiliated with Stardock.
 
-## Features (v0.1)
+## Features (v0.2)
 
 | Feature | How to use it |
 |---|---|
@@ -20,17 +20,18 @@ such as Stardock Fences. It is not affiliated with Stardock.
 | **Sorting** | Right-click a fence → *Sort items* (name, type or date). |
 | **Layout snapshots** | Tray → *Layout snapshots* saves and restores the whole layout. |
 | **Start with Windows** | Tray → *Start with Windows*. |
+| **Multi-monitor layouts** | Fences remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each fence goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. |
 
 ## How it works
 
 - Every fence is a borderless WPF window owned by Explorer's desktop window (`Progman`). That
   keeps it above the wallpaper and below your apps, and it stays visible after Win+D.
-- When a desktop item goes into a fence, Paddock sets the item's **Hidden** attribute so it isn't
-  drawn twice (once by Explorer, once by the fence). Every file Paddock hides is recorded in
+- When a desktop item goes into a fence, Jardines sets the item's **Hidden** attribute so it isn't
+  drawn twice (once by Explorer, once by the fence). Every file Jardines hides is recorded in
   the config, so it can always be restored.
 - Files never move. They stay in your Desktop folder.
 
-> **Important:** while Paddock isn't running, fenced items stay hidden on the desktop.
+> **Important:** while Jardines isn't running, fenced items stay hidden on the desktop.
 > Tray → **Return all items to desktop…** unhides everything. Do this before you uninstall.
 > If you have *Show hidden files* turned on in Explorer, fenced items also show on the desktop.
 
@@ -43,20 +44,21 @@ Requirements: Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/d
 
 ```powershell
 dotnet build
-dotnet run --project src/Paddock
+dotnet run --project src/Jardines
 ```
 
-Settings, snapshots and the error log live in `%APPDATA%\Paddock\`.
+Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 
 ## Project layout
 
 ```
-src/Paddock/
+src/Jardines/
   App.xaml(.cs)            startup, single instance, wiring
   Models/AppConfig.cs      fences + settings (serialized to config.json)
   Services/
     FenceManager.cs        owns fences, items, rules, snapshots
     DesktopItems.cs        hides/unhides fenced desktop files (tracked)
+    DisplaySetup.cs        monitor setups + per-setup fence placement
     DesktopWatcher.cs      reacts to new/renamed/deleted desktop files
     DesktopDoubleClickHook.cs  quick-hide on desktop double-click
     TrayIcon.cs            notification-area menu
