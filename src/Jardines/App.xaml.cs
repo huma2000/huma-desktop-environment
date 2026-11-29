@@ -14,6 +14,13 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Contains("--diag"))
+        {
+            Diagnostics.Run();
+            Shutdown();
+            return;
+        }
+
         _mutex = new Mutex(true, @"Local\Jardines.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)
         {
@@ -35,11 +42,8 @@ public partial class App : Application
         _tray = new TrayIcon(_manager);
         _watcher = new DesktopWatcher(_manager, Dispatcher);
 
-        _hook = new DesktopDoubleClickHook(Dispatcher);
-        _hook.DesktopDoubleClicked += () =>
-        {
-            if (_manager.Config.QuickHideEnabled) _manager.ToggleQuickHide();
-        };
+        _hook = new DesktopDoubleClickHook(Dispatcher, () => _manager.Config.QuickHideTrigger, _manager.IsIconAt);
+        _hook.DesktopDoubleClicked += _manager.ToggleQuickHide;
         _hook.Install();
     }
 

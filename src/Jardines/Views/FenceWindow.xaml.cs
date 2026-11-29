@@ -22,11 +22,16 @@ public sealed class FenceItemView
     public ImageSource? Icon { get; init; }
 }
 
+/// <summary>
+/// The part of a fence that sits above the desktop icons: title bar, frame and resize edges.
+/// For a standard fence the body is see-through and click-through (the real icons live there,
+/// over a backdrop drawn behind them). A portal fence draws its folder's contents itself.
+/// </summary>
 public partial class FenceWindow : Window
 {
-    private const double CollapsedHeight = 30;
-    private const string InternalFormat = "Jardines.FenceItems";
-    private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
+    private const double TitleDip = 28;
+    private const double HitFrameDip = 5;
+    private const double CollapsedHeight = TitleDip + 2 + 2 * HitFrameDip;
 
     private static readonly (string Name, string Hex)[] Palette =
     {
@@ -48,6 +53,7 @@ public partial class FenceWindow : Window
         Model = model;
         _manager = manager;
         ItemsList.ItemsSource = _items;
+        ItemsList.Visibility = IsPortal ? Visibility.Visible : Visibility.Collapsed;
         Root.ContextMenu = new ContextMenu();
         Root.ContextMenu.Closed += (_, _) => { if (!IsMouseOver) CollapseHover(); };
 
@@ -55,9 +61,15 @@ public partial class FenceWindow : Window
         ApplyRollState();
         RefreshItems();
         SetupPortalWatcher();
+
+        LocationChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
+        SizeChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
+        IsVisibleChanged += (_, _) => _manager.OnFenceGeometryChanged(this);
     }
 
     public FenceModel Model { get; }
+
+    private bool IsPortal => Model.Kind == FenceKind.Portal;
 
     /// <summary>Height in DIPs when not rolled up (comes from the active display layout).</summary>
     public double ExpandedHeight { get; set; } = 230;
@@ -66,6 +78,22 @@ public partial class FenceWindow : Window
     public double VisibleHeightDip => _collapsedView ? CollapsedHeight : ExpandedHeight;
 
     public IntPtr Hwnd => new WindowInteropHelper(this).EnsureHandle();
+
+    public double Scale => VisualTreeHelper.GetDpi(this).DpiScaleX;
+
+    /// <summary>The visible fence (without the invisible resize frame), in screen pixels.</summary>
+    public RECT? FenceRectPx
+    {
+        get
+        {
+            if (!GetWindowRect(Hwnd, out var r)) return null;
+            var m = (int)Math.Round(HitFrameDip * Scale);
+            return new RECT { Left = r.Left + m, Top = r.Top + m, Right = r.Right - m, Bottom = r.Bottom - m };
+        }
+    }
+
+    /// <summary>Height of the title bar (plus top border) in pixels.</summary>
+    public int TitlePx => (int)Math.Round((TitleDip + 1) * Scale);
 
     /// <summary>Positions the window in physical pixels (works across monitors with different DPI).</summary>
     public void Place(RECT r)
@@ -78,6 +106,20 @@ public partial class FenceWindow : Window
             SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Width, r.Height, SWP_NOZORDER | SWP_NOACTIVATE);
             if (GetWindowRect(hwnd, out var now) && now.Equals(r)) break;
         }
+    }
+
+    /// <summary>Makes the fence taller so all its icons fit.</summary>
+    public void GrowTo(double heightDip)
+    {
+        ExpandedHeight = heightDip;
+        if (!_collapsedView) Height = heightDip;
+    }
+
+    public void SetEmptyHint(bool empty)
+    {
+        if (IsPortal) return;
+        EmptyHint.Text = "Drag desktop icons here";
+        EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ------------------------------------------------------------ desktop attachment
@@ -98,21 +140,25 @@ public partial class FenceWindow : Window
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_EXITSIZEMOVE)
+        switch (msg)
         {
-            // The user finished moving or resizing: remember it for the current display setup.
-            if (!_collapsedView) ExpandedHeight = ActualHeight;
-            _manager.OnFenceArrangedByUser(this);
-        }
-        else if (msg == WM_WINDOWPOSCHANGING)
-        {
-            // Pin to the bottom of the z-order (just above the desktop that owns us).
-            var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
-            if ((wp.flags & SWP_NOZORDER) == 0)
-            {
-                wp.hwndInsertAfter = HWND_BOTTOM;
-                Marshal.StructureToPtr(wp, lParam, false);
-            }
+            case WM_ENTERSIZEMOVE:
+                _manager.OnInteractionStarted(this);
+                break;
+            case WM_EXITSIZEMOVE:
+                // The user finished moving or resizing: remember it for the current display setup.
+                if (!_collapsedView) ExpandedHeight = ActualHeight;
+                _manager.OnFenceArrangedByUser(this);
+                break;
+            case WM_WINDOWPOSCHANGING:
+                // Pin to the bottom of the z-order (just above the desktop that owns us).
+                var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+                if ((wp.flags & SWP_NOZORDER) == 0)
+                {
+                    wp.hwndInsertAfter = HWND_BOTTOM;
+                    Marshal.StructureToPtr(wp, lParam, false);
+                }
+                break;
         }
         return IntPtr.Zero;
     }
@@ -132,17 +178,20 @@ public partial class FenceWindow : Window
         try { c = (Color)ColorConverter.ConvertFromString(Model.Color); }
         catch { c = Colors.Black; }
 
-        // Never fully transparent: a 0-alpha layered window lets clicks fall through.
-        var alpha = (byte)(Math.Clamp(Model.Opacity, 0.05, 1.0) * 255);
-        Root.Background = new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B));
+        var opacity = Math.Clamp(Model.Opacity, 0.05, 1.0);
+        // Standard fences: the body stays fully transparent so clicks reach the real icons; the
+        // color is painted by the backdrop behind the icons. Portals paint their own background.
+        Root.Background = IsPortal ? new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B)) : null;
+        TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Min(255, opacity * 255 + 60), c.R, c.G, c.B));
 
         TitleText.Text = Model.Title;
-        TitleBar.ToolTip = Model.Kind == FenceKind.Portal ? Model.PortalPath : null;
+        TitleBar.ToolTip = IsPortal ? Model.PortalPath : null;
+        _manager.OnAppearanceChanged(this);
     }
 
     private void ApplyRollState()
     {
-        _collapsedView = Model.IsRolledUp && !_hoverExpanded;
+        _collapsedView = IsPortal && Model.IsRolledUp && !_hoverExpanded;
         Body.Visibility = _collapsedView ? Visibility.Collapsed : Visibility.Visible;
         TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
         Height = VisibleHeightDip;
@@ -158,7 +207,7 @@ public partial class FenceWindow : Window
 
     private void ExpandHover()
     {
-        if (!Model.IsRolledUp || _hoverExpanded) return;
+        if (!IsPortal || !Model.IsRolledUp || _hoverExpanded) return;
         _hoverExpanded = true;
         ApplyRollState();
     }
@@ -182,7 +231,7 @@ public partial class FenceWindow : Window
     {
         if (e.ClickCount == 2)
         {
-            ToggleRoll();
+            if (IsPortal) ToggleRoll();
             e.Handled = true;
             return;
         }
@@ -190,24 +239,20 @@ public partial class FenceWindow : Window
         catch (InvalidOperationException) { /* mouse already released */ }
     }
 
-    // ------------------------------------------------------------ items
+    // ------------------------------------------------------------ portal items
 
     public void RefreshItems()
     {
-        var paths = Model.Kind == FenceKind.Portal
-            ? EnumeratePortal()
-            : Model.Items.Where(DesktopItems.Exists).ToList();
+        if (!IsPortal) return;
 
         _items.Clear();
-        foreach (var p in paths)
+        foreach (var p in EnumeratePortal())
         {
             var (name, icon) = ShellInfo.Get(p);
             _items.Add(new FenceItemView { Path = p, DisplayName = name, Icon = icon });
         }
 
-        EmptyHint.Text = Model.Kind == FenceKind.Portal
-            ? (Directory.Exists(Model.PortalPath) ? "This folder is empty" : "Folder not found:\n" + Model.PortalPath)
-            : "Drag desktop items here";
+        EmptyHint.Text = Directory.Exists(Model.PortalPath) ? "This folder is empty" : "Folder not found:\n" + Model.PortalPath;
         EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -232,7 +277,7 @@ public partial class FenceWindow : Window
 
     private void SetupPortalWatcher()
     {
-        if (Model.Kind != FenceKind.Portal || !Directory.Exists(Model.PortalPath)) return;
+        if (!IsPortal || !Directory.Exists(Model.PortalPath)) return;
 
         _portalRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _portalRefresh.Tick += (_, _) => { _portalRefresh.Stop(); RefreshItems(); };
@@ -271,8 +316,6 @@ public partial class FenceWindow : Window
         if (ItemAt(e.OriginalSource) is { } item) Open(item.Path);
     }
 
-    // ------------------------------------------------------------ drag out
-
     private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
         _dragStart = ItemAt(e.OriginalSource) is not null ? e.GetPosition(this) : null;
 
@@ -285,80 +328,16 @@ public partial class FenceWindow : Window
 
         _dragStart = null;
         var paths = SelectedPaths();
-        if (paths.Count > 0) StartDrag(paths);
-    }
-
-    private void StartDrag(List<string> paths)
-    {
-        var standard = Model.Kind == FenceKind.Standard;
-
-        // Unhide first so a real move to another folder doesn't carry our Hidden flag along.
-        if (standard) foreach (var p in paths) _manager.Desktop.Unhide(p);
-
-        _manager.DropHandledByFence = false;
-        var data = new DataObject();
-        data.SetData(DataFormats.FileDrop, paths.ToArray());
-        data.SetData(InternalFormat, Model.Id.ToString());
-
-        var effect = DragDropEffects.None;
+        if (paths.Count == 0) return;
         try
         {
-            effect = DragDrop.DoDragDrop(ItemsList, data, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+            DragDrop.DoDragDrop(ItemsList, new DataObject(DataFormats.FileDrop, paths.ToArray()),
+                DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
         }
         catch (Exception ex)
         {
             Log.Error("Drag failed", ex);
         }
-
-        if (!standard) return;
-
-        // Dropped on the desktop or moved into a folder → it leaves the fence.
-        if (!_manager.DropHandledByFence &&
-            (effect.HasFlag(DragDropEffects.Move) || DesktopShell.IsDesktopUnderCursor()))
-        {
-            _manager.RemoveItems(Model, paths.Where(p => Model.Items.Contains(p, PathComparer)));
-        }
-        // Anything still fenced (cancelled, copied, or dropped on a fence) gets hidden again.
-        _manager.EnsureHidden(paths);
-    }
-
-    // ------------------------------------------------------------ drop in
-
-    private DragDropEffects DropEffectFor(DragEventArgs e)
-    {
-        if (Model.Kind != FenceKind.Standard || !e.Data.GetDataPresent(DataFormats.FileDrop))
-            return DragDropEffects.None;
-        if (e.Data.GetDataPresent(InternalFormat))
-            return e.AllowedEffects & DragDropEffects.Move;
-        // Never report "Move" to Explorer: a non-optimized move would make it delete the source.
-        if (e.AllowedEffects.HasFlag(DragDropEffects.Link)) return DragDropEffects.Link;
-        return e.AllowedEffects & DragDropEffects.Copy;
-    }
-
-    private void OnDragEnter(object sender, DragEventArgs e)
-    {
-        ExpandHover();
-        OnDragOver(sender, e);
-    }
-
-    private void OnDragOver(object sender, DragEventArgs e)
-    {
-        e.Effects = DropEffectFor(e);
-        e.Handled = true;
-    }
-
-    private void OnDrop(object sender, DragEventArgs e)
-    {
-        var effect = DropEffectFor(e);
-        if (effect == DragDropEffects.None || e.Data.GetData(DataFormats.FileDrop) is not string[] paths)
-        {
-            e.Effects = DragDropEffects.None;
-            return;
-        }
-        if (e.Data.GetDataPresent(InternalFormat)) _manager.DropHandledByFence = true;
-        _manager.AddItems(Model, paths);
-        e.Effects = effect;
-        e.Handled = true;
     }
 
     // ------------------------------------------------------------ context menu
@@ -374,11 +353,6 @@ public partial class FenceWindow : Window
             var selected = SelectedPaths();
             Add(menu, "Open", () => selected.ForEach(Open));
             Add(menu, "Open file location", () => Process.Start("explorer.exe", $"/select,\"{item.Path}\""));
-            if (Model.Kind == FenceKind.Standard)
-            {
-                menu.Items.Add(new Separator());
-                Add(menu, "Remove from fence", () => _manager.RemoveItems(Model, selected));
-            }
             return;
         }
 
@@ -396,21 +370,20 @@ public partial class FenceWindow : Window
                 Math.Abs(Model.Opacity - v) < 0.01);
         menu.Items.Add(opacity);
 
-        Add(menu, Model.IsRolledUp ? "Unroll" : "Roll up", ToggleRoll);
-
-        if (Model.Kind == FenceKind.Standard)
+        if (IsPortal)
         {
-            var sort = new MenuItem { Header = "Sort items" };
+            Add(menu, Model.IsRolledUp ? "Unroll" : "Roll up", ToggleRoll);
+            Add(menu, "Open folder", () => Open(Model.PortalPath!));
+        }
+        else
+        {
+            var sort = new MenuItem { Header = "Sort icons" };
             Add(sort, "By name", () => SortBy(p => Path.GetFileName(p).ToLowerInvariant()));
             Add(sort, "By type", () => SortBy(p =>
                 (Directory.Exists(p) ? "0" : "1" + Path.GetExtension(p).ToLowerInvariant()) + "|" + Path.GetFileName(p).ToLowerInvariant()));
             Add(sort, "By date modified (newest first)", () => SortBy(p => -File.GetLastWriteTimeUtc(p).Ticks));
             menu.Items.Add(sort);
             Add(menu, "Auto-sort rules…", EditRules);
-        }
-        else
-        {
-            Add(menu, "Open folder", () => Open(Model.PortalPath!));
         }
 
         menu.Items.Add(new Separator());
@@ -430,7 +403,7 @@ public partial class FenceWindow : Window
         var sorted = Model.Items.OrderBy(key).ToList();
         Model.Items.Clear();
         Model.Items.AddRange(sorted);
-        RefreshItems();
+        _manager.RequestLayout(Model);
         _manager.RequestSave();
     }
 
@@ -460,7 +433,7 @@ public partial class FenceWindow : Window
         _manager.RequestSave();
 
         if (Model.AutoCollect.Count > 0 &&
-            MessageBox.Show("Sort matching items that are already on the desktop now?", "Jardines",
+            MessageBox.Show("Sort matching icons that are already on the desktop now?", "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {
             _manager.ApplyRulesNow();
@@ -469,9 +442,9 @@ public partial class FenceWindow : Window
 
     private void Delete()
     {
-        var detail = Model.Kind == FenceKind.Portal
+        var detail = IsPortal
             ? "The folder itself is not touched."
-            : "Its items go back to the desktop. Nothing is deleted from disk.";
+            : "Its icons stay on the desktop where they are. Nothing is deleted.";
         if (MessageBox.Show($"Delete the fence \"{Model.Title}\"?\n{detail}", "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
         {

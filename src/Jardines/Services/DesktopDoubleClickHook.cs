@@ -1,27 +1,33 @@
 using System.Runtime.InteropServices;
-using System.Windows.Automation;
 using System.Windows.Threading;
+using Jardines.Models;
 using Jardines.Native;
 using static Jardines.Native.NativeMethods;
 
 namespace Jardines.Services;
 
 /// <summary>
-/// Detects a double-click on empty desktop space (not on an icon) via a low-level mouse hook.
-/// The hook callback does only cheap work; the "is this an icon?" UI Automation check runs
-/// on a worker thread so system-wide mouse input is never stalled.
+/// Detects a double-click on empty desktop space (not on an icon) via a low-level mouse hook,
+/// optionally requiring Ctrl/Shift/Alt. When a modifier is required and the gesture matches,
+/// the second click is swallowed so other desktop tools (e.g. Directory Opus) don't also react.
+/// Everything in the callback is cheap and in-process: icon hit-testing uses the positions the
+/// fence manager already tracks.
 /// </summary>
 public sealed class DesktopDoubleClickHook : IDisposable
 {
     private readonly Dispatcher _dispatcher;
+    private readonly Func<QuickHideTrigger> _trigger;
+    private readonly Func<POINT, bool> _isIconAt;
     private readonly LowLevelMouseProc _proc; // keep the delegate alive while hooked
     private IntPtr _hook;
     private uint _lastTime;
     private POINT _lastPt;
 
-    public DesktopDoubleClickHook(Dispatcher dispatcher)
+    public DesktopDoubleClickHook(Dispatcher dispatcher, Func<QuickHideTrigger> trigger, Func<POINT, bool> isIconAt)
     {
         _dispatcher = dispatcher;
+        _trigger = trigger;
+        _isIconAt = isIconAt;
         _proc = HookProc;
     }
 
@@ -35,58 +41,43 @@ public sealed class DesktopDoubleClickHook : IDisposable
 
     private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
-        if (nCode >= 0 && wParam == (IntPtr)WM_LBUTTONDOWN)
-        {
-            var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-            var isDouble = _lastTime != 0
-                && unchecked(info.time - _lastTime) <= GetDoubleClickTime()
-                && Math.Abs(info.pt.X - _lastPt.X) <= GetSystemMetrics(SM_CXDOUBLECLK) / 2
-                && Math.Abs(info.pt.Y - _lastPt.Y) <= GetSystemMetrics(SM_CYDOUBLECLK) / 2;
-
-            if (isDouble)
-            {
-                _lastTime = 0;
-                if (DesktopShell.IsDesktopAt(info.pt))
-                {
-                    var pt = info.pt;
-                    Task.Run(() => Verify(pt));
-                }
-            }
-            else
-            {
-                _lastTime = info.time;
-                _lastPt = info.pt;
-            }
-        }
+        if (nCode >= 0 && wParam == (IntPtr)WM_LBUTTONDOWN && HandleClick(Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam)))
+            return new IntPtr(1); // swallow
         return CallNextHookEx(_hook, nCode, wParam, lParam);
     }
 
-    private void Verify(POINT pt)
+    /// <returns>true if this click should be swallowed.</returns>
+    private bool HandleClick(MSLLHOOKSTRUCT info)
     {
-        try
+        var isDouble = _lastTime != 0
+            && unchecked(info.time - _lastTime) <= GetDoubleClickTime()
+            && Math.Abs(info.pt.X - _lastPt.X) <= GetSystemMetrics(SM_CXDOUBLECLK) / 2
+            && Math.Abs(info.pt.Y - _lastPt.Y) <= GetSystemMetrics(SM_CYDOUBLECLK) / 2;
+
+        if (!isDouble)
         {
-            var hwnd = WindowFromPoint(pt);
-            if (ClassOf(hwnd) == "SysListView32" && IsWindowVisible(hwnd) && IsOverIcon(pt)) return;
-            _dispatcher.InvokeAsync(() => DesktopDoubleClicked?.Invoke());
+            _lastTime = info.time;
+            _lastPt = info.pt;
+            return false;
         }
-        catch (Exception ex)
-        {
-            Log.Error("Quick-hide check failed", ex);
-        }
+        _lastTime = 0;
+
+        var trigger = _trigger();
+        if (trigger == QuickHideTrigger.Off || !ModifierMatches(trigger)) return false;
+        if (!DesktopShell.IsDesktopAt(info.pt) || _isIconAt(info.pt)) return false;
+
+        _dispatcher.InvokeAsync(() => DesktopDoubleClicked?.Invoke());
+        return trigger != QuickHideTrigger.DoubleClick;
     }
 
-    private static bool IsOverIcon(POINT pt)
+    private static bool ModifierMatches(QuickHideTrigger t) => t switch
     {
-        var walker = TreeWalker.ControlViewWalker;
-        var el = AutomationElement.FromPoint(new System.Windows.Point(pt.X, pt.Y));
-        for (var depth = 0; el is not null && depth < 4; depth++, el = walker.GetParent(el))
-        {
-            var type = el.Current.ControlType;
-            if (type == ControlType.ListItem || type == ControlType.Edit) return true;
-            if (type == ControlType.List) return false;
-        }
-        return false;
-    }
+        QuickHideTrigger.DoubleClick => true,
+        QuickHideTrigger.CtrlDoubleClick => IsKeyDown(VK_CONTROL),
+        QuickHideTrigger.ShiftDoubleClick => IsKeyDown(VK_SHIFT),
+        QuickHideTrigger.AltDoubleClick => IsKeyDown(VK_MENU),
+        _ => false,
+    };
 
     public void Dispose()
     {

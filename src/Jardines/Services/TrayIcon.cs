@@ -37,12 +37,32 @@ public sealed class TrayIcon : IDisposable
         Add("New folder portal…", NewPortal);
         _menu.Items.Add(new Forms.ToolStripSeparator());
 
-        Add(_manager.FencesHidden ? "Show fences and icons" : "Hide fences and icons", _manager.ToggleQuickHide);
-        Check("Double-click desktop to hide/show", _manager.Config.QuickHideEnabled, () =>
+        if (_manager.ArrangeBlocked)
         {
-            _manager.Config.QuickHideEnabled = !_manager.Config.QuickHideEnabled;
-            _manager.RequestSave();
-        });
+            Add("⚠ Turn off desktop \"Auto arrange icons\" (needed for fences)", _manager.FixArrangeFlags);
+            _menu.Items.Add(new Forms.ToolStripSeparator());
+        }
+
+        Add(_manager.FencesHidden ? "Show fences and icons" : "Hide fences and icons", _manager.ToggleQuickHide);
+
+        var trigger = new Forms.ToolStripMenuItem("Quick-hide on the desktop");
+        foreach (var (label, value) in new[]
+                 {
+                     ("Ctrl + double-click", QuickHideTrigger.CtrlDoubleClick),
+                     ("Shift + double-click", QuickHideTrigger.ShiftDoubleClick),
+                     ("Alt + double-click", QuickHideTrigger.AltDoubleClick),
+                     ("Double-click (no key)", QuickHideTrigger.DoubleClick),
+                     ("Off", QuickHideTrigger.Off),
+                 })
+        {
+            trigger.DropDownItems.Add(new Forms.ToolStripMenuItem(label, null, (_, _) =>
+            {
+                _manager.Config.QuickHideTrigger = value;
+                _manager.RequestSave();
+            }) { Checked = _manager.Config.QuickHideTrigger == value });
+        }
+        _menu.Items.Add(trigger);
+
         Add("Apply sorting rules now", () =>
         {
             var n = _manager.ApplyRulesNow();
@@ -82,11 +102,6 @@ public sealed class TrayIcon : IDisposable
 
         _menu.Items.Add(new Forms.ToolStripSeparator());
         Check("Start with Windows", StartupRegistration.IsEnabled, () => StartupRegistration.Set(!StartupRegistration.IsEnabled));
-        Add("Return all items to desktop…", () =>
-        {
-            if (Confirm("Take every item out of its fence and show it on the desktop again?\nFences stay, but will be empty."))
-                _manager.ReturnAllItemsToDesktop();
-        });
         Add("Open settings folder", () => Process.Start("explorer.exe", _manager.Store.Folder));
         _menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Exit", () => Application.Current.Shutdown());

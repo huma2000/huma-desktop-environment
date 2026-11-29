@@ -10,7 +10,7 @@ public sealed class DesktopWatcher : IDisposable
 
     public DesktopWatcher(FenceManager manager, Dispatcher dispatcher)
     {
-        _watcher = new FileSystemWatcher(DesktopItems.UserDesktop)
+        _watcher = new FileSystemWatcher(DesktopPaths.UserDesktop)
         {
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName,
             IncludeSubdirectories = false,

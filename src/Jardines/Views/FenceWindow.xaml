@@ -8,14 +8,10 @@
         ShowInTaskbar="False"
         ShowActivated="False"
         ResizeMode="CanResize"
-        MinWidth="120" MinHeight="30"
-        AllowDrop="True"
-        DragEnter="OnDragEnter"
-        DragOver="OnDragOver"
-        Drop="OnDrop"
-        MouseEnter="OnMouseEnterWindow"
+        MinWidth="120" MinHeight="40"
         Width="340" Height="230"
         Left="-32000" Top="-32000"
+        MouseEnter="OnMouseEnterWindow"
         MouseLeave="OnMouseLeaveWindow">
 
     <WindowChrome.WindowChrome>
@@ -23,83 +19,89 @@
                       CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
-    <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="#40FFFFFF"
-            ContextMenuOpening="Root_ContextMenuOpening">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="28" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+    <!-- This window is the fence's "chrome" and sits above the desktop icons. Fully transparent
+         pixels let the mouse through, so the body of a standard fence goes straight to the real
+         icons underneath. The almost-transparent frame is what makes the edges resizable. -->
+    <Border x:Name="HitFrame" BorderThickness="5" BorderBrush="#01000000">
+        <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="#40FFFFFF"
+                ContextMenuOpening="Root_ContextMenuOpening">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="28" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <Border x:Name="TitleBar" Background="#33000000" CornerRadius="7,7,0,0"
-                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Margin="10,0" TextTrimming="CharacterEllipsis">
-                    <TextBlock.Effect>
-                        <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.8" />
-                    </TextBlock.Effect>
-                </TextBlock>
-            </Border>
+                <Border x:Name="TitleBar" CornerRadius="7,7,0,0"
+                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Margin="10,0" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Effect>
+                            <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.8" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                </Border>
 
-            <Grid x:Name="Body" Grid.Row="1">
-                <TextBlock x:Name="EmptyHint" Foreground="#B0FFFFFF" FontStyle="Italic"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           TextWrapping="Wrap" TextAlignment="Center" Margin="12"
-                           IsHitTestVisible="False" />
+                <Grid x:Name="Body" Grid.Row="1">
+                    <TextBlock x:Name="EmptyHint" Foreground="#B0FFFFFF" FontStyle="Italic"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               TextWrapping="Wrap" TextAlignment="Center" Margin="12"
+                               IsHitTestVisible="False" Visibility="Collapsed" />
 
-                <ListBox x:Name="ItemsList"
-                         Background="Transparent" BorderThickness="0" Padding="4"
-                         SelectionMode="Extended"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
-                         PreviewMouseMove="Items_PreviewMouseMove"
-                         MouseDoubleClick="Items_MouseDoubleClick">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
+                    <!-- Portal fences only: Jardines draws the folder's contents itself. -->
+                    <ListBox x:Name="ItemsList" Visibility="Collapsed"
+                             Background="Transparent" BorderThickness="0" Padding="4"
+                             SelectionMode="Extended"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="Items_PreviewMouseMove"
+                             MouseDoubleClick="Items_MouseDoubleClick">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
 
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="2" Margin="1">
-                                            <ContentPresenter />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF" />
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#4DFFFFFF" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="2" Margin="1">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#4DFFFFFF" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
 
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Width="76" ToolTip="{Binding Path}">
-                                <Image Source="{Binding Icon}" Width="48" Height="48" Margin="0,2,0,2" />
-                                <TextBlock Text="{Binding DisplayName}" Foreground="White" FontSize="12"
-                                           TextAlignment="Center" TextWrapping="Wrap"
-                                           TextTrimming="CharacterEllipsis" MaxHeight="34">
-                                    <TextBlock.Effect>
-                                        <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.9" />
-                                    </TextBlock.Effect>
-                                </TextBlock>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="76" ToolTip="{Binding Path}">
+                                    <Image Source="{Binding Icon}" Width="48" Height="48" Margin="0,2,0,2" />
+                                    <TextBlock Text="{Binding DisplayName}" Foreground="White" FontSize="12"
+                                               TextAlignment="Center" TextWrapping="Wrap"
+                                               TextTrimming="CharacterEllipsis" MaxHeight="34">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.9" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
             </Grid>
-        </Grid>
+        </Border>
     </Border>
 </Window>

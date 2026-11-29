@@ -56,4 +56,32 @@ internal static class DesktopShell
     public static bool IsDesktopAt(POINT p) => IsDesktopWindow(WindowFromPoint(p));
 
     public static bool IsDesktopUnderCursor() => GetCursorPos(out var p) && IsDesktopAt(p);
+
+    /// <summary>
+    /// Where a window must live to be drawn above the wallpaper but *behind* the desktop icons:
+    /// the parent to attach to and the sibling to insert after. (Zero parent if not found.)
+    /// </summary>
+    public static (IntPtr Parent, IntPtr InsertAfter) FindBackdropLayer()
+    {
+        var progman = Progman;
+        if (progman == IntPtr.Zero) return (IntPtr.Zero, IntPtr.Zero);
+
+        // Ask Explorer to create the wallpaper WorkerW (the same message wallpaper apps use).
+        SendMessageTimeout(progman, 0x052C, new IntPtr(0xD), new IntPtr(0x1), SMTO_NORMAL, 1000, out _);
+
+        // Windows 11 24H2+: icons (SHELLDLL_DefView) and wallpaper (WorkerW) are both children of
+        // Progman. A sibling inserted right after the DefView sits between the two.
+        var defView = FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null);
+        if (defView != IntPtr.Zero) return (progman, defView);
+
+        // Older Windows: the icons live in one top-level WorkerW and the wallpaper in the next one.
+        var wallpaper = IntPtr.Zero;
+        EnumWindows((h, _) =>
+        {
+            if (FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) == IntPtr.Zero) return true;
+            wallpaper = FindWindowEx(IntPtr.Zero, h, "WorkerW", null);
+            return false;
+        }, IntPtr.Zero);
+        return wallpaper != IntPtr.Zero ? (wallpaper, HWND_TOP) : (IntPtr.Zero, IntPtr.Zero);
+    }
 }

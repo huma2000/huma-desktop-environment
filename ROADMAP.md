@@ -19,17 +19,21 @@ This roadmap tracks how close Jardines is to the feature set of a full desktop o
 - [x] Multi-monitor and resolution-aware layouts (positions saved per display setup)
 - [x] Mixed-DPI positioning (fences placed in physical pixels per monitor)
 
-## In progress
-- [ ] Quick-hide trigger with a modifier key (Ctrl/Shift/Alt + double-click), so it doesn't clash with Directory Opus
-- [ ] Crash-safe fences: keep real desktop icons visible and position them inside fences, instead of hiding files
+## Done in v0.3
+- [x] Quick-hide trigger with a modifier key (Ctrl/Shift/Alt + double-click), swallowed so it doesn't clash with Directory Opus
+- [x] Crash-safe fences: real desktop icons are positioned inside fences (nothing is hidden any more)
+- [x] Real shell context menu, rename and delete on fenced icons (they're normal desktop icons now)
+- [x] Reordering icons by dragging inside a fence
+- [x] Fences grow to fit their icons
+- [x] Old hidden files from v0.1/v0.2 are un-hidden automatically
 
 ## Next up
+- [ ] **Roll-up for standard fences**, done crash-safely (v0.3 removed it: it relied on hiding files)
+- [ ] **Scrolling fences** instead of growing, for fences with many icons
 - [ ] **Draw to create**: right-click and drag on empty desktop to draw a new fence
-- [ ] **Real shell context menu** on items (IContextMenu), so Explorer verbs work
-- [ ] **Rename / delete items** inside a fence (F2 / Del)
 - [ ] **Drop into portals**: copy or move files into the portal's folder
-- [ ] **Item reordering** by dragging inside a fence
-- [ ] **Icon overlays** (shortcut arrows, cloud status) and thumbnails for images
+- [ ] Push loose icons out of the way when a fence is moved or resized over them
+- [ ] Lighter polling: react to Explorer change notifications instead of reading every icon
 
 ## Organization
 - [ ] Richer rules: name patterns, date ranges, file size, regex, rule priority
@@ -48,5 +52,5 @@ This roadmap tracks how close Jardines is to the feature set of a full desktop o
 
 ## Robustness
 - [ ] Settings window, as an alternative to context menus
-- [ ] Installer / uninstaller that restores hidden items
+- [ ] Installer / uninstaller
 - [ ] Unit tests for the rule engine and config migration
