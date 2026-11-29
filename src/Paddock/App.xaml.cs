@@ -1,0 +1,56 @@
+using System.Windows;
+using Paddock.Services;
+
+namespace Paddock;
+
+public partial class App : Application
+{
+    private Mutex? _mutex;
+    private bool _ownsMutex;
+    private FenceManager? _manager;
+    private TrayIcon? _tray;
+    private DesktopWatcher? _watcher;
+    private DesktopDoubleClickHook? _hook;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        _mutex = new Mutex(true, @"Local\Paddock.SingleInstance", out _ownsMutex);
+        if (!_ownsMutex)
+        {
+            Shutdown();
+            return;
+        }
+
+        base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Error("Unhandled exception", args.Exception);
+            args.Handled = true;
+        };
+
+        var store = new ConfigStore();
+        _manager = new FenceManager(store.Load(), store);
+        _manager.Start();
+
+        _tray = new TrayIcon(_manager);
+        _watcher = new DesktopWatcher(_manager, Dispatcher);
+
+        _hook = new DesktopDoubleClickHook(Dispatcher);
+        _hook.DesktopDoubleClicked += () =>
+        {
+            if (_manager.Config.QuickHideEnabled) _manager.ToggleQuickHide();
+        };
+        _hook.Install();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _hook?.Dispose();
+        _watcher?.Dispose();
+        _manager?.Shutdown();
+        _tray?.Dispose();
+        if (_ownsMutex) _mutex?.ReleaseMutex();
+        _mutex?.Dispose();
+        base.OnExit(e);
+    }
+}

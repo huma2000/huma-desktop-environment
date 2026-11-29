@@ -1,0 +1,46 @@
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Paddock.Views;
+
+/// <summary>Minimal one-line text prompt.</summary>
+public sealed class InputDialog : Window
+{
+    private readonly TextBox _box;
+
+    private InputDialog(string title, string message, string initial)
+    {
+        Title = title;
+        Width = 440;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        ResizeMode = ResizeMode.NoResize;
+        Topmost = true;
+
+        var panel = new StackPanel { Margin = new Thickness(14) };
+        panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        _box = new TextBox { Text = initial, Padding = new Thickness(4) };
+        panel.Children.Add(_box);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        var ok = new Button { Content = "OK", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        ok.Click += (_, _) => DialogResult = true;
+        buttons.Children.Add(ok);
+        buttons.Children.Add(new Button { Content = "Cancel", Width = 80, IsCancel = true });
+        panel.Children.Add(buttons);
+        Content = panel;
+
+        Loaded += (_, _) =>
+        {
+            Activate();
+            _box.Focus();
+            _box.SelectAll();
+        };
+    }
+
+    public static string? Prompt(string title, string message, string initial = "")
+    {
+        var dlg = new InputDialog(title, message, initial);
+        return dlg.ShowDialog() == true ? dlg._box.Text : null;
+    }
+}
