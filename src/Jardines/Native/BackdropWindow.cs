@@ -8,7 +8,7 @@ using Imaging = System.Drawing.Imaging;
 namespace Jardines.Native;
 
 /// <summary>What a garden backdrop should look like. <see cref="Rect"/> is in screen pixels.</summary>
-public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible);
+public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false);
 
 /// <summary>
 /// The colored panel of a garden, drawn as a layered child window of the desktop that sits
@@ -24,8 +24,10 @@ internal sealed class BackdropWindow
     private readonly IntPtr _hwnd;
     private readonly IntPtr _parent;
     private readonly IntPtr _insertAfter;
-    /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint.</summary>
-    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius)? _painted;
+    /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint, unless blurred.</summary>
+    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, RECT At, int Wallpaper)? _painted;
+    /// <summary>Backdrops all live on the backdrop thread, so they share one wallpaper cache.</summary>
+    private static readonly WallpaperBlur Wallpaper = new();
 
     private BackdropWindow(IntPtr hwnd, IntPtr parent, IntPtr insertAfter)
     {
@@ -84,10 +86,15 @@ internal sealed class BackdropWindow
         ScreenToClient(_parent, ref pos);
         SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
 
-        var look = (w, h, s.Color, s.Alpha, s.Radius);
+        // A blurred backdrop shows the wallpaper behind it, so it changes with its position.
+        var look = (w, h, s.Color, s.Alpha, s.Radius, s.Blur, s.Blur ? s.Rect : default, s.Blur ? WallpaperBlur.Version : 0);
         if (_painted == look) return; // just moved: the layered content stays as it is
         var fill = Drawing.Color.FromArgb(s.Alpha, s.Color);
-        LayeredPaint.Present(_hwnd, w, h, g => LayeredPaint.RoundedPanel(g, w, h, fill, s.Radius));
+        LayeredPaint.Present(_hwnd, w, h, g =>
+        {
+            if (s.Blur) LayeredPaint.FrostedPanel(g, w, h, s.Rect, Wallpaper, fill, s.Radius);
+            else LayeredPaint.RoundedPanel(g, w, h, fill, s.Radius);
+        });
         _painted = look;
     }
 
@@ -157,6 +164,45 @@ internal static class LayeredPaint
             using var pen = new Drawing.Pen(c, outlineWidth) { DashStyle = Drawing2D.DashStyle.Dash };
             g.DrawPath(pen, path);
         }
+    }
+
+    /// <summary>
+    /// Blurred wallpaper (as seen behind <paramref name="screenRect"/>) under a tint, in a rounded
+    /// shape. Falls back to the plain tint if the wallpaper can't be read.
+    /// </summary>
+    public static void FrostedPanel(Drawing.Graphics g, int w, int h, RECT screenRect, WallpaperBlur wallpaper, Drawing.Color tint, int radius)
+    {
+        using var path = RoundedRect(new Drawing.RectangleF(0.5f, 0.5f, w - 1, h - 1), radius);
+        var state = g.Save();
+        g.SetClip(path);
+        var blurred = wallpaper.Paint(g, screenRect);
+        g.Restore(state);
+        if (!blurred)
+        {
+            RoundedPanel(g, w, h, tint, radius);
+            return;
+        }
+        // Over an opaque blur, the tint can be lighter than over the bare wallpaper.
+        using var brush = new Drawing.SolidBrush(Drawing.Color.FromArgb(Math.Min(255, tint.A * 3 / 4 + 30), tint));
+        g.FillPath(brush, path);
+        // A touch of grain keeps the blur from looking like a flat gradient.
+        Grain(g, path, w, h);
+    }
+
+    [ThreadStatic] private static Drawing.TextureBrush? _grain; // GDI+ objects must not be shared across threads
+
+    private static void Grain(Drawing.Graphics g, Drawing2D.GraphicsPath path, int w, int h)
+    {
+        if (_grain is null)
+        {
+            var noise = new Drawing.Bitmap(64, 64, Imaging.PixelFormat.Format32bppArgb);
+            var rng = new Random(7);
+            for (var y = 0; y < 64; y++)
+            for (var x = 0; x < 64; x++)
+                noise.SetPixel(x, y, Drawing.Color.FromArgb(rng.Next(0, 10), 255, 255, 255));
+            _grain = new Drawing.TextureBrush(noise);
+        }
+        g.FillPath(_grain, path);
     }
 
     private static Drawing2D.GraphicsPath RoundedRect(Drawing.RectangleF r, float radius)

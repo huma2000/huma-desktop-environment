@@ -33,6 +33,8 @@ public sealed class TrayIcon : IDisposable
     private void Build()
     {
         _menu.Items.Clear();
+        Add(Loc.Get("SettingsMenu"), () => Views.SettingsWindow.Open(_manager));
+        _menu.Items.Add(new Forms.ToolStripSeparator());
         Add(Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
         Add(Loc.Get("NewPortal"), NewPortal);
         _menu.Items.Add(new Forms.ToolStripSeparator());
@@ -73,6 +75,36 @@ public sealed class TrayIcon : IDisposable
             _manager.Config.PushIconsAside = !_manager.Config.PushIconsAside;
             _manager.RequestSave();
         });
+
+        var snapping = new Forms.ToolStripMenuItem(Loc.Get("SnappingMenu"));
+        SubCheck(snapping, Loc.Get("SnapToEdges"), () => _manager.Config.SnapToEdges, v => _manager.Config.SnapToEdges = v);
+        SubCheck(snapping, Loc.Get("SnapToGardens"), () => _manager.Config.SnapToGardens, v => _manager.Config.SnapToGardens = v);
+        SubCheck(snapping, Loc.Get("SnapToGrid"), () => _manager.Config.SnapToGrid, v => _manager.Config.SnapToGrid = v);
+        snapping.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Get("SnapHint")) { Enabled = false });
+        _menu.Items.Add(snapping);
+
+        var iconSize = new Forms.ToolStripMenuItem(Loc.Get("DesktopIconSize"));
+        var currentSize = _manager.DesktopIconSize;
+        foreach (var (key, px) in new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 96) })
+        {
+            iconSize.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Get(key), null, (_, _) => _manager.SetDesktopIconSize(px))
+            {
+                Checked = currentSize == px,
+            });
+        }
+        _menu.Items.Add(iconSize);
+
+        var theme = new Forms.ToolStripMenuItem(Loc.Get("ThemeMenu"));
+        foreach (var (key, value) in new[] { ("ThemeAuto", AppTheme.Auto), ("ThemeLight", AppTheme.Light), ("ThemeDark", AppTheme.Dark) })
+        {
+            theme.DropDownItems.Add(new Forms.ToolStripMenuItem(Loc.Get(key), null, (_, _) =>
+            {
+                _manager.Config.Theme = value;
+                Theme.Apply(value);
+                _manager.RequestSave();
+            }) { Checked = _manager.Config.Theme == value });
+        }
+        _menu.Items.Add(theme);
 
         Add(Loc.Get("ApplyRules"), () =>
         {
@@ -125,7 +157,15 @@ public sealed class TrayIcon : IDisposable
         Add(Loc.Get("OpenSettingsFolder"), () => Process.Start(DesktopPaths.Explorer, _manager.Store.Folder));
         _menu.Items.Add(new Forms.ToolStripSeparator());
         Add(Loc.Get("Exit"), () => Application.Current.Shutdown());
+        Theme.StyleTrayMenu(_menu);
     }
+
+    private void SubCheck(Forms.ToolStripMenuItem parent, string text, Func<bool> get, Action<bool> set) =>
+        parent.DropDownItems.Add(new Forms.ToolStripMenuItem(text, null, (_, _) =>
+        {
+            set(!get());
+            _manager.RequestSave();
+        }) { Checked = get() });
 
     private void NewPortal()
     {

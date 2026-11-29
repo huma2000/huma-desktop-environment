@@ -100,6 +100,17 @@ public sealed class DesktopIcons
         return ((flags & FWF_AUTOARRANGE) != 0, (flags & FWF_SNAPTOGRID) != 0);
     }
 
+    /// <summary>Explorer's desktop icon size in pixels (View → Small/Medium/Large icons), or null if unknown.</summary>
+    public int? GetIconSize() =>
+        View is { } view && view.GetViewModeAndIconSize(out _, out var size) == 0 ? size : null;
+
+    /// <summary>Same as desktop right-click → View → Small (32), Medium (48) or Large (96) icons.</summary>
+    public void SetIconSize(int size)
+    {
+        var hr = View?.SetViewModeAndIconSize(FVM_ICON, size) ?? -1;
+        if (hr != 0) Log.Error($"Setting the desktop icon size failed: 0x{hr:X8}");
+    }
+
     public void DisableArrangeFlags() =>
         View?.SetCurrentFolderFlags(FWF_AUTOARRANGE | FWF_SNAPTOGRID, 0);
 

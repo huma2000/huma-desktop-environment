@@ -140,11 +140,17 @@ public static class NativeMethods
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public struct RECT
+    public struct RECT : IEquatable<RECT>
     {
         public int Left, Top, Right, Bottom;
         public readonly int Width => Right - Left;
         public readonly int Height => Bottom - Top;
+
+        public readonly bool Equals(RECT o) => Left == o.Left && Top == o.Top && Right == o.Right && Bottom == o.Bottom;
+        public override readonly bool Equals(object? obj) => obj is RECT r && Equals(r);
+        public override readonly int GetHashCode() => HashCode.Combine(Left, Top, Right, Bottom);
+        public static bool operator ==(RECT a, RECT b) => a.Equals(b);
+        public static bool operator !=(RECT a, RECT b) => !a.Equals(b);
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

@@ -6,7 +6,7 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features (v0.6)
+## Features (v0.7)
 
 | Feature | How to use it |
 |---|---|
@@ -18,11 +18,18 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
-| **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden or drag its scrollbar. |
+| **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. |
+| **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). |
+| **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu): every option in one place. The *Gardens* tab edits each garden; changes apply as you make them. |
+| **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
+| **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
+| **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
+| **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** to move freely. |
+| **Theme** | Tray → *Theme*: same as Windows, light or dark. Text on each garden picks the color that reads best on it. |
+| **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space to hide or show all gardens and icons. Tray → *Quick-hide on the desktop* switches to Shift/Alt + double-click, plain double-click, or off. When a key is required, Jardines swallows that double-click so other desktop tools don't also react. |
 | **Auto-sort rules** | Right-click a garden → *Auto-sort rules…* (e.g. `.pdf, .docx, folder`). New desktop items that match go straight into that garden. |
-| **Appearance** | Right-click a garden → *Color* / *Background opacity*. |
 | **Sorting** | Right-click a garden → *Sort icons* (name, type or date). |
 | **Layout snapshots** | Tray → *Layout snapshots* saves and restores the whole layout. |
 | **Multi-monitor layouts** | Gardens remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each garden goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. |
@@ -45,8 +52,8 @@ Jardines doesn't keep re-reading every icon. It listens for the change events Ex
 desktop icon list raises (icons added, removed, moved, renamed) and for mouse releases on the
 desktop, then takes one look. A slow poll every few seconds is only a safety net.
 
-Icons a garden isn't showing right now (it's rolled up, or they're scrolled out of view) are
-**parked**: moved to a fixed spot far below every monitor. They're still ordinary desktop
+Icons a garden isn't showing right now (it's rolled up, they're scrolled out of view, or the
+garden draws them itself) are **parked**: moved to a fixed spot far below every monitor. They're still ordinary desktop
 icons; nobody can see them there.
 
 **Crash-safe:** no file is ever hidden or moved. If Jardines stops, your icons are normal desktop
@@ -56,10 +63,15 @@ icons. Parked icons are always brought back into view:
 - by a small **watchdog** process (`Jardines.exe --watchdog`) if Jardines crashes or is killed;
 - at the next start, which also brings back any icon it finds at the parking spot.
 
-If quick-hide had the desktop icons switched off, the watchdog or the next start switches them
-back on (you can also do it by hand: desktop right-click → View → Show desktop icons). If both
-Jardines and the watchdog are stopped at once (power cut, signing out while gardens are rolled
-up), starting Jardines once brings the parked icons back.
+When Windows signs out or shuts down, Jardines brings parked icons back (and switches quick-hidden
+icons back on) before Explorer saves the desktop layout. If quick-hide had the desktop icons
+switched off when Jardines died, the watchdog or the next start switches them back on (you can
+also do it by hand: desktop right-click → View → Show desktop icons). Only if Jardines and the
+watchdog are both stopped at once (a power cut) do parked icons wait for Jardines to start again.
+
+**Blurred backgrounds** can't use Windows' own acrylic effect: a standard garden is drawn behind
+the desktop icons, where that effect doesn't reach. Jardines blurs the wallpaper itself, read per
+monitor with its fit mode (fill, fit, stretch, tile, center, span), and repaints when it changes.
 
 Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** must be off
 (desktop right-click → View). Jardines offers to turn them off on first start, and shows a
@@ -76,7 +88,7 @@ dotnet run --project src/Jardines
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 `Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
-`%APPDATA%\Jardines\diag.txt`. `Jardines.exe --diag-park` checks that this Windows version keeps
+`%APPDATA%\Jardines\diag.txt`, plus `diag-blur.png`, a preview of a blurred garden background. `Jardines.exe --diag-park` checks that this Windows version keeps
 icons parked (it parks one icon for a moment and puts it back exactly where it was).
 
 ## Translations
@@ -112,11 +124,16 @@ src/Jardines/
     PortalDrop.cs            copy/move files dropped onto a portal
     IconParking.cs           parking hidden icons off screen + bringing them back
     Watchdog.cs              brings parked/hidden icons back if Jardines dies
+    Theme.cs                 light/dark theme, menu colors, text contrast
+    WallpaperBlur.cs         blurred copy of the wallpaper for frosted backgrounds
+    Snapping.cs              snapping gardens to edges, each other and a grid
+    GardenOptions.cs         choices shared by garden menus and the settings window
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
   Native/                    Win32 / shell interop, backdrop window
-  Views/GardenWindow.xaml    the garden chrome (and portal contents)
+  Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
+  Views/SettingsWindow.xaml  the settings window
 tools/make_resx.py           generates the .resx translation files
 ```
 

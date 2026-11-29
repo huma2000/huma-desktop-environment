@@ -79,6 +79,17 @@ internal interface IFolderView2
     [PreserveSig] int _SetText();
     [PreserveSig] int SetCurrentFolderFlags(uint mask, uint flags);
     [PreserveSig] int GetCurrentFolderFlags(out uint flags);
+    [PreserveSig] int _GetSortColumnCount();
+    [PreserveSig] int _SetSortColumns();
+    [PreserveSig] int _GetSortColumns();
+    [PreserveSig] int _GetItem();
+    [PreserveSig] int _GetVisibleItem();
+    [PreserveSig] int _GetSelectedItem();
+    [PreserveSig] int _GetSelection();
+    [PreserveSig] int _GetSelectionState();
+    [PreserveSig] int _InvokeVerbOnSelection();
+    [PreserveSig] int SetViewModeAndIconSize(uint mode, int imageSize);
+    [PreserveSig] int GetViewModeAndIconSize(out uint mode, out int imageSize);
 }
 
 internal static class ShellViewConstants
@@ -92,4 +103,5 @@ internal static class ShellViewConstants
     public const uint SVSI_POSITIONITEM = 0x80;
     public const uint FWF_AUTOARRANGE = 0x1;
     public const uint FWF_SNAPTOGRID = 0x4;
+    public const uint FVM_ICON = 1;
 }

@@ -40,9 +40,19 @@ What Jardines can do today, and what's planned.
 - [x] **Scrolling gardens** instead of growing (per garden), with the mouse wheel or a scrollbar
 - [x] Hover to peek at a rolled-up standard garden
 
+## Done in v0.7
+- [x] Smooth scrolling: scrolling gardens glide between rows (rows that are only partly in view are parked, since real icons can't be clipped)
+- [x] Parked and quick-hidden icons are brought back when Windows signs out or shuts down, before Explorer saves the desktop layout
+- [x] Blurred ("frosted") backgrounds, drawn from the wallpaper per monitor and fit mode, for standard gardens and portals
+- [x] Title font, size, weight and alignment, a title icon (any picture or file), and a hidden title that shows on hover
+- [x] Portals: icon size, label options (show/hide, 1–3 lines), list and details views; desktop icon size from the tray
+- [x] Snap gardens to screen edges, to each other and to a grid while moving or resizing (Alt moves freely)
+- [x] Lock a garden's position and size (a locked garden scrolls instead of growing)
+- [x] Light/dark theme following Windows: "Automatic" garden color, themed menus and dialogs, text that contrasts with each garden
+- [x] Per-garden icon size, labels and views for standard gardens: the "Drawn by Jardines" icon style (the real icons are parked; the Windows context menu, rename, drag in and out still work)
+- [x] Settings window (tray → Settings…, or a garden's menu), as an alternative to the context menus
+
 ## Next up
-- [ ] Smooth (pixel) scrolling instead of row by row
-- [ ] Keep parked icons out of Explorer's saved layout when signing out (today they're brought back at the next start)
 
 ## Organization
 - [ ] Richer rules: name patterns, date ranges, file size, regex, rule priority
@@ -51,16 +61,7 @@ What Jardines can do today, and what's planned.
 - [ ] "Peek" hotkey that brings gardens above all windows temporarily
 - [ ] Search across all gardens
 
-## Appearance
-- [ ] Blur / acrylic backgrounds
-- [ ] Custom title fonts and alignment, a title icon, hiding the title
-- [ ] Icon size and label options, plus list and details views
-- [ ] Snap gardens to a grid, to screen edges and to each other
-- [ ] Lock a garden's position and size
-- [ ] Dark/light theme following Windows
-
 ## Robustness
-- [ ] Settings window, as an alternative to context menus
 - [ ] Installer / uninstaller
 - [ ] Unit tests for the rule engine and config handling
 - [ ] More languages

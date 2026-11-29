@@ -27,22 +27,36 @@ public sealed class GardenManager
     private sealed record GardenView(GardenWindow Window, Backdrop Backdrop);
 
     /// <summary>
-    /// Grid of icon cells inside a garden body, in desktop-view coordinates. It shows the icons
-    /// from index <see cref="First"/>, at most <see cref="Capacity"/> of them (a scrolling garden).
+    /// Grid of icon cells inside a garden body, in desktop-view coordinates. A scrolling garden's
+    /// content is shifted up by <see cref="ScrollPx"/>; only rows fully inside the body are shown
+    /// (real icons can't be clipped), the others are parked.
     /// </summary>
-    private readonly record struct GardenGrid(RECT Body, int Cols, int CellW, int CellH, int OffsetX, int First, int Capacity)
+    private readonly record struct GardenGrid(RECT Body, int Cols, int CellW, int CellH, int OffsetX, bool Scrolls, int ScrollPx)
     {
         public bool Contains(POINT p) => p.X >= Body.Left && p.X < Body.Right && p.Y >= Body.Top && p.Y < Body.Bottom;
 
-        /// <summary>Position of the i-th shown cell (0 = top-left of the body).</summary>
-        public POINT Slot(int i) => new(Body.Left + OffsetX + i % Cols * CellW, Body.Top + i / Cols * CellH);
+        /// <summary>Rows that fit in the body.</summary>
+        public int RowsShown => Math.Max(1, Body.Height / CellH);
+
+        /// <summary>Position of the i-th icon's cell.</summary>
+        public POINT Slot(int i) => new(Body.Left + OffsetX + i % Cols * CellW, Body.Top + i / Cols * CellH - ScrollPx);
+
+        /// <summary>Whether the i-th icon is shown (its whole cell is inside the body).</summary>
+        public bool IsShown(int i)
+        {
+            if (!Scrolls) return true;
+            var top = i / Cols * CellH - ScrollPx; // relative to the top of the body
+            // A garden shorter than one row still shows the row at its top.
+            if (Body.Height < CellH) return Math.Abs(top) < CellH / 2;
+            return top >= -1 && top + CellH <= Body.Height + 1;
+        }
 
         /// <summary>Index in the garden's icon order for a drop at this point.</summary>
         public int IndexAt(POINT center, int count)
         {
             var col = Math.Clamp((center.X - Body.Left - OffsetX) / CellW, 0, Cols - 1);
-            var row = Math.Max(0, (center.Y - Body.Top) / CellH);
-            return Math.Clamp(First + row * Cols + col, 0, count);
+            var row = Math.Max(0, (center.Y - Body.Top + ScrollPx) / CellH);
+            return Math.Clamp(row * Cols + col, 0, count);
         }
     }
 
@@ -90,6 +104,8 @@ public sealed class GardenManager
         _followUpTimer.Tick += (_, _) => { _followUpTimer.Stop(); Poll(); };
         _changes = new DesktopChangeMonitor(RequestPoll);
         _liveTimer.Tick += (_, _) => { _liveTimer.Stop(); LiveLayout(); };
+        _scrollTimer.Tick += (_, _) => AnimateScrolls();
+        Theme.Changed += () => { foreach (var v in _views.Values) UpdateBackdrop(v); };
     }
 
     public AppConfig Config { get; private set; }
@@ -190,6 +206,18 @@ public sealed class GardenManager
     {
         // Taskbar moves/resizes and scaling changes arrive as Desktop/Window preference changes.
         if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.Window) ScheduleDisplayLayout();
+        // So does a new wallpaper: blurred gardens repaint.
+        if (e.Category == UserPreferenceCategory.Desktop) _displayTimer.Dispatcher.InvokeAsync(OnWallpaperChanged);
+    }
+
+    private void OnWallpaperChanged()
+    {
+        WallpaperBlur.Invalidate();
+        foreach (var v in _views.Values)
+        {
+            UpdateBackdrop(v);
+            v.Window.OnWallpaperChanged();
+        }
     }
 
     private void ScheduleDisplayLayout() => _displayTimer.Dispatcher.InvokeAsync(() =>
@@ -204,6 +232,7 @@ public sealed class GardenManager
     {
         if (_shuttingDown) return;
         _display = DisplaySetup.Current();
+        WallpaperBlur.Invalidate(); // monitors moved or resized: the wallpaper is laid out differently
         foreach (var v in _views.Values) PlaceWindow(v.Window);
         _layoutAll = true; // icon coordinates shift with the monitors
         RequestPoll();
@@ -373,8 +402,15 @@ public sealed class GardenManager
 
     public void OnAppearanceChanged(GardenWindow w)
     {
-        if (TryGetView(w, out var v)) UpdateBackdrop(v);
+        if (!TryGetView(w, out var v)) return;
+        UpdateBackdrop(v);
+        PublishGardenRects(); // the title's height decides where a scrolling body starts
     }
+
+    /// <summary>Visible rectangles of the other gardens, for snapping a garden being moved or resized.</summary>
+    public IReadOnlyList<RECT> SnapTargets(GardenWindow except) =>
+        _views.Values.Where(v => v.Window != except && v.Window.IsVisible)
+            .Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
 
     public void OnInteractionStarted(GardenWindow w) => _interacting = w;
 
@@ -411,16 +447,14 @@ public sealed class GardenManager
     {
         var w = v.Window;
         var f = w.Model;
-        Drawing.Color color;
-        try { color = Drawing.ColorTranslator.FromHtml(f.Color); }
-        catch { color = Drawing.Color.Black; }
-
         v.Backdrop.Update(new BackdropState(
             w.GardenRectPx ?? default,
-            color,
+            Theme.GardenColorGdi(f.Color),
             (byte)Math.Round(Math.Clamp(f.Opacity, 0, 1) * 255),
             (int)Math.Round(8 * w.Scale),
-            Visible: f.Kind == GardenKind.Standard && !GardensHidden && w.IsVisible));
+            // Gardens that draw their items paint their own background.
+            Visible: !f.DrawsItems && !GardensHidden && w.IsVisible,
+            Blur: f.Blur));
     }
 
     // ---------------------------------------------------------------- icon arrangement
@@ -447,7 +481,9 @@ public sealed class GardenManager
 
     private void Poll()
     {
-        if (_shuttingDown || GardensHidden || _interacting is not null) return;
+        // While a scroll glides, icons are on the move on purpose: reading them now would mistake
+        // that for the user dragging them. The animation polls once it's done.
+        if (_shuttingDown || _sessionEnding || GardensHidden || _interacting is not null || _scrollAnims.Count > 0) return;
         _pollSoonTimer.Stop();
 
         var snap = _icons.Snapshot();
@@ -461,14 +497,15 @@ public sealed class GardenManager
         ArrangeBlocked = _icons.GetArrangeFlags()?.AutoArrange == true;
         if (ArrangeBlocked) return;
 
-        // Expanded standard gardens have a grid of icon cells; rolled-up ones park all their icons.
+        // Expanded standard gardens have a grid of icon cells. Rolled-up ones, and ones that draw
+        // their icons themselves, park all their real icons.
         var grids = new Dictionary<GardenModel, GardenGrid>();
         var rolledUp = new HashSet<GardenModel>();
         foreach (var v in _views.Values)
         {
             var w = v.Window;
             if (w.Model.Kind != GardenKind.Standard || !w.IsVisible) continue;
-            if (w.IsCollapsedView) rolledUp.Add(w.Model);
+            if (w.IsCollapsedView || w.Model.IconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
             else if (TryGetGrid(w, snap, out var g)) grids[w.Model] = g;
         }
         var shown = grids.Keys.Concat(rolledUp).ToList();
@@ -511,7 +548,10 @@ public sealed class GardenManager
         _lastSeen = new Dictionary<string, POINT>(Names);
         foreach (var i in snap.Icons) _lastSeen[i.Name] = i.Position;
         foreach (var v in _views.Values)
+        {
             v.Window.SetEmptyHint(!v.Window.Model.Items.Any(snap.ByName.ContainsKey));
+            v.Window.OnMembersChanged(); // drawn gardens redraw if their members changed
+        }
         if (dirty.Count > 0) RequestSave();
     }
 
@@ -595,7 +635,7 @@ public sealed class GardenManager
         if (!w.IsVisible || w.GardenRectPx is not { } r || sp.X <= 0 || sp.Y <= 0) return false;
 
         var f = w.Model;
-        var scroll = f.Overflow == GardenOverflow.Scroll;
+        var scroll = f.EffectiveOverflow == GardenOverflow.Scroll;
         var pad = (int)Math.Round(BodyPaddingDip * w.Scale);
         var body = new RECT
         {
@@ -607,17 +647,17 @@ public sealed class GardenManager
         if (body.Width <= 0) return false;
 
         var cols = Math.Max(1, body.Width / sp.X);
-        var first = 0;
-        var capacity = int.MaxValue;
+        var scrollPx = 0;
         if (scroll)
         {
             var rowsShown = Math.Max(1, body.Height / sp.Y);
             var rowsTotal = (f.Items.Count(snap.ByName.ContainsKey) + cols - 1) / cols;
             f.ScrollRow = Math.Clamp(f.ScrollRow, 0, Math.Max(0, rowsTotal - rowsShown));
-            first = f.ScrollRow * cols;
-            capacity = rowsShown * cols;
+            // While a scroll animates, the content sits between rows.
+            var rows = _scrollAnims.TryGetValue(f.Id, out var anim) ? anim.Current : f.ScrollRow;
+            scrollPx = (int)Math.Round(rows * sp.Y);
         }
-        grid = new GardenGrid(body, cols, sp.X, sp.Y, Math.Max(0, (body.Width - cols * sp.X) / 2), first, capacity);
+        grid = new GardenGrid(body, cols, sp.X, sp.Y, Math.Max(0, (body.Width - cols * sp.X) / 2), scroll, scrollPx);
         return true;
     }
 
@@ -626,8 +666,13 @@ public sealed class GardenManager
     /// scrolled out of view) are parked off screen. A garden that grows gets taller if they don't fit.
     /// </summary>
     /// <param name="grid">Null for a rolled-up garden: every icon is parked.</param>
+    /// <param name="force">Move every shown icon, even if it seems to be in place (live dragging).</param>
+    /// <param name="fromExpected">
+    /// Compare with where Jardines last put each icon rather than with the snapshot (scroll
+    /// animation frames reuse one snapshot while icons keep moving).
+    /// </param>
     /// <returns>true if any icon had to be moved.</returns>
-    private bool Layout(GardenModel f, GardenGrid? grid, IconSnapshot snap, bool force)
+    private bool Layout(GardenModel f, GardenGrid? grid, IconSnapshot snap, bool force, bool fromExpected = false)
     {
         var present = f.Items.Where(snap.ByName.ContainsKey).Select(n => snap.ByName[n]).ToList();
         var moves = new List<(IntPtr, POINT)>();
@@ -635,19 +680,20 @@ public sealed class GardenManager
         for (var i = 0; i < present.Count; i++)
         {
             var icon = present[i];
-            if (grid is { } g && i >= g.First && i - g.First < g.Capacity)
+            var now = fromExpected && _expected.TryGetValue(icon.Name, out var e) ? e : icon.Position;
+            if (grid is { } g && g.IsShown(i))
             {
-                var slot = g.Slot(i - g.First);
+                var slot = g.Slot(i);
                 _expected[icon.Name] = slot;
                 _parked.Remove(icon.Name);
-                if (force || !SamePlace(icon.Position, slot, 0)) moves.Add((icon.Pidl, slot));
+                if (force || !SamePlace(now, slot, 0)) moves.Add((icon.Pidl, slot));
             }
             else
             {
                 _expected[icon.Name] = IconParking.Point;
                 _parked.Add(icon.Name);
                 parking = true;
-                if (!IconParking.IsParked(icon.Position, snap.Spacing)) moves.Add((icon.Pidl, IconParking.Point));
+                if (!IconParking.IsParked(now, snap.Spacing)) moves.Add((icon.Pidl, IconParking.Point));
             }
         }
 
@@ -660,7 +706,7 @@ public sealed class GardenManager
         _icons.Position(moves);
         UpdateScrollBar(f, grid, present.Count);
 
-        if (force || grid is not { } gg || present.Count == 0 || f.Overflow != GardenOverflow.Grow) return moves.Count > 0;
+        if (force || fromExpected || grid is not { } gg || present.Count == 0 || f.EffectiveOverflow != GardenOverflow.Grow) return moves.Count > 0;
         var rows = (present.Count + gg.Cols - 1) / gg.Cols;
         var missing = rows * gg.CellH - gg.Body.Height;
         if (missing > 0) Grow(f, missing);
@@ -684,7 +730,8 @@ public sealed class GardenManager
 
     private void LiveLayout()
     {
-        if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard || w.IsCollapsedView) return;
+        if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard || w.IsCollapsedView ||
+            w.Model.IconStyle == GardenIconStyle.Drawn) return;
         if (TryGetGrid(w, _snapshot, out var g)) Layout(w.Model, g, _snapshot, force: true);
     }
 
@@ -693,13 +740,49 @@ public sealed class GardenManager
     /// <summary>Wheel movement not yet turned into whole rows, per garden (smooth wheels send small steps).</summary>
     private readonly Dictionary<Guid, int> _wheel = new();
 
+    /// <summary>A scroll in progress: the content glides from one row to another.</summary>
+    private sealed class ScrollAnimation
+    {
+        public double From;
+        public double To;
+        public DateTime Start;
+        public double Current;
+    }
+
+    private static readonly TimeSpan ScrollDuration = TimeSpan.FromMilliseconds(160);
+    private readonly Dictionary<Guid, ScrollAnimation> _scrollAnims = new();
+    private readonly DispatcherTimer _scrollTimer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
+
     private void UpdateScrollBar(GardenModel f, GardenGrid? grid, int count)
     {
         if (!_views.TryGetValue(f.Id, out var v)) return;
-        if (f.Overflow == GardenOverflow.Scroll && grid is { } g)
-            v.Window.SetScrollState(f.ScrollRow, g.Capacity / g.Cols, (count + g.Cols - 1) / g.Cols);
+        if (f.EffectiveOverflow == GardenOverflow.Scroll && grid is { } g)
+            v.Window.SetScrollState(g.ScrollPx / (double)g.CellH, g.RowsShown, (count + g.Cols - 1) / g.Cols);
         else
             v.Window.SetScrollState(0, 0, 0);
+    }
+
+    /// <summary>One frame of every running scroll animation (eased), moving only the icons that change.</summary>
+    private void AnimateScrolls()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var (id, anim) in _scrollAnims.ToList())
+        {
+            var t = Math.Clamp((now - anim.Start) / ScrollDuration, 0, 1);
+            var eased = 1 - Math.Pow(1 - t, 3); // ease out
+            anim.Current = anim.From + (anim.To - anim.From) * eased;
+            if (t >= 1) _scrollAnims.Remove(id);
+
+            if (_snapshot is { } snap && _views.TryGetValue(id, out var v) && !v.Window.IsCollapsedView &&
+                TryGetGrid(v.Window, snap, out var g))
+                Layout(v.Window.Model, g, snap, force: false, fromExpected: true);
+        }
+
+        if (_scrollAnims.Count == 0)
+        {
+            _scrollTimer.Stop();
+            Poll(); // settle: re-read the icons and fix anything that didn't land
+        }
     }
 
     /// <summary>Mouse wheel over a scrolling garden (from the hook or from the garden's own window).</summary>
@@ -709,18 +792,29 @@ public sealed class GardenManager
         var total = _wheel.GetValueOrDefault(gardenId) + delta;
         var notches = total / 120; // one row per notch
         _wheel[gardenId] = total - notches * 120;
-        if (notches != 0) ScrollTo(f, f.ScrollRow - notches);
+        if (notches != 0) ScrollTo(f, f.ScrollRow - notches, animate: true);
     }
 
-    /// <summary>Shows the given icon row at the top of a scrolling garden.</summary>
-    public void ScrollTo(GardenModel f, int row)
+    /// <summary>Shows the given icon row at the top of a scrolling garden, gliding there if <paramref name="animate"/>.</summary>
+    public void ScrollTo(GardenModel f, int row, bool animate)
     {
-        if (f.Overflow != GardenOverflow.Scroll || !_views.TryGetValue(f.Id, out var v)) return;
+        if (f.EffectiveOverflow != GardenOverflow.Scroll || !_views.TryGetValue(f.Id, out var v)) return;
         row = Math.Clamp(row, 0, v.Window.ScrollMaxRow);
         if (row == f.ScrollRow) return;
+
+        var from = _scrollAnims.TryGetValue(f.Id, out var running) ? running.Current : f.ScrollRow;
         f.ScrollRow = row;
-        RequestLayout(f);
         RequestSave();
+
+        if (!animate || _snapshot is null || GardensHidden || _interacting is not null)
+        {
+            _scrollAnims.Remove(f.Id);
+            RequestLayout(f);
+            return;
+        }
+        // Retargets a running animation from where the content is now, so fast wheeling stays smooth.
+        _scrollAnims[f.Id] = new ScrollAnimation { From = from, To = row, Start = DateTime.UtcNow, Current = from };
+        if (!_scrollTimer.IsEnabled) _scrollTimer.Start();
     }
 
     public void SetOverflow(GardenModel f, GardenOverflow overflow)
@@ -728,9 +822,55 @@ public sealed class GardenManager
         if (f.Overflow == overflow) return;
         f.Overflow = overflow;
         f.ScrollRow = 0;
+        OnOverflowChanged(f);
+        RequestSave();
+    }
+
+    /// <summary>
+    /// Real desktop icons, or icons drawn by the garden. Switching to "drawn" parks the real icons;
+    /// switching back lays them out in the garden again.
+    /// </summary>
+    public void SetIconStyle(GardenModel f, GardenIconStyle style)
+    {
+        if (f.IconStyle == style || f.Kind != GardenKind.Standard) return;
+        f.IconStyle = style;
+        ApplyGardenSettings(f);
+        if (style == GardenIconStyle.Desktop) _pushSoon.Add(f.Id); // make room for the icons coming back
+    }
+
+    /// <summary>Settings of a garden changed (settings window or menu): apply them everywhere.</summary>
+    public void ApplyGardenSettings(GardenModel f)
+    {
+        if (!_views.TryGetValue(f.Id, out var v)) return;
+        v.Window.ReapplySettings();
+        UpdateBackdrop(v);
+        OnOverflowChanged(f); // also re-lays out the icons
+        RequestSave();
+    }
+
+    /// <summary>
+    /// Takes icons out of a garden and puts them back on the desktop: at <paramref name="at"/> (a
+    /// screen point, e.g. where they were dropped) or near the garden.
+    /// </summary>
+    public void ReleaseItems(GardenModel f, IEnumerable<string> names, POINT? at)
+    {
+        var anchor = at ?? AnchorOf(f);
+        foreach (var name in names.ToList())
+        {
+            RemoveName(f, name);
+            _expected.Remove(name);
+            if (anchor is { } a) _rescueAnchors[name] = a; // parked and loose now: rescued right there
+        }
+        RequestPoll();
+        RequestSave();
+    }
+
+    /// <summary>The garden switched between growing and scrolling (or was locked/unlocked).</summary>
+    public void OnOverflowChanged(GardenModel f)
+    {
+        _scrollAnims.Remove(f.Id);
         PublishGardenRects();
         RequestLayout(f);
-        RequestSave();
     }
 
     // ---------------------------------------------------------------- parked icons
@@ -893,7 +1033,7 @@ public sealed class GardenManager
             var w = v.Window;
             if (!w.IsVisible || !GetWindowRect(w.Hwnd, out var r)) continue;
             rects.Add(r);
-            if (w.Model.Kind == GardenKind.Standard && w.Model.Overflow == GardenOverflow.Scroll &&
+            if (!w.Model.DrawsItems && w.Model.EffectiveOverflow == GardenOverflow.Scroll &&
                 !w.IsCollapsedView && w.GardenRectPx is { } body)
             {
                 body.Top += w.TitlePx;
@@ -989,6 +1129,7 @@ public sealed class GardenManager
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
         if (_parked.Remove(oldPath)) _parked.Add(newPath);
+        RequestPoll(); // a drawn garden shows the new name
         RequestSave();
     }
 
@@ -1072,10 +1213,64 @@ public sealed class GardenManager
         catch (Exception ex) { Log.Error("Saving config failed", ex); }
     }
 
+    // ---------------------------------------------------------------- signing out
+
+    private bool _sessionEnding;
+    private DispatcherTimer? _sessionTimer;
+
+    /// <summary>
+    /// Windows is signing out or shutting down. Explorer saves the desktop layout as it goes, so
+    /// bring parked icons (and quick-hidden ones) back now, before it does, and stop re-parking.
+    /// If the sign-out is cancelled (an app refused), Jardines picks up again after a while.
+    /// </summary>
+    public void OnSessionEnding()
+    {
+        if (_shuttingDown) return;
+        _sessionEnding = true;
+        _scrollAnims.Clear();
+        try
+        {
+            if (GardensHidden) SetGardensHidden(false);
+            UnparkAll();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Bringing parked icons back at sign-out failed", ex);
+        }
+        SaveNow();
+
+        _sessionTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(45) };
+        _sessionTimer.Tick += ResumeAfterCancelledSignOut;
+        _sessionTimer.Start();
+    }
+
+    private void ResumeAfterCancelledSignOut(object? sender, EventArgs e)
+    {
+        _sessionTimer!.Stop();
+        _sessionTimer.Tick -= ResumeAfterCancelledSignOut;
+        _sessionEnding = false;
+        _layoutAll = true; // park again what should be parked
+        RequestPoll();
+    }
+
+    // ---------------------------------------------------------------- desktop icon size
+
+    /// <summary>Explorer's desktop icon size in pixels (32, 48 or 96 normally), or null if unknown.</summary>
+    public int? DesktopIconSize => _icons.GetIconSize();
+
+    /// <summary>Same as desktop right-click → View → Small/Medium/Large icons. Affects every desktop icon.</summary>
+    public void SetDesktopIconSize(int size)
+    {
+        _icons.SetIconSize(size);
+        _layoutAll = true; // cells changed size: lay every garden out again
+        _followUpTimer.Stop();
+        _followUpTimer.Start();
+    }
+
     public void Shutdown()
     {
         _shuttingDown = true;
-        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer }) t.Stop();
+        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer, _scrollTimer }) t.Stop();
         _changes.Dispose();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;

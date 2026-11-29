@@ -6,12 +6,18 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using Jardines.Models;
 using Jardines.Native;
 using Jardines.Services;
 using static Jardines.Native.NativeMethods;
+using Drawing = System.Drawing;
+using Imaging = System.Drawing.Imaging;
 
 namespace Jardines.Views;
 
@@ -20,6 +26,9 @@ public sealed class GardenItemView
     public required string Path { get; init; }
     public required string DisplayName { get; init; }
     public ImageSource? Icon { get; init; }
+    public string TypeName { get; init; } = "";
+    public string Modified { get; init; } = "";
+    public string Size { get; init; } = "";
 }
 
 /// <summary>
@@ -29,24 +38,35 @@ public sealed class GardenItemView
 /// </summary>
 public partial class GardenWindow : Window
 {
-    private const double TitleDip = 28;
     /// <summary>Invisible resize frame around the visible garden.</summary>
     public const double HitFrameDip = 5;
     /// <summary>Smallest garden that drawing one on the desktop creates.</summary>
     public const double MinGardenWidthDip = 120;
     public const double MinGardenHeightDip = 80;
-    private const double CollapsedHeight = TitleDip + 2 + 2 * HitFrameDip;
     /// <summary>Width kept free at the right of a scrolling garden's body for its scrollbar.</summary>
     public const double ScrollBarDip = 12;
+    /// <summary>What's left of a hidden title: a thin strip to grab, hover and right-click.</summary>
+    private const double GripDip = 7;
+    private const double ResizeBorderDip = 6;
 
-    private static readonly (string Key, string Hex)[] Palette =
-    {
-        ("ColorCharcoal", "#202020"), ("ColorSlateBlue", "#1E3A5F"), ("ColorForest", "#1E4D2B"), ("ColorTeal", "#1E5555"),
-        ("ColorPlum", "#3B1E5F"), ("ColorWine", "#5F1E2A"), ("ColorAmber", "#6B4A12"), ("ColorBlack", "#000000"),
-    };
+    private const int WM_SIZING = 0x0214;
+    private const int WM_MOVING = 0x0216;
+
+    private static readonly string[] ImageExtensions = { ".ico", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff" };
+
+    /// <summary>Portals paint their blurred background on the UI thread; one wallpaper cache for all of them.</summary>
+    private static readonly WallpaperBlur PortalWallpaper = new();
 
     private readonly GardenManager _manager;
     private readonly ObservableCollection<GardenItemView> _items = new();
+    private readonly WindowChrome _chrome = new()
+    {
+        CaptionHeight = 0,
+        ResizeBorderThickness = new Thickness(ResizeBorderDip),
+        GlassFrameThickness = new Thickness(0),
+        CornerRadius = new CornerRadius(0),
+        UseAeroCaptionButtons = false,
+    };
     private FileSystemWatcher? _portalWatcher;
     private DispatcherTimer? _portalRefresh;
     private bool _hoverExpanded;
@@ -56,34 +76,53 @@ public partial class GardenWindow : Window
     private bool _constructed;
     private DispatcherTimer? _hoverWatch;
     private int _hoverOutsideTicks;
-    private int _scrollFirst, _scrollShown, _scrollTotal;
+    private double _scrollFirst;
+    private int _scrollShown, _scrollTotal;
+    private bool _titleUnfolded;
+    private bool _blurScheduled;
+    private bool _darkText;
+    private int _shownIconPixels;
+    /// <summary>The members a drawn standard garden shows right now, to notice changes.</summary>
+    private string _shownMembers = "";
+    /// <summary>The Windows context menu while it's open (it needs some of our window messages).</summary>
+    private ShellContextMenu? _shellMenu;
 
     public GardenWindow(GardenModel model, GardenManager manager)
     {
         InitializeComponent();
         Model = model;
         _manager = manager;
+        WindowChrome.SetWindowChrome(this, _chrome);
         ItemsList.ItemsSource = _items;
-        ItemsList.Visibility = IsPortal ? Visibility.Visible : Visibility.Collapsed;
         Root.ContextMenu = new ContextMenu();
-        Root.ContextMenu.Closed += (_, _) => { if (!IsMouseOver) OnPointerLeft(); };
+        Root.ContextMenu.Closed += (_, _) =>
+        {
+            if (!TitleBar.IsMouseOver) FoldTitle();
+            if (!IsMouseOver) OnPointerLeft();
+        };
 
-        ApplyAppearance();
+        SetupDrop();
+        ApplyItemsMode();
+        ApplyTitle();
+        ApplyLock();
         ApplyRollState();
-        RefreshItems();
         SetupPortalWatcher();
-        SetupPortalDrop();
 
-        LocationChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
-        SizeChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
+        LocationChanged += (_, _) => OnGeometryChanged();
+        SizeChanged += (_, _) => OnGeometryChanged();
         IsVisibleChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
         ScrollTrack.SizeChanged += (_, _) => UpdateScrollThumb();
+        TitleBar.SizeChanged += (_, _) => FitTitleText();
+        Theme.Changed += OnThemeChanged;
         _constructed = true;
     }
 
     public GardenModel Model { get; }
 
     private bool IsPortal => Model.Kind == GardenKind.Portal;
+
+    /// <summary>A standard garden that draws its icons itself (the real ones are parked).</summary>
+    private bool IsDrawnStandard => Model.Kind == GardenKind.Standard && Model.IconStyle == GardenIconStyle.Drawn;
 
     /// <summary>Showing only the title bar right now (rolled up and not being peeked at).</summary>
     public bool IsCollapsedView => _collapsedView;
@@ -93,6 +132,14 @@ public partial class GardenWindow : Window
 
     /// <summary>Height in DIPs when not rolled up (comes from the active display layout).</summary>
     public double ExpandedHeight { get; set; } = 230;
+
+    /// <summary>Height of the full title bar, which follows the title's font size.</summary>
+    private double FullTitleDip => Math.Max(24, Math.Round(Math.Clamp(Model.TitleSize, 8, 40) * 1.55 + 8));
+
+    /// <summary>Height the title takes in the layout (a hidden title leaves only its grip).</summary>
+    private double TitleRowDip => Model.HideTitle && !_collapsedView ? GripDip : FullTitleDip;
+
+    private double CollapsedHeight => FullTitleDip + 2 + 2 * HitFrameDip;
 
     /// <summary>Height in DIPs the window should have right now (rolled up or not).</summary>
     public double VisibleHeightDip => _collapsedView ? CollapsedHeight : ExpandedHeight;
@@ -112,8 +159,8 @@ public partial class GardenWindow : Window
         }
     }
 
-    /// <summary>Height of the title bar (plus top border) in pixels.</summary>
-    public int TitlePx => (int)Math.Round((TitleDip + 1) * Scale);
+    /// <summary>Height of the title bar (plus top border) in pixels: where the icons start.</summary>
+    public int TitlePx => (int)Math.Round((TitleRowDip + 1) * Scale);
 
     /// <summary>Positions the window in physical pixels (works across monitors with different DPI).</summary>
     public void Place(RECT r)
@@ -139,14 +186,70 @@ public partial class GardenWindow : Window
     public void RefreshTexts()
     {
         RefreshItems();
-        if (!IsPortal) SetEmptyHint(EmptyHint.Visibility == Visibility.Visible);
+        if (!Model.DrawsItems) SetEmptyHint(EmptyHint.Visibility == Visibility.Visible);
+        if (Model.DrawsItems && Model.View == PortalView.Details) ApplyPortalView(); // column headers
     }
 
     public void SetEmptyHint(bool empty)
     {
-        if (IsPortal) return;
+        if (Model.DrawsItems) return; // set by RefreshItems
         EmptyHint.Text = Loc.Get("EmptyGarden");
         EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>The wallpaper changed: a blurred portal repaints its background.</summary>
+    public void OnWallpaperChanged()
+    {
+        if (Model.DrawsItems && Model.Blur) ScheduleBlur();
+    }
+
+    private void OnGeometryChanged()
+    {
+        _manager.OnGardenGeometryChanged(this);
+        if (Model.DrawsItems && Model.Blur) ScheduleBlur();
+    }
+
+    private void OnThemeChanged()
+    {
+        ApplyAppearance();
+        if (Model.DrawsItems) ApplyPortalView();
+    }
+
+    /// <summary>
+    /// Re-applies every setting from the model (after the settings window changed it). The manager
+    /// takes care of the icons and the backdrop.
+    /// </summary>
+    public void ReapplySettings()
+    {
+        ApplyItemsMode();
+        ApplyTitle();
+        ApplyLock();
+        ApplyRollState();
+        if (_collapsedView) Height = VisibleHeightDip;
+    }
+
+    /// <summary>A drawn standard garden's members changed (joined, left, renamed): redraw them.</summary>
+    public void OnMembersChanged()
+    {
+        if (!IsDrawnStandard) return;
+        var members = string.Join("|", Model.Items);
+        if (members != _shownMembers) RefreshItems();
+    }
+
+    /// <summary>Whether the garden draws its items itself, and how: list visibility, templates, items.</summary>
+    private void ApplyItemsMode()
+    {
+        ItemsList.Visibility = Model.DrawsItems ? Visibility.Visible : Visibility.Collapsed;
+        Root.AllowDrop = Model.DrawsItems;
+        ApplyAppearance();
+        ApplyPortalView();
+        if (Model.DrawsItems && PortalIconPixels != _shownIconPixels) RefreshItems();
+        if (!Model.DrawsItems)
+        {
+            _items.Clear();
+            _shownMembers = "";
+            _shownIconPixels = 0;
+        }
     }
 
     // ------------------------------------------------------------ desktop attachment
@@ -167,6 +270,11 @@ public partial class GardenWindow : Window
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (_shellMenu is not null && _shellMenu.HandleMenuMessage(msg, wParam, lParam, out var menuResult))
+        {
+            handled = true;
+            return menuResult;
+        }
         switch (msg)
         {
             case WM_ENTERSIZEMOVE:
@@ -176,6 +284,14 @@ public partial class GardenWindow : Window
                 // The user finished moving or resizing: remember it for the current display setup.
                 if (!_collapsedView) ExpandedHeight = ActualHeight;
                 _manager.OnGardenArrangedByUser(this);
+                break;
+            case WM_MOVING:
+            case WM_SIZING:
+                if (SnapProposed(lParam, moving: msg == WM_MOVING, (int)wParam))
+                {
+                    handled = true;
+                    return new IntPtr(1);
+                }
                 break;
             case WM_WINDOWPOSCHANGING:
                 // Pin to the bottom of the z-order (just above the desktop that owns us).
@@ -190,31 +306,259 @@ public partial class GardenWindow : Window
         return IntPtr.Zero;
     }
 
+    /// <summary>Adjusts the rectangle Windows proposes while moving/resizing so the garden snaps. Alt moves freely.</summary>
+    private bool SnapProposed(IntPtr lParam, bool moving, int wmsz)
+    {
+        if (IsKeyDown(VK_MENU)) return false;
+        var proposed = Marshal.PtrToStructure<RECT>(lParam);
+        var m = (int)Math.Round(HitFrameDip * Scale);
+        var visible = new RECT { Left = proposed.Left + m, Top = proposed.Top + m, Right = proposed.Right - m, Bottom = proposed.Bottom - m };
+
+        var snapped = Snapping.Snap(visible, moving, Snapping.SizingEdges(wmsz), Scale,
+            _manager.SnapTargets(this), _manager.Display, _manager.Config);
+        if (snapped.Equals(visible)) return false;
+
+        var result = new RECT { Left = snapped.Left - m, Top = snapped.Top - m, Right = snapped.Right + m, Bottom = snapped.Bottom + m };
+        Marshal.StructureToPtr(result, lParam, false);
+        return true;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
+        Theme.Changed -= OnThemeChanged;
         _portalWatcher?.Dispose();
         _portalRefresh?.Stop();
+        _hoverWatch?.Stop();
         base.OnClosed(e);
     }
 
-    // ------------------------------------------------------------ appearance & layout
+    // ------------------------------------------------------------ appearance
 
     private void ApplyAppearance()
     {
-        Color c;
-        try { c = (Color)ColorConverter.ConvertFromString(Model.Color); }
-        catch { c = Colors.Black; }
-
+        var c = Theme.GardenColor(Model.Color);
         var opacity = Math.Clamp(Model.Opacity, 0.05, 1.0);
+        _darkText = Theme.UseDarkText(c, opacity, Model.Blur);
+        var fg = _darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White;
+
         // Standard gardens: the body stays fully transparent so clicks reach the real icons; the
         // color is painted by the backdrop behind the icons. Portals paint their own background.
-        Root.Background = IsPortal ? new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B)) : null;
+        if (Model.DrawsItems)
+        {
+            if (Model.Blur) ScheduleBlur();
+            else Root.Background = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B));
+        }
+        else
+        {
+            Root.Background = null;
+        }
         TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Min(255, opacity * 255 + 60), c.R, c.G, c.B));
+        Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+
+        TitleText.Foreground = new SolidColorBrush(fg);
+        LockGlyph.Foreground = TitleText.Foreground;
+        TitleShadow.Opacity = _darkText ? 0 : 0.8;
+        EmptyHint.Foreground = new SolidColorBrush(Color.FromArgb(0xB0, fg.R, fg.G, fg.B));
+        ScrollTrack.Background = new SolidColorBrush(Color.FromArgb(0x26, fg.R, fg.G, fg.B));
+        ScrollThumb.Background = new SolidColorBrush(Color.FromArgb(0xB0, fg.R, fg.G, fg.B));
+        ItemsList.Foreground = new SolidColorBrush(fg);
+        ItemsList.Resources["Jardines.ItemHover"] = new SolidColorBrush(Color.FromArgb(0x26, fg.R, fg.G, fg.B));
+        ItemsList.Resources["Jardines.ItemSelected"] = new SolidColorBrush(Color.FromArgb(0x4D, fg.R, fg.G, fg.B));
+        ItemsList.Resources["Jardines.ItemTextEffect"] = _darkText ? null : new DropShadowEffect { ShadowDepth = 1, BlurRadius = 3, Opacity = 0.9 };
 
         TitleText.Text = Model.Title;
         TitleBar.ToolTip = IsPortal ? Model.PortalPath : null;
+        FitTitleText();
         _manager.OnAppearanceChanged(this);
     }
+
+    private void ScheduleBlur()
+    {
+        if (_blurScheduled) return;
+        _blurScheduled = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            _blurScheduled = false;
+            if (Model.DrawsItems && Model.Blur) PaintPortalBlur();
+        }, DispatcherPriority.Render);
+    }
+
+    /// <summary>A blurred portal shows the wallpaper behind it, frosted and tinted, as its background.</summary>
+    private void PaintPortalBlur()
+    {
+        if (GardenRectPx is not { } r || r.Width <= 0 || r.Height <= 0) return;
+        var c = Theme.GardenColor(Model.Color);
+        var tint = Drawing.Color.FromArgb((int)(Math.Clamp(Model.Opacity, 0.05, 1) * 255), c.R, c.G, c.B);
+        var radius = (int)Math.Round(8 * Scale);
+
+        using var bmp = new Drawing.Bitmap(r.Width, r.Height, Imaging.PixelFormat.Format32bppPArgb);
+        using (var g = Drawing.Graphics.FromImage(bmp))
+        {
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            LayeredPaint.FrostedPanel(g, r.Width, r.Height, r, PortalWallpaper, tint, radius);
+        }
+        var data = bmp.LockBits(new Drawing.Rectangle(0, 0, r.Width, r.Height), Imaging.ImageLockMode.ReadOnly, bmp.PixelFormat);
+        try
+        {
+            var dpi = 96 * Scale;
+            var source = BitmapSource.Create(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null,
+                data.Scan0, data.Stride * r.Height, data.Stride);
+            source.Freeze();
+            Root.Background = new ImageBrush(source) { Stretch = Stretch.Fill };
+        }
+        finally
+        {
+            bmp.UnlockBits(data);
+        }
+    }
+
+    private void SetBlur(bool on)
+    {
+        Model.Blur = on;
+        ApplyAppearance();
+        _manager.RequestSave();
+    }
+
+    // ------------------------------------------------------------ title
+
+    private void ApplyTitle()
+    {
+        try { TitleText.FontFamily = new FontFamily(string.IsNullOrWhiteSpace(Model.TitleFont) ? "Segoe UI" : Model.TitleFont); }
+        catch { TitleText.FontFamily = new FontFamily("Segoe UI"); }
+        TitleText.FontSize = Math.Clamp(Model.TitleSize, 8, 40);
+        TitleText.FontWeight = Model.TitleBold ? FontWeights.SemiBold : FontWeights.Normal;
+
+        TitleLeft.Width = Model.TitleAlign == TitleAlignment.Left ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        TitleRight.Width = Model.TitleAlign == TitleAlignment.Right ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+
+        var icon = LoadTitleIcon(Model.TitleIcon);
+        TitleIconImage.Source = icon;
+        TitleIconImage.Width = TitleIconImage.Height = Math.Round(TitleText.FontSize * 1.35);
+        TitleIconImage.Visibility = icon is null ? Visibility.Collapsed : Visibility.Visible;
+
+        ApplyTitleRow();
+        FitTitleText();
+    }
+
+    /// <summary>Title row height and whether the title shows (a hidden one shows on hover).</summary>
+    private void ApplyTitleRow()
+    {
+        var unfolded = !Model.HideTitle || _collapsedView || _titleUnfolded;
+        TitleRow.Height = new GridLength(TitleRowDip);
+        TitleBar.Height = unfolded ? FullTitleDip : GripDip;
+        TitleContent.Visibility = unfolded ? Visibility.Visible : Visibility.Hidden;
+        TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
+    }
+
+    /// <summary>Keeps a long title from pushing the icon and lock glyph out (lets it end in "…").</summary>
+    private void FitTitleText()
+    {
+        var available = TitleBar.ActualWidth - 20
+                        - (TitleIconImage.Visibility == Visibility.Visible ? TitleIconImage.Width + 6 : 0)
+                        - (LockGlyph.Visibility == Visibility.Visible ? 20 : 0);
+        TitleText.MaxWidth = Math.Max(20, available);
+    }
+
+    private static ImageSource? LoadTitleIcon(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !(File.Exists(path) || Directory.Exists(path))) return null;
+        try
+        {
+            if (ImageExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri(path);
+                image.DecodePixelWidth = 64;
+                image.CacheOption = BitmapCacheOption.OnLoad; // don't keep the file locked
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            return ShellInfo.Icon(ShellInfo.Describe(path).IconIndex, 48);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Could not load the title icon {path}", ex);
+            return null;
+        }
+    }
+
+    private void TitleBar_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (!Model.HideTitle || _titleUnfolded) return;
+        _titleUnfolded = true;
+        ApplyTitleRow();
+    }
+
+    private void TitleBar_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (Root.ContextMenu?.IsOpen == true || Mouse.LeftButton == MouseButtonState.Pressed) return;
+        FoldTitle();
+    }
+
+    private void FoldTitle()
+    {
+        if (!_titleUnfolded) return;
+        _titleUnfolded = false;
+        ApplyTitleRow();
+    }
+
+    /// <summary>After anything that changes where the icons start (title size, hidden title).</summary>
+    private void TitleLayoutChanged()
+    {
+        ApplyTitle();
+        if (_collapsedView) Height = VisibleHeightDip;
+        _manager.OnAppearanceChanged(this);
+        if (!IsPortal) _manager.RequestLayout(Model);
+        _manager.RequestSave();
+    }
+
+    private void ChooseTitleIcon()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Loc.Get("ChooseTitleIcon"),
+            Filter = $"{Loc.Get("ImageFiles")}|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif|{Loc.Get("AnyFile")}|*.*",
+        };
+        if (dlg.ShowDialog() != true) return;
+        Model.TitleIcon = dlg.FileName;
+        TitleLayoutChanged();
+    }
+
+    private void ChooseOtherFont()
+    {
+        var name = InputDialog.Prompt(Loc.Get("TitleFontTitle"), Loc.Get("TitleFontPrompt"), Model.TitleFont);
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var match = Fonts.SystemFontFamilies.FirstOrDefault(f => f.Source.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (match is null)
+        {
+            MessageBox.Show(Loc.Format("FontNotFound", name.Trim()), "Jardines");
+            return;
+        }
+        Model.TitleFont = match.Source;
+        TitleLayoutChanged();
+    }
+
+    // ------------------------------------------------------------ lock
+
+    private void ApplyLock()
+    {
+        _chrome.ResizeBorderThickness = new Thickness(Model.Locked ? 0 : ResizeBorderDip);
+        LockGlyph.Visibility = Model.Locked ? Visibility.Visible : Visibility.Collapsed;
+        FitTitleText();
+    }
+
+    private void ToggleLock()
+    {
+        Model.Locked = !Model.Locked;
+        ApplyLock();
+        // A locked garden can't grow, so it scrolls; the manager re-lays it out either way.
+        _manager.OnOverflowChanged(Model);
+        _manager.RequestSave();
+    }
+
+    // ------------------------------------------------------------ roll-up
 
     private void ApplyRollState()
     {
@@ -222,7 +566,7 @@ public partial class GardenWindow : Window
         var changed = collapsed != _collapsedView;
         _collapsedView = collapsed;
         Body.Visibility = _collapsedView ? Visibility.Collapsed : Visibility.Visible;
-        TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
+        ApplyTitleRow();
         Height = VisibleHeightDip;
 
         // A standard garden's icons are parked while it's rolled up: lay them out right away rather
@@ -244,6 +588,8 @@ public partial class GardenWindow : Window
     {
         if (!Model.IsRolledUp || _hoverExpanded) return;
         _hoverExpanded = true;
+        // Peeking from the title: keep a hidden title unfolded while the mouse is on it.
+        if (Model.HideTitle && TitleBar.IsMouseOver) _titleUnfolded = true;
         ApplyRollState();
     }
 
@@ -266,7 +612,7 @@ public partial class GardenWindow : Window
     private void OnPointerLeft()
     {
         if (Root.ContextMenu?.IsOpen == true) return;
-        if (IsPortal)
+        if (Model.DrawsItems)
         {
             CollapseHover();
             return;
@@ -308,14 +654,15 @@ public partial class GardenWindow : Window
             e.Handled = true;
             return;
         }
+        if (Model.Locked) return;
         try { DragMove(); }
         catch (InvalidOperationException) { /* mouse already released */ }
     }
 
     // ------------------------------------------------------------ scrolling (standard gardens)
 
-    /// <summary>Shows where a scrolling garden is: first row shown, rows that fit, rows in total.</summary>
-    public void SetScrollState(int first, int shown, int total)
+    /// <summary>Shows where a scrolling garden is: first row shown (fractional while animating), rows that fit, rows in total.</summary>
+    public void SetScrollState(double first, int shown, int total)
     {
         (_scrollFirst, _scrollShown, _scrollTotal) = (first, shown, total);
         ScrollTrack.Visibility = shown > 0 && total > shown ? Visibility.Visible : Visibility.Collapsed;
@@ -329,7 +676,7 @@ public partial class GardenWindow : Window
         var thumb = Math.Min(track, Math.Max(18, track * _scrollShown / _scrollTotal));
         var max = ScrollMaxRow;
         ScrollThumb.Height = thumb;
-        ScrollThumb.Margin = new Thickness(0, max > 0 ? (track - thumb) * _scrollFirst / max : 0, 0, 0);
+        ScrollThumb.Margin = new Thickness(0, max > 0 ? (track - thumb) * Math.Clamp(_scrollFirst / max, 0, 1) : 0, 0, 0);
     }
 
     private void ScrollToPointer(MouseEventArgs e)
@@ -338,7 +685,7 @@ public partial class GardenWindow : Window
         var thumb = ScrollThumb.ActualHeight;
         if (track <= thumb) return;
         var fraction = Math.Clamp((e.GetPosition(ScrollTrack).Y - thumb / 2) / (track - thumb), 0, 1);
-        _manager.ScrollTo(Model, (int)Math.Round(fraction * ScrollMaxRow));
+        _manager.ScrollTo(Model, (int)Math.Round(fraction * ScrollMaxRow), animate: false);
     }
 
     private void ScrollTrack_MouseDown(object sender, MouseButtonEventArgs e)
@@ -358,7 +705,7 @@ public partial class GardenWindow : Window
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         // Over the title or the scrollbar; over the icons, the mouse hook passes the wheel on.
-        if (!IsPortal && Model.Overflow == GardenOverflow.Scroll)
+        if (!Model.DrawsItems && Model.EffectiveOverflow == GardenOverflow.Scroll)
         {
             _manager.ScrollWheel(Model.Id, e.Delta);
             e.Handled = true;
@@ -366,38 +713,244 @@ public partial class GardenWindow : Window
         base.OnMouseWheel(e);
     }
 
+    // ------------------------------------------------------------ portal views
+
+    /// <summary>Sets up the portal's list for icons, list or details, at the chosen sizes.</summary>
+    private void ApplyPortalView()
+    {
+        if (!Model.DrawsItems) return;
+        const string ns = "xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'";
+
+        // Item background on hover/selection: shared by every view.
+        const string triggers = """
+            <ControlTemplate.Triggers>
+              <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Bd' Property='Background' Value='{DynamicResource Jardines.ItemHover}' /></Trigger>
+              <Trigger Property='IsSelected' Value='True'><Setter TargetName='Bd' Property='Background' Value='{DynamicResource Jardines.ItemSelected}' /></Trigger>
+            </ControlTemplate.Triggers>
+            """;
+
+        static T Parse<T>(string xaml) => (T)XamlReader.Parse(xaml);
+
+        if (Model.View == PortalView.Details)
+        {
+            ItemsList.ItemContainerStyle = Parse<Style>($$"""
+                <Style {{ns}} TargetType='ListViewItem'>
+                  <Setter Property='Template'><Setter.Value>
+                    <ControlTemplate TargetType='ListViewItem'>
+                      <Border x:Name='Bd' Background='Transparent' CornerRadius='3' Padding='0,1'>
+                        <GridViewRowPresenter />
+                      </Border>
+                      {{triggers}}
+                    </ControlTemplate>
+                  </Setter.Value></Setter>
+                </Style>
+                """);
+            var headerStyle = Parse<Style>($$$"""
+                <Style {{{ns}}} TargetType='GridViewColumnHeader'>
+                  <Setter Property='Template'><Setter.Value>
+                    <ControlTemplate TargetType='GridViewColumnHeader'>
+                      <Border Background='Transparent' Padding='6,2'>
+                        <TextBlock Text='{TemplateBinding Content}' Opacity='0.7' FontSize='11'
+                                   Foreground='{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListView}}' />
+                      </Border>
+                    </ControlTemplate>
+                  </Setter.Value></Setter>
+                </Style>
+                """);
+            var grid = new GridView { ColumnHeaderContainerStyle = headerStyle, AllowsColumnReorder = false };
+            grid.Columns.Add(new GridViewColumn
+            {
+                Header = Loc.Get("ColumnName"),
+                Width = 200,
+                CellTemplate = Parse<DataTemplate>($$"""
+                    <DataTemplate {{ns}}>
+                      <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}'>
+                        <Image Source='{Binding Icon}' Width='16' Height='16' Margin='0,0,6,0' RenderOptions.BitmapScalingMode='HighQuality' />
+                        <TextBlock Text='{Binding DisplayName}' TextTrimming='CharacterEllipsis' />
+                      </StackPanel>
+                    </DataTemplate>
+                    """),
+            });
+            foreach (var (header, binding, columnWidth) in new[] { ("ColumnModified", "Modified", 130.0), ("ColumnType", "TypeName", 120.0), ("ColumnSize", "Size", 70.0) })
+            {
+                grid.Columns.Add(new GridViewColumn
+                {
+                    Header = Loc.Get(header),
+                    Width = columnWidth,
+                    CellTemplate = Parse<DataTemplate>($$"""
+                        <DataTemplate {{ns}}><TextBlock Text='{Binding {{binding}}}' Opacity='0.85' TextTrimming='CharacterEllipsis' /></DataTemplate>
+                        """),
+                });
+            }
+            ItemsList.View = grid;
+            ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Auto);
+            ScrollViewer.SetCanContentScroll(ItemsList, true);
+            return;
+        }
+
+        ItemsList.View = null;
+        ItemsList.ItemContainerStyle = Parse<Style>($$"""
+            <Style {{ns}} TargetType='ListViewItem'>
+              <Setter Property='Template'><Setter.Value>
+                <ControlTemplate TargetType='ListViewItem'>
+                  <Border x:Name='Bd' Background='Transparent' CornerRadius='4' Padding='2' Margin='1'>
+                    <ContentPresenter />
+                  </Border>
+                  {{triggers}}
+                </ControlTemplate>
+              </Setter.Value></Setter>
+            </Style>
+            """);
+
+        if (Model.View == PortalView.List)
+        {
+            ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><VirtualizingStackPanel /></ItemsPanelTemplate>");
+            ItemsList.ItemTemplate = Parse<DataTemplate>($$"""
+                <DataTemplate {{ns}}>
+                  <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}' Margin='2,0'>
+                    <Image Source='{Binding Icon}' Width='20' Height='20' Margin='0,0,8,0' RenderOptions.BitmapScalingMode='HighQuality' />
+                    <TextBlock Text='{Binding DisplayName}' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'
+                               Effect='{DynamicResource Jardines.ItemTextEffect}' />
+                  </StackPanel>
+                </DataTemplate>
+                """);
+            ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Disabled);
+            ScrollViewer.SetCanContentScroll(ItemsList, true);
+            return;
+        }
+
+        // Icons.
+        var size = Model.IconSize is 32 or 48 or 64 or 96 ? Model.IconSize : 48;
+        var lines = Math.Clamp(Model.LabelLines, 1, 3);
+        var width = Math.Max(size + 28, 76);
+        var label = Model.ShowLabels
+            ? $$"""
+              <TextBlock Text='{Binding DisplayName}' FontSize='12' TextAlignment='Center' TextWrapping='Wrap'
+                         TextTrimming='CharacterEllipsis' MaxHeight='{{lines * 16 + 2}}'
+                         Effect='{DynamicResource Jardines.ItemTextEffect}' />
+              """
+            : "";
+        ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><WrapPanel /></ItemsPanelTemplate>");
+        ItemsList.ItemTemplate = Parse<DataTemplate>($$"""
+            <DataTemplate {{ns}}>
+              <StackPanel Width='{{width}}' ToolTip='{Binding Path}'>
+                <Image Source='{Binding Icon}' Width='{{size}}' Height='{{size}}' Margin='0,2,0,2' RenderOptions.BitmapScalingMode='HighQuality' />
+                {{label}}
+              </StackPanel>
+            </DataTemplate>
+            """);
+        ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Disabled);
+        // Pixel scrolling for the icon grid (a WrapPanel doesn't virtualize anyway).
+        ScrollViewer.SetCanContentScroll(ItemsList, false);
+    }
+
+    private int PortalIconPixels => Model.View switch
+    {
+        PortalView.Details => 16,
+        PortalView.List => 32,
+        _ => Model.IconSize,
+    };
+
+    private void SetPortalView(Action change)
+    {
+        var before = PortalIconPixels;
+        change();
+        ApplyPortalView();
+        if (PortalIconPixels != before) RefreshItems(); // other icon resolution
+        _manager.RequestSave();
+    }
+
     // ------------------------------------------------------------ portal items
 
     /// <summary>
-    /// Re-reads the portal's folder. Listing it and asking the shell for names and icons can be slow
-    /// (big or network folders), so that runs on a worker thread; only the result is applied here.
+    /// Re-reads the portal's folder. Listing it and asking the shell for names, types and icons can
+    /// be slow (big or network folders), so that runs on a worker thread; only the result is applied here.
     /// </summary>
     public void RefreshItems()
     {
-        if (!IsPortal) return;
+        if (!Model.DrawsItems) return;
         var version = ++_refreshVersion;
         var path = Model.PortalPath;
+        var iconSize = PortalIconPixels;
+        var culture = Loc.Culture;
+        var drawn = IsDrawnStandard;
+        var members = Model.Items.ToList();
+        _shownIconPixels = iconSize;
+        _shownMembers = string.Join("|", members);
 
         Task.Run(() =>
         {
+            if (drawn)
+            {
+                // A drawn standard garden shows its members, in the garden's order.
+                var present = members.Select(DescribeMember).OfType<Entry>().ToList();
+                return (true, present);
+            }
             var exists = !string.IsNullOrEmpty(path) && Directory.Exists(path);
-            var entries = exists ? EnumeratePortal(path!).Select(p => (Path: p, Info: ShellInfo.Describe(p))).ToList() : new();
+            var entries = exists ? EnumeratePortal(path!).Select(i => Describe(i, culture)).ToList() : new();
             return (exists, entries);
+
+            Entry? DescribeMember(string name)
+            {
+                if (name.StartsWith("::", StringComparison.Ordinal))
+                {
+                    var (n, type, icon) = ShellInfo.Describe("shell:" + name);
+                    return new Entry(name, n, type, "", "", icon);
+                }
+                if (File.Exists(name)) return Describe(new FileInfo(name), culture);
+                if (Directory.Exists(name)) return Describe(new DirectoryInfo(name), culture);
+                return null; // not on the desktop (any more)
+            }
         }).ContinueWith(t => Dispatcher.InvokeAsync(() =>
         {
             if (version != _refreshVersion || t.IsFaulted) return; // a newer refresh is on its way
             var (exists, entries) = t.Result;
 
             _items.Clear();
-            foreach (var (p, info) in entries)
-                _items.Add(new GardenItemView { Path = p, DisplayName = info.DisplayName, Icon = ShellInfo.Icon(info.IconIndex) });
+            foreach (var e in entries)
+            {
+                _items.Add(new GardenItemView
+                {
+                    Path = e.Path,
+                    DisplayName = e.Name,
+                    TypeName = e.Type,
+                    Modified = e.Modified,
+                    Size = e.Size,
+                    Icon = ShellInfo.Icon(e.IconIndex, iconSize),
+                });
+            }
 
-            EmptyHint.Text = exists ? Loc.Get("EmptyFolder") : Loc.Format("FolderNotFound", path ?? "");
+            EmptyHint.Text = drawn ? Loc.Get("EmptyGarden")
+                : exists ? Loc.Get("EmptyFolder")
+                : Loc.Format("FolderNotFound", path ?? "");
             EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }));
     }
 
-    private static List<string> EnumeratePortal(string folder)
+    /// <summary>One item as shown in a garden that draws its items (worked out on a worker thread).</summary>
+    private sealed record Entry(string Path, string Name, string Type, string Modified, string Size, int IconIndex);
+
+    private static Entry Describe(FileSystemInfo info, System.Globalization.CultureInfo culture)
+    {
+        var (name, type, icon) = ShellInfo.Describe(info.FullName);
+        var size = info is FileInfo f ? FormatSize(f.Length, culture) : "";
+        return new Entry(info.FullName, name, type, info.LastWriteTime.ToString("g", culture), size, icon);
+    }
+
+    private static string FormatSize(long bytes, System.Globalization.CultureInfo culture)
+    {
+        string[] units = { "B", "KB", "MB", "GB", "TB" };
+        double v = bytes;
+        var u = 0;
+        while (v >= 1024 && u < units.Length - 1)
+        {
+            v /= 1024;
+            u++;
+        }
+        return u == 0 ? $"{bytes} B" : string.Format(culture, "{0:0.#} {1}", v, units[u]);
+    }
+
+    private static List<FileSystemInfo> EnumeratePortal(string folder)
     {
         try
         {
@@ -405,7 +958,6 @@ public partial class GardenWindow : Window
                 .Where(i => (i.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
                 .OrderBy(i => i is FileInfo)              // folders first
                 .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
-                .Select(i => i.FullName)
                 .ToList();
         }
         catch (Exception ex)
@@ -424,7 +976,8 @@ public partial class GardenWindow : Window
 
         _portalWatcher = new FileSystemWatcher(Model.PortalPath!)
         {
-            NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes,
+            NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes
+                           | NotifyFilters.LastWrite | NotifyFilters.Size,
         };
         void Bump() => Dispatcher.InvokeAsync(() => { _portalRefresh.Stop(); _portalRefresh.Start(); });
         _portalWatcher.Created += (_, _) => Bump();
@@ -434,51 +987,82 @@ public partial class GardenWindow : Window
         _portalWatcher.EnableRaisingEvents = true;
     }
 
-    // ------------------------------------------------------------ dropping files into a portal
+    // ------------------------------------------------------------ dropping files
 
-    private void SetupPortalDrop()
+    private void SetupDrop()
     {
-        if (!IsPortal) return;
-        Root.AllowDrop = true;
-        Root.DragEnter += OnPortalDragOver;
-        Root.DragOver += OnPortalDragOver;
+        Root.DragEnter += OnDragOver;
+        Root.DragOver += OnDragOver;
         Root.DragLeave += (_, _) => SetDropHighlight(false);
-        Root.Drop += OnPortalDrop;
+        Root.Drop += OnDrop;
     }
 
     /// <summary>A folder in the portal under the mouse takes the drop; anywhere else, the portal's folder does.</summary>
     private string? DropTarget(DragEventArgs e) =>
         ItemAt(e.OriginalSource) is { } item && Directory.Exists(item.Path) ? item.Path : Model.PortalPath;
 
+    private static bool IsOnDesktop(string path) =>
+        path.StartsWith("::", StringComparison.Ordinal) ||
+        string.Equals(Path.GetDirectoryName(path), DesktopPaths.UserDesktop, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(Path.GetDirectoryName(path), DesktopPaths.PublicDesktop, StringComparison.OrdinalIgnoreCase);
+
     private DragDropEffects DropEffect(DragEventArgs e, out string[]? files, out string? target)
     {
         files = PortalDrop.FilesIn(e.Data);
+        target = null;
+        if (files is null) return DragDropEffects.None;
+
+        if (IsDrawnStandard)
+        {
+            // Desktop icons just join the garden; other files are moved/copied onto the desktop first.
+            if (files.All(IsOnDesktop))
+                return files.All(f => Model.Items.Contains(f, StringComparer.OrdinalIgnoreCase)) ? DragDropEffects.None : DragDropEffects.Move;
+            target = DesktopPaths.UserDesktop;
+            return PortalDrop.Choose(files.Where(f => !IsOnDesktop(f)).ToArray(), target, e.KeyStates, e.AllowedEffects);
+        }
+
         target = DropTarget(e);
-        return files is null || target is null
-            ? DragDropEffects.None
-            : PortalDrop.Choose(files, target, e.KeyStates, e.AllowedEffects);
+        return target is null ? DragDropEffects.None : PortalDrop.Choose(files, target, e.KeyStates, e.AllowedEffects);
     }
 
-    private void OnPortalDragOver(object sender, DragEventArgs e)
+    private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = DropEffect(e, out _, out _);
+        e.Effects = Model.DrawsItems ? DropEffect(e, out _, out _) : DragDropEffects.None;
         SetDropHighlight(e.Effects != DragDropEffects.None);
         e.Handled = true;
     }
 
-    private void OnPortalDrop(object sender, DragEventArgs e)
+    private void OnDrop(object sender, DragEventArgs e)
     {
         SetDropHighlight(false);
+        if (!Model.DrawsItems) return;
         var effect = DropEffect(e, out var files, out var target);
-        if (effect != DragDropEffects.None) PortalDrop.Run(files!, target!, effect);
-        // After a move we did the work ourselves; reporting "move" could make the source delete
-        // the originals on its own, so report nothing for it.
+        if (effect != DragDropEffects.None)
+        {
+            if (IsDrawnStandard)
+            {
+                var onDesktop = files!.Where(IsOnDesktop).ToList();
+                var others = files!.Where(f => !IsOnDesktop(f)).ToArray();
+                if (others.Length > 0) PortalDrop.Run(others, target!, effect);
+                // Files arriving on the desktop join as soon as they appear there.
+                _manager.AddItems(Model, onDesktop.Concat(others.Select(f => Path.Combine(DesktopPaths.UserDesktop, Path.GetFileName(f)))));
+            }
+            else
+            {
+                PortalDrop.Run(files!, target!, effect);
+            }
+        }
+        // After a move we did the work ourselves (and desktop icons only changed garden); reporting
+        // "move" could make the source delete or move the originals on its own, so report nothing.
         e.Effects = effect == DragDropEffects.Move ? DragDropEffects.None : effect;
         e.Handled = true;
     }
 
-    private void SetDropHighlight(bool on) =>
-        Root.BorderBrush = new SolidColorBrush(on ? Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+    private void SetDropHighlight(bool on)
+    {
+        if (on) Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0xC0, 0, 0, 0) : Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF));
+        else ApplyAppearance();
+    }
 
     private static GardenItemView? ItemAt(object source)
     {
@@ -493,6 +1077,8 @@ public partial class GardenWindow : Window
 
     private static void Open(string path)
     {
+        // Virtual desktop items (Recycle Bin, This PC…) open through the shell namespace.
+        if (path.StartsWith("::", StringComparison.Ordinal)) path = "shell:" + path;
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }
@@ -515,14 +1101,24 @@ public partial class GardenWindow : Window
         _dragStart = null;
         var paths = SelectedPaths();
         if (paths.Count == 0) return;
+        var files = paths.Where(p => !p.StartsWith("::", StringComparison.Ordinal)).ToArray();
         try
         {
-            DragDrop.DoDragDrop(ItemsList, new DataObject(DataFormats.FileDrop, paths.ToArray()),
-                DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+            if (files.Length > 0)
+                DragDrop.DoDragDrop(ItemsList, new DataObject(DataFormats.FileDrop, files),
+                    DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
         }
         catch (Exception ex)
         {
             Log.Error("Drag failed", ex);
+        }
+
+        // Icons of a drawn garden dragged onto the desktop leave the garden and appear where they
+        // were dropped. (Dropped on another garden, that garden has already taken them.)
+        if (IsDrawnStandard && GetCursorPos(out var at) && DesktopShell.IsDesktopAt(at))
+        {
+            var stillHere = paths.Where(p => Model.Items.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (stillHere.Count > 0) _manager.ReleaseItems(Model, stillHere, at);
         }
     }
 
@@ -537,37 +1133,48 @@ public partial class GardenWindow : Window
         {
             if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
             var selected = SelectedPaths();
+            if (IsDrawnStandard)
+            {
+                // The real Windows menu for the icons (Open with, Send to, shell extensions…).
+                e.Handled = true;
+                GetCursorPos(out var at);
+                var extras = new List<ShellContextMenu.Extra>
+                {
+                    new(Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null)),
+                };
+                _shellMenu = new ShellContextMenu();
+                try { _shellMenu.Show(Hwnd, selected, at, RenameMember, extras); }
+                finally { _shellMenu = null; }
+                return;
+            }
             Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
             Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start(DesktopPaths.Explorer, $"/select,\"{item.Path}\""));
             return;
         }
 
         Add(menu, Loc.Get("RenameGardenMenu"), PromptRename);
-
-        var color = new MenuItem { Header = Loc.Get("Color") };
-        foreach (var (key, hex) in Palette)
-            Add(color, Loc.Get(key), () => { Model.Color = hex; ApplyAppearance(); _manager.RequestSave(); },
-                string.Equals(Model.Color, hex, StringComparison.OrdinalIgnoreCase));
-        menu.Items.Add(color);
-
-        var opacity = new MenuItem { Header = Loc.Get("Opacity") };
-        foreach (var v in new[] { 0.15, 0.3, 0.45, 0.6, 0.75, 0.9 })
-            Add(opacity, $"{v * 100:0}%", () => { Model.Opacity = v; ApplyAppearance(); _manager.RequestSave(); },
-                Math.Abs(Model.Opacity - v) < 0.01);
-        menu.Items.Add(opacity);
+        menu.Items.Add(BuildAppearanceMenu());
+        if (!IsPortal)
+        {
+            var style = new MenuItem { Header = Loc.Get("IconStyleMenu") };
+            foreach (var (key, value) in GardenOptions.IconStyles)
+                Add(style, Loc.Get(key), () => _manager.SetIconStyle(Model, value), Model.IconStyle == value);
+            menu.Items.Add(style);
+        }
 
         Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
+        Add(menu, Loc.Get("LockGarden"), ToggleLock, Model.Locked);
         if (IsPortal)
         {
             Add(menu, Loc.Get("OpenFolder"), () => Open(Model.PortalPath!));
         }
         else
         {
-            var overflow = new MenuItem { Header = Loc.Get("OverflowMenu") };
+            var overflow = new MenuItem { Header = Loc.Get("OverflowMenu"), IsEnabled = !Model.Locked && !IsDrawnStandard };
             Add(overflow, Loc.Get("OverflowGrow"), () => _manager.SetOverflow(Model, GardenOverflow.Grow),
-                Model.Overflow == GardenOverflow.Grow);
+                Model.EffectiveOverflow == GardenOverflow.Grow);
             Add(overflow, Loc.Get("OverflowScroll"), () => _manager.SetOverflow(Model, GardenOverflow.Scroll),
-                Model.Overflow == GardenOverflow.Scroll);
+                Model.EffectiveOverflow == GardenOverflow.Scroll);
             menu.Items.Add(overflow);
 
             var sort = new MenuItem { Header = Loc.Get("SortIcons") };
@@ -580,8 +1187,89 @@ public partial class GardenWindow : Window
         }
 
         menu.Items.Add(new Separator());
+        Add(menu, Loc.Get("SettingsMenu"), () => SettingsWindow.Open(_manager, Model));
         Add(menu, Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
         Add(menu, Loc.Get("DeleteGarden"), Delete);
+    }
+
+    private MenuItem BuildAppearanceMenu()
+    {
+        var appearance = new MenuItem { Header = Loc.Get("AppearanceMenu") };
+
+        var color = new MenuItem { Header = Loc.Get("Color") };
+        foreach (var (key, hex) in GardenOptions.Palette)
+            Add(color, Loc.Get(key), () => { Model.Color = hex; ApplyAppearance(); _manager.RequestSave(); },
+                string.Equals(Model.Color, hex, StringComparison.OrdinalIgnoreCase));
+        appearance.Items.Add(color);
+
+        var opacity = new MenuItem { Header = Loc.Get("Opacity") };
+        foreach (var v in new[] { 0.15, 0.3, 0.45, 0.6, 0.75, 0.9 })
+            Add(opacity, $"{v * 100:0}%", () => { Model.Opacity = v; ApplyAppearance(); _manager.RequestSave(); },
+                Math.Abs(Model.Opacity - v) < 0.01);
+        appearance.Items.Add(opacity);
+        Add(appearance, Loc.Get("BlurBackground"), () => SetBlur(!Model.Blur), Model.Blur);
+
+        // Title.
+        var title = new MenuItem { Header = Loc.Get("TitleMenu") };
+        var font = new MenuItem { Header = Loc.Get("TitleFont") };
+        var installed = Fonts.SystemFontFamilies.Select(f => f.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in GardenOptions.TitleFonts.Where(installed.Contains))
+        {
+            var mi = new MenuItem
+            {
+                Header = name,
+                IsChecked = string.Equals(Model.TitleFont, name, StringComparison.OrdinalIgnoreCase),
+                FontFamily = new FontFamily(name),
+            };
+            mi.Click += (_, _) => { Model.TitleFont = name; TitleLayoutChanged(); };
+            font.Items.Add(mi);
+        }
+        font.Items.Add(new Separator());
+        Add(font, Loc.Get("OtherFont"), ChooseOtherFont, !GardenOptions.TitleFonts.Contains(Model.TitleFont, StringComparer.OrdinalIgnoreCase));
+        title.Items.Add(font);
+
+        var size = new MenuItem { Header = Loc.Get("TitleSize") };
+        foreach (var s in new[] { 11.0, 12, 13, 14, 16, 18, 20, 24 })
+            Add(size, $"{s:0}", () => { Model.TitleSize = s; TitleLayoutChanged(); }, Math.Abs(Model.TitleSize - s) < 0.1);
+        title.Items.Add(size);
+        Add(title, Loc.Get("TitleBold"), () => { Model.TitleBold = !Model.TitleBold; TitleLayoutChanged(); }, Model.TitleBold);
+
+        var align = new MenuItem { Header = Loc.Get("TitleAlign") };
+        foreach (var (key, value) in new[] { ("AlignLeft", TitleAlignment.Left), ("AlignCenter", TitleAlignment.Center), ("AlignRight", TitleAlignment.Right) })
+            Add(align, Loc.Get(key), () => { Model.TitleAlign = value; TitleLayoutChanged(); }, Model.TitleAlign == value);
+        title.Items.Add(align);
+
+        var icon = new MenuItem { Header = Loc.Get("TitleIcon") };
+        Add(icon, Loc.Get("ChooseTitleIconMenu"), ChooseTitleIcon);
+        var none = new MenuItem { Header = Loc.Get("NoTitleIcon"), IsEnabled = Model.TitleIcon is not null };
+        none.Click += (_, _) => { Model.TitleIcon = null; TitleLayoutChanged(); };
+        icon.Items.Add(none);
+        title.Items.Add(icon);
+        Add(title, Loc.Get("HideTitle"), () => { Model.HideTitle = !Model.HideTitle; _titleUnfolded = false; TitleLayoutChanged(); }, Model.HideTitle);
+        appearance.Items.Add(title);
+
+        // Gardens that draw their own items: view, icon size and labels.
+        if (Model.DrawsItems)
+        {
+            var view = new MenuItem { Header = Loc.Get("ViewMenu") };
+            foreach (var (key, value) in new[] { ("ViewIcons", PortalView.Icons), ("ViewList", PortalView.List), ("ViewDetails", PortalView.Details) })
+                Add(view, Loc.Get(key), () => SetPortalView(() => Model.View = value), Model.View == value);
+            appearance.Items.Add(view);
+
+            var iconSize = new MenuItem { Header = Loc.Get("IconSizeMenu"), IsEnabled = Model.View == PortalView.Icons };
+            foreach (var (key, value) in new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 64), ("IconExtraLarge", 96) })
+                Add(iconSize, Loc.Get(key), () => SetPortalView(() => Model.IconSize = value), Model.IconSize == value);
+            appearance.Items.Add(iconSize);
+
+            var labels = new MenuItem { Header = Loc.Get("LabelsMenu"), IsEnabled = Model.View == PortalView.Icons };
+            Add(labels, Loc.Get("ShowLabels"), () => SetPortalView(() => Model.ShowLabels = !Model.ShowLabels), Model.ShowLabels);
+            labels.Items.Add(new Separator());
+            foreach (var n in new[] { 1, 2, 3 })
+                Add(labels, Loc.Format("LabelLines", n), () => SetPortalView(() => { Model.LabelLines = n; Model.ShowLabels = true; }),
+                    Model.ShowLabels && Model.LabelLines == n);
+            appearance.Items.Add(labels);
+        }
+        return appearance;
     }
 
     private static void Add(ItemsControl parent, string header, Action action, bool isChecked = false)
@@ -600,6 +1288,24 @@ public partial class GardenWindow : Window
         _manager.RequestSave();
     }
 
+    /// <summary>Renames a desktop item shown in a drawn garden (the garden follows the new name).</summary>
+    private void RenameMember(string path)
+    {
+        if (path.StartsWith("::", StringComparison.Ordinal)) return;
+        var name = InputDialog.Prompt(Loc.Get("RenameItemTitle"), Loc.Get("RenameItemLabel"), Path.GetFileName(path));
+        if (string.IsNullOrWhiteSpace(name) || name == Path.GetFileName(path)) return;
+        var target = Path.Combine(Path.GetDirectoryName(path)!, name.Trim());
+        try
+        {
+            if (Directory.Exists(path)) Directory.Move(path, target);
+            else File.Move(path, target);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Loc.Format("CouldNotRename", Path.GetFileName(path), ex.Message), "Jardines");
+        }
+    }
+
     /// <summary>Asks for a new title (also used right after drawing a new garden).</summary>
     public void PromptRename()
     {
@@ -612,19 +1318,12 @@ public partial class GardenWindow : Window
 
     private void EditRules()
     {
-        // Rules are stored with the language-neutral keyword "folder"; show and accept the translated one too.
-        var keyword = Loc.Get("FolderKeyword");
         var text = InputDialog.Prompt(Loc.Get("AutoSortRulesTitle"),
-            Loc.Format("AutoSortRulesPrompt", Model.Title, keyword),
-            string.Join(", ", Model.AutoCollect.Select(r => r == "folder" ? keyword : r)));
+            Loc.Format("AutoSortRulesPrompt", Model.Title, Loc.Get("FolderKeyword")),
+            GardenOptions.FormatRules(Model.AutoCollect));
         if (text is null) return;
 
-        Model.AutoCollect = text
-            .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(r => r.ToLowerInvariant())
-            .Select(r => r == "folder" || r == keyword.ToLowerInvariant() ? "folder" : r.StartsWith('.') ? r : "." + r)
-            .Distinct()
-            .ToList();
+        Model.AutoCollect = GardenOptions.ParseRules(text);
         _manager.RequestSave();
 
         if (Model.AutoCollect.Count > 0 &&

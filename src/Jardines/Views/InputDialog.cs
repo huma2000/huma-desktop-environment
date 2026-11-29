@@ -17,9 +17,19 @@ public sealed class InputDialog : Window
         ResizeMode = ResizeMode.NoResize;
         Topmost = true;
 
+        // Follows Jardines' light/dark theme (brushes from the application resources).
+        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+
         var panel = new StackPanel { Margin = new Thickness(14) };
-        panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var text = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+        panel.Children.Add(text);
         _box = new TextBox { Text = initial, Padding = new Thickness(4) };
+        _box.SetResourceReference(BackgroundProperty, "Jardines.InputBackground");
+        _box.SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        _box.SetResourceReference(TextBox.CaretBrushProperty, "Jardines.MenuForeground");
+        _box.SetResourceReference(BorderBrushProperty, "Jardines.MenuBorder");
         panel.Children.Add(_box);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };

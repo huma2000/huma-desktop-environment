@@ -87,6 +87,84 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="DeleteDetailGarden" xml:space="preserve"><value>Sus iconos se quedan en el escritorio donde están. No se elimina nada.</value></data>
   <data name="ConfirmDelete" xml:space="preserve"><value>¿Eliminar el jardín «{0}»?
 {1}</value></data>
+  <data name="AppearanceMenu" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="ColorAuto" xml:space="preserve"><value>Automático (según el tema)</value></data>
+  <data name="ColorSnow" xml:space="preserve"><value>Nieve</value></data>
+  <data name="ColorSand" xml:space="preserve"><value>Arena</value></data>
+  <data name="ColorSky" xml:space="preserve"><value>Cielo</value></data>
+  <data name="BlurBackground" xml:space="preserve"><value>Fondo desenfocado</value></data>
+  <data name="TitleMenu" xml:space="preserve"><value>Título</value></data>
+  <data name="TitleFont" xml:space="preserve"><value>Fuente</value></data>
+  <data name="OtherFont" xml:space="preserve"><value>Otra fuente…</value></data>
+  <data name="TitleFontTitle" xml:space="preserve"><value>Fuente del título</value></data>
+  <data name="TitleFontPrompt" xml:space="preserve"><value>Nombre de una fuente instalada (p. ej. Arial):</value></data>
+  <data name="FontNotFound" xml:space="preserve"><value>La fuente «{0}» no está instalada.</value></data>
+  <data name="TitleSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="TitleBold" xml:space="preserve"><value>Negrita</value></data>
+  <data name="TitleAlign" xml:space="preserve"><value>Alineación</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Izquierda</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Centro</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Derecha</value></data>
+  <data name="TitleIcon" xml:space="preserve"><value>Icono</value></data>
+  <data name="ChooseTitleIconMenu" xml:space="preserve"><value>Elegir icono…</value></data>
+  <data name="ChooseTitleIcon" xml:space="preserve"><value>Elige una imagen o un archivo cuyo icono mostrar</value></data>
+  <data name="NoTitleIcon" xml:space="preserve"><value>Sin icono</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>Imágenes e iconos</value></data>
+  <data name="AnyFile" xml:space="preserve"><value>Cualquier archivo (usa su icono)</value></data>
+  <data name="HideTitle" xml:space="preserve"><value>Ocultar título (mostrar al pasar el ratón)</value></data>
+  <data name="ViewMenu" xml:space="preserve"><value>Vista</value></data>
+  <data name="ViewIcons" xml:space="preserve"><value>Iconos</value></data>
+  <data name="ViewList" xml:space="preserve"><value>Lista</value></data>
+  <data name="ViewDetails" xml:space="preserve"><value>Detalles</value></data>
+  <data name="IconSizeMenu" xml:space="preserve"><value>Tamaño de los iconos</value></data>
+  <data name="IconSmall" xml:space="preserve"><value>Pequeños</value></data>
+  <data name="IconMedium" xml:space="preserve"><value>Medianos</value></data>
+  <data name="IconLarge" xml:space="preserve"><value>Grandes</value></data>
+  <data name="IconExtraLarge" xml:space="preserve"><value>Muy grandes</value></data>
+  <data name="LabelsMenu" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Mostrar nombres</value></data>
+  <data name="LabelLines" xml:space="preserve"><value>Hasta {0} línea(s)</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="ColumnModified" xml:space="preserve"><value>Fecha de modificación</value></data>
+  <data name="ColumnType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="ColumnSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="LockGarden" xml:space="preserve"><value>Bloquear posición y tamaño</value></data>
+  <data name="SnappingMenu" xml:space="preserve"><value>Ajustar jardines</value></data>
+  <data name="SnapToEdges" xml:space="preserve"><value>A los bordes de la pantalla</value></data>
+  <data name="SnapToGardens" xml:space="preserve"><value>A otros jardines</value></data>
+  <data name="SnapToGrid" xml:space="preserve"><value>A una cuadrícula</value></data>
+  <data name="SnapHint" xml:space="preserve"><value>Mantén Alt para moverlos libremente</value></data>
+  <data name="DesktopIconSize" xml:space="preserve"><value>Tamaño de los iconos del escritorio</value></data>
+  <data name="ThemeMenu" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeAuto" xml:space="preserve"><value>Igual que Windows</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="IconStyleMenu" xml:space="preserve"><value>Estilo de los iconos</value></data>
+  <data name="IconStyleDesktop" xml:space="preserve"><value>Iconos del escritorio (Explorador)</value></data>
+  <data name="IconStyleDrawn" xml:space="preserve"><value>Dibujados por Jardines (tamaño, etiquetas y vistas propios)</value></data>
+  <data name="IconStyleHint" xml:space="preserve"><value>Los iconos del escritorio son tus iconos reales, al tamaño del Explorador. Los dibujados pueden tener su propio tamaño, etiquetas y vista de lista o detalles; los reales esperan fuera de la pantalla y vuelven si cambias de estilo o Jardines se detiene.</value></data>
+  <data name="RemoveFromGarden" xml:space="preserve"><value>Quitar del jardín</value></data>
+  <data name="RenameItemTitle" xml:space="preserve"><value>Cambiar nombre</value></data>
+  <data name="RenameItemLabel" xml:space="preserve"><value>Nombre nuevo:</value></data>
+  <data name="CouldNotRename" xml:space="preserve"><value>No se pudo cambiar el nombre de {0}
+
+{1}</value></data>
+  <data name="SettingsMenu" xml:space="preserve"><value>Configuración…</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Configuración de Jardines</value></data>
+  <data name="SettingsGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsGardens" xml:space="preserve"><value>Jardines</value></data>
+  <data name="SettingsInterface" xml:space="preserve"><value>Interfaz</value></data>
+  <data name="SettingsDesktop" xml:space="preserve"><value>Escritorio</value></data>
+  <data name="DesktopIconSizeHint" xml:space="preserve"><value>Es la opción del propio Explorador y se aplica a todos los iconos del escritorio. Para un solo jardín, usa el estilo de iconos «Dibujados por Jardines».</value></data>
+  <data name="GridSize" xml:space="preserve"><value>Tamaño de la cuadrícula</value></data>
+  <data name="GardenHeading" xml:space="preserve"><value>Jardín</value></data>
+  <data name="PortalHeading" xml:space="preserve"><value>Portal de carpeta</value></data>
+  <data name="PortalListName" xml:space="preserve"><value>{0} (portal)</value></data>
+  <data name="PortalFolder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="RolledUpSetting" xml:space="preserve"><value>Plegado</value></data>
+  <data name="RulesHint" xml:space="preserve"><value>Tipos de archivo que van directamente a este jardín, p. ej. .pdf, .docx, {0}</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Elementos</value></data>
+  <data name="LabelLinesSetting" xml:space="preserve"><value>Líneas por nombre</value></data>
   <data name="OK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

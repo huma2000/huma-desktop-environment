@@ -37,6 +37,26 @@ internal static class Diagnostics
                 sb.AppendLine($"Snapshot: {snap.Icons.Count} icons, spacing {snap.Spacing.X}x{snap.Spacing.Y}, origin {snap.Origin.X},{snap.Origin.Y}");
                 foreach (var i in snap.Icons.Take(8)) sb.AppendLine($"  {i.Position.X},{i.Position.Y}  {Path.GetFileName(i.Name)}");
             }
+            sb.AppendLine($"Desktop icon size: {icons.GetIconSize()}");
+            sb.AppendLine(WallpaperBlur.Describe());
+
+            // What a blurred garden would show in the middle of the primary monitor (saved as a picture).
+            var display = DisplaySetup.Current();
+            var work = display.Primary.Work;
+            var cx = (work.Left + work.Right) / 2;
+            var cy = (work.Top + work.Bottom) / 2;
+            var area = new RECT { Left = cx - 240, Top = cy - 150, Right = cx + 240, Bottom = cy + 150 };
+            using var wallpaper = new WallpaperBlur();
+            using var bmp = new System.Drawing.Bitmap(area.Width, area.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var g = System.Drawing.Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                LayeredPaint.FrostedPanel(g, area.Width, area.Height, area, wallpaper,
+                    System.Drawing.Color.FromArgb(140, 0x20, 0x20, 0x20), 12);
+            }
+            var preview = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "diag-blur.png");
+            bmp.Save(preview, System.Drawing.Imaging.ImageFormat.Png);
+            sb.AppendLine($"Blurred background preview: {preview}");
         }
         catch (Exception ex)
         {

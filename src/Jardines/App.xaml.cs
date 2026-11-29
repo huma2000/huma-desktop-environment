@@ -52,6 +52,7 @@ public partial class App : Application
         var store = new ConfigStore();
         var config = store.Load();
         Loc.SetLanguage(config.Language);
+        Theme.Initialize(config.Theme);
         _manager = new GardenManager(config, store);
         Watchdog.Launch(); // before anything gets parked or hidden
         _manager.Start();
@@ -61,6 +62,9 @@ public partial class App : Application
 
         _hook = new DesktopMouseHook(Dispatcher, _manager);
         _hook.Install();
+
+        // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.
+        SessionEnding += (_, _) => _manager.OnSessionEnding();
     }
 
     protected override void OnExit(ExitEventArgs e)

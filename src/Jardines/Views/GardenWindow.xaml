@@ -14,10 +14,7 @@
         MouseEnter="OnMouseEnterWindow"
         MouseLeave="OnMouseLeaveWindow">
 
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
-                      CornerRadius="0" UseAeroCaptionButtons="False" />
-    </WindowChrome.WindowChrome>
+    <!-- WindowChrome is set in code: locking a garden turns its resize edges off. -->
 
     <!-- This window is the garden's "chrome" and sits above the desktop icons. Fully transparent
          pixels let the mouse through, so the body of a standard garden goes straight to the real
@@ -27,20 +24,9 @@
                 ContextMenuOpening="Root_ContextMenuOpening">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="28" />
+                    <RowDefinition x:Name="TitleRow" Height="28" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-
-                <Border x:Name="TitleBar" CornerRadius="7,7,0,0"
-                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                    <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Margin="10,0" TextTrimming="CharacterEllipsis">
-                        <TextBlock.Effect>
-                            <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.8" />
-                        </TextBlock.Effect>
-                    </TextBlock>
-                </Border>
 
                 <Grid x:Name="Body" Grid.Row="1">
                     <TextBlock x:Name="EmptyHint" Foreground="#B0FFFFFF" FontStyle="Italic"
@@ -57,59 +43,44 @@
                         <Border x:Name="ScrollThumb" VerticalAlignment="Top" Background="#B0FFFFFF" CornerRadius="3.5" />
                     </Border>
 
-                    <!-- Portal gardens only: Jardines draws the folder's contents itself. -->
-                    <ListBox x:Name="ItemsList" Visibility="Collapsed"
-                             Background="Transparent" BorderThickness="0" Padding="4"
-                             SelectionMode="Extended"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
-                             PreviewMouseMove="Items_PreviewMouseMove"
-                             MouseDoubleClick="Items_MouseDoubleClick">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="2" Margin="1">
-                                                <ContentPresenter />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF" />
-                                                </Trigger>
-                                                <Trigger Property="IsSelected" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#4DFFFFFF" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="76" ToolTip="{Binding Path}">
-                                    <Image Source="{Binding Icon}" Width="48" Height="48" Margin="0,2,0,2" />
-                                    <TextBlock Text="{Binding DisplayName}" Foreground="White" FontSize="12"
-                                               TextAlignment="Center" TextWrapping="Wrap"
-                                               TextTrimming="CharacterEllipsis" MaxHeight="34">
-                                        <TextBlock.Effect>
-                                            <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.9" />
-                                        </TextBlock.Effect>
-                                    </TextBlock>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <!-- Portal gardens only: Jardines draws the folder's contents itself. The view
+                         (icons / list / details) is set up in code. -->
+                    <ListView x:Name="ItemsList" Visibility="Collapsed"
+                              Background="Transparent" BorderThickness="0" Padding="4"
+                              SelectionMode="Extended"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="Items_PreviewMouseMove"
+                              MouseDoubleClick="Items_MouseDoubleClick" />
                 </Grid>
+
+                <!-- Drawn after the body so a hidden title can unfold over the top of the icons. -->
+                <Border x:Name="TitleBar" Grid.Row="0" Grid.RowSpan="2" VerticalAlignment="Top" Height="28"
+                        CornerRadius="7,7,0,0"
+                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
+                        MouseEnter="TitleBar_MouseEnter" MouseLeave="TitleBar_MouseLeave">
+                    <Grid x:Name="TitleContent" Margin="10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="TitleLeft" Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition x:Name="TitleRight" Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image x:Name="TitleIconImage" Margin="0,0,6,0" Visibility="Collapsed"
+                                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect x:Name="TitleShadow" ShadowDepth="1" BlurRadius="3" Opacity="0.8" />
+                                </TextBlock.Effect>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock x:Name="LockGlyph" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE72E;" FontSize="11"
+                                   Opacity="0.75" Margin="6,0,0,0" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
     </Border>
