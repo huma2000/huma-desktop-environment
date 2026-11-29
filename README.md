@@ -6,7 +6,7 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features (v0.5)
+## Features (v0.6)
 
 | Feature | How to use it |
 |---|---|
@@ -17,6 +17,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
+| **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
+| **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden or drag its scrollbar. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space to hide or show all gardens and icons. Tray → *Quick-hide on the desktop* switches to Shift/Alt + double-click, plain double-click, or off. When a key is required, Jardines swallows that double-click so other desktop tools don't also react. |
 | **Auto-sort rules** | Right-click a garden → *Auto-sort rules…* (e.g. `.pdf, .docx, folder`). New desktop items that match go straight into that garden. |
@@ -43,10 +45,21 @@ Jardines doesn't keep re-reading every icon. It listens for the change events Ex
 desktop icon list raises (icons added, removed, moved, renamed) and for mouse releases on the
 desktop, then takes one look. A slow poll every few seconds is only a safety net.
 
-**Crash-safe:** if Jardines stops, crashes or is uninstalled, your icons are still normal,
-visible desktop icons, left where they were. Nothing is hidden and no file is ever moved.
-If quick-hide had the desktop icons switched off at the time, the next start switches them
-back on (you can also do it by hand: desktop right-click → View → Show desktop icons).
+Icons a garden isn't showing right now (it's rolled up, or they're scrolled out of view) are
+**parked**: moved to a fixed spot far below every monitor. They're still ordinary desktop
+icons; nobody can see them there.
+
+**Crash-safe:** no file is ever hidden or moved. If Jardines stops, your icons are normal desktop
+icons. Parked icons are always brought back into view:
+
+- when Jardines exits (tray → *Exit*);
+- by a small **watchdog** process (`Jardines.exe --watchdog`) if Jardines crashes or is killed;
+- at the next start, which also brings back any icon it finds at the parking spot.
+
+If quick-hide had the desktop icons switched off, the watchdog or the next start switches them
+back on (you can also do it by hand: desktop right-click → View → Show desktop icons). If both
+Jardines and the watchdog are stopped at once (power cut, signing out while gardens are rolled
+up), starting Jardines once brings the parked icons back.
 
 Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** must be off
 (desktop right-click → View). Jardines offers to turn them off on first start, and shows a
@@ -63,7 +76,8 @@ dotnet run --project src/Jardines
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 `Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
-`%APPDATA%\Jardines\diag.txt`.
+`%APPDATA%\Jardines\diag.txt`. `Jardines.exe --diag-park` checks that this Windows version keeps
+icons parked (it parks one icon for a moment and puts it back exactly where it was).
 
 ## Translations
 
@@ -96,6 +110,8 @@ src/Jardines/
     DesktopHitTest.cs        icon/garden rectangles the mouse hook reads without the UI thread
     DesktopChangeMonitor.cs  Explorer desktop change events (replaces constant polling)
     PortalDrop.cs            copy/move files dropped onto a portal
+    IconParking.cs           parking hidden icons off screen + bringing them back
+    Watchdog.cs              brings parked/hidden icons back if Jardines dies
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots

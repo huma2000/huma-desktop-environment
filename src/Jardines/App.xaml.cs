@@ -5,6 +5,8 @@ namespace Jardines;
 
 public partial class App : Application
 {
+    public const string InstanceMutexName = @"Local\Jardines.SingleInstance";
+
     private Mutex? _mutex;
     private bool _ownsMutex;
     private GardenManager? _manager;
@@ -14,14 +16,26 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Contains(Watchdog.Argument))
+        {
+            Watchdog.Run(e.Args);
+            Shutdown();
+            return;
+        }
         if (e.Args.Contains("--diag"))
         {
             Diagnostics.Run();
             Shutdown();
             return;
         }
+        if (e.Args.Contains("--diag-park"))
+        {
+            Diagnostics.RunParkTest();
+            Shutdown();
+            return;
+        }
 
-        _mutex = new Mutex(true, @"Local\Jardines.SingleInstance", out _ownsMutex);
+        _mutex = new Mutex(true, InstanceMutexName, out _ownsMutex);
         if (!_ownsMutex)
         {
             Shutdown();
@@ -39,6 +53,7 @@ public partial class App : Application
         var config = store.Load();
         Loc.SetLanguage(config.Language);
         _manager = new GardenManager(config, store);
+        Watchdog.Launch(); // before anything gets parked or hidden
         _manager.Start();
 
         _tray = new TrayIcon(_manager);

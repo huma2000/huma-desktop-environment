@@ -67,6 +67,9 @@
   <data name="RollUp" xml:space="preserve"><value>Plegar</value></data>
   <data name="Unroll" xml:space="preserve"><value>Desplegar</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="OverflowMenu" xml:space="preserve"><value>Cuando los iconos no caben</value></data>
+  <data name="OverflowGrow" xml:space="preserve"><value>Agrandar el jardín</value></data>
+  <data name="OverflowScroll" xml:space="preserve"><value>Desplazar</value></data>
   <data name="SortIcons" xml:space="preserve"><value>Ordenar iconos</value></data>
   <data name="SortByName" xml:space="preserve"><value>Por nombre</value></data>
   <data name="SortByType" xml:space="preserve"><value>Por tipo</value></data>

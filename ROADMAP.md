@@ -35,9 +35,14 @@ What Jardines can do today, and what's planned.
 - [x] Loose icons are pushed out of the way when a garden is moved, resized, grown or created over them
 - [x] Lighter polling: Jardines reacts to Explorer's desktop change events and mouse releases, with a slow safety-net poll
 
+## Done in v0.6
+- [x] **Roll-up for standard gardens**, crash-safe: hidden icons are parked off screen (no file is touched) and always brought back on exit, by a watchdog process if Jardines dies, or on the next start
+- [x] **Scrolling gardens** instead of growing (per garden), with the mouse wheel or a scrollbar
+- [x] Hover to peek at a rolled-up standard garden
+
 ## Next up
-- [ ] **Roll-up for standard gardens**, done crash-safely (v0.3 removed it: it relied on hiding files)
-- [ ] **Scrolling gardens** instead of growing, for gardens with many icons
+- [ ] Smooth (pixel) scrolling instead of row by row
+- [ ] Keep parked icons out of Explorer's saved layout when signing out (today they're brought back at the next start)
 
 ## Organization
 - [ ] Richer rules: name patterns, date ranges, file size, regex, rule priority

@@ -42,6 +42,62 @@ internal static class Diagnostics
         {
             sb.AppendLine("ERROR " + ex);
         }
+        Write(sb);
+    }
+
+    /// <summary>
+    /// `Jardines.exe --diag-park`: checks that Explorer keeps an icon parked off screen (what roll-up
+    /// and scrolling rely on). Moves one icon there for a moment and puts it back.
+    /// </summary>
+    public static void RunParkTest()
+    {
+        var sb = new StringBuilder();
+        try
+        {
+            var icons = new DesktopIcons();
+            using var before = icons.Snapshot();
+            if (before is null || before.Icons.Count == 0)
+            {
+                sb.AppendLine("Park test: no desktop icons to test with.");
+            }
+            else
+            {
+                var icon = before.Icons[0];
+                icons.Position(new[] { (icon.Pidl, IconParking.Point) });
+                Thread.Sleep(700);
+                using (var parked = icons.Snapshot())
+                {
+                    var now = parked?.ByName.GetValueOrDefault(icon.Name);
+                    sb.AppendLine($"Park test: asked for {IconParking.Point.X},{IconParking.Point.Y}, got {now?.Position.X},{now?.Position.Y} " +
+                                  $"=> {(now is { } p && IconParking.IsParked(p.Position, before.Spacing) ? "OK" : "FAILED")}");
+
+                    // What the watchdog / exit would do with it (planned only, not applied).
+                    if (parked is not null && now is not null)
+                    {
+                        var display = DisplaySetup.Current();
+                        var anchor = new POINT(display.Primary.Work.Left + 16, display.Primary.Work.Top + 16);
+                        var plan = IconParking.PlanRescue(parked, display, new[] { (now, anchor) }, Array.Empty<RECT>());
+                        var target = plan.Count == 1 ? IconParking.Cell(parked, plan[0].At) : (RECT?)null;
+                        var visible = target is { } t && display.Monitors.Any(m => FreeCells.Inside(t, m.Work));
+                        sb.AppendLine($"Rescue plan: {(target is { } r ? $"{r.Left},{r.Top} (screen)" : "none")} => {(visible ? "OK" : "FAILED")}");
+                    }
+                }
+                icons.Position(new[] { (icon.Pidl, icon.Position) });
+                Thread.Sleep(300);
+                using var after = icons.Snapshot();
+                var back = after?.ByName.GetValueOrDefault(icon.Name)?.Position;
+                sb.AppendLine($"Put back at {back?.X},{back?.Y} (was {icon.Position.X},{icon.Position.Y})");
+            }
+        }
+        catch (Exception ex)
+        {
+            sb.AppendLine("ERROR " + ex);
+        }
+        Write(sb);
+    }
+
+    private static void Write(StringBuilder sb)
+    {
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "diag.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, sb.ToString());

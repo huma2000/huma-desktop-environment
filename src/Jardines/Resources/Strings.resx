@@ -67,6 +67,9 @@ Turn them off now? (Desktop right-click → View. Your icons won't move until yo
   <data name="RollUp" xml:space="preserve"><value>Roll up</value></data>
   <data name="Unroll" xml:space="preserve"><value>Unroll</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="OverflowMenu" xml:space="preserve"><value>When icons don't fit</value></data>
+  <data name="OverflowGrow" xml:space="preserve"><value>Grow the garden</value></data>
+  <data name="OverflowScroll" xml:space="preserve"><value>Scroll</value></data>
   <data name="SortIcons" xml:space="preserve"><value>Sort icons</value></data>
   <data name="SortByName" xml:space="preserve"><value>By name</value></data>
   <data name="SortByType" xml:space="preserve"><value>By type</value></data>

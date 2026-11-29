@@ -9,25 +9,37 @@ namespace Jardines.Services;
 /// </summary>
 public sealed class DesktopHitTest
 {
-    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), hidden: false);
+    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), Array.Empty<(Guid, RECT)>(), hidden: false);
 
     private readonly RECT[] _icons;
     private readonly RECT[] _gardens;
+    private readonly (Guid Garden, RECT Body)[] _scrollables;
     private readonly bool _hidden;
 
     /// <param name="icons">Icon cells.</param>
     /// <param name="gardens">Visible garden windows, including their resize frames.</param>
+    /// <param name="scrollables">Bodies of gardens that scroll (the mouse wheel over them scrolls).</param>
     /// <param name="hidden">Quick-hide has the gardens and icons hidden.</param>
-    public DesktopHitTest(RECT[] icons, RECT[] gardens, bool hidden)
+    public DesktopHitTest(RECT[] icons, RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden)
     {
         _icons = icons;
         _gardens = gardens;
+        _scrollables = scrollables;
         _hidden = hidden;
     }
 
-    public DesktopHitTest WithGardens(RECT[] gardens, bool hidden) => new(_icons, gardens, hidden);
+    public DesktopHitTest WithGardens(RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden) => new(_icons, gardens, scrollables, hidden);
 
-    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _hidden);
+    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _scrollables, _hidden);
+
+    /// <summary>The scrolling garden whose body is under this point, if any.</summary>
+    public Guid? ScrollableAt(POINT p)
+    {
+        if (_hidden) return null;
+        foreach (var (id, r) in _scrollables)
+            if (p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom) return id;
+        return null;
+    }
 
     /// <summary>Is there a desktop icon under this point?</summary>
     public bool IsIconAt(POINT p) => !_hidden && Any(_icons, p);

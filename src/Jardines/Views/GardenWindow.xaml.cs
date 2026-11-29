@@ -36,6 +36,8 @@ public partial class GardenWindow : Window
     public const double MinGardenWidthDip = 120;
     public const double MinGardenHeightDip = 80;
     private const double CollapsedHeight = TitleDip + 2 + 2 * HitFrameDip;
+    /// <summary>Width kept free at the right of a scrolling garden's body for its scrollbar.</summary>
+    public const double ScrollBarDip = 12;
 
     private static readonly (string Key, string Hex)[] Palette =
     {
@@ -51,6 +53,10 @@ public partial class GardenWindow : Window
     private bool _collapsedView;
     private Point? _dragStart;
     private int _refreshVersion;
+    private bool _constructed;
+    private DispatcherTimer? _hoverWatch;
+    private int _hoverOutsideTicks;
+    private int _scrollFirst, _scrollShown, _scrollTotal;
 
     public GardenWindow(GardenModel model, GardenManager manager)
     {
@@ -60,7 +66,7 @@ public partial class GardenWindow : Window
         ItemsList.ItemsSource = _items;
         ItemsList.Visibility = IsPortal ? Visibility.Visible : Visibility.Collapsed;
         Root.ContextMenu = new ContextMenu();
-        Root.ContextMenu.Closed += (_, _) => { if (!IsMouseOver) CollapseHover(); };
+        Root.ContextMenu.Closed += (_, _) => { if (!IsMouseOver) OnPointerLeft(); };
 
         ApplyAppearance();
         ApplyRollState();
@@ -71,11 +77,19 @@ public partial class GardenWindow : Window
         LocationChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
         SizeChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
         IsVisibleChanged += (_, _) => _manager.OnGardenGeometryChanged(this);
+        ScrollTrack.SizeChanged += (_, _) => UpdateScrollThumb();
+        _constructed = true;
     }
 
     public GardenModel Model { get; }
 
     private bool IsPortal => Model.Kind == GardenKind.Portal;
+
+    /// <summary>Showing only the title bar right now (rolled up and not being peeked at).</summary>
+    public bool IsCollapsedView => _collapsedView;
+
+    /// <summary>Highest first row a scrolling garden can show.</summary>
+    public int ScrollMaxRow => Math.Max(0, _scrollTotal - _scrollShown);
 
     /// <summary>Height in DIPs when not rolled up (comes from the active display layout).</summary>
     public double ExpandedHeight { get; set; } = 230;
@@ -204,15 +218,23 @@ public partial class GardenWindow : Window
 
     private void ApplyRollState()
     {
-        _collapsedView = IsPortal && Model.IsRolledUp && !_hoverExpanded;
+        var collapsed = Model.IsRolledUp && !_hoverExpanded;
+        var changed = collapsed != _collapsedView;
+        _collapsedView = collapsed;
         Body.Visibility = _collapsedView ? Visibility.Collapsed : Visibility.Visible;
         TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
         Height = VisibleHeightDip;
+
+        // A standard garden's icons are parked while it's rolled up: lay them out right away rather
+        // than leave them floating below the title bar until the next look at the desktop.
+        if (changed && _constructed && !IsPortal) _manager.RequestLayout(Model);
     }
 
     private void ToggleRoll()
     {
         Model.IsRolledUp = !Model.IsRolledUp;
+        // While it was rolled up, Explorer may have put new icons where its icons go back to.
+        if (!Model.IsRolledUp && !IsPortal) _manager.PushAsideSoon(Model);
         _hoverExpanded = false;
         ApplyRollState();
         _manager.RequestSave();
@@ -220,36 +242,128 @@ public partial class GardenWindow : Window
 
     private void ExpandHover()
     {
-        if (!IsPortal || !Model.IsRolledUp || _hoverExpanded) return;
+        if (!Model.IsRolledUp || _hoverExpanded) return;
         _hoverExpanded = true;
         ApplyRollState();
     }
 
     private void CollapseHover()
     {
+        _hoverWatch?.Stop();
         if (!_hoverExpanded) return;
         _hoverExpanded = false;
         ApplyRollState();
     }
 
-    private void OnMouseEnterWindow(object sender, MouseEventArgs e) => ExpandHover();
+    private void OnMouseEnterWindow(object sender, MouseEventArgs e)
+    {
+        _hoverOutsideTicks = 0;
+        ExpandHover();
+    }
 
-    private void OnMouseLeaveWindow(object sender, MouseEventArgs e)
+    private void OnMouseLeaveWindow(object sender, MouseEventArgs e) => OnPointerLeft();
+
+    private void OnPointerLeft()
     {
         if (Root.ContextMenu?.IsOpen == true) return;
-        CollapseHover();
+        if (IsPortal)
+        {
+            CollapseHover();
+            return;
+        }
+        // A standard garden's body is click-through, so the window "loses" the mouse as soon as it
+        // moves from the title onto the icons. Watch the cursor against the garden's area instead.
+        if (!_hoverExpanded) return;
+        _hoverOutsideTicks = 0;
+        if (_hoverWatch is null)
+        {
+            _hoverWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            _hoverWatch.Tick += (_, _) => WatchHover();
+        }
+        _hoverWatch.Start();
+    }
+
+    private void WatchHover()
+    {
+        if (!_hoverExpanded)
+        {
+            _hoverWatch?.Stop();
+            return;
+        }
+        if (GetCursorPos(out var p) && GardenRectPx is { } r && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom)
+        {
+            _hoverOutsideTicks = 0;
+            return;
+        }
+        // Keep it open while an icon is being dragged out of it or one of its icons has a menu open.
+        if (IsKeyDown(VK_LBUTTON) || IsKeyDown(VK_RBUTTON) || IsWindowVisible(FindWindow("#32768", null))) return;
+        if (++_hoverOutsideTicks >= 2) CollapseHover();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ClickCount == 2)
         {
-            if (IsPortal) ToggleRoll();
+            ToggleRoll();
             e.Handled = true;
             return;
         }
         try { DragMove(); }
         catch (InvalidOperationException) { /* mouse already released */ }
+    }
+
+    // ------------------------------------------------------------ scrolling (standard gardens)
+
+    /// <summary>Shows where a scrolling garden is: first row shown, rows that fit, rows in total.</summary>
+    public void SetScrollState(int first, int shown, int total)
+    {
+        (_scrollFirst, _scrollShown, _scrollTotal) = (first, shown, total);
+        ScrollTrack.Visibility = shown > 0 && total > shown ? Visibility.Visible : Visibility.Collapsed;
+        UpdateScrollThumb();
+    }
+
+    private void UpdateScrollThumb()
+    {
+        if (ScrollTrack.Visibility != Visibility.Visible || _scrollTotal <= 0) return;
+        var track = ScrollTrack.ActualHeight;
+        var thumb = Math.Min(track, Math.Max(18, track * _scrollShown / _scrollTotal));
+        var max = ScrollMaxRow;
+        ScrollThumb.Height = thumb;
+        ScrollThumb.Margin = new Thickness(0, max > 0 ? (track - thumb) * _scrollFirst / max : 0, 0, 0);
+    }
+
+    private void ScrollToPointer(MouseEventArgs e)
+    {
+        var track = ScrollTrack.ActualHeight;
+        var thumb = ScrollThumb.ActualHeight;
+        if (track <= thumb) return;
+        var fraction = Math.Clamp((e.GetPosition(ScrollTrack).Y - thumb / 2) / (track - thumb), 0, 1);
+        _manager.ScrollTo(Model, (int)Math.Round(fraction * ScrollMaxRow));
+    }
+
+    private void ScrollTrack_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        ScrollTrack.CaptureMouse();
+        ScrollToPointer(e);
+        e.Handled = true;
+    }
+
+    private void ScrollTrack_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (ScrollTrack.IsMouseCaptured) ScrollToPointer(e);
+    }
+
+    private void ScrollTrack_MouseUp(object sender, MouseButtonEventArgs e) => ScrollTrack.ReleaseMouseCapture();
+
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    {
+        // Over the title or the scrollbar; over the icons, the mouse hook passes the wheel on.
+        if (!IsPortal && Model.Overflow == GardenOverflow.Scroll)
+        {
+            _manager.ScrollWheel(Model.Id, e.Delta);
+            e.Handled = true;
+        }
+        base.OnMouseWheel(e);
     }
 
     // ------------------------------------------------------------ portal items
@@ -442,13 +556,20 @@ public partial class GardenWindow : Window
                 Math.Abs(Model.Opacity - v) < 0.01);
         menu.Items.Add(opacity);
 
+        Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
         if (IsPortal)
         {
-            Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
             Add(menu, Loc.Get("OpenFolder"), () => Open(Model.PortalPath!));
         }
         else
         {
+            var overflow = new MenuItem { Header = Loc.Get("OverflowMenu") };
+            Add(overflow, Loc.Get("OverflowGrow"), () => _manager.SetOverflow(Model, GardenOverflow.Grow),
+                Model.Overflow == GardenOverflow.Grow);
+            Add(overflow, Loc.Get("OverflowScroll"), () => _manager.SetOverflow(Model, GardenOverflow.Scroll),
+                Model.Overflow == GardenOverflow.Scroll);
+            menu.Items.Add(overflow);
+
             var sort = new MenuItem { Header = Loc.Get("SortIcons") };
             Add(sort, Loc.Get("SortByName"), () => SortBy(p => Path.GetFileName(p).ToLowerInvariant()));
             Add(sort, Loc.Get("SortByType"), () => SortBy(p =>

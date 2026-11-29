@@ -25,6 +25,15 @@ public enum GardenKind
     Portal,
 }
 
+/// <summary>What a standard garden does when its icons don't fit.</summary>
+public enum GardenOverflow
+{
+    /// <summary>Grow taller (up to the bottom of the screen).</summary>
+    Grow,
+    /// <summary>Keep its size and scroll; icons scrolled out of view are parked off screen.</summary>
+    Scroll,
+}
+
 public enum QuickHideTrigger
 {
     Off,
@@ -50,8 +59,17 @@ public sealed class GardenModel
     /// <summary>The display setup the user last moved/resized this garden in; used to derive new ones.</summary>
     public string? LastLayout { get; set; }
 
-    /// <summary>Portal gardens only: collapsed to the title bar.</summary>
+    /// <summary>
+    /// Collapsed to the title bar; hovering peeks at the contents. A standard garden's icons are
+    /// parked off screen meanwhile (see <c>IconParking</c>).
+    /// </summary>
     public bool IsRolledUp { get; set; }
+
+    /// <summary>Standard gardens: grow or scroll when the icons don't fit.</summary>
+    public GardenOverflow Overflow { get; set; } = GardenOverflow.Grow;
+
+    /// <summary>Standard gardens that scroll: the first icon row shown.</summary>
+    public int ScrollRow { get; set; }
 
     public string Color { get; set; } = "#202020";
     /// <summary>Background opacity, 0..1. Icons and text stay opaque.</summary>
@@ -69,7 +87,7 @@ public sealed class GardenModel
 
 public sealed class AppConfig
 {
-    public int Version { get; set; } = 5;
+    public int Version { get; set; } = 6;
 
     /// <summary>UI language code ("en", "es") or "auto" to follow Windows.</summary>
     public string Language { get; set; } = "auto";
@@ -88,6 +106,12 @@ public sealed class AppConfig
     /// the next start switches them back on.
     /// </summary>
     public bool IconsHiddenByJardines { get; set; }
+
+    /// <summary>
+    /// True while some icons are parked off screen (rolled-up or scrolled gardens). If Jardines
+    /// stops without bringing them back, the watchdog or the next start does.
+    /// </summary>
+    public bool IconsParkedByJardines { get; set; }
 
     public List<GardenModel> Gardens { get; set; } = new();
 

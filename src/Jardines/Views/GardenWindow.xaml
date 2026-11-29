@@ -48,6 +48,15 @@
                                TextWrapping="Wrap" TextAlignment="Center" Margin="12"
                                IsHitTestVisible="False" Visibility="Collapsed" />
 
+                    <!-- Standard gardens that scroll: the icons are real desktop icons, so this is
+                         drawn above them; the only part of the body that takes the mouse. -->
+                    <Border x:Name="ScrollTrack" Width="7" HorizontalAlignment="Right" Margin="0,4,3,4"
+                            Background="#26FFFFFF" CornerRadius="3.5" Visibility="Collapsed" Panel.ZIndex="1"
+                            MouseLeftButtonDown="ScrollTrack_MouseDown" MouseMove="ScrollTrack_MouseMove"
+                            MouseLeftButtonUp="ScrollTrack_MouseUp">
+                        <Border x:Name="ScrollThumb" VerticalAlignment="Top" Background="#B0FFFFFF" CornerRadius="3.5" />
+                    </Border>
+
                     <!-- Portal gardens only: Jardines draws the folder's contents itself. -->
                     <ListBox x:Name="ItemsList" Visibility="Collapsed"
                              Background="Transparent" BorderThickness="0" Padding="4"

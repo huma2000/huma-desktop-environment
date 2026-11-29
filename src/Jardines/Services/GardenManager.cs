@@ -26,18 +26,23 @@ public sealed class GardenManager
 
     private sealed record GardenView(GardenWindow Window, Backdrop Backdrop);
 
-    /// <summary>Grid of icon cells inside a garden body, in desktop-view coordinates.</summary>
-    private readonly record struct GardenGrid(RECT Body, int Cols, int CellW, int CellH, int OffsetX)
+    /// <summary>
+    /// Grid of icon cells inside a garden body, in desktop-view coordinates. It shows the icons
+    /// from index <see cref="First"/>, at most <see cref="Capacity"/> of them (a scrolling garden).
+    /// </summary>
+    private readonly record struct GardenGrid(RECT Body, int Cols, int CellW, int CellH, int OffsetX, int First, int Capacity)
     {
         public bool Contains(POINT p) => p.X >= Body.Left && p.X < Body.Right && p.Y >= Body.Top && p.Y < Body.Bottom;
 
+        /// <summary>Position of the i-th shown cell (0 = top-left of the body).</summary>
         public POINT Slot(int i) => new(Body.Left + OffsetX + i % Cols * CellW, Body.Top + i / Cols * CellH);
 
+        /// <summary>Index in the garden's icon order for a drop at this point.</summary>
         public int IndexAt(POINT center, int count)
         {
             var col = Math.Clamp((center.X - Body.Left - OffsetX) / CellW, 0, Cols - 1);
             var row = Math.Max(0, (center.Y - Body.Top) / CellH);
-            return Math.Clamp(row * Cols + col, 0, count);
+            return Math.Clamp(First + row * Cols + col, 0, count);
         }
     }
 
@@ -50,6 +55,10 @@ public sealed class GardenManager
     /// <summary>Where every icon was at the previous poll (to spot icons the user just moved).</summary>
     private Dictionary<string, POINT> _lastSeen = new(Names);
     private readonly HashSet<Guid> _layoutSoon = new();
+    /// <summary>Grouped icons Jardines keeps parked off screen right now.</summary>
+    private readonly HashSet<string> _parked = new(Names);
+    /// <summary>Where to bring back icons of a garden that was just deleted (screen px).</summary>
+    private readonly Dictionary<string, POINT> _rescueAnchors = new(Names);
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private readonly DispatcherTimer _displayTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
     /// <summary>Safety net only: changes normally arrive as desktop events or mouse-ups (see <see cref="RequestPoll"/>).</summary>
@@ -277,13 +286,20 @@ public sealed class GardenManager
     /// <summary>Deletes a garden. Its icons stay on the desktop exactly where they are.</summary>
     public void DeleteGarden(GardenModel f)
     {
-        foreach (var name in f.Items) _expected.Remove(name);
+        var anchor = AnchorOf(f);
+        foreach (var name in f.Items)
+        {
+            _expected.Remove(name);
+            // Parked icons become loose; the next poll brings them back where the garden was.
+            if (_parked.Remove(name) && anchor is { } a) _rescueAnchors[name] = a;
+        }
         Config.Gardens.Remove(f);
         if (_views.Remove(f.Id, out var v))
         {
             v.Backdrop.Destroy();
             v.Window.Close();
         }
+        RequestPoll(); // bring its parked icons back now
         RequestSave();
     }
 
@@ -382,6 +398,9 @@ public sealed class GardenManager
         Poll();
     }
 
+    /// <summary>Loose icons under this garden get moved out of its way at the next look.</summary>
+    public void PushAsideSoon(GardenModel f) => _pushSoon.Add(f.Id);
+
     public void RequestLayout(GardenModel f)
     {
         _layoutSoon.Add(f.Id);
@@ -436,39 +455,44 @@ public sealed class GardenManager
         _changes.EnsureAttached(snap.ListView); // re-subscribes after an Explorer restart
         _snapshot?.Dispose();
         _snapshot = snap;
-        _hitTest = _hitTest.WithIcons(snap.Icons.Select(i => new RECT
-        {
-            Left = snap.Origin.X + i.Position.X,
-            Top = snap.Origin.Y + i.Position.Y,
-            Right = snap.Origin.X + i.Position.X + snap.Spacing.X,
-            Bottom = snap.Origin.Y + i.Position.Y + snap.Spacing.Y,
-        }).ToArray());
+        _hitTest = _hitTest.WithIcons(snap.Icons.Select(i => IconParking.Cell(snap, i.Position)).ToArray());
 
         // With "Auto arrange" on, Explorer moves icons back as soon as we place them; don't fight it.
         ArrangeBlocked = _icons.GetArrangeFlags()?.AutoArrange == true;
         if (ArrangeBlocked) return;
 
+        // Expanded standard gardens have a grid of icon cells; rolled-up ones park all their icons.
         var grids = new Dictionary<GardenModel, GardenGrid>();
+        var rolledUp = new HashSet<GardenModel>();
         foreach (var v in _views.Values)
-            if (v.Window.Model.Kind == GardenKind.Standard && TryGetGrid(v.Window, snap, out var g))
-                grids[v.Window.Model] = g;
+        {
+            var w = v.Window;
+            if (w.Model.Kind != GardenKind.Standard || !w.IsVisible) continue;
+            if (w.IsCollapsedView) rolledUp.Add(w.Model);
+            else if (TryGetGrid(w, snap, out var g)) grids[w.Model] = g;
+        }
+        var shown = grids.Keys.Concat(rolledUp).ToList();
 
         var dirty = new HashSet<GardenModel>();
         if (_layoutAll)
         {
-            dirty.UnionWith(grids.Keys);
+            dirty.UnionWith(shown);
             _layoutAll = false;
         }
         else
         {
             foreach (var icon in snap.Icons) Reconcile(icon, snap, grids, dirty);
         }
-        foreach (var f in grids.Keys.Where(f => _layoutSoon.Contains(f.Id))) dirty.Add(f);
+        foreach (var f in shown.Where(f => _layoutSoon.Contains(f.Id))) dirty.Add(f);
         _layoutSoon.Clear();
 
         var moved = false;
         foreach (var f in dirty)
+        {
             if (grids.TryGetValue(f, out var g)) moved |= Layout(f, g, snap, force: false);
+            else if (rolledUp.Contains(f)) moved |= Layout(f, null, snap, force: false);
+        }
+        moved |= RescueOrphans(snap);
 
         if (_pushSoon.Count > 0)
         {
@@ -477,6 +501,12 @@ public sealed class GardenManager
         }
         // Check that the moves landed (and retry the ones that didn't) without waiting for the safety-net poll.
         if (moved && !_followUpTimer.IsEnabled) _followUpTimer.Start();
+
+        if (_parked.Count == 0 && Config.IconsParkedByJardines)
+        {
+            Config.IconsParkedByJardines = false;
+            RequestSave();
+        }
 
         _lastSeen = new Dictionary<string, POINT>(Names);
         foreach (var i in snap.Icons) _lastSeen[i.Name] = i.Position;
@@ -498,6 +528,14 @@ public sealed class GardenManager
             // happens to be moved over stay loose.
             var justMoved = !_lastSeen.TryGetValue(icon.Name, out var before) || !SamePlace(before, icon.Position, 2);
             if (target is not null && justMoved) Insert(target, icon.Name, grids[target], center, snap, dirty);
+            return;
+        }
+
+        if (_parked.Contains(icon.Name))
+        {
+            // Nobody drags an icon they can't see: if a parked icon is back in view, Explorer moved
+            // it (e.g. after a display change). Park it again; it stays in its garden.
+            if (!IconParking.IsParked(icon.Position, snap.Spacing)) dirty.Add(member);
             return;
         }
 
@@ -537,7 +575,15 @@ public sealed class GardenManager
         dirty.Add(f);
     }
 
-    private static void RemoveName(GardenModel f, string name) => f.Items.RemoveAll(n => Names.Equals(n, name));
+    /// <summary>
+    /// Takes an icon out of a garden. If it was parked, it's now a loose icon at the parking spot,
+    /// and the next poll brings it back into view (see <see cref="RescueOrphans"/>).
+    /// </summary>
+    private void RemoveName(GardenModel f, string name)
+    {
+        f.Items.RemoveAll(n => Names.Equals(n, name));
+        _parked.Remove(name);
+    }
 
     private static bool SamePlace(POINT a, POINT b, int tolX, int? tolY = null) =>
         Math.Abs(a.X - b.X) <= tolX && Math.Abs(a.Y - b.Y) <= (tolY ?? tolX);
@@ -545,40 +591,78 @@ public sealed class GardenManager
     private bool TryGetGrid(GardenWindow w, IconSnapshot snap, out GardenGrid grid)
     {
         grid = default;
-        if (!w.IsVisible || w.GardenRectPx is not { } r || snap.Spacing.X <= 0 || snap.Spacing.Y <= 0) return false;
+        var sp = snap.Spacing;
+        if (!w.IsVisible || w.GardenRectPx is not { } r || sp.X <= 0 || sp.Y <= 0) return false;
 
+        var f = w.Model;
+        var scroll = f.Overflow == GardenOverflow.Scroll;
         var pad = (int)Math.Round(BodyPaddingDip * w.Scale);
         var body = new RECT
         {
             Left = r.Left + pad - snap.Origin.X,
             Top = r.Top + w.TitlePx + pad - snap.Origin.Y,
-            Right = r.Right - pad - snap.Origin.X,
+            Right = r.Right - pad - snap.Origin.X - (scroll ? (int)Math.Round(GardenWindow.ScrollBarDip * w.Scale) : 0),
             Bottom = r.Bottom - pad - snap.Origin.Y,
         };
         if (body.Width <= 0) return false;
 
-        var cols = Math.Max(1, body.Width / snap.Spacing.X);
-        grid = new GardenGrid(body, cols, snap.Spacing.X, snap.Spacing.Y, Math.Max(0, (body.Width - cols * snap.Spacing.X) / 2));
+        var cols = Math.Max(1, body.Width / sp.X);
+        var first = 0;
+        var capacity = int.MaxValue;
+        if (scroll)
+        {
+            var rowsShown = Math.Max(1, body.Height / sp.Y);
+            var rowsTotal = (f.Items.Count(snap.ByName.ContainsKey) + cols - 1) / cols;
+            f.ScrollRow = Math.Clamp(f.ScrollRow, 0, Math.Max(0, rowsTotal - rowsShown));
+            first = f.ScrollRow * cols;
+            capacity = rowsShown * cols;
+        }
+        grid = new GardenGrid(body, cols, sp.X, sp.Y, Math.Max(0, (body.Width - cols * sp.X) / 2), first, capacity);
         return true;
     }
 
-    /// <summary>Puts a garden's icons on its grid, in order, and grows the garden if they don't fit.</summary>
+    /// <summary>
+    /// Puts a garden's icons on its grid, in order. Icons it can't show right now (rolled up, or
+    /// scrolled out of view) are parked off screen. A garden that grows gets taller if they don't fit.
+    /// </summary>
+    /// <param name="grid">Null for a rolled-up garden: every icon is parked.</param>
     /// <returns>true if any icon had to be moved.</returns>
-    private bool Layout(GardenModel f, GardenGrid grid, IconSnapshot snap, bool force)
+    private bool Layout(GardenModel f, GardenGrid? grid, IconSnapshot snap, bool force)
     {
         var present = f.Items.Where(snap.ByName.ContainsKey).Select(n => snap.ByName[n]).ToList();
         var moves = new List<(IntPtr, POINT)>();
+        var parking = false;
         for (var i = 0; i < present.Count; i++)
         {
-            var slot = grid.Slot(i);
-            _expected[present[i].Name] = slot;
-            if (force || !SamePlace(present[i].Position, slot, 0)) moves.Add((present[i].Pidl, slot));
+            var icon = present[i];
+            if (grid is { } g && i >= g.First && i - g.First < g.Capacity)
+            {
+                var slot = g.Slot(i - g.First);
+                _expected[icon.Name] = slot;
+                _parked.Remove(icon.Name);
+                if (force || !SamePlace(icon.Position, slot, 0)) moves.Add((icon.Pidl, slot));
+            }
+            else
+            {
+                _expected[icon.Name] = IconParking.Point;
+                _parked.Add(icon.Name);
+                parking = true;
+                if (!IconParking.IsParked(icon.Position, snap.Spacing)) moves.Add((icon.Pidl, IconParking.Point));
+            }
+        }
+
+        if (parking && !Config.IconsParkedByJardines)
+        {
+            // Written before the first icon goes off screen, so a crash right after is still recovered.
+            Config.IconsParkedByJardines = true;
+            SaveNow();
         }
         _icons.Position(moves);
+        UpdateScrollBar(f, grid, present.Count);
 
-        if (force || present.Count == 0) return moves.Count > 0;
-        var rows = (present.Count + grid.Cols - 1) / grid.Cols;
-        var missing = rows * grid.CellH - grid.Body.Height;
+        if (force || grid is not { } gg || present.Count == 0 || f.Overflow != GardenOverflow.Grow) return moves.Count > 0;
+        var rows = (present.Count + gg.Cols - 1) / gg.Cols;
+        var missing = rows * gg.CellH - gg.Body.Height;
         if (missing > 0) Grow(f, missing);
         return moves.Count > 0;
     }
@@ -600,9 +684,111 @@ public sealed class GardenManager
 
     private void LiveLayout()
     {
-        if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard) return;
+        if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard || w.IsCollapsedView) return;
         if (TryGetGrid(w, _snapshot, out var g)) Layout(w.Model, g, _snapshot, force: true);
     }
+
+    // ---------------------------------------------------------------- scrolling
+
+    /// <summary>Wheel movement not yet turned into whole rows, per garden (smooth wheels send small steps).</summary>
+    private readonly Dictionary<Guid, int> _wheel = new();
+
+    private void UpdateScrollBar(GardenModel f, GardenGrid? grid, int count)
+    {
+        if (!_views.TryGetValue(f.Id, out var v)) return;
+        if (f.Overflow == GardenOverflow.Scroll && grid is { } g)
+            v.Window.SetScrollState(f.ScrollRow, g.Capacity / g.Cols, (count + g.Cols - 1) / g.Cols);
+        else
+            v.Window.SetScrollState(0, 0, 0);
+    }
+
+    /// <summary>Mouse wheel over a scrolling garden (from the hook or from the garden's own window).</summary>
+    public void ScrollWheel(Guid gardenId, int delta)
+    {
+        if (Config.Gardens.FirstOrDefault(g => g.Id == gardenId) is not { } f) return;
+        var total = _wheel.GetValueOrDefault(gardenId) + delta;
+        var notches = total / 120; // one row per notch
+        _wheel[gardenId] = total - notches * 120;
+        if (notches != 0) ScrollTo(f, f.ScrollRow - notches);
+    }
+
+    /// <summary>Shows the given icon row at the top of a scrolling garden.</summary>
+    public void ScrollTo(GardenModel f, int row)
+    {
+        if (f.Overflow != GardenOverflow.Scroll || !_views.TryGetValue(f.Id, out var v)) return;
+        row = Math.Clamp(row, 0, v.Window.ScrollMaxRow);
+        if (row == f.ScrollRow) return;
+        f.ScrollRow = row;
+        RequestLayout(f);
+        RequestSave();
+    }
+
+    public void SetOverflow(GardenModel f, GardenOverflow overflow)
+    {
+        if (f.Overflow == overflow) return;
+        f.Overflow = overflow;
+        f.ScrollRow = 0;
+        PublishGardenRects();
+        RequestLayout(f);
+        RequestSave();
+    }
+
+    // ---------------------------------------------------------------- parked icons
+
+    /// <summary>
+    /// Brings back icons at the parking spot that no garden is keeping there: left over from a
+    /// crash, a deleted garden, a restored snapshot, or an icon taken out of a garden.
+    /// </summary>
+    private bool RescueOrphans(IconSnapshot snap)
+    {
+        var orphans = snap.Icons
+            .Where(i => IconParking.IsParked(i.Position, snap.Spacing) && FindGardenContaining(i.Name) is null)
+            .ToList();
+        if (orphans.Count == 0) return false;
+
+        var fallback = DefaultRescueAnchor();
+        var plan = orphans.Select(i => (i, _rescueAnchors.GetValueOrDefault(i.Name, fallback))).ToList();
+        var keepClear = _views.Values.Where(v => v.Window.IsVisible).Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
+        var moves = IconParking.PlanRescue(snap, _display, plan, keepClear);
+        foreach (var i in orphans)
+        {
+            _parked.Remove(i.Name);
+            _expected.Remove(i.Name);
+            _rescueAnchors.Remove(i.Name);
+        }
+        _icons.Position(moves);
+        return moves.Count > 0;
+    }
+
+    /// <summary>
+    /// Puts every parked icon back in view. Jardines is exiting, so gardens won't be drawn and don't
+    /// need to be kept clear; each icon lands as close to its garden as there's room for.
+    /// </summary>
+    private void UnparkAll()
+    {
+        if (!Config.IconsParkedByJardines && _parked.Count == 0) return;
+        using var snap = _icons.Snapshot();
+        if (snap is null) return; // Explorer isn't there; the watchdog or the next start does it
+
+        var fallback = DefaultRescueAnchor();
+        var plan = snap.Icons
+            .Where(i => IconParking.IsParked(i.Position, snap.Spacing))
+            .Select(i => (i, FindGardenContaining(i.Name) is { } f ? AnchorOf(f) ?? fallback : fallback))
+            .ToList();
+        _icons.Position(IconParking.PlanRescue(snap, _display, plan, Array.Empty<RECT>()));
+        _parked.Clear();
+        Config.IconsParkedByJardines = false;
+    }
+
+    /// <summary>Screen point at the top-left of a garden's body.</summary>
+    private POINT? AnchorOf(GardenModel f)
+    {
+        if (!_views.TryGetValue(f.Id, out var v) || v.Window.GardenRectPx is not { } r) return null;
+        var pad = (int)Math.Round(BodyPaddingDip * v.Window.Scale);
+        return new POINT(r.Left + pad, r.Top + v.Window.TitlePx + pad);
+    }
+
+    private POINT DefaultRescueAnchor() => new(_display.Primary.Work.Left + 16, _display.Primary.Work.Top + 16);
 
     // ---------------------------------------------------------------- pushing loose icons aside
 
@@ -622,17 +808,11 @@ public sealed class GardenManager
         if (pushers.Count == 0) return false;
         var gardens = visible.Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
 
-        RECT Cell(POINT pos) => new()
-        {
-            Left = snap.Origin.X + pos.X,
-            Top = snap.Origin.Y + pos.Y,
-            Right = snap.Origin.X + pos.X + sp.X,
-            Bottom = snap.Origin.Y + pos.Y + sp.Y,
-        };
+        RECT Cell(POINT pos) => IconParking.Cell(snap, pos);
         static POINT Center(RECT r) => new((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
 
         var toPush = snap.Icons
-            .Where(i => FindGardenContaining(i.Name) is null && pushers.Any(g => Contains(g, Center(Cell(i.Position)))))
+            .Where(i => FindGardenContaining(i.Name) is null && pushers.Any(g => FreeCells.Contains(g, Center(Cell(i.Position)))))
             .OrderBy(i => i.Position.Y).ThenBy(i => i.Position.X)
             .ToList();
         if (toPush.Count == 0) return false;
@@ -645,51 +825,13 @@ public sealed class GardenManager
         var moves = new List<(IntPtr, POINT)>();
         foreach (var icon in toPush)
         {
-            if (FindFreeCell(icon.Position, sp, Cell, gardens, occupied) is not { } pos) continue;
+            if (FreeCells.Find(icon.Position, sp, Cell, _display.Monitors, gardens, occupied) is not { } pos) continue;
             moves.Add((icon.Pidl, pos));
             occupied.Add(Cell(pos));
         }
         _icons.Position(moves);
         return moves.Count > 0;
     }
-
-    /// <summary>
-    /// The nearest icon position (stepping in whole icon cells from <paramref name="from"/>) that is
-    /// fully on a monitor's work area and clear of gardens and other icons.
-    /// </summary>
-    private POINT? FindFreeCell(POINT from, POINT sp, Func<POINT, RECT> cell, List<RECT> gardens, List<RECT> occupied)
-    {
-        const int maxRings = 60;
-        for (var ring = 1; ring <= maxRings; ring++)
-        {
-            POINT? best = null;
-            var bestDist = long.MaxValue;
-            for (var dy = -ring; dy <= ring; dy++)
-            {
-                for (var dx = -ring; dx <= ring; dx++)
-                {
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != ring) continue; // ring perimeter only
-                    var pos = new POINT(from.X + dx * sp.X, from.Y + dy * sp.Y);
-                    var r = cell(pos);
-                    if (!_display.Monitors.Any(m => Inside(r, m.Work))) continue;
-                    if (gardens.Any(g => Intersects(g, r)) || occupied.Any(o => Intersects(o, r))) continue;
-
-                    var dist = (long)dx * dx * sp.X * sp.X + (long)dy * dy * sp.Y * sp.Y;
-                    if (dist < bestDist) (best, bestDist) = (pos, dist);
-                }
-            }
-            if (best is not null) return best;
-        }
-        return null;
-    }
-
-    private static bool Contains(RECT r, POINT p) => p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
-
-    private static bool Inside(RECT inner, RECT outer) =>
-        inner.Left >= outer.Left && inner.Top >= outer.Top && inner.Right <= outer.Right && inner.Bottom <= outer.Bottom;
-
-    private static bool Intersects(RECT a, RECT b) =>
-        a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom;
 
     // ---------------------------------------------------------------- drawing new gardens
 
@@ -721,7 +863,7 @@ public sealed class GardenManager
         if (_snapshot is { } snap)
         {
             var inside = snap.Icons
-                .Where(i => FindGardenContaining(i.Name) is null && Contains(drawn, new POINT(
+                .Where(i => FindGardenContaining(i.Name) is null && FreeCells.Contains(drawn, new POINT(
                     snap.Origin.X + i.Position.X + snap.Spacing.X / 2,
                     snap.Origin.Y + i.Position.Y + snap.Spacing.Y / 2)))
                 .OrderBy(i => i.Position.Y).ThenBy(i => i.Position.X)
@@ -745,9 +887,20 @@ public sealed class GardenManager
     private void PublishGardenRects()
     {
         var rects = new List<RECT>(_views.Count);
+        var scrollables = new List<(Guid, RECT)>();
         foreach (var v in _views.Values)
-            if (v.Window.IsVisible && GetWindowRect(v.Window.Hwnd, out var r)) rects.Add(r);
-        _hitTest = _hitTest.WithGardens(rects.ToArray(), GardensHidden);
+        {
+            var w = v.Window;
+            if (!w.IsVisible || !GetWindowRect(w.Hwnd, out var r)) continue;
+            rects.Add(r);
+            if (w.Model.Kind == GardenKind.Standard && w.Model.Overflow == GardenOverflow.Scroll &&
+                !w.IsCollapsedView && w.GardenRectPx is { } body)
+            {
+                body.Top += w.TitlePx;
+                scrollables.Add((w.Model.Id, body));
+            }
+        }
+        _hitTest = _hitTest.WithGardens(rects.ToArray(), scrollables.ToArray(), GardensHidden);
     }
 
     // ---------------------------------------------------------------- items
@@ -835,6 +988,7 @@ public sealed class GardenManager
         f.Items[f.Items.FindIndex(n => Names.Equals(n, oldPath))] = newPath;
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
+        if (_parked.Remove(oldPath)) _parked.Add(newPath);
         RequestSave();
     }
 
@@ -893,10 +1047,12 @@ public sealed class GardenManager
         cfg.Language = Config.Language;
         cfg.HiddenByJardines = null;
         cfg.IconsHiddenByJardines = false;
+        cfg.IconsParkedByJardines = Config.IconsParkedByJardines || _parked.Count > 0;
         Config = cfg;
 
         if (GardensHidden) SetGardensHidden(false);
         _expected.Clear();
+        _parked.Clear(); // icons the new layout doesn't park are rescued as orphans
         _layoutAll = true;
         foreach (var f in Config.Gardens) OpenView(f);
         SaveNow();
@@ -926,6 +1082,8 @@ public sealed class GardenManager
 
         if (GardensHidden) DesktopShell.SetIconsVisible(true);
         Config.IconsHiddenByJardines = false;
+        try { UnparkAll(); }
+        catch (Exception ex) { Log.Error("Bringing parked icons back failed", ex); } // the watchdog will retry
         SaveNow();
 
         foreach (var v in _views.Values.ToList())

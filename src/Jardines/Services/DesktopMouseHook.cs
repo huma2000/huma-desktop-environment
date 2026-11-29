@@ -125,6 +125,8 @@ public sealed class DesktopMouseHook : IDisposable
                 return false;
             case WM_RBUTTONUP:
                 return HandleRightUp(info.pt);
+            case WM_MOUSEWHEEL:
+                return HandleWheel(info);
             default:
                 return false;
         }
@@ -163,6 +165,21 @@ public sealed class DesktopMouseHook : IDisposable
         QuickHideTrigger.AltDoubleClick => IsKeyDown(VK_MENU),
         _ => false,
     };
+
+    // ------------------------------------------------------------ scrolling gardens
+
+    /// <summary>
+    /// The body of a standard garden is click-through, so the wheel would go to the desktop (which
+    /// ignores it). Over a scrolling garden's body, it scrolls the garden instead.
+    /// </summary>
+    private bool HandleWheel(MSLLHOOKSTRUCT info)
+    {
+        if (_manager.HitTest.ScrollableAt(info.pt) is not { } garden || !DesktopShell.IsDesktopAt(info.pt)) return false;
+        var delta = (short)(info.mouseData >> 16); // positive: wheel turned away from the user (scroll up)
+        if (delta == 0) return false;
+        _ui.InvokeAsync(() => _manager.ScrollWheel(garden, delta));
+        return true;
+    }
 
     // ------------------------------------------------------------ draw to create
 
