@@ -29,6 +29,9 @@ internal sealed class BackdropWindow
     /// <summary>Backdrops all live on the backdrop thread, so they share one wallpaper cache.</summary>
     private static readonly WallpaperBlur Wallpaper = new();
 
+    /// <summary>Frees the blurred wallpaper (backdrop thread). It is rebuilt if blur is used again.</summary>
+    public static void ReleaseWallpaper() => Wallpaper.Release();
+
     private BackdropWindow(IntPtr hwnd, IntPtr parent, IntPtr insertAfter)
     {
         _hwnd = hwnd;

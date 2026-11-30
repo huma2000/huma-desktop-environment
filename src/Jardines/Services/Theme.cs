@@ -3,7 +3,6 @@ using System.Windows.Media;
 using Microsoft.Win32;
 using Jardines.Models;
 using Drawing = System.Drawing;
-using Forms = System.Windows.Forms;
 
 namespace Jardines.Services;
 
@@ -128,56 +127,5 @@ public static class Theme
         var b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
         b.Freeze();
         return b;
-    }
-
-    /// <summary>Colors the tray menu (WinForms) to match.</summary>
-    public static void StyleTrayMenu(Forms.ContextMenuStrip menu)
-    {
-        menu.Renderer = new Forms.ToolStripProfessionalRenderer(new TrayColors(IsDark)) { RoundedEdges = false };
-        var fore = IsDark ? Drawing.Color.FromArgb(0xF2, 0xF2, 0xF2) : Drawing.Color.FromArgb(0x1B, 0x1B, 0x1B);
-        void Paint(Forms.ToolStripItemCollection items)
-        {
-            foreach (Forms.ToolStripItem item in items)
-            {
-                item.ForeColor = item.Enabled ? fore : Drawing.Color.Gray;
-                if (item is Forms.ToolStripMenuItem mi && mi.HasDropDownItems)
-                {
-                    mi.DropDown.Renderer = menu.Renderer;
-                    Paint(mi.DropDownItems);
-                }
-            }
-        }
-        Paint(menu.Items);
-    }
-
-    private sealed class TrayColors : Forms.ProfessionalColorTable
-    {
-        private readonly Drawing.Color _bg, _hi, _border, _sep;
-
-        public TrayColors(bool dark)
-        {
-            UseSystemColors = false;
-            _bg = dark ? Drawing.Color.FromArgb(0x2B, 0x2B, 0x2B) : Drawing.Color.FromArgb(0xF9, 0xF9, 0xF9);
-            _hi = dark ? Drawing.Color.FromArgb(0x3D, 0x3D, 0x3D) : Drawing.Color.FromArgb(0xE8, 0xE8, 0xE8);
-            _border = dark ? Drawing.Color.FromArgb(0x45, 0x45, 0x45) : Drawing.Color.FromArgb(0xD5, 0xD5, 0xD5);
-            _sep = _border;
-        }
-
-        public override Drawing.Color ToolStripDropDownBackground => _bg;
-        public override Drawing.Color ImageMarginGradientBegin => _bg;
-        public override Drawing.Color ImageMarginGradientMiddle => _bg;
-        public override Drawing.Color ImageMarginGradientEnd => _bg;
-        public override Drawing.Color MenuBorder => _border;
-        public override Drawing.Color MenuItemBorder => _hi;
-        public override Drawing.Color MenuItemSelected => _hi;
-        public override Drawing.Color MenuItemSelectedGradientBegin => _hi;
-        public override Drawing.Color MenuItemSelectedGradientEnd => _hi;
-        public override Drawing.Color MenuItemPressedGradientBegin => _hi;
-        public override Drawing.Color MenuItemPressedGradientEnd => _hi;
-        public override Drawing.Color SeparatorDark => _sep;
-        public override Drawing.Color SeparatorLight => _sep;
-        public override Drawing.Color CheckBackground => _hi;
-        public override Drawing.Color CheckSelectedBackground => _hi;
-        public override Drawing.Color CheckPressedBackground => _hi;
     }
 }

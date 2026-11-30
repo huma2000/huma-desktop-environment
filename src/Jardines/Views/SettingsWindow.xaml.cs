@@ -43,6 +43,7 @@ public partial class SettingsWindow : Window
         {
             _open = null;
             Hotkeys.Suspend(false); // in case it closed while a shortcut box was recording
+            MemoryTrim.Soon(TimeSpan.FromSeconds(3));
         };
     }
 
@@ -275,6 +276,8 @@ public partial class SettingsWindow : Window
             Localize();
             LoadGeneral();
             RefreshGardenList(_garden);
+            BuildShortcutsPage();
+            LoadRules(_rule);
         }
         if (ThemeBox.SelectedItem is ComboBoxItem { Tag: AppTheme theme } && theme != c.Theme)
         {
@@ -426,10 +429,14 @@ public partial class SettingsWindow : Window
         if (LabelLinesBox.SelectedItem is ComboBoxItem { Tag: int lines }) g.LabelLines = lines;
 
         // Switching how icons are shown also parks or brings back the real icons.
+        // Changes that only affect the look don't need the desktop icons re-checked: important while
+        // typing the title or dragging the opacity slider.
+        var lookOnly = sender == TitleBox || sender == ColorBox || sender == OpacitySlider || sender == BlurBox
+                       || sender == BoldBox || sender == AlignBox;
         if (IconStyleBox.SelectedItem is ComboBoxItem { Tag: GardenIconStyle style } && style != g.IconStyle)
             _manager.SetIconStyle(g, style);
         else
-            _manager.ApplyGardenSettings(g);
+            _manager.ApplyGardenSettings(g, relayout: !lookOnly);
 
         // Enable/disable the options that depend on others (not while typing the title: that
         // would reset the text box under the cursor).
@@ -581,10 +588,21 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>Saves and refreshes the list (and the editor, for fields that depend on others).</summary>
+    /// <summary>
+    /// Saves and updates the rule's line in the list. The list isn't rebuilt: this runs when a text
+    /// box loses focus, often because the user is clicking another rule, and rebuilding would swallow
+    /// that click.
+    /// </summary>
     private void RuleSaved(SortRule r)
     {
         _manager.RequestSave();
-        LoadRules(r);
+        if (RuleList.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag == r) is { Content: TextBlock text } item)
+        {
+            text.Text = RuleEngine.Describe(r, GardenTitle(r.Garden));
+            item.Opacity = r.Enabled && RuleEngine.HasConditions(r) ? 1 : 0.5;
+        }
+        // Fields that depend on others (the tab list follows the garden) are refreshed in place too.
+        if (_rule == r) LoadRule(r);
     }
 
     private void OnRegexTyped(object sender, TextChangedEventArgs e) => UpdateRegexStatus();
@@ -665,7 +683,7 @@ public partial class SettingsWindow : Window
 
     private void OnOpenFolder(object sender, RoutedEventArgs e)
     {
-        if (_garden?.PortalPath is { } path && Directory.Exists(path)) Process.Start(DesktopPaths.Explorer, $"\"{path}\"");
+        if (_garden?.PortalPath is { } path && Directory.Exists(path)) Launch.Explorer($"\"{path}\"");
     }
 
     private void OnNewGarden(object sender, RoutedEventArgs e) =>

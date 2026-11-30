@@ -1,0 +1,22 @@
+using System.Diagnostics;
+
+namespace Jardines.Services;
+
+/// <summary>
+/// Starts Explorer or opens an item. The Process objects Process.Start returns hold a handle to the
+/// new process until they're collected; Jardines never needs them, so they're released at once.
+/// </summary>
+public static class Launch
+{
+    /// <summary>explorer.exe (by full path) with these arguments.</summary>
+    public static void Explorer(string arguments)
+    {
+        using var _ = Process.Start(DesktopPaths.Explorer, arguments);
+    }
+
+    /// <summary>Opens a file, folder or shell item the way double-clicking it in Explorer would.</summary>
+    public static void Open(string path)
+    {
+        using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+    }
+}

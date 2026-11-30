@@ -136,14 +136,19 @@ public sealed class WallpaperBlur : IDisposable
                 Bottom = monitors.Max(m => m.Rect.Bottom),
             };
 
+            // Each picture is decoded once, at the size the largest monitor using it needs at 1/Downscale.
             var images = new Dictionary<string, Wallpaper?>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                foreach (var (rect, path) in monitors)
+                foreach (var group in monitors.GroupBy(m => m.Path, StringComparer.OrdinalIgnoreCase))
                 {
-                    if (!images.TryGetValue(path, out var image)) images[path] = image = Load(path);
-                    _monitors.Add((rect, Render(rect, image, position, background, span)));
+                    var native = ReadSize(group.Key);
+                    images[group.Key] = native is { } size
+                        ? Load(group.Key, size, group.Max(m => PixelsPerImagePixel(m.Rect, size, position, span)))
+                        : null;
                 }
+                foreach (var (rect, path) in monitors)
+                    _monitors.Add((rect, Render(rect, images[path], position, background, span)));
             }
             finally
             {
@@ -157,27 +162,79 @@ public sealed class WallpaperBlur : IDisposable
         }
     }
 
-    /// <summary>
-    /// Loads the wallpaper, keeping only a copy small enough for the quarter-resolution render (a big
-    /// wallpaper would otherwise sit in memory at full size, in every thread's cache).
-    /// </summary>
-    private static Wallpaper? Load(string path)
-    {
-        const long MaxFileBytes = 200L * 1024 * 1024;
-        const long MaxPixels = 300L * 1000 * 1000; // ~17,000 × 17,000: beyond this, decoding alone would exhaust memory
-        const int MaxSide = 4096;                  // plenty for a quarter of even a spanned multi-monitor desktop
+    private const long MaxFileBytes = 200L * 1024 * 1024;
+    private const long MaxPixels = 300L * 1000 * 1000; // ~17,000 × 17,000: absurd for a wallpaper, refused
 
+    /// <summary>The picture's size, read from its header only (nothing is decoded).</summary>
+    internal static Drawing.Size? ReadSize(string path)
+    {
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
         try
         {
             if (new FileInfo(path).Length > MaxFileBytes) return null;
-            // Read into memory so the wallpaper file isn't kept locked.
-            using var stream = new MemoryStream(File.ReadAllBytes(path));
-            using var image = Drawing.Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
-            if ((long)image.Width * image.Height > MaxPixels) return null;
-            var scale = Math.Min(1.0, (double)MaxSide / Math.Max(image.Width, image.Height));
-            var size = new Drawing.Size(Math.Max(1, (int)(image.Width * scale)), Math.Max(1, (int)(image.Height * scale)));
-            return new Wallpaper(new Drawing.Bitmap(image, size), image.Size);
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(stream,
+                System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation | System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile,
+                System.Windows.Media.Imaging.BitmapCacheOption.None);
+            var frame = decoder.Frames[0];
+            if (frame.PixelWidth <= 0 || frame.PixelHeight <= 0 || (long)frame.PixelWidth * frame.PixelHeight > MaxPixels) return null;
+            return new Drawing.Size(frame.PixelWidth, frame.PixelHeight);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Could not read the wallpaper {path}", ex);
+            return null;
+        }
+    }
+
+    /// <summary>How many screen pixels one picture pixel covers on this monitor, for the fit mode.</summary>
+    private static double PixelsPerImagePixel(RECT monitor, Drawing.Size native, WallpaperPosition position, RECT span)
+    {
+        double mw = monitor.Width, mh = monitor.Height, iw = native.Width, ih = native.Height;
+        return position switch
+        {
+            WallpaperPosition.Tile or WallpaperPosition.Center => 1,
+            WallpaperPosition.Fit => Math.Min(mw / iw, mh / ih),
+            WallpaperPosition.Span => Math.Max((double)span.Width / iw, (double)span.Height / ih),
+            _ => Math.Max(mw / iw, mh / ih), // Fill, Stretch
+        };
+    }
+
+    /// <summary>
+    /// Decodes the wallpaper straight to the size the quarter-resolution render needs (WIC scales
+    /// while decoding; JPEGs even decode smaller directly), so the full-size picture is never in memory.
+    /// </summary>
+    internal static Wallpaper? Load(string path, Drawing.Size native, double screenPixelsPerImagePixel)
+    {
+        try
+        {
+            // Rendered at 1/Downscale: one picture pixel ends up this many render pixels wide.
+            var scale = Math.Min(1.0, screenPixelsPerImagePixel / Downscale);
+            var width = Math.Max(1, (int)Math.Ceiling(native.Width * scale));
+
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();
+            image.StreamSource = stream;
+            image.DecodePixelWidth = width;
+            image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; // read now: the file is closed after
+            // (Not IgnoreImageCache: with a stream instead of a URI, WPF then throws trying to drop a cache entry.)
+            image.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile;
+            image.EndInit();
+            image.Freeze();
+
+            var pbgra = new System.Windows.Media.Imaging.FormatConvertedBitmap(image, System.Windows.Media.PixelFormats.Pbgra32, null, 0);
+            var bmp = new Drawing.Bitmap(pbgra.PixelWidth, pbgra.PixelHeight, Imaging.PixelFormat.Format32bppPArgb);
+            var data = bmp.LockBits(new Drawing.Rectangle(0, 0, bmp.Width, bmp.Height), Imaging.ImageLockMode.WriteOnly, bmp.PixelFormat);
+            try
+            {
+                pbgra.CopyPixels(System.Windows.Int32Rect.Empty, data.Scan0, data.Stride * bmp.Height, data.Stride);
+            }
+            finally
+            {
+                bmp.UnlockBits(data);
+            }
+            return new Wallpaper(bmp, native);
         }
         catch (Exception ex)
         {
@@ -186,10 +243,10 @@ public sealed class WallpaperBlur : IDisposable
         }
     }
 
-    /// <summary>One monitor's wallpaper as Windows shows it, at 1/<see cref="Downscale"/> size, blurred.</summary>
     /// <summary>A (possibly reduced) copy of the wallpaper, and its real size, which decides how it's placed.</summary>
-    private sealed record Wallpaper(Drawing.Image Image, Drawing.Size Native);
+    internal sealed record Wallpaper(Drawing.Image Image, Drawing.Size Native);
 
+    /// <summary>One monitor's wallpaper as Windows shows it, at 1/<see cref="Downscale"/> size, blurred.</summary>
     private static Drawing.Bitmap Render(RECT monitor, Wallpaper? image, WallpaperPosition position, Drawing.Color background, RECT span)
     {
         var w = Math.Max(1, monitor.Width / Downscale);
@@ -218,10 +275,13 @@ public sealed class WallpaperBlur : IDisposable
         switch (position)
         {
             case WallpaperPosition.Tile:
-                for (float y = 0; y < mh; y += ih)
-                for (float x = 0; x < mw; x += iw)
-                    g.DrawImage(image, x, y, iw, ih);
+            {
+                // One textured fill (a tiny tile would otherwise mean thousands of DrawImage calls).
+                using var brush = new Drawing.TextureBrush(image, Drawing2D.WrapMode.Tile);
+                brush.ScaleTransform(iw / image.Width, ih / image.Height);
+                g.FillRectangle(brush, 0, 0, mw, mh);
                 break;
+            }
             case WallpaperPosition.Center:
                 g.DrawImage(image, (mw - iw) / 2, (mh - ih) / 2, iw, ih);
                 break;
@@ -307,6 +367,13 @@ public sealed class WallpaperBlur : IDisposable
     {
         foreach (var (_, bmp) in _monitors) bmp.Dispose();
         _monitors.Clear();
+    }
+
+    /// <summary>Frees the cached blur; it's rebuilt the next time something is painted with it.</summary>
+    public void Release()
+    {
+        Clear();
+        _builtVersion = -1;
     }
 
     public void Dispose() => Clear();

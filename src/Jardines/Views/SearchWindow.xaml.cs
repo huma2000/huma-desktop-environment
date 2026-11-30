@@ -23,10 +23,32 @@ public partial class SearchWindow : Window
     private readonly List<GardenManager.SearchEntry> _entries;
     private bool _closing;
 
-    public sealed record Result(GardenManager.SearchEntry Entry, ImageSource? Icon)
+    /// <summary>One line in the results. Its icon arrives a moment later (looked up off the UI thread).</summary>
+    public sealed class Result : System.ComponentModel.INotifyPropertyChanged
     {
+        private ImageSource? _icon;
+
+        public Result(GardenManager.SearchEntry entry, ImageSource? icon)
+        {
+            Entry = entry;
+            _icon = icon;
+        }
+
+        public GardenManager.SearchEntry Entry { get; }
         public string Name => Entry.Name;
         public string Where => Entry.Where;
+
+        public ImageSource? Icon
+        {
+            get => _icon;
+            set
+            {
+                _icon = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Icon)));
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     }
 
     private SearchWindow(GardenManager manager)
@@ -41,7 +63,11 @@ public partial class SearchWindow : Window
         PreviewKeyDown += OnKey;
         Deactivated += (_, _) => { if (!_closing) Close(); }; // clicking elsewhere dismisses it
         Closing += (_, _) => _closing = true;
-        Closed += (_, _) => _open = null;
+        Closed += (_, _) =>
+        {
+            _open = null;
+            MemoryTrim.Soon(TimeSpan.FromSeconds(3));
+        };
         Loaded += (_, _) => PlaceOnScreen();
     }
 
@@ -62,11 +88,23 @@ public partial class SearchWindow : Window
         }
     }
 
-    private ImageSource? IconOf(string path)
+    /// <summary>
+    /// Fills in icons for results that don't have one yet. Asking the shell can be slow (network
+    /// paths), so that runs on a worker thread; only the cached image lookup runs here.
+    /// </summary>
+    private void LoadIcons(List<Result> results)
     {
-        if (_icons.TryGetValue(path, out var icon)) return icon;
-        var shellPath = path.StartsWith("::", StringComparison.Ordinal) ? "shell:" + path : path;
-        return _icons[path] = ShellInfo.Icon(ShellInfo.Describe(shellPath).IconIndex, 32);
+        var missing = results.Where(r => !_icons.ContainsKey(r.Entry.Path)).Select(r => r.Entry.Path).Distinct().ToList();
+        if (missing.Count == 0) return;
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        Task.Run(() => missing.Select(p => (Path: p, Index: ShellInfo.Describe(p.StartsWith("::", StringComparison.Ordinal) ? "shell:" + p : p).IconIndex)).ToList())
+            .ContinueWith(t => Dispatcher.InvokeAsync(() =>
+            {
+                if (_closing || t.IsFaulted) return;
+                foreach (var (path, index) in t.Result) _icons[path] = ShellInfo.Icon(index, 24, scale);
+                foreach (var r in Results.Items.OfType<Result>())
+                    if (r.Icon is null && _icons.TryGetValue(r.Entry.Path, out var icon)) r.Icon = icon;
+            }));
     }
 
     public static void Open(GardenManager manager)
@@ -116,7 +154,9 @@ public partial class SearchWindow : Window
             .Where(m => m.Score >= 0)
             .OrderBy(m => m.Score).ThenBy(m => m.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
             .Take(MaxResults);
-        foreach (var (entry, _) in matches) Results.Items.Add(new Result(entry, IconOf(entry.Path)));
+        var shown = matches.Select(m => new Result(m.Entry, _icons.GetValueOrDefault(m.Entry.Path))).ToList();
+        foreach (var r in shown) Results.Items.Add(r);
+        LoadIcons(shown);
         if (Results.Items.Count == 0) return;
         var keep = Results.Items.Cast<Result>().FirstOrDefault(r => r.Entry == selected);
         if (keep is not null) Results.SelectedItem = keep;
@@ -163,7 +203,7 @@ public partial class SearchWindow : Window
     {
         var path = r.Entry.Path.StartsWith("::", StringComparison.Ordinal) ? "shell:" + r.Entry.Path : r.Entry.Path;
         if (!_closing) Close();
-        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+        try { Launch.Open(path); }
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }
 

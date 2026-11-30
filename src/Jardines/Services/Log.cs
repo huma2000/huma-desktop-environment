@@ -10,7 +10,8 @@ internal static class Log
 {
     private const long MaxBytes = 1024 * 1024;
 
-    private static readonly string LogPath = Path.Combine(
+    /// <summary>Where the log goes. The unit tests point it elsewhere so they never write into the user's log.</summary>
+    internal static string LogPath { get; set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "jardines.log");
 
     private static readonly object Gate = new();

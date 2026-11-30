@@ -102,6 +102,7 @@ internal sealed class ShellContextMenu
         if (SHGetDesktopFolder(out var desktop) != 0 || desktop is null) return false;
         var pidls = new List<IntPtr>();
         IntPtr hmenu = IntPtr.Zero, unknown = IntPtr.Zero;
+        IContextMenu? menu = null;
         try
         {
             foreach (var item in items)
@@ -118,7 +119,7 @@ internal sealed class ShellContextMenu
 
             var iid = IID_IContextMenu;
             if (desktop.GetUIObjectOf(owner, (uint)pidls.Count, pidls.ToArray(), ref iid, IntPtr.Zero, out unknown) != 0) return false;
-            var menu = (IContextMenu)Marshal.GetObjectForIUnknown(unknown);
+            menu = (IContextMenu)Marshal.GetObjectForIUnknown(unknown);
             _menu2 = menu as IContextMenu2;
             _menu3 = menu as IContextMenu3;
 
@@ -179,6 +180,9 @@ internal sealed class ShellContextMenu
             _menu3 = null;
             if (hmenu != IntPtr.Zero) DestroyMenu(hmenu);
             if (unknown != IntPtr.Zero) Marshal.Release(unknown);
+            // Release now rather than at the next garbage collection: the menu keeps every shell
+            // extension it loaded (Open with, Send to, Directory Opus…) in memory until then.
+            if (menu is not null) Marshal.ReleaseComObject(menu);
             foreach (var p in pidls) Marshal.FreeCoTaskMem(p);
             Marshal.ReleaseComObject(desktop);
         }

@@ -7,16 +7,23 @@ using static Jardines.Native.NativeMethods;
 
 namespace Jardines.Native;
 
-/// <summary>Display names, type names and shell icons, cached by system image-list index and size.</summary>
+/// <summary>
+/// Display names, type names and shell icons. Icons are kept at the pixel size they're shown at and
+/// in a bounded cache (least recently used ones go first), so browsing big folders doesn't make
+/// Jardines grow for good.
+/// </summary>
 internal static class ShellInfo
 {
     private const int SHIL_LARGE = 0;  // 32 px
     private const int SHIL_JUMBO = 4;  // 256 px
     private const uint SHGFI_TYPENAME = 0x400;
+    /// <summary>About 400 icons: a few MB at most, even at the largest size.</summary>
+    private const int MaxCachedIcons = 400;
 
     private static Guid IID_IImageList = new("46EB5926-582E-4017-9FDF-E8998DAA0950");
     private static readonly Dictionary<int, IntPtr> ImageLists = new();
-    private static readonly Dictionary<(int List, int Index), ImageSource> IconCache = new();
+    private static readonly Dictionary<(int List, int Index, int Pixels), LinkedListNode<((int, int, int) Key, ImageSource Icon)>> IconCache = new();
+    private static readonly LinkedList<((int, int, int) Key, ImageSource Icon)> RecentlyUsed = new();
 
     /// <summary>Display name, type name and system image-list index (-1 if unknown). Safe on any thread.</summary>
     public static (string DisplayName, string TypeName, int IconIndex) Describe(string path)
@@ -31,13 +38,26 @@ internal static class ShellInfo
         return (name, ok ? info.szTypeName ?? "" : "", ok ? info.iIcon : -1);
     }
 
-    /// <summary>The icon for an image-list index, from the list that suits <paramref name="sizeDip"/>. UI thread only.</summary>
-    public static ImageSource? Icon(int index, int sizeDip = 48)
+    /// <summary>
+    /// The icon for an image-list index, shown at <paramref name="sizeDip"/> on a screen at
+    /// <paramref name="scale"/> (DPI / 96). UI thread only.
+    /// </summary>
+    public static ImageSource? Icon(int index, int sizeDip = 48, double scale = 1)
     {
         if (index < 0) return null;
-        // Jumbo icons only for the largest size: files without 256 px art come out tiny in a corner.
-        var list = sizeDip <= 32 ? SHIL_LARGE : sizeDip <= 64 ? SHIL_EXTRALARGE : SHIL_JUMBO;
-        if (IconCache.TryGetValue((list, index), out var cached)) return cached;
+        var pixels = Math.Max(16, (int)Math.Ceiling(sizeDip * Math.Max(1, scale)));
+        // The smallest system list that has enough pixels. Jumbo only beyond 48 px: files without
+        // 256 px art come out small in a corner of it.
+        var (list, native) = pixels <= 32 ? (SHIL_LARGE, 32) : pixels <= 48 ? (SHIL_EXTRALARGE, 48) : (SHIL_JUMBO, 256);
+        pixels = Math.Min(pixels, native); // never stored bigger than the source
+
+        var key = (list, index, pixels);
+        if (IconCache.TryGetValue(key, out var node))
+        {
+            RecentlyUsed.Remove(node);
+            RecentlyUsed.AddFirst(node);
+            return node.Value.Icon;
+        }
 
         if (!ImageLists.TryGetValue(list, out var himl))
         {
@@ -47,16 +67,38 @@ internal static class ShellInfo
 
         var hIcon = ImageList_GetIcon(himl, index, ILD_TRANSPARENT);
         if (hIcon == IntPtr.Zero) return null;
+        ImageSource icon;
         try
         {
-            var src = Imaging.CreateBitmapSourceFromHIcon(hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-            src.Freeze();
-            IconCache[(list, index)] = src;
-            return src;
+            icon = Copy(hIcon, pixels, native);
         }
         finally
         {
             DestroyIcon(hIcon);
         }
+
+        IconCache[key] = RecentlyUsed.AddFirst((key, icon));
+        while (IconCache.Count > MaxCachedIcons && RecentlyUsed.Last is { } oldest)
+        {
+            RecentlyUsed.RemoveLast();
+            IconCache.Remove(oldest.Value.Key);
+        }
+        return icon;
+    }
+
+    /// <summary>
+    /// The icon as a frozen bitmap of exactly <paramref name="pixels"/> square: scaled while it's
+    /// made, then copied so nothing of the full-size original stays referenced.
+    /// </summary>
+    private static ImageSource Copy(IntPtr hIcon, int pixels, int native)
+    {
+        var size = pixels < native ? BitmapSizeOptions.FromWidthAndHeight(pixels, pixels) : BitmapSizeOptions.FromEmptyOptions();
+        var source = new FormatConvertedBitmap(Imaging.CreateBitmapSourceFromHIcon(hIcon, Int32Rect.Empty, size), PixelFormats.Pbgra32, null, 0);
+        var stride = source.PixelWidth * 4;
+        var buffer = new byte[stride * source.PixelHeight];
+        source.CopyPixels(buffer, stride, 0);
+        var copy = BitmapSource.Create(source.PixelWidth, source.PixelHeight, 96, 96, PixelFormats.Pbgra32, null, buffer, stride);
+        copy.Freeze();
+        return copy;
     }
 }

@@ -56,12 +56,15 @@
                                         <ColumnDefinition Width="22" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="Check" Text="&#x2713;" Visibility="Hidden"
                                                VerticalAlignment="Center" HorizontalAlignment="Center" />
                                     <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True"
                                                       VerticalAlignment="Center" />
-                                    <TextBlock x:Name="Arrow" Grid.Column="2" Text="&#x203A;" FontSize="14" Margin="12,-2,0,0"
+                                    <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
+                                               VerticalAlignment="Center" Opacity="0.6" />
+                                    <TextBlock x:Name="Arrow" Grid.Column="3" Text="&#x203A;" FontSize="14" Margin="12,-2,0,0"
                                                VerticalAlignment="Center" Visibility="Collapsed" />
                                 </Grid>
                             </Border>

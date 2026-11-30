@@ -65,6 +65,11 @@ What Jardines can do today, and what's planned.
 ## Done in v0.8.1
 - [x] Optimization and security pass: renaming a drawn icon only ever renames it (no paths), a fallback menu when Windows can't build its context menu, a thread-safe log that rolls over at 1 MB, bounded wallpaper loading for blurred backgrounds, search that lists portals in the background, shortcuts always switched back on when the settings close
 
+## Done in v0.8.2
+- [x] Second optimization and security pass (multi-agent audit, every finding verified): about a tenth of the memory when idle (working set ~20 MB instead of ~166 MB; no WinForms; watchdog without WPF; bounded, right-sized icon cache; wallpaper decoded straight to the size the blur needs; memory trimmed when idle)
+- [x] Garden membership only changes on the user's own moves (not Explorer's Sort by, icon size, Auto arrange or monitor changes); Office-style saves keep files in their garden; stale entries are cleaned up; the crash-recovery flag follows where icons really are
+- [x] Jardines comes back after a cancelled sign-out; no re-entrant polls; no stuck mouse-drawing state; several smaller fixes in peek, tabs, portals, search and the settings window
+
 ## Next up
 
 ## Robustness

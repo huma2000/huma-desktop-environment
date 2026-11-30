@@ -24,7 +24,12 @@ public sealed class DesktopWatcher : IDisposable
         };
         _watcher.Renamed += (_, e) => dispatcher.InvokeAsync(() => manager.OnDesktopItemRenamed(e.OldFullPath, e.FullPath));
         _watcher.Deleted += (_, e) => dispatcher.InvokeAsync(() => manager.OnDesktopItemDeleted(e.FullPath));
-        _watcher.Error += (_, e) => Log.Error("Desktop watcher error", e.GetException());
+        _watcher.Error += (_, e) =>
+        {
+            // Usually a buffer overflow (many changes at once): some events were lost, so re-check.
+            Log.Error("Desktop watcher error", e.GetException());
+            dispatcher.InvokeAsync(manager.OnDesktopWatcherError);
+        };
 
         _watcher.EnableRaisingEvents = true;
     }

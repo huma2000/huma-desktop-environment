@@ -6,11 +6,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Jardines</AssemblyName>
     <RootNamespace>Jardines</RootNamespace>
-    <Version>0.8.1</Version>
+    <!-- Program.Main decides whether to start WPF (the watchdog doesn't need it). -->
+    <StartupObject>Jardines.Program</StartupObject>
+    <Version>0.8.2</Version>
     <Product>Jardines</Product>
     <Description>Organize your Windows desktop icons into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
@@ -18,19 +19,23 @@
     <!-- Only ship the satellite resources for languages Jardines is translated into. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
     <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
-    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+
+    <!-- Memory: Jardines sits idle in the tray most of the time, so favour a small footprint. -->
+    <!-- No background GC thread (pauses are tiny with heaps this small). -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- No profile-guided JIT instrumentation (it keeps extra code and data per method). -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Have the GC compact more eagerly rather than keep freed memory around. -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
 
   <!-- The unit tests can reach internal helpers (e.g. preparing a loaded config). -->
   <ItemGroup>
     <InternalsVisibleTo Include="Jardines.Tests" />
   </ItemGroup>
 
-  <!-- WinForms is only used for the tray icon; keep its namespaces out of the global usings
-       so they don't collide with WPF types (Application, MessageBox, Point, ...). -->
-  <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
-  </ItemGroup>
 
 </Project>

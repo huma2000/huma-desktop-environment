@@ -71,8 +71,15 @@ public static class RuleEngine
         foreach (var p in patterns.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var regex = "^" + System.Text.RegularExpressions.Regex.Escape(p).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
-            if (System.Text.RegularExpressions.Regex.IsMatch(name, regex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout))
-                return true;
+            try
+            {
+                if (System.Text.RegularExpressions.Regex.IsMatch(name, regex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout))
+                    return true;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // "*a*a*a*…" against a long name: treat as no match.
+            }
         }
         return false;
     }

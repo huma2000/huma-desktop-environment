@@ -142,6 +142,7 @@ public sealed class DesktopMouseHook : IDisposable
         switch (msg)
         {
             case WM_MOUSEMOVE:
+                if (_draw != DrawState.None && !ButtonStillDown(_drawButton)) AbandonDrawing();
                 if (_draw is DrawState.Pending or DrawState.Drawing) HandleDrawMove(info.pt);
                 return false;
             case WM_MOUSEWHEEL:
@@ -166,7 +167,9 @@ public sealed class DesktopMouseHook : IDisposable
             return swallow;
         }
 
-        if (button == MouseButtonChoice.Left && DesktopShell.IsDesktopAt(info.pt)) _ui.InvokeAsync(_manager.OnDesktopMouseUp);
+        // Releasing a button over the desktop may have dropped icons (left drag, or right drag + "Move here").
+        if (button is MouseButtonChoice.Left or MouseButtonChoice.Right && DesktopShell.IsDesktopAt(info.pt))
+            _ui.InvokeAsync(_manager.OnDesktopMouseUp);
         if (_draw != DrawState.None && button == _drawButton) return HandleDrawUp(info.pt);
         var swallowUp = _swallowUp[b];
         _swallowUp[b] = false;
@@ -289,6 +292,33 @@ public sealed class DesktopMouseHook : IDisposable
             default: // cancelled
                 return true;
         }
+    }
+
+    /// <summary>
+    /// The drawing button's release was never seen (another hook swallowed it, the screen locked,
+    /// a UAC prompt switched desktops): stop drawing, so later clicks aren't held back.
+    /// </summary>
+    private void AbandonDrawing()
+    {
+        var wasDrawing = _draw == DrawState.Drawing;
+        _draw = DrawState.None;
+        _swallowUp[(int)_drawButton] = false;
+        if (wasDrawing) HideOverlay();
+    }
+
+    /// <summary>Is this (logical) button physically held right now? Handles swapped left/right buttons.</summary>
+    private static bool ButtonStillDown(MouseButtonChoice button)
+    {
+        var swapped = GetSystemMetrics(SM_SWAPBUTTON) != 0;
+        var vk = button switch
+        {
+            MouseButtonChoice.Left => swapped ? VK_RBUTTON : VK_LBUTTON,
+            MouseButtonChoice.Right => swapped ? VK_LBUTTON : VK_RBUTTON,
+            MouseButtonChoice.Middle => 0x04,
+            MouseButtonChoice.X1 => 0x05,
+            _ => 0x06,
+        };
+        return IsKeyDown(vk);
     }
 
     private void HideOverlay()

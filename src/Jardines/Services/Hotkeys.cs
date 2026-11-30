@@ -114,7 +114,7 @@ public static class Hotkeys
         Unregister(name);
         var failedBefore = Failed.Remove(name);
         if (string.IsNullOrWhiteSpace(gesture) || _window is null) return;
-        if (!Gestures.TryParseKey(gesture, out var mods, out var key))
+        if (!Gestures.TryParseKey(gesture, out var mods, out var key) || !AllowedGlobally(name, mods, key))
         {
             Failed.Add(name);
             return;
@@ -131,6 +131,14 @@ public static class Hotkeys
         Registered[name] = (id, action);
         ById[id] = action;
     }
+
+    /// <summary>
+    /// Shortcuts that work in every app need Ctrl, Alt or Win (or a function key), whether typed in the
+    /// settings or edited into config.json: a plain key would be taken away from every program.
+    /// Only the end-peek key may be plain (Esc), as it's only taken while peeking.
+    /// </summary>
+    internal static bool AllowedGlobally(string name, Gestures.Mods mods, Key key) =>
+        name == EndPeek || (mods & (Gestures.Mods.Ctrl | Gestures.Mods.Alt | Gestures.Mods.Win)) != 0 || key is >= Key.F1 and <= Key.F24;
 
     private static void Unregister(string name)
     {

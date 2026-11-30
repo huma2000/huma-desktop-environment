@@ -51,22 +51,25 @@ internal static class Watchdog
             // Already gone.
         }
 
-        // Explorer may be restarting at the same moment; keep trying for a minute.
         var store = new ConfigStore();
+        if (store.Load().RestartAfterSessionEnd)
+        {
+            RestartAfterCancelledSignOut(store);
+            return;
+        }
+
+        // Explorer may be restarting at the same moment; keep trying for a minute.
         for (var attempt = 0; attempt < 60; attempt++)
         {
             Thread.Sleep(1000);
-            if (Mutex.TryOpenExisting(App.InstanceMutexName, out var running))
-            {
-                running.Dispose();
-                return; // Jardines was started again; it cleans up itself
-            }
+            if (JardinesIsRunning()) return; // started again: it cleans up itself
 
             var config = store.Load();
             if (!config.IconsParkedByJardines && !config.IconsHiddenByJardines) return; // stopped cleanly
             try
             {
-                if (Recover(config))
+                // Checked again right before saving: a Jardines started meanwhile owns the config now.
+                if (Recover(config) && !JardinesIsRunning())
                 {
                     store.Save(config);
                     return;
@@ -79,7 +82,36 @@ internal static class Watchdog
         }
     }
 
-    /// <returns>false if Explorer's desktop isn't available yet (try again later).</returns>
+    private static bool JardinesIsRunning()
+    {
+        if (!Mutex.TryOpenExisting(Program.InstanceMutexName, out var running)) return false;
+        running.Dispose();
+        return true;
+    }
+
+    /// <summary>
+    /// Jardines closed because Windows was signing out or shutting down. On a real sign-out this
+    /// process ends too; if it's still here once Windows is no longer shutting down, the sign-out was
+    /// cancelled (an app said no), so Jardines is started again.
+    /// </summary>
+    private static void RestartAfterCancelledSignOut(ConfigStore store)
+    {
+        for (var waited = 0; waited < 15 * 60; waited += 5)
+        {
+            Thread.Sleep(5000);
+            if (JardinesIsRunning()) return;
+            // Still signing out (e.g. the "apps are preventing sign-out" screen is up): keep waiting.
+            if (NativeMethods.GetSystemMetrics(NativeMethods.SM_SHUTTINGDOWN) != 0 || waited < 15) continue;
+
+            var config = store.Load();
+            config.RestartAfterSessionEnd = false;
+            store.Save(config);
+            if (Environment.ProcessPath is { } exe) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false })?.Dispose();
+            return;
+        }
+    }
+
+    /// <returns>false if Explorer's desktop isn't available yet, or icons are still off screen (try again later).</returns>
     private static bool Recover(AppConfig config)
     {
         if (config.IconsHiddenByJardines)
@@ -102,6 +134,10 @@ internal static class Watchdog
                 .Select(icon => (icon, AnchorOf(config, icon.Name, display) ?? fallback))
                 .ToList();
             icons.Position(IconParking.PlanRescue(snap, display, plan, Array.Empty<NativeMethods.RECT>()));
+
+            // Only done once nothing is left at the parking spot (a move can fail while Explorer is busy).
+            using var after = icons.Snapshot();
+            if (after is null || after.Icons.Any(icon => IconParking.IsParked(icon.Position, after.Spacing))) return false;
             config.IconsParkedByJardines = false;
         }
         return true;

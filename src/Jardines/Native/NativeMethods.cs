@@ -213,6 +213,7 @@ public static class NativeMethods
     public const int WM_MOUSEHWHEEL = 0x020E;
     public const uint LLMHF_INJECTED = 0x1;
     public const int VK_ESCAPE = 0x1B;
+    public const int SM_SWAPBUTTON = 23;
     public const int SM_CXDRAG = 68;
     public const int SM_CYDRAG = 69;
     public const uint INPUT_MOUSE = 0;
@@ -256,6 +257,11 @@ public static class NativeMethods
     [DllImport("user32.dll")] public static extern IntPtr DispatchMessage(ref MSG msg);
     [DllImport("user32.dll", SetLastError = true)] public static extern bool PostThreadMessage(uint thread, uint msg, IntPtr w, IntPtr l);
     [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool InSendMessage();
+    [DllImport("user32.dll")] public static extern bool ReplyMessage(IntPtr result);
+    /// <summary>GetSystemMetrics: nonzero while the session is signing out or shutting down.</summary>
+    public const int SM_SHUTTINGDOWN = 0x2000;
     [DllImport("kernel32.dll")] public static extern bool SetProcessWorkingSetSize(IntPtr process, nint min, nint max);
 
     // ---- top-most overlay (the rectangle shown while drawing a garden)
@@ -296,6 +302,26 @@ public static class NativeMethods
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
+
+    /// <summary>
+    /// The same structure as 32-bit Windows lays it out: packed to 1 byte (shellapi.h), so the fields
+    /// after the 2-byte fFlags aren't aligned. Used when Jardines runs as a 32-bit process.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 1)]
+    public struct SHFILEOPSTRUCT32
+    {
+        public IntPtr hwnd;
+        public uint wFunc;
+        public string pFrom;
+        public string pTo;
+        public ushort fFlags;
+        public bool fAnyOperationsAborted;
+        public IntPtr hNameMappings;
+        public string? lpszProgressTitle;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
+    public static extern int SHFileOperation32(ref SHFILEOPSTRUCT32 op);
 
     public static string ClassOf(IntPtr h)
     {

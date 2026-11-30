@@ -73,8 +73,21 @@ public static class PortalDrop
         {
             try
             {
-                var hr = SHFileOperation(ref op);
-                if (hr != 0 && !op.fAnyOperationsAborted) Log.Error($"Copying/moving into {target} failed: 0x{hr:X}");
+                int hr;
+                bool aborted;
+                if (IntPtr.Size == 8)
+                {
+                    hr = SHFileOperation(ref op);
+                    aborted = op.fAnyOperationsAborted;
+                }
+                else
+                {
+                    // 32-bit Windows packs this structure differently (see SHFILEOPSTRUCT32).
+                    var op32 = new SHFILEOPSTRUCT32 { wFunc = op.wFunc, pFrom = op.pFrom, pTo = op.pTo, fFlags = op.fFlags };
+                    hr = SHFileOperation32(ref op32);
+                    aborted = op32.fAnyOperationsAborted;
+                }
+                if (hr != 0 && !aborted) Log.Error($"Copying/moving into {target} failed: 0x{hr:X}");
             }
             catch (Exception ex)
             {

@@ -69,6 +69,23 @@ public sealed class GardenManager
     /// <summary>Where every icon was at the previous poll (to spot icons the user just moved).</summary>
     private Dictionary<string, POINT> _lastSeen = new(Names);
     private readonly HashSet<Guid> _layoutSoon = new();
+    /// <summary>A poll is running (COM calls into Explorer pump messages, so timers can try to start another).</summary>
+    private bool _polling;
+    /// <summary>Icon cell size at the previous poll: when Explorer changes it, every garden is laid out again.</summary>
+    private POINT _lastSpacing;
+    /// <summary>Monitors are changing: icons move by themselves until the new layout is applied.</summary>
+    private bool _displayChanging;
+    /// <summary>
+    /// Until when icon moves count as the user's own (a mouse button was released over the desktop).
+    /// Other moves are Explorer's (Sort by, icon size, monitors) and never change garden membership.
+    /// </summary>
+    private DateTime _userMovesUntil;
+    /// <summary>
+    /// Members just renamed to a temporary name (Office and many editors save by renaming the file
+    /// away and a new file to the old name): their real name, so the garden keeps the file.
+    /// </summary>
+    private readonly Dictionary<string, (string TempName, GardenModel Garden, GardenTab Tab, DateTime When)> _renamedAway = new(Names);
+    private bool _blurInUse;
     /// <summary>Grouped icons Jardines keeps parked off screen right now.</summary>
     private readonly HashSet<string> _parked = new(Names);
     /// <summary>Where to bring back icons of a garden that was just deleted (screen px).</summary>
@@ -151,6 +168,9 @@ public sealed class GardenManager
             Config.IconsHiddenByJardines = false;
         }
 
+        Config.RestartAfterSessionEnd = false;
+        PruneMissingMembers();
+
         _display = DisplaySetup.Current();
         if (Config.Gardens.Count == 0)
             AddGardenModel(Loc.Get("NewGarden"), GardenKind.Standard, null, _display.Primary, slot: 0);
@@ -225,7 +245,12 @@ public sealed class GardenManager
     /// <summary>The current monitor setup. Gardens keep one placement per setup.</summary>
     public DisplaySetup Display => _display;
 
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => ScheduleDisplayLayout();
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        // Explorer starts moving icons right away; until the new layout is applied, none of that is the user's.
+        _displayTimer.Dispatcher.InvokeAsync(() => _displayChanging = true);
+        ScheduleDisplayLayout();
+    }
 
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
@@ -256,6 +281,7 @@ public sealed class GardenManager
     public void ApplyDisplayLayout()
     {
         if (_shuttingDown) return;
+        _displayChanging = false;
         _display = DisplaySetup.Current();
         WallpaperBlur.Invalidate(); // monitors moved or resized: the wallpaper is laid out differently
         foreach (var v in _views.Values) PlaceWindow(v.Window);
@@ -430,6 +456,7 @@ public sealed class GardenManager
     {
         if (!TryGetView(w, out var v)) return;
         UpdateBackdrop(v);
+        UpdateBlurUsage();
         PublishGardenRects(); // the title's height decides where a scrolling body starts
     }
 
@@ -494,6 +521,7 @@ public sealed class GardenManager
     /// <summary>Mouse released over the desktop: an icon may just have been dropped into or out of a garden.</summary>
     public void OnDesktopMouseUp()
     {
+        _userMovesUntil = DateTime.UtcNow.AddSeconds(3);
         RequestPoll();
         _followUpTimer.Stop();
         _followUpTimer.Start();
@@ -510,6 +538,20 @@ public sealed class GardenManager
         // While a scroll glides, icons are on the move on purpose: reading them now would mistake
         // that for the user dragging them. The animation polls once it's done.
         if (_shuttingDown || _sessionEnding || GardensHidden || _interacting is not null || _scrollAnims.Count > 0) return;
+        if (_polling)
+        {
+            // Re-entered from inside a poll (a COM call into Explorer pumps messages and a timer fired).
+            // Running now would free the snapshot the outer poll is still using: try again afterwards.
+            RequestPoll();
+            return;
+        }
+        _polling = true;
+        try { PollOnce(); }
+        finally { _polling = false; }
+    }
+
+    private void PollOnce()
+    {
         _pollSoonTimer.Stop();
 
         var snap = _icons.Snapshot();
@@ -519,9 +561,19 @@ public sealed class GardenManager
         _snapshot = snap;
         _hitTest = _hitTest.WithIcons(snap.Icons.Select(i => IconParking.Cell(snap, i.Position)).ToArray());
 
+        // Explorer rearranged everything itself (icon size changed: View menu or Ctrl+wheel). Put every
+        // garden back rather than read the moves as the user's.
+        if (_lastSpacing.X != 0 && (snap.Spacing.X != _lastSpacing.X || snap.Spacing.Y != _lastSpacing.Y)) _layoutAll = true;
+        _lastSpacing = snap.Spacing;
+
         // With "Auto arrange" on, Explorer moves icons back as soon as we place them; don't fight it.
+        // It also packs every icon into columns, so lay everything out again once it's off.
         ArrangeBlocked = _icons.GetArrangeFlags()?.AutoArrange == true;
-        if (ArrangeBlocked) return;
+        if (ArrangeBlocked || _displayChanging)
+        {
+            _layoutAll = true;
+            return;
+        }
 
         // Expanded standard gardens have a grid of icon cells. Rolled-up ones, and ones that draw
         // their icons themselves, park all their real icons.
@@ -570,7 +622,10 @@ public sealed class GardenManager
         // Check that the moves landed (and retry the ones that didn't) without waiting for the safety-net poll.
         if (moved && !_followUpTimer.IsEnabled) _followUpTimer.Start();
 
-        if (_parked.Count == 0 && Config.IconsParkedByJardines)
+        // The crash-recovery flag follows what's really off screen, not what was asked for: a move
+        // that didn't land still leaves the icon at the parking spot.
+        var anyParked = _parked.Count > 0 || snap.Icons.Any(i => IconParking.IsParked(i.Position, snap.Spacing));
+        if (!anyParked && Config.IconsParkedByJardines)
         {
             Config.IconsParkedByJardines = false;
             RequestSave();
@@ -593,12 +648,16 @@ public sealed class GardenManager
         var target = grids.FirstOrDefault(kv => kv.Value.Contains(center)).Key;
         var member = FindGardenContaining(icon.Name);
 
+        // Only moves that follow a mouse release on the desktop are the user's. Explorer moves icons by
+        // itself too (Sort by, icon size, monitors), and those must never change what's in a garden.
+        var userMove = DateTime.UtcNow <= _userMovesUntil;
+
         if (member is null)
         {
             // Only icons the user just dropped here (or brand-new ones) join a garden; icons a garden
             // happens to be moved over stay loose.
             var justMoved = !_lastSeen.TryGetValue(icon.Name, out var before) || !SamePlace(before, icon.Position, 2);
-            if (target is not null && justMoved) Insert(target, icon.Name, grids[target], center, snap, dirty);
+            if (target is not null && justMoved && userMove) Insert(target, icon.Name, grids[target], center, snap, dirty);
             return;
         }
 
@@ -620,6 +679,13 @@ public sealed class GardenManager
         // Not where we put it, but it hasn't moved since the last look either: our move simply
         // hasn't landed (or Explorer refused it). Try again rather than drop it from the garden.
         if (_lastSeen.TryGetValue(icon.Name, out var lastPos) && SamePlace(lastPos, icon.Position, 2))
+        {
+            dirty.Add(member);
+            return;
+        }
+
+        // Moved, but not by the user: put it back where it belongs.
+        if (!userMove)
         {
             dirty.Add(member);
             return;
@@ -881,13 +947,30 @@ public sealed class GardenManager
     }
 
     /// <summary>Settings of a garden changed (settings window or menu): apply them everywhere.</summary>
-    public void ApplyGardenSettings(GardenModel f)
+    /// <param name="relayout">
+    /// False for changes that only affect how the garden looks (title text, color, opacity): no
+    /// need to look at the desktop icons again, which matters while typing or dragging a slider.
+    /// </param>
+    public void ApplyGardenSettings(GardenModel f, bool relayout = true)
     {
         if (!_views.TryGetValue(f.Id, out var v)) return;
         v.Window.ReapplySettings();
         UpdateBackdrop(v);
-        OnOverflowChanged(f); // also re-lays out the icons
+        if (relayout) OnOverflowChanged(f); // also re-lays out the icons
+        UpdateBlurUsage();
         RequestSave();
+    }
+
+    /// <summary>When no garden uses a blurred background any more, the wallpaper copies are let go.</summary>
+    private void UpdateBlurUsage()
+    {
+        var inUse = Config.Gardens.Any(g => g.Blur);
+        if (_blurInUse && !inUse)
+        {
+            _backdrops.ReleaseWallpaper();
+            GardenWindow.ReleasePortalWallpaper();
+        }
+        _blurInUse = inUse;
     }
 
     /// <summary>
@@ -959,7 +1042,10 @@ public sealed class GardenManager
             .ToList();
         _icons.Position(IconParking.PlanRescue(snap, _display, plan, Array.Empty<RECT>()));
         _parked.Clear();
-        Config.IconsParkedByJardines = false;
+        // Only cleared once nothing is at the parking spot any more; otherwise the watchdog or the next
+        // start must still bring the rest back.
+        using var after = _icons.Snapshot();
+        Config.IconsParkedByJardines = after is null || after.Icons.Any(i => IconParking.IsParked(i.Position, after.Spacing));
     }
 
     /// <summary>Screen point at the top-left of a garden's body.</summary>
@@ -1151,12 +1237,14 @@ public sealed class GardenManager
     {
         if (f.Tabs.Count <= 1 || index < 0 || index >= f.Tabs.Count) return;
         var removed = f.Tabs[index];
+        var shown = f.Tabs[f.ActiveTab];
         var into = f.Tabs[index == 0 ? 1 : index - 1];
         into.Items.AddRange(removed.Items.Where(i => !into.Items.Contains(i, Names)));
         f.Tabs.RemoveAt(index);
         foreach (var rule in Config.Rules.Where(r => r.Tab == removed.Id)) rule.Tab = into.Id;
-        f.ActiveTab = Math.Max(0, f.Tabs.IndexOf(into));
-        f.ScrollRow = 0;
+        // Deleting the shown tab shows the one its icons went to; deleting another keeps the shown one.
+        f.ActiveTab = Math.Max(0, f.Tabs.IndexOf(removed == shown ? into : shown));
+        if (removed == shown) f.ScrollRow = 0;
         if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
         RequestLayout(f);
         RequestSave();
@@ -1230,6 +1318,7 @@ public sealed class GardenManager
         f.Page = page;
         if (_views.TryGetValue(f.Id, out var v))
         {
+            if (IsPeeking && !IsShownNow(f)) v.Window.SetPeek(false); // leaving the screen: no longer above other windows
             if (IsShownNow(f)) v.Window.Show();
             else v.Window.Hide();
             UpdateBackdrop(v);
@@ -1273,8 +1362,9 @@ public sealed class GardenManager
         if (on == IsPeeking) return;
         if (on && GardensHidden) SetGardensHidden(false);
         IsPeeking = on;
+        // Starting: the gardens on screen. Ending: all of them (one may have moved to another page meanwhile).
         foreach (var v in _views.Values)
-            if (v.Window.IsVisible) v.Window.SetPeek(on);
+            if (!on || v.Window.IsVisible) v.Window.SetPeek(on);
         _hitTest = _hitTest.WithPeeking(on);
         PeekChanged?.Invoke(on);
     }
@@ -1413,6 +1503,7 @@ public sealed class GardenManager
 
     public void OnDesktopItemCreated(string path)
     {
+        if (TryRestoreRenamedAway(path)) return;
         if (FindGardenContaining(path) is { } owner)
         {
             // Saved by delete + recreate: Explorer may have put it elsewhere. Put it back.
@@ -1426,18 +1517,102 @@ public sealed class GardenManager
 
     public void OnDesktopItemRenamed(string oldPath, string newPath)
     {
-        if (FindGardenContaining(oldPath) is not { } f)
+        if (FindGardenContaining(oldPath) is not { } f || f.TabContaining(oldPath) is not { } tab)
         {
-            OnDesktopItemCreated(newPath);
+            OnDesktopItemCreated(newPath); // also restores a member saved Office-style (see below)
             return;
         }
-        var tabItems = f.TabContaining(oldPath)!.Items;
+        var tabItems = tab.Items;
         tabItems[tabItems.FindIndex(n => Names.Equals(n, oldPath))] = newPath;
+        // Renamed to a temporary name: probably a "safe save" (rename the original away, give the new
+        // file the original name, delete the original). Remember the real name for a moment.
+        foreach (var stale in _renamedAway.Where(kv => DateTime.UtcNow - kv.Value.When > TimeSpan.FromSeconds(30)).Select(kv => kv.Key).ToList())
+            _renamedAway.Remove(stale);
+        if (IsTemporaryName(newPath)) _renamedAway[oldPath] = (newPath, f, tab, DateTime.UtcNow);
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
         if (_parked.Remove(oldPath)) _parked.Add(newPath);
         RequestPoll(); // a drawn garden shows the new name
         RequestSave();
+    }
+
+    /// <summary>
+    /// A member was renamed to a temporary name moments ago and now a file has its real name again:
+    /// that's the saved file. It takes its place back (same garden, tab and position).
+    /// </summary>
+    private bool TryRestoreRenamedAway(string path)
+    {
+        if (!_renamedAway.Remove(path, out var away) || DateTime.UtcNow - away.When > TimeSpan.FromSeconds(30)) return false;
+        if (!Config.Gardens.Contains(away.Garden) || !away.Garden.Tabs.Contains(away.Tab)) return false;
+        if (FindGardenContaining(path) is not null) return false;
+        var i = away.Tab.Items.FindIndex(n => Names.Equals(n, away.TempName));
+        if (i < 0) return false;
+
+        away.Tab.Items[i] = path;
+        _expected.Remove(away.TempName);
+        _parked.Remove(away.TempName);
+        _expected.Remove(path);
+        LayoutSoon(away.Garden.Id);
+        RequestSave();
+        return true;
+    }
+
+    /// <summary>
+    /// Names editors use for a moment while saving: "~WRL0001.tmp", "~$doc.docx", "draft.tmp",
+    /// Excel's 8-hex-digit names without extension, and hidden files.
+    /// </summary>
+    internal static bool IsTemporaryName(string path)
+    {
+        var name = Path.GetFileName(path);
+        if (name.StartsWith('~')) return true;
+        var ext = Path.GetExtension(name);
+        if (ext.Equals(".tmp", StringComparison.OrdinalIgnoreCase) || ext.Equals(".temp", StringComparison.OrdinalIgnoreCase)) return true;
+        if (ext.Length == 0 && name.Length == 8 && name.All(Uri.IsHexDigit)) return true;
+        try { return File.Exists(path) && (File.GetAttributes(path) & FileAttributes.Hidden) != 0; }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// Forgets members whose file or folder is gone (deleted while Jardines wasn't running, or a
+    /// change the folder watcher missed). Otherwise a new file with an old name would be pulled into
+    /// an old garden, maybe even into a hidden tab. Only items in folders that are there are checked,
+    /// so an unavailable folder never empties a garden.
+    /// </summary>
+    public void PruneMissingMembers()
+    {
+        var removed = 0;
+        foreach (var f in Config.Gardens.Where(g => g.Kind == GardenKind.Standard))
+        {
+            foreach (var tab in f.Tabs)
+            {
+                removed += tab.Items.RemoveAll(n =>
+                {
+                    if (n.StartsWith("::", StringComparison.Ordinal)) return false; // This PC, Recycle Bin…
+                    try
+                    {
+                        var folder = Path.GetDirectoryName(n);
+                        return folder is not null && Directory.Exists(folder) && !File.Exists(n) && !Directory.Exists(n);
+                    }
+                    catch
+                    {
+                        return false;
+                    }
+                });
+            }
+        }
+        if (removed > 0)
+        {
+            _layoutAll = true;
+            RequestSave();
+        }
+    }
+
+    /// <summary>The desktop folder watcher lost track (too many changes at once): re-check everything.</summary>
+    public void OnDesktopWatcherError()
+    {
+        PruneMissingMembers();
+        _layoutAll = true;
+        RequestPoll();
     }
 
     public void OnDesktopItemDeleted(string path)
@@ -1496,12 +1671,13 @@ public sealed class GardenManager
         cfg.IconsHiddenByJardines = false;
         cfg.IconsParkedByJardines = Config.IconsParkedByJardines || _parked.Count > 0;
         if (IsPeeking) SetPeek(false);
-        // App-wide preferences stay as they are now; a snapshot is about the gardens.
-        var keep = Config;
-        Config = Prepare(cfg);
-        Config.Shortcuts = keep.Shortcuts;
-        Config.Theme = keep.Theme;
-        Config.WheelSwitchesPages = keep.WheelSwitchesPages;
+        // App-wide preferences stay as they are now; a snapshot is about the gardens. Everything is set
+        // before the new config is used: the mouse-hook thread reads it at any moment.
+        var prepared = Prepare(cfg);
+        prepared.Shortcuts = Config.Shortcuts;
+        prepared.Theme = Config.Theme;
+        prepared.WheelSwitchesPages = Config.WheelSwitchesPages;
+        Config = prepared;
 
         if (GardensHidden) SetGardensHidden(false);
         _expected.Clear();
@@ -1528,41 +1704,31 @@ public sealed class GardenManager
     // ---------------------------------------------------------------- signing out
 
     private bool _sessionEnding;
-    private DispatcherTimer? _sessionTimer;
 
     /// <summary>
-    /// Windows is signing out or shutting down. Explorer saves the desktop layout as it goes, so
-    /// bring parked icons (and quick-hidden ones) back now, before it does, and stop re-parking.
-    /// If the sign-out is cancelled (an app refused), Jardines picks up again after a while.
+    /// Windows asks whether it may sign out or shut down. WPF closes Jardines right after this (it
+    /// can't stay running without vetoing the sign-out), and closing brings parked icons back before
+    /// Explorer saves the desktop. If the sign-out is then cancelled, the watchdog starts Jardines
+    /// again (see <see cref="AppConfig.RestartAfterSessionEnd"/>).
     /// </summary>
     public void OnSessionEnding()
     {
         if (_shuttingDown) return;
+        // Answer Windows now: COM calls into Explorer (to bring icons back) are refused while a
+        // sent message like this one is still waiting for its reply.
+        if (InSendMessage()) ReplyMessage(new IntPtr(1));
         _sessionEnding = true;
         _scrollAnims.Clear();
         try
         {
             if (GardensHidden) SetGardensHidden(false);
-            UnparkAll();
         }
         catch (Exception ex)
         {
-            Log.Error("Bringing parked icons back at sign-out failed", ex);
+            Log.Error("Showing quick-hidden icons at sign-out failed", ex);
         }
+        Config.RestartAfterSessionEnd = true;
         SaveNow();
-
-        _sessionTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(45) };
-        _sessionTimer.Tick += ResumeAfterCancelledSignOut;
-        _sessionTimer.Start();
-    }
-
-    private void ResumeAfterCancelledSignOut(object? sender, EventArgs e)
-    {
-        _sessionTimer!.Stop();
-        _sessionTimer.Tick -= ResumeAfterCancelledSignOut;
-        _sessionEnding = false;
-        _layoutAll = true; // park again what should be parked
-        RequestPoll();
     }
 
     // ---------------------------------------------------------------- desktop icon size

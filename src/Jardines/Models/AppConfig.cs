@@ -384,6 +384,12 @@ public sealed class AppConfig
     /// </summary>
     public bool IconsParkedByJardines { get; set; }
 
+    /// <summary>
+    /// Jardines closed because Windows was signing out. If the sign-out is cancelled, the watchdog
+    /// starts it again; a normal start clears it.
+    /// </summary>
+    public bool RestartAfterSessionEnd { get; set; }
+
     public List<GardenModel> Gardens { get; set; } = new();
 
     /// <summary>Sorting rules, in priority order.</summary>

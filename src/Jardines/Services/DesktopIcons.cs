@@ -134,16 +134,19 @@ public sealed class DesktopIcons
 
     private IFolderView2? Acquire()
     {
+        // Only the folder view is kept; the objects used to reach it are released at once (otherwise
+        // each reconnect, e.g. after an Explorer restart, leaves three more COM wrappers behind).
+        object? windows = null, disp = null, browser = null;
         try
         {
-            var windows = (IShellWindows)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_ShellWindows)!)!;
+            windows = Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_ShellWindows)!)!;
             object loc = CSIDL_DESKTOP;
             object empty = null!;
-            var disp = windows.FindWindowSW(ref loc, ref empty, SWC_DESKTOP, out _, SWFO_NEEDDISPATCH);
+            disp = ((IShellWindows)windows).FindWindowSW(ref loc, ref empty, SWC_DESKTOP, out _, SWFO_NEEDDISPATCH);
 
             var sid = SID_STopLevelBrowser;
             var iid = typeof(IShellBrowser).GUID;
-            if (((IComServiceProvider)disp).QueryService(ref sid, ref iid, out var browser) != 0) return null;
+            if (((IComServiceProvider)disp).QueryService(ref sid, ref iid, out browser) != 0) return null;
             if (((IShellBrowser)browser).QueryActiveShellView(out var shellView) != 0) return null;
 
             _loggedFailure = false;
@@ -154,6 +157,16 @@ public sealed class DesktopIcons
             if (!_loggedFailure) Log.Error("Could not connect to the desktop folder view", ex);
             _loggedFailure = true;
             return null;
+        }
+        finally
+        {
+            // The same object can come back through two interfaces (same wrapper): release it once.
+            foreach (var o in new[] { browser, disp, windows }.Where(o => o is not null).Distinct(ReferenceEqualityComparer.Instance))
+            {
+                if (o is null || !Marshal.IsComObject(o) || ReferenceEquals(o, _view)) continue;
+                try { Marshal.ReleaseComObject(o); }
+                catch (Exception) { /* already gone */ }
+            }
         }
     }
 }

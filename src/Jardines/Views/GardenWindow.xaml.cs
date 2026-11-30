@@ -57,6 +57,9 @@ public partial class GardenWindow : Window
     /// <summary>Portals paint their blurred background on the UI thread; one wallpaper cache for all of them.</summary>
     private static readonly WallpaperBlur PortalWallpaper = new();
 
+    /// <summary>No garden uses a blurred background any more: let the wallpaper copy go (rebuilt on demand).</summary>
+    public static void ReleasePortalWallpaper() => PortalWallpaper.Release();
+
     private readonly GardenManager _manager;
     private readonly ObservableCollection<GardenItemView> _items = new();
     private readonly WindowChrome _chrome = new()
@@ -80,6 +83,11 @@ public partial class GardenWindow : Window
     private int _scrollShown, _scrollTotal;
     private bool _titleUnfolded;
     private bool _blurScheduled;
+    private bool _closed;
+    /// <summary>Blurred background buffers, reused while the size stays the same (a move repaints every frame).</summary>
+    private Drawing.Bitmap? _blurBuffer;
+    private WriteableBitmap? _blurTarget;
+    private bool _dropHighlighted;
     private bool _darkText;
     private int _shownIconPixels;
     /// <summary>The members a drawn standard garden shows right now, to notice changes.</summary>
@@ -337,10 +345,15 @@ public partial class GardenWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _closed = true;
         Theme.Changed -= OnThemeChanged;
-        _portalWatcher?.Dispose();
+        DisposePortalWatcher();
         _portalRefresh?.Stop();
         _hoverWatch?.Stop();
+        _hoverDelay?.Stop();
+        _flashTimer?.Stop();
+        DropBlurBuffers();
+        _items.Clear();
         base.OnClosed(e);
     }
 
@@ -358,7 +371,11 @@ public partial class GardenWindow : Window
         if (DrawsItemsNow)
         {
             if (Model.Blur) ScheduleBlur();
-            else Root.Background = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B));
+            else
+            {
+                DropBlurBuffers();
+                Root.Background = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B));
+            }
         }
         else
         {
@@ -392,7 +409,7 @@ public partial class GardenWindow : Window
         Dispatcher.InvokeAsync(() =>
         {
             _blurScheduled = false;
-            if (DrawsItemsNow && Model.Blur) PaintPortalBlur();
+            if (!_closed && DrawsItemsNow && Model.Blur) PaintPortalBlur();
         }, DispatcherPriority.Render);
     }
 
@@ -404,25 +421,45 @@ public partial class GardenWindow : Window
         var tint = Drawing.Color.FromArgb((int)(Math.Clamp(Model.Opacity, 0.05, 1) * 255), c.R, c.G, c.B);
         var radius = (int)Math.Round(8 * Scale);
 
-        using var bmp = new Drawing.Bitmap(r.Width, r.Height, Imaging.PixelFormat.Format32bppPArgb);
-        using (var g = Drawing.Graphics.FromImage(bmp))
+        // Same size as last time (moving): paint into the same two buffers instead of allocating
+        // two new full-size bitmaps per frame.
+        var dpi = 96 * Scale;
+        if (_blurBuffer is null || _blurTarget is null || _blurBuffer.Width != r.Width || _blurBuffer.Height != r.Height ||
+            Math.Abs(_blurTarget.DpiX - dpi) > 0.01)
+        {
+            _blurBuffer?.Dispose();
+            _blurBuffer = new Drawing.Bitmap(r.Width, r.Height, Imaging.PixelFormat.Format32bppPArgb);
+            _blurTarget = new WriteableBitmap(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null);
+            Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
+        }
+        else if (Root.Background is not ImageBrush { ImageSource: WriteableBitmap })
+        {
+            Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
+        }
+
+        using (var g = Drawing.Graphics.FromImage(_blurBuffer))
         {
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.Clear(Drawing.Color.Transparent);
             LayeredPaint.FrostedPanel(g, r.Width, r.Height, r, PortalWallpaper, tint, radius);
         }
-        var data = bmp.LockBits(new Drawing.Rectangle(0, 0, r.Width, r.Height), Imaging.ImageLockMode.ReadOnly, bmp.PixelFormat);
+        var data = _blurBuffer.LockBits(new Drawing.Rectangle(0, 0, r.Width, r.Height), Imaging.ImageLockMode.ReadOnly, _blurBuffer.PixelFormat);
         try
         {
-            var dpi = 96 * Scale;
-            var source = BitmapSource.Create(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null,
-                data.Scan0, data.Stride * r.Height, data.Stride);
-            source.Freeze();
-            Root.Background = new ImageBrush(source) { Stretch = Stretch.Fill };
+            _blurTarget.WritePixels(new Int32Rect(0, 0, r.Width, r.Height), data.Scan0, data.Stride * r.Height, data.Stride);
         }
         finally
         {
-            bmp.UnlockBits(data);
+            _blurBuffer.UnlockBits(data);
         }
+    }
+
+    /// <summary>Not blurred any more: the buffers go.</summary>
+    private void DropBlurBuffers()
+    {
+        _blurBuffer?.Dispose();
+        _blurBuffer = null;
+        _blurTarget = null;
     }
 
     private void SetBlur(bool on)
@@ -1126,7 +1163,7 @@ public partial class GardenWindow : Window
                     TypeName = e.Type,
                     Modified = e.Modified,
                     Size = e.Size,
-                    Icon = ShellInfo.Icon(e.IconIndex, iconSize),
+                    Icon = ShellInfo.Icon(e.IconIndex, iconSize, Scale),
                 });
             }
 
@@ -1178,24 +1215,91 @@ public partial class GardenWindow : Window
         }
     }
 
+    /// <summary>
+    /// Watches the portal's folder. If the folder isn't there (yet), or the watcher fails (the folder
+    /// was deleted, a network drive dropped), a slow timer checks for it and starts watching again.
+    /// </summary>
     private void SetupPortalWatcher()
     {
-        if (!IsPortal || !Directory.Exists(Model.PortalPath)) return;
+        if (!IsPortal || _closed) return;
 
-        _portalRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _portalRefresh.Tick += (_, _) => { _portalRefresh.Stop(); RefreshItems(); };
-
-        _portalWatcher = new FileSystemWatcher(Model.PortalPath!)
+        if (_portalRefresh is null)
         {
-            NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes
-                           | NotifyFilters.LastWrite | NotifyFilters.Size,
-        };
-        void Bump() => Dispatcher.InvokeAsync(() => { _portalRefresh.Stop(); _portalRefresh.Start(); });
-        _portalWatcher.Created += (_, _) => Bump();
-        _portalWatcher.Deleted += (_, _) => Bump();
-        _portalWatcher.Changed += (_, _) => Bump();
-        _portalWatcher.Renamed += (_, _) => Bump();
-        _portalWatcher.EnableRaisingEvents = true;
+            _portalRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            _portalRefresh.Tick += (_, _) =>
+            {
+                _portalRefresh.Stop();
+                RefreshItems();
+            };
+        }
+
+        DisposePortalWatcher();
+        if (!Directory.Exists(Model.PortalPath))
+        {
+            RetryPortalWatcherLater();
+            return;
+        }
+
+        try
+        {
+            var watcher = new FileSystemWatcher(Model.PortalPath!)
+            {
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes
+                               | NotifyFilters.LastWrite | NotifyFilters.Size,
+            };
+            void Bump() => Dispatcher.InvokeAsync(() =>
+            {
+                if (_closed) return;
+                _portalRefresh.Stop();
+                _portalRefresh.Start();
+            });
+            watcher.Created += (_, _) => Bump();
+            watcher.Deleted += (_, _) => Bump();
+            watcher.Changed += (_, _) => Bump();
+            watcher.Renamed += (_, _) => Bump();
+            watcher.Error += (_, e) =>
+            {
+                Log.Error($"Watching portal {Model.PortalPath} failed", e.GetException());
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (_closed) return;
+                    RefreshItems();
+                    SetupPortalWatcher(); // start over (or wait for the folder to come back)
+                });
+            };
+            watcher.EnableRaisingEvents = true;
+            _portalWatcher = watcher;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Watching portal {Model.PortalPath} failed", ex);
+            RetryPortalWatcherLater();
+        }
+    }
+
+    private DispatcherTimer? _portalRetry;
+
+    private void RetryPortalWatcherLater()
+    {
+        if (_portalRetry is null)
+        {
+            _portalRetry = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+            _portalRetry.Tick += (_, _) =>
+            {
+                if (_closed || !Directory.Exists(Model.PortalPath)) return;
+                _portalRetry.Stop();
+                RefreshItems();
+                SetupPortalWatcher();
+            };
+        }
+        _portalRetry.Start();
+    }
+
+    private void DisposePortalWatcher()
+    {
+        _portalWatcher?.Dispose();
+        _portalWatcher = null;
+        if (_closed) _portalRetry?.Stop();
     }
 
     // ------------------------------------------------------------ dropping files
@@ -1273,10 +1377,17 @@ public partial class GardenWindow : Window
         e.Handled = true;
     }
 
+    /// <summary>
+    /// Shows that a drop would be accepted. Called for every DragOver, so it only touches the border,
+    /// and only when the state actually changes.
+    /// </summary>
     private void SetDropHighlight(bool on)
     {
-        if (on) Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0xC0, 0, 0, 0) : Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF));
-        else ApplyAppearance();
+        if (on == _dropHighlighted) return;
+        _dropHighlighted = on;
+        Root.BorderBrush = on
+            ? new SolidColorBrush(_darkText ? Color.FromArgb(0xC0, 0, 0, 0) : Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF))
+            : new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
     }
 
     private static GardenItemView? ItemAt(object source)
@@ -1294,7 +1405,7 @@ public partial class GardenWindow : Window
     {
         // Virtual desktop items (Recycle Bin, This PC…) open through the shell namespace.
         if (path.StartsWith("::", StringComparison.Ordinal)) path = "shell:" + path;
-        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+        try { Launch.Open(path); }
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }
 
@@ -1367,12 +1478,12 @@ public partial class GardenWindow : Window
                 // Windows couldn't build its menu (e.g. the item is no longer on the desktop): offer the basics.
                 e.Handled = false;
                 Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
-                Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start(DesktopPaths.Explorer, $"/select,\"{item.Path}\""));
+                Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 return;
             }
             Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
-            Add(menu, Loc.Get("OpenFileLocation"), () => Process.Start(DesktopPaths.Explorer, $"/select,\"{item.Path}\""));
+            Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
             return;
         }
 

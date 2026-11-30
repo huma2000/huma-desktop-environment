@@ -8,9 +8,16 @@ namespace Jardines.Tests;
 
 internal static class TestSetup
 {
-    /// <summary>English texts for every test, whatever the language of the machine running them.</summary>
+    /// <summary>
+    /// English texts for every test, whatever the language of the machine running them; and errors
+    /// the tests provoke on purpose go to a log of their own, not the user's Jardines log.
+    /// </summary>
     [ModuleInitializer]
-    internal static void UseEnglish() => Loc.SetLanguage("en");
+    internal static void Prepare()
+    {
+        Loc.SetLanguage("en");
+        Log.LogPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "jardines-tests.log");
+    }
 }
 
 /// <summary>A folder under %TEMP% that is deleted after the test.</summary>

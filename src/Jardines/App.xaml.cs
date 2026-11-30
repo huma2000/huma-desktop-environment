@@ -5,7 +5,6 @@ namespace Jardines;
 
 public partial class App : Application
 {
-    public const string InstanceMutexName = @"Local\Jardines.SingleInstance";
 
     private Mutex? _mutex;
     private bool _ownsMutex;
@@ -16,12 +15,6 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        if (e.Args.Contains(Watchdog.Argument))
-        {
-            Watchdog.Run(e.Args);
-            Shutdown();
-            return;
-        }
         if (e.Args.Contains("--diag"))
         {
             Diagnostics.Run();
@@ -35,7 +28,7 @@ public partial class App : Application
             return;
         }
 
-        _mutex = new Mutex(true, InstanceMutexName, out _ownsMutex);
+        _mutex = new Mutex(true, Program.InstanceMutexName, out _ownsMutex);
         if (!_ownsMutex)
         {
             Shutdown();
@@ -64,6 +57,7 @@ public partial class App : Application
         _hook.Install();
 
         Hotkeys.Initialize(_manager);
+        MemoryTrim.Soon(TimeSpan.FromSeconds(20)); // once start-up has settled
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
         // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.
