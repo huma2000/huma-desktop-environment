@@ -62,14 +62,19 @@
                         MouseEnter="TitleBar_MouseEnter" MouseLeave="TitleBar_MouseLeave">
                     <Grid x:Name="TitleContent" Margin="10,0">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition x:Name="TitleLeft" Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition x:Name="TitleRight" Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <!-- Portals browsing a subfolder: Back and Up (filled in code). -->
+                        <StackPanel x:Name="NavButtons" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="-6,0,4,0" Visibility="Collapsed" />
                         <!-- A garden with several tabs shows them here instead of its title. -->
-                        <StackPanel x:Name="TabStrip" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                        <StackPanel x:Name="TabStrip" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                     Visibility="Collapsed" />
-                        <StackPanel x:Name="TitleStack" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="TitleStack" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Image x:Name="TitleIconImage" Margin="0,0,6,0" Visibility="Collapsed"
                                    VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
@@ -79,9 +84,15 @@
                                 </TextBlock.Effect>
                             </TextBlock>
                         </StackPanel>
-                        <TextBlock x:Name="LockGlyph" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        <TextBlock x:Name="LockGlyph" Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE72E;" FontSize="11"
                                    Opacity="0.75" Margin="6,0,0,0" Visibility="Collapsed" />
+                        <!-- Portals: the live search box takes the title's place while it's open. -->
+                        <TextBox x:Name="SearchBox" Grid.Column="1" Grid.ColumnSpan="3" VerticalAlignment="Center"
+                                 Margin="0,0,4,0" Padding="4,1" Visibility="Collapsed" />
+                        <!-- Portals: open/close the live search (filled in code). -->
+                        <StackPanel x:Name="SearchButtonHost" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="4,0,-6,0" Visibility="Collapsed" />
                     </Grid>
                 </Border>
             </Grid>

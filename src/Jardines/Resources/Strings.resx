@@ -60,6 +60,16 @@ Turn them off now? (Desktop right-click → View. Your icons won't move until yo
   <data name="RollUp" xml:space="preserve"><value>Roll up</value></data>
   <data name="Unroll" xml:space="preserve"><value>Unroll</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="OpenInExplorer" xml:space="preserve"><value>Open in File Explorer</value></data>
+  <data name="PortalBack" xml:space="preserve"><value>Back</value></data>
+  <data name="PortalUp" xml:space="preserve"><value>Up a level</value></data>
+  <data name="PortalHome" xml:space="preserve"><value>Back to the portal's folder</value></data>
+  <data name="PortalSearchMenu" xml:space="preserve"><value>Search this folder…</value></data>
+  <data name="PortalSearchTip" xml:space="preserve"><value>Search (filters what this portal shows)</value></data>
+  <data name="PortalNoMatches" xml:space="preserve"><value>Nothing matches the search</value></data>
+  <data name="PortalBrowsingMenu" xml:space="preserve"><value>Browsing</value></data>
+  <data name="BrowseInPlace" xml:space="preserve"><value>Open folders inside the portal</value></data>
+  <data name="ReturnHomeOnLeave" xml:space="preserve"><value>Go back to the portal's folder when the mouse leaves</value></data>
   <data name="OverflowMenu" xml:space="preserve"><value>When icons don't fit</value></data>
   <data name="OverflowGrow" xml:space="preserve"><value>Grow the garden</value></data>
   <data name="OverflowScroll" xml:space="preserve"><value>Scroll</value></data>

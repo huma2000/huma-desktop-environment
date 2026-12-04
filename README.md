@@ -17,7 +17,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Take icons out** | Drag them out of the garden onto the desktop. |
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
-| **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
+| **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. **Browse inside it**: double-click a folder to open it right in the portal (the title shows where you are; Back and Up in the title bar, or the mouse's Back button), and each folder remembers its own view, icon size and column widths. The **search button** in the title bar filters what the portal shows as you type (Enter opens the first match, Esc clears it). Right-click → *Browsing* to open folders in File Explorer instead, or to go back to the portal's folder when the mouse leaves. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. |
 | **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
@@ -158,6 +158,7 @@ src/Jardines/
     DesktopHitTest.cs        icon/garden rectangles the mouse hook reads without the UI thread
     DesktopChangeMonitor.cs  Explorer desktop change events (replaces constant polling)
     PortalDrop.cs            copy/move files dropped onto a portal
+    PortalBrowsing.cs        browsing inside a portal: folder tree, Up, per-folder views, search
     IconParking.cs           parking hidden icons off screen + bringing them back
     Watchdog.cs              brings parked/hidden icons back if Jardines dies
     Theme.cs                 light/dark theme, menu colors, text contrast
@@ -184,6 +185,7 @@ tests/Jardines.Tests/        unit tests (xUnit)
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
   GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles
   SnappingTests.cs           snapping to edges and gardens while moving or resizing
+  PortalBrowsingTests.cs     browsing inside portals, per-folder views, the live search
   ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text

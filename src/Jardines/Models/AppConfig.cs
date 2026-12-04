@@ -147,6 +147,19 @@ public sealed class GardenModel
     /// <summary>Icon view: lines of text a name may take (1–3).</summary>
     public int LabelLines { get; set; } = 2;
 
+    /// <summary>
+    /// Portals: double-clicking a folder opens it inside the portal (with Back and Up in the title
+    /// bar). Off: it opens in File Explorer.
+    /// </summary>
+    public bool BrowseInPlace { get; set; } = true;
+    /// <summary>Portals: go back to the portal's own folder when the mouse leaves it.</summary>
+    public bool ReturnHomeOnLeave { get; set; }
+    /// <summary>Portals: details-view column widths for the portal's own folder (null: the defaults).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<double>? ColumnWidths { get; set; }
+    /// <summary>Portals: the view of each subfolder opened inside the portal, the most recently used last.</summary>
+    public List<PortalFolderView> FolderViews { get; set; } = new();
+
     /// <summary>The desktop page the garden is on (index into <see cref="AppConfig.Pages"/>).</summary>
     public int Page { get; set; }
 
@@ -218,6 +231,16 @@ public sealed class GardenModel
         }
         ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
     }
+}
+
+/// <summary>How a portal shows one of the subfolders opened inside it.</summary>
+public sealed class PortalFolderView
+{
+    public string Path { get; set; } = "";
+    public PortalView View { get; set; } = PortalView.Icons;
+    public int IconSize { get; set; } = 48;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<double>? ColumnWidths { get; set; }
 }
 
 /// <summary>One group of icons in a garden.</summary>

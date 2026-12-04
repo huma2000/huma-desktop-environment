@@ -60,6 +60,16 @@
   <data name="RollUp" xml:space="preserve"><value>Plegar</value></data>
   <data name="Unroll" xml:space="preserve"><value>Desplegar</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="OpenInExplorer" xml:space="preserve"><value>Abrir en el Explorador de archivos</value></data>
+  <data name="PortalBack" xml:space="preserve"><value>Atrás</value></data>
+  <data name="PortalUp" xml:space="preserve"><value>Subir un nivel</value></data>
+  <data name="PortalHome" xml:space="preserve"><value>Volver a la carpeta del portal</value></data>
+  <data name="PortalSearchMenu" xml:space="preserve"><value>Buscar en esta carpeta…</value></data>
+  <data name="PortalSearchTip" xml:space="preserve"><value>Buscar (filtra lo que muestra este portal)</value></data>
+  <data name="PortalNoMatches" xml:space="preserve"><value>Nada coincide con la búsqueda</value></data>
+  <data name="PortalBrowsingMenu" xml:space="preserve"><value>Navegación</value></data>
+  <data name="BrowseInPlace" xml:space="preserve"><value>Abrir las carpetas dentro del portal</value></data>
+  <data name="ReturnHomeOnLeave" xml:space="preserve"><value>Volver a la carpeta del portal cuando el ratón sale</value></data>
   <data name="OverflowMenu" xml:space="preserve"><value>Cuando los iconos no caben</value></data>
   <data name="OverflowGrow" xml:space="preserve"><value>Agrandar el jardín</value></data>
   <data name="OverflowScroll" xml:space="preserve"><value>Desplazar</value></data>

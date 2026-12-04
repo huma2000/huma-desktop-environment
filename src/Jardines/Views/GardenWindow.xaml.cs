@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Markup;
@@ -129,6 +130,18 @@ public partial class GardenWindow : Window
     private POINT _tabDragFrom;
     private bool _tabDragMoved;
 
+    // Portals browsing inside their folder tree.
+    /// <summary>The subfolder a portal shows; null: its own folder.</summary>
+    private string? _folder;
+    /// <summary>Where Back goes (null entries: the portal's own folder).</summary>
+    private readonly Stack<string?> _history = new();
+    /// <summary>The live search text (empty: everything shows).</summary>
+    private string _filter = "";
+    private Border? _backButton, _upButton, _searchButton;
+    private TextBlock? _searchGlyph;
+    private DispatcherTimer? _returnHome;
+    private DispatcherTimer? _columnsChanged;
+
     public GardenWindow(GardenModel model, GardenManager manager)
     {
         InitializeComponent();
@@ -145,6 +158,7 @@ public partial class GardenWindow : Window
 
         SetupDrop();
         SetupTabDrag();
+        SetupPortalBrowsing();
         ApplyItemsMode();
         ApplyTitle();
         ApplyLock();
@@ -239,7 +253,7 @@ public partial class GardenWindow : Window
     {
         RefreshItems();
         if (!DrawsItemsNow) SetEmptyHint(EmptyHint.Visibility == Visibility.Visible);
-        if (DrawsItemsNow && Model.View == PortalView.Details) ApplyPortalView(); // column headers
+        if (DrawsItemsNow && CurrentView.View == PortalView.Details) ApplyPortalView(); // column headers
     }
 
     public void SetEmptyHint(bool empty)
@@ -278,6 +292,8 @@ public partial class GardenWindow : Window
         ApplyLock();
         ApplyRollState();
         if (_collapsedView) Height = VisibleHeightDip;
+        if (IsPortal && !Model.BrowseInPlace) GoHome();
+        UpdatePortalChrome();
     }
 
     /// <summary>A drawn standard garden's members changed (joined, left, renamed): redraw them.</summary>
@@ -543,7 +559,7 @@ public partial class GardenWindow : Window
         else
         {
             ApplyAppearance();
-            TitleBar.ToolTip = IsPortal ? Model.PortalPath : Model.Tabs.Count > 1 ? Model.Title : null;
+            TitleBar.ToolTip = TitleToolTip;
         }
     }
 
@@ -556,6 +572,8 @@ public partial class GardenWindow : Window
         _hoverWatch?.Stop();
         _hoverDelay?.Stop();
         _flashTimer?.Stop();
+        _returnHome?.Stop();
+        _columnsChanged?.Stop();
         DropBlurBuffers();
         _items.Clear();
         base.OnClosed(e);
@@ -603,8 +621,8 @@ public partial class GardenWindow : Window
         ItemsList.Resources["Jardines.ItemSelected"] = new SolidColorBrush(Color.FromArgb(0x4D, fg.R, fg.G, fg.B));
         ItemsList.Resources["Jardines.ItemTextEffect"] = _darkText ? null : new DropShadowEffect { ShadowDepth = 1, BlurRadius = 3, Opacity = 0.9 };
 
-        TitleText.Text = Model.Title;
-        TitleBar.ToolTip = IsPortal ? Model.PortalPath : Model.Tabs.Count > 1 ? Model.Title : null;
+        TitleText.Text = TitleNow;
+        TitleBar.ToolTip = TitleToolTip;
         FitTitleText();
         BuildTabStrip();
         _manager.OnAppearanceChanged(this);
@@ -721,7 +739,9 @@ public partial class GardenWindow : Window
     {
         var available = TitleBar.ActualWidth - 20
                         - (TitleIconImage.Visibility == Visibility.Visible ? TitleIconImage.Width + 6 : 0)
-                        - (LockGlyph.Visibility == Visibility.Visible ? 20 : 0);
+                        - (LockGlyph.Visibility == Visibility.Visible ? 20 : 0)
+                        - (NavButtons.Visibility == Visibility.Visible ? NavButtons.ActualWidth + 4 : 0)
+                        - (SearchButtonHost.Visibility == Visibility.Visible ? 28 : 0);
         TitleText.MaxWidth = Math.Max(20, available);
     }
 
@@ -961,7 +981,7 @@ public partial class GardenWindow : Window
     public void OnTabsChanged()
     {
         BuildTabStrip();
-        TitleBar.ToolTip = IsPortal ? Model.PortalPath : Model.Tabs.Count > 1 ? Model.Title : null;
+        TitleBar.ToolTip = TitleToolTip;
         OnMembersChanged();
     }
 
@@ -1012,6 +1032,11 @@ public partial class GardenWindow : Window
         if (Model.IsRolledUp && !_hoverExpanded) ExpandHover(); // stays open until the mouse has been and gone
         Flash();
         if (!DrawsItemsNow) return;
+        if (IsPortal && Path.GetDirectoryName(item) is { } folder && Model.PortalPath is { } root && PortalBrowsing.IsInside(root, folder))
+        {
+            CloseSearch(clear: true);
+            NavigateTo(folder);
+        }
         _pendingSelect = item;
         SelectPending();
     }
@@ -1113,6 +1138,7 @@ public partial class GardenWindow : Window
     /// <summary>Hovering opens a rolled-up garden for a look, if the settings say so (after their delay).</summary>
     private void OnMouseEnterWindow(object sender, MouseEventArgs e)
     {
+        _returnHome?.Stop();
         _hoverOutsideTicks = 0;
         var shortcuts = _manager.Config.Shortcuts;
         if (!shortcuts.HoverOpensRolledUp || !Model.IsRolledUp || _hoverExpanded) return;
@@ -1139,6 +1165,7 @@ public partial class GardenWindow : Window
     {
         _hoverDelay?.Stop();
         OnPointerLeft();
+        ReturnHomeSoon();
     }
 
     private void OnPointerLeft()
@@ -1268,7 +1295,8 @@ public partial class GardenWindow : Window
 
         static T Parse<T>(string xaml) => (T)XamlReader.Parse(xaml);
 
-        if (Model.View == PortalView.Details)
+        var (shownView, shownIconSize, shownColumns) = CurrentView;
+        if (shownView == PortalView.Details)
         {
             ItemsList.ItemContainerStyle = Parse<Style>($$"""
                 <Style {{ns}} TargetType='ListViewItem'>
@@ -1295,10 +1323,12 @@ public partial class GardenWindow : Window
                 </Style>
                 """);
             var grid = new GridView { ColumnHeaderContainerStyle = headerStyle, AllowsColumnReorder = false };
+            double ColumnWidth(int index, double fallback) =>
+                shownColumns is { } saved && index < saved.Count && saved[index] is > 20 and < 2000 ? saved[index] : fallback;
             grid.Columns.Add(new GridViewColumn
             {
                 Header = Loc.Get("ColumnName"),
-                Width = 200,
+                Width = ColumnWidth(0, 200),
                 CellTemplate = Parse<DataTemplate>($$"""
                     <DataTemplate {{ns}}>
                       <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}'>
@@ -1308,17 +1338,24 @@ public partial class GardenWindow : Window
                     </DataTemplate>
                     """),
             });
+            var column = 1;
             foreach (var (header, binding, columnWidth) in new[] { ("ColumnModified", "Modified", 130.0), ("ColumnType", "TypeName", 120.0), ("ColumnSize", "Size", 70.0) })
             {
                 grid.Columns.Add(new GridViewColumn
                 {
                     Header = Loc.Get(header),
-                    Width = columnWidth,
+                    Width = ColumnWidth(column++, columnWidth),
                     CellTemplate = Parse<DataTemplate>($$"""
                         <DataTemplate {{ns}}><TextBlock Text='{Binding {{binding}}}' Opacity='0.85' TextTrimming='CharacterEllipsis' /></DataTemplate>
                         """),
                 });
             }
+            // Column widths the user drags are remembered for this folder.
+            foreach (var c in grid.Columns)
+                ((System.ComponentModel.INotifyPropertyChanged)c).PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(GridViewColumn.Width)) OnColumnsResized(grid);
+                };
             ItemsList.View = grid;
             ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Auto);
             ScrollViewer.SetCanContentScroll(ItemsList, true);
@@ -1339,7 +1376,7 @@ public partial class GardenWindow : Window
             </Style>
             """);
 
-        if (Model.View == PortalView.List)
+        if (shownView == PortalView.List)
         {
             ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><VirtualizingStackPanel /></ItemsPanelTemplate>");
             ItemsList.ItemTemplate = Parse<DataTemplate>($$"""
@@ -1357,7 +1394,7 @@ public partial class GardenWindow : Window
         }
 
         // Icons.
-        var size = Model.IconSize is 32 or 48 or 64 or 96 ? Model.IconSize : 48;
+        var size = shownIconSize is 32 or 48 or 64 or 96 ? shownIconSize : 48;
         var lines = Math.Clamp(Model.LabelLines, 1, 3);
         var width = Math.Max(size + 28, 76);
         var label = Model.ShowLabels
@@ -1381,11 +1418,11 @@ public partial class GardenWindow : Window
         ScrollViewer.SetCanContentScroll(ItemsList, false);
     }
 
-    private int PortalIconPixels => Model.View switch
+    private int PortalIconPixels => CurrentView switch
     {
-        PortalView.Details => 16,
-        PortalView.List => 32,
-        _ => Model.IconSize,
+        { View: PortalView.Details } => 16,
+        { View: PortalView.List } => 32,
+        var v => v.IconSize,
     };
 
     private void SetPortalView(Action change)
@@ -1395,6 +1432,333 @@ public partial class GardenWindow : Window
         ApplyPortalView();
         if (PortalIconPixels != before) RefreshItems(); // other icon resolution
         _manager.RequestSave();
+    }
+
+    // ------------------------------------------------------------ browsing inside a portal
+
+    /// <summary>The folder a portal shows right now (its own, or a subfolder opened inside it).</summary>
+    private string? CurrentFolder => _folder ?? Model.PortalPath;
+
+    private bool BrowsesInPlace => IsPortal && Model.BrowseInPlace && !string.IsNullOrEmpty(Model.PortalPath);
+
+    /// <summary>How the items are shown right now: per folder for portals, the garden's settings otherwise.</summary>
+    private (PortalView View, int IconSize, List<double>? Columns) CurrentView =>
+        IsPortal && CurrentFolder is { } folder ? PortalBrowsing.ViewFor(Model, folder) : (Model.View, Model.IconSize, Model.ColumnWidths);
+
+    /// <summary>The title shown: where a portal is ("Portal › … › Folder"), or the garden's title.</summary>
+    private string TitleNow =>
+        IsPortal && _folder is { } folder && Model.PortalPath is { } root ? PortalBrowsing.Breadcrumb(root, folder, Model.Title) : Model.Title;
+
+    private string? TitleToolTip => IsPortal ? CurrentFolder : Model.Tabs.Count > 1 ? Model.Title : null;
+
+    private string _emptyText = "";
+
+    private void SetupPortalBrowsing()
+    {
+        CollectionViewSource.GetDefaultView(_items).Filter = o => o is GardenItemView i && PortalBrowsing.Matches(i.DisplayName, _filter);
+        if (!IsPortal) return;
+
+        _backButton = GlyphButton("\uE72B", Loc.Get("PortalBack"), GoBack);
+        _upButton = GlyphButton("\uE74A", Loc.Get("PortalUp"), GoUp);
+        NavButtons.Children.Add(_backButton);
+        NavButtons.Children.Add(_upButton);
+        _searchButton = GlyphButton("\uE721", Loc.Get("PortalSearchTip"), () =>
+        {
+            if (SearchBox.Visibility == Visibility.Visible) CloseSearch(clear: true);
+            else OpenSearch();
+        });
+        _searchGlyph = (TextBlock)_searchButton.Child;
+        SearchButtonHost.Children.Add(_searchButton);
+
+        SearchBox.TextChanged += (_, _) =>
+        {
+            _filter = SearchBox.Text;
+            CollectionViewSource.GetDefaultView(_items).Refresh();
+            UpdateEmptyHint();
+        };
+        SearchBox.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                CloseSearch(clear: true);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter)
+            {
+                // Opens the first match (a folder opens right in the portal).
+                if (CollectionViewSource.GetDefaultView(_items).Cast<GardenItemView>().FirstOrDefault() is { } first)
+                {
+                    CloseSearch(clear: true);
+                    OpenItem(first.Path);
+                }
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Down && ItemsList.Items.Count > 0)
+            {
+                ItemsList.SelectedIndex = 0;
+                (ItemsList.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus();
+                e.Handled = true;
+            }
+        };
+        // Clicking back into the box after the keyboard went elsewhere takes it again.
+        SearchBox.PreviewMouseLeftButtonDown += (_, _) => { if (!SearchBox.IsKeyboardFocusWithin) TakeKeyboard(true); };
+        Deactivated += (_, _) =>
+        {
+            TakeKeyboard(false);
+            if (string.IsNullOrEmpty(SearchBox.Text)) CloseSearch(clear: true);
+        };
+        // The mouse's Back button goes back.
+        PreviewMouseDown += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.XButton1 || _history.Count == 0) return;
+            GoBack();
+            e.Handled = true;
+        };
+        UpdatePortalChrome();
+    }
+
+    /// <summary>A small icon button for the title bar, in the title's color.</summary>
+    private Border GlyphButton(string glyph, string tip, Action click)
+    {
+        var text = new TextBlock
+        {
+            Text = glyph,
+            FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+            FontSize = 12,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        text.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(TextBlock.Foreground)) { Source = TitleText });
+        var button = new Border
+        {
+            Width = 22,
+            Height = 20,
+            Margin = new Thickness(1, 0, 1, 0),
+            CornerRadius = new CornerRadius(4),
+            Background = Brushes.Transparent,
+            ToolTip = tip,
+            Child = text,
+        };
+        button.MouseEnter += (_, _) =>
+        {
+            var c = (TitleText.Foreground as SolidColorBrush)?.Color ?? Colors.White;
+            button.Background = new SolidColorBrush(Color.FromArgb(0x33, c.R, c.G, c.B));
+        };
+        button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
+        button.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true; // a click on a button doesn't move the garden
+            if (button.IsEnabled && e.ClickCount == 1) click();
+        };
+        return button;
+    }
+
+    /// <summary>Back/Up buttons, search button and title for where the portal is now.</summary>
+    private void UpdatePortalChrome()
+    {
+        if (!IsPortal || _backButton is null || _upButton is null) return;
+        var browsing = BrowsesInPlace && (_folder is not null || _history.Count > 0);
+        NavButtons.Visibility = browsing ? Visibility.Visible : Visibility.Collapsed;
+        _backButton.IsEnabled = _history.Count > 0;
+        _backButton.Opacity = _backButton.IsEnabled ? 1 : 0.35;
+        _upButton.IsEnabled = _folder is not null;
+        _upButton.Opacity = _upButton.IsEnabled ? 1 : 0.35;
+        SearchButtonHost.Visibility = DrawsItemsNow ? Visibility.Visible : Visibility.Collapsed;
+        TitleText.Text = TitleNow;
+        TitleBar.ToolTip = TitleToolTip;
+        Dispatcher.BeginInvoke(FitTitleText, DispatcherPriority.Loaded); // after the buttons are measured
+    }
+
+    /// <summary>Shows <paramref name="folder"/> (null: the portal's own folder) in the portal.</summary>
+    /// <param name="remember">Put the folder being left on the Back list.</param>
+    private void NavigateTo(string? folder, bool remember = true)
+    {
+        if (!IsPortal || Model.PortalPath is not { } root) return;
+        if (folder is not null && (PortalBrowsing.IsRoot(root, folder) || !PortalBrowsing.IsInside(root, folder))) folder = null;
+        if (string.Equals(folder, _folder, StringComparison.OrdinalIgnoreCase)) return;
+        if (remember)
+        {
+            _history.Push(_folder);
+            while (_history.Count > 50) TrimHistory();
+        }
+        _folder = folder;
+        CloseSearch(clear: true); // another folder starts with everything showing
+        ItemsList.SelectedItems.Clear();
+        ApplyPortalView();
+        RefreshItems();
+        SetupPortalWatcher();
+        UpdatePortalChrome();
+    }
+
+    /// <summary>Drops the oldest Back entry.</summary>
+    private void TrimHistory()
+    {
+        var kept = _history.Reverse().Skip(1).ToList();
+        _history.Clear();
+        foreach (var f in kept) _history.Push(f);
+    }
+
+    private void GoBack()
+    {
+        if (_history.Count > 0) NavigateTo(_history.Pop(), remember: false);
+    }
+
+    private void GoUp()
+    {
+        if (_folder is { } f && Model.PortalPath is { } root) NavigateTo(PortalBrowsing.Parent(root, f));
+    }
+
+    /// <summary>Back to the portal's own folder, forgetting the way there.</summary>
+    private void GoHome()
+    {
+        _history.Clear();
+        if (_folder is null) UpdatePortalChrome();
+        else NavigateTo(null, remember: false);
+    }
+
+    /// <summary>The closest folder above <paramref name="folder"/> that's still there (null: the portal's own).</summary>
+    private string? ClosestExisting(string folder)
+    {
+        if (Model.PortalPath is not { } root) return null;
+        for (var f = PortalBrowsing.Parent(root, folder); f is not null; f = PortalBrowsing.Parent(root, f))
+            if (Directory.Exists(f)) return f;
+        return null;
+    }
+
+    private void SetBrowseInPlace(bool on)
+    {
+        Model.BrowseInPlace = on;
+        if (!on) GoHome();
+        UpdatePortalChrome();
+        _manager.RequestSave();
+    }
+
+    /// <summary>"Go back to the portal's folder when the mouse leaves": a moment after it has left.</summary>
+    private void ReturnHomeSoon()
+    {
+        if (!IsPortal || !Model.ReturnHomeOnLeave || (_folder is null && _history.Count == 0)) return;
+        if (_returnHome is null)
+        {
+            _returnHome = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            _returnHome.Tick += (_, _) =>
+            {
+                _returnHome.Stop();
+                if (_closed || IsMouseOver || Root.ContextMenu?.IsOpen == true || SearchBox.IsKeyboardFocusWithin) return;
+                GoHome();
+            };
+        }
+        _returnHome.Stop();
+        _returnHome.Start();
+    }
+
+    /// <summary>The view chosen in the menu, for the folder shown (portals remember it per folder).</summary>
+    private void SetFolderView(PortalView? view = null, int? iconSize = null)
+    {
+        var before = PortalIconPixels;
+        var (v, size, columns) = CurrentView;
+        if (IsPortal && CurrentFolder is { } folder)
+        {
+            PortalBrowsing.Remember(Model, folder, view ?? v, iconSize ?? size, columns);
+        }
+        else
+        {
+            if (view is { } newView) Model.View = newView;
+            if (iconSize is { } newSize) Model.IconSize = newSize;
+        }
+        ApplyPortalView();
+        if (PortalIconPixels != before) RefreshItems(); // other icon resolution
+        _manager.RequestSave();
+    }
+
+    /// <summary>The user resized a details column: remember the widths (once they stop dragging).</summary>
+    private void OnColumnsResized(GridView grid)
+    {
+        if (_columnsChanged is null)
+        {
+            _columnsChanged = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            _columnsChanged.Tick += (_, _) =>
+            {
+                _columnsChanged.Stop();
+                if (ItemsList.View is not GridView shown) return;
+                var widths = shown.Columns.Select(c => Math.Round(c.Width)).ToList();
+                var (v, size, _) = CurrentView;
+                if (IsPortal && CurrentFolder is { } folder) PortalBrowsing.Remember(Model, folder, v, size, widths);
+                else Model.ColumnWidths = widths;
+                _manager.RequestSave();
+            };
+        }
+        _columnsChanged.Stop();
+        _columnsChanged.Start();
+    }
+
+    // ------------------------------------------------------------ live search
+
+    private void OpenSearch()
+    {
+        if (!IsPortal) return;
+        if (Model.IsRolledUp && !_hoverExpanded) ExpandHover();
+        // In the title's colors, on a light or dark wash that reads on the garden.
+        var fg = (TitleText.Foreground as SolidColorBrush)?.Color ?? Colors.White;
+        SearchBox.Foreground = new SolidColorBrush(fg);
+        SearchBox.CaretBrush = SearchBox.Foreground;
+        SearchBox.Background = new SolidColorBrush(_darkText ? Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x50, 0, 0, 0));
+        SearchBox.BorderBrush = new SolidColorBrush(Color.FromArgb(0x60, fg.R, fg.G, fg.B));
+        SearchBox.FontSize = Math.Max(11, TitleText.FontSize - 1);
+        SearchBox.Visibility = Visibility.Visible;
+        TitleStack.Visibility = Visibility.Hidden;
+        if (_searchGlyph is not null) _searchGlyph.Text = "\uE711"; // close
+        TakeKeyboard(true);
+        SearchBox.Focus();
+        Keyboard.Focus(SearchBox);
+        SearchBox.SelectAll();
+    }
+
+    private void CloseSearch(bool clear)
+    {
+        if (!IsPortal) return;
+        if (clear && SearchBox.Text.Length > 0) SearchBox.Text = ""; // refreshes the filter
+        SearchBox.Visibility = Visibility.Collapsed;
+        TitleStack.Visibility = Visibility.Visible;
+        if (_searchGlyph is not null) _searchGlyph.Text = "\uE721";
+        TakeKeyboard(false);
+    }
+
+    /// <summary>
+    /// Gardens never take the keyboard (clicking one doesn't take it from your apps). The search box
+    /// needs it, so the portal accepts it while the box is in use, and gives it up afterwards.
+    /// </summary>
+    private void TakeKeyboard(bool on)
+    {
+        if (_closed) return;
+        var hwnd = Hwnd;
+        var ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+        var wanted = on ? ex & ~WS_EX_NOACTIVATE : ex | WS_EX_NOACTIVATE;
+        if (wanted != ex) SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(wanted));
+        if (on)
+        {
+            var before = GetForegroundWindow();
+            if (before != hwnd) _keyboardFrom = before;
+            SetForegroundWindow(hwnd);
+            Activate();
+        }
+        else if (GetForegroundWindow() == hwnd && _keyboardFrom != IntPtr.Zero && IsWindow(_keyboardFrom))
+        {
+            // Done searching (Esc, Enter, closed): the app that had the keyboard gets it back. If
+            // the user went to another app meanwhile, that one keeps it.
+            SetForegroundWindow(_keyboardFrom);
+            _keyboardFrom = IntPtr.Zero;
+        }
+    }
+
+    /// <summary>The window that had the keyboard before the search box took it.</summary>
+    private IntPtr _keyboardFrom;
+
+    private void UpdateEmptyHint()
+    {
+        if (!DrawsItemsNow) return;
+        var shown = CollectionViewSource.GetDefaultView(_items).Cast<object>().Any();
+        EmptyHint.Text = _items.Count > 0 && !shown ? Loc.Get("PortalNoMatches") : _emptyText;
+        EmptyHint.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // ------------------------------------------------------------ portal items
@@ -1407,7 +1771,7 @@ public partial class GardenWindow : Window
     {
         if (!DrawsItemsNow) return;
         var version = ++_refreshVersion;
-        var path = Model.PortalPath;
+        var path = CurrentFolder;
         var iconSize = PortalIconPixels;
         var culture = Loc.Culture;
         var drawn = ShowsMembers;
@@ -1442,6 +1806,12 @@ public partial class GardenWindow : Window
         {
             if (version != _refreshVersion || t.IsFaulted) return; // a newer refresh is on its way
             var (exists, entries) = t.Result;
+            if (!exists && !drawn && _folder is not null)
+            {
+                // The subfolder shown is gone (deleted, renamed): go to the closest folder still there.
+                NavigateTo(ClosestExisting(_folder), remember: false);
+                return;
+            }
 
             _items.Clear();
             foreach (var e in entries)
@@ -1458,10 +1828,10 @@ public partial class GardenWindow : Window
             }
 
             SelectPending();
-            EmptyHint.Text = drawn ? Loc.Get("EmptyGarden")
+            _emptyText = drawn ? Loc.Get("EmptyGarden")
                 : exists ? Loc.Get("EmptyFolder")
                 : Loc.Format("FolderNotFound", path ?? "");
-            EmptyHint.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateEmptyHint();
         }));
     }
 
@@ -1524,7 +1894,7 @@ public partial class GardenWindow : Window
         }
 
         DisposePortalWatcher();
-        if (!Directory.Exists(Model.PortalPath))
+        if (!Directory.Exists(CurrentFolder))
         {
             RetryPortalWatcherLater();
             return;
@@ -1532,7 +1902,7 @@ public partial class GardenWindow : Window
 
         try
         {
-            var watcher = new FileSystemWatcher(Model.PortalPath!)
+            var watcher = new FileSystemWatcher(CurrentFolder!)
             {
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes
                                | NotifyFilters.LastWrite | NotifyFilters.Size,
@@ -1549,7 +1919,7 @@ public partial class GardenWindow : Window
             watcher.Renamed += (_, _) => Bump();
             watcher.Error += (_, e) =>
             {
-                Log.Error($"Watching portal {Model.PortalPath} failed", e.GetException());
+                Log.Error($"Watching portal {CurrentFolder} failed", e.GetException());
                 Dispatcher.InvokeAsync(() =>
                 {
                     if (_closed) return;
@@ -1562,7 +1932,7 @@ public partial class GardenWindow : Window
         }
         catch (Exception ex)
         {
-            Log.Error($"Watching portal {Model.PortalPath} failed", ex);
+            Log.Error($"Watching portal {CurrentFolder} failed", ex);
             RetryPortalWatcherLater();
         }
     }
@@ -1576,7 +1946,7 @@ public partial class GardenWindow : Window
             _portalRetry = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
             _portalRetry.Tick += (_, _) =>
             {
-                if (_closed || !Directory.Exists(Model.PortalPath)) return;
+                if (_closed || !Directory.Exists(CurrentFolder)) return;
                 _portalRetry.Stop();
                 RefreshItems();
                 SetupPortalWatcher();
@@ -1604,7 +1974,7 @@ public partial class GardenWindow : Window
 
     /// <summary>A folder in the portal under the mouse takes the drop; anywhere else, the portal's folder does.</summary>
     private string? DropTarget(DragEventArgs e) =>
-        ItemAt(e.OriginalSource) is { } item && Directory.Exists(item.Path) ? item.Path : Model.PortalPath;
+        ItemAt(e.OriginalSource) is { } item && Directory.Exists(item.Path) ? item.Path : CurrentFolder;
 
     private static bool IsOnDesktop(string path) =>
         path.StartsWith("::", StringComparison.Ordinal) ||
@@ -1701,7 +2071,14 @@ public partial class GardenWindow : Window
 
     private void Items_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (ItemAt(e.OriginalSource) is { } item) Open(item.Path);
+        if (ItemAt(e.OriginalSource) is { } item) OpenItem(item.Path);
+    }
+
+    /// <summary>Opens an item: a folder in a portal that browses in place opens right there.</summary>
+    private void OpenItem(string path)
+    {
+        if (BrowsesInPlace && Directory.Exists(path)) NavigateTo(path);
+        else Open(path);
     }
 
     private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
@@ -1772,7 +2149,9 @@ public partial class GardenWindow : Window
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 return;
             }
-            Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
+            Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(Open); });
+            if (BrowsesInPlace && Directory.Exists(item.Path))
+                Add(menu, Loc.Get("OpenInExplorer"), () => Open(item.Path));
             Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
             return;
         }
@@ -1795,7 +2174,26 @@ public partial class GardenWindow : Window
         Add(menu, Loc.Get("LockGarden"), ToggleLock, Model.Locked);
         if (IsPortal)
         {
-            Add(menu, Loc.Get("OpenFolder"), () => Open(Model.PortalPath!));
+            Add(menu, Loc.Get("OpenFolder"), () => Open(CurrentFolder!));
+            if (_folder is not null || _history.Count > 0)
+            {
+                var back = new MenuItem { Header = Loc.Get("PortalBack"), IsEnabled = _history.Count > 0 };
+                back.Click += (_, _) => GoBack();
+                menu.Items.Add(back);
+                var up = new MenuItem { Header = Loc.Get("PortalUp"), IsEnabled = _folder is not null };
+                up.Click += (_, _) => GoUp();
+                menu.Items.Add(up);
+                var home = new MenuItem { Header = Loc.Get("PortalHome"), IsEnabled = _folder is not null };
+                home.Click += (_, _) => GoHome();
+                menu.Items.Add(home);
+            }
+            Add(menu, Loc.Get("PortalSearchMenu"), OpenSearch);
+            var browsing = new MenuItem { Header = Loc.Get("PortalBrowsingMenu") };
+            Add(browsing, Loc.Get("BrowseInPlace"), () => SetBrowseInPlace(!Model.BrowseInPlace), Model.BrowseInPlace);
+            var returnHome = new MenuItem { Header = Loc.Get("ReturnHomeOnLeave"), IsChecked = Model.ReturnHomeOnLeave, IsEnabled = Model.BrowseInPlace };
+            returnHome.Click += (_, _) => { Model.ReturnHomeOnLeave = !Model.ReturnHomeOnLeave; _manager.RequestSave(); };
+            browsing.Items.Add(returnHome);
+            menu.Items.Add(browsing);
         }
         else
         {
@@ -1917,15 +2315,15 @@ public partial class GardenWindow : Window
         {
             var view = new MenuItem { Header = Loc.Get("ViewMenu") };
             foreach (var (key, value) in new[] { ("ViewIcons", PortalView.Icons), ("ViewList", PortalView.List), ("ViewDetails", PortalView.Details) })
-                Add(view, Loc.Get(key), () => SetPortalView(() => Model.View = value), Model.View == value);
+                Add(view, Loc.Get(key), () => SetFolderView(view: value), CurrentView.View == value);
             appearance.Items.Add(view);
 
-            var iconSize = new MenuItem { Header = Loc.Get("IconSizeMenu"), IsEnabled = Model.View == PortalView.Icons };
+            var iconSize = new MenuItem { Header = Loc.Get("IconSizeMenu"), IsEnabled = CurrentView.View == PortalView.Icons };
             foreach (var (key, value) in new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 64), ("IconExtraLarge", 96) })
-                Add(iconSize, Loc.Get(key), () => SetPortalView(() => Model.IconSize = value), Model.IconSize == value);
+                Add(iconSize, Loc.Get(key), () => SetFolderView(iconSize: value), CurrentView.IconSize == value);
             appearance.Items.Add(iconSize);
 
-            var labels = new MenuItem { Header = Loc.Get("LabelsMenu"), IsEnabled = Model.View == PortalView.Icons };
+            var labels = new MenuItem { Header = Loc.Get("LabelsMenu"), IsEnabled = CurrentView.View == PortalView.Icons };
             Add(labels, Loc.Get("ShowLabels"), () => SetPortalView(() => Model.ShowLabels = !Model.ShowLabels), Model.ShowLabels);
             labels.Items.Add(new Separator());
             foreach (var n in new[] { 1, 2, 3 })

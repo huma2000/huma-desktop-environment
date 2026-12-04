@@ -115,13 +115,19 @@ Fences behavior is one setting away.
   onto other gardens, from the garden menu and Settings
 - [x] **Per-tab colors** (tab menu and Settings)
 
-### v0.12: folder portals like Explorer
-- [ ] **Browse inside a portal:** open subfolders in place, with Back/Up buttons and a "back to the
-  portal's folder" action (and an option to go back to it when the portal loses focus); "Open"
-  in the menu still opens Explorer
-- [ ] **Search a portal:** a search box in the title bar that filters what the portal shows, live
-- [ ] Hide the folder icon in a portal's title bar
-- [ ] Portals remember each folder's view (icons, list, details), column widths and icon size
+### v0.12: folder portals like Explorer (done in v0.12.0)
+- [x] **Browse inside a portal:** double-click a folder to open it in place; the title shows where
+  you are ("Portal › … › Folder"), with Back and Up buttons (and the mouse's Back button); Back,
+  Up and "Back to the portal's folder" in the menu; an option to go back to the portal's folder
+  when the mouse leaves; an option to open folders in File Explorer instead; "Open in File
+  Explorer" on folders; a portal only browses its own folder tree, and moves up by itself if the
+  folder shown is deleted
+- [x] **Search a portal:** a search button in the title bar opens a box that filters what the portal
+  shows as you type (every word, any order); Enter opens the first match, Esc clears it. The
+  portal takes the keyboard only while the box is in use, then gives it back to the app that had it
+- [x] Portals remember each folder's view (icons, list, details), icon size and column widths
+- [x] ~~Hide the folder icon in a portal's title bar~~: not needed, Jardines portals don't show one
+  unless you choose a title icon
 
 ### v0.13: looks and privacy
 - [ ] **Icon tint:** tint desktop icons one color (picker with an eyedropper), or a color taken from

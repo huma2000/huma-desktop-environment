@@ -187,6 +187,8 @@ public partial class SettingsWindow : Window
         DeleteTabButton.Content = Loc.Get("DeleteButton");
         T_TabsHint.Text = Loc.Get("TabsHint");
         TabToGardenButton.Content = Loc.Get("TabToGardenButton");
+        BrowseInPlaceBox.Content = Loc.Get("BrowseInPlace");
+        ReturnHomeBox.Content = Loc.Get("ReturnHomeOnLeave");
         L_TabColor.Text = Loc.Get("TabColorMenu");
         CopyStyleButton.Content = Loc.Get("CopyStyleButton");
         PasteStyleButton.Content = Loc.Get("PasteStyleButton");
@@ -453,6 +455,10 @@ public partial class SettingsWindow : Window
         TitleBox.Text = g.Title;
         FolderRow.Visibility = portal ? Visibility.Visible : Visibility.Collapsed;
         FolderText.Text = g.PortalPath ?? "";
+        PortalBrowsingRows.Visibility = portal ? Visibility.Visible : Visibility.Collapsed;
+        BrowseInPlaceBox.IsChecked = g.BrowseInPlace;
+        ReturnHomeBox.IsChecked = g.ReturnHomeOnLeave;
+        ReturnHomeBox.IsEnabled = g.BrowseInPlace;
         RolledUpBox.IsChecked = g.IsRolledUp;
         LockedBox.IsChecked = g.Locked;
 
@@ -534,6 +540,12 @@ public partial class SettingsWindow : Window
         g.IsRolledUp = RolledUpBox.IsChecked == true;
         if (wasRolledUp && !g.IsRolledUp && g.Kind == GardenKind.Standard) _manager.PushAsideSoon(g);
         g.Locked = LockedBox.IsChecked == true;
+        if (g.Kind == GardenKind.Portal)
+        {
+            g.BrowseInPlace = BrowseInPlaceBox.IsChecked == true;
+            g.ReturnHomeOnLeave = ReturnHomeBox.IsChecked == true;
+            ReturnHomeBox.IsEnabled = g.BrowseInPlace;
+        }
         if (OverflowBox.IsEnabled && OverflowBox.SelectedItem is ComboBoxItem { Tag: GardenOverflow overflow } && overflow != g.Overflow)
         {
             g.Overflow = overflow;

@@ -143,6 +143,10 @@
                             <Button x:Name="OpenFolderButton" DockPanel.Dock="Right" Click="OnOpenFolder" Margin="8,0,0,0" />
                             <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis" MaxWidth="300" />
                         </DockPanel>
+                        <StackPanel x:Name="PortalBrowsingRows">
+                            <CheckBox x:Name="BrowseInPlaceBox" Click="OnGardenChanged" />
+                            <CheckBox x:Name="ReturnHomeBox" Click="OnGardenChanged" Margin="22,0,0,5" />
+                        </StackPanel>
                         <DockPanel Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Page" Style="{StaticResource Label}" />
                             <ComboBox x:Name="PageBox" SelectionChanged="OnGardenChanged" />
