@@ -20,18 +20,19 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. |
-| **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). |
+| **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
 | **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
+| **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
 | **Theme** | Tray → *Theme*: same as Windows, light or dark. Text on each garden picks the color that reads best on it. |
 | **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. |
 | **Sorting rules** | Settings → *Rules* (or right-click a garden → *Auto-sort rules…*). A rule sends new desktop items into a garden (optionally a specific tab) when all its conditions match: files or folders, extensions, name wildcards (`invoice*;*receipt*`), a regular expression, a size range, modified in the last N days or more than N days ago. Rules are tried from the top, so their order is their priority. *Apply sorting rules now* sorts what's already on the desktop. |
-| **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. |
+| **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. **Drop a garden on another's title bar** to make it a tab there; **drag a tab out** onto the desktop (or right-click it → *Make it a garden*) to make it a garden again, or onto another garden's title bar to move it there. Each tab can have its own color (right-click it → *Tab color*). |
 | **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. |
 | **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon). |
@@ -163,6 +164,8 @@ src/Jardines/
     WallpaperBlur.cs         blurred copy of the wallpaper for frosted backgrounds
     Snapping.cs              snapping gardens to edges, each other and a grid
     GardenOptions.cs         choices shared by garden menus and the settings window
+    GardenStyle.cs           a garden's look, for copy and paste style
+    GardenTabs.cs            gardens merged into tabs, tabs taken out into gardens
     RuleEngine.cs            sorting rules: matching, priority, descriptions
     DesktopSetup.cs          the setup wizard's kinds of items, grouping and garden layout
     Hotkeys.cs               global keyboard shortcuts (peek, search, pages)
@@ -179,6 +182,8 @@ src/Jardines/
 tests/Jardines.Tests/        unit tests (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
+  GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles
+  SnappingTests.cs           snapping to edges and gardens while moving or resizing
   ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text

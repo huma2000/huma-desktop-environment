@@ -226,6 +226,9 @@ public sealed class GardenTab
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
     public List<string> Items { get; set; } = new();
+    /// <summary>The tab's own color in the tab strip (a hex color or "auto"); null: the garden's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Color { get; set; }
 }
 
 public enum RuleKind

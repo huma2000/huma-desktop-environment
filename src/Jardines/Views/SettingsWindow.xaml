@@ -179,15 +179,24 @@
                                 <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
                                     <Button x:Name="AddTabButton" Click="OnAddTab" Margin="0,0,0,6" />
                                     <Button x:Name="RenameTabButton" Click="OnRenameTab" Margin="0,0,0,6" />
-                                    <Button x:Name="DeleteTabButton" Click="OnDeleteTab" />
+                                    <Button x:Name="DeleteTabButton" Click="OnDeleteTab" Margin="0,0,0,6" />
+                                    <Button x:Name="TabToGardenButton" Click="OnTabToGarden" />
                                 </StackPanel>
-                                <ListBox x:Name="TabList" Height="110" Background="{DynamicResource Jardines.InputBackground}"
+                                <ListBox x:Name="TabList" Height="140" Background="{DynamicResource Jardines.InputBackground}"
                                          BorderBrush="{DynamicResource Jardines.MenuBorder}" SelectionChanged="OnTabSelected" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock x:Name="L_TabColor" Style="{StaticResource Label}" />
+                                <ComboBox x:Name="TabColorBox" SelectionChanged="OnTabColorChanged" />
                             </DockPanel>
                             <TextBlock x:Name="T_TabsHint" Style="{StaticResource Hint}" />
                         </StackPanel>
 
                         <TextBlock x:Name="H_Look" Style="{StaticResource Heading}" />
+                        <WrapPanel Margin="0,0,0,6">
+                            <Button x:Name="CopyStyleButton" Click="OnCopyStyle" Margin="0,0,8,6" />
+                            <Button x:Name="PasteStyleButton" Click="OnPasteStyle" Margin="0,0,8,6" />
+                        </WrapPanel>
                         <DockPanel Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Color" Style="{StaticResource Label}" />
                             <ComboBox x:Name="ColorBox" SelectionChanged="OnGardenChanged" />

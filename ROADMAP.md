@@ -81,7 +81,78 @@ What Jardines can do today, and what's planned.
 - [x] Fix: garden backgrounds showed fully transparent at every opacity on recent Windows builds
 - [x] Starting Jardines while it runs opens its settings; the settings tabs are readable by screen readers
 
-## Next up
+## Plan: feature parity with Stardock Fences
+
+Compared against Fences 7 (November 2026), from Stardock's product page and changelog. Each release
+is a minor 0.x version; nothing becomes 1.0 until the whole list is done. Where Fences and Jardines
+differ on purpose (Ctrl + double-click for quick-hide so it doesn't clash with Directory Opus,
+Win+Alt+Space for peek because Win+Space switches the keyboard layout), the defaults stay and the
+Fences behavior is one setting away.
+
+### v0.11: gardens are desktop elements, not windows (done in v0.11.0)
+- [x] **Windows Snap never touches a garden.** Dragging a garden to a screen edge or corner must not
+  snap, maximize or resize it; Win+arrow keys, Snap Layouts (hovering a maximize button), Snap
+  Assist, snap groups, "Shake to minimize", Show desktop (Win+D) and "Cascade/Stack windows" must
+  not move it either, nor list it as a window to snap next to. Moving or resizing happens only
+  when the user does it, with Jardines' own snapping.
+  - No maximize/minimize styles and no thick resize frame (WS_THICKFRAME is what Windows Snap
+    keys on); the resize edges come from Jardines' own hit-testing instead
+  - Jardines' own move and resize loop in place of `DragMove()` and the system sizing loop, so
+    Windows' edge-snapping never starts; Alt / the free-move keys still turn Jardines' snapping off
+  - Refuse system moves and resizes Jardines didn't ask for (SC_MAXIMIZE, SC_RESTORE, SC_MINIMIZE,
+    moves from other threads or programs), and restore a garden if something minimized it anyway
+  - Gardens stay out of Snap Assist, Task View and Alt+Tab (tool windows)
+  - The title bar always stays on screen while moving (not above the top, not under the taskbar)
+  - Tested with real mouse drags to edges and corners, edge resizing, Esc to cancel, and other
+    programs trying to move, maximize and minimize a garden
+- [x] Fix: Jardines' own snapping didn't snap a garden being moved unless both its edges were near
+  something (since v0.7)
+- [x] **Merge gardens into tabs by dragging:** drop one garden on another's title bar to make it a tab
+  there (its icons, color and title come along); drag a tab out onto empty desktop to make it a
+  garden again (or onto another garden's title bar to move it there); "Make it a garden" in the
+  tab's menu and in Settings
+- [x] **Copy and paste a garden's style** (color, opacity, blur, title options, icon size, labels)
+  onto other gardens, from the garden menu and Settings
+- [x] **Per-tab colors** (tab menu and Settings)
+
+### v0.12: folder portals like Explorer
+- [ ] **Browse inside a portal:** open subfolders in place, with Back/Up buttons and a "back to the
+  portal's folder" action (and an option to go back to it when the portal loses focus); "Open"
+  in the menu still opens Explorer
+- [ ] **Search a portal:** a search box in the title bar that filters what the portal shows, live
+- [ ] Hide the folder icon in a portal's title bar
+- [ ] Portals remember each folder's view (icons, list, details), column widths and icon size
+
+### v0.13: looks and privacy
+- [ ] **Icon tint:** tint desktop icons one color (picker with an eyedropper), or a color taken from
+  the wallpaper, for all icons, only icons in gardens, or only loose icons
+- [ ] **Fade icons until hovered** (Fences' Chameleon): icons, labels or whole gardens blend into
+  the wallpaper and come back on mouse-over
+- [ ] **Privacy mode:** mask icon names, garden titles or both until the mouse is over them or the
+  desktop is in use; show labels only on hover
+- [ ] **Corner style:** rounded with a chosen radius, or square; Mica material for gardens
+  (Windows 11), with its strength
+- [ ] Hide shortcut arrows and cloud-sync badges on icons in gardens
+
+### v0.14: organization extras
+- [ ] **Rules on shortcut targets:** match `.lnk`, `.url` and `.website` files by what they point to
+  (e.g. every Steam game), and exact-name rules
+- [ ] **Sort by times opened** (counted by Jardines when items are opened from gardens, peek or search)
+- [ ] **Auto roll-up when docked:** a garden snapped to a screen edge rolls up until hovered
+- [ ] **Quick-hide options:** leave loose icons visible; hide icons whenever the desktop isn't in use
+- [ ] **Swap screens:** move every garden and loose icon from one monitor to another (or swap two)
+- [ ] **Desktop icon spacing**, and Ctrl + mouse wheel over the desktop or a garden to change icon size
+- [ ] **Peek button** in the tray menu and as an optional taskbar button
+
+### v0.15: safety net and reach
+- [ ] **Automatic backups** of the settings (kept for a few days, restorable from Settings)
+- [ ] **More languages** (Fences has 11: Dutch, French, German, Korean, Polish, Portuguese,
+  Russian, Simplified and Traditional Chinese besides English and Spanish)
+- [ ] **ARM64 build** and installer
+
+### Not planned
+- Fences for Business (central deployment, locked layouts, license management) and touch "flick"
+  gestures
 
 ## Robustness
-- [ ] More languages
+- [ ] More languages (see v0.15)

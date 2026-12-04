@@ -1336,6 +1336,111 @@ public sealed class GardenManager
         RequestSave();
     }
 
+    /// <summary>
+    /// A garden dropped on another's title bar becomes tabs there: its tabs (with their icons and
+    /// rules) join <paramref name="target"/> and its own window goes. Nothing leaves the desktop:
+    /// the icons of the tabs that aren't shown are parked, as for any tab.
+    /// </summary>
+    public bool MergeIntoTabs(GardenModel source, GardenModel target)
+    {
+        if (source == target || source.Kind != GardenKind.Standard || target.Kind != GardenKind.Standard) return false;
+        if (!Config.Gardens.Contains(source) || !Config.Gardens.Contains(target)) return false;
+
+        GardenTabs.Merge(source, target, Config.Rules, i => TabName(source, i));
+        Config.Gardens.Remove(source);
+        if (_views.Remove(source.Id, out var v))
+        {
+            if (_interacting == v.Window)
+            {
+                _interacting = null;
+                _liveTimer.Stop();
+            }
+            v.Backdrop.Destroy();
+            v.Window.Close();
+        }
+        if (_views.TryGetValue(target.Id, out var t)) t.Window.OnTabsChanged();
+        RequestLayout(target); // the merged tabs aren't shown: their icons are parked
+        PublishGardenRects();
+        RequestPoll();
+        SaveNow();
+        return true;
+    }
+
+    /// <summary>
+    /// A tab dragged out of its garden onto the desktop becomes a garden of its own, the same size
+    /// as the one it left, with its title under <paramref name="cursor"/> (screen pixels).
+    /// </summary>
+    public GardenModel? SplitTab(GardenModel f, int index, POINT cursor)
+    {
+        if (!_views.TryGetValue(f.Id, out var fv)) return null;
+        if (GardenTabs.Split(f, index, i => TabName(f, i)) is not { } g) return null;
+        GardenTabs.MoveRules(f, g, Config.Rules);
+
+        if (GardensHidden) SetGardensHidden(false);
+        _display = DisplaySetup.Current();
+        var scale = fv.Window.Scale;
+        var height = fv.Window.ExpandedHeight;
+        var width = GetWindowRect(fv.Window.Hwnd, out var r) ? r.Width : (int)Math.Round(300 * scale);
+        var grab = (int)Math.Round((GardenWindow.HitFrameDip + 12) * scale);
+        var px = new RECT { Left = cursor.X - width / 2, Top = cursor.Y - grab };
+        px.Right = px.Left + width;
+        px.Bottom = px.Top + (int)Math.Round(height * scale);
+        g.Placements[_display.Key] = PlacementMath.Capture(px, height, _display);
+        g.LastLayout = _display.Key;
+        Config.Gardens.Add(g);
+
+        fv.Window.OnTabsChanged();
+        RequestLayout(f);
+        OpenView(g);
+        _pushSoon.Add(g.Id);
+        RequestPoll();
+        SaveNow();
+        return g;
+    }
+
+    /// <summary>Takes a tab out into a garden of its own, placed just to the right of this one (menu and settings).</summary>
+    public GardenModel? TabToGarden(GardenModel f, int index)
+    {
+        if (!_views.TryGetValue(f.Id, out var v) || v.Window.GardenRectPx is not { } r) return null;
+        var scale = v.Window.Scale;
+        var at = new POINT { X = r.Right + r.Width / 2 + (int)Math.Round(16 * scale), Y = r.Top + (int)Math.Round(12 * scale) };
+        return SplitTab(f, index, at);
+    }
+
+    /// <summary>Gives a garden the look copied from another (see <see cref="GardenStyle"/>).</summary>
+    public void PasteStyle(GardenModel f, GardenStyle style)
+    {
+        var before = f.IconStyle;
+        style.ApplyTo(f);
+        ApplyGardenSettings(f);
+        if (before == GardenIconStyle.Drawn && f.IconStyle == GardenIconStyle.Desktop) _pushSoon.Add(f.Id);
+    }
+
+    /// <summary>A tab's own color (null: the garden's).</summary>
+    public void SetTabColor(GardenModel f, int index, string? color)
+    {
+        if (index < 0 || index >= f.Tabs.Count) return;
+        f.Tabs[index].Color = color;
+        if (_views.TryGetValue(f.Id, out var v)) v.Window.OnTabsChanged();
+        RequestSave();
+    }
+
+    /// <summary>
+    /// The standard garden whose title bar is under <paramref name="pt"/> (screen pixels), other
+    /// than <paramref name="except"/>: where a garden being moved would join as tabs.
+    /// </summary>
+    public GardenWindow? TitleBarAt(POINT pt, GardenWindow except)
+    {
+        foreach (var v in _views.Values)
+        {
+            var w = v.Window;
+            if (w == except || !w.IsVisible || w.Model.Kind != GardenKind.Standard || w.GardenRectPx is not { } r) continue;
+            var titleBottom = r.Top + Math.Max(w.TitlePx, (int)Math.Round(24 * w.Scale));
+            if (pt.X >= r.Left && pt.X < r.Right && pt.Y >= r.Top && pt.Y < titleBottom) return w;
+        }
+        return null;
+    }
+
     // ---------------------------------------------------------------- desktop pages
 
     public void SetPage(int page)

@@ -51,6 +51,23 @@ public partial class GardenWindow : Window
 
     private const int WM_SIZING = 0x0214;
     private const int WM_MOVING = 0x0216;
+    private const int WM_SIZE = 0x0005;
+    private const int WM_STYLECHANGING = 0x007C;
+    private const int WM_NCLBUTTONDOWN = 0x00A1;
+    private const int WM_NCLBUTTONDBLCLK = 0x00A3;
+    private const int WM_SYSCOMMAND = 0x0112;
+    private const int WM_MOUSEMOVE = 0x0200;
+    private const int WM_LBUTTONUP = 0x0202;
+    private const int WM_CAPTURECHANGED = 0x0215;
+    private const int HTCAPTION = 2, HTLEFT = 10, HTBOTTOMRIGHT = 17;
+    private const int GWL_STYLE = -16;
+    private const int VK_ESCAPE = 0x1B;
+    /// <summary>
+    /// The styles Windows Snap (and maximize/minimize) keys on: a sizing frame and the maximize and
+    /// minimize boxes. Gardens never have them; their resize edges come from <see cref="WindowChrome"/>
+    /// and Jardines moves and resizes them itself (see <see cref="BeginUserDrag"/>).
+    /// </summary>
+    private const uint SnapStyles = 0x00040000 /* WS_THICKFRAME */ | 0x00010000 /* WS_MAXIMIZEBOX */ | 0x00020000 /* WS_MINIMIZEBOX */;
 
     private static readonly string[] ImageExtensions = { ".ico", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff" };
 
@@ -99,6 +116,19 @@ public partial class GardenWindow : Window
     private string? _pendingSelect;
     private DispatcherTimer? _flashTimer;
 
+    private enum UserDrag { None, Move, Size }
+    /// <summary>The move or resize the user is doing right now (Jardines' own, never Windows').</summary>
+    private UserDrag _drag;
+    private (Snapping.Edge X, Snapping.Edge Y) _dragEdges;
+    private POINT _dragCursor;
+    private RECT _dragStartRect;
+    /// <summary>While moving: the garden whose title bar is under the pointer (dropping here makes tabs).</summary>
+    private GardenWindow? _mergeTarget;
+    /// <summary>A tab being dragged (out of the garden, or onto another garden's title bar).</summary>
+    private int _tabDrag = -1;
+    private POINT _tabDragFrom;
+    private bool _tabDragMoved;
+
     public GardenWindow(GardenModel model, GardenManager manager)
     {
         InitializeComponent();
@@ -114,6 +144,7 @@ public partial class GardenWindow : Window
         };
 
         SetupDrop();
+        SetupTabDrag();
         ApplyItemsMode();
         ApplyTitle();
         ApplyLock();
@@ -283,9 +314,13 @@ public partial class GardenWindow : Window
         var ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
         ex = (ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW;
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(ex));
+        // Not a window to Windows Snap: no sizing frame, no maximize or minimize (WM_STYLECHANGING
+        // keeps it that way when WPF updates the styles).
+        var style = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
+        SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(style & ~(long)SnapStyles));
 
         HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
-        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -305,42 +340,211 @@ public partial class GardenWindow : Window
                 if (!_collapsedView) ExpandedHeight = ActualHeight;
                 _manager.OnGardenArrangedByUser(this);
                 break;
-            case WM_MOVING:
-            case WM_SIZING:
-                if (SnapProposed(lParam, moving: msg == WM_MOVING, (int)wParam))
-                {
-                    handled = true;
-                    return new IntPtr(1);
-                }
-                break;
             case WM_WINDOWPOSCHANGING:
-                // Pin to the bottom of the z-order (just above the desktop that owns us).
+            {
                 var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+                var changed = false;
+                // Pin to the bottom of the z-order (just above the desktop that owns us).
                 if ((wp.flags & SWP_NOZORDER) == 0 && !_peeking)
                 {
                     wp.hwndInsertAfter = HWND_BOTTOM;
-                    Marshal.StructureToPtr(wp, lParam, false);
+                    changed = true;
                 }
+                // Moves and resizes from another thread or program (Win+arrow snapping, Snap
+                // Layouts, window arranging tools) are refused: a garden is part of the desktop and
+                // only moves when the user moves it, or when Jardines places it (on this thread).
+                if (InSendMessage() && (wp.flags & (SWP_NOMOVE | SWP_NOSIZE)) != (SWP_NOMOVE | SWP_NOSIZE))
+                {
+                    wp.flags |= SWP_NOMOVE | SWP_NOSIZE;
+                    changed = true;
+                }
+                if (changed) Marshal.StructureToPtr(wp, lParam, false);
+                break;
+            }
+            case WM_STYLECHANGING when (int)wParam == GWL_STYLE:
+            {
+                // STYLESTRUCT { styleOld, styleNew }: never take the styles Windows Snap keys on.
+                var styleNew = (uint)Marshal.ReadInt32(lParam, 4);
+                if ((styleNew & SnapStyles) != 0) Marshal.WriteInt32(lParam, 4, (int)(styleNew & ~SnapStyles));
+                break;
+            }
+            case WM_SYSCOMMAND:
+                // No maximizing, minimizing, restoring, or the keyboard move/size of the window menu.
+                switch ((int)wParam & 0xFFF0)
+                {
+                    case 0xF000: // SC_SIZE
+                    case 0xF010: // SC_MOVE
+                    case 0xF020: // SC_MINIMIZE
+                    case 0xF030: // SC_MAXIMIZE
+                    case 0xF120: // SC_RESTORE
+                        handled = true;
+                        return IntPtr.Zero;
+                }
+                break;
+            case WM_SIZE when (int)wParam is 1 or 2: // SIZE_MINIMIZED, SIZE_MAXIMIZED: put it back
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (!_closed) ShowWindow(Hwnd, 4 /* SW_SHOWNOACTIVATE: restores the size and place */);
+                });
+                break;
+            case WM_NCLBUTTONDOWN:
+            {
+                // The resize edges: Jardines resizes the garden itself, so Windows' snapping never starts.
+                var ht = (int)wParam;
+                if (ht == HTCAPTION || ht is >= HTLEFT and <= HTBOTTOMRIGHT)
+                {
+                    if (!Model.Locked) BeginUserDrag(ht == HTCAPTION ? UserDrag.Move : UserDrag.Size, ht - 9);
+                    handled = true;
+                    return IntPtr.Zero;
+                }
+                break;
+            }
+            case WM_NCLBUTTONDBLCLK:
+                handled = true; // a double-click on the frame maximizes a window; not a garden
+                return IntPtr.Zero;
+            case WM_MOUSEMOVE when _drag != UserDrag.None:
+                ContinueUserDrag();
+                handled = true;
+                return IntPtr.Zero;
+            case WM_LBUTTONUP when _drag != UserDrag.None:
+                EndUserDrag(cancel: false);
+                handled = true;
+                return IntPtr.Zero;
+            case WM_CAPTURECHANGED when _drag != UserDrag.None:
+                EndUserDrag(cancel: false); // something else took the mouse: stop where it is
                 break;
         }
         return IntPtr.Zero;
     }
 
-    /// <summary>Adjusts the rectangle Windows proposes while moving/resizing so the garden snaps. The "move freely" keys skip it.</summary>
-    private bool SnapProposed(IntPtr lParam, bool moving, int wmsz)
+    // ------------------------------------------------------------ moving and resizing
+
+    /// <summary>
+    /// Starts moving (by the title bar) or resizing (by an edge; <paramref name="wmsz"/> says which,
+    /// as in WM_SIZING). Jardines follows the mouse itself instead of Windows' move/size loop, which
+    /// is where Windows Snap lives: a garden dragged to a screen edge snaps only to what Jardines'
+    /// own snapping offers.
+    /// </summary>
+    private void BeginUserDrag(UserDrag kind, int wmsz)
     {
-        if (Gestures.HeldAll(_manager.Config.Shortcuts.FreeMoveModifiers)) return false;
-        var proposed = Marshal.PtrToStructure<RECT>(lParam);
+        if (_drag != UserDrag.None || !GetCursorPos(out _dragCursor) || !GetWindowRect(Hwnd, out _dragStartRect)) return;
+        _drag = kind;
+        _dragEdges = kind == UserDrag.Size ? Snapping.SizingEdges(wmsz) : (Snapping.Edge.None, Snapping.Edge.None);
+        SetCapture(Hwnd);
+        _manager.OnInteractionStarted(this);
+    }
+
+    private void ContinueUserDrag()
+    {
+        if (!GetCursorPos(out var p)) return;
+        if (IsKeyDown(VK_ESCAPE))
+        {
+            EndUserDrag(cancel: true);
+            return;
+        }
+        var dx = p.X - _dragCursor.X;
+        var dy = p.Y - _dragCursor.Y;
+        RECT r;
+        if (_drag == UserDrag.Move)
+        {
+            // Keep the current size: it changes on the way onto a monitor with another scaling.
+            GetWindowRect(Hwnd, out var now);
+            r = new RECT { Left = _dragStartRect.Left + dx, Top = _dragStartRect.Top + dy };
+            r.Right = r.Left + now.Width;
+            r.Bottom = r.Top + now.Height;
+        }
+        else
+        {
+            r = _dragStartRect;
+            var minW = (int)Math.Round(MinWidth * Scale);
+            var minH = (int)Math.Round(MinHeight * Scale);
+            if (_dragEdges.X == Snapping.Edge.Left) r.Left = Math.Min(r.Left + dx, r.Right - minW);
+            if (_dragEdges.X == Snapping.Edge.Right) r.Right = Math.Max(r.Right + dx, r.Left + minW);
+            if (_dragEdges.Y == Snapping.Edge.Top) r.Top = Math.Min(r.Top + dy, r.Bottom - minH);
+            if (_dragEdges.Y == Snapping.Edge.Bottom) r.Bottom = Math.Max(r.Bottom + dy, r.Top + minH);
+        }
+        r = Snapped(r, _drag == UserDrag.Move, _dragEdges);
+        if (_drag == UserDrag.Move) r = KeepTitleReachable(r, p);
+        SetWindowPos(Hwnd, IntPtr.Zero, r.Left, r.Top, r.Width, r.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+
+        // Over another garden's title bar: dropping here makes this garden a tab there.
+        if (_drag == UserDrag.Move) SetMergeTarget(Model.Kind == GardenKind.Standard ? _manager.TitleBarAt(p, this) : null);
+    }
+
+    private void EndUserDrag(bool cancel)
+    {
+        if (_drag == UserDrag.None) return;
+        _drag = UserDrag.None; // first: releasing the capture comes back here (WM_CAPTURECHANGED)
+        ReleaseCapture();
+        var target = _mergeTarget;
+        SetMergeTarget(null);
+
+        if (cancel)
+        {
+            var r = _dragStartRect;
+            SetWindowPos(Hwnd, IntPtr.Zero, r.Left, r.Top, r.Width, r.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+        else if (target is not null && GetCursorPos(out var p) && _manager.TitleBarAt(p, this) == target
+                 && _manager.MergeIntoTabs(Model, target.Model))
+        {
+            return; // this garden is a tab of the other one now; its window is gone
+        }
+
+        // The user finished moving or resizing: remember it for the current display setup.
+        if (!_collapsedView && GetWindowRect(Hwnd, out var now)) ExpandedHeight = now.Height / Scale;
+        _manager.OnGardenArrangedByUser(this);
+    }
+
+    /// <summary>
+    /// Keeps the title bar inside the work area of the monitor under the pointer (not above the
+    /// top of the screen, not under the taskbar), as Windows does for windows, so the garden can
+    /// always be grabbed again.
+    /// </summary>
+    private RECT KeepTitleReachable(RECT r, POINT cursor)
+    {
+        var work = _manager.Display.FromRect(new RECT { Left = cursor.X, Top = cursor.Y, Right = cursor.X + 1, Bottom = cursor.Y + 1 }).Work;
+        var m = (int)Math.Round(HitFrameDip * Scale);
+        var title = (int)Math.Round(FullTitleDip * Scale);
+        var top = r.Top + m;
+        var dy = top < work.Top ? work.Top - top : top + title > work.Bottom ? work.Bottom - title - top : 0;
+        return dy == 0 ? r : new RECT { Left = r.Left, Right = r.Right, Top = r.Top + dy, Bottom = r.Bottom + dy };
+    }
+
+    /// <summary>The rectangle (window, with its invisible frame) snapped by Jardines' rules. The "move freely" keys skip it.</summary>
+    private RECT Snapped(RECT proposed, bool moving, (Snapping.Edge X, Snapping.Edge Y) edges)
+    {
+        if (Gestures.HeldAll(_manager.Config.Shortcuts.FreeMoveModifiers)) return proposed;
         var m = (int)Math.Round(HitFrameDip * Scale);
         var visible = new RECT { Left = proposed.Left + m, Top = proposed.Top + m, Right = proposed.Right - m, Bottom = proposed.Bottom - m };
+        var snapped = Snapping.Snap(visible, moving, edges, Scale, _manager.SnapTargets(this), _manager.Display, _manager.Config);
+        return snapped.Equals(visible)
+            ? proposed
+            : new RECT { Left = snapped.Left - m, Top = snapped.Top - m, Right = snapped.Right + m, Bottom = snapped.Bottom + m };
+    }
 
-        var snapped = Snapping.Snap(visible, moving, Snapping.SizingEdges(wmsz), Scale,
-            _manager.SnapTargets(this), _manager.Display, _manager.Config);
-        if (snapped.Equals(visible)) return false;
+    private void SetMergeTarget(GardenWindow? target)
+    {
+        if (target == _mergeTarget) return;
+        _mergeTarget?.SetMergeHighlight(false);
+        _mergeTarget = target;
+        _mergeTarget?.SetMergeHighlight(true);
+    }
 
-        var result = new RECT { Left = snapped.Left - m, Top = snapped.Top - m, Right = snapped.Right + m, Bottom = snapped.Bottom + m };
-        Marshal.StructureToPtr(result, lParam, false);
-        return true;
+    /// <summary>Shows that a garden (or tab) dropped on this title bar would become a tab here.</summary>
+    public void SetMergeHighlight(bool on)
+    {
+        if (_closed) return;
+        if (on)
+        {
+            _flashTimer?.Stop();
+            Root.BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x90, 0xE2));
+            TitleBar.ToolTip = Loc.Get("DropToMakeTab");
+        }
+        else
+        {
+            ApplyAppearance();
+            TitleBar.ToolTip = IsPortal ? Model.PortalPath : Model.Tabs.Count > 1 ? Model.Title : null;
+        }
     }
 
     protected override void OnClosed(EventArgs e)
@@ -618,12 +822,24 @@ public partial class GardenWindow : Window
         {
             var index = i;
             var active = i == Model.ActiveTab;
+            // A tab with its own color shows it (stronger when it's the one shown), with text that reads on it.
+            Brush background = active ? new SolidColorBrush(Color.FromArgb(0x38, fg.R, fg.G, fg.B)) : Brushes.Transparent;
+            var text = TitleText.Foreground;
+            var darkText = _darkText;
+            if (Model.Tabs[i].Color is { } own)
+            {
+                var c = Theme.GardenColor(own);
+                var alpha = active ? 0.95 : 0.55;
+                background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B));
+                darkText = Theme.UseDarkText(c, alpha, false);
+                text = new SolidColorBrush(darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White);
+            }
             var tab = new Border
             {
                 Padding = new Thickness(8, 1, 8, 2),
                 Margin = new Thickness(1, 0, 1, 0),
                 CornerRadius = new CornerRadius(4),
-                Background = active ? new SolidColorBrush(Color.FromArgb(0x38, fg.R, fg.G, fg.B)) : Brushes.Transparent,
+                Background = background,
                 AllowDrop = true,
                 ToolTip = Loc.Get("TabTooltip"),
                 Child = new TextBlock
@@ -632,8 +848,8 @@ public partial class GardenWindow : Window
                     FontFamily = TitleText.FontFamily,
                     FontSize = Math.Max(9, TitleText.FontSize - 1),
                     FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
-                    Foreground = TitleText.Foreground,
-                    Effect = _darkText ? null : new DropShadowEffect { ShadowDepth = 1, BlurRadius = 3, Opacity = 0.7 },
+                    Foreground = text,
+                    Effect = darkText ? null : new DropShadowEffect { ShadowDepth = 1, BlurRadius = 3, Opacity = 0.7 },
                 },
             };
             tab.MouseLeftButtonDown += (_, e) =>
@@ -645,9 +861,17 @@ public partial class GardenWindow : Window
                 else
                 {
                     _manager.SwitchTab(Model, index);
+                    // Dragged out onto the desktop it becomes a garden; onto another garden's title, a tab
+                    // there. The strip holds the mouse: switching tabs has just rebuilt the tabs in it.
+                    if (GetCursorPos(out _tabDragFrom) && TabStrip.CaptureMouse())
+                    {
+                        _tabDrag = index;
+                        _tabDragMoved = false;
+                    }
                 }
                 e.Handled = true; // a click on a tab doesn't move the garden
             };
+
             tab.ContextMenu = BuildTabMenu(index);
             // Desktop icons dropped on a tab move into it.
             tab.DragOver += (_, e) =>
@@ -666,10 +890,65 @@ public partial class GardenWindow : Window
         }
     }
 
+    /// <summary>Dragging a tab: the tab strip has the mouse (see <see cref="BuildTabStrip"/>).</summary>
+    private void SetupTabDrag()
+    {
+        TabStrip.MouseMove += (_, _) => OnTabDragMove();
+        TabStrip.MouseLeftButtonUp += (_, e) =>
+        {
+            if (_tabDrag < 0) return;
+            e.Handled = true;
+            EndTabDrag(drop: true);
+        };
+        TabStrip.LostMouseCapture += (_, _) => { if (_tabDrag >= 0) EndTabDrag(drop: false); };
+    }
+
+    private void OnTabDragMove()
+    {
+        if (_tabDrag < 0 || !GetCursorPos(out var p)) return;
+        var threshold = (int)Math.Round(8 * Scale);
+        if (!_tabDragMoved && Math.Abs(p.X - _tabDragFrom.X) < threshold && Math.Abs(p.Y - _tabDragFrom.Y) < threshold) return;
+        _tabDragMoved = true;
+        var target = _manager.TitleBarAt(p, this);
+        SetMergeTarget(target);
+        var outside = GardenRectPx is { } r && (p.X < r.Left || p.X >= r.Right || p.Y < r.Top || p.Y >= r.Bottom);
+        TabStrip.Cursor = target is not null || outside ? Cursors.Hand : Cursors.No;
+    }
+
+    private void EndTabDrag(bool drop)
+    {
+        var index = _tabDrag;
+        _tabDrag = -1; // first: releasing the capture comes back here (LostMouseCapture)
+        TabStrip.Cursor = null;
+        var target = _mergeTarget;
+        SetMergeTarget(null);
+        if (TabStrip.IsMouseCaptured) TabStrip.ReleaseMouseCapture();
+        if (!drop || !_tabDragMoved || index < 0 || index >= Model.Tabs.Count || Model.Tabs.Count < 2 || !GetCursorPos(out var p)) return;
+
+        if (target is not null && _manager.TitleBarAt(p, this) == target)
+        {
+            // Onto another garden: a garden of its own for a moment, then a tab there.
+            if (_manager.SplitTab(Model, index, p) is { } g) _manager.MergeIntoTabs(g, target.Model);
+            return;
+        }
+        if (GardenRectPx is { } r && (p.X < r.Left || p.X >= r.Right || p.Y < r.Top || p.Y >= r.Bottom))
+            _manager.SplitTab(Model, index, p);
+    }
+
     private ContextMenu BuildTabMenu(int index)
     {
         var menu = new ContextMenu();
         Add(menu, Loc.Get("RenameTabMenu"), () => PromptRenameTab(index));
+        var color = new MenuItem { Header = Loc.Get("TabColorMenu") };
+        Add(color, Loc.Get("TabColorGarden"), () => _manager.SetTabColor(Model, index, null), Model.Tabs[index].Color is null);
+        color.Items.Add(new Separator());
+        foreach (var (key, hex) in GardenOptions.Palette)
+            Add(color, Loc.Get(key), () => _manager.SetTabColor(Model, index, hex),
+                string.Equals(Model.Tabs[index].Color, hex, StringComparison.OrdinalIgnoreCase));
+        menu.Items.Add(color);
+        var split = new MenuItem { Header = Loc.Get("TabToGardenMenu"), IsEnabled = Model.Tabs.Count > 1 };
+        split.Click += (_, _) => _manager.TabToGarden(Model, index);
+        menu.Items.Add(split);
         var delete = new MenuItem { Header = Loc.Get("DeleteTabMenu"), IsEnabled = Model.Tabs.Count > 1 };
         delete.Click += (_, _) => DeleteTab(index);
         menu.Items.Add(delete);
@@ -913,8 +1192,8 @@ public partial class GardenWindow : Window
             return;
         }
         if (Model.Locked) return;
-        try { DragMove(); }
-        catch (InvalidOperationException) { /* mouse already released */ }
+        BeginUserDrag(UserDrag.Move, 0);
+        e.Handled = true;
     }
 
     // ------------------------------------------------------------ scrolling (standard gardens)
@@ -1500,6 +1779,10 @@ public partial class GardenWindow : Window
 
         Add(menu, Loc.Get("RenameGardenMenu"), PromptRename);
         menu.Items.Add(BuildAppearanceMenu());
+        Add(menu, Loc.Get("CopyStyleMenu"), () => GardenStyle.Copied = GardenStyle.Of(Model));
+        var paste = new MenuItem { Header = Loc.Get("PasteStyleMenu"), IsEnabled = GardenStyle.Copied is not null };
+        paste.Click += (_, _) => { if (GardenStyle.Copied is { } copied) _manager.PasteStyle(Model, copied); };
+        menu.Items.Add(paste);
         if (!IsPortal)
         {
             var style = new MenuItem { Header = Loc.Get("IconStyleMenu") };

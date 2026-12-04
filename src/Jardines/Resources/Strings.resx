@@ -173,7 +173,16 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="RenameTabTitle" xml:space="preserve"><value>Rename tab</value></data>
   <data name="TabNameLabel" xml:space="preserve"><value>Tab name:</value></data>
   <data name="ConfirmDeleteTab" xml:space="preserve"><value>Delete the tab “{0}”? Its icons move to “{1}”.</value></data>
-  <data name="TabsHint" xml:space="preserve"><value>Only the selected tab’s icons are shown; the others wait off screen. Select a tab here to show it.</value></data>
+  <data name="TabsHint" xml:space="preserve"><value>Only the selected tab’s icons are shown; the others wait off screen. Select a tab here to show it. Drop a garden on another’s title bar to make it a tab there; drag a tab out onto the desktop to make it a garden again.</value></data>
+  <data name="DropToMakeTab" xml:space="preserve"><value>Drop here to make it a tab of this garden</value></data>
+  <data name="TabColorMenu" xml:space="preserve"><value>Tab color</value></data>
+  <data name="TabColorGarden" xml:space="preserve"><value>Same as the garden</value></data>
+  <data name="TabToGardenMenu" xml:space="preserve"><value>Make it a garden</value></data>
+  <data name="TabToGardenButton" xml:space="preserve"><value>Make it a garden</value></data>
+  <data name="CopyStyleMenu" xml:space="preserve"><value>Copy style</value></data>
+  <data name="PasteStyleMenu" xml:space="preserve"><value>Paste style</value></data>
+  <data name="CopyStyleButton" xml:space="preserve"><value>Copy style</value></data>
+  <data name="PasteStyleButton" xml:space="preserve"><value>Paste style</value></data>
   <data name="PagesMenu" xml:space="preserve"><value>Desktop pages</value></data>
   <data name="PagesHeading" xml:space="preserve"><value>Desktop pages</value></data>
   <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>

@@ -173,7 +173,16 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="RenameTabTitle" xml:space="preserve"><value>Cambiar el nombre de la pestaña</value></data>
   <data name="TabNameLabel" xml:space="preserve"><value>Nombre de la pestaña:</value></data>
   <data name="ConfirmDeleteTab" xml:space="preserve"><value>¿Eliminar la pestaña «{0}»? Sus iconos pasan a «{1}».</value></data>
-  <data name="TabsHint" xml:space="preserve"><value>Solo se muestran los iconos de la pestaña seleccionada; los demás esperan fuera de la pantalla. Selecciona una pestaña aquí para mostrarla.</value></data>
+  <data name="TabsHint" xml:space="preserve"><value>Solo se muestran los iconos de la pestaña seleccionada; los demás esperan fuera de la pantalla. Selecciona una pestaña aquí para mostrarla. Suelta un jardín sobre la barra de título de otro para convertirlo en una pestaña suya; arrastra una pestaña fuera, al escritorio, para que vuelva a ser un jardín.</value></data>
+  <data name="DropToMakeTab" xml:space="preserve"><value>Suelta aquí para convertirlo en una pestaña de este jardín</value></data>
+  <data name="TabColorMenu" xml:space="preserve"><value>Color de la pestaña</value></data>
+  <data name="TabColorGarden" xml:space="preserve"><value>El del jardín</value></data>
+  <data name="TabToGardenMenu" xml:space="preserve"><value>Convertir en jardín</value></data>
+  <data name="TabToGardenButton" xml:space="preserve"><value>Convertir en jardín</value></data>
+  <data name="CopyStyleMenu" xml:space="preserve"><value>Copiar estilo</value></data>
+  <data name="PasteStyleMenu" xml:space="preserve"><value>Pegar estilo</value></data>
+  <data name="CopyStyleButton" xml:space="preserve"><value>Copiar estilo</value></data>
+  <data name="PasteStyleButton" xml:space="preserve"><value>Pegar estilo</value></data>
   <data name="PagesMenu" xml:space="preserve"><value>Páginas del escritorio</value></data>
   <data name="PagesHeading" xml:space="preserve"><value>Páginas del escritorio</value></data>
   <data name="PageNumber" xml:space="preserve"><value>Página {0}</value></data>

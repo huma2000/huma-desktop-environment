@@ -63,36 +63,42 @@ public static class Snapping
         }
         var grid = config.SnapToGrid ? Math.Max(2, (int)Math.Round(Math.Clamp(config.GridSize, 4, 200) * scale)) : 0;
 
-        int Best(int value, List<int> lines, int origin)
+        // Where an edge snaps to, or null when there's nothing close enough (and no grid).
+        int? Best(int value, List<int> lines, int origin)
         {
-            var best = value;
+            int? best = null;
             var bestDist = threshold + 1;
             foreach (var line in lines)
             {
                 var d = Math.Abs(line - value);
                 if (d < bestDist) (best, bestDist) = (line, d);
             }
-            if (bestDist > threshold && grid > 0) best = origin + (int)Math.Round((value - origin) / (double)grid) * grid;
+            if (best is null && grid > 0) best = origin + (int)Math.Round((value - origin) / (double)grid) * grid;
             return best;
+        }
+
+        // Of the two edges, the one that snaps (the closer one when both do); 0 when neither does.
+        static int Shift(int value1, int? to1, int value2, int? to2)
+        {
+            int? d1 = to1 - value1, d2 = to2 - value2;
+            if (d1 is null) return d2 ?? 0;
+            if (d2 is null) return d1.Value;
+            return Math.Abs(d1.Value) <= Math.Abs(d2.Value) ? d1.Value : d2.Value;
         }
 
         if (moving)
         {
             // Snap whichever edge gets closer; the size stays the same.
-            var dl = Best(r.Left, xs, work.Left) - r.Left;
-            var dr = Best(r.Right, xs, work.Left) - r.Right;
-            var dx = Math.Abs(dl) <= Math.Abs(dr) ? dl : dr;
-            var dt = Best(r.Top, ys, work.Top) - r.Top;
-            var db = Best(r.Bottom, ys, work.Top) - r.Bottom;
-            var dy = Math.Abs(dt) <= Math.Abs(db) ? dt : db;
+            var dx = Shift(r.Left, Best(r.Left, xs, work.Left), r.Right, Best(r.Right, xs, work.Left));
+            var dy = Shift(r.Top, Best(r.Top, ys, work.Top), r.Bottom, Best(r.Bottom, ys, work.Top));
             return new RECT { Left = r.Left + dx, Right = r.Right + dx, Top = r.Top + dy, Bottom = r.Bottom + dy };
         }
 
         var s = r;
-        if (edges.X == Edge.Left) s.Left = Best(r.Left, xs, work.Left);
-        if (edges.X == Edge.Right) s.Right = Best(r.Right, xs, work.Left);
-        if (edges.Y == Edge.Top) s.Top = Best(r.Top, ys, work.Top);
-        if (edges.Y == Edge.Bottom) s.Bottom = Best(r.Bottom, ys, work.Top);
+        if (edges.X == Edge.Left) s.Left = Best(r.Left, xs, work.Left) ?? r.Left;
+        if (edges.X == Edge.Right) s.Right = Best(r.Right, xs, work.Left) ?? r.Right;
+        if (edges.Y == Edge.Top) s.Top = Best(r.Top, ys, work.Top) ?? r.Top;
+        if (edges.Y == Edge.Bottom) s.Bottom = Best(r.Bottom, ys, work.Top) ?? r.Bottom;
         // Never snap a garden smaller than it can be.
         return s.Width >= (int)(100 * scale) && s.Height >= (int)(30 * scale) ? s : r;
     }

@@ -186,6 +186,10 @@ public partial class SettingsWindow : Window
         RenameTabButton.Content = Loc.Get("RenameButton");
         DeleteTabButton.Content = Loc.Get("DeleteButton");
         T_TabsHint.Text = Loc.Get("TabsHint");
+        TabToGardenButton.Content = Loc.Get("TabToGardenButton");
+        L_TabColor.Text = Loc.Get("TabColorMenu");
+        CopyStyleButton.Content = Loc.Get("CopyStyleButton");
+        PasteStyleButton.Content = Loc.Get("PasteStyleButton");
 
         RulesTab.Header = Loc.Get("SettingsRules");
         T_RulesOrder.Text = Loc.Get("RulesOrderHint");
@@ -463,6 +467,9 @@ public partial class SettingsWindow : Window
             TabList.Items.Add(new ListBoxItem { Content = GardenManager.TabName(g, i) + $"  ({g.Tabs[i].Items.Count})", Tag = i });
         TabList.SelectedIndex = g.ActiveTab;
         DeleteTabButton.IsEnabled = g.Tabs.Count > 1;
+        TabToGardenButton.IsEnabled = g.Tabs.Count > 1;
+        LoadTabColor(g);
+        PasteStyleButton.IsEnabled = GardenStyle.Copied is not null;
         Fill(IconStyleBox, GardenOptions.IconStyles.Select(s => (Loc.Get(s.Key), (object)s.Value)));
         Select(IconStyleBox, g.IconStyle);
         Fill(OverflowBox, GardenOptions.Overflows.Select(o => (Loc.Get(o.Key), (object)o.Value)));
@@ -604,6 +611,48 @@ public partial class SettingsWindow : Window
     {
         if (_loading || _garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index }) return;
         _manager.SwitchTab(g, index); // shows that tab in the garden
+        LoadTabColor(g);
+    }
+
+    /// <summary>The selected tab's color ("": the garden's).</summary>
+    private void LoadTabColor(GardenModel g)
+    {
+        var was = _loading;
+        _loading = true;
+        Fill(TabColorBox, new[] { (Loc.Get("TabColorGarden"), (object)"") }
+            .Concat(GardenOptions.Palette.Select(p => (Loc.Get(p.Key), (object)p.Value))));
+        var index = TabList.SelectedItem is ListBoxItem { Tag: int i } ? i : g.ActiveTab;
+        Select(TabColorBox, index < g.Tabs.Count ? g.Tabs[index].Color ?? "" : "");
+        // One tab shows no tab strip, so its color wouldn't show anywhere.
+        TabColorBox.IsEnabled = g.Tabs.Count > 1;
+        _loading = was;
+    }
+
+    private void OnTabColorChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || _garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index }) return;
+        var color = Selected<string>(TabColorBox);
+        _manager.SetTabColor(g, index, string.IsNullOrEmpty(color) ? null : color);
+    }
+
+    private void OnTabToGarden(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index } || g.Tabs.Count < 2) return;
+        if (_manager.TabToGarden(g, index) is { } created) RefreshGardenList(created);
+    }
+
+    private void OnCopyStyle(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g) return;
+        GardenStyle.Copied = GardenStyle.Of(g);
+        PasteStyleButton.IsEnabled = true;
+    }
+
+    private void OnPasteStyle(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g || GardenStyle.Copied is not { } copied) return;
+        _manager.PasteStyle(g, copied);
+        LoadGarden(g);
     }
 
     private void OnAddTab(object sender, RoutedEventArgs e)
