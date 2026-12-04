@@ -1994,10 +1994,26 @@ public sealed class GardenManager
 
     public string SaveSnapshot() => _store.SaveSnapshot(Config);
 
+    /// <summary>A layout snapshot: the gardens, pages and rules. App-wide preferences stay as they are.</summary>
     public void RestoreSnapshot(string path)
     {
-        if (_store.LoadFrom(path) is not { } cfg) return;
+        if (_store.LoadFrom(path) is { } cfg) Restore(cfg, everything: false);
+    }
 
+    /// <summary>
+    /// An automatic backup: every setting as it was that day, preferences included. The current
+    /// settings are saved as a layout snapshot first, so the restore can be undone.
+    /// </summary>
+    public bool RestoreBackup(string path)
+    {
+        if (_store.LoadFrom(path) is not { } cfg) return false;
+        SaveSnapshot();
+        Restore(cfg, everything: true);
+        return true;
+    }
+
+    private void Restore(AppConfig cfg, bool everything)
+    {
         _reloading = true;
         foreach (var v in _views.Values.ToList())
         {
@@ -2007,24 +2023,38 @@ public sealed class GardenManager
         _views.Clear();
         _reloading = false;
 
-        cfg.Language = Config.Language;
+        if (!everything) cfg.Language = Config.Language;
+        cfg.RestartAfterSessionEnd = false;
         cfg.HiddenByJardines = null;
         cfg.IconsHiddenByJardines = false;
         cfg.IconsParkedByJardines = Config.IconsParkedByJardines || _parked.Count > 0;
         if (IsPeeking) SetPeek(false);
-        // App-wide preferences stay as they are now; a snapshot is about the gardens. Everything is set
+        // A snapshot keeps the app-wide preferences as they are now: it's about the gardens. Everything is set
         // before the new config is used: the mouse-hook thread reads it at any moment.
         var prepared = Prepare(cfg);
-        prepared.Shortcuts = Config.Shortcuts;
-        prepared.Theme = Config.Theme;
-        prepared.WheelSwitchesPages = Config.WheelSwitchesPages;
+        if (!everything)
+        {
+            prepared.Shortcuts = Config.Shortcuts;
+            prepared.Theme = Config.Theme;
+            prepared.WheelSwitchesPages = Config.WheelSwitchesPages;
+        }
         Config = prepared;
+        if (everything) Loc.SetLanguage(Config.Language); // before the gardens are made
 
         if (GardensHidden) SetGardensHidden(false);
         _expected.Clear();
         _parked.Clear(); // icons the new layout doesn't park are rescued as orphans
         _layoutAll = true;
         foreach (var f in Config.Gardens) OpenView(f);
+        if (everything)
+        {
+            // The app-wide preferences that something applies, not just reads when needed.
+            Theme.Apply(Config.Theme);
+            Hotkeys.Bind();
+            PeekTaskbarButton.Apply(this);
+            ApplyAutoHide();
+            Looks.Refresh();
+        }
         SaveNow();
     }
 
@@ -2038,6 +2068,7 @@ public sealed class GardenManager
 
     public void SaveNow()
     {
+        _store.BackUpIfDue(DateTime.Today); // the first save of a day keeps the file as it was
         try { _store.Save(Config); }
         catch (Exception ex) { Log.Error("Saving config failed", ex); }
     }

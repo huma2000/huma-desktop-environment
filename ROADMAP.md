@@ -154,8 +154,8 @@ Fences behavior is one setting away.
 - [x] **Desktop icon spacing**, and Ctrl + mouse wheel over the desktop or a garden to change icon size
 - [x] **Peek button** in the tray menu and as an optional taskbar button
 
-### v0.15: safety net and reach
-- [ ] **Automatic backups** of the settings (kept for a few days, restorable from Settings)
+### v0.15: safety net and reach (done in v0.15.0)
+- [x] **Automatic backups** of the settings (kept for a few days, restorable from Settings)
 
 
 ### Not planned

@@ -189,6 +189,10 @@ public partial class SettingsWindow : Window
         H_Snapshots.Text = Loc.Get("Snapshots");
         SaveSnapshotButton.Content = Loc.Get("SaveSnapshot");
         RestoreSnapshotButton.Content = Loc.Get("RestoreButton");
+        H_Backups.Text = Loc.Get("Backups");
+        T_BackupsHint.Text = Loc.Format("BackupsHint", ConfigStore.BackupsKept);
+        RestoreBackupButton.Content = Loc.Get("RestoreButton");
+        OpenBackupsButton.Content = Loc.Get("OpenBackupsFolder");
         H_Displays.Text = Loc.Get("DisplayLayouts");
         ScreenMovesButton.Content = Loc.Get("ScreenMovesButton");
         ReapplyLayoutButton.Content = Loc.Get("ReapplyLayout");
@@ -300,9 +304,56 @@ public partial class SettingsWindow : Window
             SnapshotList.Items.Add(new ListBoxItem { Content = Loc.Get("SnapshotsNone"), IsEnabled = false });
         SnapshotList.SelectedItem = SnapshotList.Items.OfType<ListBoxItem>().FirstOrDefault(i => (string?)i.Tag == selected);
         RestoreSnapshotButton.IsEnabled = SelectedSnapshot is not null;
+        LoadBackups();
 
         DisplaysText.Text = _manager.Display.Describe();
         LayoutsText.Text = Loc.Format("LayoutsRemembered", _manager.SavedLayoutCount);
+    }
+
+    private void LoadBackups()
+    {
+        var selected = SelectedBackup;
+        BackupList.Items.Clear();
+        foreach (var file in _manager.Store.ListBackups())
+        {
+            var day = ConfigStore.BackupDate(file)!.Value;
+            var gardens = _manager.Store.LoadFrom(file)?.Gardens.Count;
+            var text = gardens is { } n
+                ? Loc.Format("BackupItem", day.ToString("D", Loc.Culture), n)
+                : Loc.Format("BackupUnreadable", day.ToString("D", Loc.Culture));
+            BackupList.Items.Add(new ListBoxItem { Content = text, Tag = gardens is null ? null : file, IsEnabled = gardens is not null });
+        }
+        if (BackupList.Items.Count == 0)
+            BackupList.Items.Add(new ListBoxItem { Content = Loc.Get("BackupsNone"), IsEnabled = false });
+        BackupList.SelectedItem = BackupList.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag is string t && t == selected);
+        RestoreBackupButton.IsEnabled = SelectedBackup is not null;
+    }
+
+    private string? SelectedBackup => (BackupList.SelectedItem as ListBoxItem)?.Tag as string;
+
+    private void OnBackupSelected(object sender, SelectionChangedEventArgs e) =>
+        RestoreBackupButton.IsEnabled = SelectedBackup is not null;
+
+    private void OnRestoreBackup(object sender, RoutedEventArgs e)
+    {
+        if (SelectedBackup is not { } file) return;
+        var day = ConfigStore.BackupDate(file)!.Value.ToString("D", Loc.Culture);
+        if (MessageBox.Show(this, Loc.Format("ConfirmRestoreBackup", day), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (!_manager.RestoreBackup(file)) return;
+        // Every setting may have changed, the language too.
+        Localize();
+        LoadGeneral();
+        RefreshGardenList(null);
+        LoadRules(null);
+        BuildShortcutsPage();
+        ActionResult.Text = Loc.Format("BackupRestored", ConfigStore.BackupDate(file)!.Value.ToString("D", Loc.Culture)); // in the restored language
+        ActionResult.Visibility = Visibility.Visible;
+    }
+
+    private void OnOpenBackups(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(_manager.Store.BackupFolder);
+        Launch.Explorer($"\"{_manager.Store.BackupFolder}\"");
     }
 
     private string? SelectedSnapshot => (SnapshotList.SelectedItem as ListBoxItem)?.Tag as string;

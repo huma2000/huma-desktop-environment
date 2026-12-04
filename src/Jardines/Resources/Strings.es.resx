@@ -420,4 +420,15 @@ Tus archivos se quedan en la carpeta Escritorio. Solo sus iconos se colocan en l
   <data name="HideWhenNotInUse" xml:space="preserve"><value>Ocultar jardines e iconos mientras no se use el escritorio (haz clic en el escritorio para verlos)</value></data>
   <data name="PeekTaskbarButton" xml:space="preserve"><value>Botón de vistazo en la barra de tareas</value></data>
   <data name="PeekTaskbarTitle" xml:space="preserve"><value>Vistazo a los jardines</value></data>
+  <data name="Backups" xml:space="preserve"><value>Copias de seguridad automáticas</value></data>
+  <data name="BackupsHint" xml:space="preserve"><value>Cada día que lo usas, Jardines guarda una copia de todos sus ajustes (jardines, reglas, páginas y preferencias). Se conservan las {0} últimas.</value></data>
+  <data name="BackupItem" xml:space="preserve"><value>{0} ({1} jardín(es))</value></data>
+  <data name="BackupUnreadable" xml:space="preserve"><value>{0} (no se puede leer)</value></data>
+  <data name="BackupsNone" xml:space="preserve"><value>Todavía no hay copias.</value></data>
+  <data name="OpenBackupsFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="ConfirmRestoreBackup" xml:space="preserve"><value>¿Reemplazar todos los ajustes y jardines por la copia del {0}?
+
+Antes se guardan los jardines actuales como instantánea de la disposición.</value></data>
+  <data name="BackupRestored" xml:space="preserve"><value>Ajustes restaurados desde la copia del {0}.</value></data>
+  <data name="SettingsRecovered" xml:space="preserve"><value>El archivo de ajustes estaba dañado, así que Jardines usó la copia del {0}. El archivo dañado se ha guardado en la carpeta de ajustes.</value></data>
 </root>

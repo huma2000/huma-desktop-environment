@@ -48,6 +48,7 @@ public partial class App : Application
         // No settings file yet: the very first run, which starts with the setup wizard.
         var firstRun = !System.IO.File.Exists(store.ConfigPath);
         var config = store.Load();
+        store.BackUpIfDue(DateTime.Today);
         Loc.SetLanguage(config.Language);
         Theme.Initialize(config.Theme);
         _manager = new GardenManager(config, store);
@@ -55,6 +56,11 @@ public partial class App : Application
         _manager.Start(createDefaultGarden: !firstRun);
 
         _tray = new TrayIcon(_manager);
+        if (store.RecoveredFrom is { } day)
+        {
+            _manager.SaveNow(); // the damaged file was kept aside; this replaces it
+            _tray.ShowBalloon(Loc.Format("SettingsRecovered", day.ToString("D", Loc.Culture)));
+        }
         _watcher = new DesktopWatcher(_manager, Dispatcher);
 
         _hook = new DesktopMouseHook(Dispatcher, _manager);

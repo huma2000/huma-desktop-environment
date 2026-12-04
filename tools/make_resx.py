@@ -471,6 +471,19 @@ S = [
      "Ocultar jardines e iconos mientras no se use el escritorio (haz clic en el escritorio para verlos)"),
     ("PeekTaskbarButton", "Peek button on the taskbar", "Botón de vistazo en la barra de tareas"),
     ("PeekTaskbarTitle", "Peek at gardens", "Vistazo a los jardines"),
+    # v0.15: automatic backups
+    ("Backups", "Automatic backups", "Copias de seguridad automáticas"),
+    ("BackupsHint", "Every day you use it, Jardines keeps a copy of all its settings (gardens, rules, pages and preferences). The last {0} are kept.",
+     "Cada día que lo usas, Jardines guarda una copia de todos sus ajustes (jardines, reglas, páginas y preferencias). Se conservan las {0} últimas."),
+    ("BackupItem", "{0} ({1} garden(s))", "{0} ({1} jardín(es))"),
+    ("BackupUnreadable", "{0} (can't be read)", "{0} (no se puede leer)"),
+    ("BackupsNone", "No backups yet.", "Todavía no hay copias."),
+    ("OpenBackupsFolder", "Open folder", "Abrir carpeta"),
+    ("ConfirmRestoreBackup", "Replace all settings and gardens with the backup from {0}?\n\nThe current gardens are saved as a layout snapshot first.",
+     "¿Reemplazar todos los ajustes y jardines por la copia del {0}?\n\nAntes se guardan los jardines actuales como instantánea de la disposición."),
+    ("BackupRestored", "Settings restored from the backup from {0}.", "Ajustes restaurados desde la copia del {0}."),
+    ("SettingsRecovered", "The settings file was damaged, so Jardines used the backup from {0}. The damaged file was kept in the settings folder.",
+     "El archivo de ajustes estaba dañado, así que Jardines usó la copia del {0}. El archivo dañado se ha guardado en la carpeta de ajustes."),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

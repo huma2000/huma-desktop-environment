@@ -420,4 +420,15 @@ Your files stay in your Desktop folder. Only their icons move into the gardens, 
   <data name="HideWhenNotInUse" xml:space="preserve"><value>Hide gardens and icons whenever the desktop isn't in use (click the desktop to see them)</value></data>
   <data name="PeekTaskbarButton" xml:space="preserve"><value>Peek button on the taskbar</value></data>
   <data name="PeekTaskbarTitle" xml:space="preserve"><value>Peek at gardens</value></data>
+  <data name="Backups" xml:space="preserve"><value>Automatic backups</value></data>
+  <data name="BackupsHint" xml:space="preserve"><value>Every day you use it, Jardines keeps a copy of all its settings (gardens, rules, pages and preferences). The last {0} are kept.</value></data>
+  <data name="BackupItem" xml:space="preserve"><value>{0} ({1} garden(s))</value></data>
+  <data name="BackupUnreadable" xml:space="preserve"><value>{0} (can't be read)</value></data>
+  <data name="BackupsNone" xml:space="preserve"><value>No backups yet.</value></data>
+  <data name="OpenBackupsFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="ConfirmRestoreBackup" xml:space="preserve"><value>Replace all settings and gardens with the backup from {0}?
+
+The current gardens are saved as a layout snapshot first.</value></data>
+  <data name="BackupRestored" xml:space="preserve"><value>Settings restored from the backup from {0}.</value></data>
+  <data name="SettingsRecovered" xml:space="preserve"><value>The settings file was damaged, so Jardines used the backup from {0}. The damaged file was kept in the settings folder.</value></data>
 </root>
