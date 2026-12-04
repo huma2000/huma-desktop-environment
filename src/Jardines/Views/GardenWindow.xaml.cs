@@ -78,6 +78,9 @@ public partial class GardenWindow : Window
     /// <summary>No garden uses a blurred background any more: let the wallpaper copy go (rebuilt on demand).</summary>
     public static void ReleasePortalWallpaper() => PortalWallpaper.Release();
 
+    /// <summary>The UI thread's blurred wallpaper, shared with the icon veil and the tint color.</summary>
+    internal static WallpaperBlur UiWallpaper => PortalWallpaper;
+
     private readonly GardenManager _manager;
     private readonly ObservableCollection<GardenItemView> _items = new();
     private readonly WindowChrome _chrome = new()
@@ -160,6 +163,7 @@ public partial class GardenWindow : Window
         SetupTabDrag();
         SetupPortalBrowsing();
         ApplyItemsMode();
+        ApplyLooks();
         ApplyTitle();
         ApplyLock();
         ApplyRollState();
@@ -287,6 +291,7 @@ public partial class GardenWindow : Window
     /// </summary>
     public void ReapplySettings()
     {
+        ApplyLooks();
         ApplyItemsMode();
         ApplyTitle();
         ApplyLock();
@@ -608,6 +613,8 @@ public partial class GardenWindow : Window
         // title must stay grabbable. Alpha 1 is invisible.
         var titleAlpha = Model.TitleOpacity is { } t ? Math.Clamp(t, 0, 1) * 255 : Math.Min(255, opacity * 255 + 60);
         TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, Math.Round(titleAlpha)), c.R, c.G, c.B));
+        Root.CornerRadius = new CornerRadius(Math.Clamp(Model.CornerRadius, 0, GardenModel.MaxCornerRadius));
+        ApplyTitleRow();
         Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
 
         TitleText.Foreground = new SolidColorBrush(fg);
@@ -645,7 +652,7 @@ public partial class GardenWindow : Window
         if (GardenRectPx is not { } r || r.Width <= 0 || r.Height <= 0) return;
         var c = Theme.GardenColor(Model.Color);
         var tint = Drawing.Color.FromArgb((int)(Math.Clamp(Model.Opacity, 0.05, 1) * 255), c.R, c.G, c.B);
-        var radius = (int)Math.Round(8 * Scale);
+        var radius = (int)Math.Round(Model.CornerRadius * Scale);
 
         // Same size as last time (moving): paint into the same two buffers instead of allocating
         // two new full-size bitmaps per frame.
@@ -667,7 +674,7 @@ public partial class GardenWindow : Window
         {
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Drawing.Color.Transparent);
-            LayeredPaint.FrostedPanel(g, r.Width, r.Height, r, PortalWallpaper, tint, radius);
+            LayeredPaint.FrostedPanel(g, r.Width, r.Height, r, PortalWallpaper, tint, radius, Model.Mica);
         }
         var data = _blurBuffer.LockBits(new Drawing.Rectangle(0, 0, r.Width, r.Height), Imaging.ImageLockMode.ReadOnly, _blurBuffer.PixelFormat);
         try
@@ -695,11 +702,51 @@ public partial class GardenWindow : Window
         _manager.RequestSave();
     }
 
-    private void SetBlur(bool on)
+    /// <summary>Blurred background on or off; <paramref name="mica"/>: the Mica look rather than frosted.</summary>
+    private void SetBlur(bool on, bool mica)
     {
         Model.Blur = on;
+        if (on) Model.Mica = mica;
         ApplyAppearance();
         _manager.RequestSave();
+    }
+
+    // ------------------------------------------------------------ fade and privacy
+
+    private bool _revealed;
+    private Effect? _titleEffect;
+
+    /// <summary>Whether everything of the garden fades (not just its icons) right now.</summary>
+    public bool FadedWhole => Model.Fade == GardenFade.Garden && !_revealed;
+
+    /// <summary>The icon tint changed: drawn icons are drawn again in the new color.</summary>
+    public void OnTintChanged()
+    {
+        if (DrawsItemsNow) RefreshItems();
+    }
+
+    /// <summary>The mouse came over the garden (or left it): faded and hidden things come back (or go again).</summary>
+    public void SetRevealed(bool revealed)
+    {
+        if (_revealed == revealed) return;
+        _revealed = revealed;
+        ApplyLooks();
+    }
+
+    /// <summary>Fade and privacy for what this window draws itself (real icons are covered by the icon veil).</summary>
+    public void ApplyLooks()
+    {
+        var hidden = !_revealed;
+        Root.Opacity = Model.Fade == GardenFade.Garden && hidden ? 0.35 : 1;
+        ItemsList.Opacity = Model.Fade == GardenFade.Icons && hidden ? IconLooks.FadedOpacity : 1;
+        ItemsList.Resources["Jardines.NameOpacity"] = Model.PrivateNames && hidden ? 0.0 : 1.0;
+
+        // A private title is blurred beyond reading (its tabs too), and sharp again on hover.
+        _titleEffect ??= TitleText.Effect;
+        var blur = Model.PrivateTitle && hidden;
+        TitleText.Effect = blur ? new BlurEffect { Radius = 9 } : _titleEffect;
+        TabStrip.Effect = blur ? new BlurEffect { Radius = 9 } : null;
+        _manager.OnAppearanceChanged(this); // the backdrop fades with a whole-garden fade
     }
 
     // ------------------------------------------------------------ title
@@ -731,7 +778,8 @@ public partial class GardenWindow : Window
         TitleRow.Height = new GridLength(TitleRowDip);
         TitleBar.Height = unfolded ? FullTitleDip : GripDip;
         TitleContent.Visibility = unfolded ? Visibility.Visible : Visibility.Hidden;
-        TitleBar.CornerRadius = _collapsedView ? new CornerRadius(7) : new CornerRadius(7, 7, 0, 0);
+        var r = Math.Max(0, Model.CornerRadius - 1);
+        TitleBar.CornerRadius = _collapsedView ? new CornerRadius(r) : new CornerRadius(r, r, 0, 0);
     }
 
     /// <summary>Keeps a long title from pushing the icon and lock glyph out (lets it end in "…").</summary>
@@ -1333,7 +1381,7 @@ public partial class GardenWindow : Window
                     <DataTemplate {{ns}}>
                       <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}'>
                         <Image Source='{Binding Icon}' Width='16' Height='16' Margin='0,0,6,0' RenderOptions.BitmapScalingMode='HighQuality' />
-                        <TextBlock Text='{Binding DisplayName}' TextTrimming='CharacterEllipsis' />
+                        <TextBlock Text='{Binding DisplayName}' TextTrimming='CharacterEllipsis' Opacity='{DynamicResource Jardines.NameOpacity}' />
                       </StackPanel>
                     </DataTemplate>
                     """),
@@ -1384,7 +1432,7 @@ public partial class GardenWindow : Window
                   <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}' Margin='2,0'>
                     <Image Source='{Binding Icon}' Width='20' Height='20' Margin='0,0,8,0' RenderOptions.BitmapScalingMode='HighQuality' />
                     <TextBlock Text='{Binding DisplayName}' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'
-                               Effect='{DynamicResource Jardines.ItemTextEffect}' />
+                               Effect='{DynamicResource Jardines.ItemTextEffect}' Opacity='{DynamicResource Jardines.NameOpacity}' />
                   </StackPanel>
                 </DataTemplate>
                 """);
@@ -1401,7 +1449,7 @@ public partial class GardenWindow : Window
             ? $$"""
               <TextBlock Text='{Binding DisplayName}' FontSize='12' TextAlignment='Center' TextWrapping='Wrap'
                          TextTrimming='CharacterEllipsis' MaxHeight='{{lines * 16 + 2}}'
-                         Effect='{DynamicResource Jardines.ItemTextEffect}' />
+                         Effect='{DynamicResource Jardines.ItemTextEffect}' Opacity='{DynamicResource Jardines.NameOpacity}' />
               """
             : "";
         ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><WrapPanel /></ItemsPanelTemplate>");
@@ -1823,7 +1871,7 @@ public partial class GardenWindow : Window
                     TypeName = e.Type,
                     Modified = e.Modified,
                     Size = e.Size,
-                    Icon = ShellInfo.Icon(e.IconIndex, iconSize, Scale),
+                    Icon = _manager.Looks.Tinted(ShellInfo.Icon(e.IconIndex, iconSize, Scale), inGarden: true),
                 });
             }
 
@@ -1866,6 +1914,7 @@ public partial class GardenWindow : Window
                 .Where(i => (i.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
                 .OrderBy(i => i is FileInfo)              // folders first
                 .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Take(PortalBrowsing.MaxItems)
                 .ToList();
         }
         catch (Exception ex)
@@ -2261,7 +2310,20 @@ public partial class GardenWindow : Window
             Add(opacity, $"{v * 100:0}%", () => { Model.Opacity = v; ApplyAppearance(); _manager.RequestSave(); },
                 Math.Abs(Model.Opacity - v) < 0.01);
         appearance.Items.Add(opacity);
-        Add(appearance, Loc.Get("BlurBackground"), () => SetBlur(!Model.Blur), Model.Blur);
+        Add(appearance, Loc.Get("BlurBackground"), () => SetBlur(!Model.Blur || Model.Mica, mica: false), Model.Blur && !Model.Mica);
+        Add(appearance, Loc.Get("MicaMaterial"), () => SetBlur(!(Model.Blur && Model.Mica), mica: true), Model.Blur && Model.Mica);
+        var corners = new MenuItem { Header = Loc.Get("CornersMenu") };
+        foreach (var (key, radius) in GardenOptions.Corners)
+            Add(corners, Loc.Get(key), () => { Model.CornerRadius = radius; ApplyAppearance(); _manager.RequestSave(); }, Model.CornerRadius == radius);
+        appearance.Items.Add(corners);
+
+        appearance.Items.Add(new Separator());
+        var fade = new MenuItem { Header = Loc.Get("FadeMenu") };
+        foreach (var (key, value) in GardenOptions.Fades)
+            Add(fade, Loc.Get(key), () => { Model.Fade = value; _manager.OnLooksChanged(); }, Model.Fade == value);
+        appearance.Items.Add(fade);
+        Add(appearance, Loc.Get("PrivateNamesMenu"), () => { Model.PrivateNames = !Model.PrivateNames; _manager.OnLooksChanged(); }, Model.PrivateNames);
+        Add(appearance, Loc.Get("PrivateTitleMenu"), () => { Model.PrivateTitle = !Model.PrivateTitle; _manager.OnLooksChanged(); }, Model.PrivateTitle);
 
         // Title.
         var title = new MenuItem { Header = Loc.Get("TitleMenu") };

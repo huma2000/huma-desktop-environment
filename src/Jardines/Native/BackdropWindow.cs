@@ -8,7 +8,7 @@ using Imaging = System.Drawing.Imaging;
 namespace Jardines.Native;
 
 /// <summary>What a garden backdrop should look like. <see cref="Rect"/> is in screen pixels.</summary>
-public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false);
+public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false, bool Mica = false, double Fade = 1);
 
 /// <summary>
 /// The colored panel of a garden, drawn as a layered child window of the desktop that sits
@@ -35,7 +35,7 @@ internal sealed class BackdropWindow
     private readonly IntPtr _parent;
     private readonly IntPtr _insertAfter;
     /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint, unless blurred.</summary>
-    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, RECT At, int Wallpaper)? _painted;
+    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, bool Mica, RECT At, int Wallpaper)? _painted;
     /// <summary>The size and corner radius the window region was made for.</summary>
     private (int W, int H, int Radius) _region;
     /// <summary>The panel's pixels, copied to the window on WM_PAINT.</summary>
@@ -123,38 +123,51 @@ internal sealed class BackdropWindow
         SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
 
         // A blurred backdrop shows the wallpaper behind it, so it changes with its position.
-        var look = (w, h, s.Color, s.Alpha, s.Radius, s.Blur, s.Blur ? s.Rect : default, s.Blur ? WallpaperBlur.Version : 0);
-        if (_painted == look) return; // just moved: the content stays as it is
-
-        if (_region != (w, h, s.Radius))
+        var look = (w, h, s.Color, s.Alpha, s.Radius, s.Blur, s.Blur && s.Mica, s.Blur ? s.Rect : default, s.Blur ? WallpaperBlur.Version : 0);
+        if (_painted != look)
         {
-            // The window owns the region from here on (no DeleteObject).
-            SetWindowRgn(_hwnd, CreateRoundRectRgn(0, 0, w + 1, h + 1, s.Radius * 2, s.Radius * 2), true);
-            _region = (w, h, s.Radius);
-        }
-
-        var frosted = false;
-        if (EnsureBuffer(w, h, out var bits))
-        {
-            using var bmp = new Drawing.Bitmap(w, h, w * 4, Imaging.PixelFormat.Format32bppPArgb, bits);
-            using var g = Drawing.Graphics.FromImage(bmp);
-            g.Clear(s.Color);
-            if (s.Blur && Wallpaper.Paint(g, s.Rect))
+            if (_region != (w, h, s.Radius))
             {
-                // Over an opaque blur the tint can be lighter than over the bare wallpaper.
-                using var tint = new Drawing.SolidBrush(Drawing.Color.FromArgb(Math.Min(255, s.Alpha * 3 / 4 + 30), s.Color));
-                g.FillRectangle(tint, 0, 0, w, h);
-                LayeredPaint.Grain(g, new Drawing.Rectangle(0, 0, w, h));
-                frosted = true;
+                // The window owns the region from here on (no DeleteObject).
+                SetWindowRgn(_hwnd, s.Radius > 0
+                    ? CreateRoundRectRgn(0, 0, w + 1, h + 1, s.Radius * 2, s.Radius * 2)
+                    : CreateRectRgn(0, 0, w, h), true);
+                _region = (w, h, s.Radius);
             }
-            g.Flush(Drawing2D.FlushIntention.Sync);
+
+            _frosted = false;
+            if (EnsureBuffer(w, h, out var bits))
+            {
+                using var bmp = new Drawing.Bitmap(w, h, w * 4, Imaging.PixelFormat.Format32bppPArgb, bits);
+                using var g = Drawing.Graphics.FromImage(bmp);
+                g.Clear(s.Color);
+                if (s.Blur && Wallpaper.Paint(g, s.Rect, s.Mica))
+                {
+                    using var tint = new Drawing.SolidBrush(LayeredPaint.TintOverBlur(s.Color, s.Alpha, s.Mica));
+                    g.FillRectangle(tint, 0, 0, w, h);
+                    if (!s.Mica) LayeredPaint.Grain(g, new Drawing.Rectangle(0, 0, w, h));
+                    _frosted = true;
+                }
+                g.Flush(Drawing2D.FlushIntention.Sync);
+            }
+            _alpha = null;
+            InvalidateRect(_hwnd, IntPtr.Zero, false);
+            _painted = look;
         }
-        // Plain color: the whole panel at the garden's opacity. Blurred: opaque (the blur is the see-through look).
-        SetLayeredWindowAttributes(_hwnd, 0, frosted ? (byte)255 : s.Alpha, LWA_ALPHA);
-        InvalidateRect(_hwnd, IntPtr.Zero, false);
+
+        // Plain color: the whole panel at the garden's opacity. Blurred: opaque (the blur is the
+        // see-through look). A faded garden (until hovered) lets most of the wallpaper through.
+        var alpha = (byte)Math.Round((_frosted ? 255 : s.Alpha) * Math.Clamp(s.Fade, 0, 1));
+        if (_alpha != alpha)
+        {
+            SetLayeredWindowAttributes(_hwnd, 0, alpha, LWA_ALPHA);
+            _alpha = alpha;
+        }
         UpdateWindow(_hwnd);
-        _painted = look;
     }
+
+    private bool _frosted;
+    private byte? _alpha;
 
     /// <summary>A w×h 32-bit bitmap selected into a memory DC (reused while the size stays the same).</summary>
     private bool EnsureBuffer(int w, int h, out IntPtr bits)
@@ -227,6 +240,7 @@ internal sealed class BackdropWindow
     [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint key, byte alpha, uint flags);
     [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr hwnd, IntPtr rgn, bool redraw);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2);
     [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, uint rop);
 }
 
@@ -296,24 +310,31 @@ internal static class LayeredPaint
     /// Blurred wallpaper (as seen behind <paramref name="screenRect"/>) under a tint, in a rounded
     /// shape. Falls back to the plain tint if the wallpaper can't be read.
     /// </summary>
-    public static void FrostedPanel(Drawing.Graphics g, int w, int h, RECT screenRect, WallpaperBlur wallpaper, Drawing.Color tint, int radius)
+    public static void FrostedPanel(Drawing.Graphics g, int w, int h, RECT screenRect, WallpaperBlur wallpaper, Drawing.Color tint, int radius, bool mica = false)
     {
         using var path = RoundedRect(new Drawing.RectangleF(0.5f, 0.5f, w - 1, h - 1), radius);
         var state = g.Save();
         g.SetClip(path);
-        var blurred = wallpaper.Paint(g, screenRect);
+        var blurred = wallpaper.Paint(g, screenRect, mica);
         g.Restore(state);
         if (!blurred)
         {
             RoundedPanel(g, w, h, tint, radius);
             return;
         }
-        // Over an opaque blur, the tint can be lighter than over the bare wallpaper.
-        using var brush = new Drawing.SolidBrush(Drawing.Color.FromArgb(Math.Min(255, tint.A * 3 / 4 + 30), tint));
+        using var brush = new Drawing.SolidBrush(TintOverBlur(tint, tint.A, mica));
         g.FillPath(brush, path);
-        // A touch of grain keeps the blur from looking like a flat gradient.
-        Grain(g, path, w, h);
+        // A touch of grain keeps the frosted blur from looking like a flat gradient (Mica is meant to be smooth).
+        if (!mica) Grain(g, path, w, h);
     }
+
+    /// <summary>
+    /// The garden color laid over the blurred wallpaper. Frosted: lighter than over the bare
+    /// wallpaper, the blur shows through. Mica: the opacity is the material's strength, from a
+    /// hint of the color to almost all of it.
+    /// </summary>
+    public static Drawing.Color TintOverBlur(Drawing.Color color, int alpha, bool mica) =>
+        Drawing.Color.FromArgb(mica ? Math.Clamp(alpha * 9 / 10, 20, 235) : Math.Min(255, alpha * 3 / 4 + 30), color);
 
     [ThreadStatic] private static Drawing.TextureBrush? _grain; // GDI+ objects must not be shared across threads
 
@@ -346,6 +367,11 @@ internal static class LayeredPaint
     private static Drawing2D.GraphicsPath RoundedRect(Drawing.RectangleF r, float radius)
     {
         var path = new Drawing2D.GraphicsPath();
+        if (radius <= 0)
+        {
+            path.AddRectangle(r);
+            return path;
+        }
         var d = Math.Max(1, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
         path.AddArc(r.Left, r.Top, d, d, 180, 90);
         path.AddArc(r.Right - d, r.Top, d, d, 270, 90);

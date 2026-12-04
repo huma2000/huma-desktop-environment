@@ -170,6 +170,6 @@ public class GardenTabsTests
 
         Assert.Null(back.Tabs[0].Color);
         Assert.Equal("#3B1E5F", back.Tabs[1].Color);
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(json, "\"Color\":\"#3B1E5F\"").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(json, "\"Color\":\"#3B1E5F\""));
     }
 }

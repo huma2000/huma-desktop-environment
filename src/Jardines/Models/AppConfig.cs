@@ -48,6 +48,24 @@ public enum GardenIconStyle
     Drawn,
 }
 
+/// <summary>What of a garden blends into the wallpaper until the mouse is over it.</summary>
+public enum GardenFade
+{
+    Off,
+    /// <summary>Its icons and their names.</summary>
+    Icons,
+    /// <summary>Everything: background, title, icons.</summary>
+    Garden,
+}
+
+/// <summary>Which desktop icons the icon tint applies to.</summary>
+public enum IconTintScope
+{
+    All,
+    InGardens,
+    Loose,
+}
+
 /// <summary>How a portal shows its folder's contents.</summary>
 public enum PortalView
 {
@@ -72,6 +90,18 @@ public enum QuickHideTrigger
     CtrlDoubleClick,
     ShiftDoubleClick,
     AltDoubleClick,
+}
+
+public sealed class IconTintSettings
+{
+    /// <summary>Null: off. A hex color, or "wallpaper" for a color taken from the wallpaper.</summary>
+    public string? Color { get; set; }
+    public IconTintScope Scope { get; set; } = IconTintScope.All;
+    /// <summary>0..1: how much of the icons' own color gives way to the tint.</summary>
+    public double Strength { get; set; } = 0.6;
+
+    [JsonIgnore] public bool Enabled => !string.IsNullOrEmpty(Color) && Strength > 0;
+    public const string FromWallpaper = "wallpaper";
 }
 
 public sealed class GardenModel
@@ -115,6 +145,19 @@ public sealed class GardenModel
     public double Opacity { get; set; } = 0.55;
     /// <summary>Show the wallpaper blurred behind the garden, tinted with its color.</summary>
     public bool Blur { get; set; }
+    /// <summary>
+    /// With <see cref="Blur"/>: the Mica look of Windows 11 (the wallpaper melted into soft, calm
+    /// color), with <see cref="Opacity"/> as its strength.
+    /// </summary>
+    public bool Mica { get; set; }
+    /// <summary>Corner radius in DIPs; 0: square corners.</summary>
+    public int CornerRadius { get; set; } = 8;
+    /// <summary>Blend into the wallpaper until the mouse is over the garden.</summary>
+    public GardenFade Fade { get; set; }
+    /// <summary>Privacy: icon names are hidden until the mouse is over the garden.</summary>
+    public bool PrivateNames { get; set; }
+    /// <summary>Privacy: the title is blurred until the mouse is over the garden.</summary>
+    public bool PrivateTitle { get; set; }
 
     public string TitleFont { get; set; } = "Segoe UI";
     public double TitleSize { get; set; } = 13;
@@ -230,7 +273,10 @@ public sealed class GardenModel
             LegacyItems = null;
         }
         ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
+        CornerRadius = Math.Clamp(CornerRadius, 0, MaxCornerRadius);
     }
+
+    public const int MaxCornerRadius = 24;
 }
 
 /// <summary>How a portal shows one of the subfolders opened inside it.</summary>
@@ -395,6 +441,17 @@ public sealed class AppConfig
 
     public AppTheme Theme { get; set; } = AppTheme.Auto;
 
+    /// <summary>Desktop icons tinted one color (off by default).</summary>
+    public IconTintSettings IconTint { get; set; } = new();
+    /// <summary>Loose desktop icons blend into the wallpaper until the mouse is over them.</summary>
+    public bool FadeLooseIcons { get; set; }
+    /// <summary>Privacy: names of loose desktop icons are hidden until the mouse is over them.</summary>
+    public bool PrivateLooseNames { get; set; }
+    /// <summary>Real icons in gardens are shown without shortcut arrows and sync badges (drawn icons never have them).</summary>
+    public bool HideIconOverlays { get; set; }
+    /// <summary>Faded and hidden things also come back while the desktop itself is in use (it has the focus).</summary>
+    public bool RevealWhenDesktopActive { get; set; }
+
     /// <summary>While moving/resizing, edges snap to the screen edges (hold Alt to move freely).</summary>
     public bool SnapToEdges { get; set; } = true;
     /// <summary>... and to the edges of other gardens.</summary>
@@ -442,6 +499,8 @@ public sealed class AppConfig
         Shortcuts.DrawGarden ??= new MouseGestureSetting { Button = MouseButtonChoice.Right };
         Shortcuts.WheelRowsPerNotch = Math.Clamp(Shortcuts.WheelRowsPerNotch, 1, 10);
         Shortcuts.HoverDelayMs = Math.Clamp(Shortcuts.HoverDelayMs, 0, 3000);
+        IconTint ??= new IconTintSettings();
+        IconTint.Strength = Math.Clamp(IconTint.Strength, 0, 1);
         MigrateShortcuts();
         foreach (var g in Gardens)
         {

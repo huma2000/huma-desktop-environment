@@ -96,6 +96,44 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="ColorSand" xml:space="preserve"><value>Arena</value></data>
   <data name="ColorSky" xml:space="preserve"><value>Cielo</value></data>
   <data name="BlurBackground" xml:space="preserve"><value>Fondo desenfocado</value></data>
+  <data name="MicaMaterial" xml:space="preserve"><value>Material Mica</value></data>
+  <data name="MicaSetting" xml:space="preserve"><value>Material Mica (más suave; la opacidad fija su intensidad)</value></data>
+  <data name="CornersMenu" xml:space="preserve"><value>Esquinas</value></data>
+  <data name="CornersSquare" xml:space="preserve"><value>Rectas</value></data>
+  <data name="CornersSlight" xml:space="preserve"><value>Ligeramente redondeadas</value></data>
+  <data name="CornersRounded" xml:space="preserve"><value>Redondeadas</value></data>
+  <data name="CornersRound" xml:space="preserve"><value>Muy redondeadas</value></data>
+  <data name="CornersVeryRound" xml:space="preserve"><value>Extra redondeadas</value></data>
+  <data name="FadeMenu" xml:space="preserve"><value>Atenuar hasta pasar el ratón</value></data>
+  <data name="FadeOff" xml:space="preserve"><value>Nunca</value></data>
+  <data name="FadeIcons" xml:space="preserve"><value>Iconos</value></data>
+  <data name="FadeGarden" xml:space="preserve"><value>Todo el jardín</value></data>
+  <data name="PrivateNamesMenu" xml:space="preserve"><value>Ocultar los nombres hasta pasar el ratón</value></data>
+  <data name="PrivateTitleMenu" xml:space="preserve"><value>Desenfocar el título hasta pasar el ratón</value></data>
+  <data name="FadePrivacyHeading" xml:space="preserve"><value>Atenuación y privacidad</value></data>
+  <data name="LooksHeading" xml:space="preserve"><value>Aspecto de los iconos y privacidad</value></data>
+  <data name="IconTint" xml:space="preserve"><value>Teñir los iconos del escritorio</value></data>
+  <data name="TintOff" xml:space="preserve"><value>No</value></data>
+  <data name="TintFromWallpaper" xml:space="preserve"><value>El color del fondo de pantalla</value></data>
+  <data name="TintSilver" xml:space="preserve"><value>Plata</value></data>
+  <data name="TintSlate" xml:space="preserve"><value>Pizarra</value></data>
+  <data name="TintSky" xml:space="preserve"><value>Celeste</value></data>
+  <data name="TintMint" xml:space="preserve"><value>Menta</value></data>
+  <data name="TintGold" xml:space="preserve"><value>Oro</value></data>
+  <data name="TintCoral" xml:space="preserve"><value>Coral</value></data>
+  <data name="TintRose" xml:space="preserve"><value>Rosa</value></data>
+  <data name="TintViolet" xml:space="preserve"><value>Violeta</value></data>
+  <data name="EyedropperButton" xml:space="preserve"><value>Tomar de la pantalla…</value></data>
+  <data name="TintScope" xml:space="preserve"><value>Teñir</value></data>
+  <data name="TintScopeAll" xml:space="preserve"><value>Todos los iconos</value></data>
+  <data name="TintScopeGardens" xml:space="preserve"><value>Los iconos de los jardines</value></data>
+  <data name="TintScopeLoose" xml:space="preserve"><value>Los iconos fuera de los jardines</value></data>
+  <data name="TintStrength" xml:space="preserve"><value>Intensidad del tinte</value></data>
+  <data name="FadeLooseIcons" xml:space="preserve"><value>Atenuar los iconos fuera de los jardines hasta pasar el ratón</value></data>
+  <data name="PrivateLooseNames" xml:space="preserve"><value>Ocultar los nombres de los iconos fuera de los jardines hasta pasar el ratón</value></data>
+  <data name="HideIconOverlays" xml:space="preserve"><value>Ocultar las flechas de acceso directo y los iconos de sincronización en los jardines</value></data>
+  <data name="RevealWhenDesktopActive" xml:space="preserve"><value>Mostrarlo todo mientras se usa el escritorio</value></data>
+  <data name="LooksHint" xml:space="preserve"><value>Cada jardín tiene su propia atenuación y ocultación, en su menú (Aspecto) y en la pestaña Jardines. El escritorio está en uso desde que haces clic en él hasta que haces clic en una ventana.</value></data>
   <data name="TitleMenu" xml:space="preserve"><value>Título</value></data>
   <data name="TitleFont" xml:space="preserve"><value>Fuente</value></data>
   <data name="OtherFont" xml:space="preserve"><value>Otra fuente…</value></data>

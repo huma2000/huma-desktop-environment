@@ -236,7 +236,7 @@ public sealed class TrayIcon : IDisposable
                 isChecked: string.Equals(_manager.Config.Language, code, StringComparison.OrdinalIgnoreCase));
         }
         Add(menu, Loc.Get("StartWithWindows"), () => StartupRegistration.Set(!StartupRegistration.IsEnabled), isChecked: StartupRegistration.IsEnabled);
-        Add(menu, Loc.Get("OpenSettingsFolder"), () => Launch.Explorer(_manager.Store.Folder));
+        Add(menu, Loc.Get("OpenSettingsFolder"), () => Launch.Explorer($"\"{_manager.Store.Folder}\""));
         menu.Items.Add(new Separator());
         Add(menu, Loc.Get("Exit"), () => Application.Current.Shutdown());
         return menu;

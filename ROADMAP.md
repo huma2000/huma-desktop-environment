@@ -129,16 +129,20 @@ Fences behavior is one setting away.
 - [x] ~~Hide the folder icon in a portal's title bar~~: not needed, Jardines portals don't show one
   unless you choose a title icon
 
-### v0.13: looks and privacy
-- [ ] **Icon tint:** tint desktop icons one color (picker with an eyedropper), or a color taken from
-  the wallpaper, for all icons, only icons in gardens, or only loose icons
-- [ ] **Fade icons until hovered** (Fences' Chameleon): icons, labels or whole gardens blend into
-  the wallpaper and come back on mouse-over
-- [ ] **Privacy mode:** mask icon names, garden titles or both until the mouse is over them or the
-  desktop is in use; show labels only on hover
-- [ ] **Corner style:** rounded with a chosen radius, or square; Mica material for gardens
-  (Windows 11), with its strength
-- [ ] Hide shortcut arrows and cloud-sync badges on icons in gardens
+### v0.13: looks and privacy (done in v0.13.0)
+- [x] **Icon tint:** tint desktop icons one color (eight colors, any color picked from the screen
+  with an eyedropper, or the wallpaper's main color), with a strength, for all icons, only icons in
+  gardens, or only loose icons. Drawn icons are recolored; real Explorer icons get a recolored copy
+  painted exactly over them by a click-through "icon veil" window
+- [x] **Fade until hovered** (Fences' Chameleon): per garden, its icons or the whole garden blend
+  into the wallpaper and come back when the mouse is over the garden; loose icons too (each one
+  comes back when the mouse is over it)
+- [x] **Privacy:** per garden, hide icon names and/or blur the title until hovered; hide the names
+  of loose icons; optionally show everything while the desktop is in use (has the focus)
+- [x] **Corner style:** square, slightly rounded, rounded, very or extra rounded; **Mica** material
+  (the wallpaper melted into soft, half-saturated color) with the garden opacity as its strength
+- [x] Hide shortcut arrows and sync badges on icons in gardens: drawn icons never had them; real
+  icons can be covered with a clean copy (Settings → General)
 
 ### v0.14: organization extras
 - [ ] **Rules on shortcut targets:** match `.lnk`, `.url` and `.website` files by what they point to
@@ -152,9 +156,7 @@ Fences behavior is one setting away.
 
 ### v0.15: safety net and reach
 - [ ] **Automatic backups** of the settings (kept for a few days, restorable from Settings)
-- [ ] **More languages** (Fences has 11: Dutch, French, German, Korean, Polish, Portuguese,
-  Russian, Simplified and Traditional Chinese besides English and Spanish)
-- [ ] **ARM64 build** and installer
+
 
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"
@@ -162,3 +164,6 @@ Fences behavior is one setting away.
 
 ## Robustness
 - [ ] More languages (see v0.15)
+- [ ] **More languages** (Fences has 11: Dutch, French, German, Korean, Polish, Portuguese,
+  Russian, Simplified and Traditional Chinese besides English and Spanish)
+- [ ] **ARM64 build** and installer

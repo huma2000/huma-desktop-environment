@@ -21,6 +21,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. |
 | **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
+| **Looks and privacy** | Right-click a garden → *Appearance*: **Mica material** (a soft, calm version of the blurred background; the opacity sets its strength), **Corners** (square to extra rounded), **Fade until hovered** (its icons, or the whole garden, sink into the wallpaper until the mouse comes over it), **Hide icon names until hovered** and **Blur the title until hovered**. Settings → *General* → *Icon looks and privacy*: **tint** desktop icons one color (a preset, the wallpaper's own color, or *Pick from the screen…*) for all icons, those in gardens or the loose ones; fade loose icons and hide their names until the mouse is over them; hide shortcut arrows and sync badges on icons in gardens; show everything while the desktop is in use. |
 | **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
@@ -79,6 +80,13 @@ watchdog are both stopped at once (a power cut) do parked icons wait for Jardine
 **Blurred backgrounds** can't use Windows' own acrylic effect: a standard garden is drawn behind
 the desktop icons, where that effect doesn't reach. Jardines blurs the wallpaper itself, read per
 monitor with its fit mode (fill, fit, stretch, tile, center, span), and repaints when it changes.
+
+**Tint, fade and privacy on real icons**: Explorer draws the desktop icons and has no way to
+recolor or fade them, so Jardines paints over the ones it changes with a click-through window just
+above the desktop (the "icon veil"): a recolored copy of the icon, or a patch of what is behind it
+(the wallpaper, or the garden's background). It asks Explorer where each icon's picture and name
+are, so the copy lands on the exact pixels. While an icon is selected or the mouse is over it,
+Explorer's highlight shows around the copy rather than through it.
 
 Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** must be off
 (desktop right-click → View). Jardines offers to turn them off on first start, and shows a
@@ -162,7 +170,9 @@ src/Jardines/
     IconParking.cs           parking hidden icons off screen + bringing them back
     Watchdog.cs              brings parked/hidden icons back if Jardines dies
     Theme.cs                 light/dark theme, menu colors, text contrast
-    WallpaperBlur.cs         blurred copy of the wallpaper for frosted backgrounds
+    WallpaperBlur.cs         copies of the wallpaper: frosted blur, Mica, sharp, main color
+    LooksController.cs       icon tint, fade and privacy: what to change, revealing on hover
+    IconLooks.cs             tinting icon pixels, the wallpaper's main color
     Snapping.cs              snapping gardens to edges, each other and a grid
     GardenOptions.cs         choices shared by garden menus and the settings window
     GardenStyle.cs           a garden's look, for copy and paste style
@@ -173,12 +183,14 @@ src/Jardines/
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
-  Native/                    Win32 / shell interop, backdrop window
+  Native/                    Win32 / shell interop, backdrop window, icon veil (paints over
+                             real icons), icon rectangles read from Explorer
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
   Views/SettingsWindow.xaml  the settings window (General, Gardens, Rules)
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
+  Views/Eyedropper.cs        picks a color from anywhere on screen
   Views/Controls.xaml        themed control styles shared by those windows
 tests/Jardines.Tests/        unit tests (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
@@ -186,6 +198,7 @@ tests/Jardines.Tests/        unit tests (xUnit)
   GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles
   SnappingTests.cs           snapping to edges and gardens while moving or resizing
   PortalBrowsingTests.cs     browsing inside portals, per-folder views, the live search
+  IconLooksTests.cs          icon tint, the wallpaper's main color, v0.13 look settings
   ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text

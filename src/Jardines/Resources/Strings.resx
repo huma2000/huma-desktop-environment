@@ -96,6 +96,44 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="ColorSand" xml:space="preserve"><value>Sand</value></data>
   <data name="ColorSky" xml:space="preserve"><value>Sky</value></data>
   <data name="BlurBackground" xml:space="preserve"><value>Blurred background</value></data>
+  <data name="MicaMaterial" xml:space="preserve"><value>Mica material</value></data>
+  <data name="MicaSetting" xml:space="preserve"><value>Mica material (softer; the opacity sets its strength)</value></data>
+  <data name="CornersMenu" xml:space="preserve"><value>Corners</value></data>
+  <data name="CornersSquare" xml:space="preserve"><value>Square</value></data>
+  <data name="CornersSlight" xml:space="preserve"><value>Slightly rounded</value></data>
+  <data name="CornersRounded" xml:space="preserve"><value>Rounded</value></data>
+  <data name="CornersRound" xml:space="preserve"><value>Very rounded</value></data>
+  <data name="CornersVeryRound" xml:space="preserve"><value>Extra rounded</value></data>
+  <data name="FadeMenu" xml:space="preserve"><value>Fade until hovered</value></data>
+  <data name="FadeOff" xml:space="preserve"><value>Never</value></data>
+  <data name="FadeIcons" xml:space="preserve"><value>Icons</value></data>
+  <data name="FadeGarden" xml:space="preserve"><value>Whole garden</value></data>
+  <data name="PrivateNamesMenu" xml:space="preserve"><value>Hide icon names until hovered</value></data>
+  <data name="PrivateTitleMenu" xml:space="preserve"><value>Blur the title until hovered</value></data>
+  <data name="FadePrivacyHeading" xml:space="preserve"><value>Fade and privacy</value></data>
+  <data name="LooksHeading" xml:space="preserve"><value>Icon looks and privacy</value></data>
+  <data name="IconTint" xml:space="preserve"><value>Tint desktop icons</value></data>
+  <data name="TintOff" xml:space="preserve"><value>Off</value></data>
+  <data name="TintFromWallpaper" xml:space="preserve"><value>The wallpaper's color</value></data>
+  <data name="TintSilver" xml:space="preserve"><value>Silver</value></data>
+  <data name="TintSlate" xml:space="preserve"><value>Slate</value></data>
+  <data name="TintSky" xml:space="preserve"><value>Sky blue</value></data>
+  <data name="TintMint" xml:space="preserve"><value>Mint</value></data>
+  <data name="TintGold" xml:space="preserve"><value>Gold</value></data>
+  <data name="TintCoral" xml:space="preserve"><value>Coral</value></data>
+  <data name="TintRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="TintViolet" xml:space="preserve"><value>Violet</value></data>
+  <data name="EyedropperButton" xml:space="preserve"><value>Pick from the screen…</value></data>
+  <data name="TintScope" xml:space="preserve"><value>Tint applies to</value></data>
+  <data name="TintScopeAll" xml:space="preserve"><value>All icons</value></data>
+  <data name="TintScopeGardens" xml:space="preserve"><value>Icons in gardens</value></data>
+  <data name="TintScopeLoose" xml:space="preserve"><value>Icons outside gardens</value></data>
+  <data name="TintStrength" xml:space="preserve"><value>Tint strength</value></data>
+  <data name="FadeLooseIcons" xml:space="preserve"><value>Fade icons outside gardens until the mouse is over them</value></data>
+  <data name="PrivateLooseNames" xml:space="preserve"><value>Hide names of icons outside gardens until the mouse is over them</value></data>
+  <data name="HideIconOverlays" xml:space="preserve"><value>Hide shortcut arrows and sync badges on icons in gardens</value></data>
+  <data name="RevealWhenDesktopActive" xml:space="preserve"><value>Show everything while the desktop is in use</value></data>
+  <data name="LooksHint" xml:space="preserve"><value>Each garden has its own fading and hiding, in its menu (Appearance) and on the Gardens tab. The desktop is in use from when you click it until you click a window.</value></data>
   <data name="TitleMenu" xml:space="preserve"><value>Title</value></data>
   <data name="TitleFont" xml:space="preserve"><value>Font</value></data>
   <data name="OtherFont" xml:space="preserve"><value>Other font…</value></data>

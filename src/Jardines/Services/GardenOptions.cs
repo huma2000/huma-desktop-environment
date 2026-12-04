@@ -58,6 +58,23 @@ public static class GardenOptions
     public static readonly (string Key, GardenIconStyle Value)[] IconStyles =
         { ("IconStyleDesktop", GardenIconStyle.Desktop), ("IconStyleDrawn", GardenIconStyle.Drawn) };
 
+    /// <summary>Corner styles: radius in DIPs (0: square).</summary>
+    public static readonly (string Key, int Value)[] Corners =
+        { ("CornersSquare", 0), ("CornersSlight", 4), ("CornersRounded", 8), ("CornersRound", 14), ("CornersVeryRound", 20) };
+
+    public static readonly (string Key, GardenFade Value)[] Fades =
+        { ("FadeOff", GardenFade.Off), ("FadeIcons", GardenFade.Icons), ("FadeGarden", GardenFade.Garden) };
+
+    /// <summary>Icon tint colors offered (besides the wallpaper's own color and any picked from the screen).</summary>
+    public static readonly (string Key, string Value)[] TintColors =
+    {
+        ("TintSilver", "#C8CDD2"), ("TintSlate", "#5A6B7D"), ("TintSky", "#4FA3E0"), ("TintMint", "#5CC8A0"),
+        ("TintGold", "#E0B04F"), ("TintCoral", "#E07A5F"), ("TintRose", "#D9719B"), ("TintViolet", "#9479D9"),
+    };
+
+    public static readonly (string Key, IconTintScope Value)[] TintScopes =
+        { ("TintScopeAll", IconTintScope.All), ("TintScopeGardens", IconTintScope.InGardens), ("TintScopeLoose", IconTintScope.Loose) };
+
     // ------------------------------------------------------------ auto-sort rules as text
 
     /// <summary>Rules as the user types them: ".pdf, .docx, folder" (the folder keyword translated).</summary>

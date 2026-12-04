@@ -13,6 +13,12 @@ public static class PortalBrowsing
     public const int MaxFolderViews = 64;
 
     /// <summary>
+    /// The most items a portal shows (folders first). The icon grid can't virtualize, and every item
+    /// asks the shell for its name, type and icon: a folder of tens of thousands of files would freeze it.
+    /// </summary>
+    public const int MaxItems = 5000;
+
+    /// <summary>
     /// Whether <paramref name="path"/> is <paramref name="root"/> or a folder under it. A portal only
     /// browses its own folder tree (Up stops at its folder).
     /// </summary>

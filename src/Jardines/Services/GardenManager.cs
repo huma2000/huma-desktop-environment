@@ -123,6 +123,7 @@ public sealed class GardenManager
         _liveTimer.Tick += (_, _) => { _liveTimer.Stop(); LiveLayout(); };
         _scrollTimer.Tick += (_, _) => AnimateScrolls();
         Theme.Changed += () => { foreach (var v in _views.Values) UpdateBackdrop(v); };
+        Looks = new LooksController(this);
     }
 
     public AppConfig Config { get; private set; }
@@ -272,6 +273,7 @@ public sealed class GardenManager
             UpdateBackdrop(v);
             v.Window.OnWallpaperChanged();
         }
+        Looks.OnWallpaperChanged();
     }
 
     private void ScheduleDisplayLayout() => _displayTimer.Dispatcher.InvokeAsync(() =>
@@ -532,6 +534,7 @@ public sealed class GardenManager
         UpdateBackdrop(v);
         UpdateBlurUsage();
         PublishGardenRects(); // the title's height decides where a scrolling body starts
+        Looks.Refresh(); // a faded or hidden icon name is covered with the garden's own colors
     }
 
     /// <summary>Visible rectangles of the other gardens, for snapping a garden being moved or resized.</summary>
@@ -539,7 +542,28 @@ public sealed class GardenManager
         _views.Values.Where(v => v.Window != except && v.Window.IsVisible)
             .Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
 
-    public void OnInteractionStarted(GardenWindow w) => _interacting = w;
+    public void OnInteractionStarted(GardenWindow w)
+    {
+        _interacting = w;
+        Looks.Refresh(); // icons move with the garden: the veil over them comes back once they've settled
+    }
+
+    /// <summary>A garden is being moved or resized right now.</summary>
+    public bool IsInteracting => _interacting is not null;
+
+    /// <summary>Every garden window.</summary>
+    internal IEnumerable<GardenWindow> Windows => _views.Values.Select(v => v.Window);
+
+    /// <summary>Icon tint, fade and privacy.</summary>
+    public LooksController Looks { get; }
+
+    /// <summary>A fade, privacy or tint setting changed (menu or settings window).</summary>
+    public void OnLooksChanged()
+    {
+        foreach (var v in _views.Values) v.Window.ApplyLooks();
+        Looks.Refresh();
+        RequestSave();
+    }
 
     /// <summary>Called when the user finishes moving or resizing a garden.</summary>
     public void OnGardenArrangedByUser(GardenWindow w)
@@ -578,10 +602,12 @@ public sealed class GardenManager
             w.GardenRectPx ?? default,
             Theme.GardenColorGdi(f.Color),
             (byte)Math.Round(Math.Clamp(f.Opacity, 0, 1) * 255),
-            (int)Math.Round(8 * w.Scale),
+            (int)Math.Round(f.CornerRadius * w.Scale),
             // Gardens that draw their items paint their own background.
             Visible: !f.DrawsItems && !GardensHidden && w.IsVisible,
-            Blur: f.Blur));
+            Blur: f.Blur,
+            Mica: f.Mica,
+            Fade: w.FadedWhole ? 0.35 : 1));
     }
 
     // ---------------------------------------------------------------- icon arrangement
@@ -712,6 +738,7 @@ public sealed class GardenManager
             v.Window.SetEmptyHint(!v.Window.Model.Items.Any(snap.ByName.ContainsKey));
             v.Window.OnMembersChanged(); // drawn gardens redraw if their members changed
         }
+        Looks.OnIcons(snap, _icons.GetIconSize());
         if (dirty.Count > 0) RequestSave();
     }
 
@@ -1557,6 +1584,7 @@ public sealed class GardenManager
         foreach (var v in _views.Values)
             if (!on || v.Window.IsVisible) v.Window.SetPeek(on);
         _hitTest = _hitTest.WithPeeking(on);
+        Looks.Refresh(); // peeking shows everything as it is: nothing faded or hidden
         PeekChanged?.Invoke(on);
     }
 
@@ -1669,6 +1697,7 @@ public sealed class GardenManager
         }
         DesktopShell.SetIconsVisible(!hidden);
         PublishGardenRects();
+        Looks.Refresh();
         if (!hidden) RequestPoll();
         SaveNow();
     }
@@ -1953,6 +1982,7 @@ public sealed class GardenManager
             v.Window.Close();
         }
         _backdrops.Dispose();
+        Looks.Shutdown();
         _snapshot?.Dispose();
         _icons.Reset();
     }

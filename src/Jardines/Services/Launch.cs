@@ -8,7 +8,7 @@ namespace Jardines.Services;
 /// </summary>
 public static class Launch
 {
-    /// <summary>explorer.exe (by full path) with these arguments.</summary>
+    /// <summary>explorer.exe (by full path) with these arguments. Quote paths: Explorer splits its arguments at commas and spaces.</summary>
     public static void Explorer(string arguments)
     {
         using var _ = Process.Start(DesktopPaths.Explorer, arguments);

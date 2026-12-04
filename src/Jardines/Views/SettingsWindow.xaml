@@ -40,6 +40,28 @@
                     <TextBlock x:Name="T_DesktopIconSizeHint" Style="{StaticResource Hint}" />
                     <CheckBox x:Name="PushAsideBox" Click="OnGeneralChanged" />
 
+                    <TextBlock x:Name="H_Looks" Style="{StaticResource Heading}" />
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_IconTint" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="TintColorBox" SelectionChanged="OnLooksChanged" MinWidth="200" />
+                        <Button x:Name="EyedropperButton" Click="OnEyedropper" Margin="8,0,0,0" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_TintScope" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="TintScopeBox" SelectionChanged="OnLooksChanged" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_TintStrength" Style="{StaticResource Label}" />
+                        <Slider x:Name="TintStrengthSlider" Width="200" Minimum="10" Maximum="100" TickFrequency="5"
+                                IsSnapToTickEnabled="True" ValueChanged="OnLooksChanged" VerticalAlignment="Center" />
+                        <TextBlock x:Name="TintStrengthText" Margin="10,0,0,0" />
+                    </DockPanel>
+                    <CheckBox x:Name="FadeLooseBox" Click="OnLooksChanged" />
+                    <CheckBox x:Name="PrivateLooseBox" Click="OnLooksChanged" />
+                    <CheckBox x:Name="HideOverlaysBox" Click="OnLooksChanged" />
+                    <CheckBox x:Name="RevealDesktopBox" Click="OnLooksChanged" />
+                    <TextBlock x:Name="T_LooksHint" Style="{StaticResource Hint}" />
+
                     <TextBlock x:Name="H_Snapping" Style="{StaticResource Heading}" Text="Snapping" />
                     <CheckBox x:Name="SnapEdgesBox" Click="OnGeneralChanged" />
                     <CheckBox x:Name="SnapGardensBox" Click="OnGeneralChanged" />
@@ -212,6 +234,11 @@
                             <TextBlock x:Name="OpacityText" Margin="10,0,0,0" />
                         </DockPanel>
                         <CheckBox x:Name="BlurBox" Click="OnGardenChanged" />
+                        <CheckBox x:Name="MicaBox" Click="OnGardenChanged" Margin="22,0,0,5" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_Corners" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="CornersBox" SelectionChanged="OnGardenChanged" />
+                        </DockPanel>
 
                         <TextBlock x:Name="H_TitleLook" Style="{StaticResource Heading}" />
                         <DockPanel Style="{StaticResource Row}">
@@ -241,6 +268,14 @@
                             <TextBlock x:Name="IconText" TextTrimming="CharacterEllipsis" MaxWidth="220" />
                         </DockPanel>
                         <CheckBox x:Name="HideTitleBox" Click="OnGardenChanged" />
+
+                        <TextBlock x:Name="H_Privacy" Style="{StaticResource Heading}" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_Fade" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="FadeBox" SelectionChanged="OnGardenChanged" />
+                        </DockPanel>
+                        <CheckBox x:Name="PrivateNamesBox" Click="OnGardenChanged" />
+                        <CheckBox x:Name="PrivateTitleBox" Click="OnGardenChanged" />
 
                         <StackPanel x:Name="ItemsSection">
                             <TextBlock x:Name="H_Items" Style="{StaticResource Heading}" />

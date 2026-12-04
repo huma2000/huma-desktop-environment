@@ -9,7 +9,8 @@ namespace Jardines.Services;
 public sealed record GardenStyle(
     string Color, double Opacity, bool Blur,
     string TitleFont, double TitleSize, bool TitleBold, TitleAlignment TitleAlign, bool HideTitle, double? TitleOpacity,
-    GardenIconStyle IconStyle, PortalView View, int IconSize, bool ShowLabels, int LabelLines)
+    GardenIconStyle IconStyle, PortalView View, int IconSize, bool ShowLabels, int LabelLines,
+    bool Mica = false, int CornerRadius = 8, GardenFade Fade = GardenFade.Off, bool PrivateNames = false, bool PrivateTitle = false)
 {
     /// <summary>The style copied last (kept while Jardines runs).</summary>
     public static GardenStyle? Copied { get; set; }
@@ -17,7 +18,8 @@ public sealed record GardenStyle(
     public static GardenStyle Of(GardenModel g) => new(
         g.Color, g.Opacity, g.Blur,
         g.TitleFont, g.TitleSize, g.TitleBold, g.TitleAlign, g.HideTitle, g.TitleOpacity,
-        g.IconStyle, g.View, g.IconSize, g.ShowLabels, g.LabelLines);
+        g.IconStyle, g.View, g.IconSize, g.ShowLabels, g.LabelLines,
+        g.Mica, g.CornerRadius, g.Fade, g.PrivateNames, g.PrivateTitle);
 
     /// <summary>
     /// Gives <paramref name="g"/> this look. The icon style (real or drawn icons) only applies to
@@ -39,5 +41,10 @@ public sealed record GardenStyle(
         g.IconSize = IconSize;
         g.ShowLabels = ShowLabels;
         g.LabelLines = LabelLines;
+        g.Mica = Mica;
+        g.CornerRadius = CornerRadius;
+        g.Fade = Fade;
+        g.PrivateNames = PrivateNames;
+        g.PrivateTitle = PrivateTitle;
     }
 }

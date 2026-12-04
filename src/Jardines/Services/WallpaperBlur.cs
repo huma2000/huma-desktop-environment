@@ -19,13 +19,33 @@ namespace Jardines.Services;
 /// </summary>
 public sealed class WallpaperBlur : IDisposable
 {
-    private const int Downscale = 4;
-    private const int BlurRadius = 7; // at 1/4 resolution: ~28 px on screen
+    private const int DefaultDownscale = 4;
+    private const int DefaultBlurRadius = 7; // at 1/4 resolution: ~28 px on screen
+
+    private readonly int Downscale;
+    private readonly int BlurRadius;
+
+    /// <summary>The frosted blur: a quarter of the resolution, blurred.</summary>
+    public WallpaperBlur() : this(DefaultDownscale, DefaultBlurRadius) { }
+
+    /// <summary>
+    /// A copy at 1/<paramref name="downscale"/> of the resolution, blurred by <paramref name="blurRadius"/>
+    /// of its pixels (0: sharp, to paint over things in front of the bare wallpaper).
+    /// </summary>
+    public WallpaperBlur(int downscale, int blurRadius)
+    {
+        Downscale = Math.Max(1, downscale);
+        BlurRadius = Math.Max(0, blurRadius);
+    }
 
     private static int _version;
 
     private int _builtVersion = -1;
     private readonly List<(RECT Monitor, Drawing.Bitmap Blurred)> _monitors = new();
+    /// <summary>The Mica look per monitor (same order as <see cref="_monitors"/>), made the first time it's painted.</summary>
+    private readonly List<Drawing.Bitmap?> _mica = new();
+    /// <summary>Mica is far softer than the frosted blur: an eighth of the blurred copy, blurred again.</summary>
+    private const int MicaShrink = 8;
 
     /// <summary>Changes whenever the wallpaper does; part of what a backdrop compares to know it must repaint.</summary>
     public static int Version => Volatile.Read(ref _version);
@@ -37,7 +57,7 @@ public sealed class WallpaperBlur : IDisposable
     /// Paints the blurred wallpaper behind <paramref name="screenRect"/> (screen pixels) into
     /// <paramref name="g"/> at (0,0). Returns false if the wallpaper can't be read.
     /// </summary>
-    public bool Paint(Drawing.Graphics g, RECT screenRect)
+    public bool Paint(Drawing.Graphics g, RECT screenRect, bool mica = false)
     {
         if (_builtVersion != Version) Build();
         if (_monitors.Count == 0) return false;
@@ -45,8 +65,13 @@ public sealed class WallpaperBlur : IDisposable
         var state = g.Save();
         g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBilinear;
         g.PixelOffsetMode = Drawing2D.PixelOffsetMode.HighQuality;
-        foreach (var (m, bmp) in _monitors)
+        for (var n = 0; n < _monitors.Count; n++)
         {
+            var (m, blurred) = _monitors[n];
+            var bmp = mica ? Mica(n) : blurred;
+            // Screen pixels per pixel of the bitmap drawn from, across and down.
+            var sx = Downscale * (float)blurred.Width / bmp.Width;
+            var sy = Downscale * (float)blurred.Height / bmp.Height;
             var left = Math.Max(m.Left, screenRect.Left);
             var top = Math.Max(m.Top, screenRect.Top);
             var right = Math.Min(m.Right, screenRect.Right);
@@ -55,12 +80,82 @@ public sealed class WallpaperBlur : IDisposable
 
             var dest = new Drawing.Rectangle(left - screenRect.Left, top - screenRect.Top, right - left, bottom - top);
             var src = new Drawing.RectangleF(
-                (left - m.Left) / (float)Downscale, (top - m.Top) / (float)Downscale,
-                (right - left) / (float)Downscale, (bottom - top) / (float)Downscale);
+                (left - m.Left) / sx, (top - m.Top) / sy,
+                (right - left) / sx, (bottom - top) / sy);
             g.DrawImage(bmp, dest, src, Drawing.GraphicsUnit.Pixel);
         }
         g.Restore(state);
         return true;
+    }
+
+    /// <summary>
+    /// The wallpaper's main color (all monitors together), for "tint icons with the wallpaper's
+    /// color". Null if the wallpaper can't be read.
+    /// </summary>
+    public (byte R, byte G, byte B)? MainColor()
+    {
+        if (_builtVersion != Version) Build();
+        if (_monitors.Count == 0) return null;
+        var pixels = new List<byte>();
+        foreach (var (_, bmp) in _monitors)
+        {
+            // An eighth of the (already small) blurred copy is plenty to find a color.
+            using var small = new Drawing.Bitmap(Math.Max(1, bmp.Width / 8), Math.Max(1, bmp.Height / 8), Imaging.PixelFormat.Format32bppArgb);
+            using (var g = Drawing.Graphics.FromImage(small))
+            {
+                g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBilinear;
+                g.DrawImage(bmp, 0, 0, small.Width, small.Height);
+            }
+            pixels.AddRange(Bytes(small));
+        }
+        return Services.IconLooks.MainColor(pixels.ToArray());
+    }
+
+    private static byte[] Bytes(Drawing.Bitmap bmp)
+    {
+        var data = bmp.LockBits(new Drawing.Rectangle(0, 0, bmp.Width, bmp.Height), Imaging.ImageLockMode.ReadOnly, Imaging.PixelFormat.Format32bppArgb);
+        try
+        {
+            var bytes = new byte[bmp.Width * bmp.Height * 4];
+            for (var y = 0; y < bmp.Height; y++)
+                Marshal.Copy(data.Scan0 + y * data.Stride, bytes, y * bmp.Width * 4, bmp.Width * 4);
+            return bytes;
+        }
+        finally
+        {
+            bmp.UnlockBits(data);
+        }
+    }
+
+    /// <summary>
+    /// The Mica look of one monitor: the blurred wallpaper melted much further and with half its
+    /// color, so only its broad hues come through (like Windows 11's Mica material).
+    /// </summary>
+    private Drawing.Bitmap Mica(int n)
+    {
+        while (_mica.Count < _monitors.Count) _mica.Add(null);
+        if (_mica[n] is { } made) return made;
+        var blurred = _monitors[n].Blurred;
+        var bmp = new Drawing.Bitmap(Math.Max(1, blurred.Width / MicaShrink), Math.Max(1, blurred.Height / MicaShrink), Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Drawing.Graphics.FromImage(bmp))
+        using (var attributes = new Imaging.ImageAttributes())
+        {
+            // Half saturation: each channel keeps half of itself, the other half becomes the luminance.
+            const float s = 0.5f, lr = 0.299f * (1 - s), lg = 0.587f * (1 - s), lb = 0.114f * (1 - s);
+            attributes.SetColorMatrix(new Imaging.ColorMatrix(new[]
+            {
+                new[] { lr + s, lr, lr, 0f, 0f },
+                new[] { lg, lg + s, lg, 0f, 0f },
+                new[] { lb, lb, lb + s, 0f, 0f },
+                new[] { 0f, 0f, 0f, 1f, 0f },
+                new[] { 0f, 0f, 0f, 0f, 1f },
+            }));
+            g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBilinear;
+            g.DrawImage(blurred, new Drawing.Rectangle(0, 0, bmp.Width, bmp.Height), 0, 0, blurred.Width, blurred.Height, Drawing.GraphicsUnit.Pixel, attributes);
+        }
+        BoxBlur(bmp, 3);
+        _mica[n] = bmp;
+        return bmp;
     }
 
     /// <summary>For --diag: what the shell reports about the wallpaper.</summary>
@@ -144,11 +239,11 @@ public sealed class WallpaperBlur : IDisposable
                 {
                     var native = ReadSize(group.Key);
                     images[group.Key] = native is { } size
-                        ? Load(group.Key, size, group.Max(m => PixelsPerImagePixel(m.Rect, size, position, span)))
+                        ? Load(group.Key, size, group.Max(m => PixelsPerImagePixel(m.Rect, size, position, span)), Downscale)
                         : null;
                 }
                 foreach (var (rect, path) in monitors)
-                    _monitors.Add((rect, Render(rect, images[path], position, background, span)));
+                    _monitors.Add((rect, Render(rect, images[path], position, background, span, Downscale, BlurRadius)));
             }
             finally
             {
@@ -204,12 +299,12 @@ public sealed class WallpaperBlur : IDisposable
     /// Decodes the wallpaper straight to the size the quarter-resolution render needs (WIC scales
     /// while decoding; JPEGs even decode smaller directly), so the full-size picture is never in memory.
     /// </summary>
-    internal static Wallpaper? Load(string path, Drawing.Size native, double screenPixelsPerImagePixel)
+    internal static Wallpaper? Load(string path, Drawing.Size native, double screenPixelsPerImagePixel, int downscale = DefaultDownscale)
     {
         try
         {
             // Rendered at 1/Downscale: one picture pixel ends up this many render pixels wide.
-            var scale = Math.Min(1.0, screenPixelsPerImagePixel / Downscale);
+            var scale = Math.Min(1.0, screenPixelsPerImagePixel / downscale);
             var width = Math.Max(1, (int)Math.Ceiling(native.Width * scale));
 
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -246,11 +341,12 @@ public sealed class WallpaperBlur : IDisposable
     /// <summary>A (possibly reduced) copy of the wallpaper, and its real size, which decides how it's placed.</summary>
     internal sealed record Wallpaper(Drawing.Image Image, Drawing.Size Native);
 
-    /// <summary>One monitor's wallpaper as Windows shows it, at 1/<see cref="Downscale"/> size, blurred.</summary>
-    private static Drawing.Bitmap Render(RECT monitor, Wallpaper? image, WallpaperPosition position, Drawing.Color background, RECT span)
+    /// <summary>One monitor's wallpaper as Windows shows it, at 1/<paramref name="downscale"/> size, blurred.</summary>
+    private static Drawing.Bitmap Render(RECT monitor, Wallpaper? image, WallpaperPosition position, Drawing.Color background, RECT span,
+                                         int downscale, int blurRadius)
     {
-        var w = Math.Max(1, monitor.Width / Downscale);
-        var h = Math.Max(1, monitor.Height / Downscale);
+        var w = Math.Max(1, monitor.Width / downscale);
+        var h = Math.Max(1, monitor.Height / downscale);
         var bmp = new Drawing.Bitmap(w, h, Imaging.PixelFormat.Format32bppArgb);
         using (var g = Drawing.Graphics.FromImage(bmp))
         {
@@ -259,11 +355,11 @@ public sealed class WallpaperBlur : IDisposable
             {
                 g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBilinear;
                 // Work in screen pixels relative to this monitor, then shrink.
-                g.ScaleTransform(1f / Downscale, 1f / Downscale);
+                g.ScaleTransform(1f / downscale, 1f / downscale);
                 DrawPlaced(g, image, monitor, position, span);
             }
         }
-        BoxBlur(bmp, BlurRadius);
+        if (blurRadius > 0) BoxBlur(bmp, blurRadius);
         return bmp;
     }
 
@@ -367,6 +463,8 @@ public sealed class WallpaperBlur : IDisposable
     {
         foreach (var (_, bmp) in _monitors) bmp.Dispose();
         _monitors.Clear();
+        foreach (var bmp in _mica) bmp?.Dispose();
+        _mica.Clear();
     }
 
     /// <summary>Frees the cached blur; it's rebuilt the next time something is painted with it.</summary>

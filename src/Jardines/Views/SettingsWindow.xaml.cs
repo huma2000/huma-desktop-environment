@@ -131,6 +131,22 @@ public partial class SettingsWindow : Window
         L_Color.Text = Loc.Get("Color");
         L_Opacity.Text = Loc.Get("Opacity");
         BlurBox.Content = Loc.Get("BlurBackground");
+        MicaBox.Content = Loc.Get("MicaSetting");
+        L_Corners.Text = Loc.Get("CornersMenu");
+        H_Privacy.Text = Loc.Get("FadePrivacyHeading");
+        L_Fade.Text = Loc.Get("FadeMenu");
+        PrivateNamesBox.Content = Loc.Get("PrivateNamesMenu");
+        PrivateTitleBox.Content = Loc.Get("PrivateTitleMenu");
+        H_Looks.Text = Loc.Get("LooksHeading");
+        L_IconTint.Text = Loc.Get("IconTint");
+        EyedropperButton.Content = Loc.Get("EyedropperButton");
+        L_TintScope.Text = Loc.Get("TintScope");
+        L_TintStrength.Text = Loc.Get("TintStrength");
+        FadeLooseBox.Content = Loc.Get("FadeLooseIcons");
+        PrivateLooseBox.Content = Loc.Get("PrivateLooseNames");
+        RevealDesktopBox.Content = Loc.Get("RevealWhenDesktopActive");
+        HideOverlaysBox.Content = Loc.Get("HideIconOverlays");
+        T_LooksHint.Text = Loc.Get("LooksHint");
         H_TitleLook.Text = Loc.Get("TitleMenu");
         L_Font.Text = Loc.Get("TitleFont");
         L_TitleSize.Text = Loc.Get("TitleSize");
@@ -241,6 +257,7 @@ public partial class SettingsWindow : Window
         GridSizeSlider.Value = Math.Clamp(c.GridSize, 4, 64);
         GridSizeText.Text = $"{GridSizeSlider.Value:0}";
         WheelPagesBox.IsChecked = c.WheelSwitchesPages;
+        LoadLooks();
         _loading = false;
         LoadPages();
         LoadActions();
@@ -332,7 +349,7 @@ public partial class SettingsWindow : Window
         LoadActions();
     }
 
-    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) => Launch.Explorer(_manager.Store.Folder);
+    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) => Launch.Explorer($"\"{_manager.Store.Folder}\"");
 
     private void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
@@ -420,6 +437,62 @@ public partial class SettingsWindow : Window
         _manager.RequestSave();
     }
 
+    // ------------------------------------------------------------ looks (icon tint, loose icons)
+
+    private void LoadLooks()
+    {
+        var was = _loading;
+        _loading = true;
+        var t = _manager.Config.IconTint;
+        Fill(TintColorBox, new[] { (Loc.Get("TintOff"), (object)""), (Loc.Get("TintFromWallpaper"), IconTintSettings.FromWallpaper) }
+            .Concat(GardenOptions.TintColors.Select(c => (Loc.Get(c.Key), (object)c.Value))));
+        var current = t.Color ?? "";
+        if (!TintColorBox.Items.OfType<ComboBoxItem>().Any(i => string.Equals((string)i.Tag, current, StringComparison.OrdinalIgnoreCase)))
+            TintColorBox.Items.Add(Item(current, current)); // picked from the screen
+        Select(TintColorBox, TintColorBox.Items.OfType<ComboBoxItem>()
+            .First(i => string.Equals((string)i.Tag, current, StringComparison.OrdinalIgnoreCase)).Tag);
+        Fill(TintScopeBox, GardenOptions.TintScopes.Select(s => (Loc.Get(s.Key), (object)s.Value)));
+        Select(TintScopeBox, t.Scope);
+        TintStrengthSlider.Value = Math.Round(Math.Clamp(t.Strength, 0.1, 1) * 100);
+        TintStrengthText.Text = $"{TintStrengthSlider.Value:0}%";
+        TintScopeBox.IsEnabled = TintStrengthSlider.IsEnabled = t.Enabled;
+        FadeLooseBox.IsChecked = _manager.Config.FadeLooseIcons;
+        PrivateLooseBox.IsChecked = _manager.Config.PrivateLooseNames;
+        RevealDesktopBox.IsChecked = _manager.Config.RevealWhenDesktopActive;
+        HideOverlaysBox.IsChecked = _manager.Config.HideIconOverlays;
+        _loading = was;
+    }
+
+    private void OnLooksChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var c = _manager.Config;
+        var color = Selected<string>(TintColorBox);
+        c.IconTint.Color = string.IsNullOrEmpty(color) ? null : color;
+        if (TintScopeBox.SelectedItem is ComboBoxItem { Tag: IconTintScope scope }) c.IconTint.Scope = scope;
+        c.IconTint.Strength = TintStrengthSlider.Value / 100.0;
+        TintStrengthText.Text = $"{TintStrengthSlider.Value:0}%";
+        TintScopeBox.IsEnabled = TintStrengthSlider.IsEnabled = c.IconTint.Enabled;
+        c.FadeLooseIcons = FadeLooseBox.IsChecked == true;
+        c.PrivateLooseNames = PrivateLooseBox.IsChecked == true;
+        c.RevealWhenDesktopActive = RevealDesktopBox.IsChecked == true;
+        c.HideIconOverlays = HideOverlaysBox.IsChecked == true;
+        _manager.OnLooksChanged();
+    }
+
+    /// <summary>Takes the tint color from anywhere on screen.</summary>
+    private void OnEyedropper(object sender, RoutedEventArgs e)
+    {
+        Eyedropper.Pick(color =>
+        {
+            Activate();
+            if (color is null) return;
+            _manager.Config.IconTint.Color = color;
+            LoadLooks();
+            _manager.OnLooksChanged();
+        });
+    }
+
     // ------------------------------------------------------------ Gardens tab
 
     private static string ListName(GardenModel g) =>
@@ -490,6 +563,15 @@ public partial class SettingsWindow : Window
         OpacitySlider.Value = Math.Round(Math.Clamp(g.Opacity, 0.05, 1) * 100);
         OpacityText.Text = $"{OpacitySlider.Value:0}%";
         BlurBox.IsChecked = g.Blur;
+        MicaBox.IsChecked = g.Mica;
+        MicaBox.IsEnabled = g.Blur;
+        Fill(CornersBox, GardenOptions.Corners.Select(c => (Loc.Get(c.Key), (object)c.Value)));
+        if (!GardenOptions.Corners.Any(c => c.Value == g.CornerRadius)) CornersBox.Items.Add(Item($"{g.CornerRadius}", g.CornerRadius));
+        Select(CornersBox, g.CornerRadius);
+        Fill(FadeBox, GardenOptions.Fades.Select(f => (Loc.Get(f.Key), (object)f.Value)));
+        Select(FadeBox, g.Fade);
+        PrivateNamesBox.IsChecked = g.PrivateNames;
+        PrivateTitleBox.IsChecked = g.PrivateTitle;
 
         if (FontBox.Items.Count == 0)
         {
@@ -556,6 +638,13 @@ public partial class SettingsWindow : Window
         g.Opacity = OpacitySlider.Value / 100.0;
         OpacityText.Text = $"{OpacitySlider.Value:0}%";
         g.Blur = BlurBox.IsChecked == true;
+        g.Mica = MicaBox.IsChecked == true;
+        if (CornersBox.SelectedItem is ComboBoxItem { Tag: int radius }) g.CornerRadius = radius;
+        var looksBefore = (g.Fade, g.PrivateNames, g.PrivateTitle);
+        if (FadeBox.SelectedItem is ComboBoxItem { Tag: GardenFade fade }) g.Fade = fade;
+        g.PrivateNames = PrivateNamesBox.IsChecked == true;
+        g.PrivateTitle = PrivateTitleBox.IsChecked == true;
+        if (looksBefore != (g.Fade, g.PrivateNames, g.PrivateTitle)) _manager.OnLooksChanged();
 
         if (FontBox.SelectedItem is ComboBoxItem { Tag: string font }) g.TitleFont = font;
         if (TitleSizeBox.SelectedItem is ComboBoxItem { Tag: double size }) g.TitleSize = size;
@@ -584,6 +673,7 @@ public partial class SettingsWindow : Window
         // Changes that only affect the look don't need the desktop icons re-checked: important while
         // typing the title or dragging the opacity slider.
         var lookOnly = sender == TitleBox || sender == ColorBox || sender == OpacitySlider || sender == BlurBox
+                       || sender == MicaBox || sender == CornersBox || sender == FadeBox || sender == PrivateNamesBox || sender == PrivateTitleBox
                        || sender == BoldBox || sender == AlignBox || sender == TitleOpacitySlider || sender == TitleOpacityAutoBox;
         if (IconStyleBox.SelectedItem is ComboBoxItem { Tag: GardenIconStyle style } && style != g.IconStyle)
             _manager.SetIconStyle(g, style);
