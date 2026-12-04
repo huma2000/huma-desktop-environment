@@ -70,8 +70,11 @@ What Jardines can do today, and what's planned.
 - [x] Garden membership only changes on the user's own moves (not Explorer's Sort by, icon size, Auto arrange or monitor changes); Office-style saves keep files in their garden; stale entries are cleaned up; the crash-recovery flag follows where icons really are
 - [x] Jardines comes back after a cancelled sign-out; no re-entrant polls; no stuck mouse-drawing state; several smaller fixes in peek, tabs, portals, search and the settings window
 
+## Done in v0.9.0
+- [x] Installer / uninstaller: a Windows Installer package (WiX) that installs for all users to Program Files, with a Start menu shortcut, the app icon, upgrades in place, and an uninstall that closes Jardines the normal way first (hidden icons come back) and removes its "Start with Windows" entry
+- [x] App icon; `Jardines.exe --exit` / `--uninstall`
+
 ## Next up
 
 ## Robustness
-- [ ] Installer / uninstaller
 - [ ] More languages

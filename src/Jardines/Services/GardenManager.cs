@@ -1727,7 +1727,9 @@ public sealed class GardenManager
         {
             Log.Error("Showing quick-hidden icons at sign-out failed", ex);
         }
-        Config.RestartAfterSessionEnd = true;
+        // Only a real sign-out or shutdown: an installer closing Jardines (Restart Manager sends the
+        // same message) must not get it started again afterwards.
+        Config.RestartAfterSessionEnd = GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
         SaveNow();
     }
 

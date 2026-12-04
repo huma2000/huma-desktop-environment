@@ -273,8 +273,21 @@ public sealed class TrayIcon : IDisposable
     private static bool Confirm(string text) =>
         MessageBox.Show(text, "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
-    /// <summary>Four squares, two colors: drawn once at start.</summary>
+    /// <summary>
+    /// The app icon, at the size the notification area uses. It's taken from the exe (where
+    /// ApplicationIcon puts it as resource 32512); the same design is drawn as a fallback.
+    /// </summary>
     private static IntPtr CreateIcon()
+    {
+        const uint IMAGE_ICON = 1;
+        var size = NativeMethods.GetSystemMetrics(49); // SM_CXSMICON
+        var fromExe = LoadImage(NativeMethods.GetModuleHandle(null), new IntPtr(32512), IMAGE_ICON, size, size, 0);
+        if (fromExe != IntPtr.Zero) return fromExe;
+        return DrawIcon();
+    }
+
+    /// <summary>Four squares, two colors.</summary>
+    private static IntPtr DrawIcon()
     {
         using var bmp = new Drawing.Bitmap(32, 32);
         using (var g = Drawing.Graphics.FromImage(bmp))
@@ -321,4 +334,7 @@ public sealed class TrayIcon : IDisposable
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadImage(IntPtr instance, IntPtr name, uint type, int cx, int cy, uint flags);
 }

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Diagnostics;
 using Jardines.Models;
 using Jardines.Native;
@@ -106,7 +107,15 @@ internal static class Watchdog
             var config = store.Load();
             config.RestartAfterSessionEnd = false;
             store.Save(config);
-            if (Environment.ProcessPath is { } exe) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false })?.Dispose();
+            try
+            {
+                if (Environment.ProcessPath is { } exe && File.Exists(exe))
+                    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false })?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Starting Jardines again after a cancelled sign-out failed", ex);
+            }
             return;
         }
     }

@@ -6,7 +6,7 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features (v0.8)
+## Features
 
 | Feature | How to use it |
 |---|---|
@@ -82,6 +82,24 @@ Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** 
 (desktop right-click → View). Jardines offers to turn them off on first start, and shows a
 warning in the tray menu while Auto arrange is on.
 
+## Install
+
+Download `Jardines-<version>-x64.msi` and run it. It installs for all users to
+`C:\Program Files\Jardines` (Windows asks for permission once), adds Jardines to the Start menu
+and offers to start it right away. It needs 64-bit Windows 10 or 11; .NET is included, nothing
+else to install.
+
+- **Upgrade:** run the installer of a newer version. It closes Jardines (bringing any hidden icons
+  back first) and replaces it in place; your gardens and settings stay.
+- **Uninstall:** Settings → Apps → Jardines → Uninstall. Jardines is closed the normal way first,
+  so icons hidden in rolled-up gardens, tabs or other pages come back to your desktop, and its
+  "Start with Windows" entry is removed. Your settings in `%APPDATA%\Jardines` are kept, so a
+  reinstall picks up where you left off; delete that folder to remove them too.
+
+Command-line options used by the installer, also handy on their own: `Jardines.exe --exit` closes
+the running Jardines the normal way, and `Jardines.exe --uninstall` also removes its
+"Start with Windows" entry.
+
 ## Build and run
 
 Requirements: Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -91,6 +109,15 @@ dotnet build
 dotnet run --project src/Jardines
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
+
+To build the installer (publishes a self-contained build, then makes the MSI with the WiX
+Toolset, restored from NuGet):
+
+```powershell
+powershell -File installer/build.ps1      # -> artifacts\Jardines-<version>-x64.msi
+```
+
+The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Jardines\Assets\jardines.ico`).
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 `Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
@@ -151,6 +178,8 @@ tests/Jardines.Tests/        unit tests (xUnit)
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text
 tools/make_resx.py           generates the .resx translation files
+tools/make_icon.ps1          draws the app icon
+installer/                   Windows Installer package (WiX): Package.wxs, build.ps1
 ```
 
 See [ROADMAP.md](ROADMAP.md) for what's planned next.

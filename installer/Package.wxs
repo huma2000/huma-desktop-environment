@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Jardines installer: installs for all users to C:\Program Files\Jardines, adds a Start menu
+  shortcut, and offers to start Jardines at the end. Uninstall from Settings > Apps.
+
+  Before files are replaced or removed, the running Jardines is asked to close the normal way
+  (Jardines.exe with its exit or uninstall option), so any icons it had hidden off screen come back
+  first.
+  Settings in %APPDATA%\Jardines are left in place: reinstalling picks up where you left off.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="Jardines"
+           Manufacturer="huma2000"
+           Version="$(Version)"
+           UpgradeCode="{6E0B5E7C-3C59-4B7C-9D8E-2B1A4F8C5D31}"
+           Scope="perMachine"
+           Compressed="yes"
+           Language="1033">
+
+    <!-- A newer installer replaces the installed version in place; an older one refuses. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Jardines is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- How it looks in Settings > Apps. -->
+    <Icon Id="JardinesIcon" SourceFile="..\src\Jardines\Assets\jardines.ico" />
+    <Property Id="ARPPRODUCTICON" Value="JardinesIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/huma2000/jardines" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Jardines" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Jardines" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExe">
+        <!-- Name is needed: without it the bind path's text ends up in the installed file name. -->
+        <File Id="JardinesExe" Name="Jardines.exe" Source="!(bindpath.publish)Jardines.exe" KeyPath="yes" />
+      </Component>
+      <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="Jardines"
+                  Description="Organize your desktop icons into gardens"
+                  Target="[#JardinesExe]"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\Jardines\Installer" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <!-- Everything else the app was published with (the .NET runtime, libraries, translations). -->
+      <Files Include="!(bindpath.publish)**">
+        <Exclude Files="!(bindpath.publish)Jardines.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <!--
+      Close Jardines before its files change. Run as the user who installs (immediate custom actions
+      are), in their session, where the running Jardines listens. Never fails the install.
+        - upgrade or repair: just close it (it's started again from the finish page or at sign-in)
+        - uninstall: close it and remove its "start with Windows" entry
+    -->
+    <CustomAction Id="CloseJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]Jardines.exe&quot; --exit" />
+    <CustomAction Id="UninstallJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]Jardines.exe&quot; --uninstall" />
+    <InstallExecuteSequence>
+      <Custom Action="CloseJardines" Before="InstallValidate"
+              Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
+      <Custom Action="UninstallJardines" Before="InstallValidate"
+              Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <!-- Wizard: welcome, license (BSD 3-Clause), folder (Program Files by default), install, finish. -->
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <!-- "Launch Jardines" on the finish page (ticked), started as the user, not elevated. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Jardines" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#JardinesExe]" />
+    <CustomAction Id="LaunchJardines" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchJardines"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

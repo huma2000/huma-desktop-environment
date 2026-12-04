@@ -6,3 +6,5 @@ obj/
 *.swp
 publish/
 TestResults/
+artifacts/
+installer/license.rtf

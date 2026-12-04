@@ -60,12 +60,16 @@ public partial class App : Application
         MemoryTrim.Soon(TimeSpan.FromSeconds(20)); // once start-up has settled
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
+        // The installer asks Jardines to close (Jardines.exe --exit / --uninstall) before replacing it.
+        InstanceControl.Listen(Dispatcher, Shutdown);
+
         // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.
         SessionEnding += (_, _) => _manager.OnSessionEnding();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        InstanceControl.StopListening();
         Hotkeys.Shutdown();
         _hook?.Dispose();
         _watcher?.Dispose();

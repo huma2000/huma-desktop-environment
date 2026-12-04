@@ -20,6 +20,17 @@ public static class Program
             Watchdog.Run(args);
             return 0;
         }
+        // Run by the installer before it replaces or removes the program's files.
+        if (args.Contains("--exit"))
+        {
+            InstanceControl.RequestExit(TimeSpan.FromSeconds(20));
+            return 0;
+        }
+        if (args.Contains("--uninstall"))
+        {
+            InstanceControl.Uninstall();
+            return 0;
+        }
 
         return RunApp();
     }

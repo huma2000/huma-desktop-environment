@@ -1,0 +1,33 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    The Windows Installer package for Jardines. Build it with installer/build.ps1, which publishes
+    the app first and passes the version and the published folder in:
+      powershell -File installer/build.ps1
+    Not part of Jardines.sln on purpose: it needs the published files, so a plain `dotnet build`
+    of the solution doesn't try to make it.
+  -->
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <PublishDir Condition="'$(PublishDir)' == ''">..\artifacts\publish\</PublishDir>
+    <OutputName>Jardines-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>Version=$(Version)</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+    <!-- ICE61 warns that same-version upgrades are allowed: on purpose (reinstalling a build).
+         ICE69: the Start menu shortcut's component points at the exe in another component of the
+         same feature, which is the documented way to do it. -->
+    <SuppressIces>ICE61;ICE69</SuppressIces>
+  </PropertyGroup>
+
+  <!-- Package.wxs finds the published app through this: !(bindpath.publish) -->
+  <ItemGroup>
+    <BindPath Include="$(PublishDir)" BindName="publish" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>
