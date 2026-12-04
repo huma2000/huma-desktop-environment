@@ -94,6 +94,10 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="FontNotFound" xml:space="preserve"><value>The font "{0}" isn't installed.</value></data>
   <data name="TitleSize" xml:space="preserve"><value>Size</value></data>
   <data name="TitleBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="TitleOpacity" xml:space="preserve"><value>Title bar opacity</value></data>
+  <data name="TitleOpacityAuto" xml:space="preserve"><value>Automatic (a little stronger than the garden)</value></data>
+  <data name="TitleOpacityNone" xml:space="preserve"><value>Transparent (just the text)</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
   <data name="TitleAlign" xml:space="preserve"><value>Alignment</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Center</value></data>
@@ -294,6 +298,49 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="ResetShortcuts" xml:space="preserve"><value>Reset all shortcuts</value></data>
   <data name="ConfirmResetShortcuts" xml:space="preserve"><value>Put every shortcut and mouse gesture back to how Jardines comes?</value></data>
   <data name="InvalidName" xml:space="preserve"><value>“{0}” can’t be used as a name: it can’t contain any of  &lt; &gt; : / | ? * and quotes or backslashes, nor end with a dot.</value></data>
+  <data name="SettingsActions" xml:space="preserve"><value>Gardens and desktop</value></data>
+  <data name="RestoreButton" xml:space="preserve"><value>Restore…</value></data>
+  <data name="SnapshotsNone" xml:space="preserve"><value>No snapshots saved yet.</value></data>
+  <data name="ExitJardines" xml:space="preserve"><value>Exit Jardines</value></data>
+  <data name="SetupMenu" xml:space="preserve"><value>Setup wizard…</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Jardines setup</value></data>
+  <data name="SetupWelcomeHeading" xml:space="preserve"><value>Welcome to Jardines</value></data>
+  <data name="SetupWelcomeText" xml:space="preserve"><value>Jardines groups your desktop icons into gardens: panels on the desktop that you can move, resize, roll up and style.
+
+This short setup looks at what's on your desktop now and creates a garden for each kind of item: folders, apps, web links, documents and so on.
+
+Your files stay in your Desktop folder. Only their icons move into the gardens, and you can take them out again at any time.</value></data>
+  <data name="SetupGardensHeading" xml:space="preserve"><value>Choose your gardens</value></data>
+  <data name="SetupGardensHint" xml:space="preserve"><value>Each garden gets the items of its kind from your desktop. Rename them as you like. Kinds with nothing on your desktop aren't created.</value></data>
+  <data name="SetupItemCount" xml:space="preserve"><value>{0} item(s)</value></data>
+  <data name="SetupEmpty" xml:space="preserve"><value>Nothing on your desktop: won't be created</value></data>
+  <data name="SetupExamples" xml:space="preserve"><value>For example: {0}</value></data>
+  <data name="SetupKeepSorting" xml:space="preserve"><value>Keep sorting: new desktop items go into these gardens automatically</value></data>
+  <data name="SetupNothing" xml:space="preserve"><value>There's nothing on your desktop to sort yet.</value></data>
+  <data name="SetupNothingFirstRun" xml:space="preserve"><value>Jardines will start with one empty garden: drag icons into it, or draw more gardens.</value></data>
+  <data name="SetupFinishHeading" xml:space="preserve"><value>Ready</value></data>
+  <data name="SetupSummary" xml:space="preserve"><value>{0} garden(s) will be created, with {1} item(s) sorted into them.</value></data>
+  <data name="SetupSummaryEmpty" xml:space="preserve"><value>One empty garden will be created to start with.</value></data>
+  <data name="SetupSummaryNone" xml:space="preserve"><value>No gardens chosen: nothing will change.</value></data>
+  <data name="SetupModeHeading" xml:space="preserve"><value>You already have gardens. What would you like to do?</value></data>
+  <data name="SetupModeAdd" xml:space="preserve"><value>Add gardens only for the icons that aren't in a garden yet</value></data>
+  <data name="SetupModeStartOver" xml:space="preserve"><value>Start over: replace my {0} garden(s) and sort the whole desktop again</value></data>
+  <data name="SetupModeStartOverHint" xml:space="preserve"><value>Your current layout is saved first as a snapshot, so you can bring it back from Settings → General → Layout snapshots. Portals stay as they are.</value></data>
+  <data name="SetupSummaryStartOver" xml:space="preserve"><value>Your {0} current garden(s) and their rules will be replaced. A snapshot of the current layout is saved first.</value></data>
+  <data name="SetupTips" xml:space="preserve"><value>You can change everything later: right-click a garden, or open Settings from the Jardines icon in the notification area. To make another garden: {0} on empty desktop space. You can run this setup again from Settings.</value></data>
+  <data name="SetupSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="SetupBack" xml:space="preserve"><value>Back</value></data>
+  <data name="SetupNext" xml:space="preserve"><value>Next</value></data>
+  <data name="SetupCreate" xml:space="preserve"><value>Create gardens</value></data>
+  <data name="SetupFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="SetupFolders" xml:space="preserve"><value>Folders</value></data>
+  <data name="SetupApps" xml:space="preserve"><value>Apps and shortcuts</value></data>
+  <data name="SetupLinks" xml:space="preserve"><value>Web links</value></data>
+  <data name="SetupDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="SetupImages" xml:space="preserve"><value>Images</value></data>
+  <data name="SetupMedia" xml:space="preserve"><value>Music and videos</value></data>
+  <data name="SetupArchives" xml:space="preserve"><value>Archives and installers</value></data>
+  <data name="SetupOther" xml:space="preserve"><value>Other files</value></data>
   <data name="OK" xml:space="preserve"><value>OK</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

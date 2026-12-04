@@ -66,6 +66,41 @@
                     </StackPanel>
                     <TextBlock x:Name="T_PagesHint" Style="{StaticResource Hint}" />
 
+                    <TextBlock x:Name="H_Actions" Style="{StaticResource Heading}" />
+                    <WrapPanel>
+                        <Button x:Name="ToggleGardensButton" Click="OnToggleGardens" Margin="0,0,8,8" />
+                        <Button x:Name="SearchButton" Click="OnSearch" Margin="0,0,8,8" />
+                        <Button x:Name="PeekButton" Click="OnPeek" Margin="0,0,8,8" />
+                        <Button x:Name="SetupButton" Click="OnRunSetup" Margin="0,0,8,8" />
+                        <Button x:Name="ApplyRulesGeneralButton" Click="OnApplyRulesGeneral" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <Button x:Name="FixArrangeButton" Click="OnFixArrange" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                    <TextBlock x:Name="ActionResult" Style="{StaticResource Hint}" />
+
+                    <TextBlock x:Name="H_Snapshots" Style="{StaticResource Heading}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <ListBox x:Name="SnapshotList" Height="120" Width="390"
+                                 Background="{DynamicResource Jardines.InputBackground}" BorderBrush="{DynamicResource Jardines.MenuBorder}"
+                                 SelectionChanged="OnSnapshotSelected" MouseDoubleClick="OnRestoreSnapshot" />
+                        <StackPanel Margin="8,0,0,0">
+                            <Button x:Name="SaveSnapshotButton" Click="OnSaveSnapshot" Margin="0,0,0,6" />
+                            <Button x:Name="RestoreSnapshotButton" Click="OnRestoreSnapshot" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock x:Name="H_Displays" Style="{StaticResource Heading}" />
+                    <TextBlock x:Name="DisplaysText" TextWrapping="Wrap" />
+                    <TextBlock x:Name="LayoutsText" Style="{StaticResource Hint}" />
+                    <WrapPanel Margin="0,4">
+                        <Button x:Name="ReapplyLayoutButton" Click="OnReapplyLayout" Margin="0,0,8,8" />
+                        <Button x:Name="ForgetLayoutsButton" Click="OnForgetLayouts" Margin="0,0,8,8" />
+                    </WrapPanel>
+
+                    <TextBlock x:Name="H_App" Style="{StaticResource Heading}" Text="Jardines" />
+                    <WrapPanel>
+                        <Button x:Name="OpenSettingsFolderButton" Click="OnOpenSettingsFolder" Margin="0,0,8,8" />
+                        <Button x:Name="ExitButton" Click="OnExit" Margin="0,0,8,8" />
+                    </WrapPanel>
                 </StackPanel>
             </ScrollViewer>
         </TabItem>
@@ -111,6 +146,7 @@
                         <DockPanel Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Page" Style="{StaticResource Label}" />
                             <ComboBox x:Name="PageBox" SelectionChanged="OnGardenChanged" />
+                            <Button x:Name="NewPageForGardenButton" Click="OnNewPageForGarden" Margin="8,0,0,0" />
                         </DockPanel>
                         <CheckBox x:Name="RolledUpBox" Click="OnGardenChanged" />
                         <CheckBox x:Name="LockedBox" Click="OnGardenChanged" />
@@ -127,6 +163,14 @@
                             <TextBlock x:Name="L_Rules" Style="{StaticResource Label}" />
                             <Button x:Name="EditRulesButton" Click="OnEditRules" />
                             <TextBlock x:Name="RulesSummary" Margin="4,0,0,0" FontSize="12" Foreground="{DynamicResource Jardines.MenuDisabled}" />
+                        </DockPanel>
+                        <DockPanel x:Name="SortRow" Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_Sort" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,5,0,0" />
+                            <WrapPanel MaxWidth="420">
+                                <Button x:Name="SortNameButton" Click="OnSort" Margin="0,0,8,6" />
+                                <Button x:Name="SortTypeButton" Click="OnSort" Margin="0,0,8,6" />
+                                <Button x:Name="SortDateButton" Click="OnSort" Margin="0,0,8,6" />
+                            </WrapPanel>
                         </DockPanel>
 
                         <StackPanel x:Name="TabsSection">
@@ -166,6 +210,13 @@
                             <ComboBox x:Name="TitleSizeBox" SelectionChanged="OnGardenChanged" MinWidth="100" />
                         </DockPanel>
                         <CheckBox x:Name="BoldBox" Click="OnGardenChanged" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_TitleOpacity" Style="{StaticResource Label}" />
+                            <CheckBox x:Name="TitleOpacityAutoBox" Checked="OnGardenChanged" Unchecked="OnGardenChanged" Margin="0,0,14,0" VerticalAlignment="Center" />
+                            <Slider x:Name="TitleOpacitySlider" Width="160" Minimum="0" Maximum="100" TickFrequency="5"
+                                    IsSnapToTickEnabled="True" ValueChanged="OnGardenChanged" VerticalAlignment="Center" />
+                            <TextBlock x:Name="TitleOpacityText" Margin="10,0,0,0" />
+                        </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Align" Style="{StaticResource Label}" />
                             <ComboBox x:Name="AlignBox" SelectionChanged="OnGardenChanged" />

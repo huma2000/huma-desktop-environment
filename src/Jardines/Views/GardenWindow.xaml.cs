@@ -381,7 +381,11 @@ public partial class GardenWindow : Window
         {
             Root.Background = null;
         }
-        TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Min(255, opacity * 255 + 60), c.R, c.G, c.B));
+        // The title band: automatic (a little stronger than the body) or the garden's own setting.
+        // Never fully 0: a layered window lets clicks through fully transparent pixels, and the
+        // title must stay grabbable. Alpha 1 is invisible.
+        var titleAlpha = Model.TitleOpacity is { } t ? Math.Clamp(t, 0, 1) * 255 : Math.Min(255, opacity * 255 + 60);
+        TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, Math.Round(titleAlpha)), c.R, c.G, c.B));
         Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
 
         TitleText.Foreground = new SolidColorBrush(fg);
@@ -460,6 +464,13 @@ public partial class GardenWindow : Window
         _blurBuffer?.Dispose();
         _blurBuffer = null;
         _blurTarget = null;
+    }
+
+    private void SetTitleOpacity(double? value)
+    {
+        Model.TitleOpacity = value;
+        ApplyAppearance();
+        _manager.RequestSave();
     }
 
     private void SetBlur(bool on)
@@ -1528,10 +1539,8 @@ public partial class GardenWindow : Window
             menu.Items.Add(tabs);
 
             var sort = new MenuItem { Header = Loc.Get("SortIcons") };
-            Add(sort, Loc.Get("SortByName"), () => SortBy(p => Path.GetFileName(p).ToLowerInvariant()));
-            Add(sort, Loc.Get("SortByType"), () => SortBy(p =>
-                (Directory.Exists(p) ? "0" : "1" + Path.GetExtension(p).ToLowerInvariant()) + "|" + Path.GetFileName(p).ToLowerInvariant()));
-            Add(sort, Loc.Get("SortByDate"), () => SortBy(p => -File.GetLastWriteTimeUtc(p).Ticks));
+            foreach (var (key, by) in GardenOptions.Sorts)
+                Add(sort, Loc.Get(key), () => _manager.SortItems(Model, by));
             menu.Items.Add(sort);
             Add(menu, Loc.Get("AutoSortRulesMenu"), EditRules);
         }
@@ -1598,6 +1607,14 @@ public partial class GardenWindow : Window
         title.Items.Add(size);
         Add(title, Loc.Get("TitleBold"), () => { Model.TitleBold = !Model.TitleBold; TitleLayoutChanged(); }, Model.TitleBold);
 
+        var titleOpacity = new MenuItem { Header = Loc.Get("TitleOpacity") };
+        Add(titleOpacity, Loc.Get("TitleOpacityAuto"), () => SetTitleOpacity(null), Model.TitleOpacity is null);
+        titleOpacity.Items.Add(new Separator());
+        foreach (var v in GardenOptions.TitleOpacities)
+            Add(titleOpacity, v == 0 ? Loc.Get("TitleOpacityNone") : $"{v * 100:0}%", () => SetTitleOpacity(v),
+                Model.TitleOpacity is { } current && Math.Abs(current - v) < 0.01);
+        title.Items.Add(titleOpacity);
+
         var align = new MenuItem { Header = Loc.Get("TitleAlign") };
         foreach (var (key, value) in new[] { ("AlignLeft", TitleAlignment.Left), ("AlignCenter", TitleAlignment.Center), ("AlignRight", TitleAlignment.Right) })
             Add(align, Loc.Get(key), () => { Model.TitleAlign = value; TitleLayoutChanged(); }, Model.TitleAlign == value);
@@ -1648,15 +1665,6 @@ public partial class GardenWindow : Window
         var mi = new MenuItem { Header = header, IsChecked = isChecked };
         mi.Click += (_, _) => action();
         parent.Items.Add(mi);
-    }
-
-    private void SortBy<TKey>(Func<string, TKey> key)
-    {
-        var sorted = Model.Items.OrderBy(key).ToList();
-        Model.Items.Clear();
-        Model.Items.AddRange(sorted);
-        _manager.RequestLayout(Model);
-        _manager.RequestSave();
     }
 
     /// <summary>Renames a desktop item shown in a drawn garden (the garden follows the new name).</summary>

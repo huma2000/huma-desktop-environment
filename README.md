@@ -10,6 +10,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 
 | Feature | How to use it |
 |---|---|
+| **Setup wizard** | The first time Jardines starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Jardines.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
 | **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag the edges to resize. Right-click the title for options. |
 | **Draw a garden** | Right-drag on empty desktop space (by default) to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Button, keys and cancel key: Settings → *Shortcuts*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
@@ -19,8 +20,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons. Works for standard gardens and portals. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. |
-| **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). |
-| **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu): every option in one place. The *Gardens* tab edits each garden; changes apply as you make them. |
+| **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). |
+| **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
@@ -35,8 +36,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. |
 | **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon). |
 | **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Jardines warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
-| **Sorting** | Right-click a garden → *Sort icons* (name, type or date). |
-| **Layout snapshots** | Tray → *Layout snapshots* saves and restores the whole layout. |
+| **Sorting** | Right-click a garden → *Sort icons* (name, type or date), or the same buttons in Settings → *Gardens*. |
+| **Layout snapshots** | Tray → *Layout snapshots* (or Settings → *General*) saves and restores the whole layout. |
 | **Multi-monitor layouts** | Gardens remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each garden goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. |
 | **Start with Windows** | Tray → *Start with Windows*. |
 
@@ -98,7 +99,8 @@ else to install.
 
 Command-line options used by the installer, also handy on their own: `Jardines.exe --exit` closes
 the running Jardines the normal way, and `Jardines.exe --uninstall` also removes its
-"Start with Windows" entry.
+"Start with Windows" entry. `Jardines.exe --setup` opens the setup wizard (starting Jardines if
+it isn't running), and starting Jardines while it runs opens its settings.
 
 ## Build and run
 
@@ -162,6 +164,7 @@ src/Jardines/
     Snapping.cs              snapping gardens to edges, each other and a grid
     GardenOptions.cs         choices shared by garden menus and the settings window
     RuleEngine.cs            sorting rules: matching, priority, descriptions
+    DesktopSetup.cs          the setup wizard's kinds of items, grouping and garden layout
     Hotkeys.cs               global keyboard shortcuts (peek, search, pages)
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
@@ -169,11 +172,13 @@ src/Jardines/
   Native/                    Win32 / shell interop, backdrop window
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
   Views/SettingsWindow.xaml  the settings window (General, Gardens, Rules)
+  Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
   Views/Controls.xaml        themed control styles shared by those windows
 tests/Jardines.Tests/        unit tests (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
+  DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
   ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text

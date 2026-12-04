@@ -124,6 +124,11 @@ public sealed class GardenModel
     public string? TitleIcon { get; set; }
     /// <summary>Show only a thin grip; the title appears when the mouse is over it.</summary>
     public bool HideTitle { get; set; }
+    /// <summary>
+    /// Opacity of the title bar's own band, 0..1 (0: fully transparent, only the text shows).
+    /// Null: automatic, a little stronger than the garden's background.
+    /// </summary>
+    public double? TitleOpacity { get; set; }
 
     /// <summary>Standard gardens: real desktop icons, or icons drawn by Jardines with the options below.</summary>
     public GardenIconStyle IconStyle { get; set; } = GardenIconStyle.Desktop;

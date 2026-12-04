@@ -157,7 +157,11 @@ public sealed class GardenManager
     /// <summary>Explorer's "Auto arrange icons" is on, which stops Jardines from placing icons.</summary>
     public bool ArrangeBlocked { get; private set; }
 
-    public void Start()
+    /// <param name="createDefaultGarden">
+    /// With no gardens, start with one empty garden. Off on the very first run: the setup wizard
+    /// creates the gardens (or that one garden, if it's skipped).
+    /// </param>
+    public void Start(bool createDefaultGarden = true)
     {
         RestoreHiddenFiles();
 
@@ -172,7 +176,7 @@ public sealed class GardenManager
         PruneMissingMembers();
 
         _display = DisplaySetup.Current();
-        if (Config.Gardens.Count == 0)
+        if (Config.Gardens.Count == 0 && createDefaultGarden)
             AddGardenModel(Loc.Get("NewGarden"), GardenKind.Standard, null, _display.Primary, slot: 0);
         foreach (var f in Config.Gardens) OpenView(f);
         SaveNow();
@@ -361,6 +365,76 @@ public sealed class GardenManager
         _pushSoon.Add(f.Id);
         RequestSave();
         return f;
+    }
+
+    /// <summary>Whether a desktop item already belongs to a garden.</summary>
+    public bool IsGrouped(string path) => FindGardenContaining(path) is not null;
+
+    /// <summary>The standard gardens (the ones holding desktop icons; portals show folders).</summary>
+    public int StandardGardenCount => Config.Gardens.Count(f => f.Kind == GardenKind.Standard);
+
+    /// <summary>
+    /// Creates the gardens chosen in the setup wizard, side by side on the main monitor, puts their
+    /// items in them and (optionally) adds the rules that keep sorting new items the same way.
+    /// <paramref name="startOver"/>: the setup is done again from scratch. A layout snapshot is saved
+    /// first (Settings → General → Layout snapshots brings it all back), then every standard garden
+    /// and its rules are removed; portals stay.
+    /// </summary>
+    public List<GardenModel> CreateSetupGardens(IReadOnlyList<SetupGarden> plan, bool addRules, bool startOver = false)
+    {
+        if (startOver && StandardGardenCount > 0)
+        {
+            try { SaveSnapshot(); }
+            catch (Exception ex)
+            {
+                // Without a way back, don't remove anything: just add the new gardens.
+                Log.Error("Saving a snapshot before starting the setup over failed", ex);
+                startOver = false;
+            }
+            if (startOver)
+                foreach (var f in Config.Gardens.Where(g => g.Kind == GardenKind.Standard).ToList())
+                    DeleteGarden(f);
+        }
+        if (GardensHidden) SetGardensHidden(false);
+        _display = DisplaySetup.Current();
+        var monitor = _display.Primary;
+        var waW = monitor.Work.Width / monitor.Scale;
+        var waH = monitor.Work.Height / monitor.Scale;
+        var slots = DesktopSetup.Layout(plan.Count, waW, waH);
+
+        var created = new List<GardenModel>();
+        for (var i = 0; i < plan.Count; i++)
+        {
+            var s = slots[i];
+            var f = new GardenModel
+            {
+                Title = plan[i].Title,
+                Color = plan[i].Category.Color,
+                Page = Config.CurrentPage,
+                Overflow = s.Scroll ? GardenOverflow.Scroll : GardenOverflow.Grow,
+            };
+            f.Placements[_display.Key] = new GardenPlacement
+            {
+                Monitor = monitor.Device,
+                X = s.X,
+                Y = s.Y,
+                RelX = waW > 0 ? s.X / waW : 0,
+                RelY = waH > 0 ? s.Y / waH : 0,
+                Width = s.Width,
+                Height = s.Height,
+            };
+            f.LastLayout = _display.Key;
+            Config.Gardens.Add(f);
+            if (addRules) Config.Rules.Add(plan[i].Category.RuleFor(f.Id));
+            OpenView(f);
+            AddItems(f, plan[i].Items.Where(p => !IsGrouped(p)));
+            _pushSoon.Add(f.Id);
+            created.Add(f);
+        }
+        _layoutAll = true;
+        RequestPoll();
+        SaveNow();
+        return created;
     }
 
     /// <summary>Deletes a garden. Its icons stay on the desktop exactly where they are.</summary>
@@ -1194,8 +1268,20 @@ public sealed class GardenManager
             }
             list.Add(name);
             _expected.Remove(name);
+            _rescueAnchors.Remove(name); // it has a garden again: not an orphan to bring back
         }
         LayoutSoon(target.Id);
+        RequestSave();
+    }
+
+    /// <summary>Puts the shown tab's icons in order once (new ones still go at the end).</summary>
+    public void SortItems(GardenModel f, GardenSort by)
+    {
+        if (f.Kind != GardenKind.Standard) return;
+        var sorted = GardenOptions.Sorted(f.Items, by);
+        f.Items.Clear();
+        f.Items.AddRange(sorted);
+        RequestLayout(f);
         RequestSave();
     }
 
@@ -1494,12 +1580,7 @@ public sealed class GardenManager
         return (garden, rule.Tab is { } tab && garden.Tabs.Any(t => t.Id == tab) ? tab : null);
     }
 
-    private static bool IsSortable(string path)
-    {
-        if (Path.GetFileName(path).StartsWith("~$", StringComparison.Ordinal)) return false;
-        try { return (File.GetAttributes(path) & (FileAttributes.Hidden | FileAttributes.System)) == 0; }
-        catch { return false; }
-    }
+    private static bool IsSortable(string path) => DesktopSetup.IsSortable(path);
 
     public void OnDesktopItemCreated(string path)
     {

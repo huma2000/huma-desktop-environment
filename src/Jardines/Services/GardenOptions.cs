@@ -2,6 +2,9 @@ using Jardines.Models;
 
 namespace Jardines.Services;
 
+/// <summary>Ways to sort a garden's icons once.</summary>
+public enum GardenSort { Name, Type, Date }
+
 /// <summary>Choices offered for a garden, shared by its right-click menu and the settings window.</summary>
 public static class GardenOptions
 {
@@ -24,6 +27,21 @@ public static class GardenOptions
     };
 
     public static readonly double[] TitleSizes = { 11, 12, 13, 14, 16, 18, 20, 24 };
+
+    /// <summary>Title bar opacities offered in the menu (0: transparent, just the text).</summary>
+    public static readonly double[] TitleOpacities = { 0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1 };
+
+    public static readonly (string Key, GardenSort Value)[] Sorts =
+        { ("SortByName", GardenSort.Name), ("SortByType", GardenSort.Type), ("SortByDate", GardenSort.Date) };
+
+    /// <summary>The order a sort puts a garden's items in (folders first when sorting by type).</summary>
+    public static List<string> Sorted(IEnumerable<string> items, GardenSort by) => by switch
+    {
+        GardenSort.Type => items.OrderBy(p => (System.IO.Directory.Exists(p) ? "0" : "1" + System.IO.Path.GetExtension(p).ToLowerInvariant())
+                                              + "|" + System.IO.Path.GetFileName(p).ToLowerInvariant()).ToList(),
+        GardenSort.Date => items.OrderByDescending(p => System.IO.File.GetLastWriteTimeUtc(p).Ticks).ToList(),
+        _ => items.OrderBy(p => System.IO.Path.GetFileName(p).ToLowerInvariant()).ToList(),
+    };
 
     public static readonly (string Key, TitleAlignment Value)[] Alignments =
         { ("AlignLeft", TitleAlignment.Left), ("AlignCenter", TitleAlignment.Center), ("AlignRight", TitleAlignment.Right) };

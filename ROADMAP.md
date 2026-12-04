@@ -74,6 +74,13 @@ What Jardines can do today, and what's planned.
 - [x] Installer / uninstaller: a Windows Installer package (WiX) that installs for all users to Program Files, with a Start menu shortcut, the app icon, upgrades in place, and an uninstall that closes Jardines the normal way first (hidden icons come back) and removes its "Start with Windows" entry
 - [x] App icon; `Jardines.exe --exit` / `--uninstall`
 
+## Done in v0.10.0
+- [x] Setup wizard on first run (and on demand): a garden per kind of desktop item, empty kinds skipped, optional rules to keep sorting. Run again (tray, Settings → General, or `Jardines.exe --setup`), it can sort only the icons left over or start over and replace the gardens (a layout snapshot is saved first)
+- [x] Every right-click option is also in the settings window (title bar opacity, sorting, new page for a garden, show/hide, search, peek, snapshots, display layouts, settings folder, exit)
+- [x] Title bar opacity, down to fully transparent
+- [x] Fix: garden backgrounds showed fully transparent at every opacity on recent Windows builds
+- [x] Starting Jardines while it runs opens its settings; the settings tabs are readable by screen readers
+
 ## Next up
 
 ## Robustness

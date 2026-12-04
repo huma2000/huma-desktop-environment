@@ -100,6 +100,10 @@ S = [
     ("FontNotFound", "The font \"{0}\" isn't installed.", "La fuente «{0}» no está instalada."),
     ("TitleSize", "Size", "Tamaño"),
     ("TitleBold", "Bold", "Negrita"),
+    ("TitleOpacity", "Title bar opacity", "Opacidad de la barra de título"),
+    ("TitleOpacityAuto", "Automatic (a little stronger than the garden)", "Automática (algo más intensa que el jardín)"),
+    ("TitleOpacityNone", "Transparent (just the text)", "Transparente (solo el texto)"),
+    ("Automatic", "Automatic", "Automática"),
     ("TitleAlign", "Alignment", "Alineación"),
     ("AlignLeft", "Left", "Izquierda"),
     ("AlignCenter", "Center", "Centro"),
@@ -313,6 +317,72 @@ S = [
 
     ("InvalidName", "“{0}” can’t be used as a name: it can’t contain any of  < > : / | ? * and quotes or backslashes, nor end with a dot.",
      "«{0}» no sirve como nombre: no puede contener  < > : / | ? * ni comillas o barras invertidas, ni terminar en punto."),
+
+    # Settings: the tray menu's actions
+    ("SettingsActions", "Gardens and desktop", "Jardines y escritorio"),
+    ("RestoreButton", "Restore…", "Restaurar…"),
+    ("SnapshotsNone", "No snapshots saved yet.", "Todavía no hay instantáneas guardadas."),
+    ("ExitJardines", "Exit Jardines", "Salir de Jardines"),
+
+    # Setup wizard
+    ("SetupMenu", "Setup wizard…", "Asistente de configuración…"),
+    ("SetupTitle", "Jardines setup", "Configuración de Jardines"),
+    ("SetupWelcomeHeading", "Welcome to Jardines", "Te damos la bienvenida a Jardines"),
+    ("SetupWelcomeText",
+     "Jardines groups your desktop icons into gardens: panels on the desktop that you can move, resize, roll up and style.\n\n"
+     "This short setup looks at what's on your desktop now and creates a garden for each kind of item: folders, apps, web links, documents and so on.\n\n"
+     "Your files stay in your Desktop folder. Only their icons move into the gardens, and you can take them out again at any time.",
+     "Jardines agrupa los iconos del escritorio en jardines: paneles del escritorio que puedes mover, cambiar de tamaño, plegar y personalizar.\n\n"
+     "Esta breve configuración mira lo que hay ahora en tu escritorio y crea un jardín para cada tipo de elemento: carpetas, aplicaciones, enlaces web, documentos, etc.\n\n"
+     "Tus archivos se quedan en la carpeta Escritorio. Solo sus iconos se colocan en los jardines, y puedes sacarlos cuando quieras."),
+    ("SetupGardensHeading", "Choose your gardens", "Elige tus jardines"),
+    ("SetupGardensHint",
+     "Each garden gets the items of its kind from your desktop. Rename them as you like. Kinds with nothing on your desktop aren't created.",
+     "Cada jardín recibe los elementos de su tipo de tu escritorio. Cámbiales el nombre si quieres. Los tipos sin nada en tu escritorio no se crean."),
+    ("SetupItemCount", "{0} item(s)", "{0} elemento(s)"),
+    ("SetupEmpty", "Nothing on your desktop: won't be created", "Nada en tu escritorio: no se creará"),
+    ("SetupExamples", "For example: {0}", "Por ejemplo: {0}"),
+    ("SetupKeepSorting", "Keep sorting: new desktop items go into these gardens automatically",
+     "Seguir ordenando: los elementos nuevos del escritorio van a estos jardines automáticamente"),
+    ("SetupNothing", "There's nothing on your desktop to sort yet.", "Todavía no hay nada que ordenar en tu escritorio."),
+    ("SetupNothingFirstRun", "Jardines will start with one empty garden: drag icons into it, or draw more gardens.",
+     "Jardines empezará con un jardín vacío: arrastra iconos a él o dibuja más jardines."),
+    ("SetupFinishHeading", "Ready", "Todo listo"),
+    ("SetupSummary", "{0} garden(s) will be created, with {1} item(s) sorted into them.",
+     "Se crearán {0} jardín(es), con {1} elemento(s) ordenados en ellos."),
+    ("SetupSummaryEmpty", "One empty garden will be created to start with.", "Se creará un jardín vacío para empezar."),
+    ("SetupSummaryNone", "No gardens chosen: nothing will change.", "No has elegido ningún jardín: no cambiará nada."),
+    ("SetupModeHeading", "You already have gardens. What would you like to do?", "Ya tienes jardines. ¿Qué quieres hacer?"),
+    ("SetupModeAdd", "Add gardens only for the icons that aren't in a garden yet",
+     "Crear jardines solo para los iconos que aún no están en ningún jardín"),
+    ("SetupModeStartOver", "Start over: replace my {0} garden(s) and sort the whole desktop again",
+     "Empezar de nuevo: sustituir mis {0} jardín(es) y ordenar todo el escritorio otra vez"),
+    ("SetupModeStartOverHint",
+     "Your current layout is saved first as a snapshot, so you can bring it back from Settings → General → Layout snapshots. "
+     "Portals stay as they are.",
+     "Antes se guarda tu disposición actual como instantánea, para que puedas recuperarla desde Configuración → General → Instantáneas de la disposición. "
+     "Los portales se quedan como están."),
+    ("SetupSummaryStartOver",
+     "Your {0} current garden(s) and their rules will be replaced. A snapshot of the current layout is saved first.",
+     "Tus {0} jardín(es) actuales y sus reglas se sustituirán. Antes se guarda una instantánea de la disposición actual."),
+    ("SetupTips",
+     "You can change everything later: right-click a garden, or open Settings from the Jardines icon in the notification area. "
+     "To make another garden: {0} on empty desktop space. You can run this setup again from Settings.",
+     "Puedes cambiarlo todo más adelante: haz clic derecho en un jardín o abre la Configuración desde el icono de Jardines en el área de notificación. "
+     "Para crear otro jardín: {0} en un espacio vacío del escritorio. Puedes volver a ejecutar esta configuración desde la Configuración."),
+    ("SetupSkip", "Skip", "Omitir"),
+    ("SetupBack", "Back", "Atrás"),
+    ("SetupNext", "Next", "Siguiente"),
+    ("SetupCreate", "Create gardens", "Crear jardines"),
+    ("SetupFinish", "Finish", "Finalizar"),
+    ("SetupFolders", "Folders", "Carpetas"),
+    ("SetupApps", "Apps and shortcuts", "Aplicaciones y accesos directos"),
+    ("SetupLinks", "Web links", "Enlaces web"),
+    ("SetupDocuments", "Documents", "Documentos"),
+    ("SetupImages", "Images", "Imágenes"),
+    ("SetupMedia", "Music and videos", "Música y vídeos"),
+    ("SetupArchives", "Archives and installers", "Comprimidos e instaladores"),
+    ("SetupOther", "Other files", "Otros archivos"),
 
     ("OK", "OK", "Aceptar"),
     ("Cancel", "Cancel", "Cancelar"),

@@ -12,23 +12,55 @@ public static class InstanceControl
 {
     /// <summary>Set by <c>--exit</c>; the running Jardines waits on it.</summary>
     private const string ExitEventName = @"Local\Jardines.Exit";
+    /// <summary>Set when Jardines is started again while it runs (e.g. from the Start menu): it opens its settings.</summary>
+    private const string ShowEventName = @"Local\Jardines.Show";
+    /// <summary>Set by <c>Jardines.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
+    private const string SetupEventName = @"Local\Jardines.Setup";
 
-    private static EventWaitHandle? _exitEvent;
-    private static RegisteredWaitHandle? _registration;
+    private static EventWaitHandle? _exitEvent, _showEvent, _setupEvent;
+    private static RegisteredWaitHandle? _registration, _showRegistration, _setupRegistration;
 
-    /// <summary>In the running Jardines: close (on the UI thread) when asked to.</summary>
-    public static void Listen(Dispatcher dispatcher, Action exit)
+    /// <summary>
+    /// In the running Jardines: close when asked to, open the settings when started again, and open
+    /// the setup wizard when started again with <c>--setup</c> (all on the UI thread).
+    /// </summary>
+    public static void Listen(Dispatcher dispatcher, Action exit, Action show, Action setup)
     {
         _exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
         _registration = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
             (_, _) => dispatcher.InvokeAsync(exit), null, Timeout.Infinite, executeOnlyOnce: true);
+        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        _showRegistration = ThreadPool.RegisterWaitForSingleObject(_showEvent,
+            (_, _) => dispatcher.InvokeAsync(show), null, Timeout.Infinite, executeOnlyOnce: false);
+        _setupEvent = new EventWaitHandle(false, EventResetMode.AutoReset, SetupEventName);
+        _setupRegistration = ThreadPool.RegisterWaitForSingleObject(_setupEvent,
+            (_, _) => dispatcher.InvokeAsync(setup), null, Timeout.Infinite, executeOnlyOnce: false);
     }
 
     public static void StopListening()
     {
         _registration?.Unregister(null);
+        _showRegistration?.Unregister(null);
+        _setupRegistration?.Unregister(null);
         _exitEvent?.Dispose();
+        _showEvent?.Dispose();
+        _setupEvent?.Dispose();
     }
+
+    /// <summary>
+    /// Started while Jardines already runs: ask it to show its settings (or, with
+    /// <paramref name="setup"/>, its setup wizard). This process was just started by the user, so it
+    /// may hand the foreground on to the running one.
+    /// </summary>
+    public static void RequestShow(bool setup = false)
+    {
+        if (!EventWaitHandle.TryOpenExisting(setup ? SetupEventName : ShowEventName, out var show)) return;
+        AllowSetForegroundWindow(-1); // ASFW_ANY
+        using (show) show.Set();
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processId);
 
     /// <summary>
     /// <c>--exit</c>: asks the running Jardines to close and waits until it and its watchdog are gone

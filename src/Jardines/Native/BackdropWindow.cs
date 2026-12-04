@@ -14,18 +14,33 @@ public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte
 /// The colored panel of a garden, drawn as a layered child window of the desktop that sits
 /// between the wallpaper and the icons. Must be used on the backdrop thread only.
 /// </summary>
+/// <remarks>
+/// The panel is painted normally (WM_PAINT) and made see-through as a whole with
+/// SetLayeredWindowAttributes; the rounded corners come from a window region. Per-pixel alpha
+/// (UpdateLayeredWindow) is not used here: on recent Windows builds the desktop window that hosts
+/// the backdrop has no redirection surface, and per-pixel layered children inside it are never
+/// composed (the panel stayed invisible at every opacity).
+/// </remarks>
 internal sealed class BackdropWindow
 {
     private const string ClassName = "JardinesBackdrop";
-    private static readonly WndProcDelegate Proc = DefWindowProc; // kept alive for the class
+    private const uint WM_PAINT = 0x000F, WM_ERASEBKGND = 0x0014, LWA_ALPHA = 0x2;
+    private static readonly WndProcDelegate Proc = WindowProc; // kept alive for the class
     private static bool _registered;
     private static bool _loggedMissingLayer;
+    /// <summary>Live backdrops by window handle, for WM_PAINT (backdrop thread only).</summary>
+    private static readonly Dictionary<IntPtr, BackdropWindow> Windows = new();
 
     private readonly IntPtr _hwnd;
     private readonly IntPtr _parent;
     private readonly IntPtr _insertAfter;
     /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint, unless blurred.</summary>
     private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, RECT At, int Wallpaper)? _painted;
+    /// <summary>The size and corner radius the window region was made for.</summary>
+    private (int W, int H, int Radius) _region;
+    /// <summary>The panel's pixels, copied to the window on WM_PAINT.</summary>
+    private IntPtr _bufferDc, _bufferBitmap, _bufferOld;
+    private int _bufferW, _bufferH;
     /// <summary>Backdrops all live on the backdrop thread, so they share one wallpaper cache.</summary>
     private static readonly WallpaperBlur Wallpaper = new();
 
@@ -37,6 +52,23 @@ internal sealed class BackdropWindow
         _hwnd = hwnd;
         _parent = parent;
         _insertAfter = insertAfter;
+        Windows[hwnd] = this;
+    }
+
+    private static IntPtr WindowProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
+    {
+        switch (msg)
+        {
+            case WM_ERASEBKGND:
+                return new IntPtr(1); // WM_PAINT covers everything
+            case WM_PAINT:
+                var dc = BeginPaint(hwnd, out var ps);
+                if (Windows.TryGetValue(hwnd, out var self) && self._bufferDc != IntPtr.Zero)
+                    BitBlt(dc, 0, 0, self._bufferW, self._bufferH, self._bufferDc, 0, 0, 0x00CC0020 /* SRCCOPY */);
+                EndPaint(hwnd, ref ps);
+                return IntPtr.Zero;
+        }
+        return DefWindowProc(hwnd, msg, wParam, lParam);
     }
 
     public bool IsAlive => IsWindow(_hwnd) && IsWindow(_parent);
@@ -82,6 +114,7 @@ internal sealed class BackdropWindow
         {
             ShowWindow(_hwnd, SW_HIDE);
             _painted = null;
+            FreeBuffer(); // hidden gardens (other pages, quick-hide) hold no pixels
             return;
         }
 
@@ -91,20 +124,110 @@ internal sealed class BackdropWindow
 
         // A blurred backdrop shows the wallpaper behind it, so it changes with its position.
         var look = (w, h, s.Color, s.Alpha, s.Radius, s.Blur, s.Blur ? s.Rect : default, s.Blur ? WallpaperBlur.Version : 0);
-        if (_painted == look) return; // just moved: the layered content stays as it is
-        var fill = Drawing.Color.FromArgb(s.Alpha, s.Color);
-        LayeredPaint.Present(_hwnd, w, h, g =>
+        if (_painted == look) return; // just moved: the content stays as it is
+
+        if (_region != (w, h, s.Radius))
         {
-            if (s.Blur) LayeredPaint.FrostedPanel(g, w, h, s.Rect, Wallpaper, fill, s.Radius);
-            else LayeredPaint.RoundedPanel(g, w, h, fill, s.Radius);
-        });
+            // The window owns the region from here on (no DeleteObject).
+            SetWindowRgn(_hwnd, CreateRoundRectRgn(0, 0, w + 1, h + 1, s.Radius * 2, s.Radius * 2), true);
+            _region = (w, h, s.Radius);
+        }
+
+        var frosted = false;
+        if (EnsureBuffer(w, h, out var bits))
+        {
+            using var bmp = new Drawing.Bitmap(w, h, w * 4, Imaging.PixelFormat.Format32bppPArgb, bits);
+            using var g = Drawing.Graphics.FromImage(bmp);
+            g.Clear(s.Color);
+            if (s.Blur && Wallpaper.Paint(g, s.Rect))
+            {
+                // Over an opaque blur the tint can be lighter than over the bare wallpaper.
+                using var tint = new Drawing.SolidBrush(Drawing.Color.FromArgb(Math.Min(255, s.Alpha * 3 / 4 + 30), s.Color));
+                g.FillRectangle(tint, 0, 0, w, h);
+                LayeredPaint.Grain(g, new Drawing.Rectangle(0, 0, w, h));
+                frosted = true;
+            }
+            g.Flush(Drawing2D.FlushIntention.Sync);
+        }
+        // Plain color: the whole panel at the garden's opacity. Blurred: opaque (the blur is the see-through look).
+        SetLayeredWindowAttributes(_hwnd, 0, frosted ? (byte)255 : s.Alpha, LWA_ALPHA);
+        InvalidateRect(_hwnd, IntPtr.Zero, false);
+        UpdateWindow(_hwnd);
         _painted = look;
+    }
+
+    /// <summary>A w×h 32-bit bitmap selected into a memory DC (reused while the size stays the same).</summary>
+    private bool EnsureBuffer(int w, int h, out IntPtr bits)
+    {
+        bits = _bufferBits;
+        if (_bufferDc != IntPtr.Zero && _bufferW == w && _bufferH == h) return true;
+        FreeBuffer();
+
+        var screenDc = GetDC(IntPtr.Zero);
+        try
+        {
+            var header = new BITMAPINFOHEADER
+            {
+                biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
+                biWidth = w,
+                biHeight = -h, // top-down, like a GDI+ bitmap
+                biPlanes = 1,
+                biBitCount = 32,
+            };
+            var dib = CreateDIBSection(screenDc, ref header, 0, out bits, IntPtr.Zero, 0);
+            if (dib == IntPtr.Zero) return false;
+            _bufferDc = CreateCompatibleDC(screenDc);
+            _bufferBitmap = dib;
+            _bufferOld = SelectObject(_bufferDc, dib);
+            _bufferBits = bits;
+            _bufferW = w;
+            _bufferH = h;
+            return true;
+        }
+        finally
+        {
+            ReleaseDC(IntPtr.Zero, screenDc);
+        }
+    }
+
+    private IntPtr _bufferBits;
+
+    private void FreeBuffer()
+    {
+        if (_bufferDc == IntPtr.Zero) return;
+        SelectObject(_bufferDc, _bufferOld);
+        DeleteObject(_bufferBitmap);
+        DeleteDC(_bufferDc);
+        _bufferDc = _bufferBitmap = _bufferOld = _bufferBits = IntPtr.Zero;
+        _bufferW = _bufferH = 0;
     }
 
     public void Destroy()
     {
+        Windows.Remove(_hwnd);
         if (IsWindow(_hwnd)) DestroyWindow(_hwnd);
+        FreeBuffer();
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PAINTSTRUCT
+    {
+        public IntPtr hdc;
+        public bool fErase;
+        public RECT rcPaint;
+        public bool fRestore;
+        public bool fIncUpdate;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 32)] public byte[] rgbReserved;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr BeginPaint(IntPtr hwnd, out PAINTSTRUCT ps);
+    [DllImport("user32.dll")] private static extern bool EndPaint(IntPtr hwnd, ref PAINTSTRUCT ps);
+    [DllImport("user32.dll")] private static extern bool InvalidateRect(IntPtr hwnd, IntPtr rect, bool erase);
+    [DllImport("user32.dll")] private static extern bool UpdateWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint key, byte alpha, uint flags);
+    [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr hwnd, IntPtr rgn, bool redraw);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h);
+    [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, uint rop);
 }
 
 /// <summary>Paints per-pixel-alpha layered windows (garden backdrops, the drawing overlay).</summary>
@@ -194,7 +317,20 @@ internal static class LayeredPaint
 
     [ThreadStatic] private static Drawing.TextureBrush? _grain; // GDI+ objects must not be shared across threads
 
+    /// <summary>The same grain over a whole rectangle.</summary>
+    internal static void Grain(Drawing.Graphics g, Drawing.Rectangle area)
+    {
+        EnsureGrain();
+        g.FillRectangle(_grain!, area);
+    }
+
     private static void Grain(Drawing.Graphics g, Drawing2D.GraphicsPath path, int w, int h)
+    {
+        EnsureGrain();
+        g.FillPath(_grain!, path);
+    }
+
+    private static void EnsureGrain()
     {
         if (_grain is null)
         {
@@ -205,7 +341,6 @@ internal static class LayeredPaint
                 noise.SetPixel(x, y, Drawing.Color.FromArgb(rng.Next(0, 10), 255, 255, 255));
             _grain = new Drawing.TextureBrush(noise);
         }
-        g.FillPath(_grain, path);
     }
 
     private static Drawing2D.GraphicsPath RoundedRect(Drawing.RectangleF r, float radius)

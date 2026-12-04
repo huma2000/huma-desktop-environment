@@ -136,6 +136,24 @@ public class ConfigStoreTests
     }
 
     [Fact]
+    public void Title_bar_opacity_round_trips_and_older_files_mean_automatic()
+    {
+        using var temp = new TempFolder();
+        var path = Path.Combine(temp.Path, "config.json");
+        var config = new AppConfig
+        {
+            Gardens = { new GardenModel { Title = "clear", TitleOpacity = 0 }, new GardenModel { Title = "auto" } },
+        };
+        _store.SaveTo(path, config);
+        var loaded = _store.LoadFrom(path)!;
+        Assert.Equal(0, loaded.Gardens[0].TitleOpacity);   // transparent is kept, not mistaken for "unset"
+        Assert.Null(loaded.Gardens[1].TitleOpacity);
+
+        File.WriteAllText(path, """{ "Gardens": [ { "Title": "old" } ] }""");
+        Assert.Null(_store.LoadFrom(path)!.Gardens[0].TitleOpacity);
+    }
+
+    [Fact]
     public void Items_are_stored_only_inside_tabs()
     {
         using var temp = new TempFolder();

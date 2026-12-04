@@ -94,6 +94,10 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="FontNotFound" xml:space="preserve"><value>La fuente «{0}» no está instalada.</value></data>
   <data name="TitleSize" xml:space="preserve"><value>Tamaño</value></data>
   <data name="TitleBold" xml:space="preserve"><value>Negrita</value></data>
+  <data name="TitleOpacity" xml:space="preserve"><value>Opacidad de la barra de título</value></data>
+  <data name="TitleOpacityAuto" xml:space="preserve"><value>Automática (algo más intensa que el jardín)</value></data>
+  <data name="TitleOpacityNone" xml:space="preserve"><value>Transparente (solo el texto)</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automática</value></data>
   <data name="TitleAlign" xml:space="preserve"><value>Alineación</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Izquierda</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Centro</value></data>
@@ -294,6 +298,49 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="ResetShortcuts" xml:space="preserve"><value>Restablecer todos los atajos</value></data>
   <data name="ConfirmResetShortcuts" xml:space="preserve"><value>¿Devolver todos los atajos y gestos del ratón a como vienen en Jardines?</value></data>
   <data name="InvalidName" xml:space="preserve"><value>«{0}» no sirve como nombre: no puede contener  &lt; &gt; : / | ? * ni comillas o barras invertidas, ni terminar en punto.</value></data>
+  <data name="SettingsActions" xml:space="preserve"><value>Jardines y escritorio</value></data>
+  <data name="RestoreButton" xml:space="preserve"><value>Restaurar…</value></data>
+  <data name="SnapshotsNone" xml:space="preserve"><value>Todavía no hay instantáneas guardadas.</value></data>
+  <data name="ExitJardines" xml:space="preserve"><value>Salir de Jardines</value></data>
+  <data name="SetupMenu" xml:space="preserve"><value>Asistente de configuración…</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Configuración de Jardines</value></data>
+  <data name="SetupWelcomeHeading" xml:space="preserve"><value>Te damos la bienvenida a Jardines</value></data>
+  <data name="SetupWelcomeText" xml:space="preserve"><value>Jardines agrupa los iconos del escritorio en jardines: paneles del escritorio que puedes mover, cambiar de tamaño, plegar y personalizar.
+
+Esta breve configuración mira lo que hay ahora en tu escritorio y crea un jardín para cada tipo de elemento: carpetas, aplicaciones, enlaces web, documentos, etc.
+
+Tus archivos se quedan en la carpeta Escritorio. Solo sus iconos se colocan en los jardines, y puedes sacarlos cuando quieras.</value></data>
+  <data name="SetupGardensHeading" xml:space="preserve"><value>Elige tus jardines</value></data>
+  <data name="SetupGardensHint" xml:space="preserve"><value>Cada jardín recibe los elementos de su tipo de tu escritorio. Cámbiales el nombre si quieres. Los tipos sin nada en tu escritorio no se crean.</value></data>
+  <data name="SetupItemCount" xml:space="preserve"><value>{0} elemento(s)</value></data>
+  <data name="SetupEmpty" xml:space="preserve"><value>Nada en tu escritorio: no se creará</value></data>
+  <data name="SetupExamples" xml:space="preserve"><value>Por ejemplo: {0}</value></data>
+  <data name="SetupKeepSorting" xml:space="preserve"><value>Seguir ordenando: los elementos nuevos del escritorio van a estos jardines automáticamente</value></data>
+  <data name="SetupNothing" xml:space="preserve"><value>Todavía no hay nada que ordenar en tu escritorio.</value></data>
+  <data name="SetupNothingFirstRun" xml:space="preserve"><value>Jardines empezará con un jardín vacío: arrastra iconos a él o dibuja más jardines.</value></data>
+  <data name="SetupFinishHeading" xml:space="preserve"><value>Todo listo</value></data>
+  <data name="SetupSummary" xml:space="preserve"><value>Se crearán {0} jardín(es), con {1} elemento(s) ordenados en ellos.</value></data>
+  <data name="SetupSummaryEmpty" xml:space="preserve"><value>Se creará un jardín vacío para empezar.</value></data>
+  <data name="SetupSummaryNone" xml:space="preserve"><value>No has elegido ningún jardín: no cambiará nada.</value></data>
+  <data name="SetupModeHeading" xml:space="preserve"><value>Ya tienes jardines. ¿Qué quieres hacer?</value></data>
+  <data name="SetupModeAdd" xml:space="preserve"><value>Crear jardines solo para los iconos que aún no están en ningún jardín</value></data>
+  <data name="SetupModeStartOver" xml:space="preserve"><value>Empezar de nuevo: sustituir mis {0} jardín(es) y ordenar todo el escritorio otra vez</value></data>
+  <data name="SetupModeStartOverHint" xml:space="preserve"><value>Antes se guarda tu disposición actual como instantánea, para que puedas recuperarla desde Configuración → General → Instantáneas de la disposición. Los portales se quedan como están.</value></data>
+  <data name="SetupSummaryStartOver" xml:space="preserve"><value>Tus {0} jardín(es) actuales y sus reglas se sustituirán. Antes se guarda una instantánea de la disposición actual.</value></data>
+  <data name="SetupTips" xml:space="preserve"><value>Puedes cambiarlo todo más adelante: haz clic derecho en un jardín o abre la Configuración desde el icono de Jardines en el área de notificación. Para crear otro jardín: {0} en un espacio vacío del escritorio. Puedes volver a ejecutar esta configuración desde la Configuración.</value></data>
+  <data name="SetupSkip" xml:space="preserve"><value>Omitir</value></data>
+  <data name="SetupBack" xml:space="preserve"><value>Atrás</value></data>
+  <data name="SetupNext" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="SetupCreate" xml:space="preserve"><value>Crear jardines</value></data>
+  <data name="SetupFinish" xml:space="preserve"><value>Finalizar</value></data>
+  <data name="SetupFolders" xml:space="preserve"><value>Carpetas</value></data>
+  <data name="SetupApps" xml:space="preserve"><value>Aplicaciones y accesos directos</value></data>
+  <data name="SetupLinks" xml:space="preserve"><value>Enlaces web</value></data>
+  <data name="SetupDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="SetupImages" xml:space="preserve"><value>Imágenes</value></data>
+  <data name="SetupMedia" xml:space="preserve"><value>Música y vídeos</value></data>
+  <data name="SetupArchives" xml:space="preserve"><value>Comprimidos e instaladores</value></data>
+  <data name="SetupOther" xml:space="preserve"><value>Otros archivos</value></data>
   <data name="OK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

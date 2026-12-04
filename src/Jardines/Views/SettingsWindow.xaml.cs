@@ -38,6 +38,7 @@ public partial class SettingsWindow : Window
             RefreshGardenList(_garden);
             LoadRules(_rule);
             LoadPages();
+            LoadActions();
         };
         Closed += (_, _) =>
         {
@@ -153,6 +154,31 @@ public partial class SettingsWindow : Window
         DeletePageButton.Content = Loc.Get("DeleteButton");
         T_PagesHint.Text = Loc.Get("PagesHint");
 
+        H_Actions.Text = Loc.Get("SettingsActions");
+        SearchButton.Content = Loc.Get("SearchMenu");
+        SetupButton.Content = Loc.Get("SetupMenu");
+        ApplyRulesGeneralButton.Content = Loc.Get("ApplyRules");
+        FixArrangeButton.Content = Loc.Get("FixAutoArrange");
+        H_Snapshots.Text = Loc.Get("Snapshots");
+        SaveSnapshotButton.Content = Loc.Get("SaveSnapshot");
+        RestoreSnapshotButton.Content = Loc.Get("RestoreButton");
+        H_Displays.Text = Loc.Get("DisplayLayouts");
+        ReapplyLayoutButton.Content = Loc.Get("ReapplyLayout");
+        ForgetLayoutsButton.Content = Loc.Get("ForgetLayouts");
+        OpenSettingsFolderButton.Content = Loc.Get("OpenSettingsFolder");
+        ExitButton.Content = Loc.Get("ExitJardines");
+
+        NewPageForGardenButton.Content = Loc.Get("NewPageMenu");
+        L_Sort.Text = Loc.Get("SortIcons");
+        SortNameButton.Content = Loc.Get("SortByName");
+        SortTypeButton.Content = Loc.Get("SortByType");
+        SortDateButton.Content = Loc.Get("SortByDate");
+        SortNameButton.Tag = GardenSort.Name;
+        SortTypeButton.Tag = GardenSort.Type;
+        SortDateButton.Tag = GardenSort.Date;
+        L_TitleOpacity.Text = Loc.Get("TitleOpacity");
+        TitleOpacityAutoBox.Content = Loc.Get("Automatic");
+
         L_Page.Text = Loc.Get("PageLabel");
         EditRulesButton.Content = Loc.Get("EditRulesButton");
         H_Tabs.Text = Loc.Get("TabsMenu");
@@ -211,7 +237,98 @@ public partial class SettingsWindow : Window
         WheelPagesBox.IsChecked = c.WheelSwitchesPages;
         _loading = false;
         LoadPages();
+        LoadActions();
     }
+
+    /// <summary>The state-dependent parts of the General tab: show/hide, peek, snapshots, display layouts.</summary>
+    private void LoadActions()
+    {
+        ToggleGardensButton.Content = Loc.Get(_manager.GardensHidden ? "ShowGardens" : "HideGardens");
+        PeekButton.Content = Loc.Get(_manager.IsPeeking ? "EndPeekMenu" : "PeekMenu");
+        FixArrangeButton.Visibility = _manager.ArrangeBlocked ? Visibility.Visible : Visibility.Collapsed;
+        ActionResult.Visibility = string.IsNullOrEmpty(ActionResult.Text) ? Visibility.Collapsed : Visibility.Visible;
+
+        var selected = (SnapshotList.SelectedItem as ListBoxItem)?.Tag as string;
+        SnapshotList.Items.Clear();
+        foreach (var file in _manager.Store.ListSnapshots())
+            SnapshotList.Items.Add(new ListBoxItem { Content = Path.GetFileNameWithoutExtension(file), Tag = file });
+        if (SnapshotList.Items.Count == 0)
+            SnapshotList.Items.Add(new ListBoxItem { Content = Loc.Get("SnapshotsNone"), IsEnabled = false });
+        SnapshotList.SelectedItem = SnapshotList.Items.OfType<ListBoxItem>().FirstOrDefault(i => (string?)i.Tag == selected);
+        RestoreSnapshotButton.IsEnabled = SelectedSnapshot is not null;
+
+        DisplaysText.Text = _manager.Display.Describe();
+        LayoutsText.Text = Loc.Format("LayoutsRemembered", _manager.SavedLayoutCount);
+    }
+
+    private string? SelectedSnapshot => (SnapshotList.SelectedItem as ListBoxItem)?.Tag as string;
+
+    private void OnSnapshotSelected(object sender, SelectionChangedEventArgs e) =>
+        RestoreSnapshotButton.IsEnabled = SelectedSnapshot is not null;
+
+    private void OnToggleGardens(object sender, RoutedEventArgs e)
+    {
+        _manager.ToggleQuickHide();
+        LoadActions();
+    }
+
+    private void OnSearch(object sender, RoutedEventArgs e) => SearchWindow.Open(_manager);
+
+    private void OnPeek(object sender, RoutedEventArgs e)
+    {
+        _manager.TogglePeek();
+        LoadActions();
+    }
+
+    private void OnRunSetup(object sender, RoutedEventArgs e) => SetupWizard.Run(_manager);
+
+    private void OnApplyRulesGeneral(object sender, RoutedEventArgs e)
+    {
+        ActionResult.Text = Loc.Format("RulesApplied", _manager.ApplyRulesNow());
+        ActionResult.Visibility = Visibility.Visible;
+    }
+
+    private void OnFixArrange(object sender, RoutedEventArgs e)
+    {
+        _manager.FixArrangeFlags();
+        LoadActions();
+    }
+
+    private void OnSaveSnapshot(object sender, RoutedEventArgs e)
+    {
+        _manager.SaveSnapshot();
+        ActionResult.Text = "";
+        LoadActions();
+        SnapshotList.SelectedIndex = 0; // newest first
+    }
+
+    private void OnRestoreSnapshot(object sender, RoutedEventArgs e)
+    {
+        if (SelectedSnapshot is not { } file) return;
+        if (MessageBox.Show(this, Loc.Get("ConfirmRestore"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _manager.RestoreSnapshot(file);
+        // Everything may have changed: gardens, rules, pages.
+        LoadGeneral();
+        RefreshGardenList(null);
+        LoadRules(null);
+    }
+
+    private void OnReapplyLayout(object sender, RoutedEventArgs e)
+    {
+        _manager.ApplyDisplayLayout();
+        LoadActions();
+    }
+
+    private void OnForgetLayouts(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, Loc.Get("ConfirmForgetLayouts"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _manager.ForgetOtherDisplayLayouts();
+        LoadActions();
+    }
+
+    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) => Launch.Explorer(_manager.Store.Folder);
+
+    private void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
     private void LoadPages()
     {
@@ -335,7 +452,7 @@ public partial class SettingsWindow : Window
         RolledUpBox.IsChecked = g.IsRolledUp;
         LockedBox.IsChecked = g.Locked;
 
-        foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, TabsSection })
+        foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, SortRow, TabsSection })
             row.Visibility = portal ? Visibility.Collapsed : Visibility.Visible;
         Fill(PageBox, Enumerable.Range(0, _manager.Config.Pages.Count).Select(i => (_manager.PageName(i), (object)i)));
         Select(PageBox, g.Page);
@@ -371,6 +488,10 @@ public partial class SettingsWindow : Window
         Fill(TitleSizeBox, GardenOptions.TitleSizes.Select(s => ($"{s:0}", (object)s)));
         Select(TitleSizeBox, GardenOptions.TitleSizes.FirstOrDefault(s => Math.Abs(s - g.TitleSize) < 0.1));
         BoldBox.IsChecked = g.TitleBold;
+        TitleOpacityAutoBox.IsChecked = g.TitleOpacity is null;
+        TitleOpacitySlider.IsEnabled = g.TitleOpacity is not null;
+        TitleOpacitySlider.Value = Math.Round(Math.Clamp(g.TitleOpacity ?? AutoTitleOpacity(g), 0, 1) * 100);
+        TitleOpacityText.Text = $"{TitleOpacitySlider.Value:0}%";
         Fill(AlignBox, GardenOptions.Alignments.Select(a => (Loc.Get(a.Key), (object)a.Value)));
         Select(AlignBox, g.TitleAlign);
         IconText.Text = string.IsNullOrEmpty(g.TitleIcon) ? "" : Path.GetFileName(g.TitleIcon);
@@ -420,6 +541,18 @@ public partial class SettingsWindow : Window
         if (FontBox.SelectedItem is ComboBoxItem { Tag: string font }) g.TitleFont = font;
         if (TitleSizeBox.SelectedItem is ComboBoxItem { Tag: double size }) g.TitleSize = size;
         g.TitleBold = BoldBox.IsChecked == true;
+        // Unticking "Automatic" starts from what automatic looked like, so nothing jumps.
+        g.TitleOpacity = TitleOpacityAutoBox.IsChecked == true ? null
+            : sender == TitleOpacityAutoBox ? Math.Round(AutoTitleOpacity(g), 2)
+            : TitleOpacitySlider.Value / 100.0;
+        TitleOpacityText.Text = $"{(g.TitleOpacity ?? AutoTitleOpacity(g)) * 100:0}%";
+        TitleOpacitySlider.IsEnabled = g.TitleOpacity is not null;
+        if (g.TitleOpacity is null && sender == OpacitySlider)
+        {
+            _loading = true; // automatic follows the garden's opacity: show where it is now
+            TitleOpacitySlider.Value = Math.Round(AutoTitleOpacity(g) * 100);
+            _loading = false;
+        }
         if (AlignBox.SelectedItem is ComboBoxItem { Tag: TitleAlignment align }) g.TitleAlign = align;
         g.HideTitle = HideTitleBox.IsChecked == true;
 
@@ -432,15 +565,34 @@ public partial class SettingsWindow : Window
         // Changes that only affect the look don't need the desktop icons re-checked: important while
         // typing the title or dragging the opacity slider.
         var lookOnly = sender == TitleBox || sender == ColorBox || sender == OpacitySlider || sender == BlurBox
-                       || sender == BoldBox || sender == AlignBox;
+                       || sender == BoldBox || sender == AlignBox || sender == TitleOpacitySlider || sender == TitleOpacityAutoBox;
         if (IconStyleBox.SelectedItem is ComboBoxItem { Tag: GardenIconStyle style } && style != g.IconStyle)
             _manager.SetIconStyle(g, style);
         else
             _manager.ApplyGardenSettings(g, relayout: !lookOnly);
 
         // Enable/disable the options that depend on others (not while typing the title: that
-        // would reset the text box under the cursor).
-        if (sender != TitleBox) LoadGarden(g);
+        // would reset the text box under the cursor; nor while dragging a slider).
+        if (sender != TitleBox && sender != OpacitySlider && sender != TitleOpacitySlider) LoadGarden(g);
+    }
+
+    /// <summary>What the automatic title bar opacity comes to for this garden (see GardenWindow.ApplyAppearance).</summary>
+    private static double AutoTitleOpacity(GardenModel g) => Math.Min(1, Math.Clamp(g.Opacity, 0.05, 1) + 60 / 255.0);
+
+    private void OnSort(object sender, RoutedEventArgs e)
+    {
+        if (_garden is { } g && sender is Button { Tag: GardenSort by }) _manager.SortItems(g, by);
+    }
+
+    /// <summary>Makes a new page and moves the garden there.</summary>
+    private void OnNewPageForGarden(object sender, RoutedEventArgs e)
+    {
+        if (_garden is not { } g) return;
+        var name = InputDialog.Prompt(Loc.Get("NewPageTitle"), Loc.Get("PageNameLabel"), Loc.Format("PageNumber", _manager.Config.Pages.Count + 1));
+        if (string.IsNullOrWhiteSpace(name)) return;
+        _manager.MoveGardenToPage(g, _manager.AddPage(name.Trim()));
+        LoadPages();
+        LoadGarden(g);
     }
 
     private void OnEditRules(object sender, RoutedEventArgs e)
