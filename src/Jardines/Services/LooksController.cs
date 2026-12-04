@@ -227,7 +227,7 @@ public sealed class LooksController
     private List<VeilItem> VeilItems()
     {
         var items = new List<VeilItem>();
-        if (_manager.GardensHidden || _manager.IsInteracting || _icons.Count == 0 || !AnyRealIconChanges()) return items;
+        if (_manager.HidesAllIcons || _manager.IsInteracting || _icons.Count == 0 || !AnyRealIconChanges()) return items;
         if (!EnsureRects()) return items;
 
         var windows = _manager.Windows.ToDictionary(w => w.Model.Id);

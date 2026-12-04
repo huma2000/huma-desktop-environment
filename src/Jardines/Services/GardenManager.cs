@@ -124,6 +124,7 @@ public sealed class GardenManager
         _scrollTimer.Tick += (_, _) => AnimateScrolls();
         Theme.Changed += () => { foreach (var v in _views.Values) UpdateBackdrop(v); };
         Looks = new LooksController(this);
+        _desktopUse = new DesktopUseWatcher(OnDesktopUseChanged);
     }
 
     public AppConfig Config { get; private set; }
@@ -154,6 +155,13 @@ public sealed class GardenManager
     private bool IsShownNow(GardenModel f) => !GardensHidden && f.Page == Config.CurrentPage;
     public ConfigStore Store => _store;
     public bool GardensHidden { get; private set; }
+
+    /// <summary>Quick-hide has every desktop icon switched off (not just the gardens and their icons).</summary>
+    private bool _hidingAllIcons;
+    public bool HidesAllIcons => _hidingAllIcons;
+
+    /// <summary>Switches quick-hide with the desktop's use, if the settings ask for it.</summary>
+    private readonly DesktopUseWatcher _desktopUse;
 
     /// <summary>Explorer's "Auto arrange icons" is on, which stops Jardines from placing icons.</summary>
     public bool ArrangeBlocked { get; private set; }
@@ -188,6 +196,7 @@ public sealed class GardenManager
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Poll();
+        ApplyAutoHide();
     }
 
     /// <summary>v0.1–v0.2 hid grouped files with the Hidden attribute. Give every one of them back.</summary>
@@ -234,6 +243,7 @@ public sealed class GardenManager
         Config.Language = code;
         Loc.SetLanguage(code);
         foreach (var v in _views.Values) v.Window.RefreshTexts();
+        PeekTaskbarButton.Apply(this); // its name on the taskbar
         SaveNow();
     }
 
@@ -296,6 +306,57 @@ public sealed class GardenManager
         RequestSave();
     }
 
+    /// <summary>
+    /// Moves every garden (on every page) and every loose icon from one screen to another, or swaps
+    /// two screens' contents. Things keep their relative spot; icons go to the nearest free cell
+    /// there, clear of gardens. Screens are numbered as in <see cref="DisplaySetup.Monitors"/>.
+    /// </summary>
+    public void MoveScreen(int fromIndex, int toIndex, bool swap)
+    {
+        if (_shuttingDown) return;
+        _display = DisplaySetup.Current();
+        var monitors = _display.Monitors;
+        if (fromIndex == toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= monitors.Count || toIndex >= monitors.Count) return;
+        var (from, to) = (monitors[fromIndex], monitors[toIndex]);
+        if (GardensHidden) SetGardensHidden(false);
+
+        // Loose icons are planned from where they are now, before the gardens move.
+        using var snap = _icons.Snapshot();
+        var loose = new List<(DesktopIcon Icon, POINT Anchor, IReadOnlyList<MonitorInfo> Onto)>();
+        if (snap is not null)
+        {
+            foreach (var icon in snap.Icons)
+            {
+                if (FindGardenContaining(icon.Name) is not null || IconParking.IsParked(icon.Position, snap.Spacing)) continue;
+                var cell = IconParking.Cell(snap, icon.Position);
+                var on = _display.FromRect(cell);
+                if (ScreenSwap.Target(on.Device, from.Device, to.Device, swap) is not { } target) continue;
+                var dest = _display.ByDevice(target)!;
+                var spot = ScreenSwap.MapPoint(new POINT(cell.Left, cell.Top), on.Work, dest.Work);
+                loose.Add((icon, ScreenSwap.SnapToGrid(spot, dest.Work, snap.Spacing), new[] { dest }));
+            }
+        }
+
+        foreach (var f in Config.Gardens)
+        {
+            var p = PlacementFor(f);
+            if (ScreenSwap.Target(p.Monitor, from.Device, to.Device, swap) is { } target)
+                f.Placements[_display.Key] = ScreenSwap.Move(p, target, _display);
+            f.LastLayout = _display.Key;
+        }
+        foreach (var v in _views.Values) PlaceWindow(v.Window);
+
+        if (snap is not null && loose.Count > 0)
+        {
+            var gardens = _views.Values.Where(v => v.Window.IsVisible).Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
+            _icons.Position(IconParking.PlanMoves(snap, loose, gardens));
+        }
+        _layoutAll = true; // the gardens' icons follow their gardens
+        PublishGardenRects();
+        RequestPoll();
+        SaveNow();
+    }
+
     /// <summary>The placement for the current setup, deriving (and saving) one if this setup is new.</summary>
     private GardenPlacement PlacementFor(GardenModel f)
     {
@@ -315,6 +376,7 @@ public sealed class GardenManager
         var p = PlacementFor(w.Model);
         w.ExpandedHeight = p.Height;
         w.Place(PlacementMath.ToPixels(p, w.VisibleHeightDip, _display));
+        w.UpdateDocked();
     }
 
     public int SavedLayoutCount => Config.Gardens.SelectMany(f => f.Placements.Keys).Distinct().Count();
@@ -637,7 +699,8 @@ public sealed class GardenManager
     {
         // While a scroll glides, icons are on the move on purpose: reading them now would mistake
         // that for the user dragging them. The animation polls once it's done.
-        if (_shuttingDown || _sessionEnding || GardensHidden || _interacting is not null || _scrollAnims.Count > 0) return;
+        // Quick-hide that leaves loose icons visible still needs looks: it parks the gardens' icons.
+        if (_shuttingDown || _sessionEnding || _hidingAllIcons || _interacting is not null || _scrollAnims.Count > 0) return;
         if (_polling)
         {
             // Re-entered from inside a poll (a COM call into Explorer pumps messages and a timer fired).
@@ -663,7 +726,12 @@ public sealed class GardenManager
 
         // Explorer rearranged everything itself (icon size changed: View menu or Ctrl+wheel). Put every
         // garden back rather than read the moves as the user's.
-        if (_lastSpacing.X != 0 && (snap.Spacing.X != _lastSpacing.X || snap.Spacing.Y != _lastSpacing.Y)) _layoutAll = true;
+        // Explorer also moves the loose icons to the new grid, often into gardens: move those out of the way.
+        if (_lastSpacing.X != 0 && (snap.Spacing.X != _lastSpacing.X || snap.Spacing.Y != _lastSpacing.Y))
+        {
+            _layoutAll = true;
+            foreach (var v in _views.Values) _pushSoon.Add(v.Window.Model.Id);
+        }
         _lastSpacing = snap.Spacing;
 
         // With "Auto arrange" on, Explorer moves icons back as soon as we place them; don't fight it.
@@ -685,7 +753,7 @@ public sealed class GardenManager
             if (w.Model.Kind != GardenKind.Standard) continue;
             if (!w.IsVisible)
             {
-                if (w.Model.Page != Config.CurrentPage) rolledUp.Add(w.Model); // on another page: park its icons
+                if (w.Model.Page != Config.CurrentPage || GardensHidden) rolledUp.Add(w.Model); // on another page or quick-hidden: park its icons
                 continue;
             }
             if (w.IsCollapsedView || w.Model.IconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
@@ -1269,7 +1337,7 @@ public sealed class GardenManager
                 scrollables.Add((w.Model.Id, body));
             }
         }
-        _hitTest = _hitTest.WithGardens(rects.ToArray(), scrollables.ToArray(), GardensHidden);
+        _hitTest = _hitTest.WithGardens(rects.ToArray(), scrollables.ToArray(), GardensHidden, _hidingAllIcons);
     }
 
     // ---------------------------------------------------------------- items
@@ -1305,7 +1373,7 @@ public sealed class GardenManager
     public void SortItems(GardenModel f, GardenSort by)
     {
         if (f.Kind != GardenKind.Standard) return;
-        var sorted = GardenOptions.Sorted(f.Items, by);
+        var sorted = GardenOptions.Sorted(f.Items, by, Config.OpenCounts);
         f.Items.Clear();
         f.Items.AddRange(sorted);
         RequestLayout(f);
@@ -1571,6 +1639,18 @@ public sealed class GardenManager
 
     public void TogglePeek() => SetPeek(!IsPeeking);
 
+    private DateTime _peekEndedAt;
+
+    /// <summary>
+    /// The taskbar's Peek button. Pressing it while peeking ends the peek, but the press itself is
+    /// a click outside the gardens, which may have ended it a moment ago: then it stays ended.
+    /// </summary>
+    public void PeekFromTaskbar()
+    {
+        if (!IsPeeking && DateTime.UtcNow - _peekEndedAt < TimeSpan.FromMilliseconds(700)) return;
+        TogglePeek();
+    }
+
     /// <summary>
     /// Brings the current page's gardens above all windows for a moment. Real desktop icons can't be
     /// raised above windows, so each garden draws its icons itself while peeking.
@@ -1580,12 +1660,35 @@ public sealed class GardenManager
         if (on == IsPeeking) return;
         if (on && GardensHidden) SetGardensHidden(false);
         IsPeeking = on;
+        if (!on) _peekEndedAt = DateTime.UtcNow;
         // Starting: the gardens on screen. Ending: all of them (one may have moved to another page meanwhile).
         foreach (var v in _views.Values)
             if (!on || v.Window.IsVisible) v.Window.SetPeek(on);
         _hitTest = _hitTest.WithPeeking(on);
         Looks.Refresh(); // peeking shows everything as it is: nothing faded or hidden
         PeekChanged?.Invoke(on);
+        if (!on) _desktopUse.Recheck(); // auto-hide waited while peeking
+    }
+
+    // ---------------------------------------------------------------- times opened
+
+    /// <summary>Something was opened from a garden, peek or search (counted for "sort by times opened").</summary>
+    public void CountOpen(string path)
+    {
+        OpenCounts.Count(Config.OpenCounts, path);
+        RequestSave();
+    }
+
+    /// <summary>A real desktop icon was double-clicked (seen by the mouse hook): Explorer opens it, Jardines counts it.</summary>
+    public void OnDesktopIconDoubleClick(POINT p)
+    {
+        if (_snapshot is not { } snap) return;
+        foreach (var icon in snap.Icons)
+        {
+            if (!FreeCells.Contains(IconParking.Cell(snap, icon.Position), p)) continue;
+            CountOpen(icon.Name);
+            return;
+        }
     }
 
     // ---------------------------------------------------------------- finding things
@@ -1684,10 +1787,17 @@ public sealed class GardenManager
 
     public void ToggleQuickHide() => SetGardensHidden(!GardensHidden);
 
+    /// <summary>
+    /// Quick-hide on or off. It hides the gardens and every desktop icon, or, if the settings say so,
+    /// the gardens and their icons only (those are parked off screen, like other pages' icons).
+    /// Calling it again applies a changed setting.
+    /// </summary>
     public void SetGardensHidden(bool hidden)
     {
         GardensHidden = hidden;
-        Config.IconsHiddenByJardines = hidden; // so a crash while hidden is undone on next start
+        _hidingAllIcons = hidden && !Config.QuickHideKeepsLooseIcons;
+        Config.IconsHiddenByJardines = _hidingAllIcons; // so a crash while hidden is undone on next start
+        _layoutAll = true; // the gardens' icons leave (or come back)
         if (hidden && IsPeeking) SetPeek(false);
         foreach (var v in _views.Values)
         {
@@ -1695,11 +1805,26 @@ public sealed class GardenManager
             else v.Window.Hide();
             UpdateBackdrop(v);
         }
-        DesktopShell.SetIconsVisible(!hidden);
+        DesktopShell.SetIconsVisible(!_hidingAllIcons);
         PublishGardenRects();
         Looks.Refresh();
-        if (!hidden) RequestPoll();
+        RequestPoll();
         SaveNow();
+    }
+
+    /// <summary>Starts or stops hiding everything while the desktop isn't in use (see <see cref="AppConfig.HideWhenDesktopNotInUse"/>).</summary>
+    public void ApplyAutoHide()
+    {
+        var on = Config.HideWhenDesktopNotInUse && !_shuttingDown;
+        if (on == _desktopUse.IsWatching) return;
+        _desktopUse.Watch(on);
+        if (!on && GardensHidden) SetGardensHidden(false); // nothing left to bring them back
+    }
+
+    private void OnDesktopUseChanged(bool inUse)
+    {
+        if (_shuttingDown || _sessionEnding || IsPeeking || inUse != GardensHidden) return;
+        SetGardensHidden(!inUse);
     }
 
     // ---------------------------------------------------------------- rules + desktop changes
@@ -1707,7 +1832,7 @@ public sealed class GardenManager
     /// <summary>The garden (and tab) the first matching rule sends this item to.</summary>
     private (GardenModel Garden, Guid? Tab)? MatchRule(string path)
     {
-        if (RuleEngine.Read(path) is not { } facts) return null;
+        if (RuleEngine.Read(path, RuleEngine.NeedsTargets(Config.Rules)) is not { } facts) return null;
         var gardens = Config.Gardens.Where(g => g.Kind == GardenKind.Standard).ToDictionary(g => g.Id);
         if (RuleEngine.FirstMatch(Config.Rules, facts, DateTime.Now, gardens.ContainsKey) is not { } rule) return null;
         var garden = gardens[rule.Garden];
@@ -1747,6 +1872,7 @@ public sealed class GardenManager
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
         if (_parked.Remove(oldPath)) _parked.Add(newPath);
+        if (!IsTemporaryName(newPath)) OpenCounts.Rename(Config.OpenCounts, oldPath, newPath);
         RequestPoll(); // a drawn garden shows the new name
         RequestSave();
     }
@@ -1953,6 +2079,40 @@ public sealed class GardenManager
     /// <summary>Explorer's desktop icon size in pixels (32, 48 or 96 normally), or null if unknown.</summary>
     public int? DesktopIconSize => _icons.GetIconSize();
 
+    /// <summary>
+    /// Ctrl + wheel over a garden of real icons: handed to the desktop, which changes its icon size
+    /// the way it does for Ctrl + wheel over itself.
+    /// </summary>
+    public void DesktopSizeWheel(int delta)
+    {
+        var listView = DesktopShell.FindListView();
+        if (listView == IntPtr.Zero || !GetCursorPos(out var p)) return;
+        const int MK_CONTROL = 0x8;
+        PostMessage(listView, WM_MOUSEWHEEL, (IntPtr)((delta << 16) | MK_CONTROL), (IntPtr)((p.Y << 16) | (p.X & 0xFFFF)));
+        _layoutAll = true; // cells change size: lay every garden out again
+        _followUpTimer.Stop();
+        _followUpTimer.Start();
+    }
+
+    public (int Horizontal, int Vertical)? IconSpacingNow => Native.IconSpacing.Get();
+
+    /// <summary>
+    /// Sets Windows' desktop icon spacing. The desktop only reads it when its icon size changes, so
+    /// the size is nudged and put back: the new spacing shows at once.
+    /// </summary>
+    public void SetIconSpacing(int horizontal, int vertical)
+    {
+        if (Native.IconSpacing.Get() == (horizontal, vertical) || !Native.IconSpacing.Set(horizontal, vertical)) return;
+        if (_icons.GetIconSize() is { } size)
+        {
+            _icons.SetIconSize(size >= 256 ? size - 1 : size + 1);
+            _icons.SetIconSize(size);
+        }
+        _layoutAll = true; // cells changed size: lay every garden out again
+        _followUpTimer.Stop();
+        _followUpTimer.Start();
+    }
+
     /// <summary>Same as desktop right-click → View → Small/Medium/Large icons. Affects every desktop icon.</summary>
     public void SetDesktopIconSize(int size)
     {
@@ -1967,6 +2127,7 @@ public sealed class GardenManager
         _shuttingDown = true;
         foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer, _scrollTimer }) t.Stop();
         _changes.Dispose();
+        _desktopUse.Dispose();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 

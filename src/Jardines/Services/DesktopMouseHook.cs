@@ -46,6 +46,9 @@ public sealed class DesktopMouseHook : IDisposable
     // Hook thread only.
     private readonly uint[] _lastDownTime = new uint[ButtonCount];
     private readonly POINT[] _lastDownPt = new POINT[ButtonCount];
+    /// <summary>The last left press on a desktop icon (for counting the icons opened by double-click).</summary>
+    private uint _iconDownTime;
+    private POINT _iconDownPt;
     /// <summary>Buttons whose down was swallowed, so their up is swallowed too.</summary>
     private readonly bool[] _swallowUp = new bool[ButtonCount];
     private DrawState _draw;
@@ -162,6 +165,7 @@ public sealed class DesktopMouseHook : IDisposable
                 _ui.InvokeAsync(() => _manager.SetPeek(false));
 
             _swallowUp[b] = false;
+            if (button == MouseButtonChoice.Left) TrackIconDoubleClick(info);
             var swallow = HandleDrawDown(button, info.pt) || HandleQuickHide(button, info);
             _swallowUp[b] = swallow;
             return swallow;
@@ -179,6 +183,32 @@ public sealed class DesktopMouseHook : IDisposable
     /// <summary>Empty desktop space: the desktop itself, no icon and no garden under the point.</summary>
     private bool IsEmptyDesktop(POINT pt) =>
         DesktopShell.IsDesktopAt(pt) && !_manager.HitTest.IsIconAt(pt) && !_manager.HitTest.IsInGarden(pt);
+
+    /// <summary>
+    /// A double-click on a real desktop icon opens it (Explorer does that); Jardines only counts it,
+    /// for "sort by times opened".
+    /// </summary>
+    private void TrackIconDoubleClick(MSLLHOOKSTRUCT info)
+    {
+        if (!_manager.HitTest.IsIconAt(info.pt) || !DesktopShell.IsDesktopAt(info.pt))
+        {
+            _iconDownTime = 0;
+            return;
+        }
+        var isDouble = _iconDownTime != 0
+            && unchecked(info.time - _iconDownTime) <= GetDoubleClickTime()
+            && Math.Abs(info.pt.X - _iconDownPt.X) <= GetSystemMetrics(SM_CXDOUBLECLK) / 2
+            && Math.Abs(info.pt.Y - _iconDownPt.Y) <= GetSystemMetrics(SM_CYDOUBLECLK) / 2;
+        if (!isDouble)
+        {
+            _iconDownTime = info.time;
+            _iconDownPt = info.pt;
+            return;
+        }
+        _iconDownTime = 0;
+        var pt = info.pt;
+        _ui.InvokeAsync(() => _manager.OnDesktopIconDoubleClick(pt));
+    }
 
     // ------------------------------------------------------------ quick-hide
 
@@ -369,7 +399,8 @@ public sealed class DesktopMouseHook : IDisposable
         if (delta == 0 || !DesktopShell.IsDesktopAt(info.pt)) return false;
         var hit = _manager.HitTest;
 
-        if (!horizontal && hit.ScrollableAt(info.pt) is { } garden)
+        // Ctrl + wheel is Explorer's: it changes the desktop icon size (over a garden's icons too).
+        if (!horizontal && !Gestures.HeldExactly("Ctrl") && hit.ScrollableAt(info.pt) is { } garden)
         {
             _ui.InvokeAsync(() => _manager.ScrollWheel(garden, delta));
             return true;

@@ -446,6 +446,31 @@ S = [
 
     ("OK", "OK", "Aceptar"),
     ("Cancel", "Cancel", "Cancelar"),
+    # v0.14: organization extras
+    ("RuleExactNames", "Exact names", "Nombres exactos"),
+    ("RuleTarget", "Shortcut points to", "El acceso directo apunta a"),
+    ("RuleTargetHint", "Exact names: several separated by ; (the extension can be left out). Shortcuts (.lnk, .url): the program, file or address they open, with wildcards, e.g. steam://* or *\\Steam\\*",
+     "Nombres exactos: varios separados por ; (la extensión se puede omitir). Accesos directos (.lnk, .url): el programa, archivo o dirección que abren, con comodines, p. ej. steam://* o *\\Steam\\*"),
+    ("RuleExactShort", "named {0}", "llamado {0}"),
+    ("RuleTargetShort", "points to {0}", "apunta a {0}"),
+    ("SortByOpened", "By times opened (most first)", "Por veces abierto (más primero)"),
+    ("RollUpWhenDocked", "Roll up when docked to a screen edge", "Plegar al acoplarlo a un borde de la pantalla"),
+    ("SwapScreens", "Swap screens {0} and {1}", "Intercambiar las pantallas {0} y {1}"),
+    ("MoveScreen", "Move everything from screen {0} to screen {1}", "Mover todo de la pantalla {0} a la pantalla {1}"),
+    ("OneScreenOnly", "Only one screen is connected", "Solo hay una pantalla conectada"),
+    ("ScreenMovesButton", "Swap screens…", "Intercambiar pantallas…"),
+    ("IconSpacingHorizontal", "Icon spacing (across)", "Espaciado de iconos (horizontal)"),
+    ("IconSpacingVertical", "Icon spacing (down)", "Espaciado de iconos (vertical)"),
+    ("ResetButton", "Reset", "Restablecer"),
+    ("IconSpacingHint", "Windows' own setting: it applies to every desktop icon and stays without Jardines. Ctrl + mouse wheel over the desktop or a garden changes the icon size.",
+     "Es un ajuste de Windows: se aplica a todos los iconos del escritorio y se mantiene sin Jardines. Ctrl + rueda del ratón sobre el escritorio o un jardín cambia el tamaño de los iconos."),
+    ("QuickHideHeading", "Quick-hide and peek", "Ocultación rápida y vistazo"),
+    ("QuickHideKeepsLoose", "Quick-hide leaves loose icons on the desktop (it hides the gardens and their icons)",
+     "La ocultación rápida deja los iconos sueltos en el escritorio (oculta los jardines y sus iconos)"),
+    ("HideWhenNotInUse", "Hide gardens and icons whenever the desktop isn't in use (click the desktop to see them)",
+     "Ocultar jardines e iconos mientras no se use el escritorio (haz clic en el escritorio para verlos)"),
+    ("PeekTaskbarButton", "Peek button on the taskbar", "Botón de vistazo en la barra de tareas"),
+    ("PeekTaskbarTitle", "Peek at gardens", "Vistazo a los jardines"),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

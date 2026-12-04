@@ -54,8 +54,8 @@ public sealed class SetupWizard : Window
         // What's on the desktop now, by kind: all of it, and what isn't in a garden yet.
         var now = DateTime.Now;
         var all = DesktopSetup.DesktopItems().ToList();
-        var loose = DesktopSetup.Group(all.Where(p => !manager.IsGrouped(p)), RuleEngine.Read, now);
-        var grouped = DesktopSetup.Group(all, RuleEngine.Read, now);
+        var loose = DesktopSetup.Group(all.Where(p => !manager.IsGrouped(p)), p => RuleEngine.Read(p), now);
+        var grouped = DesktopSetup.Group(all, p => RuleEngine.Read(p), now);
         for (var i = 0; i < grouped.Count; i++)
         {
             var box = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };

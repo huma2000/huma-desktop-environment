@@ -61,6 +61,7 @@ public partial class App : Application
         _hook.Install();
 
         Hotkeys.Initialize(_manager);
+        PeekTaskbarButton.Apply(_manager);
         MemoryTrim.Soon(TimeSpan.FromSeconds(20)); // once start-up has settled
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
@@ -85,6 +86,7 @@ public partial class App : Application
     {
         InstanceControl.StopListening();
         Hotkeys.Shutdown();
+        PeekTaskbarButton.Remove();
         _hook?.Dispose();
         _watcher?.Dispose();
         _manager?.Shutdown();

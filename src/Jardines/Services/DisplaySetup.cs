@@ -20,6 +20,9 @@ public sealed class DisplaySetup
             $"{m.Device}={m.Bounds.Width}x{m.Bounds.Height}@{m.Bounds.Left},{m.Bounds.Top}/{Math.Round(m.Scale * 100)}%"));
     }
 
+    /// <summary>A made-up setup (for tests).</summary>
+    internal static DisplaySetup Of(params MonitorInfo[] monitors) => new(monitors.ToList());
+
     public IReadOnlyList<MonitorInfo> Monitors { get; }
     public MonitorInfo Primary { get; }
     public string Key { get; }
@@ -125,5 +128,64 @@ public static class PlacementMath
         var x = Math.Clamp(wa.Left + (int)Math.Round(p.X * m.Scale), wa.Left, Math.Max(wa.Left, wa.Right - w));
         var y = Math.Clamp(wa.Top + (int)Math.Round(p.Y * m.Scale), wa.Top, Math.Max(wa.Top, wa.Bottom - h));
         return new RECT { Left = x, Top = y, Right = x + w, Bottom = y + h };
+    }
+}
+
+/// <summary>Moving everything from one screen to another (or swapping two screens' contents).</summary>
+public static class ScreenSwap
+{
+    /// <summary>
+    /// The screen something on <paramref name="device"/> goes to: <paramref name="from"/> goes to
+    /// <paramref name="to"/>, and with <paramref name="swap"/> the other way too. Null: it stays.
+    /// </summary>
+    public static string? Target(string device, string from, string to, bool swap)
+    {
+        if (string.Equals(device, from, StringComparison.OrdinalIgnoreCase)) return to;
+        if (swap && string.Equals(device, to, StringComparison.OrdinalIgnoreCase)) return from;
+        return null;
+    }
+
+    /// <summary>
+    /// A placement on another screen: the same relative spot and the same size (shrunk to fit). A
+    /// garden pushed in to fit keeps its relative spot, so moving it back puts it where it was.
+    /// </summary>
+    public static GardenPlacement Move(GardenPlacement p, string toDevice, DisplaySetup setup)
+    {
+        var moved = PlacementMath.Remap(new GardenPlacement
+        {
+            Monitor = toDevice,
+            X = p.X,
+            Y = p.Y,
+            RelX = p.RelX,
+            RelY = p.RelY,
+            Width = p.Width,
+            Height = p.Height,
+        }, setup);
+        moved.RelX = p.RelX;
+        moved.RelY = p.RelY;
+        return moved;
+    }
+
+    /// <summary>
+    /// The icon cell (of size <paramref name="spacing"/>) of a work area's grid nearest a point, kept
+    /// inside it. Icons that land on one grid pack without gaps.
+    /// </summary>
+    public static POINT SnapToGrid(POINT p, RECT work, POINT spacing)
+    {
+        if (spacing.X <= 0 || spacing.Y <= 0) return p;
+        var cols = Math.Max(1, work.Width / spacing.X);
+        var rows = Math.Max(1, work.Height / spacing.Y);
+        var col = Math.Clamp((int)Math.Round((p.X - work.Left) / (double)spacing.X), 0, cols - 1);
+        var row = Math.Clamp((int)Math.Round((p.Y - work.Top) / (double)spacing.Y), 0, rows - 1);
+        return new POINT(work.Left + col * spacing.X, work.Top + row * spacing.Y);
+    }
+
+    /// <summary>A screen point at the same relative spot of another work area.</summary>
+    public static POINT MapPoint(POINT p, RECT fromWork, RECT toWork)
+    {
+        var rx = fromWork.Width > 0 ? (p.X - fromWork.Left) / (double)fromWork.Width : 0;
+        var ry = fromWork.Height > 0 ? (p.Y - fromWork.Top) / (double)fromWork.Height : 0;
+        return new POINT(toWork.Left + (int)Math.Round(Math.Clamp(rx, 0, 1) * toWork.Width),
+                         toWork.Top + (int)Math.Round(Math.Clamp(ry, 0, 1) * toWork.Height));
     }
 }

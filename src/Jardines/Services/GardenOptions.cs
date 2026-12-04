@@ -3,7 +3,7 @@ using Jardines.Models;
 namespace Jardines.Services;
 
 /// <summary>Ways to sort a garden's icons once.</summary>
-public enum GardenSort { Name, Type, Date }
+public enum GardenSort { Name, Type, Date, TimesOpened }
 
 /// <summary>Choices offered for a garden, shared by its right-click menu and the settings window.</summary>
 public static class GardenOptions
@@ -32,11 +32,16 @@ public static class GardenOptions
     public static readonly double[] TitleOpacities = { 0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1 };
 
     public static readonly (string Key, GardenSort Value)[] Sorts =
-        { ("SortByName", GardenSort.Name), ("SortByType", GardenSort.Type), ("SortByDate", GardenSort.Date) };
+        { ("SortByName", GardenSort.Name), ("SortByType", GardenSort.Type), ("SortByDate", GardenSort.Date), ("SortByOpened", GardenSort.TimesOpened) };
 
-    /// <summary>The order a sort puts a garden's items in (folders first when sorting by type).</summary>
-    public static List<string> Sorted(IEnumerable<string> items, GardenSort by) => by switch
+    /// <summary>
+    /// The order a sort puts a garden's items in (folders first when sorting by type; most opened
+    /// first, then by name, when sorting by <paramref name="openCounts"/>).
+    /// </summary>
+    public static List<string> Sorted(IEnumerable<string> items, GardenSort by, IReadOnlyDictionary<string, int>? openCounts = null) => by switch
     {
+        GardenSort.TimesOpened => items.OrderByDescending(p => openCounts is null ? 0 : OpenCounts.Of(openCounts, p))
+                                       .ThenBy(p => System.IO.Path.GetFileName(p).ToLowerInvariant()).ToList(),
         GardenSort.Type => items.OrderBy(p => (System.IO.Directory.Exists(p) ? "0" : "1" + System.IO.Path.GetExtension(p).ToLowerInvariant())
                                               + "|" + System.IO.Path.GetFileName(p).ToLowerInvariant()).ToList(),
         GardenSort.Date => items.OrderByDescending(p => System.IO.File.GetLastWriteTimeUtc(p).Ticks).ToList(),

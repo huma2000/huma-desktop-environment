@@ -38,7 +38,26 @@
                         <ComboBox x:Name="DesktopIconSizeBox" SelectionChanged="OnGeneralChanged" />
                     </DockPanel>
                     <TextBlock x:Name="T_DesktopIconSizeHint" Style="{StaticResource Hint}" />
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_SpacingH" Style="{StaticResource Label}" />
+                        <Slider x:Name="SpacingHSlider" Width="200" Minimum="32" Maximum="182" TickFrequency="1"
+                                IsSnapToTickEnabled="True" ValueChanged="OnSpacingChanged" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SpacingHText" Margin="10,0,0,0" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_SpacingV" Style="{StaticResource Label}" />
+                        <Slider x:Name="SpacingVSlider" Width="200" Minimum="32" Maximum="182" TickFrequency="1"
+                                IsSnapToTickEnabled="True" ValueChanged="OnSpacingChanged" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SpacingVText" Margin="10,0,0,0" />
+                        <Button x:Name="SpacingResetButton" Click="OnSpacingReset" Margin="10,0,0,0" />
+                    </DockPanel>
+                    <TextBlock x:Name="T_SpacingHint" Style="{StaticResource Hint}" />
                     <CheckBox x:Name="PushAsideBox" Click="OnGeneralChanged" />
+
+                    <TextBlock x:Name="H_QuickHide" Style="{StaticResource Heading}" />
+                    <CheckBox x:Name="QuickHideLooseBox" Click="OnGeneralChanged" />
+                    <CheckBox x:Name="AutoHideBox" Click="OnGeneralChanged" />
+                    <CheckBox x:Name="PeekTaskbarBox" Click="OnGeneralChanged" />
 
                     <TextBlock x:Name="H_Looks" Style="{StaticResource Heading}" />
                     <DockPanel Style="{StaticResource Row}">
@@ -116,6 +135,7 @@
                     <WrapPanel Margin="0,4">
                         <Button x:Name="ReapplyLayoutButton" Click="OnReapplyLayout" Margin="0,0,8,8" />
                         <Button x:Name="ForgetLayoutsButton" Click="OnForgetLayouts" Margin="0,0,8,8" />
+                        <Button x:Name="ScreenMovesButton" Click="OnScreenMoves" Margin="0,0,8,8" />
                     </WrapPanel>
 
                     <TextBlock x:Name="H_App" Style="{StaticResource Heading}" Text="Jardines" />
@@ -175,6 +195,7 @@
                             <Button x:Name="NewPageForGardenButton" Click="OnNewPageForGarden" Margin="8,0,0,0" />
                         </DockPanel>
                         <CheckBox x:Name="RolledUpBox" Click="OnGardenChanged" />
+                        <CheckBox x:Name="DockRollBox" Click="OnGardenChanged" />
                         <CheckBox x:Name="LockedBox" Click="OnGardenChanged" />
                         <DockPanel x:Name="IconStyleRow" Style="{StaticResource Row}">
                             <TextBlock x:Name="L_IconStyle" Style="{StaticResource Label}" />
@@ -196,6 +217,7 @@
                                 <Button x:Name="SortNameButton" Click="OnSort" Margin="0,0,8,6" />
                                 <Button x:Name="SortTypeButton" Click="OnSort" Margin="0,0,8,6" />
                                 <Button x:Name="SortDateButton" Click="OnSort" Margin="0,0,8,6" />
+                                <Button x:Name="SortOpenedButton" Click="OnSort" Margin="0,0,8,6" />
                             </WrapPanel>
                         </DockPanel>
 
@@ -353,6 +375,15 @@
                             <TextBox x:Name="RulePatternBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
                         </DockPanel>
                         <TextBlock x:Name="T_RulePatternHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleExact" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RuleExactBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleTarget" Style="{StaticResource Label}" Width="150" />
+                            <TextBox x:Name="RuleTargetBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
+                        </DockPanel>
+                        <TextBlock x:Name="T_RuleTargetHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
                         <DockPanel Style="{StaticResource Row}">
                             <TextBlock x:Name="L_RuleRegex" Style="{StaticResource Label}" Width="150" />
                             <TextBox x:Name="RuleRegexBox" Width="240" FontFamily="Consolas" LostKeyboardFocus="OnRuleTextCommitted"

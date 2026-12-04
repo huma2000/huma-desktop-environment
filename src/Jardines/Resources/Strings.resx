@@ -400,4 +400,24 @@ Your files stay in your Desktop folder. Only their icons move into the gardens, 
   <data name="SetupOther" xml:space="preserve"><value>Other files</value></data>
   <data name="OK" xml:space="preserve"><value>OK</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RuleExactNames" xml:space="preserve"><value>Exact names</value></data>
+  <data name="RuleTarget" xml:space="preserve"><value>Shortcut points to</value></data>
+  <data name="RuleTargetHint" xml:space="preserve"><value>Exact names: several separated by ; (the extension can be left out). Shortcuts (.lnk, .url): the program, file or address they open, with wildcards, e.g. steam://* or *\Steam\*</value></data>
+  <data name="RuleExactShort" xml:space="preserve"><value>named {0}</value></data>
+  <data name="RuleTargetShort" xml:space="preserve"><value>points to {0}</value></data>
+  <data name="SortByOpened" xml:space="preserve"><value>By times opened (most first)</value></data>
+  <data name="RollUpWhenDocked" xml:space="preserve"><value>Roll up when docked to a screen edge</value></data>
+  <data name="SwapScreens" xml:space="preserve"><value>Swap screens {0} and {1}</value></data>
+  <data name="MoveScreen" xml:space="preserve"><value>Move everything from screen {0} to screen {1}</value></data>
+  <data name="OneScreenOnly" xml:space="preserve"><value>Only one screen is connected</value></data>
+  <data name="ScreenMovesButton" xml:space="preserve"><value>Swap screens…</value></data>
+  <data name="IconSpacingHorizontal" xml:space="preserve"><value>Icon spacing (across)</value></data>
+  <data name="IconSpacingVertical" xml:space="preserve"><value>Icon spacing (down)</value></data>
+  <data name="ResetButton" xml:space="preserve"><value>Reset</value></data>
+  <data name="IconSpacingHint" xml:space="preserve"><value>Windows' own setting: it applies to every desktop icon and stays without Jardines. Ctrl + mouse wheel over the desktop or a garden changes the icon size.</value></data>
+  <data name="QuickHideHeading" xml:space="preserve"><value>Quick-hide and peek</value></data>
+  <data name="QuickHideKeepsLoose" xml:space="preserve"><value>Quick-hide leaves loose icons on the desktop (it hides the gardens and their icons)</value></data>
+  <data name="HideWhenNotInUse" xml:space="preserve"><value>Hide gardens and icons whenever the desktop isn't in use (click the desktop to see them)</value></data>
+  <data name="PeekTaskbarButton" xml:space="preserve"><value>Peek button on the taskbar</value></data>
+  <data name="PeekTaskbarTitle" xml:space="preserve"><value>Peek at gardens</value></data>
 </root>

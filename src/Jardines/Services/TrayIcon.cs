@@ -227,6 +227,7 @@ public sealed class TrayIcon : IDisposable
         {
             if (Confirm(Loc.Get("ConfirmForgetLayouts"))) _manager.ForgetOtherDisplayLayouts();
         });
+        AddScreenMoves(displays, _manager);
 
         menu.Items.Add(new Separator());
         var language = Sub(menu, Loc.Get("Language"));
@@ -240,6 +241,27 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(new Separator());
         Add(menu, Loc.Get("Exit"), () => Application.Current.Shutdown());
         return menu;
+    }
+
+    /// <summary>"Swap screens 1 and 2", "Move everything from screen 1 to screen 2"… (with more than one screen).</summary>
+    internal static void AddScreenMoves(ItemsControl menu, GardenManager manager)
+    {
+        var count = manager.Display.Monitors.Count;
+        if (count < 2) return;
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        for (var a = 0; a < count; a++)
+            for (var b = a + 1; b < count; b++)
+            {
+                var (from, to) = (a, b);
+                Add(menu, Loc.Format("SwapScreens", from + 1, to + 1), () => manager.MoveScreen(from, to, swap: true));
+            }
+        for (var a = 0; a < count; a++)
+            for (var b = 0; b < count; b++)
+            {
+                if (a == b) continue;
+                var (from, to) = (a, b);
+                Add(menu, Loc.Format("MoveScreen", from + 1, to + 1), () => manager.MoveScreen(from, to, swap: false));
+            }
     }
 
     private static MenuItem Sub(ItemsControl parent, string header)

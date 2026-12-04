@@ -144,15 +144,15 @@ Fences behavior is one setting away.
 - [x] Hide shortcut arrows and sync badges on icons in gardens: drawn icons never had them; real
   icons can be covered with a clean copy (Settings → General)
 
-### v0.14: organization extras
-- [ ] **Rules on shortcut targets:** match `.lnk`, `.url` and `.website` files by what they point to
+### v0.14: organization extras (done in v0.14.0)
+- [x] **Rules on shortcut targets:** match `.lnk`, `.url` and `.website` files by what they point to
   (e.g. every Steam game), and exact-name rules
-- [ ] **Sort by times opened** (counted by Jardines when items are opened from gardens, peek or search)
-- [ ] **Auto roll-up when docked:** a garden snapped to a screen edge rolls up until hovered
-- [ ] **Quick-hide options:** leave loose icons visible; hide icons whenever the desktop isn't in use
-- [ ] **Swap screens:** move every garden and loose icon from one monitor to another (or swap two)
-- [ ] **Desktop icon spacing**, and Ctrl + mouse wheel over the desktop or a garden to change icon size
-- [ ] **Peek button** in the tray menu and as an optional taskbar button
+- [x] **Sort by times opened** (counted by Jardines when items are opened from gardens, peek or search)
+- [x] **Auto roll-up when docked:** a garden snapped to a screen edge rolls up until hovered
+- [x] **Quick-hide options:** leave loose icons visible; hide icons whenever the desktop isn't in use
+- [x] **Swap screens:** move every garden and loose icon from one monitor to another (or swap two)
+- [x] **Desktop icon spacing**, and Ctrl + mouse wheel over the desktop or a garden to change icon size
+- [x] **Peek button** in the tray menu and as an optional taskbar button
 
 ### v0.15: safety net and reach
 - [ ] **Automatic backups** of the settings (kept for a few days, restorable from Settings)

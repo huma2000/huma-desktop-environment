@@ -296,6 +296,7 @@ public partial class GardenWindow : Window
         ApplyTitle();
         ApplyLock();
         ApplyRollState();
+        UpdateDocked();
         if (_collapsedView) Height = VisibleHeightDip;
         if (IsPortal && !Model.BrowseInPlace) GoHome();
         UpdatePortalChrome();
@@ -360,6 +361,7 @@ public partial class GardenWindow : Window
                 // The user finished moving or resizing: remember it for the current display setup.
                 if (!_collapsedView) ExpandedHeight = ActualHeight;
                 _manager.OnGardenArrangedByUser(this);
+                UpdateDocked();
                 break;
             case WM_WINDOWPOSCHANGING:
             {
@@ -514,6 +516,7 @@ public partial class GardenWindow : Window
         // The user finished moving or resizing: remember it for the current display setup.
         if (!_collapsedView && GetWindowRect(Hwnd, out var now)) ExpandedHeight = now.Height / Scale;
         _manager.OnGardenArrangedByUser(this);
+        UpdateDocked();
     }
 
     /// <summary>
@@ -1077,7 +1080,7 @@ public partial class GardenWindow : Window
     /// <summary>Draws attention to an item found by search: opens the garden, selects the item, flashes the frame.</summary>
     public void Reveal(string item)
     {
-        if (Model.IsRolledUp && !_hoverExpanded) ExpandHover(); // stays open until the mouse has been and gone
+        if (RollsUp && !_hoverExpanded) ExpandHover(); // stays open until the mouse has been and gone
         Flash();
         if (!DrawsItemsNow) return;
         if (IsPortal && Path.GetDirectoryName(item) is { } folder && Model.PortalPath is { } root && PortalBrowsing.IsInside(root, folder))
@@ -1140,9 +1143,42 @@ public partial class GardenWindow : Window
 
     // ------------------------------------------------------------ roll-up
 
+    /// <summary>Docked to a screen edge with "roll up when docked" on: rolled up until the mouse is over it.</summary>
+    private bool _docked;
+
+    /// <summary>Rolled up right now: by the user, or by itself while docked.</summary>
+    private bool RollsUp => Model.IsRolledUp || _docked;
+
+    /// <summary>
+    /// Checks whether the garden touches an edge of its screen's work area (where snapping puts it),
+    /// for "roll up when docked". Call after it was moved, resized or placed.
+    /// </summary>
+    public void UpdateDocked()
+    {
+        var docked = Model.RollUpWhenDocked && !_closed && TouchesScreenEdge();
+        if (docked == _docked) return;
+        _docked = docked;
+        // Just dropped at the edge with the mouse still on it: stay open until the mouse leaves.
+        if (docked && IsMouseOver) _hoverExpanded = true;
+        ApplyRollState();
+    }
+
+    private bool TouchesScreenEdge()
+    {
+        if (GardenRectPx is not { } r) return false;
+        // The garden as it is when open (rolled up, only its title is there).
+        r.Bottom = r.Top + (int)Math.Round((ExpandedHeight - 2 * HitFrameDip) * Scale);
+        var work = _manager.Display.FromRect(r).Work;
+        // Placed from its saved spot, the window (with its invisible frame) is kept on the screen,
+        // so a docked garden's edge can be a frame's width from the screen's edge.
+        var near = (int)Math.Round((HitFrameDip + 2) * Scale);
+        return Math.Abs(r.Left - work.Left) <= near || Math.Abs(r.Right - work.Right) <= near
+            || Math.Abs(r.Top - work.Top) <= near || Math.Abs(r.Bottom - work.Bottom) <= near;
+    }
+
     private void ApplyRollState()
     {
-        var collapsed = Model.IsRolledUp && !_hoverExpanded && !_peeking;
+        var collapsed = RollsUp && !_hoverExpanded && !_peeking;
         var changed = collapsed != _collapsedView;
         _collapsedView = collapsed;
         Body.Visibility = _collapsedView ? Visibility.Collapsed : Visibility.Visible;
@@ -1152,6 +1188,13 @@ public partial class GardenWindow : Window
         // A standard garden's icons are parked while it's rolled up: lay them out right away rather
         // than leave them floating below the title bar until the next look at the desktop.
         if (changed && _constructed && !IsPortal) _manager.RequestLayout(Model);
+    }
+
+    public void SetRollUpWhenDocked(bool on)
+    {
+        Model.RollUpWhenDocked = on;
+        UpdateDocked();
+        _manager.RequestSave();
     }
 
     private void ToggleRoll()
@@ -1166,7 +1209,7 @@ public partial class GardenWindow : Window
 
     private void ExpandHover()
     {
-        if (!Model.IsRolledUp || _hoverExpanded) return;
+        if (!RollsUp || _hoverExpanded) return;
         _hoverExpanded = true;
         // Peeking from the title: keep a hidden title unfolded while the mouse is on it.
         if (Model.HideTitle && TitleBar.IsMouseOver) _titleUnfolded = true;
@@ -1189,7 +1232,9 @@ public partial class GardenWindow : Window
         _returnHome?.Stop();
         _hoverOutsideTicks = 0;
         var shortcuts = _manager.Config.Shortcuts;
-        if (!shortcuts.HoverOpensRolledUp || !Model.IsRolledUp || _hoverExpanded) return;
+        if (!RollsUp || _hoverExpanded) return;
+        // A garden that rolls up by itself while docked always opens on hover: that's the point of it.
+        if (!shortcuts.HoverOpensRolledUp && !_docked) return;
         if (shortcuts.HoverDelayMs <= 0)
         {
             ExpandHover();
@@ -1313,6 +1358,37 @@ public partial class GardenWindow : Window
     }
 
     private void ScrollTrack_MouseUp(object sender, MouseButtonEventArgs e) => ScrollTrack.ReleaseMouseCapture();
+
+    private int _sizeWheel;
+
+    /// <summary>
+    /// Ctrl + wheel changes the icon size, as on the desktop: a garden that draws its icons changes
+    /// its own (icon view), one that holds real desktop icons changes the desktop's.
+    /// </summary>
+    protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control)
+        {
+            base.OnPreviewMouseWheel(e);
+            return;
+        }
+        e.Handled = true;
+        if (!DrawsItemsNow)
+        {
+            _manager.DesktopSizeWheel(e.Delta);
+            return;
+        }
+        if (CurrentView.View != PortalView.Icons) return;
+        _sizeWheel += e.Delta;
+        var notches = _sizeWheel / 120; // touchpads send small steps
+        if (notches == 0) return;
+        _sizeWheel -= notches * 120;
+        var sizes = GardenOptions.IconSizes.Select(s => s.Value).ToArray();
+        var current = CurrentView.IconSize;
+        var index = Array.IndexOf(sizes, sizes.OrderBy(s => Math.Abs(s - current)).First());
+        var next = sizes[Math.Clamp(index + Math.Sign(notches), 0, sizes.Length - 1)];
+        if (next != current) SetFolderView(iconSize: next);
+    }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
@@ -1744,7 +1820,7 @@ public partial class GardenWindow : Window
     private void OpenSearch()
     {
         if (!IsPortal) return;
-        if (Model.IsRolledUp && !_hoverExpanded) ExpandHover();
+        if (RollsUp && !_hoverExpanded) ExpandHover();
         // In the title's colors, on a light or dark wash that reads on the garden.
         var fg = (TitleText.Foreground as SolidColorBrush)?.Color ?? Colors.White;
         SearchBox.Foreground = new SolidColorBrush(fg);
@@ -2126,6 +2202,7 @@ public partial class GardenWindow : Window
     /// <summary>Opens an item: a folder in a portal that browses in place opens right there.</summary>
     private void OpenItem(string path)
     {
+        _manager.CountOpen(path);
         if (BrowsesInPlace && Directory.Exists(path)) NavigateTo(path);
         else Open(path);
     }
@@ -2198,7 +2275,7 @@ public partial class GardenWindow : Window
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 return;
             }
-            Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(Open); });
+            Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(p => { _manager.CountOpen(p); Open(p); }); });
             if (BrowsesInPlace && Directory.Exists(item.Path))
                 Add(menu, Loc.Get("OpenInExplorer"), () => Open(item.Path));
             Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
@@ -2220,6 +2297,7 @@ public partial class GardenWindow : Window
         }
 
         Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
+        Add(menu, Loc.Get("RollUpWhenDocked"), () => SetRollUpWhenDocked(!Model.RollUpWhenDocked), Model.RollUpWhenDocked);
         Add(menu, Loc.Get("LockGarden"), ToggleLock, Model.Locked);
         if (IsPortal)
         {

@@ -35,7 +35,15 @@ public static class IconParking
     /// </summary>
     /// <param name="keepClear">Screen areas to avoid (e.g. gardens that stay on screen).</param>
     public static List<(IntPtr Pidl, POINT At)> PlanRescue(
-        IconSnapshot snap, DisplaySetup display, IReadOnlyList<(DesktopIcon Icon, POINT AnchorPx)> icons, IReadOnlyList<RECT> keepClear)
+        IconSnapshot snap, DisplaySetup display, IReadOnlyList<(DesktopIcon Icon, POINT AnchorPx)> icons, IReadOnlyList<RECT> keepClear) =>
+        PlanMoves(snap, icons.Select(i => (i.Icon, i.AnchorPx, display.Monitors)).ToList(), keepClear);
+
+    /// <summary>
+    /// Like <see cref="PlanRescue"/>, but each icon only takes a cell on the screens given for it
+    /// (moving icons to another screen must not spill back onto the one they leave).
+    /// </summary>
+    public static List<(IntPtr Pidl, POINT At)> PlanMoves(
+        IconSnapshot snap, IReadOnlyList<(DesktopIcon Icon, POINT AnchorPx, IReadOnlyList<MonitorInfo> Onto)> icons, IReadOnlyList<RECT> keepClear)
     {
         var moves = new List<(IntPtr, POINT)>();
         if (icons.Count == 0 || snap.Spacing.X <= 0 || snap.Spacing.Y <= 0) return moves;
@@ -43,10 +51,10 @@ public static class IconParking
         var moving = icons.Select(i => i.Icon.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var occupied = snap.Icons.Where(i => !moving.Contains(i.Name)).Select(i => Cell(snap, i.Position)).ToList();
 
-        foreach (var (icon, anchor) in icons)
+        foreach (var (icon, anchor, onto) in icons)
         {
             var from = new POINT(anchor.X - snap.Origin.X, anchor.Y - snap.Origin.Y);
-            if (FreeCells.Find(from, snap.Spacing, p => Cell(snap, p), display.Monitors, keepClear, occupied, firstRing: 0) is not { } at)
+            if (FreeCells.Find(from, snap.Spacing, p => Cell(snap, p), onto, keepClear, occupied, firstRing: 0) is not { } at)
                 continue;
             moves.Add((icon.Pidl, at));
             occupied.Add(Cell(snap, at));

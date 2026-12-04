@@ -9,12 +9,13 @@ namespace Jardines.Services;
 /// </summary>
 public sealed class DesktopHitTest
 {
-    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), Array.Empty<(Guid, RECT)>(), hidden: false, peeking: false);
+    public static readonly DesktopHitTest Empty = new(Array.Empty<RECT>(), Array.Empty<RECT>(), Array.Empty<(Guid, RECT)>(), hidden: false, iconsHidden: false, peeking: false);
 
     private readonly RECT[] _icons;
     private readonly RECT[] _gardens;
     private readonly (Guid Garden, RECT Body)[] _scrollables;
     private readonly bool _hidden;
+    private readonly bool _iconsHidden;
 
     /// <summary>Gardens are peeking above all windows: a click anywhere else ends it.</summary>
     public bool Peeking { get; }
@@ -22,22 +23,25 @@ public sealed class DesktopHitTest
     /// <param name="icons">Icon cells.</param>
     /// <param name="gardens">Visible garden windows, including their resize frames.</param>
     /// <param name="scrollables">Bodies of gardens that scroll (the mouse wheel over them scrolls).</param>
-    /// <param name="hidden">Quick-hide has the gardens and icons hidden.</param>
+    /// <param name="hidden">Quick-hide has the gardens hidden.</param>
+    /// <param name="iconsHidden">... and the desktop icons too (unless it leaves loose icons visible).</param>
     /// <param name="peeking">Gardens are peeking above all windows.</param>
-    public DesktopHitTest(RECT[] icons, RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden, bool peeking)
+    public DesktopHitTest(RECT[] icons, RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden, bool iconsHidden, bool peeking)
     {
         _icons = icons;
         _gardens = gardens;
         _scrollables = scrollables;
         _hidden = hidden;
+        _iconsHidden = iconsHidden;
         Peeking = peeking;
     }
 
-    public DesktopHitTest WithGardens(RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden) => new(_icons, gardens, scrollables, hidden, Peeking);
+    public DesktopHitTest WithGardens(RECT[] gardens, (Guid, RECT)[] scrollables, bool hidden, bool iconsHidden) =>
+        new(_icons, gardens, scrollables, hidden, iconsHidden, Peeking);
 
-    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _scrollables, _hidden, Peeking);
+    public DesktopHitTest WithIcons(RECT[] icons) => new(icons, _gardens, _scrollables, _hidden, _iconsHidden, Peeking);
 
-    public DesktopHitTest WithPeeking(bool peeking) => new(_icons, _gardens, _scrollables, _hidden, peeking);
+    public DesktopHitTest WithPeeking(bool peeking) => new(_icons, _gardens, _scrollables, _hidden, _iconsHidden, peeking);
 
     /// <summary>Is this point on a garden (including its resize frame)?</summary>
     public bool IsInGarden(POINT p) => Any(_gardens, p);
@@ -52,7 +56,7 @@ public sealed class DesktopHitTest
     }
 
     /// <summary>Is there a desktop icon under this point?</summary>
-    public bool IsIconAt(POINT p) => !_hidden && Any(_icons, p);
+    public bool IsIconAt(POINT p) => !_iconsHidden && Any(_icons, p);
 
     /// <summary>Can a garden be drawn starting here: empty desktop, outside every garden?</summary>
     public bool CanDrawAt(POINT p) => !_hidden && !Any(_icons, p) && !Any(_gardens, p);

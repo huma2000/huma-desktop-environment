@@ -10,12 +10,14 @@ public static class RuleEngine
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(200);
 
     /// <summary>What rules look at, read once per item.</summary>
-    public sealed record Facts(string Name, bool IsFolder, long SizeBytes, DateTime Modified)
+    /// <param name="Target">What a shortcut points to (see <see cref="Native.ShortcutTarget"/>); null for other items, or when no rule needs it.</param>
+    public sealed record Facts(string Name, bool IsFolder, long SizeBytes, DateTime Modified, string? Target = null)
     {
         public string Extension => IsFolder ? "" : Path.GetExtension(Name).ToLowerInvariant();
     }
 
-    public static Facts? Read(string path)
+    /// <param name="withTarget">Also read what a shortcut points to (only rules on targets need it).</param>
+    public static Facts? Read(string path, bool withTarget = false)
     {
         try
         {
@@ -24,7 +26,8 @@ public static class RuleEngine
             if (File.Exists(path))
             {
                 var info = new FileInfo(path);
-                return new Facts(info.Name, false, info.Length, info.LastWriteTime);
+                var target = withTarget && Native.ShortcutTarget.IsShortcut(path) ? Native.ShortcutTarget.Read(path) : null;
+                return new Facts(info.Name, false, info.Length, info.LastWriteTime, target);
             }
         }
         catch
@@ -37,7 +40,8 @@ public static class RuleEngine
     /// <summary>A rule needs at least one real condition; "any item" alone would swallow the desktop.</summary>
     public static bool HasConditions(SortRule r) =>
         r.Kind != RuleKind.Any || r.Extensions.Count > 0 || !string.IsNullOrWhiteSpace(r.NamePattern) ||
-        !string.IsNullOrWhiteSpace(r.Regex) || r.MinSizeKB is not null || r.MaxSizeKB is not null ||
+        !string.IsNullOrWhiteSpace(r.Regex) || !string.IsNullOrWhiteSpace(r.ExactNames) ||
+        !string.IsNullOrWhiteSpace(r.TargetPattern) || r.MinSizeKB is not null || r.MaxSizeKB is not null ||
         r.ModifiedWithinDays is not null || r.OlderThanDays is not null;
 
     public static bool Matches(SortRule r, Facts f, DateTime now)
@@ -49,6 +53,8 @@ public static class RuleEngine
         if (r.Extensions.Count > 0 && !r.Extensions.Contains(f.Extension, StringComparer.OrdinalIgnoreCase)) return false;
         if (!string.IsNullOrWhiteSpace(r.NamePattern) && !MatchesWildcards(r.NamePattern, f.Name)) return false;
         if (!string.IsNullOrWhiteSpace(r.Regex) && !MatchesRegex(r.Regex, f.Name)) return false;
+        if (!string.IsNullOrWhiteSpace(r.ExactNames) && !MatchesExactName(r.ExactNames, f.Name)) return false;
+        if (!string.IsNullOrWhiteSpace(r.TargetPattern) && (f.Target is null || !MatchesWildcards(r.TargetPattern, f.Target))) return false;
 
         // Size limits only make sense for files.
         if ((r.MinSizeKB is not null || r.MaxSizeKB is not null) && f.IsFolder) return false;
@@ -64,6 +70,20 @@ public static class RuleEngine
     /// <summary>The first enabled rule (in priority order) that matches and whose garden still exists.</summary>
     public static SortRule? FirstMatch(IEnumerable<SortRule> rules, Facts f, DateTime now, Func<Guid, bool> gardenExists) =>
         rules.FirstOrDefault(r => gardenExists(r.Garden) && Matches(r, f, now));
+
+    /// <summary>Whether any rule that is on looks at shortcut targets (reading them costs a little).</summary>
+    public static bool NeedsTargets(IEnumerable<SortRule> rules) =>
+        rules.Any(r => r.Enabled && !string.IsNullOrWhiteSpace(r.TargetPattern));
+
+    /// <summary>"Notes.txt;Steam": the whole name, or the name without its extension, ignoring case.</summary>
+    public static bool MatchesExactName(string names, string name)
+    {
+        var bare = Path.GetFileNameWithoutExtension(name);
+        foreach (var n in names.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase) || string.Equals(n, bare, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
 
     /// <summary>"invoice*;*report*" — any of the patterns, against the whole name, ignoring case.</summary>
     public static bool MatchesWildcards(string patterns, string name)
@@ -133,6 +153,8 @@ public static class RuleEngine
         if (r.Extensions.Count > 0) parts.Add(string.Join(" ", r.Extensions));
         if (!string.IsNullOrWhiteSpace(r.NamePattern)) parts.Add($"\"{r.NamePattern}\"");
         if (!string.IsNullOrWhiteSpace(r.Regex)) parts.Add($"/{r.Regex}/");
+        if (!string.IsNullOrWhiteSpace(r.ExactNames)) parts.Add(Loc.Format("RuleExactShort", r.ExactNames));
+        if (!string.IsNullOrWhiteSpace(r.TargetPattern)) parts.Add(Loc.Format("RuleTargetShort", r.TargetPattern));
         if (r.MinSizeKB is { } min) parts.Add($"≥ {FormatKB(min)}");
         if (r.MaxSizeKB is { } max) parts.Add($"≤ {FormatKB(max)}");
         if (r.ModifiedWithinDays is { } within) parts.Add(Loc.Format("RuleWithinDaysShort", within));

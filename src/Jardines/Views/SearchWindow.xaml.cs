@@ -203,6 +203,7 @@ public partial class SearchWindow : Window
     {
         var path = r.Entry.Path.StartsWith("::", StringComparison.Ordinal) ? "shell:" + r.Entry.Path : r.Entry.Path;
         if (!_closing) Close();
+        _manager.CountOpen(r.Entry.Path);
         try { Launch.Open(path); }
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }

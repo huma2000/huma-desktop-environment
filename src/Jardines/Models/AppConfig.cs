@@ -125,6 +125,8 @@ public sealed class GardenModel
     /// parked off screen meanwhile (see <c>IconParking</c>).
     /// </summary>
     public bool IsRolledUp { get; set; }
+    /// <summary>Rolls up by itself while it touches a screen edge, and opens while the mouse is over it.</summary>
+    public bool RollUpWhenDocked { get; set; }
 
     /// <summary>Standard gardens: grow or scroll when the icons don't fit.</summary>
     public GardenOverflow Overflow { get; set; } = GardenOverflow.Grow;
@@ -326,6 +328,13 @@ public sealed class SortRule
     public string? NamePattern { get; set; }
     /// <summary>A regular expression on the name (case-insensitive).</summary>
     public string? Regex { get; set; }
+    /// <summary>Exact names separated by ";" (any case; the extension may be left out: "Steam" matches "Steam.lnk").</summary>
+    public string? ExactNames { get; set; }
+    /// <summary>
+    /// Wildcard patterns, separated by ";", on what a shortcut points to: the program or file of a .lnk
+    /// (with its arguments) or the address of a .url/.website (e.g. "steam://*"). Only shortcuts match.
+    /// </summary>
+    public string? TargetPattern { get; set; }
     public long? MinSizeKB { get; set; }
     public long? MaxSizeKB { get; set; }
     /// <summary>Last modified at most this many days ago.</summary>
@@ -436,6 +445,16 @@ public sealed class AppConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? DrawToCreate { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public HotkeySettings? Hotkeys { get; set; }
 
+    /// <summary>Quick-hide hides the gardens and their icons, but leaves loose icons on the desktop.</summary>
+    public bool QuickHideKeepsLooseIcons { get; set; }
+    /// <summary>Quick-hide comes on whenever the desktop isn't in use, and goes off while it is (it has the focus).</summary>
+    public bool HideWhenDesktopNotInUse { get; set; }
+    /// <summary>A "Peek" button on the taskbar shows the gardens above all windows.</summary>
+    public bool PeekTaskbarButton { get; set; }
+
+    /// <summary>How often each item was opened from a garden, peek or search (for "sort by times opened"). Keyed by path.</summary>
+    public Dictionary<string, int> OpenCounts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Loose icons a garden is moved or resized over are moved out of its way.</summary>
     public bool PushIconsAside { get; set; } = true;
 
@@ -501,6 +520,8 @@ public sealed class AppConfig
         Shortcuts.HoverDelayMs = Math.Clamp(Shortcuts.HoverDelayMs, 0, 3000);
         IconTint ??= new IconTintSettings();
         IconTint.Strength = Math.Clamp(IconTint.Strength, 0, 1);
+        // Read from a file, the dictionary compares names case-sensitively: paths don't.
+        OpenCounts = Services.OpenCounts.Clean(OpenCounts);
         MigrateShortcuts();
         foreach (var g in Gardens)
         {

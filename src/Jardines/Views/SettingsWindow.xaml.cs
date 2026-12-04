@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
+using Jardines.Native;
 using Jardines.Models;
 using Jardines.Services;
 
@@ -109,6 +111,14 @@ public partial class SettingsWindow : Window
         L_DesktopIconSize.Text = Loc.Get("DesktopIconSize");
         T_DesktopIconSizeHint.Text = Loc.Get("DesktopIconSizeHint");
         PushAsideBox.Content = Loc.Get("PushIconsAside");
+        L_SpacingH.Text = Loc.Get("IconSpacingHorizontal");
+        L_SpacingV.Text = Loc.Get("IconSpacingVertical");
+        SpacingResetButton.Content = Loc.Get("ResetButton");
+        T_SpacingHint.Text = Loc.Get("IconSpacingHint");
+        H_QuickHide.Text = Loc.Get("QuickHideHeading");
+        QuickHideLooseBox.Content = Loc.Get("QuickHideKeepsLoose");
+        AutoHideBox.Content = Loc.Get("HideWhenNotInUse");
+        PeekTaskbarBox.Content = Loc.Get("PeekTaskbarButton");
         H_Snapping.Text = Loc.Get("SnappingMenu");
         SnapEdgesBox.Content = Loc.Get("SnapToEdges");
         SnapGardensBox.Content = Loc.Get("SnapToGardens");
@@ -122,6 +132,7 @@ public partial class SettingsWindow : Window
         L_Folder.Text = Loc.Get("PortalFolder");
         OpenFolderButton.Content = Loc.Get("OpenFolder");
         RolledUpBox.Content = Loc.Get("RolledUpSetting");
+        DockRollBox.Content = Loc.Get("RollUpWhenDocked");
         LockedBox.Content = Loc.Get("LockGarden");
         L_IconStyle.Text = Loc.Get("IconStyleMenu");
         T_IconStyleHint.Text = Loc.Get("IconStyleHint");
@@ -179,6 +190,7 @@ public partial class SettingsWindow : Window
         SaveSnapshotButton.Content = Loc.Get("SaveSnapshot");
         RestoreSnapshotButton.Content = Loc.Get("RestoreButton");
         H_Displays.Text = Loc.Get("DisplayLayouts");
+        ScreenMovesButton.Content = Loc.Get("ScreenMovesButton");
         ReapplyLayoutButton.Content = Loc.Get("ReapplyLayout");
         ForgetLayoutsButton.Content = Loc.Get("ForgetLayouts");
         OpenSettingsFolderButton.Content = Loc.Get("OpenSettingsFolder");
@@ -192,6 +204,8 @@ public partial class SettingsWindow : Window
         SortNameButton.Tag = GardenSort.Name;
         SortTypeButton.Tag = GardenSort.Type;
         SortDateButton.Tag = GardenSort.Date;
+        SortOpenedButton.Content = Loc.Get("SortByOpened");
+        SortOpenedButton.Tag = GardenSort.TimesOpened;
         L_TitleOpacity.Text = Loc.Get("TitleOpacity");
         TitleOpacityAutoBox.Content = Loc.Get("Automatic");
 
@@ -224,6 +238,9 @@ public partial class SettingsWindow : Window
         L_RuleExtensions.Text = Loc.Get("RuleExtensions");
         L_RulePattern.Text = Loc.Get("RuleNamePattern");
         T_RulePatternHint.Text = Loc.Get("RuleNamePatternHint");
+        L_RuleExact.Text = Loc.Get("RuleExactNames");
+        L_RuleTarget.Text = Loc.Get("RuleTarget");
+        T_RuleTargetHint.Text = Loc.Get("RuleTargetHint");
         L_RuleRegex.Text = Loc.Get("RuleRegex");
         L_RuleSize.Text = Loc.Get("RuleSize");
         L_RuleDate.Text = Loc.Get("RuleModified");
@@ -251,6 +268,10 @@ public partial class SettingsWindow : Window
         Select(DesktopIconSizeBox, _manager.DesktopIconSize);
 
         PushAsideBox.IsChecked = c.PushIconsAside;
+        LoadSpacing();
+        QuickHideLooseBox.IsChecked = c.QuickHideKeepsLooseIcons;
+        AutoHideBox.IsChecked = c.HideWhenDesktopNotInUse;
+        PeekTaskbarBox.IsChecked = c.PeekTaskbarButton;
         SnapEdgesBox.IsChecked = c.SnapToEdges;
         SnapGardensBox.IsChecked = c.SnapToGardens;
         SnapGridBox.IsChecked = c.SnapToGrid;
@@ -334,6 +355,15 @@ public partial class SettingsWindow : Window
         LoadGeneral();
         RefreshGardenList(null);
         LoadRules(null);
+    }
+
+    /// <summary>Swap screens / move everything to another screen, as a menu under the button.</summary>
+    private void OnScreenMoves(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = ScreenMovesButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        TrayIcon.AddScreenMoves(menu, _manager);
+        if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Header = Loc.Get("OneScreenOnly"), IsEnabled = false });
+        menu.IsOpen = true;
     }
 
     private void OnReapplyLayout(object sender, RoutedEventArgs e)
@@ -428,6 +458,15 @@ public partial class SettingsWindow : Window
         if (DesktopIconSizeBox.SelectedItem is ComboBoxItem { Tag: int size } && size != _manager.DesktopIconSize) _manager.SetDesktopIconSize(size);
 
         c.PushIconsAside = PushAsideBox.IsChecked == true;
+        if ((QuickHideLooseBox.IsChecked == true) != c.QuickHideKeepsLooseIcons)
+        {
+            c.QuickHideKeepsLooseIcons = QuickHideLooseBox.IsChecked == true;
+            if (_manager.GardensHidden) _manager.SetGardensHidden(true); // hidden now: switch to the new way
+        }
+        c.HideWhenDesktopNotInUse = AutoHideBox.IsChecked == true;
+        _manager.ApplyAutoHide();
+        c.PeekTaskbarButton = PeekTaskbarBox.IsChecked == true;
+        PeekTaskbarButton.Apply(_manager);
         c.SnapToEdges = SnapEdgesBox.IsChecked == true;
         c.SnapToGardens = SnapGardensBox.IsChecked == true;
         c.SnapToGrid = SnapGridBox.IsChecked == true;
@@ -435,6 +474,47 @@ public partial class SettingsWindow : Window
         c.WheelSwitchesPages = WheelPagesBox.IsChecked == true;
         GridSizeText.Text = $"{c.GridSize}";
         _manager.RequestSave();
+    }
+
+    // ------------------------------------------------------------ desktop icon spacing
+
+    private DispatcherTimer? _spacingTimer;
+
+    private void LoadSpacing()
+    {
+        var was = _loading;
+        _loading = true;
+        var (h, v) = _manager.IconSpacingNow ?? (IconSpacing.Default, IconSpacing.Default);
+        SpacingHSlider.Value = Math.Clamp(h, IconSpacing.Min, IconSpacing.Max);
+        SpacingVSlider.Value = Math.Clamp(v, IconSpacing.Min, IconSpacing.Max);
+        SpacingHText.Text = $"{SpacingHSlider.Value:0}";
+        SpacingVText.Text = $"{SpacingVSlider.Value:0}";
+        _loading = was;
+    }
+
+    /// <summary>Applied once the slider rests: every change makes the desktop lay its icons out again.</summary>
+    private void OnSpacingChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        SpacingHText.Text = $"{SpacingHSlider.Value:0}";
+        SpacingVText.Text = $"{SpacingVSlider.Value:0}";
+        if (_spacingTimer is null)
+        {
+            _spacingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+            _spacingTimer.Tick += (_, _) =>
+            {
+                _spacingTimer.Stop();
+                _manager.SetIconSpacing((int)SpacingHSlider.Value, (int)SpacingVSlider.Value);
+            };
+        }
+        _spacingTimer.Stop();
+        _spacingTimer.Start();
+    }
+
+    private void OnSpacingReset(object sender, RoutedEventArgs e)
+    {
+        _manager.SetIconSpacing(IconSpacing.Default, IconSpacing.Default);
+        LoadSpacing();
     }
 
     // ------------------------------------------------------------ looks (icon tint, loose icons)
@@ -533,6 +613,7 @@ public partial class SettingsWindow : Window
         ReturnHomeBox.IsChecked = g.ReturnHomeOnLeave;
         ReturnHomeBox.IsEnabled = g.BrowseInPlace;
         RolledUpBox.IsChecked = g.IsRolledUp;
+        DockRollBox.IsChecked = g.RollUpWhenDocked;
         LockedBox.IsChecked = g.Locked;
 
         foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, SortRow, TabsSection })
@@ -621,6 +702,7 @@ public partial class SettingsWindow : Window
         var wasRolledUp = g.IsRolledUp;
         g.IsRolledUp = RolledUpBox.IsChecked == true;
         if (wasRolledUp && !g.IsRolledUp && g.Kind == GardenKind.Standard) _manager.PushAsideSoon(g);
+        g.RollUpWhenDocked = DockRollBox.IsChecked == true;
         g.Locked = LockedBox.IsChecked == true;
         if (g.Kind == GardenKind.Portal)
         {
@@ -839,6 +921,8 @@ public partial class SettingsWindow : Window
         Select(RuleKindBox, r.Kind);
         RuleExtensionsBox.Text = string.Join(", ", r.Extensions);
         RulePatternBox.Text = r.NamePattern ?? "";
+        RuleExactBox.Text = r.ExactNames ?? "";
+        RuleTargetBox.Text = r.TargetPattern ?? "";
         RuleRegexBox.Text = r.Regex ?? "";
         RuleMinSizeBox.Text = r.MinSizeKB?.ToString() ?? "";
         RuleMaxSizeBox.Text = r.MaxSizeKB?.ToString() ?? "";
@@ -882,6 +966,8 @@ public partial class SettingsWindow : Window
         r.Extensions = GardenOptions.ParseRules(RuleExtensionsBox.Text).Where(x => x != "folder").ToList();
         r.NamePattern = string.IsNullOrWhiteSpace(RulePatternBox.Text) ? null : RulePatternBox.Text.Trim();
         r.Regex = string.IsNullOrWhiteSpace(RuleRegexBox.Text) ? null : RuleRegexBox.Text.Trim();
+        r.ExactNames = string.IsNullOrWhiteSpace(RuleExactBox.Text) ? null : RuleExactBox.Text.Trim();
+        r.TargetPattern = string.IsNullOrWhiteSpace(RuleTargetBox.Text) ? null : RuleTargetBox.Text.Trim();
         r.MinSizeKB = long.TryParse(RuleMinSizeBox.Text.Trim(), out var min) && min >= 0 ? min : null;
         r.MaxSizeKB = long.TryParse(RuleMaxSizeBox.Text.Trim(), out var max) && max >= 0 ? max : null;
         var days = int.TryParse(RuleDaysBox.Text.Trim(), out var d) && d >= 0 ? d : (int?)null;
