@@ -431,4 +431,36 @@ Tus archivos se quedan en la carpeta Escritorio. Solo sus iconos se colocan en l
 Antes se guardan los jardines actuales como instantánea de la disposición.</value></data>
   <data name="BackupRestored" xml:space="preserve"><value>Ajustes restaurados desde la copia del {0}.</value></data>
   <data name="SettingsRecovered" xml:space="preserve"><value>El archivo de ajustes estaba dañado, así que Jardines usó la copia del {0}. El archivo dañado se ha guardado en la carpeta de ajustes.</value></data>
+  <data name="ShortcutClickOpens" xml:space="preserve"><value>Hacer clic en el título de un jardín plegado lo abre para echar un vistazo</value></data>
+  <data name="QuickHideExceptions" xml:space="preserve"><value>La ocultación rápida deja estos</value></data>
+  <data name="QuickHideExceptionsHint" xml:space="preserve"><value>Nombres de los elementos que se quedan en el escritorio cuando se oculta todo, separados por ; con * como comodín. Por ejemplo: *.website; Papelera de reciclaje; Steam</value></data>
+  <data name="PeekBackground" xml:space="preserve"><value>Detrás de los jardines durante el vistazo</value></data>
+  <data name="PeekBackgroundNone" xml:space="preserve"><value>Las ventanas tal cual</value></data>
+  <data name="PeekBackgroundDim" xml:space="preserve"><value>Las ventanas oscurecidas</value></data>
+  <data name="PeekBackgroundBlur" xml:space="preserve"><value>Las ventanas desenfocadas</value></data>
+  <data name="AutoHideScrollbars" xml:space="preserve"><value>Mostrar las barras de desplazamiento solo con el ratón sobre el jardín</value></data>
+  <data name="DebugPackageMenu" xml:space="preserve"><value>Crear un paquete de depuración…</value></data>
+  <data name="DebugPackageConfirm" xml:space="preserve"><value>Esto crea un archivo zip en el escritorio con el registro de Jardines, sus ajustes (nombres de los jardines y rutas de sus elementos), lo que ve del escritorio y de las pantallas, y la versión de Windows.
+
+No se envía nada: adjunta el archivo a un informe de error si quieres.</value></data>
+  <data name="DebugPackageFailed" xml:space="preserve"><value>No se ha podido crear el paquete de depuración. El registro de la carpeta de configuración dice por qué.</value></data>
+  <data name="TabMenuTooltip" xml:space="preserve"><value>Clic para elegir una pestaña · doble clic para cambiar el nombre · suelta aquí iconos del escritorio para moverlos a esta pestaña</value></data>
+  <data name="TabStyleMenu" xml:space="preserve"><value>Estilo de las pestañas</value></data>
+  <data name="TabStyleFlat" xml:space="preserve"><value>Planas</value></data>
+  <data name="TabStyleSegmented" xml:space="preserve"><value>Segmentadas</value></data>
+  <data name="TabStyleRounded" xml:space="preserve"><value>Redondeadas</value></data>
+  <data name="TabStyleMenuOnly" xml:space="preserve"><value>Solo un menú</value></data>
+  <data name="RuleFromItemMenu" xml:space="preserve"><value>Poner siempre archivos como este en un jardín…</value></data>
+  <data name="RuleFromItemTitle" xml:space="preserve"><value>Poner siempre archivos como este en un jardín</value></data>
+  <data name="RuleFromItemFor" xml:space="preserve"><value>Como «{0}»</value></data>
+  <data name="RuleFromItemWhich" xml:space="preserve"><value>Qué elementos:</value></data>
+  <data name="RuleFromItemGarden" xml:space="preserve"><value>Ponerlos en:</value></data>
+  <data name="RuleFromItemSortOthers" xml:space="preserve"><value>Mover también los elementos que ya están en el escritorio y coinciden</value></data>
+  <data name="RuleLikeExtension" xml:space="preserve"><value>Todos los archivos {0}</value></data>
+  <data name="RuleLikeFolders" xml:space="preserve"><value>Todas las carpetas</value></data>
+  <data name="RuleLikeTarget" xml:space="preserve"><value>Accesos directos que abren {0}</value></data>
+  <data name="RuleLikeName" xml:space="preserve"><value>Solo los elementos llamados {0}</value></data>
+  <data name="DesktopMenuSettings" xml:space="preserve"><value>Configurar Jardines</value></data>
+  <data name="ShellMenuEntries" xml:space="preserve"><value>Añadir Jardines a los menús contextuales del escritorio</value></data>
+  <data name="ShellMenuEntriesHint" xml:space="preserve"><value>«Configurar Jardines» en el espacio vacío del escritorio y «Poner siempre archivos como este en un jardín…» en sus elementos. En Windows 11 están en Mostrar más opciones (o Mayús + clic derecho).</value></data>
 </root>

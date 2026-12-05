@@ -13,7 +13,7 @@
     <StartupObject>Jardines.Program</StartupObject>
     <!-- Made by tools/make_icon.ps1. Also used for the tray icon (loaded from the exe at the system's small-icon size). -->
     <ApplicationIcon>Assets\jardines.ico</ApplicationIcon>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <Product>Jardines</Product>
     <Description>Organize your Windows desktop icons into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

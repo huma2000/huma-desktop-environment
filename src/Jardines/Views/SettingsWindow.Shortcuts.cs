@@ -90,6 +90,7 @@ public partial class SettingsWindow
         p.Children.Add(Check("ShortcutHoverOpens", () => S.HoverOpensRolledUp, v => S.HoverOpensRolledUp = v));
         p.Children.Add(Row(Loc.Get("ShortcutHoverDelay"), Combo(new[] { 0, 200, 400, 700, 1000, 1500 }
             .Select(ms => (ms == 0 ? Loc.Get("HoverDelayNone") : Loc.Format("Milliseconds", ms), (object)ms)), S.HoverDelayMs, v => S.HoverDelayMs = (int)v)));
+        p.Children.Add(Check("ShortcutClickOpens", () => S.ClickOpensRolledUp, v => S.ClickOpensRolledUp = v));
 
         var reset = new Button { Content = Loc.Get("ResetShortcuts"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) };
         reset.Click += (_, _) =>

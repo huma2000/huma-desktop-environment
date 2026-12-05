@@ -431,4 +431,36 @@ Your files stay in your Desktop folder. Only their icons move into the gardens, 
 The current gardens are saved as a layout snapshot first.</value></data>
   <data name="BackupRestored" xml:space="preserve"><value>Settings restored from the backup from {0}.</value></data>
   <data name="SettingsRecovered" xml:space="preserve"><value>The settings file was damaged, so Jardines used the backup from {0}. The damaged file was kept in the settings folder.</value></data>
+  <data name="ShortcutClickOpens" xml:space="preserve"><value>Clicking a rolled-up garden's title opens it for a look</value></data>
+  <data name="QuickHideExceptions" xml:space="preserve"><value>Quick-hide leaves these</value></data>
+  <data name="QuickHideExceptionsHint" xml:space="preserve"><value>Names of items that stay on the desktop when everything is hidden, separated by ; with * as a wildcard. For example: *.website; Recycle Bin; Steam</value></data>
+  <data name="PeekBackground" xml:space="preserve"><value>Behind the gardens while peeking</value></data>
+  <data name="PeekBackgroundNone" xml:space="preserve"><value>The windows as they are</value></data>
+  <data name="PeekBackgroundDim" xml:space="preserve"><value>The windows dimmed</value></data>
+  <data name="PeekBackgroundBlur" xml:space="preserve"><value>The windows blurred</value></data>
+  <data name="AutoHideScrollbars" xml:space="preserve"><value>Show scrollbars only while the mouse is over a garden</value></data>
+  <data name="DebugPackageMenu" xml:space="preserve"><value>Create a debug package…</value></data>
+  <data name="DebugPackageConfirm" xml:space="preserve"><value>This puts a zip file on your desktop with Jardines' log, its settings (garden names and the paths of the items in them), what it sees of the desktop and your screens, and the Windows version.
+
+Nothing is sent anywhere: attach the file to a bug report if you want to.</value></data>
+  <data name="DebugPackageFailed" xml:space="preserve"><value>The debug package couldn't be created. The log in the settings folder says why.</value></data>
+  <data name="TabMenuTooltip" xml:space="preserve"><value>Click to choose a tab · double-click to rename · drop desktop icons here to move them into this tab</value></data>
+  <data name="TabStyleMenu" xml:space="preserve"><value>Tab style</value></data>
+  <data name="TabStyleFlat" xml:space="preserve"><value>Flat</value></data>
+  <data name="TabStyleSegmented" xml:space="preserve"><value>Segmented</value></data>
+  <data name="TabStyleRounded" xml:space="preserve"><value>Rounded</value></data>
+  <data name="TabStyleMenuOnly" xml:space="preserve"><value>Menu only</value></data>
+  <data name="RuleFromItemMenu" xml:space="preserve"><value>Always put files like this in a garden…</value></data>
+  <data name="RuleFromItemTitle" xml:space="preserve"><value>Always put files like this in a garden</value></data>
+  <data name="RuleFromItemFor" xml:space="preserve"><value>Like “{0}”</value></data>
+  <data name="RuleFromItemWhich" xml:space="preserve"><value>Which items:</value></data>
+  <data name="RuleFromItemGarden" xml:space="preserve"><value>Put them in:</value></data>
+  <data name="RuleFromItemSortOthers" xml:space="preserve"><value>Also move the matching items already on the desktop</value></data>
+  <data name="RuleLikeExtension" xml:space="preserve"><value>Every {0} file</value></data>
+  <data name="RuleLikeFolders" xml:space="preserve"><value>Every folder</value></data>
+  <data name="RuleLikeTarget" xml:space="preserve"><value>Shortcuts that open {0}</value></data>
+  <data name="RuleLikeName" xml:space="preserve"><value>Only items named {0}</value></data>
+  <data name="DesktopMenuSettings" xml:space="preserve"><value>Configure Jardines</value></data>
+  <data name="ShellMenuEntries" xml:space="preserve"><value>Add Jardines to the desktop's right-click menus</value></data>
+  <data name="ShellMenuEntriesHint" xml:space="preserve"><value>“Configure Jardines” on empty desktop space and “Always put files like this in a garden…” on desktop items. On Windows 11 they're under Show more options (or Shift + right-click).</value></data>
 </root>

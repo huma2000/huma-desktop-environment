@@ -343,6 +343,7 @@ public partial class GardenWindow : Window
 
         HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
         SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        Dispatcher.BeginInvoke(ApplyScrollbarHiding, DispatcherPriority.Loaded);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -367,10 +368,12 @@ public partial class GardenWindow : Window
             {
                 var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
                 var changed = false;
-                // Pin to the bottom of the z-order (just above the desktop that owns us).
-                if ((wp.flags & SWP_NOZORDER) == 0 && !_peeking)
+                // Pin to the bottom of the z-order (just above the desktop that owns us); while peeking,
+                // to the top: other programs (Explorer, as it rearranges the desktop's windows) would
+                // otherwise take all but one garden out of "topmost".
+                if ((wp.flags & SWP_NOZORDER) == 0 && wp.hwndInsertAfter != (_peeking ? HWND_TOPMOST : HWND_BOTTOM))
                 {
-                    wp.hwndInsertAfter = HWND_BOTTOM;
+                    wp.hwndInsertAfter = _peeking ? HWND_TOPMOST : HWND_BOTTOM;
                     changed = true;
                 }
                 // Moves and resizes from another thread or program (Win+arrow snapping, Snap
@@ -889,12 +892,18 @@ public partial class GardenWindow : Window
         if (!tabs) return;
 
         var fg = (TitleText.Foreground as SolidColorBrush)?.Color ?? Colors.White;
-        for (var i = 0; i < Model.Tabs.Count; i++)
+        var style = Model.TabStyle;
+        // "Menu only" shows just the tab that's shown; a click lists them all.
+        var shown = style == TabStyle.Menu ? new[] { Model.ActiveTab } : Enumerable.Range(0, Model.Tabs.Count).ToArray();
+        for (var n = 0; n < shown.Length; n++)
         {
+            var i = shown[n];
             var index = i;
             var active = i == Model.ActiveTab;
             // A tab with its own color shows it (stronger when it's the one shown), with text that reads on it.
-            Brush background = active ? new SolidColorBrush(Color.FromArgb(0x38, fg.R, fg.G, fg.B)) : Brushes.Transparent;
+            Brush background = active ? new SolidColorBrush(Color.FromArgb(0x38, fg.R, fg.G, fg.B))
+                : style == TabStyle.Rounded ? new SolidColorBrush(Color.FromArgb(0x14, fg.R, fg.G, fg.B))
+                : Brushes.Transparent;
             var text = TitleText.Foreground;
             var darkText = _darkText;
             if (Model.Tabs[i].Color is { } own)
@@ -907,15 +916,20 @@ public partial class GardenWindow : Window
             }
             var tab = new Border
             {
-                Padding = new Thickness(8, 1, 8, 2),
-                Margin = new Thickness(1, 0, 1, 0),
-                CornerRadius = new CornerRadius(4),
+                Padding = style == TabStyle.Rounded ? new Thickness(10, 1, 10, 2) : new Thickness(8, 1, 8, 2),
+                Margin = style switch
+                {
+                    TabStyle.Segmented => new Thickness(0),
+                    TabStyle.Rounded => new Thickness(2, 0, 2, 0),
+                    _ => new Thickness(1, 0, 1, 0),
+                },
+                CornerRadius = TabCorners(style, n, shown.Length),
                 Background = background,
                 AllowDrop = true,
-                ToolTip = Loc.Get("TabTooltip"),
+                ToolTip = Loc.Get(style == TabStyle.Menu ? "TabMenuTooltip" : "TabTooltip"),
                 Child = new TextBlock
                 {
-                    Text = GardenManager.TabName(Model, i),
+                    Text = GardenManager.TabName(Model, i) + (style == TabStyle.Menu ? "  ▾" : ""),
                     FontFamily = TitleText.FontFamily,
                     FontSize = Math.Max(9, TitleText.FontSize - 1),
                     FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
@@ -923,11 +937,21 @@ public partial class GardenWindow : Window
                     Effect = darkText ? null : new DropShadowEffect { ShadowDepth = 1, BlurRadius = 3, Opacity = 0.7 },
                 },
             };
+            if (style == TabStyle.Segmented)
+            {
+                // One bar: an outline around it, a thin line between its parts.
+                tab.BorderBrush = new SolidColorBrush(Color.FromArgb(0x60, fg.R, fg.G, fg.B));
+                tab.BorderThickness = new Thickness(n == 0 ? 1 : 0, 1, 1, 1);
+            }
             tab.MouseLeftButtonDown += (_, e) =>
             {
                 if (e.ClickCount == 2)
                 {
                     if (_manager.Config.Shortcuts.TabDoubleClick == TabDoubleClickAction.Rename) PromptRenameTab(index);
+                }
+                else if (style == TabStyle.Menu)
+                {
+                    OpenTabList(tab);
                 }
                 else
                 {
@@ -959,6 +983,28 @@ public partial class GardenWindow : Window
             };
             TabStrip.Children.Add(tab);
         }
+    }
+
+    private static CornerRadius TabCorners(TabStyle style, int position, int count) => style switch
+    {
+        TabStyle.Rounded => new CornerRadius(10),
+        // Only the bar's outer corners are round.
+        TabStyle.Segmented => new CornerRadius(position == 0 ? 4 : 0, position == count - 1 ? 4 : 0, position == count - 1 ? 4 : 0, position == 0 ? 4 : 0),
+        _ => new CornerRadius(4),
+    };
+
+    /// <summary>"Menu only" tabs: the list of tabs under the one shown; picking one shows it.</summary>
+    private void OpenTabList(FrameworkElement under)
+    {
+        var menu = new ContextMenu { PlacementTarget = under, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        for (var i = 0; i < Model.Tabs.Count; i++)
+        {
+            var index = i;
+            Add(menu, GardenManager.TabName(Model, i), () => _manager.SwitchTab(Model, index), i == Model.ActiveTab);
+        }
+        menu.Items.Add(new Separator());
+        Add(menu, Loc.Get("NewTabMenu"), PromptNewTab);
+        menu.IsOpen = true;
     }
 
     /// <summary>Dragging a tab: the tab strip has the mouse (see <see cref="BuildTabStrip"/>).</summary>
@@ -1026,6 +1072,13 @@ public partial class GardenWindow : Window
         menu.Items.Add(new Separator());
         Add(menu, Loc.Get("NewTabMenu"), PromptNewTab);
         return menu;
+    }
+
+    public void SetTabStyle(TabStyle style)
+    {
+        Model.TabStyle = style;
+        BuildTabStrip();
+        _manager.RequestSave();
     }
 
     /// <summary>The garden's tabs changed (switched, added, renamed, deleted).</summary>
@@ -1229,6 +1282,7 @@ public partial class GardenWindow : Window
     /// <summary>Hovering opens a rolled-up garden for a look, if the settings say so (after their delay).</summary>
     private void OnMouseEnterWindow(object sender, MouseEventArgs e)
     {
+        ShowScrollbarsWhileOver();
         _returnHome?.Stop();
         _hoverOutsideTicks = 0;
         var shortcuts = _manager.Config.Shortcuts;
@@ -1311,6 +1365,12 @@ public partial class GardenWindow : Window
             e.Handled = true;
             return;
         }
+        // "Click opens a rolled-up garden": open it for a look, and still let the title be dragged.
+        if (RollsUp && !_hoverExpanded && _manager.Config.Shortcuts.ClickOpensRolledUp)
+        {
+            _hoverDelay?.Stop();
+            ExpandHover();
+        }
         if (Model.Locked) return;
         BeginUserDrag(UserDrag.Move, 0);
         e.Handled = true;
@@ -1321,9 +1381,69 @@ public partial class GardenWindow : Window
     /// <summary>Shows where a scrolling garden is: first row shown (fractional while animating), rows that fit, rows in total.</summary>
     public void SetScrollState(double first, int shown, int total)
     {
+        var moved = Math.Abs(first - _scrollFirst) > 0.001;
         (_scrollFirst, _scrollShown, _scrollTotal) = (first, shown, total);
         ScrollTrack.Visibility = shown > 0 && total > shown ? Visibility.Visible : Visibility.Collapsed;
         UpdateScrollThumb();
+        if (moved) ShowScrollbarsWhileOver(); // scrolled with the wheel over its icons: show where it is
+    }
+
+    // ------------------------------------------------------------ scrollbars that hide
+
+    private DispatcherTimer? _scrollbarWatch;
+    private bool _scrollbarsShown = true;
+
+    /// <summary>
+    /// "Scrollbars show only while the mouse is over the garden": shows them now, and hides them once
+    /// the mouse is outside the garden. Watched against the garden's area, since a standard garden's
+    /// body lets the mouse through to the icons.
+    /// </summary>
+    private void ShowScrollbarsWhileOver()
+    {
+        if (!_manager.Config.AutoHideScrollbars) return;
+        SetScrollbarsShown(true);
+        if (_scrollbarWatch is null)
+        {
+            _scrollbarWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            _scrollbarWatch.Tick += (_, _) =>
+            {
+                if (ScrollTrack.IsMouseCaptured || (GetCursorPos(out var p) && GardenRectPx is { } r
+                    && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom)) return;
+                _scrollbarWatch.Stop();
+                SetScrollbarsShown(false);
+            };
+        }
+        _scrollbarWatch.Stop();
+        _scrollbarWatch.Start();
+    }
+
+    /// <summary>The setting changed, or the window is set up: shown for good, or hidden until the mouse comes.</summary>
+    public void ApplyScrollbarHiding()
+    {
+        _scrollbarWatch?.Stop();
+        var over = GetCursorPos(out var p) && GardenRectPx is { } r && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
+        if (_manager.Config.AutoHideScrollbars && over) ShowScrollbarsWhileOver();
+        else SetScrollbarsShown(!_manager.Config.AutoHideScrollbars, animate: false);
+    }
+
+    private void SetScrollbarsShown(bool shown, bool animate = true)
+    {
+        if (shown == _scrollbarsShown && animate) return;
+        _scrollbarsShown = shown;
+        var fade = new System.Windows.Media.Animation.DoubleAnimation(shown ? 1 : 0, TimeSpan.FromMilliseconds(animate ? (shown ? 120 : 400) : 0));
+        // Faded out but still there: the track can be grabbed as soon as the mouse is over the garden.
+        ScrollTrack.BeginAnimation(OpacityProperty, fade);
+        foreach (var bar in ScrollBarsOf(ItemsList)) bar.BeginAnimation(OpacityProperty, fade);
+    }
+
+    private static IEnumerable<System.Windows.Controls.Primitives.ScrollBar> ScrollBarsOf(DependencyObject root)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.Primitives.ScrollBar bar) yield return bar;
+            else foreach (var inner in ScrollBarsOf(child)) yield return inner;
+        }
     }
 
     private void UpdateScrollThumb()
@@ -1407,6 +1527,8 @@ public partial class GardenWindow : Window
     private void ApplyPortalView()
     {
         if (!DrawsItemsNow) return;
+        // The view's new template brings new scrollbars: hide them too, once they're made.
+        Dispatcher.BeginInvoke(ApplyScrollbarHiding, DispatcherPriority.Loaded);
         const string ns = "xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'";
 
         // Item background on hover/selection: shared by every view.
@@ -2261,6 +2383,7 @@ public partial class GardenWindow : Window
                 var extras = new List<ShellContextMenu.Extra>
                 {
                     new(Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null)),
+                    new(Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model)),
                 };
                 _shellMenu = new ShellContextMenu();
                 bool shown;
@@ -2273,6 +2396,7 @@ public partial class GardenWindow : Window
                 Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
                 Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
+                Add(menu, Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model));
                 return;
             }
             Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(p => { _manager.CountOpen(p); Open(p); }); });
@@ -2343,6 +2467,11 @@ public partial class GardenWindow : Window
                     var index = i;
                     Add(tabs, GardenManager.TabName(Model, i), () => _manager.SwitchTab(Model, index), i == Model.ActiveTab);
                 }
+                tabs.Items.Add(new Separator());
+                var tabStyle = new MenuItem { Header = Loc.Get("TabStyleMenu") };
+                foreach (var (key, value) in GardenOptions.TabStyles)
+                    Add(tabStyle, Loc.Get(key), () => SetTabStyle(value), Model.TabStyle == value);
+                tabs.Items.Add(tabStyle);
             }
             menu.Items.Add(tabs);
 

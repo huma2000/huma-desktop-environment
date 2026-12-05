@@ -32,7 +32,8 @@ public partial class App : Application
         if (!_ownsMutex)
         {
             // Already running (started again from the Start menu, say): show its settings instead.
-            InstanceControl.RequestShow(setup: e.Args.Contains("--setup"));
+            if (InstanceControl.RuleArgument(e.Args) is { } item) InstanceControl.RequestRule(item);
+            else InstanceControl.RequestShow(setup: e.Args.Contains("--setup"));
             Shutdown();
             return;
         }
@@ -75,11 +76,19 @@ public partial class App : Application
         // Started again while running: open the settings.
         var running = _manager;
         // Jardines.exe --setup: the setup wizard.
+        // Jardines.exe --rule "path": "Always put files like this…" from Windows' menu.
         InstanceControl.Listen(Dispatcher, Shutdown, () => Views.SettingsWindow.Open(running),
-            () => Views.SetupWizard.Run(running));
+            () => Views.SetupWizard.Run(running), path => Views.RuleFromItemDialog.Show(running, path));
+        ShellMenuEntries.Apply(config.ShellMenuEntries);
 
         // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.
         SessionEnding += (_, _) => _manager.OnSessionEnding();
+
+        // Started by one of the menu entries while it wasn't running: do what was asked once it's up.
+        if (!firstRun && InstanceControl.RuleArgument(e.Args) is { } ruleItem)
+            Dispatcher.InvokeAsync(() => Views.RuleFromItemDialog.Show(running, ruleItem), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        else if (!firstRun && e.Args.Contains("--settings"))
+            Dispatcher.InvokeAsync(() => Views.SettingsWindow.Open(running), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
         if (firstRun || e.Args.Contains("--setup"))
         {

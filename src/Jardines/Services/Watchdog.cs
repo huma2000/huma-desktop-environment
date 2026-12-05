@@ -140,7 +140,9 @@ internal static class Watchdog
             var fallback = new NativeMethods.POINT(display.Primary.Work.Left + 16, display.Primary.Work.Top + 16);
             var plan = snap.Icons
                 .Where(icon => IconParking.IsParked(icon.Position, snap.Spacing))
-                .Select(icon => (icon, AnchorOf(config, icon.Name, display) ?? fallback))
+                .Select(icon => (icon, config.QuickHiddenAt?.TryGetValue(icon.Name, out var xy) == true && xy.Length == 2
+                    ? new NativeMethods.POINT(xy[0] + snap.Origin.X, xy[1] + snap.Origin.Y) // quick-hidden: back to its spot
+                    : AnchorOf(config, icon.Name, display) ?? fallback))
                 .ToList();
             icons.Position(IconParking.PlanRescue(snap, display, plan, Array.Empty<NativeMethods.RECT>()));
 
@@ -148,6 +150,7 @@ internal static class Watchdog
             using var after = icons.Snapshot();
             if (after is null || after.Icons.Any(icon => IconParking.IsParked(icon.Position, after.Spacing))) return false;
             config.IconsParkedByJardines = false;
+            config.QuickHiddenAt = null;
         }
         return true;
     }

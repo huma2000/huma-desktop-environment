@@ -238,9 +238,28 @@ public sealed class TrayIcon : IDisposable
         }
         Add(menu, Loc.Get("StartWithWindows"), () => StartupRegistration.Set(!StartupRegistration.IsEnabled), isChecked: StartupRegistration.IsEnabled);
         Add(menu, Loc.Get("OpenSettingsFolder"), () => Launch.Explorer($"\"{_manager.Store.Folder}\""));
+        Add(menu, Loc.Get("DebugPackageMenu"), () => CreateDebugPackage(_manager, null));
         menu.Items.Add(new Separator());
         Add(menu, Loc.Get("Exit"), () => Application.Current.Shutdown());
         return menu;
+    }
+
+    /// <summary>Asks, makes the debug package on the desktop, and shows it in a folder window.</summary>
+    internal static void CreateDebugPackage(GardenManager manager, Window? owner)
+    {
+        var ask = Loc.Get("DebugPackageConfirm");
+        var answer = owner is null
+            ? MessageBox.Show(ask, "Jardines", MessageBoxButton.OKCancel, MessageBoxImage.Information)
+            : MessageBox.Show(owner, ask, "Jardines", MessageBoxButton.OKCancel, MessageBoxImage.Information);
+        if (answer != MessageBoxResult.OK) return;
+
+        var path = DebugPackage.Create(manager);
+        if (path is null)
+        {
+            MessageBox.Show(Loc.Get("DebugPackageFailed"), "Jardines", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        Launch.Explorer($"/select,\"{path}\"");
     }
 
     /// <summary>"Swap screens 1 and 2", "Move everything from screen 1 to screen 2"… (with more than one screen).</summary>

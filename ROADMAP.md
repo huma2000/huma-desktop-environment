@@ -158,9 +158,89 @@ Fences behavior is one setting away.
 - [x] **Automatic backups** of the settings (kept for a few days, restorable from Settings)
 
 
+### v0.16: Fences finishing touches (done in v0.16.0)
+Compared again against Fences 7 (December 2026): the smaller options Fences has and Jardines didn't.
+- [x] **Quick-hide exceptions:** items that stay visible when everything is hidden, by extension or
+  name pattern (e.g. `*.website`, `Recycle Bin`), in Settings → *General* → *Quick-hide and peek*
+  - With no exceptions, quick-hide keeps hiding Explorer's icon view as before (instant)
+  - With exceptions, it parks every other loose icon instead and puts each back on its own spot
+    afterwards (also after a crash, through the watchdog); exceptions inside a garden stay where
+    they are, without the garden
+- [x] **"Always put files like this in a garden…"**: makes a rule at the top of the list that sends
+  items with that extension (or that shortcut target, or that exact name) to the chosen garden, and
+  can sort the matching items already on the desktop
+  - Drawn gardens: in the item's right-click menu
+  - Real desktop icons: a classic shell verb (`HKCU\Software\Classes\*\shell`, limited to the
+    desktop folders with `AppliesTo`) that runs `Jardines.exe --rule "<path>"`; the running Jardines
+    opens the dialog
+  - Not yet in portals, peek and search
+- [x] **"Configure Jardines" in the desktop right-click menu:** a `DesktopBackground` shell verb that
+  opens the settings. Both entries are under *Show more options* on Windows 11 (the modern menu needs
+  a signed sparse package with an `IExplorerCommand`, so that part waits for code signing); they can
+  be turned off in Settings → *General*, and are removed on uninstall
+- [x] **Single click opens a rolled-up garden** (Settings → *Shortcuts*), next to the hover option
+- [x] **Scrollbars that hide when not in use:** the scrollbar of a scrolling garden or portal shows
+  only while the mouse is over it (an option, on by default)
+- [x] **Peek background:** none (as before), dimmed or blurred (Settings → *General*)
+- [x] **Tab styles** per garden: flat, segmented, rounded (pills), or a menu only (the active tab's
+  name with a ▾ that lists the others, for narrow gardens); copied with *Copy style*
+- [x] **Create a debug package** (Settings → *General* and the tray menu): a zip on the desktop with
+  the log, the settings, `--diag` output, the display setup and the version. Nothing is uploaded
+- [x] Fixed on the way: while peeking, only one garden stayed above the other windows; shell items
+  such as the Recycle Bin were found by their ID instead of their name (search, drawn gardens)
+
+### v0.17: seeing files
+Ideas from other desktop organizers (Nimi Places, iTop Easy Desktop, SpringDesk) that Fences doesn't have.
+- [ ] **Thumbnails** of pictures, videos, PDFs and documents in drawn gardens and portals, as
+  Explorer shows them on the desktop
+  - `IShellItemImageFactory.GetImage` on a background thread, only at icon sizes of 48 and up,
+    for items in view; a bounded cache keyed by path, size and modified time
+  - A per-garden option (*Appearance* → *Thumbnails*), on by default; the file-type icon shows until
+    the thumbnail is ready, and stays if there is none
+- [ ] **Quick look:** Space on a selected item (drawn gardens, portals, peek, search results, and
+  real desktop icons) opens a preview; arrow keys go to the next or previous item; Space or Esc
+  closes it
+  - Pictures with WPF's decoders, video and audio with `MediaElement`, everything else (PDF,
+    Office, text, code) through the preview handlers installed in Windows (`IPreviewHandler`),
+    the same ones File Explorer's preview pane uses
+  - Real desktop icons: a keyboard hook that is only active while the desktop has the focus; the
+    selected icon comes from Explorer's folder view (`IFolderView.GetSelection`)
+  - The preview window opens on the screen of the item and never takes the focus from the desktop
+    for good: closing it gives it back
+- [ ] **Type on the desktop to search** (off by default, since Explorer's own type-to-select is
+  useful too): with the desktop focused, the first letter typed opens the search window with that
+  letter in it
+- [ ] **More ways to sort:** size, date created, extension; and a *Reverse order* option for every
+  sort (garden menu and Settings → *Gardens*)
+
+### v0.18: placing and marking
+- [ ] **Exact position and size:** X, Y, width and height boxes (in pixels, on a chosen monitor) in
+  Settings → *Gardens*, applied as you type and kept per display setup like a drag would be
+- [ ] **A picture as a garden's background:** any image, with fill, fit, tile or center, and the
+  garden opacity as its strength; replaces the color, blur or Mica; the picture is copied into the
+  settings folder so moving the original doesn't break it (and backups and snapshots include it)
+- [ ] **Colored labels on items** (red, orange, yellow, green, blue, purple, gray), from an item's
+  menu or by a rule (*Then: label it …*)
+  - Drawn gardens and portals draw the label behind the item; for real desktop icons the garden
+    draws it under the icon's cell (the garden is behind the icons); loose icons can't have one
+  - Sort by label; search matches label names
+- [ ] **Gardens that show only sometimes:** per garden, only on some virtual desktops, and/or only
+  on some days and hours
+  - The current virtual desktop comes from Explorer's `VirtualDesktops\CurrentVirtualDesktop`
+    registry value, watched with `RegNotifyChangeKeyValue` (no polling); desktops are listed by
+    name; a removed desktop shows its gardens everywhere rather than losing them
+  - A garden that shouldn't show is put away like a garden on another page (its icons are parked)
+- [ ] **A "New on the desktop" garden** (like Deskora's "New" group): new items land there first
+  and leave after N days (1–30), going where the rules send them, or back onto the desktop
+  - One per page at most; aged items leave at start-up and once a day, never while being dragged
+  - Created from the garden menu (*Make it the "new items" garden*) or by the setup wizard
+
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"
   gestures
+- From other organizers: wallpapers, widgets, AI chat and taskbar themes (iTop Easy Desktop), a
+  whole-disk index and timeline (Deskora), a drag basket summoned by shaking the mouse (Tokri), and
+  password-locked boxes (they would need real file encryption to be honest about privacy)
 
 ## Robustness
 - [ ] More languages (see v0.15)

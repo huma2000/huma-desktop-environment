@@ -29,8 +29,22 @@ internal static class ShellInfo
     public static (string DisplayName, string TypeName, int IconIndex) Describe(string path)
     {
         var info = new SHFILEINFO();
-        var ok = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(),
-                               SHGFI_SYSICONINDEX | SHGFI_DISPLAYNAME | SHGFI_TYPENAME) != IntPtr.Zero;
+        const uint flags = SHGFI_SYSICONINDEX | SHGFI_DISPLAYNAME | SHGFI_TYPENAME;
+        bool ok;
+        if (path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) || path.StartsWith("::", StringComparison.Ordinal))
+        {
+            // Shell items (the Recycle Bin, This PC…) aren't file paths: SHGetFileInfo only knows them by their item ID.
+            ok = false;
+            if (SHParseDisplayName(path, IntPtr.Zero, out var pidl, 0, out _) == 0 && pidl != IntPtr.Zero)
+            {
+                try { ok = SHGetFileInfo(pidl, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), flags | SHGFI_PIDL) != IntPtr.Zero; }
+                finally { Marshal.FreeCoTaskMem(pidl); }
+            }
+        }
+        else
+        {
+            ok = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), flags) != IntPtr.Zero;
+        }
 
         var name = ok && !string.IsNullOrEmpty(info.szDisplayName)
             ? info.szDisplayName

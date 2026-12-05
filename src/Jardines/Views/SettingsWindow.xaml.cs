@@ -107,6 +107,8 @@ public partial class SettingsWindow : Window
         L_Language.Text = Loc.Get("Language");
         L_Theme.Text = Loc.Get("ThemeMenu");
         StartWithWindowsBox.Content = Loc.Get("StartWithWindows");
+        ShellMenuBox.Content = Loc.Get("ShellMenuEntries");
+        T_ShellMenuHint.Text = Loc.Get("ShellMenuEntriesHint");
         H_Desktop.Text = Loc.Get("SettingsDesktop");
         L_DesktopIconSize.Text = Loc.Get("DesktopIconSize");
         T_DesktopIconSizeHint.Text = Loc.Get("DesktopIconSizeHint");
@@ -119,6 +121,10 @@ public partial class SettingsWindow : Window
         QuickHideLooseBox.Content = Loc.Get("QuickHideKeepsLoose");
         AutoHideBox.Content = Loc.Get("HideWhenNotInUse");
         PeekTaskbarBox.Content = Loc.Get("PeekTaskbarButton");
+        L_QuickHideExceptions.Text = Loc.Get("QuickHideExceptions");
+        T_QuickHideExceptionsHint.Text = Loc.Get("QuickHideExceptionsHint");
+        L_PeekBackground.Text = Loc.Get("PeekBackground");
+        AutoHideScrollbarsBox.Content = Loc.Get("AutoHideScrollbars");
         H_Snapping.Text = Loc.Get("SnappingMenu");
         SnapEdgesBox.Content = Loc.Get("SnapToEdges");
         SnapGardensBox.Content = Loc.Get("SnapToGardens");
@@ -198,6 +204,7 @@ public partial class SettingsWindow : Window
         ReapplyLayoutButton.Content = Loc.Get("ReapplyLayout");
         ForgetLayoutsButton.Content = Loc.Get("ForgetLayouts");
         OpenSettingsFolderButton.Content = Loc.Get("OpenSettingsFolder");
+        DebugPackageButton.Content = Loc.Get("DebugPackageMenu");
         ExitButton.Content = Loc.Get("ExitJardines");
 
         NewPageForGardenButton.Content = Loc.Get("NewPageMenu");
@@ -224,6 +231,7 @@ public partial class SettingsWindow : Window
         BrowseInPlaceBox.Content = Loc.Get("BrowseInPlace");
         ReturnHomeBox.Content = Loc.Get("ReturnHomeOnLeave");
         L_TabColor.Text = Loc.Get("TabColorMenu");
+        L_TabStyle.Text = Loc.Get("TabStyleMenu");
         CopyStyleButton.Content = Loc.Get("CopyStyleButton");
         PasteStyleButton.Content = Loc.Get("PasteStyleButton");
 
@@ -266,6 +274,7 @@ public partial class SettingsWindow : Window
             .Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
         Select(ThemeBox, c.Theme);
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled;
+        ShellMenuBox.IsChecked = c.ShellMenuEntries;
 
 
         Fill(DesktopIconSizeBox, new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 96) }.Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
@@ -276,6 +285,11 @@ public partial class SettingsWindow : Window
         QuickHideLooseBox.IsChecked = c.QuickHideKeepsLooseIcons;
         AutoHideBox.IsChecked = c.HideWhenDesktopNotInUse;
         PeekTaskbarBox.IsChecked = c.PeekTaskbarButton;
+        QuickHideExceptionsBox.Text = c.QuickHideExceptions;
+        Fill(PeekBackgroundBox, new[] { ("PeekBackgroundNone", PeekBackground.None), ("PeekBackgroundDim", PeekBackground.Dim), ("PeekBackgroundBlur", PeekBackground.Blur) }
+            .Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
+        Select(PeekBackgroundBox, c.PeekBackground);
+        AutoHideScrollbarsBox.IsChecked = c.AutoHideScrollbars;
         SnapEdgesBox.IsChecked = c.SnapToEdges;
         SnapGardensBox.IsChecked = c.SnapToGardens;
         SnapGridBox.IsChecked = c.SnapToGrid;
@@ -432,6 +446,8 @@ public partial class SettingsWindow : Window
 
     private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) => Launch.Explorer($"\"{_manager.Store.Folder}\"");
 
+    private void OnDebugPackage(object sender, RoutedEventArgs e) => TrayIcon.CreateDebugPackage(_manager, this);
+
     private void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
     private void LoadPages()
@@ -506,6 +522,11 @@ public partial class SettingsWindow : Window
             Theme.Apply(theme);
         }
         if (StartWithWindowsBox.IsChecked != StartupRegistration.IsEnabled) StartupRegistration.Set(StartWithWindowsBox.IsChecked == true);
+        if ((ShellMenuBox.IsChecked == true) != c.ShellMenuEntries)
+        {
+            c.ShellMenuEntries = ShellMenuBox.IsChecked == true;
+            ShellMenuEntries.Apply(c.ShellMenuEntries);
+        }
         if (DesktopIconSizeBox.SelectedItem is ComboBoxItem { Tag: int size } && size != _manager.DesktopIconSize) _manager.SetDesktopIconSize(size);
 
         c.PushIconsAside = PushAsideBox.IsChecked == true;
@@ -518,6 +539,12 @@ public partial class SettingsWindow : Window
         _manager.ApplyAutoHide();
         c.PeekTaskbarButton = PeekTaskbarBox.IsChecked == true;
         PeekTaskbarButton.Apply(_manager);
+        if (PeekBackgroundBox.SelectedItem is ComboBoxItem { Tag: PeekBackground peek }) c.PeekBackground = peek;
+        if ((AutoHideScrollbarsBox.IsChecked == true) != c.AutoHideScrollbars)
+        {
+            c.AutoHideScrollbars = AutoHideScrollbarsBox.IsChecked == true;
+            foreach (var w in _manager.Windows) w.ApplyScrollbarHiding();
+        }
         c.SnapToEdges = SnapEdgesBox.IsChecked == true;
         c.SnapToGardens = SnapGardensBox.IsChecked == true;
         c.SnapToGrid = SnapGridBox.IsChecked == true;
@@ -525,6 +552,21 @@ public partial class SettingsWindow : Window
         c.WheelSwitchesPages = WheelPagesBox.IsChecked == true;
         GridSizeText.Text = $"{c.GridSize}";
         _manager.RequestSave();
+    }
+
+    private void OnQuickHideExceptionsCommitted(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var text = QuickHideExceptionsBox.Text.Trim();
+        if (text == _manager.Config.QuickHideExceptions) return;
+        _manager.Config.QuickHideExceptions = text;
+        if (_manager.GardensHidden) _manager.SetGardensHidden(true); // hidden now: show the exceptions again
+        _manager.RequestSave();
+    }
+
+    private void OnQuickHideExceptionsKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) OnQuickHideExceptionsCommitted(sender, e);
     }
 
     // ------------------------------------------------------------ desktop icon spacing
@@ -860,7 +902,21 @@ public partial class SettingsWindow : Window
         Select(TabColorBox, index < g.Tabs.Count ? g.Tabs[index].Color ?? "" : "");
         // One tab shows no tab strip, so its color wouldn't show anywhere.
         TabColorBox.IsEnabled = g.Tabs.Count > 1;
+        Fill(TabStyleBox, GardenOptions.TabStyles.Select(t => (Loc.Get(t.Key), (object)t.Value)));
+        Select(TabStyleBox, g.TabStyle);
+        TabStyleBox.IsEnabled = g.Tabs.Count > 1;
         _loading = was;
+    }
+
+    private void OnTabStyleChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || _garden is not { } g || TabStyleBox.SelectedItem is not ComboBoxItem { Tag: TabStyle style }) return;
+        if (_manager.Windows.FirstOrDefault(w => w.Model == g) is { } window) window.SetTabStyle(style);
+        else
+        {
+            g.TabStyle = style;
+            _manager.RequestSave();
+        }
     }
 
     private void OnTabColorChanged(object sender, SelectionChangedEventArgs e)

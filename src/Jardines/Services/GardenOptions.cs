@@ -34,6 +34,9 @@ public static class GardenOptions
     public static readonly (string Key, GardenSort Value)[] Sorts =
         { ("SortByName", GardenSort.Name), ("SortByType", GardenSort.Type), ("SortByDate", GardenSort.Date), ("SortByOpened", GardenSort.TimesOpened) };
 
+    public static readonly (string Key, TabStyle Value)[] TabStyles =
+        { ("TabStyleFlat", TabStyle.Flat), ("TabStyleSegmented", TabStyle.Segmented), ("TabStyleRounded", TabStyle.Rounded), ("TabStyleMenuOnly", TabStyle.Menu) };
+
     /// <summary>
     /// The order a sort puts a garden's items in (folders first when sorting by type; most opened
     /// first, then by name, when sorting by <paramref name="openCounts"/>).

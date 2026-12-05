@@ -16,16 +16,25 @@ public static class InstanceControl
     private const string ShowEventName = @"Local\Jardines.Show";
     /// <summary>Set by <c>Jardines.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
     private const string SetupEventName = @"Local\Jardines.Setup";
+    /// <summary>Set by <c>Jardines.exe --rule "path"</c> (Windows' right-click menu) while Jardines runs; the path is in <see cref="RuleRequestFile"/>.</summary>
+    private const string RuleEventName = @"Local\Jardines.Rule";
 
-    private static EventWaitHandle? _exitEvent, _showEvent, _setupEvent;
-    private static RegisteredWaitHandle? _registration, _showRegistration, _setupRegistration;
+    private static EventWaitHandle? _exitEvent, _showEvent, _setupEvent, _ruleEvent;
+    private static RegisteredWaitHandle? _registration, _showRegistration, _setupRegistration, _ruleRegistration;
+
+    private static string RuleRequestFile => System.IO.Path.Combine(new ConfigStore().Folder, "rule-request.txt");
 
     /// <summary>
     /// In the running Jardines: close when asked to, open the settings when started again, and open
     /// the setup wizard when started again with <c>--setup</c> (all on the UI thread).
     /// </summary>
-    public static void Listen(Dispatcher dispatcher, Action exit, Action show, Action setup)
+    public static void Listen(Dispatcher dispatcher, Action exit, Action show, Action setup, Action<string> rule)
     {
+        _ruleEvent = new EventWaitHandle(false, EventResetMode.AutoReset, RuleEventName);
+        _ruleRegistration = ThreadPool.RegisterWaitForSingleObject(_ruleEvent, (_, _) =>
+        {
+            if (TakeRuleRequest() is { } path) dispatcher.InvokeAsync(() => rule(path));
+        }, null, Timeout.Infinite, executeOnlyOnce: false);
         _exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
         _registration = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
             (_, _) => dispatcher.InvokeAsync(exit), null, Timeout.Infinite, executeOnlyOnce: true);
@@ -42,6 +51,8 @@ public static class InstanceControl
         _registration?.Unregister(null);
         _showRegistration?.Unregister(null);
         _setupRegistration?.Unregister(null);
+        _ruleRegistration?.Unregister(null);
+        _ruleEvent?.Dispose();
         _exitEvent?.Dispose();
         _showEvent?.Dispose();
         _setupEvent?.Dispose();
@@ -57,6 +68,48 @@ public static class InstanceControl
         if (!EventWaitHandle.TryOpenExisting(setup ? SetupEventName : ShowEventName, out var show)) return;
         AllowSetForegroundWindow(-1); // ASFW_ANY
         using (show) show.Set();
+    }
+
+    /// <summary>Started from "Always put files like this…" while Jardines runs: hand it the item.</summary>
+    public static void RequestRule(string path)
+    {
+        if (!EventWaitHandle.TryOpenExisting(RuleEventName, out var rule)) return;
+        try
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(RuleRequestFile)!);
+            System.IO.File.WriteAllText(RuleRequestFile, path);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Handing the item to the running Jardines failed", ex);
+            rule.Dispose();
+            return;
+        }
+        AllowSetForegroundWindow(-1); // ASFW_ANY: its dialog may come to the front
+        using (rule) rule.Set();
+    }
+
+    private static string? TakeRuleRequest()
+    {
+        try
+        {
+            if (!System.IO.File.Exists(RuleRequestFile)) return null;
+            var path = System.IO.File.ReadAllText(RuleRequestFile).Trim();
+            System.IO.File.Delete(RuleRequestFile);
+            return path.Length > 0 ? path : null;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Reading the item handed over by the menu failed", ex);
+            return null;
+        }
+    }
+
+    /// <summary>The path after <c>--rule</c>, if any.</summary>
+    public static string? RuleArgument(string[] args)
+    {
+        var i = Array.IndexOf(args, "--rule");
+        return i >= 0 && i + 1 < args.Length && !string.IsNullOrWhiteSpace(args[i + 1]) ? args[i + 1] : null;
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -109,5 +162,6 @@ public static class InstanceControl
         RequestExit(TimeSpan.FromSeconds(20));
         try { StartupRegistration.Set(false); }
         catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
+        ShellMenuEntries.Remove();
     }
 }

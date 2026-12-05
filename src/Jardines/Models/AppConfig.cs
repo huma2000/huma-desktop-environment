@@ -36,6 +36,19 @@ public enum GardenOverflow
 
 public enum TitleAlignment { Left, Center, Right }
 
+/// <summary>How a garden's tabs look in its title bar.</summary>
+public enum TabStyle
+{
+    /// <summary>Plain labels; the one shown is highlighted.</summary>
+    Flat,
+    /// <summary>Joined into one bar, like a segmented button.</summary>
+    Segmented,
+    /// <summary>Separate pills.</summary>
+    Rounded,
+    /// <summary>Only the tab shown, with ▾: a click lists the others (for narrow gardens).</summary>
+    Menu,
+}
+
 /// <summary>How a standard garden shows its icons.</summary>
 public enum GardenIconStyle
 {
@@ -174,6 +187,8 @@ public sealed class GardenModel
     /// Null: automatic, a little stronger than the garden's background.
     /// </summary>
     public double? TitleOpacity { get; set; }
+    /// <summary>How the tabs look, when the garden has more than one.</summary>
+    public TabStyle TabStyle { get; set; } = TabStyle.Flat;
 
     /// <summary>Standard gardens: real desktop icons, or icons drawn by Jardines with the options below.</summary>
     public GardenIconStyle IconStyle { get; set; } = GardenIconStyle.Desktop;
@@ -428,7 +443,12 @@ public sealed class ShortcutSettings
     /// <summary>Hovering over a rolled-up garden's title opens it for a look.</summary>
     public bool HoverOpensRolledUp { get; set; } = true;
     public int HoverDelayMs { get; set; }
+    /// <summary>Clicking a rolled-up garden's title opens it for a look (until the mouse leaves).</summary>
+    public bool ClickOpensRolledUp { get; set; }
 }
+
+/// <summary>What's behind the gardens while peeking.</summary>
+public enum PeekBackground { None, Dim, Blur }
 
 public sealed class AppConfig
 {
@@ -451,6 +471,17 @@ public sealed class AppConfig
     public bool HideWhenDesktopNotInUse { get; set; }
     /// <summary>A "Peek" button on the taskbar shows the gardens above all windows.</summary>
     public bool PeekTaskbarButton { get; set; }
+    /// <summary>Behind the gardens while peeking: the windows blurred, dimmed, or as they are.</summary>
+    public PeekBackground PeekBackground { get; set; } = PeekBackground.None;
+    /// <summary>
+    /// Items quick-hide leaves on the desktop: name patterns separated by ";" (wildcards, e.g.
+    /// "*.website; Recycle Bin"). A pattern without an extension also matches with one.
+    /// </summary>
+    public string QuickHideExceptions { get; set; } = "";
+    /// <summary>Scrollbars of gardens and portals show only while the mouse is over them.</summary>
+    public bool AutoHideScrollbars { get; set; } = true;
+    /// <summary>"Configure Jardines" on the desktop's right-click menu, "Always put files like this…" on desktop items.</summary>
+    public bool ShellMenuEntries { get; set; } = true;
 
     /// <summary>How often each item was opened from a garden, peek or search (for "sort by times opened"). Keyed by path.</summary>
     public Dictionary<string, int> OpenCounts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -492,6 +523,12 @@ public sealed class AppConfig
     public bool IconsParkedByJardines { get; set; }
 
     /// <summary>
+    /// Loose icons quick-hide parked (when it has exceptions) and where each was ([x, y] in desktop
+    /// coordinates), so they go back to their spots, even after a crash.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, int[]>? QuickHiddenAt { get; set; }
+
+    /// <summary>
     /// Jardines closed because Windows was signing out. If the sign-out is cancelled, the watchdog
     /// starts it again; a normal start clears it.
     /// </summary>
@@ -522,6 +559,13 @@ public sealed class AppConfig
         IconTint.Strength = Math.Clamp(IconTint.Strength, 0, 1);
         // Read from a file, the dictionary compares names case-sensitively: paths don't.
         OpenCounts = Services.OpenCounts.Clean(OpenCounts);
+        if (QuickHiddenAt is { } spots)
+        {
+            // Paths ignore case; spots that aren't two numbers are dropped (the icon is rescued as usual).
+            QuickHiddenAt = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, xy) in spots) if (xy is { Length: 2 }) QuickHiddenAt[name] = xy;
+            if (QuickHiddenAt.Count == 0) QuickHiddenAt = null;
+        }
         MigrateShortcuts();
         foreach (var g in Gardens)
         {

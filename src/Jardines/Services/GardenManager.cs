@@ -159,6 +159,8 @@ public sealed class GardenManager
     /// <summary>Quick-hide has every desktop icon switched off (not just the gardens and their icons).</summary>
     private bool _hidingAllIcons;
     public bool HidesAllIcons => _hidingAllIcons;
+    /// <summary>Quick-hide with exceptions: the loose icons that aren't exceptions are parked (and come back to their spots).</summary>
+    private bool _hidingLoose;
 
     /// <summary>Switches quick-hide with the desktop's use, if the settings ask for it.</summary>
     private readonly DesktopUseWatcher _desktopUse;
@@ -244,6 +246,7 @@ public sealed class GardenManager
         Loc.SetLanguage(code);
         foreach (var v in _views.Values) v.Window.RefreshTexts();
         PeekTaskbarButton.Apply(this); // its name on the taskbar
+        ShellMenuEntries.Apply(Config.ShellMenuEntries); // the menu entries' text
         SaveNow();
     }
 
@@ -780,7 +783,11 @@ public sealed class GardenManager
             if (grids.TryGetValue(f, out var g)) moved |= Layout(f, g, snap, force: false);
             else if (rolledUp.Contains(f)) moved |= Layout(f, null, snap, force: false);
         }
+        // Orphans first: it leaves quick-hidden icons alone only while their spots are still recorded,
+        // and returning them clears the spots (this snapshot would still show them parked).
         moved |= RescueOrphans(snap);
+        if (_hidingLoose) moved |= HideLooseIcons(snap);
+        else moved |= ReturnHiddenLoose(snap);
 
         if (_pushSoon.Count > 0)
         {
@@ -953,6 +960,12 @@ public sealed class GardenManager
                 _expected[icon.Name] = slot;
                 _parked.Remove(icon.Name);
                 if (force || !SamePlace(now, slot, 0)) moves.Add((icon.Pidl, slot));
+            }
+            else if (GardensHidden && !IconParking.IsParked(now, snap.Spacing) && IsQuickHideException(icon.Name))
+            {
+                // Quick-hidden garden, but this icon is an exception: it stays where it is, without its garden.
+                _expected[icon.Name] = now;
+                _parked.Remove(icon.Name);
             }
             else
             {
@@ -1175,8 +1188,10 @@ public sealed class GardenManager
     /// </summary>
     private bool RescueOrphans(IconSnapshot snap)
     {
+        var hiddenLoose = Config.QuickHiddenAt;
         var orphans = snap.Icons
-            .Where(i => IconParking.IsParked(i.Position, snap.Spacing) && FindGardenContaining(i.Name) is null)
+            .Where(i => IconParking.IsParked(i.Position, snap.Spacing) && FindGardenContaining(i.Name) is null
+                        && hiddenLoose?.ContainsKey(i.Name) != true) // quick-hidden: they come back to their own spots
             .ToList();
         if (orphans.Count == 0) return false;
 
@@ -1205,12 +1220,16 @@ public sealed class GardenManager
         if (snap is null) return; // Explorer isn't there; the watchdog or the next start does it
 
         var fallback = DefaultRescueAnchor();
+        var spots = Config.QuickHiddenAt;
         var plan = snap.Icons
             .Where(i => IconParking.IsParked(i.Position, snap.Spacing))
-            .Select(i => (i, FindGardenContaining(i.Name) is { } f ? AnchorOf(f) ?? fallback : fallback))
+            .Select(i => (i, spots?.TryGetValue(i.Name, out var xy) == true && xy.Length == 2
+                ? new POINT(xy[0] + snap.Origin.X, xy[1] + snap.Origin.Y) // quick-hidden loose icon: its own spot
+                : FindGardenContaining(i.Name) is { } f ? AnchorOf(f) ?? fallback : fallback))
             .ToList();
         _icons.Position(IconParking.PlanRescue(snap, _display, plan, Array.Empty<RECT>()));
         _parked.Clear();
+        Config.QuickHiddenAt = null;
         // Only cleared once nothing is at the parking spot any more; otherwise the watchdog or the next
         // start must still bring the rest back.
         using var after = _icons.Snapshot();
@@ -1226,6 +1245,68 @@ public sealed class GardenManager
     }
 
     private POINT DefaultRescueAnchor() => new(_display.Primary.Work.Left + 16, _display.Primary.Work.Top + 16);
+
+    // ---------------------------------------------------------------- quick-hide exceptions
+
+    private bool IsQuickHideException(string name) =>
+        QuickHideExceptions.Matches(Config.QuickHideExceptions, DisplayNameOf(name),
+            name.StartsWith("::", StringComparison.Ordinal) ? null : Path.GetFileName(name));
+
+    /// <summary>
+    /// Quick-hide with exceptions: every loose icon that isn't one is parked. Where each was is saved
+    /// first, so it goes back to its spot when the desktop is shown again (or after a crash).
+    /// </summary>
+    private bool HideLooseIcons(IconSnapshot snap)
+    {
+        var moves = new List<(IntPtr, POINT)>();
+        var spots = Config.QuickHiddenAt ?? new Dictionary<string, int[]>(Names);
+        foreach (var icon in snap.Icons)
+        {
+            if (IconParking.IsParked(icon.Position, snap.Spacing) || FindGardenContaining(icon.Name) is not null
+                || IsQuickHideException(icon.Name)) continue;
+            spots[icon.Name] = new[] { icon.Position.X, icon.Position.Y };
+            moves.Add((icon.Pidl, IconParking.Point));
+        }
+        if (moves.Count == 0) return false;
+        Config.QuickHiddenAt = spots;
+        Config.IconsParkedByJardines = true;
+        SaveNow(); // the spots are on disk before any icon leaves
+        _icons.Position(moves);
+        return true;
+    }
+
+    /// <summary>The desktop is shown again (or Jardines started after a crash while hidden): quick-hidden loose icons go back to their spots.</summary>
+    private bool ReturnHiddenLoose(IconSnapshot snap)
+    {
+        if (Config.QuickHiddenAt is not { Count: > 0 } spots) return false;
+        var returning = snap.Icons
+            .Where(i => IconParking.IsParked(i.Position, snap.Spacing) && spots.ContainsKey(i.Name) && FindGardenContaining(i.Name) is null)
+            .ToList();
+        var returningNames = returning.Select(i => i.Name).ToHashSet(Names);
+        var gardens = _views.Values.Where(v => v.Window.IsVisible).Select(v => v.Window.GardenRectPx).OfType<RECT>().ToList();
+        var others = snap.Icons.Where(i => !returningNames.Contains(i.Name)).Select(i => IconParking.Cell(snap, i.Position)).ToList();
+
+        // Straight back to their spots, as they were (even overlapping each other a little, if the user
+        // had them so), unless a garden, the edge of the screen or an icon that stayed is in the way.
+        var moves = new List<(IntPtr, POINT)>();
+        var displaced = new List<(DesktopIcon, POINT)>();
+        foreach (var icon in returning)
+        {
+            var spot = new POINT(spots[icon.Name][0], spots[icon.Name][1]);
+            var cell = IconParking.Cell(snap, spot);
+            if (_display.Monitors.Any(m => FreeCells.Inside(cell, m.Work)) && !gardens.Concat(others).Any(r => FreeCells.Intersects(r, cell)))
+                moves.Add((icon.Pidl, spot));
+            else
+                displaced.Add((icon, new POINT(spot.X + snap.Origin.X, spot.Y + snap.Origin.Y)));
+        }
+        // The others: the nearest free spots, clear of the gardens and of the icons just put back.
+        var keepClear = gardens.Concat(moves.Select(m => IconParking.Cell(snap, m.Item2))).ToList();
+        moves.AddRange(IconParking.PlanRescue(snap, _display, displaced, keepClear));
+        _icons.Position(moves);
+        Config.QuickHiddenAt = null;
+        RequestSave();
+        return moves.Count > 0;
+    }
 
     // ---------------------------------------------------------------- pushing loose icons aside
 
@@ -1661,9 +1742,12 @@ public sealed class GardenManager
         if (on && GardensHidden) SetGardensHidden(false);
         IsPeeking = on;
         if (!on) _peekEndedAt = DateTime.UtcNow;
+        // Behind the gardens: up before they rise above it, gone once they're back down.
+        if (on) PeekBackdrop.Show(Config.PeekBackground, Display.Monitors);
         // Starting: the gardens on screen. Ending: all of them (one may have moved to another page meanwhile).
         foreach (var v in _views.Values)
             if (!on || v.Window.IsVisible) v.Window.SetPeek(on);
+        if (!on) PeekBackdrop.Hide();
         _hitTest = _hitTest.WithPeeking(on);
         Looks.Refresh(); // peeking shows everything as it is: nothing faded or hidden
         PeekChanged?.Invoke(on);
@@ -1795,7 +1879,10 @@ public sealed class GardenManager
     public void SetGardensHidden(bool hidden)
     {
         GardensHidden = hidden;
-        _hidingAllIcons = hidden && !Config.QuickHideKeepsLooseIcons;
+        // With exceptions, Explorer's icons stay on and the others are parked instead (see HideLooseIcons).
+        var exceptions = QuickHideExceptions.Any(Config.QuickHideExceptions);
+        _hidingAllIcons = hidden && !Config.QuickHideKeepsLooseIcons && !exceptions;
+        _hidingLoose = hidden && !Config.QuickHideKeepsLooseIcons && exceptions;
         Config.IconsHiddenByJardines = _hidingAllIcons; // so a crash while hidden is undone on next start
         _layoutAll = true; // the gardens' icons leave (or come back)
         if (hidden && IsPeeking) SetPeek(false);
@@ -1976,6 +2063,29 @@ public sealed class GardenManager
         t.Start();
     }
 
+    /// <summary>
+    /// "Always put files like this here": the rule goes first (it's the user's latest word), the item
+    /// goes to its garden, and, if asked, so do the other loose desktop items it matches.
+    /// </summary>
+    public void AddRuleFromItem(SortRule rule, string path, bool sortOthers)
+    {
+        if (Config.Gardens.FirstOrDefault(g => g.Id == rule.Garden) is not { } garden) return;
+        Config.Rules.Insert(0, rule);
+        AddItems(garden, new[] { path }, rule.Tab);
+        if (sortOthers)
+        {
+            var needsTarget = RuleEngine.NeedsTargets(new[] { rule });
+            var now = DateTime.Now;
+            var matching = Directory.EnumerateFileSystemEntries(DesktopPaths.UserDesktop)
+                .Where(p => FindGardenContaining(p) is null && IsSortable(p)
+                            && RuleEngine.Read(p, needsTarget) is { } facts && RuleEngine.Matches(rule, facts, now))
+                .ToList();
+            if (matching.Count > 0) AddItems(garden, matching, rule.Tab);
+        }
+        SaveNow();
+        Poll();
+    }
+
     public int ApplyRulesNow()
     {
         var moved = 0;
@@ -2027,6 +2137,7 @@ public sealed class GardenManager
         cfg.RestartAfterSessionEnd = false;
         cfg.HiddenByJardines = null;
         cfg.IconsHiddenByJardines = false;
+        cfg.QuickHiddenAt = Config.QuickHiddenAt; // where quick-hidden icons go back to: about now, not the file's time
         cfg.IconsParkedByJardines = Config.IconsParkedByJardines || _parked.Count > 0;
         if (IsPeeking) SetPeek(false);
         // A snapshot keeps the app-wide preferences as they are now: it's about the gardens. Everything is set
@@ -2052,6 +2163,7 @@ public sealed class GardenManager
             Theme.Apply(Config.Theme);
             Hotkeys.Bind();
             PeekTaskbarButton.Apply(this);
+            ShellMenuEntries.Apply(Config.ShellMenuEntries);
             ApplyAutoHide();
             Looks.Refresh();
         }
