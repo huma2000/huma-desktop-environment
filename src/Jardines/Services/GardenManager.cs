@@ -1847,7 +1847,6 @@ public sealed class GardenManager
     /// <summary>One thing that search can find.</summary>
     public sealed record SearchEntry(GardenModel Garden, int Tab, string Path, string Name, string Where);
 
-    /// <summary>Everything in every garden (all tabs, all pages) and the top level of every portal.</summary>
     /// <summary>Everything in every garden (all tabs, all pages). Quick: just the lists Jardines keeps. UI thread.</summary>
     public List<SearchEntry> SearchEntries()
     {

@@ -22,7 +22,7 @@
     <AssemblyName>Jardines.CommandPalette</AssemblyName>
     <RootNamespace>Jardines.CommandPalette</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.18.0</Version>
+    <Version>0.18.1</Version>
     <Product>Jardines</Product>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

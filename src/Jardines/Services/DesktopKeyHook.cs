@@ -47,6 +47,7 @@ public sealed class DesktopKeyHook : IDisposable
 
     public void Install()
     {
+        PowerToys.WarmPeekKeys(); // read before the first key press needs it
         using var ready = new ManualResetEventSlim();
         _thread = new Thread(() =>
         {
@@ -139,8 +140,7 @@ public sealed class DesktopKeyHook : IDisposable
     /// <summary>PowerToys Peek is on and reacts to this key on the desktop (its shortcut, or Space with "Space to activate").</summary>
     private static bool PeekTakes(uint vk)
     {
-        if (!PowerToys.PeekAvailable) return false;
-        var peek = PowerToys.PeekShortcuts();
+        if (PowerToys.CachedPeekKeys() is not { } peek) return false; // no disk reads here: the hook must be quick
         var held = Gestures.Held();
         if (vk == VK_SPACE && held == Gestures.Mods.None && peek.SpaceToActivate) return true;
         return Gestures.TryParseKey(peek.Shortcut, out var mods, out var parsed) && vk == (uint)KeyInterop.VirtualKeyFromKey(parsed) && held == mods;

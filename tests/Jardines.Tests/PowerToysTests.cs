@@ -148,6 +148,25 @@ public class PowerToysTests
         Assert.True(answer is null || answer.Ok);
     }
 
+    [Fact]
+    public async Task The_extension_still_reaches_a_pipe_this_user_made()
+    {
+        // The client refuses pipes another user owns (CurrentUserOnly); Jardines' own must still answer.
+        await using var server = SearchServer.NewPipe();
+        var serving = Task.Run(async () =>
+        {
+            await server.WaitForConnectionAsync();
+            await SearchProtocol.ReadAsync<SearchRequest>(server, default);
+            await SearchProtocol.WriteAsync(server, new SearchResponse { Ok = true, ProcessId = 42 }, default);
+        });
+
+        var answer = await SearchProtocol.AskAsync(new SearchRequest { Op = "hello" }, TimeSpan.FromSeconds(5));
+
+        Assert.NotNull(answer);
+        Assert.True(answer!.Ok); // ours, or a running Jardines' (it has the same name and owner)
+        if (serving.IsCompleted) await serving;
+    }
+
     // ------------------------------------------------------------ settings
 
     [Fact]

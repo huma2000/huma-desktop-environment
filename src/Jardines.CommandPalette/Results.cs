@@ -76,11 +76,13 @@ internal static class Jardines
         _ = SearchProtocol.AskAsync(request, TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
     }
 
-    /// <summary>Where Jardines is installed: it writes this when it starts.</summary>
+    /// <summary>Where Jardines is installed: it writes this when it starts. Only ever Jardines.exe, a full path.</summary>
     public static string? ExePath()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Jardines");
-        return key?.GetValue("ExePath") as string is { } path && File.Exists(path) ? path : null;
+        return key?.GetValue("ExePath") as string is { } path && Path.IsPathFullyQualified(path)
+            && Path.GetFileName(path).Equals("Jardines.exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path)
+            ? path : null;
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

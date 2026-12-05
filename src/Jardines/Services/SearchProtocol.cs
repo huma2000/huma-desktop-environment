@@ -66,9 +66,12 @@ public static class SearchProtocol
 
     public static async Task WriteAsync<T>(Stream stream, T message, CancellationToken cancel)
     {
+        // One write for the line and its end (JSON escapes any newline inside strings).
         var json = JsonSerializer.SerializeToUtf8Bytes(message, typeof(T), SearchProtocolJson.Default);
-        await stream.WriteAsync(json, cancel);
-        await stream.WriteAsync("\n"u8.ToArray(), cancel);
+        var line = new byte[json.Length + 1];
+        json.CopyTo(line, 0);
+        line[^1] = (byte)'\n';
+        await stream.WriteAsync(line, cancel);
         await stream.FlushAsync(cancel);
     }
 
@@ -95,7 +98,11 @@ public static class SearchProtocol
         limit.CancelAfter(timeout);
         try
         {
-            await using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            // Pipe names are shared by every user on the PC, so another user's program could make one
+            // with this name first. CurrentUserOnly refuses a pipe this user doesn't own, and
+            // Identification stops whoever answers from acting as this user.
+            await using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Identification);
             await pipe.ConnectAsync(limit.Token);
             await WriteAsync(pipe, request, limit.Token);
             return await ReadAsync<SearchResponse>(pipe, limit.Token);

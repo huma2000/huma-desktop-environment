@@ -67,7 +67,7 @@ public sealed class SearchServer : IDisposable
         for (var i = 0; i < 2; i++) _ = Task.Run(() => ServeAsync(_stop.Token)); // two, so one slow answer doesn't hold up the next keystroke
     }
 
-    private static NamedPipeServerStream NewPipe()
+    internal static NamedPipeServerStream NewPipe()
     {
         var security = new PipeSecurity();
         var me = WindowsIdentity.GetCurrent().User!;
@@ -78,6 +78,7 @@ public sealed class SearchServer : IDisposable
 
     private async Task ServeAsync(CancellationToken stop)
     {
+        var failures = 0;
         while (!stop.IsCancellationRequested)
         {
             try
@@ -89,6 +90,7 @@ public sealed class SearchServer : IDisposable
                 var request = await SearchProtocol.ReadAsync<SearchRequest>(pipe, limit.Token);
                 var response = request is null ? new SearchResponse() : await AnswerAsync(request);
                 await SearchProtocol.WriteAsync(pipe, response, limit.Token);
+                failures = 0;
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested)
             {
@@ -96,8 +98,12 @@ public sealed class SearchServer : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error("Search server error", ex);
-                try { await Task.Delay(500, stop); } // don't spin if the pipe can't be made
+                // Don't spin, or fill the log, if the pipe can't be made (e.g. another program has
+                // the name): wait longer after each failure in a row, up to half a minute.
+                if (failures < 5) Log.Error("Search server error", ex);
+                var wait = TimeSpan.FromMilliseconds(Math.Min(500 << Math.Min(failures, 6), 30_000));
+                failures++;
+                try { await Task.Delay(wait, stop); }
                 catch (OperationCanceledException) { return; }
             }
         }

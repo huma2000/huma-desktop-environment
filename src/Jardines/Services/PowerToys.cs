@@ -131,6 +131,40 @@ public static class PowerToys
 
     public static PeekKeys PeekShortcuts() => ReadPeekKeys(ReadText(Path.Combine(SettingsFolder, "Peek", "settings.json")));
 
+    private static volatile PeekKeys? _cachedPeekKeys; // null: Peek isn't available
+    private static long _cachedPeekKeysAt; // Environment.TickCount64 when read; 0: never
+    private static int _refreshingPeekKeys;
+
+    /// <summary>
+    /// Peek's keys (null if Peek isn't available) for the desktop keyboard hook, which must answer at
+    /// once: Windows drops a low-level hook that is slow. Read from disk at most every few seconds, on a
+    /// worker thread; the hook gets the last reading meanwhile.
+    /// </summary>
+    public static PeekKeys? CachedPeekKeys()
+    {
+        var at = Interlocked.Read(ref _cachedPeekKeysAt);
+        if (at == 0) RefreshPeekKeys(); // only if the warm-up hasn't run yet
+        else if (Environment.TickCount64 - at > 5000) WarmPeekKeys();
+        return _cachedPeekKeys;
+    }
+
+    /// <summary>Reads Peek's keys for <see cref="CachedPeekKeys"/> on a worker thread (unless that's already happening).</summary>
+    public static void WarmPeekKeys()
+    {
+        if (Interlocked.Exchange(ref _refreshingPeekKeys, 1) != 0) return;
+        Task.Run(() =>
+        {
+            try { RefreshPeekKeys(); }
+            finally { Volatile.Write(ref _refreshingPeekKeys, 0); }
+        });
+    }
+
+    private static void RefreshPeekKeys()
+    {
+        _cachedPeekKeys = PeekAvailable ? PeekShortcuts() : null;
+        Interlocked.Exchange(ref _cachedPeekKeysAt, Math.Max(1, Environment.TickCount64));
+    }
+
     /// <summary>
     /// A PowerToys shortcut ({"win":false,"ctrl":true,"alt":false,"shift":false,"code":32}) as
     /// Jardines writes shortcuts ("Ctrl+Space"). Null if it has no key.
@@ -329,19 +363,21 @@ public static class PowerToys
     /// its files are registered (developer mode). Runs Windows PowerShell's Appx commands, which wait
     /// for Windows to finish; the result is the error text, or null when it worked.
     /// </summary>
-    public static Task<string?> InstallExtensionAsync()
-    {
-        var command = File.Exists(SignedExtensionPackage)
-            ? $"Add-AppxPackage -Path '{SignedExtensionPackage.Replace("'", "''")}' -ForceApplicationShutdown"
-            : $"Add-AppxPackage -Register '{Path.Combine(ExtensionFolder, "AppxManifest.xml").Replace("'", "''")}' -ForceApplicationShutdown";
-        return RunPowerShellAsync(command);
-    }
+    public static Task<string?> InstallExtensionAsync() =>
+        File.Exists(SignedExtensionPackage)
+            ? RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
+            : RunPowerShellAsync("Add-AppxPackage -Register $env:JARDINES_PACKAGE -ForceApplicationShutdown", Path.Combine(ExtensionFolder, "AppxManifest.xml"));
 
     /// <summary>Removes the extension for this user. The result is the error text, or null when it worked.</summary>
     public static Task<string?> RemoveExtensionAsync() =>
-        RunPowerShellAsync($"Get-AppxPackage -Name '{ExtensionPackage}' | Remove-AppxPackage");
+        RunPowerShellAsync("Get-AppxPackage -Name $env:JARDINES_PACKAGE | Remove-AppxPackage", ExtensionPackage);
 
-    private static async Task<string?> RunPowerShellAsync(string command)
+    /// <summary>
+    /// Runs a fixed PowerShell command; <paramref name="package"/> reaches it as $env:JARDINES_PACKAGE,
+    /// never inside the command's text (PowerShell also takes ‘ ’ as quotes, so a folder name with a
+    /// typographic apostrophe could otherwise end the string and run the rest as code).
+    /// </summary>
+    private static async Task<string?> RunPowerShellAsync(string command, string package)
     {
         try
         {
@@ -353,6 +389,7 @@ public static class PowerToys
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
             };
+            start.Environment["JARDINES_PACKAGE"] = package;
             foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "$ErrorActionPreference='Stop'; " + command })
                 start.ArgumentList.Add(a);
             using var process = Process.Start(start)!;

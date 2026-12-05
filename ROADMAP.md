@@ -277,6 +277,11 @@ the palette's settings give their shortcuts); Jardines reads these and never cha
     failure to start Peek open Jardines' quick look instead
   - Peek's Ctrl+Space doesn't take the key from Jardines' search window (Peek only reacts while File
     Explorer or the desktop is in front), so no warning is needed for it
+- [x] v0.18.1, a security and speed pass: the extension only talks to a pipe this user owns, and
+  never lets it act as the user (pipe names are shared by every user on the PC); paths reach the
+  PowerShell commands through the environment, never inside the command's text; the desktop keyboard
+  hook no longer reads PowerToys' files (they are read in the background); the search server waits
+  longer after each failure in a row
 - [ ] Signing (only the Command Palette extension; Peek needs nothing installed): not decided yet.
   Until then the package is unsigned and is installed with Windows developer mode on
   (`Add-AppxPackage -Register`); without developer mode the panel says so and doesn't offer it. A
