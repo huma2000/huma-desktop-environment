@@ -2,7 +2,8 @@
 #   powershell -File installer\build.ps1
 #
 # 1. Publishes Jardines self-contained for 64-bit Windows (the .NET runtime is included, so the
-#    installer works on any Windows 10/11 x64 without installing .NET first).
+#    installer works on any Windows 10/11 x64 without installing .NET first), and the Command
+#    Palette extension next to it.
 # 2. Turns LICENSE into the RTF the license page shows.
 # 3. Builds the MSI with the WiX Toolset (restored from NuGet; nothing to install).
 $ErrorActionPreference = 'Stop'
@@ -21,6 +22,16 @@ Write-Host "Jardines $version"
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:DebugType=none -p:DebugSymbols=false
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
+
+# 1b. The Command Palette extension, next to it in CommandPalette\ (Settings installs it from there).
+#     Compiled to native code (Native AOT): one small exe that needs no .NET of its own. The native
+#     linker is found with vswhere, which Visual Studio's installer puts outside PATH.
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+if (Test-Path $vswhere) { $env:PATH = "$vswhere;$env:PATH" }
+$extension = Join-Path $root 'src\Jardines.CommandPalette\Jardines.CommandPalette.csproj'
+dotnet publish $extension -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o (Join-Path $publish 'CommandPalette') -p:DebugType=none -p:DebugSymbols=false
+if ($LASTEXITCODE -ne 0) { throw 'Publishing the Command Palette extension failed (Native AOT needs the "Desktop development with C++" tools)' }
+Get-ChildItem (Join-Path $publish 'CommandPalette') -Filter *.pdb | Remove-Item
 
 # 2. License page: plain text into a minimal RTF (escaping \ { }).
 $license = Get-Content (Join-Path $root 'LICENSE') -Raw

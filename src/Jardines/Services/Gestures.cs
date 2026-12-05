@@ -70,6 +70,10 @@ public static class Gestures
         return Enum.TryParse(keyText, ignoreCase: true, out key) && key != Key.None;
     }
 
+    /// <summary>Two shortcuts are the same keys, however they are written ("Ctrl+Space", "control + space").</summary>
+    public static bool SameShortcut(string? a, string? b) =>
+        TryParseKey(a, out var modsA, out var keyA) && TryParseKey(b, out var modsB, out var keyB) && modsA == modsB && keyA == keyB;
+
     /// <summary>The virtual-key code of a shortcut's key (0 if there's none).</summary>
     public static uint VirtualKey(string? text) =>
         TryParseKey(text, out _, out var key) ? (uint)KeyInterop.VirtualKeyFromKey(key) : 0;

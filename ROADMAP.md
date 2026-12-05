@@ -222,57 +222,67 @@ Ideas from other desktop organizers (Nimi Places, iTop Easy Desktop, SpringDesk)
 - [x] Fixed on the way: a click on the desktop by another program (e.g. automation tools) didn't
   end a selection made in a garden
 
-### v0.18: PowerToys Command Palette and Peek
+### v0.18: PowerToys Command Palette and Peek (done in v0.18.0)
 Jardines' own search and quick look stay the default and keep working without PowerToys. With
 PowerToys installed, its Command Palette can be the search (through a Jardines extension) and its Peek
-can be the quick look. PowerToys is found through its install folder and its own settings file
-(`%LOCALAPPDATA%\Microsoft\PowerToys\settings.json`, which says which of its tools are turned on);
-Jardines reads these and never changes PowerToys' settings.
-- [ ] **Choosing the search** (Settings → *General* → *Search*): *Jardines search* or *Command Palette*
+can be the quick look. PowerToys is found through its install folder and its own settings files
+(`%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` says which of its tools are turned on; Peek's and
+the palette's settings give their shortcuts); Jardines reads these and never changes PowerToys' settings.
+- [x] **Search and quick look** in Settings → *General*, and as a page of its own in the setup wizard
+  (step 3): what PowerToys has, the two choices, the extension and *Install PowerToys…*. Checked again
+  whenever the panel is shown, so installing PowerToys meanwhile is picked up
+- [x] **Choosing the search:** *Jardines search* or *Command Palette*
   - The second choice is offered only when the Command Palette is installed (its
-    `Microsoft.CommandPalette` package is found for this user); if it is removed later, Jardines falls
-    back to its own search and says so once
+    `Microsoft.CommandPalette` package is found for this user); if it or the extension is removed
+    later, Jardines uses its own search and says so once
   - With the Command Palette chosen, the search shortcut (Win+Alt+J), the tray's *Search gardens…*
     and typing on the desktop open the palette right on the Jardines page, with the typed text, through
-    an `x-cmdpal://commands/<extension>/<command>?query=…` link (Windows asks once to allow it)
-  - The palette's own shortcut is Win+Alt+Space, Jardines' peek default: when both are in use,
-    Settings warns and offers to change the peek shortcut
-- [ ] **The Jardines extension for the Command Palette:** a small program of its own
-  (`Jardines.CmdPal`, the Command Palette SDK, .NET), in an MSIX package of its own
+    an `x-cmdpal://commands/<extension>/<command>?query=…` link. The palette asks once whether to
+    allow the link (*Open once* or *Always allow*)
+  - When the palette's own shortcut is the same as Jardines' peek shortcut, the panel warns and offers
+    to change Jardines' shortcuts
+- [x] **The Jardines extension for the Command Palette** (`src/Jardines.CommandPalette`): a small
+  program of its own, compiled to native code (Native AOT, one 5.4 MB exe that needs no .NET), with
+  the Command Palette SDK and the COM server of Microsoft's extension template (Shmuelie.WinRTServer)
   - The palette only finds extensions in Windows' package catalog
     (`AppExtensionCatalog.Open("com.microsoft.commandpalette")`); registry-only extensions aren't read
-    yet (PowerToys issue #44901), so a package is required
-  - A *Jardines* page whose results update as you type, plus a fallback result (*Find "…" in your
-    gardens*) in the palette's main list
-  - Results come from the running Jardines over a named pipe for this user only, so they are the same
-    as Jardines' own search (gardens, tabs, pages, portals); when Jardines isn't running, the page
-    says so and offers to start it
-  - Commands on a result: *Open*, *Show in its garden*, *Quick look*, *Open file location*, *Copy path*
-- [ ] **Installing it from Jardines:** Settings → *Search* shows whether the extension is installed,
-  and *Install the Jardines extension* adds the package for this user (`PackageManager`, no admin);
-  *Remove* takes it away; the uninstaller removes it too
-- [ ] **Installing PowerToys from Jardines** (for the Command Palette and Peek): when it is
-  missing, *Install PowerToys…* (Settings → *Search* and *Quick look*) runs
-  `winget install --id Microsoft.PowerToys -e` in a visible window (or opens its Microsoft Store page
-  if winget isn't there), and the Search section updates when it is done
-- [ ] **Quick look with PowerToys Peek** (Settings → *Shortcuts* → *Quick look*): *Jardines quick
-  look* or *PowerToys Peek*, offered when Peek is installed and turned on in PowerToys
+    yet (PowerToys issue #44901), so the build lays out a package (`AppxManifest.xml` and logos) next
+    to the program, in `CommandPalette\` beside Jardines.exe
+  - A *Search your gardens* page whose results update as you type, with thumbnails, plus a fallback
+    result (*Found in your gardens for "…"*) in the palette's main list
+  - Results come from the running Jardines over a named pipe for this user only
+    (`Jardines.Search.<SID>`, one JSON line each way), so they are the same as Jardines' own search
+    (gardens, tabs, pages, portals); the texts come from Jardines too, in its language. When Jardines
+    isn't running, the page says so and offers to start it
+  - Commands on a result: *Open* (counts as opened), *Show in its garden* (Ctrl+Enter), *Quick look*
+    (Jardines' or Peek, as chosen, through the results), *Open file location*, *Copy path*
+- [x] **Installing it from Jardines:** *Install the Jardines extension* registers the package for this
+  user (Windows PowerShell's `Add-AppxPackage`, no admin) and makes the palette the search; *Remove*
+  takes it away and goes back to Jardines' search; the uninstaller removes it too, and the installer
+  stops it before replacing its files. (After replacing the files of an installed extension by hand
+  while developing, `x-cmdpal://reload` makes the palette load them again)
+- [x] **Installing PowerToys from Jardines:** when it is missing, *Install PowerToys…* runs
+  `winget install --id Microsoft.PowerToys --exact` in a visible window (or opens its Microsoft Store
+  page if winget isn't there), and the panel updates when it is done
+- [x] **Quick look with PowerToys Peek:** *Jardines quick look* or *PowerToys Peek*, offered when Peek
+  is installed and turned on in PowerToys
   - Drawn gardens, portals, peek and search results: Jardines starts `PowerToys.Peek.UI.exe` with the
     garden's items, the selected one first and the rest after it in order, so Peek's arrow keys go
     through the garden as Jardines' own quick look does (tested with PowerToys 0.102.3290; versions
     before 0.102.2933 take one file only, so only the selected item is passed)
   - Real desktop icons: Peek already previews the desktop's selection with its own shortcut, and with
     Space if its *Space to activate* option is on; Jardines lets those keys through to Peek instead of
-    taking them
+    taking them (unless an item of a garden is selected)
   - Things Peek can't show (the Recycle Bin, This PC and other shell items without a file) and any
     failure to start Peek open Jardines' quick look instead
-  - Peek's shortcut is Ctrl+Space by default, the same as Jardines' quick-look key in the search
-    window: Settings warns when they clash and offers to change Jardines' key
+  - Peek's Ctrl+Space doesn't take the key from Jardines' search window (Peek only reacts while File
+    Explorer or the desktop is in front), so no warning is needed for it
 - [ ] Signing (only the Command Palette extension; Peek needs nothing installed): not decided yet.
-  Until then the package is unsigned and is tested on this PC with Windows developer mode on
-  (`Add-AppxPackage -Register`). Before release it needs a signed package: Azure Artifact Signing
-  (also signs Jardines.exe and allows the Windows 11 right-click menu entry from v0.16) or the
-  Microsoft Store. Jardines doesn't offer to install an unsigned package without developer mode on
+  Until then the package is unsigned and is installed with Windows developer mode on
+  (`Add-AppxPackage -Register`); without developer mode the panel says so and doesn't offer it. A
+  signed `Jardines.CommandPalette.msix` next to the program is used instead when there is one. Options:
+  Azure Artifact Signing (also signs Jardines.exe and allows the Windows 11 right-click menu entry from
+  v0.16) or the Microsoft Store
 
 ### v0.19: placing and marking
 - [ ] **Exact position and size:** X, Y, width and height boxes (in pixels, on a chosen monitor) in

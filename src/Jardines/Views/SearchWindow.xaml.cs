@@ -18,6 +18,8 @@ public partial class SearchWindow : Window
 {
     private const int MaxResults = 40;
     private static SearchWindow? _open;
+    /// <summary>The Command Palette was chosen but isn't there: said once, then Jardines' own search just opens.</summary>
+    private static bool _toldPaletteMissing;
 
     private readonly GardenManager _manager;
     private readonly List<GardenManager.SearchEntry> _entries;
@@ -109,9 +111,22 @@ public partial class SearchWindow : Window
             }));
     }
 
+    /// <summary>
+    /// The search: this window, or PowerToys' Command Palette on the Jardines page when that is the
+    /// choice (and it and the extension are installed; this window otherwise).
+    /// </summary>
     /// <param name="text">Text to start with (typed on the desktop), the caret after it.</param>
     public static void Open(GardenManager manager, string? text = null)
     {
+        if (manager.Config.SearchWith == Models.SearchWith.CommandPalette && _open is null)
+        {
+            if (PowerToys.TryOpenCommandPalette(text)) return;
+            if (!_toldPaletteMissing)
+            {
+                _toldPaletteMissing = true;
+                App.ShowBalloon(Loc.Get("CmdPalMissing"));
+            }
+        }
         _open ??= new SearchWindow(manager);
         if (!_open.IsVisible) _open.Show();
         _open.Activate();
@@ -134,27 +149,13 @@ public partial class SearchWindow : Window
 
     private void OnQueryChanged(object sender, TextChangedEventArgs e)
     {
-        var q = Query.Text.Trim();
         Placeholder.Visibility = Query.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var selected = (Results.SelectedItem as Result)?.Entry; // kept when portal results arrive mid-typing
         Results.Items.Clear();
-        if (q.Length == 0) return;
 
         // Names starting with the text first, then a word starting with it, then containing it.
-        int Score(string name)
-        {
-            var i = name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase);
-            if (i < 0) return -1;
-            if (i == 0) return 0;
-            return char.IsLetterOrDigit(name[i - 1]) ? 2 : 1;
-        }
-
-        var matches = _entries
-            .Select(e => (Entry: e, Score: Score(e.Name)))
-            .Where(m => m.Score >= 0)
-            .OrderBy(m => m.Score).ThenBy(m => m.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Take(MaxResults);
-        var shown = matches.Select(m => new Result(m.Entry, _icons.GetValueOrDefault(m.Entry.Path))).ToList();
+        var shown = SearchRanking.Rank(_entries, Query.Text, MaxResults).Select(e => new Result(e, _icons.GetValueOrDefault(e.Path))).ToList();
+        if (shown.Count == 0) return;
         foreach (var r in shown) Results.Items.Add(r);
         LoadIcons(shown);
         if (Results.Items.Count == 0) return;

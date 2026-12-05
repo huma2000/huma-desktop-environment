@@ -41,6 +41,7 @@ public partial class SettingsWindow : Window
             LoadRules(_rule);
             LoadPages();
             LoadActions();
+            (PowerToysHost.Content as PowerToysPanel)?.Refresh(); // PowerToys may have been installed meanwhile
         };
         Closed += (_, _) =>
         {

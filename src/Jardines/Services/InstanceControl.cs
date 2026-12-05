@@ -163,5 +163,6 @@ public static class InstanceControl
         try { StartupRegistration.Set(false); }
         catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
         ShellMenuEntries.Remove();
+        PowerToys.RemoveForUninstall();
     }
 }

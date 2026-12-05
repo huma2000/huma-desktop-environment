@@ -24,7 +24,7 @@ public sealed class DesktopKeyHook : IDisposable
 {
     private const int WH_KEYBOARD_LL = 13;
     private const int WM_KEYDOWN = 0x0100, WM_SYSKEYDOWN = 0x0104;
-    private const int VK_ESCAPE = 0x1B, VK_SHIFT_KEY = 0x10, VK_CAPITAL = 0x14;
+    private const int VK_ESCAPE = 0x1B, VK_SHIFT_KEY = 0x10, VK_CAPITAL = 0x14, VK_SPACE = 0x20;
 
     private readonly Dispatcher _ui;
     private readonly GardenManager _manager;
@@ -104,6 +104,9 @@ public sealed class DesktopKeyHook : IDisposable
         var shortcuts = _manager.Config.Shortcuts;
         if ((onDesktop || (_manager.HitTest.Peeking && _manager.QuickLookArmed)) && IsQuickLookKey(shortcuts.QuickLook, key.vkCode))
         {
+            // PowerToys Peek previews the desktop's selection itself with its own keys: leave those to it.
+            if (onDesktop && !_manager.GardenItemSelected && _manager.Config.QuickLookWith == Models.QuickLookWith.PowerToysPeek && PeekTakes(key.vkCode))
+                return false;
             _ui.InvokeAsync(_manager.QuickLookAtSelection);
             return true;
         }
@@ -131,6 +134,16 @@ public sealed class DesktopKeyHook : IDisposable
             }
         }
         return _quickLookKey != 0 && vk == _quickLookKey && Gestures.Held() == _quickLookMods;
+    }
+
+    /// <summary>PowerToys Peek is on and reacts to this key on the desktop (its shortcut, or Space with "Space to activate").</summary>
+    private static bool PeekTakes(uint vk)
+    {
+        if (!PowerToys.PeekAvailable) return false;
+        var peek = PowerToys.PeekShortcuts();
+        var held = Gestures.Held();
+        if (vk == VK_SPACE && held == Gestures.Mods.None && peek.SpaceToActivate) return true;
+        return Gestures.TryParseKey(peek.Shortcut, out var mods, out var parsed) && vk == (uint)KeyInterop.VirtualKeyFromKey(parsed) && held == mods;
     }
 
     /// <summary>An edit box has the keyboard in that window: an icon is being renamed.</summary>

@@ -24,6 +24,7 @@ public static class Program
         if (args.Contains("--exit"))
         {
             InstanceControl.RequestExit(TimeSpan.FromSeconds(20));
+            PowerToys.StopExtension();
             return 0;
         }
         if (args.Contains("--uninstall"))

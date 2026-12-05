@@ -9,7 +9,8 @@ namespace Jardines.Views;
 /// First-run setup (also available later from the settings and the tray menu): looks at what's on
 /// the desktop and creates a garden for each kind of item there, with the rules that keep sorting
 /// new items the same way. Kinds with nothing on the desktop are not offered. Run again later, it
-/// can either sort only what isn't in a garden yet, or start over and replace the gardens.
+/// can either sort only what isn't in a garden yet, or start over and replace the gardens. A page
+/// also chooses the search and quick look: Jardines' own, or PowerToys' (and can install PowerToys).
 /// </summary>
 public sealed class SetupWizard : Window
 {
@@ -25,6 +26,8 @@ public sealed class SetupWizard : Window
     private readonly CheckBox _startWithWindows;
     private readonly RadioButton? _addMode, _startOverMode;
     private int _step;
+    private const int LastStep = 3;
+    private PowerToysPanel? _powerToys;
     private bool _done;
 
     /// <param name="Loose">This kind's desktop items that aren't in a garden yet.</param>
@@ -84,7 +87,7 @@ public sealed class SetupWizard : Window
         _next = new Button { Content = Loc.Get("SetupNext"), IsDefault = true, Margin = new Thickness(0) };
         _skip.Click += (_, _) => Close();
         _back.Click += (_, _) => GoTo(_step - 1);
-        _next.Click += (_, _) => { if (_step < 2) GoTo(_step + 1); else Finish(); };
+        _next.Click += (_, _) => { if (_step < LastStep) GoTo(_step + 1); else Finish(); };
 
         var footer = new DockPanel { Margin = new Thickness(0, 14, 0, 0), LastChildFill = false };
         DockPanel.SetDock(_skip, Dock.Left);
@@ -136,7 +139,7 @@ public sealed class SetupWizard : Window
 
     private void GoTo(int step)
     {
-        _step = Math.Clamp(step, 0, 2);
+        _step = Math.Clamp(step, 0, LastStep);
         _back.Visibility = _step == 0 ? Visibility.Collapsed : Visibility.Visible;
         _back.Margin = new Thickness(0, 0, 8, 0);
         switch (_step)
@@ -149,6 +152,11 @@ public sealed class SetupWizard : Window
             case 1:
                 _heading.Text = Loc.Get("SetupGardensHeading");
                 _page.Content = GardensPage();
+                _next.Content = Loc.Get("SetupNext");
+                break;
+            case 2:
+                _heading.Text = Loc.Get("PtHeading");
+                _page.Content = PowerToysPage();
                 _next.Content = Loc.Get("SetupNext");
                 break;
             default:
@@ -232,6 +240,17 @@ public sealed class SetupWizard : Window
         }
         Detach(_keepSorting);
         panel.Children.Add(_keepSorting);
+        return panel;
+    }
+
+    /// <summary>Search and quick look: Jardines' own or PowerToys' (applied as chosen, like in the settings).</summary>
+    private UIElement PowerToysPage()
+    {
+        var panel = Paragraphs(Loc.Format("SetupPowerToysText", _manager.Config.Shortcuts.Search, _manager.Config.Shortcuts.QuickLook));
+        _powerToys ??= new PowerToysPanel(_manager, heading: false);
+        Detach(_powerToys);
+        _powerToys.Refresh();
+        panel.Children.Add(_powerToys);
         return panel;
     }
 

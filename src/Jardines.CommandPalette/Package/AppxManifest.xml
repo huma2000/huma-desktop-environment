@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Jardines extension's package. The build copies this next to Jardines.CommandPalette.exe with
+  the version and processor filled in; Jardines registers that folder (developer mode) or installs a
+  signed .msix made from it. The Command Palette finds it by its "com.microsoft.commandpalette" app
+  extension and starts the program as the COM server named here.
+  Publisher must match the certificate the package is signed with, once it is signed.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 rescap">
+
+  <Identity Name="Jardines.CommandPalette" Publisher="CN=Jardines" Version="__VERSION__" ProcessorArchitecture="__ARCH__" />
+
+  <Properties>
+    <DisplayName>Jardines for Command Palette</DisplayName>
+    <PublisherDisplayName>Jardines</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="Jardines.CommandPalette.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Jardines for Command Palette"
+        Description="Search your Jardines gardens from PowerToys' Command Palette"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="none" />
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="Jardines.CommandPalette.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Jardines">
+              <com:Class Id="7af585e0-c1c8-408d-9e56-d91bb277a010" DisplayName="Jardines" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.commandpalette" Id="Jardines" PublicFolder="Public"
+            DisplayName="Jardines" Description="Search your Jardines gardens">
+            <uap3:Properties>
+              <CmdPalProvider>
+                <Activation>
+                  <CreateInstance ClassId="7af585e0-c1c8-408d-9e56-d91bb277a010" />
+                </Activation>
+                <SupportedInterfaces>
+                  <Commands />
+                </SupportedInterfaces>
+              </CmdPalProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

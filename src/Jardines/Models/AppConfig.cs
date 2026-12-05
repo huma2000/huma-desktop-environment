@@ -460,6 +460,12 @@ public sealed class ShortcutSettings
 /// <summary>What's behind the gardens while peeking.</summary>
 public enum PeekBackground { None, Dim, Blur }
 
+/// <summary>What the search shortcut opens: Jardines' own search, or PowerToys' Command Palette on the Jardines page.</summary>
+public enum SearchWith { Jardines, CommandPalette }
+
+/// <summary>What shows a quick look: Jardines' own window, or PowerToys Peek.</summary>
+public enum QuickLookWith { Jardines, PowerToysPeek }
+
 public sealed class AppConfig
 {
     public int Version { get; set; } = 8;
@@ -492,6 +498,14 @@ public sealed class AppConfig
     public bool AutoHideScrollbars { get; set; } = true;
     /// <summary>"Configure Jardines" on the desktop's right-click menu, "Always put files like this…" on desktop items.</summary>
     public bool ShellMenuEntries { get; set; } = true;
+
+    /// <summary>
+    /// The search: Jardines' own, or the Command Palette (if PowerToys' Command Palette and the
+    /// Jardines extension are installed; Jardines' own search otherwise).
+    /// </summary>
+    public SearchWith SearchWith { get; set; } = SearchWith.Jardines;
+    /// <summary>The quick look: Jardines' own, or PowerToys Peek (if installed and on; Jardines' own otherwise).</summary>
+    public QuickLookWith QuickLookWith { get; set; } = QuickLookWith.Jardines;
 
     /// <summary>How often each item was opened from a garden, peek or search (for "sort by times opened"). Keyed by path.</summary>
     public Dictionary<string, int> OpenCounts { get; set; } = new(StringComparer.OrdinalIgnoreCase);

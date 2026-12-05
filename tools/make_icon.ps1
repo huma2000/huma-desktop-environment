@@ -1,7 +1,11 @@
 # Draws the Jardines icon (four rounded squares, two greens and two blues, like little garden
 # beds) at the standard Windows icon sizes and packs them into src/Jardines/Assets/jardines.ico.
+# Also draws the logos of the Command Palette extension's package (src/Jardines.CommandPalette/Assets).
 #   powershell -File tools/make_icon.ps1
-param([string]$Out = (Join-Path $PSScriptRoot '..\src\Jardines\Assets\jardines.ico'))
+param(
+    [string]$Out = (Join-Path $PSScriptRoot '..\src\Jardines\Assets\jardines.ico'),
+    [string]$Logos = (Join-Path $PSScriptRoot '..\src\Jardines.CommandPalette\Assets')
+)
 
 Add-Type -AssemblyName System.Drawing
 
@@ -76,3 +80,11 @@ $w.Flush()
 New-Item -ItemType Directory -Force -Path (Split-Path $Out) | Out-Null
 [System.IO.File]::WriteAllBytes($Out, $buffer.ToArray())
 "Wrote $Out ($($sizes.Count) sizes, $($buffer.Length) bytes)"
+
+# The extension package's logos: the sizes its manifest names (at 200% scale), and the store logo.
+New-Item -ItemType Directory -Force -Path $Logos | Out-Null
+$logoSizes = [ordered]@{ 'Square44x44Logo.png' = 88; 'Square150x150Logo.png' = 300; 'StoreLogo.png' = 50 }
+foreach ($name in $logoSizes.Keys) {
+    [System.IO.File]::WriteAllBytes((Join-Path $Logos $name), (New-IconPng $logoSizes[$name]))
+}
+"Wrote $($logoSizes.Count) logos to $Logos"

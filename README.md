@@ -25,7 +25,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). **Thumbnails** (*Appearance* → *Thumbnails*, on by default): pictures, videos and documents show what's in them, as on the desktop, at icon sizes of 48 and up. |
-| **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. |
+| **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. With [PowerToys](https://github.com/microsoft/PowerToys) installed, **PowerToys Peek** can do the previews instead (Settings → *General* → *Search and quick look*). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
@@ -37,7 +37,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. **Drop a garden on another's title bar** to make it a tab there; **drag a tab out** onto the desktop (or right-click it → *Make it a garden*) to make it a garden again, or onto another garden's title bar to move it there. Each tab can have its own color (right-click it → *Tab color*). **Tab style** (garden menu → *Tabs*, or Settings → *Gardens*): flat, segmented, rounded, or *menu only* (just the current tab, with a ▾ that lists the others, for narrow gardens). |
 | **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. Also in the tray menu, and as an optional **Peek button on the taskbar** (Settings → *General*). The windows behind can be **dimmed or blurred** while peeking (Settings → *General* → *Behind the gardens while peeking*). |
-| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. |
+| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. With PowerToys installed, the search can be its **Command Palette** instead: Settings → *General* → *Search and quick look* installs the Jardines extension for it, and then the same shortcut opens the palette on your gardens (thumbnails, *Show in its garden*, quick look, copy path). No PowerToys yet? *Install PowerToys…* there (or in the setup wizard) gets it. |
 | **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Jardines warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
 | **Sorting** | Right-click a garden → *Sort icons* (name, type, extension, size, date modified, date created, or **times opened**: Jardines counts what you open from gardens, peek and search), and *Reverse order*; or the same buttons in Settings → *Gardens*. |
 | **Layout snapshots** | Tray → *Layout snapshots* (or Settings → *General*) saves and restores the whole layout. |
@@ -125,8 +125,13 @@ dotnet run --project src/Jardines
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
-To build the installer (publishes a self-contained build, then makes the MSI with the WiX
-Toolset, restored from NuGet):
+`dotnet build` also builds the Command Palette extension (`src/Jardines.CommandPalette`) into
+`CommandPalette\` next to Jardines.exe, where Settings installs it from. Until the extension is
+signed, installing it needs Windows' developer mode (Settings → System → For developers).
+
+To build the installer (publishes a self-contained build and the extension compiled to native
+code, then makes the MSI with the WiX Toolset, restored from NuGet; the native compile needs Visual
+Studio's *Desktop development with C++* tools):
 
 ```powershell
 powershell -File installer/build.ps1      # -> artifacts\Jardines-<version>-x64.msi
@@ -185,6 +190,9 @@ src/Jardines/
     RuleEngine.cs            sorting rules: matching, priority, descriptions
     DesktopSetup.cs          the setup wizard's kinds of items, grouping and garden layout
     Hotkeys.cs               global keyboard shortcuts (peek, search, pages)
+    PowerToys.cs             finding PowerToys, Peek, the Command Palette; installing the extension
+    SearchServer.cs          answers the Command Palette extension's searches (named pipe)
+    SearchProtocol.cs        the messages between Jardines and the extension (shared with it)
     Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
@@ -196,9 +204,12 @@ src/Jardines/
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
+  Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
   Views/Eyedropper.cs        picks a color from anywhere on screen
   Views/Controls.xaml        themed control styles shared by those windows
+src/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
+                             program and package: search page, fallback result, commands)
 tests/Jardines.Tests/        unit tests (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
@@ -210,6 +221,7 @@ tests/Jardines.Tests/        unit tests (xUnit)
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text
   SeeingFilesTests.cs        v0.17: new sorts, thumbnails, quick look text, defaults
+  PowerToysTests.cs          v0.18: PowerToys' settings, Peek's arguments, palette links, the pipe
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 installer/                   Windows Installer package (WiX): Package.wxs, build.ps1

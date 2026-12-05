@@ -79,6 +79,9 @@ public sealed class QuickLookWindow : Window
     {
         if (items.Count == 0) return;
         index = Math.Clamp(index, 0, items.Count - 1);
+        // PowerToys Peek, when that's the choice; this window for what Peek can't show (the Recycle Bin…).
+        if (manager.Config.QuickLookWith == Models.QuickLookWith.PowerToysPeek && _open is null && PowerToys.TryPeek(items, index, closed))
+            return;
         if (_open is not null)
         {
             // Already open: the same item closes it (Space twice), another one is shown in it.

@@ -29,6 +29,8 @@ public partial class SettingsWindow
     private void BuildShortcutsPage()
     {
         ShortcutsTab.Header = Loc.Get("SettingsShortcuts");
+        // General's "Search and quick look" is built in code too, and rebuilt at the same times (language, restored settings).
+        PowerToysHost.Content = new PowerToysPanel(_manager);
         var p = ShortcutsPanel;
         p.Children.Clear();
         _shortcutRefreshers.Clear();

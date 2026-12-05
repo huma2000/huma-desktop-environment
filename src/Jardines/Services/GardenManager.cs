@@ -687,6 +687,7 @@ public sealed class GardenManager
     public void OnDesktopMouseUp()
     {
         _itemClickedIn = null; // the desktop's own selection is what a quick look shows now
+        GardenItemSelected = false;
         QuickLookArmed = false;
         _userMovesUntil = DateTime.UtcNow.AddSeconds(3);
         RequestPoll();
@@ -1483,10 +1484,18 @@ public sealed class GardenManager
     /// </summary>
     public volatile bool QuickLookArmed;
 
+    /// <summary>
+    /// An item a garden draws was clicked since the desktop was: the quick look key is for it, not
+    /// for the desktop's selection (read by the keyboard hook, so PowerToys Peek isn't left to
+    /// preview the desktop instead).
+    /// </summary>
+    public volatile bool GardenItemSelected;
+
     /// <summary>An item a garden draws was clicked: a quick look shows it (and its neighbors).</summary>
     public void OnGardenItemClicked(GardenWindow window)
     {
         _itemClickedIn = window;
+        GardenItemSelected = true;
         QuickLookArmed = IsPeeking;
     }
 

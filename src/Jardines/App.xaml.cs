@@ -13,6 +13,10 @@ public partial class App : Application
     private DesktopWatcher? _watcher;
     private DesktopMouseHook? _hook;
     private DesktopKeyHook? _keys;
+    private SearchServer? _searchServer;
+
+    /// <summary>A note from the tray icon (nothing if the tray icon isn't there yet).</summary>
+    public static void ShowBalloon(string text) => (Current as App)?._tray?.ShowBalloon(text);
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -69,6 +73,10 @@ public partial class App : Application
         _hook.Install();
         _keys = new DesktopKeyHook(Dispatcher, _manager);
         _keys.Install();
+        // Results for the Command Palette's Jardines page (only asked for if the extension is installed).
+        _searchServer = new SearchServer(Dispatcher, _manager);
+        _searchServer.Start();
+        PowerToys.RememberExePath(); // so the extension can start Jardines when it isn't running
 
         Hotkeys.Initialize(_manager);
         PeekTaskbarButton.Apply(_manager);
@@ -107,6 +115,7 @@ public partial class App : Application
         PeekTaskbarButton.Remove();
         _hook?.Dispose();
         _keys?.Dispose();
+        _searchServer?.Dispose();
         _watcher?.Dispose();
         _manager?.Shutdown();
         _tray?.Dispose();

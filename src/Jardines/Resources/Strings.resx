@@ -476,4 +476,44 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="ShortcutsQuickLookHeading" xml:space="preserve"><value>Quick look</value></data>
   <data name="ShortcutsQuickLookHint" xml:space="preserve"><value>Previews the selected item without opening it: on the desktop, in a garden that draws its icons, or while peeking. The arrow keys go to the next or previous item, Enter opens it, and Esc or the same key closes it.</value></data>
   <data name="ShortcutQuickLook" xml:space="preserve"><value>Quick look at the selected item</value></data>
+  <data name="PtHeading" xml:space="preserve"><value>Search and quick look</value></data>
+  <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} is installed.</value></data>
+  <data name="PtStatusMissing" xml:space="preserve"><value>PowerToys isn't installed. With Microsoft PowerToys, its Command Palette can be your search and its Peek your quick look.</value></data>
+  <data name="PtInstall" xml:space="preserve"><value>Install PowerToys…</value></data>
+  <data name="PtInstalling" xml:space="preserve"><value>Installing PowerToys: follow the window that opened. This updates when it's done.</value></data>
+  <data name="PtInstallStore" xml:space="preserve"><value>The Microsoft Store opened on PowerToys. Come back here once it's installed.</value></data>
+  <data name="PtInstallFailed" xml:space="preserve"><value>PowerToys wasn't installed. You can try again, or get it from the Microsoft Store.</value></data>
+  <data name="PtSearchLabel" xml:space="preserve"><value>Search with</value></data>
+  <data name="PtSearchJardines" xml:space="preserve"><value>Jardines search</value></data>
+  <data name="PtSearchPalette" xml:space="preserve"><value>PowerToys Command Palette</value></data>
+  <data name="PtPaletteMissing" xml:space="preserve"><value>The Command Palette isn't installed, or it's turned off in PowerToys.</value></data>
+  <data name="PtExtensionMissing" xml:space="preserve"><value>To search your gardens, the Command Palette needs the Jardines extension.</value></data>
+  <data name="PtExtensionInstalled" xml:space="preserve"><value>The Jardines extension is installed. With the Command Palette chosen, the search shortcut opens it on your gardens.</value></data>
+  <data name="PtExtensionNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of Jardines.</value></data>
+  <data name="PtExtensionNeedsDevMode" xml:space="preserve"><value>This version of the extension isn't signed yet: Windows only installs it with developer mode on (Settings → System → For developers).</value></data>
+  <data name="PtInstallExtension" xml:space="preserve"><value>Install the Jardines extension</value></data>
+  <data name="PtRemoveExtension" xml:space="preserve"><value>Remove the extension</value></data>
+  <data name="PtWorking" xml:space="preserve"><value>Working…</value></data>
+  <data name="PtExtensionFailed" xml:space="preserve"><value>Installing the extension failed: {0}</value></data>
+  <data name="PtRemoveFailed" xml:space="preserve"><value>Removing the extension failed: {0}</value></data>
+  <data name="PtQuickLookLabel" xml:space="preserve"><value>Quick look with</value></data>
+  <data name="PtQuickLookJardines" xml:space="preserve"><value>Jardines quick look</value></data>
+  <data name="PtQuickLookPeek" xml:space="preserve"><value>PowerToys Peek</value></data>
+  <data name="PtPeekMissing" xml:space="preserve"><value>Peek isn't installed, or it's turned off in PowerToys.</value></data>
+  <data name="PtPeekHint" xml:space="preserve"><value>Peek shows the items of gardens, portals and search, and its arrow keys go through them. On the desktop itself, Peek's own keys ({0}) are left to it. What Peek can't show (the Recycle Bin, This PC…) opens in Jardines' quick look.</value></data>
+  <data name="PtPeekKeysWithSpace" xml:space="preserve"><value>{0}, and Space</value></data>
+  <data name="PtClashPalette" xml:space="preserve"><value>The Command Palette's shortcut ({0}) is also Jardines' peek shortcut: only one of them gets it.</value></data>
+  <data name="PtChangeShortcuts" xml:space="preserve"><value>Change Jardines' shortcuts…</value></data>
+  <data name="CmdPalMissing" xml:space="preserve"><value>The Command Palette or its Jardines extension isn't installed, so Jardines' own search opened.</value></data>
+  <data name="CmdPalTitle" xml:space="preserve"><value>Search your gardens</value></data>
+  <data name="CmdPalSubtitle" xml:space="preserve"><value>Jardines: everything in your gardens, tabs, pages and portals</value></data>
+  <data name="CmdPalOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="CmdPalReveal" xml:space="preserve"><value>Show in its garden</value></data>
+  <data name="CmdPalOpenLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="CmdPalCopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="CmdPalFallback" xml:space="preserve"><value>Found in your gardens for "{0}"</value></data>
+  <data name="CmdPalNoResults" xml:space="preserve"><value>Nothing in your gardens matches</value></data>
+  <data name="CmdPalNotRunning" xml:space="preserve"><value>Jardines isn't running</value></data>
+  <data name="CmdPalStartJardines" xml:space="preserve"><value>Start Jardines</value></data>
+  <data name="SetupPowerToysText" xml:space="preserve"><value>Jardines has its own search ({0}) and quick look ({1} on a selected item). If you use Microsoft PowerToys, its Command Palette and Peek can do these instead. You can change this later in Settings → General.</value></data>
 </root>
