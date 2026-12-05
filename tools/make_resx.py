@@ -268,7 +268,7 @@ S = [
     ("EndPeekMenu", "End peek", "Terminar el vistazo"),
     ("SearchMenu", "Search gardens…", "Buscar en los jardines…"),
     ("SearchPlaceholder", "Search all gardens", "Buscar en todos los jardines"),
-    ("SearchHint", "{0}: open · {1}: show in its garden · {2}: close", "{0}: abrir · {1}: mostrar en su jardín · {2}: cerrar"),
+    ("SearchHint", "{0}: open · {1}: show in its garden · {3}: quick look · {2}: close", "{0}: abrir · {1}: mostrar en su jardín · {3}: vista rápida · {2}: cerrar"),
     ("HotkeyPeek", "Peek at gardens", "Vistazo a los jardines"),
     ("HotkeySearch", "Search gardens", "Buscar en los jardines"),
     ("HotkeyNextPage", "Next page", "Página siguiente"),
@@ -518,6 +518,22 @@ S = [
     ("ShellMenuEntries", "Add Jardines to the desktop's right-click menus", "Añadir Jardines a los menús contextuales del escritorio"),
     ("ShellMenuEntriesHint", "“Configure Jardines” on empty desktop space and “Always put files like this in a garden…” on desktop items. On Windows 11 they're under Show more options (or Shift + right-click).",
      "«Configurar Jardines» en el espacio vacío del escritorio y «Poner siempre archivos como este en un jardín…» en sus elementos. En Windows 11 están en Mostrar más opciones (o Mayús + clic derecho)."),
+    # v0.17: seeing files
+    ("SortByExtension", "By extension", "Por extensión"),
+    ("SortBySize", "By size (biggest first)", "Por tamaño (más grandes primero)"),
+    ("SortByCreated", "By date created (newest first)", "Por fecha de creación (más recientes primero)"),
+    ("SortReverse", "Reverse order", "Invertir el orden"),
+    ("ShowThumbnails", "Show thumbnails of pictures, videos and documents", "Mostrar miniaturas de imágenes, vídeos y documentos"),
+    ("QuickLookMenu", "Quick look", "Vista rápida"),
+    ("QuickLookItems", "{0} items", "{0} elementos"),
+    ("QuickLookFontSample", "The quick brown fox jumps over the lazy dog. 0123456789", "El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789"),
+    ("ShortcutSearchPreview", "Quick look at the selected result", "Vista rápida del resultado seleccionado"),
+    ("ShortcutTypeToSearch", "Typing a letter on the desktop opens the search (instead of selecting an icon by its name)",
+     "Escribir una letra en el escritorio abre la búsqueda (en lugar de seleccionar un icono por su nombre)"),
+    ("ShortcutsQuickLookHeading", "Quick look", "Vista rápida"),
+    ("ShortcutsQuickLookHint", "Previews the selected item without opening it: on the desktop, in a garden that draws its icons, or while peeking. The arrow keys go to the next or previous item, Enter opens it, and Esc or the same key closes it.",
+     "Muestra el elemento seleccionado sin abrirlo: en el escritorio, en un jardín que dibuja sus iconos o al echar un vistazo. Las flechas pasan al elemento siguiente o anterior, Intro lo abre y Esc o la misma tecla la cierran."),
+    ("ShortcutQuickLook", "Quick look at the selected item", "Vista rápida del elemento seleccionado"),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

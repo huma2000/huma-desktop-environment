@@ -189,31 +189,92 @@ Compared again against Fences 7 (December 2026): the smaller options Fences has 
 - [x] Fixed on the way: while peeking, only one garden stayed above the other windows; shell items
   such as the Recycle Bin were found by their ID instead of their name (search, drawn gardens)
 
-### v0.17: seeing files
+### v0.17: seeing files (done in v0.17.0)
 Ideas from other desktop organizers (Nimi Places, iTop Easy Desktop, SpringDesk) that Fences doesn't have.
-- [ ] **Thumbnails** of pictures, videos, PDFs and documents in drawn gardens and portals, as
+- [x] **Thumbnails** of pictures, videos, PDFs and documents in drawn gardens and portals, as
   Explorer shows them on the desktop
-  - `IShellItemImageFactory.GetImage` on a background thread, only at icon sizes of 48 and up,
-    for items in view; a bounded cache keyed by path, size and modified time
-  - A per-garden option (*Appearance* → *Thumbnails*), on by default; the file-type icon shows until
-    the thumbnail is ready, and stays if there is none
-- [ ] **Quick look:** Space on a selected item (drawn gardens, portals, peek, search results, and
-  real desktop icons) opens a preview; arrow keys go to the next or previous item; Space or Esc
-  closes it
-  - Pictures with WPF's decoders, video and audio with `MediaElement`, everything else (PDF,
-    Office, text, code) through the preview handlers installed in Windows (`IPreviewHandler`),
-    the same ones File Explorer's preview pane uses
-  - Real desktop icons: a keyboard hook that is only active while the desktop has the focus; the
-    selected icon comes from Explorer's folder view (`IFolderView.GetSelection`)
-  - The preview window opens on the screen of the item and never takes the focus from the desktop
-    for good: closing it gives it back
-- [ ] **Type on the desktop to search** (off by default, since Explorer's own type-to-select is
-  useful too): with the desktop focused, the first letter typed opens the search window with that
-  letter in it
-- [ ] **More ways to sort:** size, date created, extension; and a *Reverse order* option for every
-  sort (garden menu and Settings → *Gardens*)
+  - `IShellItemImageFactory.GetImage` (thumbnails only, never a stretched icon) on a worker thread
+    of its own, at icon sizes of 48 and up, for the first 500 items; a bounded cache (300) keyed by
+    path, size and modified time
+  - A per-garden option (*Appearance* → *Thumbnails*), on by default and copied with *Copy style*;
+    the file-type icon shows until the thumbnail is ready, and stays if there is none (e.g. a PDF
+    when no PDF thumbnail handler is installed)
+- [x] **Quick look:** the quick look key (Space by default, Settings → *Shortcuts*) on a selected
+  item opens a preview; arrow keys go to the next or previous item; Space or Esc closes it
+  - Works in drawn gardens, portals, peek, real desktop icons and from the item menus (*Quick look*);
+    in the search window it is Ctrl+Space (Space types a space there)
+  - Pictures with WPF's decoders (at their real size at most, turned by their EXIF orientation),
+    video and audio with `MediaElement`, fonts drawn by Jardines (Windows' font preview handler
+    drew black bars), text and code as plain text (the first 256K characters), everything else
+    (PDF, Office…) through the preview handlers installed in Windows (`IPreviewHandler`), the same
+    ones File Explorer's preview pane uses; with none, a large icon or thumbnail and the details
+  - Real desktop icons: a low-level keyboard hook that only acts while the desktop is in front and
+    no icon is being renamed; the selection comes from Explorer's folder view
+    (`IFolderView2.GetSelectedItem`), in the desktop's reading order for the arrow keys
+  - The preview window opens on the screen of the item; closing it gives the keyboard back to the
+    desktop, the garden or the search box
+  - Audio and video play without controls for now
+- [x] **Type on the desktop to search** (off by default, since Explorer's own type-to-select is
+  useful too, Settings → *Shortcuts*): with the desktop in front, the first letter or digit typed
+  opens the search window with it, in the keyboard layout in use
+- [x] **More ways to sort:** size, date created, extension; and *Reverse order* for every sort
+  (garden menu and Settings → *Gardens*)
+- [x] Fixed on the way: a click on the desktop by another program (e.g. automation tools) didn't
+  end a selection made in a garden
 
-### v0.18: placing and marking
+### v0.18: PowerToys Command Palette and Peek
+Jardines' own search and quick look stay the default and keep working without PowerToys. With
+PowerToys installed, its Command Palette can be the search (through a Jardines extension) and its Peek
+can be the quick look. PowerToys is found through its install folder and its own settings file
+(`%LOCALAPPDATA%\Microsoft\PowerToys\settings.json`, which says which of its tools are turned on);
+Jardines reads these and never changes PowerToys' settings.
+- [ ] **Choosing the search** (Settings → *General* → *Search*): *Jardines search* or *Command Palette*
+  - The second choice is offered only when the Command Palette is installed (its
+    `Microsoft.CommandPalette` package is found for this user); if it is removed later, Jardines falls
+    back to its own search and says so once
+  - With the Command Palette chosen, the search shortcut (Win+Alt+J), the tray's *Search gardens…*
+    and typing on the desktop open the palette right on the Jardines page, with the typed text, through
+    an `x-cmdpal://commands/<extension>/<command>?query=…` link (Windows asks once to allow it)
+  - The palette's own shortcut is Win+Alt+Space, Jardines' peek default: when both are in use,
+    Settings warns and offers to change the peek shortcut
+- [ ] **The Jardines extension for the Command Palette:** a small program of its own
+  (`Jardines.CmdPal`, the Command Palette SDK, .NET), in an MSIX package of its own
+  - The palette only finds extensions in Windows' package catalog
+    (`AppExtensionCatalog.Open("com.microsoft.commandpalette")`); registry-only extensions aren't read
+    yet (PowerToys issue #44901), so a package is required
+  - A *Jardines* page whose results update as you type, plus a fallback result (*Find "…" in your
+    gardens*) in the palette's main list
+  - Results come from the running Jardines over a named pipe for this user only, so they are the same
+    as Jardines' own search (gardens, tabs, pages, portals); when Jardines isn't running, the page
+    says so and offers to start it
+  - Commands on a result: *Open*, *Show in its garden*, *Quick look*, *Open file location*, *Copy path*
+- [ ] **Installing it from Jardines:** Settings → *Search* shows whether the extension is installed,
+  and *Install the Jardines extension* adds the package for this user (`PackageManager`, no admin);
+  *Remove* takes it away; the uninstaller removes it too
+- [ ] **Installing PowerToys from Jardines** (for the Command Palette and Peek): when it is
+  missing, *Install PowerToys…* (Settings → *Search* and *Quick look*) runs
+  `winget install --id Microsoft.PowerToys -e` in a visible window (or opens its Microsoft Store page
+  if winget isn't there), and the Search section updates when it is done
+- [ ] **Quick look with PowerToys Peek** (Settings → *Shortcuts* → *Quick look*): *Jardines quick
+  look* or *PowerToys Peek*, offered when Peek is installed and turned on in PowerToys
+  - Drawn gardens, portals, peek and search results: Jardines starts `PowerToys.Peek.UI.exe` with the
+    garden's items, the selected one first and the rest after it in order, so Peek's arrow keys go
+    through the garden as Jardines' own quick look does (tested with PowerToys 0.102.3290; versions
+    before 0.102.2933 take one file only, so only the selected item is passed)
+  - Real desktop icons: Peek already previews the desktop's selection with its own shortcut, and with
+    Space if its *Space to activate* option is on; Jardines lets those keys through to Peek instead of
+    taking them
+  - Things Peek can't show (the Recycle Bin, This PC and other shell items without a file) and any
+    failure to start Peek open Jardines' quick look instead
+  - Peek's shortcut is Ctrl+Space by default, the same as Jardines' quick-look key in the search
+    window: Settings warns when they clash and offers to change Jardines' key
+- [ ] Signing (only the Command Palette extension; Peek needs nothing installed): not decided yet.
+  Until then the package is unsigned and is tested on this PC with Windows developer mode on
+  (`Add-AppxPackage -Register`). Before release it needs a signed package: Azure Artifact Signing
+  (also signs Jardines.exe and allows the Windows 11 right-click menu entry from v0.16) or the
+  Microsoft Store. Jardines doesn't offer to install an unsigned package without developer mode on
+
+### v0.19: placing and marking
 - [ ] **Exact position and size:** X, Y, width and height boxes (in pixels, on a chosen monitor) in
   Settings → *Gardens*, applied as you type and kept per display setup like a drag would be
 - [ ] **A picture as a garden's background:** any image, with fill, fit, tile or center, and the

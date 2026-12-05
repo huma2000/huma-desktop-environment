@@ -250,7 +250,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="EndPeekMenu" xml:space="preserve"><value>End peek</value></data>
   <data name="SearchMenu" xml:space="preserve"><value>Search gardens…</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search all gardens</value></data>
-  <data name="SearchHint" xml:space="preserve"><value>{0}: open · {1}: show in its garden · {2}: close</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: open · {1}: show in its garden · {3}: quick look · {2}: close</value></data>
   <data name="HotkeyPeek" xml:space="preserve"><value>Peek at gardens</value></data>
   <data name="HotkeySearch" xml:space="preserve"><value>Search gardens</value></data>
   <data name="HotkeyNextPage" xml:space="preserve"><value>Next page</value></data>
@@ -463,4 +463,17 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="DesktopMenuSettings" xml:space="preserve"><value>Configure Jardines</value></data>
   <data name="ShellMenuEntries" xml:space="preserve"><value>Add Jardines to the desktop's right-click menus</value></data>
   <data name="ShellMenuEntriesHint" xml:space="preserve"><value>“Configure Jardines” on empty desktop space and “Always put files like this in a garden…” on desktop items. On Windows 11 they're under Show more options (or Shift + right-click).</value></data>
+  <data name="SortByExtension" xml:space="preserve"><value>By extension</value></data>
+  <data name="SortBySize" xml:space="preserve"><value>By size (biggest first)</value></data>
+  <data name="SortByCreated" xml:space="preserve"><value>By date created (newest first)</value></data>
+  <data name="SortReverse" xml:space="preserve"><value>Reverse order</value></data>
+  <data name="ShowThumbnails" xml:space="preserve"><value>Show thumbnails of pictures, videos and documents</value></data>
+  <data name="QuickLookMenu" xml:space="preserve"><value>Quick look</value></data>
+  <data name="QuickLookItems" xml:space="preserve"><value>{0} items</value></data>
+  <data name="QuickLookFontSample" xml:space="preserve"><value>The quick brown fox jumps over the lazy dog. 0123456789</value></data>
+  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Quick look at the selected result</value></data>
+  <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Typing a letter on the desktop opens the search (instead of selecting an icon by its name)</value></data>
+  <data name="ShortcutsQuickLookHeading" xml:space="preserve"><value>Quick look</value></data>
+  <data name="ShortcutsQuickLookHint" xml:space="preserve"><value>Previews the selected item without opening it: on the desktop, in a garden that draws its icons, or while peeking. The arrow keys go to the next or previous item, Enter opens it, and Esc or the same key closes it.</value></data>
+  <data name="ShortcutQuickLook" xml:space="preserve"><value>Quick look at the selected item</value></data>
 </root>

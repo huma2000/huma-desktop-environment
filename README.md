@@ -24,7 +24,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Looks and privacy** | Right-click a garden → *Appearance*: **Mica material** (a soft, calm version of the blurred background; the opacity sets its strength), **Corners** (square to extra rounded), **Fade until hovered** (its icons, or the whole garden, sink into the wallpaper until the mouse comes over it), **Hide icon names until hovered** and **Blur the title until hovered**. Settings → *General* → *Icon looks and privacy*: **tint** desktop icons one color (a preset, the wallpaper's own color, or *Pick from the screen…*) for all icons, those in gardens or the loose ones; fade loose icons and hide their names until the mouse is over them; hide shortcut arrows and sync badges on icons in gardens; show everything while the desktop is in use. |
 | **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
-| **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). |
+| **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). **Thumbnails** (*Appearance* → *Thumbnails*, on by default): pictures, videos and documents show what's in them, as on the desktop, at icon sizes of 48 and up. |
+| **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
@@ -36,9 +37,9 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. **Drop a garden on another's title bar** to make it a tab there; **drag a tab out** onto the desktop (or right-click it → *Make it a garden*) to make it a garden again, or onto another garden's title bar to move it there. Each tab can have its own color (right-click it → *Tab color*). **Tab style** (garden menu → *Tabs*, or Settings → *Gardens*): flat, segmented, rounded, or *menu only* (just the current tab, with a ▾ that lists the others, for narrow gardens). |
 | **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. Also in the tray menu, and as an optional **Peek button on the taskbar** (Settings → *General*). The windows behind can be **dimmed or blurred** while peeking (Settings → *General* → *Behind the gardens while peeking*). |
-| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon). |
+| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. |
 | **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Jardines warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
-| **Sorting** | Right-click a garden → *Sort icons* (name, type, date, or **times opened**: Jardines counts what you open from gardens, peek and search), or the same buttons in Settings → *Gardens*. |
+| **Sorting** | Right-click a garden → *Sort icons* (name, type, extension, size, date modified, date created, or **times opened**: Jardines counts what you open from gardens, peek and search), and *Reverse order*; or the same buttons in Settings → *Gardens*. |
 | **Layout snapshots** | Tray → *Layout snapshots* (or Settings → *General*) saves and restores the whole layout. |
 | **Automatic backups** | Every day you use it, Jardines keeps a copy of all its settings (gardens, rules, pages and preferences); the last 7 are kept. Settings → *General* → *Automatic backups* restores one (the current gardens are saved as a layout snapshot first, so it can be undone). If the settings file is ever damaged, Jardines keeps it aside and starts from the newest backup instead of an empty desktop. |
 | **Multi-monitor layouts** | Gardens remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each garden goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. **Swap screens** (tray → *Display layouts*, or Settings → *General*) moves every garden and loose icon from one monitor to another, or swaps two. |
@@ -166,6 +167,7 @@ src/Jardines/
     DisplaySetup.cs          monitor setups + per-setup garden placement
     DesktopWatcher.cs        reacts to new/renamed/deleted desktop files
     DesktopMouseHook.cs      desktop gestures (quick-hide, right-drag to draw), on its own thread
+    DesktopKeyHook.cs        desktop keys: quick look, type to search, on its own thread
     DesktopHitTest.cs        icon/garden rectangles the mouse hook reads without the UI thread
     DesktopChangeMonitor.cs  Explorer desktop change events (replaces constant polling)
     PortalDrop.cs            copy/move files dropped onto a portal
@@ -187,11 +189,13 @@ src/Jardines/
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
   Native/                    Win32 / shell interop, backdrop window, icon veil (paints over
-                             real icons), icon rectangles read from Explorer
+                             real icons), icon rectangles read from Explorer, thumbnails,
+                             preview handlers (PreviewHandlerHost.cs)
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
   Views/SettingsWindow.xaml  the settings window (General, Gardens, Rules)
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
+  Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
   Views/Eyedropper.cs        picks a color from anywhere on screen
   Views/Controls.xaml        themed control styles shared by those windows
@@ -205,6 +209,7 @@ tests/Jardines.Tests/        unit tests (xUnit)
   ConfigModelTests.cs        defaults, tabs, pages, value ranges, moving old settings
   ConfigStoreTests.cs        saving/loading, v0.7 files, broken or empty files
   ShortcutTextTests.cs       shortcuts and typed rules as stored text
+  SeeingFilesTests.cs        v0.17: new sorts, thumbnails, quick look text, defaults
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 installer/                   Windows Installer package (WiX): Package.wxs, build.ps1

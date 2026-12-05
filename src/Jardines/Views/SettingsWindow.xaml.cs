@@ -177,6 +177,7 @@ public partial class SettingsWindow : Window
         L_View.Text = Loc.Get("ViewMenu");
         L_IconSize.Text = Loc.Get("IconSizeMenu");
         ShowLabelsBox.Content = Loc.Get("ShowLabels");
+        ThumbnailsBox.Content = Loc.Get("ShowThumbnails");
         L_LabelLines.Text = Loc.Get("LabelLinesSetting");
         DeleteButton.Content = Loc.Get("DeleteGarden");
 
@@ -209,14 +210,9 @@ public partial class SettingsWindow : Window
 
         NewPageForGardenButton.Content = Loc.Get("NewPageMenu");
         L_Sort.Text = Loc.Get("SortIcons");
-        SortNameButton.Content = Loc.Get("SortByName");
-        SortTypeButton.Content = Loc.Get("SortByType");
-        SortDateButton.Content = Loc.Get("SortByDate");
-        SortNameButton.Tag = GardenSort.Name;
-        SortTypeButton.Tag = GardenSort.Type;
-        SortDateButton.Tag = GardenSort.Date;
-        SortOpenedButton.Content = Loc.Get("SortByOpened");
-        SortOpenedButton.Tag = GardenSort.TimesOpened;
+        SortButtons.Children.Clear();
+        foreach (var (key, by) in GardenOptions.Sorts) AddSortButton(Loc.Get(key), by);
+        AddSortButton(Loc.Get("SortReverse"), null);
         L_TitleOpacity.Text = Loc.Get("TitleOpacity");
         TitleOpacityAutoBox.Content = Loc.Get("Automatic");
 
@@ -773,10 +769,12 @@ public partial class SettingsWindow : Window
         Fill(IconSizeBox, GardenOptions.IconSizes.Select(s => (Loc.Get(s.Key), (object)s.Value)));
         Select(IconSizeBox, g.IconSize);
         ShowLabelsBox.IsChecked = g.ShowLabels;
+        ThumbnailsBox.IsChecked = g.Thumbnails;
         Fill(LabelLinesBox, new[] { 1, 2, 3 }.Select(n => ($"{n}", (object)n)));
         Select(LabelLinesBox, Math.Clamp(g.LabelLines, 1, 3));
         var iconView = g.View == PortalView.Icons;
         IconSizeBox.IsEnabled = ShowLabelsBox.IsEnabled = LabelLinesBox.IsEnabled = iconView;
+        ThumbnailsBox.IsEnabled = iconView && g.IconSize >= 48;
         _loading = false;
     }
 
@@ -842,6 +840,7 @@ public partial class SettingsWindow : Window
         if (ViewBox.SelectedItem is ComboBoxItem { Tag: PortalView view }) g.View = view;
         if (IconSizeBox.SelectedItem is ComboBoxItem { Tag: int iconSize }) g.IconSize = iconSize;
         g.ShowLabels = ShowLabelsBox.IsChecked == true;
+        g.Thumbnails = ThumbnailsBox.IsChecked == true;
         if (LabelLinesBox.SelectedItem is ComboBoxItem { Tag: int lines }) g.LabelLines = lines;
 
         // Switching how icons are shown also parks or brings back the real icons.
@@ -863,9 +862,19 @@ public partial class SettingsWindow : Window
     /// <summary>What the automatic title bar opacity comes to for this garden (see GardenWindow.ApplyAppearance).</summary>
     private static double AutoTitleOpacity(GardenModel g) => Math.Min(1, Math.Clamp(g.Opacity, 0.05, 1) + 60 / 255.0);
 
+    /// <param name="by">null: reverse the current order.</param>
+    private void AddSortButton(string text, GardenSort? by)
+    {
+        var button = new Button { Content = text, Tag = by, Margin = new Thickness(0, 0, 8, 6) };
+        button.Click += OnSort;
+        SortButtons.Children.Add(button);
+    }
+
     private void OnSort(object sender, RoutedEventArgs e)
     {
-        if (_garden is { } g && sender is Button { Tag: GardenSort by }) _manager.SortItems(g, by);
+        if (_garden is not { } g || sender is not Button button) return;
+        if (button.Tag is GardenSort by) _manager.SortItems(g, by);
+        else _manager.ReverseItems(g);
     }
 
     /// <summary>Makes a new page and moves the garden there.</summary>

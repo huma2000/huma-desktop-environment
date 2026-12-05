@@ -11,7 +11,7 @@ public sealed record GardenStyle(
     string TitleFont, double TitleSize, bool TitleBold, TitleAlignment TitleAlign, bool HideTitle, double? TitleOpacity,
     GardenIconStyle IconStyle, PortalView View, int IconSize, bool ShowLabels, int LabelLines,
     bool Mica = false, int CornerRadius = 8, GardenFade Fade = GardenFade.Off, bool PrivateNames = false, bool PrivateTitle = false,
-    TabStyle TabStyle = TabStyle.Flat)
+    TabStyle TabStyle = TabStyle.Flat, bool Thumbnails = true)
 {
     /// <summary>The style copied last (kept while Jardines runs).</summary>
     public static GardenStyle? Copied { get; set; }
@@ -20,7 +20,7 @@ public sealed record GardenStyle(
         g.Color, g.Opacity, g.Blur,
         g.TitleFont, g.TitleSize, g.TitleBold, g.TitleAlign, g.HideTitle, g.TitleOpacity,
         g.IconStyle, g.View, g.IconSize, g.ShowLabels, g.LabelLines,
-        g.Mica, g.CornerRadius, g.Fade, g.PrivateNames, g.PrivateTitle, g.TabStyle);
+        g.Mica, g.CornerRadius, g.Fade, g.PrivateNames, g.PrivateTitle, g.TabStyle, g.Thumbnails);
 
     /// <summary>
     /// Gives <paramref name="g"/> this look. The icon style (real or drawn icons) only applies to
@@ -48,5 +48,6 @@ public sealed record GardenStyle(
         g.PrivateNames = PrivateNames;
         g.PrivateTitle = PrivateTitle;
         g.TabStyle = TabStyle;
+        g.Thumbnails = Thumbnails;
     }
 }

@@ -109,9 +109,18 @@ public sealed class DesktopMouseHook : IDisposable
             try
             {
                 var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-                // Injected input includes our own replayed clicks; let it all through untouched.
-                if ((info.flags & LLMHF_INJECTED) == 0 && Handle((int)wParam, info))
+                // Injected input includes our own replayed clicks; let it all through untouched. A button
+                // released over the desktop is still noted (remote desktop and automation tools inject
+                // clicks too): it may have dropped icons, and it makes the desktop's selection current.
+                if ((info.flags & LLMHF_INJECTED) != 0)
+                {
+                    if ((int)wParam is WM_LBUTTONUP or WM_RBUTTONUP && DesktopShell.IsDesktopAt(info.pt))
+                        _ui.InvokeAsync(_manager.OnDesktopMouseUp);
+                }
+                else if (Handle((int)wParam, info))
+                {
                     return new IntPtr(1); // swallow
+                }
             }
             catch (Exception ex)
             {

@@ -84,7 +84,7 @@ internal interface IFolderView2
     [PreserveSig] int _GetSortColumns();
     [PreserveSig] int _GetItem();
     [PreserveSig] int _GetVisibleItem();
-    [PreserveSig] int _GetSelectedItem();
+    [PreserveSig] int GetSelectedItem(int start, out int item);
     [PreserveSig] int _GetSelection();
     [PreserveSig] int _GetSelectionState();
     [PreserveSig] int _InvokeVerbOnSelection();

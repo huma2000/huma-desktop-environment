@@ -206,6 +206,8 @@ public sealed class GardenModel
     public bool ShowLabels { get; set; } = true;
     /// <summary>Icon view: lines of text a name may take (1–3).</summary>
     public int LabelLines { get; set; } = 2;
+    /// <summary>Icon view at 48 and up: pictures, videos and documents show their thumbnails, as Explorer does.</summary>
+    public bool Thumbnails { get; set; } = true;
 
     /// <summary>
     /// Portals: double-clicking a folder opens it inside the portal (with Back and Up in the title
@@ -414,6 +416,14 @@ public sealed class ShortcutSettings
     public string SearchClose { get; set; } = "Escape";
     public string SearchNext { get; set; } = "Down";
     public string SearchPrevious { get; set; } = "Up";
+    /// <summary>In the search box: a quick look at the selected result (Space types a space there).</summary>
+    public string SearchPreview { get; set; } = "Ctrl+Space";
+    /// <summary>With the desktop focused, typing a letter or digit opens the search with it (off: Explorer's own type-to-select).</summary>
+    public bool TypeToSearch { get; set; }
+
+    // ---- quick look
+    /// <summary>With the desktop focused (or while peeking): a quick look at the selected item. "" for off.</summary>
+    public string QuickLook { get; set; } = "Space";
 
     // ---- the mouse on empty desktop space
     /// <summary>Shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>

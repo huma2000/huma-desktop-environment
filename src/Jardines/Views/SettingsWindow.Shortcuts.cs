@@ -54,6 +54,13 @@ public partial class SettingsWindow
         p.Children.Add(Row(Loc.Get("ShortcutSearchClose"), KeyRecorder(() => S.SearchClose, v => S.SearchClose = v, global: false)));
         p.Children.Add(Row(Loc.Get("ShortcutSearchNext"), KeyRecorder(() => S.SearchNext, v => S.SearchNext = v, global: false)));
         p.Children.Add(Row(Loc.Get("ShortcutSearchPrevious"), KeyRecorder(() => S.SearchPrevious, v => S.SearchPrevious = v, global: false)));
+        p.Children.Add(Row(Loc.Get("ShortcutSearchPreview"), KeyRecorder(() => S.SearchPreview, v => S.SearchPreview = v, global: false)));
+        p.Children.Add(Check("ShortcutTypeToSearch", () => S.TypeToSearch, v => S.TypeToSearch = v));
+
+        // ---- quick look
+        p.Children.Add(Heading("ShortcutsQuickLookHeading"));
+        p.Children.Add(Hint("ShortcutsQuickLookHint"));
+        p.Children.Add(Row(Loc.Get("ShortcutQuickLook"), KeyRecorder(() => S.QuickLook, v => S.QuickLook = v, global: false)));
 
         // ---- the mouse on the desktop
         p.Children.Add(Heading("ShortcutsMouseHeading"));

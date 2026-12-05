@@ -238,12 +238,7 @@
                         </DockPanel>
                         <DockPanel x:Name="SortRow" Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Sort" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,5,0,0" />
-                            <WrapPanel MaxWidth="420">
-                                <Button x:Name="SortNameButton" Click="OnSort" Margin="0,0,8,6" />
-                                <Button x:Name="SortTypeButton" Click="OnSort" Margin="0,0,8,6" />
-                                <Button x:Name="SortDateButton" Click="OnSort" Margin="0,0,8,6" />
-                                <Button x:Name="SortOpenedButton" Click="OnSort" Margin="0,0,8,6" />
-                            </WrapPanel>
+                            <WrapPanel x:Name="SortButtons" MaxWidth="420" />
                         </DockPanel>
 
                         <StackPanel x:Name="TabsSection">
@@ -339,6 +334,7 @@
                                 <ComboBox x:Name="IconSizeBox" SelectionChanged="OnGardenChanged" />
                             </DockPanel>
                             <CheckBox x:Name="ShowLabelsBox" Click="OnGardenChanged" />
+                            <CheckBox x:Name="ThumbnailsBox" Click="OnGardenChanged" />
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock x:Name="L_LabelLines" Style="{StaticResource Label}" />
                                 <ComboBox x:Name="LabelLinesBox" SelectionChanged="OnGardenChanged" MinWidth="100" />

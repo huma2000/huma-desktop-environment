@@ -250,7 +250,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="EndPeekMenu" xml:space="preserve"><value>Terminar el vistazo</value></data>
   <data name="SearchMenu" xml:space="preserve"><value>Buscar en los jardines…</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar en todos los jardines</value></data>
-  <data name="SearchHint" xml:space="preserve"><value>{0}: abrir · {1}: mostrar en su jardín · {2}: cerrar</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: abrir · {1}: mostrar en su jardín · {3}: vista rápida · {2}: cerrar</value></data>
   <data name="HotkeyPeek" xml:space="preserve"><value>Vistazo a los jardines</value></data>
   <data name="HotkeySearch" xml:space="preserve"><value>Buscar en los jardines</value></data>
   <data name="HotkeyNextPage" xml:space="preserve"><value>Página siguiente</value></data>
@@ -463,4 +463,17 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="DesktopMenuSettings" xml:space="preserve"><value>Configurar Jardines</value></data>
   <data name="ShellMenuEntries" xml:space="preserve"><value>Añadir Jardines a los menús contextuales del escritorio</value></data>
   <data name="ShellMenuEntriesHint" xml:space="preserve"><value>«Configurar Jardines» en el espacio vacío del escritorio y «Poner siempre archivos como este en un jardín…» en sus elementos. En Windows 11 están en Mostrar más opciones (o Mayús + clic derecho).</value></data>
+  <data name="SortByExtension" xml:space="preserve"><value>Por extensión</value></data>
+  <data name="SortBySize" xml:space="preserve"><value>Por tamaño (más grandes primero)</value></data>
+  <data name="SortByCreated" xml:space="preserve"><value>Por fecha de creación (más recientes primero)</value></data>
+  <data name="SortReverse" xml:space="preserve"><value>Invertir el orden</value></data>
+  <data name="ShowThumbnails" xml:space="preserve"><value>Mostrar miniaturas de imágenes, vídeos y documentos</value></data>
+  <data name="QuickLookMenu" xml:space="preserve"><value>Vista rápida</value></data>
+  <data name="QuickLookItems" xml:space="preserve"><value>{0} elementos</value></data>
+  <data name="QuickLookFontSample" xml:space="preserve"><value>El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789</value></data>
+  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Vista rápida del resultado seleccionado</value></data>
+  <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Escribir una letra en el escritorio abre la búsqueda (en lugar de seleccionar un icono por su nombre)</value></data>
+  <data name="ShortcutsQuickLookHeading" xml:space="preserve"><value>Vista rápida</value></data>
+  <data name="ShortcutsQuickLookHint" xml:space="preserve"><value>Muestra el elemento seleccionado sin abrirlo: en el escritorio, en un jardín que dibuja sus iconos o al echar un vistazo. Las flechas pasan al elemento siguiente o anterior, Intro lo abre y Esc o la misma tecla la cierran.</value></data>
+  <data name="ShortcutQuickLook" xml:space="preserve"><value>Vista rápida del elemento seleccionado</value></data>
 </root>

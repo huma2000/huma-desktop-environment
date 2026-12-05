@@ -22,6 +22,8 @@ public partial class SearchWindow : Window
     private readonly GardenManager _manager;
     private readonly List<GardenManager.SearchEntry> _entries;
     private bool _closing;
+    /// <summary>A quick look from here is open: losing the keyboard to it doesn't close the search.</summary>
+    private bool _previewing;
 
     /// <summary>One line in the results. Its icon arrives a moment later (looked up off the UI thread).</summary>
     public sealed class Result : System.ComponentModel.INotifyPropertyChanged
@@ -59,9 +61,9 @@ public partial class SearchWindow : Window
         LoadPortalsInBackground();
         Placeholder.Text = Loc.Get("SearchPlaceholder");
         var k = manager.Config.Shortcuts;
-        Hint.Text = Loc.Format("SearchHint", k.SearchOpen, k.SearchReveal, k.SearchClose);
+        Hint.Text = Loc.Format("SearchHint", k.SearchOpen, k.SearchReveal, k.SearchClose, k.SearchPreview);
         PreviewKeyDown += OnKey;
-        Deactivated += (_, _) => { if (!_closing) Close(); }; // clicking elsewhere dismisses it
+        Deactivated += (_, _) => { if (!_closing && !_previewing) Close(); }; // clicking elsewhere dismisses it
         Closing += (_, _) => _closing = true;
         Closed += (_, _) =>
         {
@@ -107,18 +109,16 @@ public partial class SearchWindow : Window
             }));
     }
 
-    public static void Open(GardenManager manager)
+    /// <param name="text">Text to start with (typed on the desktop), the caret after it.</param>
+    public static void Open(GardenManager manager, string? text = null)
     {
-        if (_open is not null)
-        {
-            _open.Activate();
-            _open.Query.Focus();
-            return;
-        }
-        _open = new SearchWindow(manager);
-        _open.Show();
+        _open ??= new SearchWindow(manager);
+        if (!_open.IsVisible) _open.Show();
         _open.Activate();
         _open.Query.Focus();
+        if (string.IsNullOrEmpty(text)) return;
+        _open.Query.Text = text;
+        _open.Query.CaretIndex = text.Length;
     }
 
     /// <summary>Centered horizontally, in the upper part of the monitor the mouse is on.</summary>
@@ -178,6 +178,10 @@ public partial class SearchWindow : Window
             Results.SelectedIndex = Math.Clamp(Results.SelectedIndex + step, 0, Results.Items.Count - 1);
             Results.ScrollIntoView(Results.SelectedItem);
         }
+        else if (Gestures.Matches(keys.SearchPreview, e))
+        {
+            if (Results.SelectedItem is Result r) Preview(r);
+        }
         // Checked before "open" so that a reveal shortcut that adds a key to the open one wins.
         else if (Gestures.Matches(keys.SearchReveal, e))
         {
@@ -206,6 +210,22 @@ public partial class SearchWindow : Window
         _manager.CountOpen(r.Entry.Path);
         try { Launch.Open(path); }
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
+    }
+
+    /// <summary>A quick look at a result; the arrow keys there go through the results shown.</summary>
+    private void Preview(Result r)
+    {
+        var paths = Results.Items.Cast<Result>().Select(x => x.Entry.Path).ToList();
+        var hwnd = new WindowInteropHelper(this).Handle;
+        GetWindowRect(hwnd, out var rect);
+        _previewing = true;
+        QuickLookWindow.Show(_manager, paths, Results.SelectedIndex, new POINT((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2), () =>
+        {
+            _previewing = false;
+            if (_closing) return;
+            Activate();
+            Query.Focus();
+        });
     }
 
     private void ShowInGarden(Result r)

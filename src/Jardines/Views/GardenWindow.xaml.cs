@@ -22,11 +22,25 @@ using Imaging = System.Drawing.Imaging;
 
 namespace Jardines.Views;
 
-public sealed class GardenItemView
+public sealed class GardenItemView : System.ComponentModel.INotifyPropertyChanged
 {
+    private ImageSource? _icon;
+
     public required string Path { get; init; }
     public required string DisplayName { get; init; }
-    public ImageSource? Icon { get; init; }
+
+    /// <summary>The item's icon; replaced by its thumbnail when that's ready.</summary>
+    public ImageSource? Icon
+    {
+        get => _icon;
+        set
+        {
+            _icon = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Icon)));
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     public string TypeName { get; init; } = "";
     public string Modified { get; init; } = "";
     public string Size { get; init; } = "";
@@ -152,6 +166,7 @@ public partial class GardenWindow : Window
         _manager = manager;
         WindowChrome.SetWindowChrome(this, _chrome);
         ItemsList.ItemsSource = _items;
+        PreviewKeyDown += OnQuickLookKey;
         Root.ContextMenu = new ContextMenu();
         Root.ContextMenu.Closed += (_, _) =>
         {
@@ -316,12 +331,33 @@ public partial class GardenWindow : Window
         Root.AllowDrop = DrawsItemsNow;
         ApplyAppearance();
         ApplyPortalView();
-        if (DrawsItemsNow && PortalIconPixels != _shownIconPixels) RefreshItems();
+        if (DrawsItemsNow && (PortalIconPixels != _shownIconPixels || ThumbnailsNow != _shownThumbnails)) RefreshItems();
         if (!DrawsItemsNow)
         {
             _items.Clear();
             _shownMembers = "";
             _shownIconPixels = 0;
+        }
+    }
+
+    /// <summary>Thumbnails instead of icons: the garden's option, in the icon view at 48 and up.</summary>
+    private bool ThumbnailsNow => Model.Thumbnails && CurrentView.View == PortalView.Icons && CurrentView.IconSize >= 48;
+
+    private bool _shownThumbnails;
+
+    /// <summary>Most thumbnails asked for at once (a folder of thousands of photos shows the first ones).</summary>
+    private const int MaxThumbnails = 500;
+
+    /// <summary>Asks for the shown items' thumbnails; each replaces its icon when ready, unless the garden has moved on.</summary>
+    private void LoadThumbnails(int version, int iconSize)
+    {
+        var pixels = (int)Math.Ceiling(iconSize * Math.Max(1, Scale));
+        foreach (var item in _items.Take(MaxThumbnails).ToList())
+        {
+            Thumbnails.GetAsync(item.Path, pixels).ContinueWith(t => Dispatcher.InvokeAsync(() =>
+            {
+                if (version == _refreshVersion && t.Status == TaskStatus.RanToCompletion && t.Result is { } image) item.Icon = image;
+            }), TaskScheduler.Default);
         }
     }
 
@@ -2022,6 +2058,8 @@ public partial class GardenWindow : Window
         var culture = Loc.Culture;
         var drawn = ShowsMembers;
         var members = Model.Items.ToList();
+        var thumbnails = ThumbnailsNow;
+        _shownThumbnails = thumbnails;
         _shownIconPixels = iconSize;
         _shownMembers = MembersSignature;
 
@@ -2073,6 +2111,7 @@ public partial class GardenWindow : Window
                 });
             }
 
+            if (thumbnails) LoadThumbnails(version, iconSize);
             SelectPending();
             _emptyText = drawn ? Loc.Get("EmptyGarden")
                 : exists ? Loc.Get("EmptyFolder")
@@ -2091,7 +2130,7 @@ public partial class GardenWindow : Window
         return new Entry(info.FullName, name, type, info.LastWriteTime.ToString("g", culture), size, icon);
     }
 
-    private static string FormatSize(long bytes, System.Globalization.CultureInfo culture)
+    internal static string FormatSize(long bytes, System.Globalization.CultureInfo culture)
     {
         string[] units = { "B", "KB", "MB", "GB", "TB" };
         double v = bytes;
@@ -2329,8 +2368,46 @@ public partial class GardenWindow : Window
         else Open(path);
     }
 
-    private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
-        _dragStart = ItemAt(e.OriginalSource) is not null ? e.GetPosition(this) : null;
+    private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var item = ItemAt(e.OriginalSource);
+        _dragStart = item is not null ? e.GetPosition(this) : null;
+        if (item is not null) _manager.OnGardenItemClicked(this);
+    }
+
+    /// <summary>
+    /// For a quick look: the items shown (in order, as filtered by the portal's search) and which
+    /// one is selected. Null when nothing is selected.
+    /// </summary>
+    public (IReadOnlyList<string> Paths, int Index)? QuickLookItems()
+    {
+        if (!DrawsItemsNow || ItemsList.SelectedItem is not GardenItemView selected) return null;
+        var shown = CollectionViewSource.GetDefaultView(_items).Cast<GardenItemView>().ToList();
+        var index = shown.IndexOf(selected);
+        return index < 0 ? null : (shown.Select(i => i.Path).ToList(), index);
+    }
+
+    /// <summary>The middle of the garden on screen (where a quick look opens).</summary>
+    public POINT CenterPx => GardenRectPx is { } r ? new POINT((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2) : default;
+
+    /// <summary>
+    /// When the garden itself has the keyboard (a portal after a click), the quick look key works here;
+    /// the keyboard hook covers the desktop. Not while typing in the portal's search box.
+    /// </summary>
+    private void OnQuickLookKey(object sender, KeyEventArgs e)
+    {
+        if (e.OriginalSource is TextBox || ItemsList.SelectedItem is not GardenItemView item) return;
+        if (!Gestures.Matches(_manager.Config.Shortcuts.QuickLook, e)) return;
+        e.Handled = true;
+        QuickLook(item);
+    }
+
+    private void QuickLook(GardenItemView item)
+    {
+        ItemsList.SelectedItem = item;
+        _manager.OnGardenItemClicked(this);
+        _manager.QuickLookAtSelection();
+    }
 
     private void Items_PreviewMouseMove(object sender, MouseEventArgs e)
     {
@@ -2382,6 +2459,7 @@ public partial class GardenWindow : Window
                 GetCursorPos(out var at);
                 var extras = new List<ShellContextMenu.Extra>
                 {
+                    new(Loc.Get("QuickLookMenu"), () => QuickLook(item)),
                     new(Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null)),
                     new(Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model)),
                 };
@@ -2394,6 +2472,7 @@ public partial class GardenWindow : Window
                 // Windows couldn't build its menu (e.g. the item is no longer on the desktop): offer the basics.
                 e.Handled = false;
                 Add(menu, Loc.Get("Open"), () => selected.ForEach(Open));
+                Add(menu, Loc.Get("QuickLookMenu"), () => QuickLook(item));
                 Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 Add(menu, Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model));
@@ -2402,6 +2481,7 @@ public partial class GardenWindow : Window
             Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(p => { _manager.CountOpen(p); Open(p); }); });
             if (BrowsesInPlace && Directory.Exists(item.Path))
                 Add(menu, Loc.Get("OpenInExplorer"), () => Open(item.Path));
+            Add(menu, Loc.Get("QuickLookMenu"), () => QuickLook(item));
             Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
             return;
         }
@@ -2478,6 +2558,8 @@ public partial class GardenWindow : Window
             var sort = new MenuItem { Header = Loc.Get("SortIcons") };
             foreach (var (key, by) in GardenOptions.Sorts)
                 Add(sort, Loc.Get(key), () => _manager.SortItems(Model, by));
+            sort.Items.Add(new Separator());
+            Add(sort, Loc.Get("SortReverse"), () => _manager.ReverseItems(Model));
             menu.Items.Add(sort);
             Add(menu, Loc.Get("AutoSortRulesMenu"), EditRules);
         }
@@ -2599,6 +2681,8 @@ public partial class GardenWindow : Window
                 Add(labels, Loc.Format("LabelLines", n), () => SetPortalView(() => { Model.LabelLines = n; Model.ShowLabels = true; }),
                     Model.ShowLabels && Model.LabelLines == n);
             appearance.Items.Add(labels);
+            var thumbnails = Add(appearance, Loc.Get("ShowThumbnails"), () => SetPortalView(() => Model.Thumbnails = !Model.Thumbnails), Model.Thumbnails);
+            thumbnails.IsEnabled = CurrentView.View == PortalView.Icons && CurrentView.IconSize >= 48;
         }
         return appearance;
     }
@@ -2610,11 +2694,12 @@ public partial class GardenWindow : Window
         return false;
     }
 
-    private static void Add(ItemsControl parent, string header, Action action, bool isChecked = false)
+    private static MenuItem Add(ItemsControl parent, string header, Action action, bool isChecked = false)
     {
         var mi = new MenuItem { Header = header, IsChecked = isChecked };
         mi.Click += (_, _) => action();
         parent.Items.Add(mi);
+        return mi;
     }
 
     /// <summary>Renames a desktop item shown in a drawn garden (the garden follows the new name).</summary>

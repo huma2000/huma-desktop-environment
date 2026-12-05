@@ -103,6 +103,24 @@ public sealed class DesktopIcons
             SVSI_SELECT | SVSI_DESELECTOTHERS | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
     }
 
+    /// <summary>The desktop icons selected in Explorer right now (their names, as in snapshots), the focused one first.</summary>
+    public List<string> SelectedNames()
+    {
+        var names = new List<string>();
+        if (View is not { } view) return names;
+        var indexes = new List<int>();
+        for (var start = 0; view.GetSelectedItem(start, out var index) == 0 && index >= 0; start = index + 1)
+            indexes.Add(index);
+        if (view.GetFocusedItem(out var focused) == 0 && indexes.Remove(focused)) indexes.Insert(0, focused);
+        foreach (var i in indexes)
+        {
+            if (view.Item(i, out var pidl) != 0 || pidl == IntPtr.Zero) continue;
+            try { if (NameOf(pidl) is { } name) names.Add(name); }
+            finally { Marshal.FreeCoTaskMem(pidl); }
+        }
+        return names;
+    }
+
     /// <summary>Explorer's "Auto arrange icons" / "Align icons to grid", or null if unknown.</summary>
     public (bool AutoArrange, bool SnapToGrid)? GetArrangeFlags()
     {

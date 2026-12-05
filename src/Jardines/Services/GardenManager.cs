@@ -686,6 +686,8 @@ public sealed class GardenManager
     /// <summary>Mouse released over the desktop: an icon may just have been dropped into or out of a garden.</summary>
     public void OnDesktopMouseUp()
     {
+        _itemClickedIn = null; // the desktop's own selection is what a quick look shows now
+        QuickLookArmed = false;
         _userMovesUntil = DateTime.UtcNow.AddSeconds(3);
         RequestPoll();
         _followUpTimer.Stop();
@@ -1461,6 +1463,61 @@ public sealed class GardenManager
         RequestSave();
     }
 
+    /// <summary>Turns the shown tab's order around (after any sort: oldest first, smallest first, Z to A…).</summary>
+    public void ReverseItems(GardenModel f)
+    {
+        if (f.Kind != GardenKind.Standard) return;
+        f.Items.Reverse();
+        RequestLayout(f);
+        RequestSave();
+    }
+
+    // ---------------------------------------------------------------- quick look
+
+    /// <summary>The garden whose drawn item was clicked last (null: the desktop was clicked since).</summary>
+    private GardenWindow? _itemClickedIn;
+
+    /// <summary>
+    /// An item in a garden is selected while peeking, so the quick look key is for it (read by the
+    /// keyboard hook, which otherwise leaves keys alone while other windows are in front).
+    /// </summary>
+    public volatile bool QuickLookArmed;
+
+    /// <summary>An item a garden draws was clicked: a quick look shows it (and its neighbors).</summary>
+    public void OnGardenItemClicked(GardenWindow window)
+    {
+        _itemClickedIn = window;
+        QuickLookArmed = IsPeeking;
+    }
+
+    /// <summary>
+    /// A quick look at what's selected: the item last clicked in a garden that draws its items, or
+    /// else the icon selected on the desktop. The arrow keys then go through that garden's items,
+    /// or through the desktop's icons in reading order.
+    /// </summary>
+    public void QuickLookAtSelection()
+    {
+        if (QuickLookWindow.IsOpen)
+        {
+            QuickLookWindow.CloseOpen();
+            return;
+        }
+        if (_itemClickedIn is { IsVisible: true } window && window.QuickLookItems() is { } shown)
+        {
+            QuickLookWindow.Show(this, shown.Paths, shown.Index, window.CenterPx);
+            return;
+        }
+        if (_icons.SelectedNames().FirstOrDefault() is not { } selected) return;
+        using var snap = _icons.Snapshot();
+        if (snap is null) return;
+        var onScreen = snap.Icons.Where(i => !IconParking.IsParked(i.Position, snap.Spacing))
+            .OrderBy(i => i.Position.Y / Math.Max(1, snap.Spacing.Y)).ThenBy(i => i.Position.X).ToList();
+        var index = Math.Max(0, onScreen.FindIndex(i => i.Name.Equals(selected, StringComparison.OrdinalIgnoreCase)));
+        var cell = onScreen.Count > 0 ? IconParking.Cell(snap, onScreen[index].Position) : default;
+        QuickLookWindow.Show(this, onScreen.Count > 0 ? onScreen.Select(i => i.Name).ToList() : new List<string> { selected }, index,
+            new POINT((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2));
+    }
+
     // ---------------------------------------------------------------- tabs
 
     /// <summary>Shows another tab: its icons come into the garden, the others are parked.</summary>
@@ -1742,6 +1799,7 @@ public sealed class GardenManager
         if (on && GardensHidden) SetGardensHidden(false);
         IsPeeking = on;
         if (!on) _peekEndedAt = DateTime.UtcNow;
+        QuickLookArmed = false;
         // Behind the gardens: up before they rise above it, gone once they're back down.
         if (on) PeekBackdrop.Show(Config.PeekBackground, Display.Monitors);
         // Starting: the gardens on screen. Ending: all of them (one may have moved to another page meanwhile).

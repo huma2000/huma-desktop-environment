@@ -12,6 +12,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private DesktopWatcher? _watcher;
     private DesktopMouseHook? _hook;
+    private DesktopKeyHook? _keys;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -66,6 +67,8 @@ public partial class App : Application
 
         _hook = new DesktopMouseHook(Dispatcher, _manager);
         _hook.Install();
+        _keys = new DesktopKeyHook(Dispatcher, _manager);
+        _keys.Install();
 
         Hotkeys.Initialize(_manager);
         PeekTaskbarButton.Apply(_manager);
@@ -103,6 +106,7 @@ public partial class App : Application
         Hotkeys.Shutdown();
         PeekTaskbarButton.Remove();
         _hook?.Dispose();
+        _keys?.Dispose();
         _watcher?.Dispose();
         _manager?.Shutdown();
         _tray?.Dispose();
