@@ -282,34 +282,53 @@ the palette's settings give their shortcuts); Jardines reads these and never cha
   PowerShell commands through the environment, never inside the command's text; the desktop keyboard
   hook no longer reads PowerToys' files (they are read in the background); the search server waits
   longer after each failure in a row
-- [ ] Signing (only the Command Palette extension; Peek needs nothing installed): not decided yet.
-  Until then the package is unsigned and is installed with Windows developer mode on
-  (`Add-AppxPackage -Register`); without developer mode the panel says so and doesn't offer it. A
-  signed `Jardines.CommandPalette.msix` next to the program is used instead when there is one. Options:
-  Azure Artifact Signing (also signs Jardines.exe and allows the Windows 11 right-click menu entry from
-  v0.16) or the Microsoft Store
+- Signing moved to the v1.0 release (below)
 
-### v0.19: placing and marking
-- [ ] **Exact position and size:** X, Y, width and height boxes (in pixels, on a chosen monitor) in
-  Settings → *Gardens*, applied as you type and kept per display setup like a drag would be
-- [ ] **A picture as a garden's background:** any image, with fill, fit, tile or center, and the
-  garden opacity as its strength; replaces the color, blur or Mica; the picture is copied into the
-  settings folder so moving the original doesn't break it (and backups and snapshots include it)
-- [ ] **Colored labels on items** (red, orange, yellow, green, blue, purple, gray), from an item's
-  menu or by a rule (*Then: label it …*)
-  - Drawn gardens and portals draw the label behind the item; for real desktop icons the garden
-    draws it under the icon's cell (the garden is behind the icons); loose icons can't have one
-  - Sort by label; search matches label names
-- [ ] **Gardens that show only sometimes:** per garden, only on some virtual desktops, and/or only
-  on some days and hours
+### v0.19: placing and marking (done in v0.19.0)
+- [x] **Exact position and size:** screen, left, top, width and height (in pixels from the top-left
+  of the screen's usable area) in Settings → *Gardens* → *Position and size*. Applied on Enter or
+  when the box loses focus (not on every keystroke, so typing "1200" doesn't move the garden to 1,
+  12 and 120 on the way); kept per display setup like a drag would be, held on the screen and no
+  smaller than a garden can be, and the boxes show where it really went
+- [x] **A picture as a garden's background:** Settings → *Gardens* → *Picture*, with fill, fit, tile
+  or center, and the garden opacity as its strength; it takes the place of the blur or Mica
+  - The picture is copied into the settings folder (`pictures\`, named from its content, so the
+    same picture is kept once) and moving or deleting the original doesn't break it
+  - Pictures no setting, snapshot or backup uses any more are removed at start-up
+  - Real-icon gardens paint it in their backdrop (GDI+ on the backdrop thread, scaled down to
+    at most 3840 px once); drawn gardens and portals paint it in WPF; copied with a garden's style
+- [x] **Colored labels on items** (red, orange, yellow, green, blue, purple, gray)
+  - Set from an item's menu in a garden (*Label* submenu), from Windows' own menu on desktop items
+    (*Label*, under *Show more options* on Windows 11; once per selected item, handed to the
+    running Jardines as request files), or by a rule (*Then label it*)
+  - Drawn gardens and portals draw the label behind the item; for real desktop icons the garden's
+    backdrop draws it under the icon's cell (the garden is behind the icons); loose icons can't
+    have one
+  - Sort by label (in menu order, unlabeled last); search (Jardines' and the Command Palette's)
+    finds items by their label's name, in the interface language or in English, after name matches
+  - Labels follow renamed items
+- [x] **Gardens that show only sometimes:** Settings → *Gardens* → *When it shows*: only on some
+  virtual desktops, and/or only on some days between two times
   - The current virtual desktop comes from Explorer's `VirtualDesktops\CurrentVirtualDesktop`
-    registry value, watched with `RegNotifyChangeKeyValue` (no polling); desktops are listed by
-    name; a removed desktop shows its gardens everywhere rather than losing them
+    registry value (or Windows 10's per-session one), watched with `RegNotifyChangeKeyValue` on
+    that key only (no polling); desktops are listed by name; a removed desktop shows its gardens
+    everywhere rather than losing them
+  - Hours past midnight (22:00–2:00) belong to the day they start; checked on the minute
   - A garden that shouldn't show is put away like a garden on another page (its icons are parked)
-- [ ] **A "New on the desktop" garden** (like Deskora's "New" group): new items land there first
-  and leave after N days (1–30), going where the rules send them, or back onto the desktop
-  - One per page at most; aged items leave at start-up and once a day, never while being dragged
-  - Created from the garden menu (*Make it the "new items" garden*) or by the setup wizard
+- [x] **A "New on the desktop" garden:** new items land there first and leave after 1 to 30 days,
+  going where the rules send them, or back onto the desktop
+  - One per page at most; aged items leave at start-up and then hourly, never while icons are
+    being dragged
+  - Set from the garden menu (*New items land here*), Settings → *Gardens*, or the setup wizard
+    (*Also a "New on the desktop" garden*)
+
+### v1.0: release
+- [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
+  installed with Windows developer mode on (`Add-AppxPackage -Register`); without developer mode the
+  panel says so and doesn't offer it. A signed `Jardines.CommandPalette.msix` next to the program is
+  used instead when there is one. Signing also covers Jardines.exe and the installer (no SmartScreen
+  warning), and allows the Windows 11 right-click menu entries from v0.16 (a signed sparse package
+  with an `IExplorerCommand`). Options: Azure Artifact Signing or the Microsoft Store
 
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"

@@ -19,7 +19,7 @@ namespace Jardines.Services;
 /// icons: drag an icon into a garden and it joins, drag it out and it leaves. If Jardines stops
 /// or crashes, every icon is still a normal, visible desktop icon.
 /// </summary>
-public sealed class GardenManager
+public sealed partial class GardenManager
 {
     private static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
     private const int BodyPaddingDip = 4;
@@ -151,8 +151,8 @@ public sealed class GardenManager
     /// <summary>Gardens are shown above all windows right now (see <see cref="SetPeek"/>).</summary>
     public bool IsPeeking { get; private set; }
 
-    /// <summary>Whether a garden is on screen right now: on the current page and not quick-hidden.</summary>
-    private bool IsShownNow(GardenModel f) => !GardensHidden && f.Page == Config.CurrentPage;
+    /// <summary>Whether a garden is on screen right now: on the current page, not quick-hidden, and its days, hours and virtual desktops allow it.</summary>
+    private bool IsShownNow(GardenModel f) => !GardensHidden && OnScreenNow(f);
     public ConfigStore Store => _store;
     public bool GardensHidden { get; private set; }
 
@@ -199,6 +199,16 @@ public sealed class GardenManager
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Poll();
         ApplyAutoHide();
+        StartWhenWatching();
+        StartNewItems();
+        _pictureInUse = Config.Gardens.Any(g => g.Picture is not null);
+        var usedPictures = GardenPictures.UsedBy(Config).ToList();
+        var started = DateTime.UtcNow;
+        Task.Run(() =>
+        {
+            try { GardenPictures.CleanUp(_store, usedPictures, started); }
+            catch (Exception ex) { Log.Error("Removing unused garden pictures failed", ex); }
+        });
     }
 
     /// <summary>v0.1–v0.2 hid grouped files with the Hidden attribute. Give every one of them back.</summary>
@@ -382,6 +392,38 @@ public sealed class GardenManager
         w.UpdateDocked();
     }
 
+    /// <summary>The monitors now, for choosing where a garden goes (Settings → Gardens → Position and size).</summary>
+    public DisplaySetup CurrentDisplays()
+    {
+        _display = DisplaySetup.Current();
+        return _display;
+    }
+
+    /// <summary>Where a garden is in this display setup, in pixels on its monitor (Settings → Gardens).</summary>
+    public PlacementMath.Exact ExactPlacement(GardenModel f) => PlacementMath.ToExact(PlacementFor(f), CurrentDisplays());
+
+    /// <summary>
+    /// Puts a garden exactly there (typed in the settings), kept for this display setup as a drag
+    /// would be. Returns where it ended up (kept on screen and at least the smallest garden size).
+    /// </summary>
+    public PlacementMath.Exact SetExactPlacement(GardenModel f, PlacementMath.Exact place)
+    {
+        var display = CurrentDisplays();
+        var p = PlacementMath.FromExact(place, display, GardenWindow.MinGardenWidthDip, GardenWindow.MinGardenHeightDip);
+        f.Placements[display.Key] = p;
+        f.LastLayout = display.Key;
+        if (_views.TryGetValue(f.Id, out var v))
+        {
+            PlaceWindow(v.Window);
+            UpdateBackdrop(v);
+        }
+        PublishGardenRects();
+        _pushSoon.Add(f.Id);
+        LayoutSoon(f.Id);
+        RequestSave();
+        return PlacementMath.ToExact(p, display);
+    }
+
     public int SavedLayoutCount => Config.Gardens.SelectMany(f => f.Placements.Keys).Distinct().Count();
 
     /// <summary>Drops the placements saved for display setups other than the current one.</summary>
@@ -522,6 +564,7 @@ public sealed class GardenManager
             v.Window.Close();
         }
         RequestPoll(); // bring its parked icons back now
+        UpdatePictureUsage();
         RequestSave();
     }
 
@@ -672,7 +715,10 @@ public sealed class GardenManager
             Visible: !f.DrawsItems && !GardensHidden && w.IsVisible,
             Blur: f.Blur,
             Mica: f.Mica,
-            Fade: w.FadedWhole ? 0.35 : 1));
+            Fade: w.FadedWhole ? 0.35 : 1,
+            Picture: f.DrawsItems ? null : PicturePath(f),
+            Fit: f.PictureFit,
+            Labels: LabelCells(w)));
     }
 
     // ---------------------------------------------------------------- icon arrangement
@@ -759,7 +805,7 @@ public sealed class GardenManager
             if (w.Model.Kind != GardenKind.Standard) continue;
             if (!w.IsVisible)
             {
-                if (w.Model.Page != Config.CurrentPage || GardensHidden) rolledUp.Add(w.Model); // on another page or quick-hidden: park its icons
+                if (!OnScreenNow(w.Model) || GardensHidden) rolledUp.Add(w.Model); // on another page, put away for now, or quick-hidden: park its icons
                 continue;
             }
             if (w.IsCollapsedView || w.Model.IconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
@@ -817,6 +863,7 @@ public sealed class GardenManager
             v.Window.OnMembersChanged(); // drawn gardens redraw if their members changed
         }
         Looks.OnIcons(snap, _icons.GetIconSize());
+        RefreshLabelBackdrops();
         if (dirty.Count > 0) RequestSave();
     }
 
@@ -1457,7 +1504,7 @@ public sealed class GardenManager
     public void SortItems(GardenModel f, GardenSort by)
     {
         if (f.Kind != GardenKind.Standard) return;
-        var sorted = GardenOptions.Sorted(f.Items, by, Config.OpenCounts);
+        var sorted = GardenOptions.Sorted(f.Items, by, Config.OpenCounts, labels: Config.Labels);
         f.Items.Clear();
         f.Items.AddRange(sorted);
         RequestLayout(f);
@@ -1656,6 +1703,7 @@ public sealed class GardenManager
         style.ApplyTo(f);
         ApplyGardenSettings(f);
         if (before == GardenIconStyle.Drawn && f.IconStyle == GardenIconStyle.Desktop) _pushSoon.Add(f.Id);
+        UpdatePictureUsage();
     }
 
     /// <summary>A tab's own color (null: the garden's).</summary>
@@ -1845,7 +1893,8 @@ public sealed class GardenManager
     // ---------------------------------------------------------------- finding things
 
     /// <summary>One thing that search can find.</summary>
-    public sealed record SearchEntry(GardenModel Garden, int Tab, string Path, string Name, string Where);
+    /// <summary>One thing that search can find (its label's name finds it too).</summary>
+    public sealed record SearchEntry(GardenModel Garden, int Tab, string Path, string Name, string Where, ItemLabel Label = ItemLabel.None);
 
     /// <summary>Everything in every garden (all tabs, all pages). Quick: just the lists Jardines keeps. UI thread.</summary>
     public List<SearchEntry> SearchEntries()
@@ -1857,7 +1906,7 @@ public sealed class GardenManager
             {
                 var where = g.Title + (g.Tabs.Count > 1 ? " › " + TabName(g, t) : "") + PageSuffix(g);
                 foreach (var item in g.Tabs[t].Items)
-                    entries.Add(new SearchEntry(g, t, item, DisplayNameOf(item), where));
+                    entries.Add(new SearchEntry(g, t, item, DisplayNameOf(item), where, LabelOf(item)));
             }
         }
         return entries;
@@ -1982,14 +2031,21 @@ public sealed class GardenManager
 
     // ---------------------------------------------------------------- rules + desktop changes
 
-    /// <summary>The garden (and tab) the first matching rule sends this item to.</summary>
-    private (GardenModel Garden, Guid? Tab)? MatchRule(string path)
+    /// <summary>The first matching rule, and the garden (and tab) it sends this item to.</summary>
+    private (SortRule Rule, GardenModel Garden, Guid? Tab)? MatchRule(string path)
     {
         if (RuleEngine.Read(path, RuleEngine.NeedsTargets(Config.Rules)) is not { } facts) return null;
         var gardens = Config.Gardens.Where(g => g.Kind == GardenKind.Standard).ToDictionary(g => g.Id);
         if (RuleEngine.FirstMatch(Config.Rules, facts, DateTime.Now, gardens.ContainsKey) is not { } rule) return null;
         var garden = gardens[rule.Garden];
-        return (garden, rule.Tab is { } tab && garden.Tabs.Any(t => t.Id == tab) ? tab : null);
+        return (rule, garden, rule.Tab is { } tab && garden.Tabs.Any(t => t.Id == tab) ? tab : null);
+    }
+
+    /// <summary>Sends an item where its rule says, and gives it the rule's label (if it has one).</summary>
+    private void FollowRule(string path, (SortRule Rule, GardenModel Garden, Guid? Tab) target)
+    {
+        AddItems(target.Garden, new[] { path }, target.Tab);
+        if (target.Rule.Label is { } label and not ItemLabel.None) SetLabel(new[] { path }, label);
     }
 
     private static bool IsSortable(string path) => DesktopSetup.IsSortable(path);
@@ -2005,7 +2061,8 @@ public sealed class GardenManager
             return;
         }
         if (!File.Exists(path) && !Directory.Exists(path) || !IsSortable(path)) return;
-        if (MatchRule(path) is { } target) AddItems(target.Garden, new[] { path }, target.Tab);
+        if (TakeNewItem(path)) return; // the "New on the desktop" garden first; the rules when it leaves
+        if (MatchRule(path) is { } target) FollowRule(path, target);
     }
 
     public void OnDesktopItemRenamed(string oldPath, string newPath)
@@ -2025,7 +2082,12 @@ public sealed class GardenManager
         if (_expected.Remove(oldPath, out var pos)) _expected[newPath] = pos;
         if (_lastSeen.Remove(oldPath, out var seen)) _lastSeen[newPath] = seen;
         if (_parked.Remove(oldPath)) _parked.Add(newPath);
-        if (!IsTemporaryName(newPath)) OpenCounts.Rename(Config.OpenCounts, oldPath, newPath);
+        if (!IsTemporaryName(newPath))
+        {
+            OpenCounts.Rename(Config.OpenCounts, oldPath, newPath);
+            if (Config.Labels.Remove(oldPath, out var label)) Config.Labels[newPath] = label;
+            if (Config.NewSince.Remove(oldPath, out var since)) Config.NewSince[newPath] = since;
+        }
         RequestPoll(); // a drawn garden shows the new name
         RequestSave();
     }
@@ -2146,8 +2208,13 @@ public sealed class GardenManager
                 .Where(p => FindGardenContaining(p) is null && IsSortable(p)
                             && RuleEngine.Read(p, needsTarget) is { } facts && RuleEngine.Matches(rule, facts, now))
                 .ToList();
-            if (matching.Count > 0) AddItems(garden, matching, rule.Tab);
+            if (matching.Count > 0)
+            {
+                AddItems(garden, matching, rule.Tab);
+                if (rule.Label is { } label and not ItemLabel.None) SetLabel(matching, label);
+            }
         }
+        if (rule.Label is { } own and not ItemLabel.None) SetLabel(new[] { path }, own);
         SaveNow();
         Poll();
     }
@@ -2159,7 +2226,7 @@ public sealed class GardenManager
         {
             if (FindGardenContaining(p) is not null || !IsSortable(p)) continue;
             if (MatchRule(p) is not { } target) continue;
-            AddItems(target.Garden, new[] { p }, target.Tab);
+            FollowRule(p, target);
             moved++;
         }
         Poll();
@@ -2334,9 +2401,10 @@ public sealed class GardenManager
     public void Shutdown()
     {
         _shuttingDown = true;
-        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer, _scrollTimer }) t.Stop();
+        foreach (var t in new[] { _saveTimer, _displayTimer, _pollTimer, _pollSoonTimer, _followUpTimer, _liveTimer, _scrollTimer, _newItemsTimer }) t.Stop();
         _changes.Dispose();
         _desktopUse.Dispose();
+        StopWhenWatching();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 

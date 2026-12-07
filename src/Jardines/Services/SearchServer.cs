@@ -1,3 +1,4 @@
+using Jardines.Models;
 using System.IO;
 using System.IO.Pipes;
 using System.Security.AccessControl;
@@ -13,23 +14,24 @@ public static class SearchRanking
 {
     /// <summary>
     /// The entries whose name contains <paramref name="query"/>: names starting with it first, then
-    /// a word starting with it, then the rest; alphabetically within each.
+    /// a word starting with it, then the rest, then items whose label's name starts with it;
+    /// alphabetically within each.
     /// </summary>
     public static List<GardenManager.SearchEntry> Rank(IEnumerable<GardenManager.SearchEntry> entries, string query, int max)
     {
         var q = query.Trim();
         if (q.Length == 0) return new List<GardenManager.SearchEntry>();
 
-        int Score(string name)
+        int Score(string name, ItemLabel label)
         {
             var i = name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase);
-            if (i < 0) return -1;
+            if (i < 0) return ItemLabels.Matches(label, q) ? 3 : -1; // "red" finds what's labeled red, after the names
             if (i == 0) return 0;
             return char.IsLetterOrDigit(name[i - 1]) ? 2 : 1;
         }
 
         return entries
-            .Select(e => (Entry: e, Score: Score(e.Name)))
+            .Select(e => (Entry: e, Score: Score(e.Name, e.Label)))
             .Where(m => m.Score >= 0)
             .OrderBy(m => m.Score).ThenBy(m => m.Entry.Name, StringComparer.CurrentCultureIgnoreCase)
             .Take(max)

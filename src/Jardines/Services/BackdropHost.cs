@@ -42,6 +42,9 @@ public sealed class BackdropHost : IDisposable
     /// <summary>No garden uses a blurred background any more: let the wallpaper copies go.</summary>
     public void ReleaseWallpaper() => _dispatcher.InvokeAsync(BackdropWindow.ReleaseWallpaper);
 
+    /// <summary>No garden shows a picture any more: let the loaded pictures go (they're per thread).</summary>
+    public void ReleasePictures() => _dispatcher.InvokeAsync(GardenPictures.Release);
+
     public void Dispose() => _dispatcher.InvokeShutdown();
 }
 

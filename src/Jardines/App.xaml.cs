@@ -37,7 +37,8 @@ public partial class App : Application
         if (!_ownsMutex)
         {
             // Already running (started again from the Start menu, say): show its settings instead.
-            if (InstanceControl.RuleArgument(e.Args) is { } item) InstanceControl.RequestRule(item);
+            if (InstanceControl.LabelArgument(e.Args) is { } label) InstanceControl.RequestLabel(label.Label, label.Path);
+            else if (InstanceControl.RuleArgument(e.Args) is { } item) InstanceControl.RequestRule(item);
             else InstanceControl.RequestShow(setup: e.Args.Contains("--setup"));
             Shutdown();
             return;
@@ -90,6 +91,13 @@ public partial class App : Application
         // Jardines.exe --rule "path": "Always put files like this…" from Windows' menu.
         InstanceControl.Listen(Dispatcher, Shutdown, () => Views.SettingsWindow.Open(running),
             () => Views.SetupWizard.Run(running), path => Views.RuleFromItemDialog.Show(running, path));
+        // Jardines.exe --label red "path": a label from Windows' menu (once per selected item). Started
+        // by it while not running: the request waits as a file and is taken now.
+        if (InstanceControl.LabelArgument(e.Args) is { } ownLabel) InstanceControl.RequestLabel(ownLabel.Label, ownLabel.Path);
+        InstanceControl.ListenForLabels(Dispatcher, requests =>
+        {
+            foreach (var group in requests.GroupBy(r => r.Label)) running.SetLabel(group.Select(r => r.Path), group.Key);
+        });
         ShellMenuEntries.Apply(config.ShellMenuEntries);
 
         // Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.

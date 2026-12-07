@@ -160,7 +160,8 @@ public static class RuleEngine
         if (r.ModifiedWithinDays is { } within) parts.Add(Loc.Format("RuleWithinDaysShort", within));
         if (r.OlderThanDays is { } older) parts.Add(Loc.Format("RuleOlderDaysShort", older));
         var what = parts.Count > 0 ? string.Join(", ", parts) : Loc.Get("RuleNoConditions");
-        return $"{what} → {gardenTitle}";
+        var label = r.Label is { } l and not ItemLabel.None ? " " + Loc.Format("RuleLabelShort", ItemLabels.Name(l)) : "";
+        return $"{what} → {gardenTitle}{label}";
     }
 
     private static string FormatKB(long kb) => kb >= 1024 * 1024 ? $"{kb / (1024.0 * 1024):0.#} GB" : kb >= 1024 ? $"{kb / 1024.0:0.#} MB" : $"{kb} KB";

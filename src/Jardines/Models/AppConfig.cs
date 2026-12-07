@@ -105,6 +105,80 @@ public enum QuickHideTrigger
     AltDoubleClick,
 }
 
+/// <summary>How a picture fills a garden's background.</summary>
+public enum PictureFit
+{
+    /// <summary>Covers the whole garden, cut to fit (keeps its proportions).</summary>
+    Fill,
+    /// <summary>All of it shows, as large as fits; the garden's color around it.</summary>
+    Fit,
+    /// <summary>Repeated at its own size from the top-left corner.</summary>
+    Tile,
+    /// <summary>At its own size, in the middle.</summary>
+    Center,
+}
+
+/// <summary>A colored label on an item (drawn behind it).</summary>
+public enum ItemLabel { None, Red, Orange, Yellow, Green, Blue, Purple, Gray }
+
+/// <summary>Days of the week a garden shows on.</summary>
+[Flags]
+public enum WeekDays
+{
+    None = 0,
+    Monday = 1, Tuesday = 2, Wednesday = 4, Thursday = 8, Friday = 16, Saturday = 32, Sunday = 64,
+    Weekdays = Monday | Tuesday | Wednesday | Thursday | Friday,
+    Weekend = Saturday | Sunday,
+    All = Weekdays | Weekend,
+}
+
+/// <summary>When a garden shows: some days of the week, between two times of day.</summary>
+public sealed class GardenSchedule
+{
+    public WeekDays Days { get; set; } = WeekDays.All;
+    /// <summary>Minutes after midnight it starts showing (0–1439).</summary>
+    public int FromMinute { get; set; }
+    /// <summary>Minutes after midnight it stops (1–1440). Before <see cref="FromMinute"/>: until that time the next day.</summary>
+    public int ToMinute { get; set; } = 24 * 60;
+
+    public static WeekDays DayOf(DayOfWeek day) => day switch
+    {
+        DayOfWeek.Monday => WeekDays.Monday,
+        DayOfWeek.Tuesday => WeekDays.Tuesday,
+        DayOfWeek.Wednesday => WeekDays.Wednesday,
+        DayOfWeek.Thursday => WeekDays.Thursday,
+        DayOfWeek.Friday => WeekDays.Friday,
+        DayOfWeek.Saturday => WeekDays.Saturday,
+        _ => WeekDays.Sunday,
+    };
+
+    /// <summary>
+    /// Whether the garden shows at <paramref name="now"/>. Hours that go past midnight (22:00–02:00)
+    /// belong to the day they start on.
+    /// </summary>
+    public bool ShowsAt(DateTime now)
+    {
+        var minute = now.Hour * 60 + now.Minute;
+        if (FromMinute <= ToMinute)
+            return Days.HasFlag(DayOf(now.DayOfWeek)) && minute >= FromMinute && minute < ToMinute;
+        // Overnight: the evening part on a chosen day, or the early part after one.
+        return minute >= FromMinute ? Days.HasFlag(DayOf(now.DayOfWeek))
+            : minute < ToMinute && Days.HasFlag(DayOf(now.AddDays(-1).DayOfWeek));
+    }
+
+    /// <summary>Every day, all day: the same as no schedule.</summary>
+    [JsonIgnore]
+    public bool IsAlways => Days == WeekDays.All && FromMinute == 0 && ToMinute >= 24 * 60;
+
+    public void Normalize()
+    {
+        Days &= WeekDays.All;
+        FromMinute = Math.Clamp(FromMinute, 0, 24 * 60 - 1);
+        ToMinute = Math.Clamp(ToMinute, 1, 24 * 60);
+        if (FromMinute == ToMinute) (FromMinute, ToMinute) = (0, 24 * 60); // from 9:00 to 9:00: all day
+    }
+}
+
 public sealed class IconTintSettings
 {
     /// <summary>Null: off. A hex color, or "wallpaper" for a color taken from the wallpaper.</summary>
@@ -222,8 +296,33 @@ public sealed class GardenModel
     /// <summary>Portals: the view of each subfolder opened inside the portal, the most recently used last.</summary>
     public List<PortalFolderView> FolderViews { get; set; } = new();
 
+    /// <summary>
+    /// A picture as the background, instead of the color, blur or Mica: a file in the settings folder
+    /// (e.g. "pictures/3fa2c1d0e9b84a57.jpg", see <c>GardenPictures</c>). Null: none.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Picture { get; set; }
+    public PictureFit PictureFit { get; set; } = PictureFit.Fill;
+
     /// <summary>The desktop page the garden is on (index into <see cref="AppConfig.Pages"/>).</summary>
     public int Page { get; set; }
+
+    /// <summary>Shown only on these virtual desktops (Windows' IDs). Null or empty: on all of them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<Guid>? VirtualDesktops { get; set; }
+
+    /// <summary>Shown only on some days and hours. Null: always.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GardenSchedule? Schedule { get; set; }
+
+    /// <summary>
+    /// The "New on the desktop" garden: new desktop items land here first and leave after this many
+    /// days (1–30) for where the rules send them, or the desktop. Null: an ordinary garden.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? NewItemsDays { get; set; }
+
+    public const int MaxNewItemsDays = 30;
 
     /// <summary>
     /// Standard gardens: groups of desktop items, shown one at a time (a single tab shows no tab
@@ -293,6 +392,12 @@ public sealed class GardenModel
         }
         ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
         CornerRadius = Math.Clamp(CornerRadius, 0, MaxCornerRadius);
+        if (Kind != GardenKind.Standard) NewItemsDays = null; // only standard gardens hold desktop items
+        if (NewItemsDays is { } days) NewItemsDays = Math.Clamp(days, 1, MaxNewItemsDays);
+        Schedule?.Normalize();
+        if (Schedule is { IsAlways: true }) Schedule = null;
+        if (VirtualDesktops is { Count: 0 }) VirtualDesktops = null;
+        if (string.IsNullOrWhiteSpace(Picture)) Picture = null;
     }
 
     public const int MaxCornerRadius = 24;
@@ -358,6 +463,10 @@ public sealed class SortRule
     public int? ModifiedWithinDays { get; set; }
     /// <summary>Last modified at least this many days ago.</summary>
     public int? OlderThanDays { get; set; }
+
+    /// <summary>Then also gives the item this label (null or None: no label).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemLabel? Label { get; set; }
 }
 
 /// <summary>Only read from config files written before shortcuts moved to <see cref="ShortcutSettings"/>.</summary>
@@ -510,6 +619,12 @@ public sealed class AppConfig
     /// <summary>How often each item was opened from a garden, peek or search (for "sort by times opened"). Keyed by path.</summary>
     public Dictionary<string, int> OpenCounts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Colored labels on items, keyed by path (desktop items and files in portals).</summary>
+    public Dictionary<string, ItemLabel> Labels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>When each item in a "New on the desktop" garden arrived there, keyed by path.</summary>
+    public Dictionary<string, DateTime> NewSince { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Loose icons a garden is moved or resized over are moved out of its way.</summary>
     public bool PushIconsAside { get; set; } = true;
 
@@ -583,6 +698,8 @@ public sealed class AppConfig
         IconTint.Strength = Math.Clamp(IconTint.Strength, 0, 1);
         // Read from a file, the dictionary compares names case-sensitively: paths don't.
         OpenCounts = Services.OpenCounts.Clean(OpenCounts);
+        Labels = new Dictionary<string, ItemLabel>((Labels ?? new()).Where(kv => kv.Value != ItemLabel.None && Enum.IsDefined(kv.Value)), StringComparer.OrdinalIgnoreCase);
+        NewSince = new Dictionary<string, DateTime>(NewSince ?? new(), StringComparer.OrdinalIgnoreCase);
         if (QuickHiddenAt is { } spots)
         {
             // Paths ignore case; spots that aren't two numbers are dropped (the icon is rescued as usual).

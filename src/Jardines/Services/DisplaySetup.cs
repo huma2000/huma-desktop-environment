@@ -118,6 +118,41 @@ public static class PlacementMath
         };
     }
 
+    /// <summary>A garden's place as typed in the settings: on a monitor, in pixels from the top-left of its usable area.</summary>
+    public readonly record struct Exact(string Monitor, int X, int Y, int Width, int Height);
+
+    /// <summary>A placement in the settings' terms (pixels; the height is the open garden's, also while rolled up).</summary>
+    public static Exact ToExact(GardenPlacement p, DisplaySetup setup)
+    {
+        var m = setup.ByDevice(p.Monitor) ?? setup.Primary;
+        int Px(double dip) => (int)Math.Round(dip * m.Scale);
+        return new Exact(m.Device, Px(p.X), Px(p.Y), Px(p.Width), Px(p.Height));
+    }
+
+    /// <summary>
+    /// A placement from typed pixels: kept at least <paramref name="minWidthDip"/> by
+    /// <paramref name="minHeightDip"/>, no bigger than the monitor's usable area, and inside it.
+    /// </summary>
+    public static GardenPlacement FromExact(Exact e, DisplaySetup setup, double minWidthDip, double minHeightDip)
+    {
+        var m = setup.ByDevice(e.Monitor) ?? setup.Primary;
+        var wa = m.Work;
+        var w = Math.Clamp(e.Width, Math.Min(wa.Width, (int)Math.Ceiling(minWidthDip * m.Scale)), Math.Max(1, wa.Width));
+        var h = Math.Clamp(e.Height, Math.Min(wa.Height, (int)Math.Ceiling(minHeightDip * m.Scale)), Math.Max(1, wa.Height));
+        var x = Math.Clamp(e.X, 0, Math.Max(0, wa.Width - w));
+        var y = Math.Clamp(e.Y, 0, Math.Max(0, wa.Height - h));
+        return new GardenPlacement
+        {
+            Monitor = m.Device,
+            X = x / m.Scale,
+            Y = y / m.Scale,
+            RelX = wa.Width > 0 ? x / (double)wa.Width : 0,
+            RelY = wa.Height > 0 ? y / (double)wa.Height : 0,
+            Width = w / m.Scale,
+            Height = h / m.Scale,
+        };
+    }
+
     /// <summary>Window rectangle in physical pixels, kept fully inside the monitor's work area.</summary>
     public static RECT ToPixels(GardenPlacement p, double visibleHeightDip, DisplaySetup setup)
     {

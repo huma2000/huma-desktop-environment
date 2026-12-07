@@ -79,7 +79,7 @@ internal sealed class ShellContextMenu
     private const uint CMIC_MASK_UNICODE = 0x4000, CMIC_MASK_PTINVOKE = 0x20000000;
     private const uint GCS_VERBW = 4;
     private const uint TPM_RETURNCMD = 0x100, TPM_RIGHTBUTTON = 0x2;
-    private const uint MF_STRING = 0x0, MF_SEPARATOR = 0x800;
+    private const uint MF_STRING = 0x0, MF_SEPARATOR = 0x800, MF_POPUP = 0x10, MF_CHECKED = 0x8;
     private const uint FirstShellId = 1, LastShellId = 0x6FFF;
     private const int WM_INITMENUPOPUP = 0x0117, WM_DRAWITEM = 0x002B, WM_MEASUREITEM = 0x002C, WM_MENUCHAR = 0x0120;
 
@@ -88,8 +88,11 @@ internal sealed class ShellContextMenu
     private IContextMenu2? _menu2;
     private IContextMenu3? _menu3;
 
-    /// <summary>Extra items Jardines adds at the end of the menu (ids from 0x7000 up).</summary>
-    public sealed record Extra(string Text, Action Run);
+    /// <summary>
+    /// Extra items Jardines adds at the end of the menu (ids from 0x7000 up). With children it is a
+    /// submenu (its own action isn't used); checked items show a check mark.
+    /// </summary>
+    public sealed record Extra(string Text, Action Run, IReadOnlyList<Extra>? Children = null, bool Checked = false);
 
     /// <summary>
     /// Shows the menu for desktop items (full paths on the desktop, or ::{CLSID} names) at a screen point.
@@ -127,10 +130,11 @@ internal sealed class ShellContextMenu
             var flags = CMF_NORMAL | CMF_CANRENAME | (extended ? CMF_EXTENDEDVERBS : 0);
             if (menu.QueryContextMenu(hmenu, 0, FirstShellId, LastShellId, flags) < 0) return false;
 
+            var actions = new List<Action>();
             if (extras.Count > 0)
             {
                 AppendMenu(hmenu, MF_SEPARATOR, UIntPtr.Zero, null);
-                for (var i = 0; i < extras.Count; i++) AppendMenu(hmenu, MF_STRING, (UIntPtr)(0x7000 + i), extras[i].Text);
+                AppendExtras(hmenu, extras, actions);
             }
 
             // The menu closes properly on an outside click only if its owner is in the foreground.
@@ -138,9 +142,9 @@ internal sealed class ShellContextMenu
             var cmd = TrackPopupMenuEx(hmenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, at.X, at.Y, owner, IntPtr.Zero);
             PostMessage(owner, 0, IntPtr.Zero, IntPtr.Zero); // WM_NULL: see TrackPopupMenu's remarks
 
-            if (cmd >= 0x7000 && cmd < 0x7000 + extras.Count)
+            if (cmd >= 0x7000 && cmd < 0x7000 + actions.Count)
             {
-                extras[(int)cmd - 0x7000].Run();
+                actions[(int)cmd - 0x7000]();
             }
             else if (cmd >= FirstShellId && cmd <= LastShellId)
             {
@@ -199,6 +203,23 @@ internal sealed class ShellContextMenu
     }
 
     [DllImport("shell32.dll")] private static extern int SHGetDesktopFolder(out IShellFolder folder);
+    /// <summary>Adds the extras (and their submenus); each command's id is 0x7000 + its index in <paramref name="actions"/>.</summary>
+    private static void AppendExtras(IntPtr menu, IReadOnlyList<Extra> extras, List<Action> actions)
+    {
+        foreach (var extra in extras)
+        {
+            if (extra.Children is { Count: > 0 } children)
+            {
+                var sub = CreatePopupMenu(); // owned by the parent menu once appended: destroyed with it
+                AppendExtras(sub, children, actions);
+                AppendMenu(menu, MF_POPUP, (UIntPtr)(ulong)sub.ToInt64(), extra.Text);
+                continue;
+            }
+            AppendMenu(menu, MF_STRING | (extra.Checked ? MF_CHECKED : 0), (UIntPtr)(uint)(0x7000 + actions.Count), extra.Text);
+            actions.Add(extra.Run);
+        }
+    }
+
     [DllImport("user32.dll")] private static extern IntPtr CreatePopupMenu();
     [DllImport("user32.dll")] private static extern bool DestroyMenu(IntPtr hmenu);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool AppendMenu(IntPtr hmenu, uint flags, UIntPtr id, string? text);

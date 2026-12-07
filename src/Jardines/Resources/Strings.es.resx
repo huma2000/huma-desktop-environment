@@ -516,4 +516,52 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="CmdPalNotRunning" xml:space="preserve"><value>Jardines no se está ejecutando</value></data>
   <data name="CmdPalStartJardines" xml:space="preserve"><value>Iniciar Jardines</value></data>
   <data name="SetupPowerToysText" xml:space="preserve"><value>Jardines tiene su propia búsqueda ({0}) y vista rápida ({1} sobre un elemento seleccionado). Si usas Microsoft PowerToys, su Paleta de comandos y su Peek pueden encargarse de ellas. Puedes cambiarlo más adelante en Configuración → General.</value></data>
+  <data name="LabelMenu" xml:space="preserve"><value>Etiqueta</value></data>
+  <data name="LabelNone" xml:space="preserve"><value>Sin etiqueta</value></data>
+  <data name="LabelRed" xml:space="preserve"><value>Rojo</value></data>
+  <data name="LabelOrange" xml:space="preserve"><value>Naranja</value></data>
+  <data name="LabelYellow" xml:space="preserve"><value>Amarillo</value></data>
+  <data name="LabelGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="LabelBlue" xml:space="preserve"><value>Azul</value></data>
+  <data name="LabelPurple" xml:space="preserve"><value>Morado</value></data>
+  <data name="LabelGray" xml:space="preserve"><value>Gris</value></data>
+  <data name="SortByLabel" xml:space="preserve"><value>Por etiqueta</value></data>
+  <data name="RuleLabel" xml:space="preserve"><value>Y etiquetarlo</value></data>
+  <data name="RuleLabelNone" xml:space="preserve"><value>Sin etiqueta</value></data>
+  <data name="RuleLabelShort" xml:space="preserve"><value>(etiqueta: {0})</value></data>
+  <data name="VirtualDesktopNumber" xml:space="preserve"><value>Escritorio {0}</value></data>
+  <data name="PictureLabel" xml:space="preserve"><value>Imagen</value></data>
+  <data name="PictureChoose" xml:space="preserve"><value>Elegir…</value></data>
+  <data name="PictureRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="PictureChooseTitle" xml:space="preserve"><value>Elige una imagen para el jardín</value></data>
+  <data name="PictureFailed" xml:space="preserve"><value>Jardines no puede mostrar «{0}» como imagen.</value></data>
+  <data name="PictureFitLabel" xml:space="preserve"><value>Ajuste de la imagen</value></data>
+  <data name="PictureFill" xml:space="preserve"><value>Rellenar (recortada)</value></data>
+  <data name="PictureFitWhole" xml:space="preserve"><value>Ajustar (imagen completa)</value></data>
+  <data name="PictureTile" xml:space="preserve"><value>Mosaico</value></data>
+  <data name="PictureCenter" xml:space="preserve"><value>Centrar</value></data>
+  <data name="PictureHint" xml:space="preserve"><value>Se guarda una copia con la configuración de Jardines. La opacidad del jardín decide cuánto se ve; ocupa el lugar del desenfoque.</value></data>
+  <data name="PositionHeading" xml:space="preserve"><value>Posición y tamaño</value></data>
+  <data name="PositionMonitor" xml:space="preserve"><value>Pantalla</value></data>
+  <data name="PositionPlace" xml:space="preserve"><value>Izquierda, arriba</value></data>
+  <data name="PositionSize" xml:space="preserve"><value>Ancho, alto</value></data>
+  <data name="PositionHint" xml:space="preserve"><value>En píxeles, desde la esquina superior izquierda del área útil de la pantalla (sin la barra de tareas). Pulsa Intro para aplicar.</value></data>
+  <data name="WhenHeading" xml:space="preserve"><value>Cuándo se muestra</value></data>
+  <data name="WhenDesktops" xml:space="preserve"><value>Solo en estos escritorios virtuales (ninguno marcado: en todos):</value></data>
+  <data name="WhenOneDesktop" xml:space="preserve"><value>Con más de un escritorio virtual (Win+Tab), un jardín puede mostrarse solo en algunos.</value></data>
+  <data name="WhenScheduled" xml:space="preserve"><value>Solo algunos días y horas</value></data>
+  <data name="WhenFrom" xml:space="preserve"><value>De</value></data>
+  <data name="WhenTo" xml:space="preserve"><value>a</value></data>
+  <data name="WhenHoursHint" xml:space="preserve"><value>Horas de 24 h, como 9:00 o 17:30. Las horas que pasan de medianoche (22:00 a 2:00) cuentan como el día en que empiezan.</value></data>
+  <data name="WhenHiddenNow" xml:space="preserve"><value>Oculto ahora mismo: no es uno de sus horarios o escritorios.</value></data>
+  <data name="NewItemsHeading" xml:space="preserve"><value>Nuevo en el escritorio</value></data>
+  <data name="NewItemsBox" xml:space="preserve"><value>Los elementos nuevos del escritorio llegan a este jardín</value></data>
+  <data name="NewItemsDays" xml:space="preserve"><value>Se quedan durante</value></data>
+  <data name="NewItemsOneDay" xml:space="preserve"><value>1 día</value></data>
+  <data name="NewItemsDayCount" xml:space="preserve"><value>{0} días</value></data>
+  <data name="NewItemsHint" xml:space="preserve"><value>Después van adonde los envíen las reglas, o vuelven al escritorio. Un jardín así por página.</value></data>
+  <data name="NewItemsMenu" xml:space="preserve"><value>Los elementos nuevos llegan aquí</value></data>
+  <data name="NewItemsGardenTitle" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="SetupNewItems" xml:space="preserve"><value>También un jardín «Nuevo en el escritorio»</value></data>
+  <data name="SetupNewItemsHint" xml:space="preserve"><value>Las descargas y archivos nuevos llegan ahí y una semana después van adonde los envíen las reglas.</value></data>
 </root>

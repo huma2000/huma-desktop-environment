@@ -288,6 +288,8 @@
                             <TextBlock x:Name="L_Corners" Style="{StaticResource Label}" />
                             <ComboBox x:Name="CornersBox" SelectionChanged="OnGardenChanged" />
                         </DockPanel>
+                        <!-- Picture as the background: built in code (SettingsWindow.Placing.cs). -->
+                        <ContentControl x:Name="PictureHost" Focusable="False" />
 
                         <TextBlock x:Name="H_TitleLook" Style="{StaticResource Heading}" />
                         <DockPanel Style="{StaticResource Row}">
@@ -325,6 +327,9 @@
                         </DockPanel>
                         <CheckBox x:Name="PrivateNamesBox" Click="OnGardenChanged" />
                         <CheckBox x:Name="PrivateTitleBox" Click="OnGardenChanged" />
+
+                        <!-- Position and size, when it shows, new items: built in code (SettingsWindow.Placing.cs). -->
+                        <ContentControl x:Name="PlacingHost" Focusable="False" />
 
                         <StackPanel x:Name="ItemsSection">
                             <TextBlock x:Name="H_Items" Style="{StaticResource Heading}" />
@@ -430,6 +435,10 @@
                             <ComboBox x:Name="RuleDateBox" SelectionChanged="OnRuleChanged" MinWidth="170" />
                             <TextBox x:Name="RuleDaysBox" Width="60" Margin="8,0,0,0" LostKeyboardFocus="OnRuleTextCommitted" />
                             <TextBlock x:Name="L_RuleDays" Margin="8,0,0,0" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock x:Name="L_RuleLabel" Style="{StaticResource Label}" Width="150" />
+                            <ComboBox x:Name="RuleLabelBox" SelectionChanged="OnRuleChanged" MinWidth="170" />
                         </DockPanel>
                         <TextBlock x:Name="T_RuleHint" Style="{StaticResource Hint}" Margin="0,10,0,0" />
                     </StackPanel>

@@ -516,4 +516,52 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="CmdPalNotRunning" xml:space="preserve"><value>Jardines isn't running</value></data>
   <data name="CmdPalStartJardines" xml:space="preserve"><value>Start Jardines</value></data>
   <data name="SetupPowerToysText" xml:space="preserve"><value>Jardines has its own search ({0}) and quick look ({1} on a selected item). If you use Microsoft PowerToys, its Command Palette and Peek can do these instead. You can change this later in Settings → General.</value></data>
+  <data name="LabelMenu" xml:space="preserve"><value>Label</value></data>
+  <data name="LabelNone" xml:space="preserve"><value>No label</value></data>
+  <data name="LabelRed" xml:space="preserve"><value>Red</value></data>
+  <data name="LabelOrange" xml:space="preserve"><value>Orange</value></data>
+  <data name="LabelYellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="LabelGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="LabelBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="LabelPurple" xml:space="preserve"><value>Purple</value></data>
+  <data name="LabelGray" xml:space="preserve"><value>Gray</value></data>
+  <data name="SortByLabel" xml:space="preserve"><value>By label</value></data>
+  <data name="RuleLabel" xml:space="preserve"><value>Then label it</value></data>
+  <data name="RuleLabelNone" xml:space="preserve"><value>No label</value></data>
+  <data name="RuleLabelShort" xml:space="preserve"><value>(label: {0})</value></data>
+  <data name="VirtualDesktopNumber" xml:space="preserve"><value>Desktop {0}</value></data>
+  <data name="PictureLabel" xml:space="preserve"><value>Picture</value></data>
+  <data name="PictureChoose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="PictureRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="PictureChooseTitle" xml:space="preserve"><value>Choose a picture for the garden</value></data>
+  <data name="PictureFailed" xml:space="preserve"><value>Jardines can't show "{0}" as a picture.</value></data>
+  <data name="PictureFitLabel" xml:space="preserve"><value>Picture fits</value></data>
+  <data name="PictureFill" xml:space="preserve"><value>Fill (cropped)</value></data>
+  <data name="PictureFitWhole" xml:space="preserve"><value>Fit (whole picture)</value></data>
+  <data name="PictureTile" xml:space="preserve"><value>Tile</value></data>
+  <data name="PictureCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="PictureHint" xml:space="preserve"><value>A copy is kept with Jardines' settings. The garden's opacity sets how strongly it shows; it takes the place of the blur.</value></data>
+  <data name="PositionHeading" xml:space="preserve"><value>Position and size</value></data>
+  <data name="PositionMonitor" xml:space="preserve"><value>Screen</value></data>
+  <data name="PositionPlace" xml:space="preserve"><value>Left, top</value></data>
+  <data name="PositionSize" xml:space="preserve"><value>Width, height</value></data>
+  <data name="PositionHint" xml:space="preserve"><value>In pixels, from the top-left corner of the screen's usable area (without the taskbar). Press Enter to apply.</value></data>
+  <data name="WhenHeading" xml:space="preserve"><value>When it shows</value></data>
+  <data name="WhenDesktops" xml:space="preserve"><value>Only on these virtual desktops (none ticked: on all of them):</value></data>
+  <data name="WhenOneDesktop" xml:space="preserve"><value>With more than one virtual desktop (Win+Tab), a garden can show on only some of them.</value></data>
+  <data name="WhenScheduled" xml:space="preserve"><value>Only on some days and hours</value></data>
+  <data name="WhenFrom" xml:space="preserve"><value>From</value></data>
+  <data name="WhenTo" xml:space="preserve"><value>to</value></data>
+  <data name="WhenHoursHint" xml:space="preserve"><value>24-hour times, such as 9:00 or 17:30. Hours past midnight (22:00 to 2:00) count as the day they start.</value></data>
+  <data name="WhenHiddenNow" xml:space="preserve"><value>Hidden right now: it isn't one of its times or desktops.</value></data>
+  <data name="NewItemsHeading" xml:space="preserve"><value>New on the desktop</value></data>
+  <data name="NewItemsBox" xml:space="preserve"><value>New items on the desktop land in this garden</value></data>
+  <data name="NewItemsDays" xml:space="preserve"><value>They stay for</value></data>
+  <data name="NewItemsOneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="NewItemsDayCount" xml:space="preserve"><value>{0} days</value></data>
+  <data name="NewItemsHint" xml:space="preserve"><value>Then they go where the rules send them, or back onto the desktop. One such garden per page.</value></data>
+  <data name="NewItemsMenu" xml:space="preserve"><value>New items land here</value></data>
+  <data name="NewItemsGardenTitle" xml:space="preserve"><value>New</value></data>
+  <data name="SetupNewItems" xml:space="preserve"><value>Also a "New on the desktop" garden</value></data>
+  <data name="SetupNewItemsHint" xml:space="preserve"><value>New downloads and files land there and go where the rules send them a week later.</value></data>
 </root>

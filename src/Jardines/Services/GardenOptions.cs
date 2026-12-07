@@ -3,7 +3,7 @@ using Jardines.Models;
 namespace Jardines.Services;
 
 /// <summary>Ways to sort a garden's icons once.</summary>
-public enum GardenSort { Name, Type, Date, TimesOpened, Size, Created, Extension }
+public enum GardenSort { Name, Type, Date, TimesOpened, Size, Created, Extension, Label }
 
 /// <summary>Choices offered for a garden, shared by its right-click menu and the settings window.</summary>
 public static class GardenOptions
@@ -35,7 +35,7 @@ public static class GardenOptions
     {
         ("SortByName", GardenSort.Name), ("SortByType", GardenSort.Type), ("SortByExtension", GardenSort.Extension),
         ("SortBySize", GardenSort.Size), ("SortByDate", GardenSort.Date), ("SortByCreated", GardenSort.Created),
-        ("SortByOpened", GardenSort.TimesOpened),
+        ("SortByOpened", GardenSort.TimesOpened), ("SortByLabel", GardenSort.Label),
     };
 
     public static readonly (string Key, TabStyle Value)[] TabStyles =
@@ -44,11 +44,11 @@ public static class GardenOptions
     /// <summary>
     /// The order a sort puts a garden's items in. Folders come first by type and extension, and last by
     /// size (their size isn't counted); dates and sizes go newest or biggest first; times opened goes
-    /// most first. Ties are broken by name.
+    /// most first; labels in their menu order (red first), unlabeled items last. Ties are broken by name.
     /// </summary>
     /// <param name="typeName">The kind of file as Windows names it ("PDF Document"); Windows' own by default.</param>
     public static List<string> Sorted(IEnumerable<string> items, GardenSort by, IReadOnlyDictionary<string, int>? openCounts = null,
-                                      Func<string, string>? typeName = null)
+                                      Func<string, string>? typeName = null, IReadOnlyDictionary<string, ItemLabel>? labels = null)
     {
         static string Name(string p) => System.IO.Path.GetFileName(p.TrimEnd('\\')).ToLowerInvariant();
         static bool IsFolder(string p) => System.IO.Directory.Exists(p);
@@ -63,6 +63,7 @@ public static class GardenOptions
             GardenSort.Size => list.OrderByDescending(Size),
             GardenSort.Date => list.OrderByDescending(p => System.IO.File.GetLastWriteTimeUtc(p).Ticks),
             GardenSort.Created => list.OrderByDescending(p => System.IO.File.GetCreationTimeUtc(p).Ticks),
+            GardenSort.Label => list.OrderBy(p => labels?.GetValueOrDefault(p) is { } l and not ItemLabel.None ? (int)l : int.MaxValue),
             _ => list.OrderBy(_ => 0),
         };
         return ordered.ThenBy(Name, StringComparer.Ordinal).ToList();

@@ -254,6 +254,7 @@ public partial class SettingsWindow : Window
         L_RuleSize.Text = Loc.Get("RuleSize");
         L_RuleDate.Text = Loc.Get("RuleModified");
         L_RuleDays.Text = Loc.Get("RuleDaysUnit");
+        L_RuleLabel.Text = Loc.Get("RuleLabel");
         T_RuleHint.Text = Loc.Get("RuleHint");
     }
 
@@ -776,6 +777,8 @@ public partial class SettingsWindow : Window
         var iconView = g.View == PortalView.Icons;
         IconSizeBox.IsEnabled = ShowLabelsBox.IsEnabled = LabelLinesBox.IsEnabled = iconView;
         ThumbnailsBox.IsEnabled = iconView && g.IconSize >= 48;
+        PictureHost.Content = PictureSection(g);
+        PlacingHost.Content = PlacingSection(g);
         _loading = false;
     }
 
@@ -1049,6 +1052,8 @@ public partial class SettingsWindow : Window
         Select(RuleDateBox, mode);
         RuleDaysBox.Text = (r.ModifiedWithinDays ?? r.OlderThanDays)?.ToString() ?? "";
         RuleDaysBox.IsEnabled = mode != 0;
+        FillLabels(RuleLabelBox, "RuleLabelNone");
+        Select(RuleLabelBox, r.Label ?? ItemLabel.None);
         UpdateRegexStatus();
         _loading = false;
     }
@@ -1067,6 +1072,7 @@ public partial class SettingsWindow : Window
             r.Tab = tab == Guid.Empty ? null : tab;
         }
         if (RuleKindBox.SelectedItem is ComboBoxItem { Tag: RuleKind kind }) r.Kind = kind;
+        if (RuleLabelBox.SelectedItem is ComboBoxItem { Tag: ItemLabel label }) r.Label = label == ItemLabel.None ? null : label;
         CommitRuleTexts(r);
         RuleSaved(r);
     }

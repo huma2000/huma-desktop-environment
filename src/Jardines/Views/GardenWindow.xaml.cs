@@ -40,6 +40,20 @@ public sealed class GardenItemView : System.ComponentModel.INotifyPropertyChange
         }
     }
 
+    private Brush? _labelBrush;
+
+    /// <summary>The item's colored label, drawn behind it; null: none.</summary>
+    public Brush? LabelBrush
+    {
+        get => _labelBrush;
+        set
+        {
+            if (ReferenceEquals(_labelBrush, value)) return;
+            _labelBrush = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(LabelBrush)));
+        }
+    }
+
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     public string TypeName { get; init; } = "";
     public string Modified { get; init; } = "";
@@ -291,7 +305,7 @@ public partial class GardenWindow : Window
     private void OnGeometryChanged()
     {
         _manager.OnGardenGeometryChanged(this);
-        if (DrawsItemsNow && Model.Blur) ScheduleBlur();
+        if (DrawsItemsNow && (Model.Blur || Model.Picture is not null)) ScheduleBlur(); // a picture repaints only if the size changed
     }
 
     private void OnThemeChanged()
@@ -639,7 +653,11 @@ public partial class GardenWindow : Window
         // color is painted by the backdrop behind the icons. Portals paint their own background.
         if (DrawsItemsNow)
         {
-            if (Model.Blur) ScheduleBlur();
+            if (Model.Blur || HasPicture)
+            {
+                _paintedPicture = null; // the look changed: paint again
+                ScheduleBlur();
+            }
             else
             {
                 DropBlurBuffers();
@@ -684,8 +702,79 @@ public partial class GardenWindow : Window
         Dispatcher.InvokeAsync(() =>
         {
             _blurScheduled = false;
-            if (!_closed && DrawsItemsNow && Model.Blur) PaintPortalBlur();
+            if (_closed || !DrawsItemsNow) return;
+            if (HasPicture) PaintPicture();
+            else if (Model.Blur) PaintPortalBlur();
         }, DispatcherPriority.Render);
+    }
+
+    /// <summary>The garden has a picture as its background (that can be found).</summary>
+    private bool HasPicture => Model.Picture is not null && _manager.PicturePath(Model) is not null;
+
+    /// <summary>What the picture background was painted for: it only depends on the size, not the position.</summary>
+    private (int W, int H, string Path, PictureFit Fit, Color Color, int Radius)? _paintedPicture;
+
+    /// <summary>
+    /// A picture as the background: the garden's color, the picture over it, in the garden's rounded
+    /// shape; all of it at the garden's opacity (the brush's), like the plain color.
+    /// </summary>
+    private void PaintPicture()
+    {
+        if (GardenRectPx is not { } r || r.Width <= 0 || r.Height <= 0 || _manager.PicturePath(Model) is not { } path) return;
+        var c = Theme.GardenColor(Model.Color);
+        var radius = (int)Math.Round(Model.CornerRadius * Scale);
+        var look = (r.Width, r.Height, path, Model.PictureFit, c, radius);
+        var opacity = Math.Clamp(Model.Opacity, 0.05, 1);
+        if (_paintedPicture == look && Root.Background is ImageBrush painted)
+        {
+            if (Math.Abs(painted.Opacity - opacity) > 0.001) Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
+            return;
+        }
+        if (GardenPictures.Load(path) is not { } picture) return;
+
+        var dpi = 96 * Scale;
+        if (_blurBuffer is null || _blurTarget is null || _blurBuffer.Width != r.Width || _blurBuffer.Height != r.Height ||
+            Math.Abs(_blurTarget.DpiX - dpi) > 0.01)
+        {
+            _blurBuffer?.Dispose();
+            _blurBuffer = new Drawing.Bitmap(r.Width, r.Height, Imaging.PixelFormat.Format32bppPArgb);
+            _blurTarget = new WriteableBitmap(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null);
+        }
+        using (var g = Drawing.Graphics.FromImage(_blurBuffer))
+        {
+            g.Clear(Drawing.Color.Transparent);
+            // Opaque inside the garden's shape (the brush's opacity makes it see-through), so the
+            // whole garden stays clickable where the picture leaves space (fit, center).
+            LayeredPaint.RoundedPanel(g, r.Width, r.Height, Drawing.Color.FromArgb(255, c.R, c.G, c.B), radius);
+            var state = g.Save();
+            using (var shape = new Drawing.Drawing2D.GraphicsPath())
+            {
+                var d = Math.Max(1, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
+                if (radius <= 0) shape.AddRectangle(new Drawing.Rectangle(0, 0, r.Width, r.Height));
+                else
+                {
+                    shape.AddArc(0, 0, d, d, 180, 90);
+                    shape.AddArc(r.Width - d - 1, 0, d, d, 270, 90);
+                    shape.AddArc(r.Width - d - 1, r.Height - d - 1, d, d, 0, 90);
+                    shape.AddArc(0, r.Height - d - 1, d, d, 90, 90);
+                    shape.CloseFigure();
+                }
+                g.SetClip(shape);
+                GardenPictures.Paint(g, picture, r.Width, r.Height, Model.PictureFit);
+            }
+            g.Restore(state);
+        }
+        var data = _blurBuffer.LockBits(new Drawing.Rectangle(0, 0, r.Width, r.Height), Imaging.ImageLockMode.ReadOnly, _blurBuffer.PixelFormat);
+        try
+        {
+            _blurTarget.WritePixels(new Int32Rect(0, 0, r.Width, r.Height), data.Scan0, data.Stride * r.Height, data.Stride);
+        }
+        finally
+        {
+            _blurBuffer.UnlockBits(data);
+        }
+        Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
+        _paintedPicture = look;
     }
 
     /// <summary>A blurred portal shows the wallpaper behind it, frosted and tinted, as its background.</summary>
@@ -707,7 +796,7 @@ public partial class GardenWindow : Window
             _blurTarget = new WriteableBitmap(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null);
             Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
         }
-        else if (Root.Background is not ImageBrush { ImageSource: WriteableBitmap })
+        else if (Root.Background is not ImageBrush { ImageSource: WriteableBitmap, Opacity: 1.0 }) // (a picture's brush is see-through)
         {
             Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
         }
@@ -735,6 +824,7 @@ public partial class GardenWindow : Window
         _blurBuffer?.Dispose();
         _blurBuffer = null;
         _blurTarget = null;
+        _paintedPicture = null;
     }
 
     private void SetTitleOpacity(double? value)
@@ -1613,10 +1703,12 @@ public partial class GardenWindow : Window
                 Width = ColumnWidth(0, 200),
                 CellTemplate = Parse<DataTemplate>($$"""
                     <DataTemplate {{ns}}>
-                      <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}'>
-                        <Image Source='{Binding Icon}' Width='16' Height='16' Margin='0,0,6,0' RenderOptions.BitmapScalingMode='HighQuality' />
-                        <TextBlock Text='{Binding DisplayName}' TextTrimming='CharacterEllipsis' Opacity='{DynamicResource Jardines.NameOpacity}' />
-                      </StackPanel>
+                      <Border Background='{Binding LabelBrush}' CornerRadius='3' Padding='2,0'>
+                        <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}'>
+                          <Image Source='{Binding Icon}' Width='16' Height='16' Margin='0,0,6,0' RenderOptions.BitmapScalingMode='HighQuality' />
+                          <TextBlock Text='{Binding DisplayName}' TextTrimming='CharacterEllipsis' Opacity='{DynamicResource Jardines.NameOpacity}' />
+                        </StackPanel>
+                      </Border>
                     </DataTemplate>
                     """),
             });
@@ -1663,11 +1755,13 @@ public partial class GardenWindow : Window
             ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><VirtualizingStackPanel /></ItemsPanelTemplate>");
             ItemsList.ItemTemplate = Parse<DataTemplate>($$"""
                 <DataTemplate {{ns}}>
-                  <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}' Margin='2,0'>
-                    <Image Source='{Binding Icon}' Width='20' Height='20' Margin='0,0,8,0' RenderOptions.BitmapScalingMode='HighQuality' />
-                    <TextBlock Text='{Binding DisplayName}' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'
-                               Effect='{DynamicResource Jardines.ItemTextEffect}' Opacity='{DynamicResource Jardines.NameOpacity}' />
-                  </StackPanel>
+                  <Border Background='{Binding LabelBrush}' CornerRadius='3'>
+                    <StackPanel Orientation='Horizontal' ToolTip='{Binding Path}' Margin='2,0'>
+                      <Image Source='{Binding Icon}' Width='20' Height='20' Margin='0,0,8,0' RenderOptions.BitmapScalingMode='HighQuality' />
+                      <TextBlock Text='{Binding DisplayName}' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'
+                                 Effect='{DynamicResource Jardines.ItemTextEffect}' Opacity='{DynamicResource Jardines.NameOpacity}' />
+                    </StackPanel>
+                  </Border>
                 </DataTemplate>
                 """);
             ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Disabled);
@@ -1689,10 +1783,12 @@ public partial class GardenWindow : Window
         ItemsList.ItemsPanel = Parse<ItemsPanelTemplate>($"<ItemsPanelTemplate {ns}><WrapPanel /></ItemsPanelTemplate>");
         ItemsList.ItemTemplate = Parse<DataTemplate>($$"""
             <DataTemplate {{ns}}>
-              <StackPanel Width='{{width}}' ToolTip='{Binding Path}'>
-                <Image Source='{Binding Icon}' Width='{{size}}' Height='{{size}}' Margin='0,2,0,2' RenderOptions.BitmapScalingMode='HighQuality' />
-                {{label}}
-              </StackPanel>
+              <Border Background='{Binding LabelBrush}' CornerRadius='5'>
+                <StackPanel Width='{{width}}' ToolTip='{Binding Path}'>
+                  <Image Source='{Binding Icon}' Width='{{size}}' Height='{{size}}' Margin='0,2,0,2' RenderOptions.BitmapScalingMode='HighQuality' />
+                  {{label}}
+                </StackPanel>
+              </Border>
             </DataTemplate>
             """);
         ScrollViewer.SetHorizontalScrollBarVisibility(ItemsList, ScrollBarVisibility.Disabled);
@@ -2108,6 +2204,7 @@ public partial class GardenWindow : Window
                     Modified = e.Modified,
                     Size = e.Size,
                     Icon = _manager.Looks.Tinted(ShellInfo.Icon(e.IconIndex, iconSize, Scale), inGarden: true),
+                    LabelBrush = LabelBrushFor(e.Path),
                 });
             }
 
@@ -2462,6 +2559,7 @@ public partial class GardenWindow : Window
                     new(Loc.Get("QuickLookMenu"), () => QuickLook(item)),
                     new(Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null)),
                     new(Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model)),
+                    LabelExtra(selected),
                 };
                 _shellMenu = new ShellContextMenu();
                 bool shown;
@@ -2476,6 +2574,7 @@ public partial class GardenWindow : Window
                 Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
                 Add(menu, Loc.Get("RemoveFromGarden"), () => _manager.ReleaseItems(Model, selected, null));
                 Add(menu, Loc.Get("RuleFromItemMenu"), () => RuleFromItemDialog.Show(_manager, item.Path, Model));
+                menu.Items.Add(LabelMenu(selected));
                 return;
             }
             Add(menu, Loc.Get("Open"), () => { if (selected.Count == 1) OpenItem(selected[0]); else selected.ForEach(p => { _manager.CountOpen(p); Open(p); }); });
@@ -2483,6 +2582,7 @@ public partial class GardenWindow : Window
                 Add(menu, Loc.Get("OpenInExplorer"), () => Open(item.Path));
             Add(menu, Loc.Get("QuickLookMenu"), () => QuickLook(item));
             Add(menu, Loc.Get("OpenFileLocation"), () => Launch.Explorer($"/select,\"{item.Path}\""));
+            menu.Items.Add(LabelMenu(selected));
             return;
         }
 
@@ -2503,6 +2603,8 @@ public partial class GardenWindow : Window
         Add(menu, Loc.Get(Model.IsRolledUp ? "Unroll" : "RollUp"), ToggleRoll);
         Add(menu, Loc.Get("RollUpWhenDocked"), () => SetRollUpWhenDocked(!Model.RollUpWhenDocked), Model.RollUpWhenDocked);
         Add(menu, Loc.Get("LockGarden"), ToggleLock, Model.Locked);
+        if (Model.Kind == GardenKind.Standard) // new desktop items land here (one such garden per page)
+            Add(menu, Loc.Get("NewItemsMenu"), () => _manager.SetNewItemsGarden(Model, Model.NewItemsDays is null ? 7 : null), Model.NewItemsDays is not null);
         if (IsPortal)
         {
             Add(menu, Loc.Get("OpenFolder"), () => Open(CurrentFolder!));
@@ -2692,6 +2794,49 @@ public partial class GardenWindow : Window
         for (var x = d; x is not null; x = x is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(x) : LogicalTreeHelper.GetParent(x))
             if (x == container) return true;
         return false;
+    }
+
+    // ------------------------------------------------------------ labels
+
+    private static readonly Dictionary<ItemLabel, Brush> LabelBrushes = ItemLabels.All.ToDictionary(l => l.Value, l =>
+    {
+        var c = (Color)ColorConverter.ConvertFromString(l.Hex);
+        var brush = new SolidColorBrush(Color.FromArgb(0x8C, c.R, c.G, c.B));
+        brush.Freeze();
+        return (Brush)brush;
+    });
+
+    private Brush? LabelBrushFor(string path) => LabelBrushes.GetValueOrDefault(_manager.LabelOf(path));
+
+    /// <summary>Labels were given or taken away: the drawn items show the new ones.</summary>
+    public void OnLabelsChanged()
+    {
+        foreach (var item in _items) item.LabelBrush = LabelBrushFor(item.Path);
+    }
+
+    /// <summary>"Label" and its colors (the selected items' label is ticked), for Windows' item menu.</summary>
+    private ShellContextMenu.Extra LabelExtra(List<string> selected)
+    {
+        var current = selected.Select(_manager.LabelOf).Distinct().ToList();
+        var children = ItemLabels.All
+            .Select(l => new ShellContextMenu.Extra(Loc.Get(l.Key), () => _manager.SetLabel(selected, l.Value), Checked: current is [var one] && one == l.Value))
+            .Append(new ShellContextMenu.Extra(Loc.Get("LabelNone"), () => _manager.SetLabel(selected, ItemLabel.None)))
+            .ToList();
+        return new ShellContextMenu.Extra(Loc.Get("LabelMenu"), () => { }, children);
+    }
+
+    /// <summary>The same as a menu of Jardines' own (portals).</summary>
+    private MenuItem LabelMenu(List<string> selected)
+    {
+        var current = selected.Select(_manager.LabelOf).Distinct().ToList();
+        var menu = new MenuItem { Header = Loc.Get("LabelMenu") };
+        foreach (var (key, value, _) in ItemLabels.All)
+        {
+            var item = Add(menu, Loc.Get(key), () => _manager.SetLabel(selected, value), current is [var one] && one == value);
+            item.Icon = new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3), Background = LabelBrushes[value] };
+        }
+        Add(menu, Loc.Get("LabelNone"), () => _manager.SetLabel(selected, ItemLabel.None));
+        return menu;
     }
 
     private static MenuItem Add(ItemsControl parent, string header, Action action, bool isChecked = false)

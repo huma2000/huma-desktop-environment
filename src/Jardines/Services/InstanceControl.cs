@@ -52,6 +52,8 @@ public static class InstanceControl
         _showRegistration?.Unregister(null);
         _setupRegistration?.Unregister(null);
         _ruleRegistration?.Unregister(null);
+        _labelRegistration?.Unregister(null);
+        _labelEvent?.Dispose();
         _ruleEvent?.Dispose();
         _exitEvent?.Dispose();
         _showEvent?.Dispose();
@@ -103,6 +105,90 @@ public static class InstanceControl
             Log.Error("Reading the item handed over by the menu failed", ex);
             return null;
         }
+    }
+
+    // ------------------------------------------------------------ labels from Windows' menu
+
+    /// <summary>Set by <c>Jardines.exe --label red "path"</c>; the requests are files in <see cref="RequestFolder"/>.</summary>
+    private const string LabelEventName = @"Local\Jardines.Label";
+    private static EventWaitHandle? _labelEvent;
+    private static RegisteredWaitHandle? _labelRegistration;
+
+    /// <summary>
+    /// One file per request: Windows starts Jardines once for each selected item, all at the same
+    /// moment, so they can't share one file.
+    /// </summary>
+    private static string RequestFolder => System.IO.Path.Combine(new ConfigStore().Folder, "requests");
+
+    /// <summary>The label and path after <c>--label</c>, if any (<c>--label red "C:\…\file.txt"</c>).</summary>
+    public static (Models.ItemLabel Label, string Path)? LabelArgument(string[] args)
+    {
+        var i = Array.IndexOf(args, "--label");
+        if (i < 0 || i + 2 >= args.Length || string.IsNullOrWhiteSpace(args[i + 2])) return null;
+        return ItemLabels.Parse(args[i + 1]) is { } label ? (label, args[i + 2]) : null;
+    }
+
+    /// <summary>
+    /// Hands a label to the running Jardines (or to the one starting: it takes waiting requests once
+    /// it's up, so none is lost while it starts).
+    /// </summary>
+    public static void RequestLabel(Models.ItemLabel label, string path)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(RequestFolder);
+            var file = System.IO.Path.Combine(RequestFolder, $"label-{Guid.NewGuid():N}.txt");
+            System.IO.File.WriteAllText(file + ".tmp", label + "\n" + path);
+            System.IO.File.Move(file + ".tmp", file);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Handing the label to the running Jardines failed", ex);
+            return;
+        }
+        if (EventWaitHandle.TryOpenExisting(LabelEventName, out var signal))
+            using (signal) signal.Set();
+    }
+
+    /// <summary>The labels waiting to be given (each request is taken once).</summary>
+    public static List<(Models.ItemLabel Label, string Path)> TakeLabelRequests()
+    {
+        var requests = new List<(Models.ItemLabel, string)>();
+        try
+        {
+            if (!System.IO.Directory.Exists(RequestFolder)) return requests;
+            foreach (var file in System.IO.Directory.GetFiles(RequestFolder, "label-*.txt"))
+            {
+                try
+                {
+                    var lines = System.IO.File.ReadAllText(file).Split('\n', 2);
+                    System.IO.File.Delete(file);
+                    if (lines.Length == 2 && ItemLabels.Parse(lines[0].Trim()) is { } label && lines[1].Trim() is { Length: > 0 } path)
+                        requests.Add((label, path));
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Reading the label request {file} failed", ex);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Reading the label requests failed", ex);
+        }
+        return requests;
+    }
+
+    /// <summary>In the running Jardines: give the labels asked for from Windows' menu (on the UI thread), now and whenever asked.</summary>
+    public static void ListenForLabels(Dispatcher dispatcher, Action<List<(Models.ItemLabel Label, string Path)>> apply)
+    {
+        _labelEvent = new EventWaitHandle(false, EventResetMode.AutoReset, LabelEventName);
+        _labelRegistration = ThreadPool.RegisterWaitForSingleObject(_labelEvent, (_, _) =>
+        {
+            Thread.Sleep(150); // the other items of the same selection arrive together: take them at once
+            if (TakeLabelRequests() is { Count: > 0 } requests) dispatcher.InvokeAsync(() => apply(requests));
+        }, null, Timeout.Infinite, executeOnlyOnce: false);
+        if (TakeLabelRequests() is { Count: > 0 } waiting) dispatcher.InvokeAsync(() => apply(waiting));
     }
 
     /// <summary>The path after <c>--rule</c>, if any.</summary>

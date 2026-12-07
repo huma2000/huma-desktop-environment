@@ -7,8 +7,27 @@ using Imaging = System.Drawing.Imaging;
 
 namespace Jardines.Native;
 
-/// <summary>What a garden backdrop should look like. <see cref="Rect"/> is in screen pixels.</summary>
-public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false, bool Mica = false, double Fade = 1);
+/// <summary>A colored label behind one desktop icon: its cell in screen pixels.</summary>
+public readonly record struct BackdropLabel(RECT Cell, Drawing.Color Color);
+
+/// <summary>
+/// What a garden backdrop should look like. <see cref="Rect"/> is in screen pixels.
+/// <see cref="Picture"/> (a full path) replaces the blur; <see cref="Labels"/> are painted over it all.
+/// </summary>
+public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false, bool Mica = false, double Fade = 1,
+    string? Picture = null, Models.PictureFit Fit = Models.PictureFit.Fill, BackdropLabel[]? Labels = null)
+{
+    /// <summary>The labels relative to the garden (moving the garden moves its icons too: nothing to repaint).</summary>
+    public string LabelsKey
+    {
+        get
+        {
+            if (Labels is not { Length: > 0 } labels) return "";
+            var origin = Rect;
+            return string.Join(";", labels.Select(l => $"{l.Cell.Left - origin.Left},{l.Cell.Top - origin.Top},{l.Cell.Width},{l.Cell.Height},{l.Color.ToArgb()}"));
+        }
+    }
+}
 
 /// <summary>
 /// The colored panel of a garden, drawn as a layered child window of the desktop that sits
@@ -35,7 +54,7 @@ internal sealed class BackdropWindow
     private readonly IntPtr _parent;
     private readonly IntPtr _insertAfter;
     /// <summary>What's painted now (null: nothing / hidden). Moving alone doesn't need a repaint, unless blurred.</summary>
-    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, bool Mica, RECT At, int Wallpaper)? _painted;
+    private (int W, int H, Drawing.Color Color, byte Alpha, int Radius, bool Blur, bool Mica, RECT At, int Wallpaper, string? Picture, Models.PictureFit Fit, string Labels)? _painted;
     /// <summary>The size and corner radius the window region was made for.</summary>
     private (int W, int H, int Radius) _region;
     /// <summary>The panel's pixels, copied to the window on WM_PAINT.</summary>
@@ -122,8 +141,12 @@ internal sealed class BackdropWindow
         ScreenToClient(_parent, ref pos);
         SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
 
-        // A blurred backdrop shows the wallpaper behind it, so it changes with its position.
-        var look = (w, h, s.Color, s.Alpha, s.Radius, s.Blur, s.Blur && s.Mica, s.Blur ? s.Rect : default, s.Blur ? WallpaperBlur.Version : 0);
+        // A blurred backdrop shows the wallpaper behind it, so it changes with its position. A picture
+        // takes the blur's place. (Pictures never change under the same name: they're named by content.)
+        var picture = s.Picture is { } path ? GardenPictures.Load(path) : null;
+        var blur = s.Blur && picture is null;
+        var look = (w, h, s.Color, s.Alpha, s.Radius, blur, blur && s.Mica, blur ? s.Rect : default, blur ? WallpaperBlur.Version : 0,
+            picture is null ? null : s.Picture, s.Fit, s.LabelsKey);
         if (_painted != look)
         {
             if (_region != (w, h, s.Radius))
@@ -141,13 +164,19 @@ internal sealed class BackdropWindow
                 using var bmp = new Drawing.Bitmap(w, h, w * 4, Imaging.PixelFormat.Format32bppPArgb, bits);
                 using var g = Drawing.Graphics.FromImage(bmp);
                 g.Clear(s.Color);
-                if (s.Blur && Wallpaper.Paint(g, s.Rect, s.Mica))
+                if (picture is not null)
+                {
+                    GardenPictures.Paint(g, picture, w, h, s.Fit); // at the garden's opacity, like the color
+                }
+                else if (blur && Wallpaper.Paint(g, s.Rect, s.Mica))
                 {
                     using var tint = new Drawing.SolidBrush(LayeredPaint.TintOverBlur(s.Color, s.Alpha, s.Mica));
                     g.FillRectangle(tint, 0, 0, w, h);
                     if (!s.Mica) LayeredPaint.Grain(g, new Drawing.Rectangle(0, 0, w, h));
                     _frosted = true;
                 }
+                if (s.Labels is { Length: > 0 } labels) LayeredPaint.Labels(g, labels.Select(l => (
+                    new Drawing.Rectangle(l.Cell.Left - s.Rect.Left, l.Cell.Top - s.Rect.Top, l.Cell.Width, l.Cell.Height), l.Color)));
                 g.Flush(Drawing2D.FlushIntention.Sync);
             }
             _alpha = null;
@@ -289,6 +318,23 @@ internal static class LayeredPaint
             DeleteDC(memDc);
             ReleaseDC(IntPtr.Zero, screenDc);
         }
+    }
+
+    /// <summary>Colored labels: a rounded patch behind each labeled item (its cell, a little inset).</summary>
+    public static void Labels(Drawing.Graphics g, IEnumerable<(Drawing.Rectangle Cell, Drawing.Color Color)> labels)
+    {
+        var mode = g.SmoothingMode;
+        g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias;
+        foreach (var (cell, color) in labels)
+        {
+            var inset = Math.Max(1, Math.Min(cell.Width, cell.Height) / 20);
+            var r = new Drawing.RectangleF(cell.Left + inset, cell.Top + inset, cell.Width - 2 * inset, cell.Height - 2 * inset);
+            if (r.Width <= 2 || r.Height <= 2) continue;
+            using var path = RoundedRect(r, Math.Min(r.Width, r.Height) / 8);
+            using var brush = new Drawing.SolidBrush(color);
+            g.FillPath(brush, path);
+        }
+        g.SmoothingMode = mode;
     }
 
     /// <summary>Paints a rounded, translucent rectangle filling w×h, optionally with a dashed outline.</summary>

@@ -24,6 +24,8 @@ public sealed class SetupWizard : Window
     private readonly Button _skip, _back, _next;
     private readonly CheckBox _keepSorting;
     private readonly CheckBox _startWithWindows;
+    /// <summary>Also a "New on the desktop" garden (offered when this page has none).</summary>
+    private readonly CheckBox _newItems;
     private readonly RadioButton? _addMode, _startOverMode;
     private int _step;
     private const int LastStep = 3;
@@ -67,6 +69,7 @@ public sealed class SetupWizard : Window
             _rows.Add(new Row(grouped[i].Category, loose[i].Items, grouped[i].Items, box, title));
         }
         _keepSorting = new CheckBox { Content = Loc.Get("SetupKeepSorting"), IsChecked = true, Margin = new Thickness(0, 14, 0, 0) };
+        _newItems = new CheckBox { Content = Loc.Get("SetupNewItems"), Margin = new Thickness(0, 8, 0, 0) };
         _startWithWindows = new CheckBox { Content = Loc.Get("StartWithWindows"), IsChecked = firstRun || StartupRegistration.IsEnabled };
 
         // Run again with gardens already there: sort only what's left, or start over.
@@ -204,6 +207,7 @@ public sealed class SetupWizard : Window
         if (_rows.All(r => ItemsOf(r).Count == 0))
         {
             panel.Children.Add(Paragraphs(Loc.Get("SetupNothing") + (_firstRun ? "\n\n" + Loc.Get("SetupNothingFirstRun") : "")));
+            AddNewItemsChoice(panel); // a tidy desktop is where it helps most
             return panel;
         }
 
@@ -240,7 +244,18 @@ public sealed class SetupWizard : Window
         }
         Detach(_keepSorting);
         panel.Children.Add(_keepSorting);
+        AddNewItemsChoice(panel);
         return panel;
+    }
+
+    private void AddNewItemsChoice(Panel panel)
+    {
+        Detach(_newItems);
+        if (_manager.NewItemsGardenNow() is not null && !StartOver) return; // there is one already
+        panel.Children.Add(_newItems);
+        var hint = Hint(Loc.Get("SetupNewItemsHint"));
+        hint.Margin = new Thickness(22, 2, 0, 0);
+        panel.Children.Add(hint);
     }
 
     /// <summary>Search and quick look: Jardines' own or PowerToys' (applied as chosen, like in the settings).</summary>
@@ -285,7 +300,9 @@ public sealed class SetupWizard : Window
             .ToList();
         // Starting over with nothing chosen does nothing: the gardens are only replaced by new ones.
         if (plan.Count > 0) _manager.CreateSetupGardens(plan, _keepSorting.IsChecked == true, startOver: StartOver);
-        else if (_firstRun && _manager.Config.Gardens.Count == 0) _manager.CreateGarden(Loc.Get("NewGarden"));
+        else if (_firstRun && _manager.Config.Gardens.Count == 0 && _newItems.IsChecked != true) _manager.CreateGarden(Loc.Get("NewGarden"));
+        if (_newItems.IsChecked == true && _manager.NewItemsGardenNow() is null)
+            _manager.SetNewItemsGarden(_manager.CreateGarden(Loc.Get("NewItemsGardenTitle")), 7);
 
         if (_startWithWindows.IsChecked != StartupRegistration.IsEnabled)
             StartupRegistration.Set(_startWithWindows.IsChecked == true);
