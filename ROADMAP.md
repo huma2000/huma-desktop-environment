@@ -432,7 +432,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   - [ ] The app bar, hiding the taskbar, and the tray with and without Explorer: they change the
     desktop while they run, so they're run by hand
 
-### v0.21: docks
+### v0.21: docks (done in v0.21.0)
 - [x] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
   (aligned at the start, center or end, with a length or "as long as its items"). The Docks module
   (`src/Modules/Docks`) starts with no docks: they're added in Settings → Docks. Items are dropped
