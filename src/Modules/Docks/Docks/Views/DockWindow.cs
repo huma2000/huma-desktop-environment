@@ -489,6 +489,11 @@ internal sealed class DockWindow : Window
             down = null;
             e.Handled = true;
             WindowPreview.CloseNow();
+            switch (Modifiers())
+            {
+                case ClickWith.ShiftCtrl: HumaActions.Run(action, elevated: true); return; // as administrator, as on the taskbar
+                case ClickWith.Shift: HumaActions.Run(action); return; // another one, even if open
+            }
             if (_pinnedRunning.TryGetValue(item, out var running))
             {
                 _manager.Activate(running); // open already: its windows, as on the taskbar
@@ -512,7 +517,8 @@ internal sealed class DockWindow : Window
         view.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
-            OpenMenu(ItemMenu(item));
+            OpenMenu(Modifiers() == ClickWith.Shift && _pinnedRunning.TryGetValue(item, out var running)
+                ? WindowsMenu(running) : ItemMenu(item));
         };
         return view;
     }
@@ -699,12 +705,17 @@ internal sealed class DockWindow : Window
             down = null;
             e.Handled = true;
             WindowPreview.CloseNow();
-            _manager.Activate(group);
+            switch (Modifiers())
+            {
+                case ClickWith.ShiftCtrl: DockManager.NewWindow(group, elevated: true); break;
+                case ClickWith.Shift: DockManager.NewWindow(group); break;
+                default: _manager.Activate(group); break;
+            }
         };
         view.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
-            OpenMenu(RunningMenu(group));
+            OpenMenu(Modifiers() == ClickWith.Shift ? WindowsMenu(group) : RunningMenu(group));
         };
         return view;
     }
@@ -719,6 +730,47 @@ internal sealed class DockWindow : Window
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
+    }
+
+    /// <summary>
+    /// Shift+right-click, as on the taskbar: the window's own menu, or for several, restoring,
+    /// minimizing or closing them all.
+    /// </summary>
+    private ContextMenu WindowsMenu(RunningGroup group)
+    {
+        var menu = new ContextMenu { PlacementTarget = this };
+        if (group.Windows.Count == 1)
+        {
+            foreach (var entry in WindowMenus.For(group.First)) menu.Items.Add(entry);
+            return menu;
+        }
+        Add(menu, "DockRestoreAll", () =>
+        {
+            foreach (var window in group.Windows.Where(w => w.Minimized)) WindowApps.Restore(window.Handle);
+        });
+        Add(menu, "DockMinimizeAll", () =>
+        {
+            foreach (var window in group.Windows.Where(w => !w.Minimized)) WindowApps.Minimize(window.Handle);
+        });
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        Add(menu, "DockCloseAll", () =>
+        {
+            foreach (var window in group.Windows) WindowApps.Close(window.Handle);
+        });
+        return menu;
+    }
+
+    private enum ClickWith { None, Shift, ShiftCtrl }
+
+    /// <summary>
+    /// The keys held with a click. Asked of Windows, not WPF: the dock never has the keyboard, so
+    /// WPF's idea of them can be out of date.
+    /// </summary>
+    private static ClickWith Modifiers()
+    {
+        const int VK_SHIFT = 0x10, VK_CONTROL = 0x11;
+        if (!NativeMethods.IsKeyDown(VK_SHIFT)) return ClickWith.None;
+        return NativeMethods.IsKeyDown(VK_CONTROL) ? ClickWith.ShiftCtrl : ClickWith.Shift;
     }
 
     /// <summary>An app's windows (click one to bring it forward), and closing them.</summary>

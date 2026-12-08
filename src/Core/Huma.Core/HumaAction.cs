@@ -76,19 +76,27 @@ public static class HumaActions
     }
 
     /// <summary>Does it. False (and logged) if it couldn't: a file that's gone, a command whose module is off…</summary>
-    public static bool Run(HumaAction action)
+    public static bool Run(HumaAction action) => Run(action, false);
+
+    /// <summary>
+    /// Runs it; <paramref name="elevated"/>: a program or item opened as administrator (Windows asks
+    /// first). Keys and commands run as always.
+    /// </summary>
+    public static bool Run(HumaAction action, bool elevated)
     {
         try
         {
             switch (action.Kind)
             {
                 case HumaActionKind.Open:
-                    Launch.Open(action.Target);
+                    if (elevated) Launch.OpenElevated(action.Target);
+                    else Launch.Open(action.Target);
                     return true;
                 case HumaActionKind.Run:
                     using (Process.Start(new ProcessStartInfo(action.Target, action.Arguments ?? "")
                     {
                         UseShellExecute = true,
+                        Verb = elevated ? "runas" : "",
                         WorkingDirectory = action.WorkingFolder ?? Path.GetDirectoryName(action.Target) ?? "",
                     })) { }
                     return true;
@@ -100,6 +108,10 @@ public static class HumaActions
                     command.Run();
                     return true;
             }
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (elevated && ex.NativeErrorCode == 1223)
+        {
+            // ERROR_CANCELLED: the user said no when Windows asked.
         }
         catch (Exception ex)
         {

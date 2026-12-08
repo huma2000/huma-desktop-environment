@@ -19,4 +19,10 @@ public static class Launch
     {
         using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
+
+    /// <summary>Opens it as administrator: Windows asks first. Throws Win32Exception 1223 if the user says no.</summary>
+    public static void OpenElevated(string path)
+    {
+        using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "runas" });
+    }
 }

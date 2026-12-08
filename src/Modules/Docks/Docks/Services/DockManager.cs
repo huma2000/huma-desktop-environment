@@ -250,13 +250,21 @@ internal sealed class DockManager : IDisposable
         Changed(dock);
     }
 
-    /// <summary>Starts another window of an open app (middle-click, as on the taskbar).</summary>
-    public static void NewWindow(RunningGroup group)
+    /// <summary>
+    /// Starts another window of an open app (middle-click or Shift+click, as on the taskbar);
+    /// <paramref name="elevated"/>: as administrator (Ctrl+Shift+click).
+    /// </summary>
+    public static void NewWindow(RunningGroup group, bool elevated = false)
     {
         if (WindowApps.StartTarget(group.First.AppId, group.First.ProgramPath) is not { } target) return;
         try
         {
-            Launch.Open(target);
+            if (elevated) Launch.OpenElevated(target);
+            else Launch.Open(target);
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            // The user said no when Windows asked.
         }
         catch (Exception ex)
         {
