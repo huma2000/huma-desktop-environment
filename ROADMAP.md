@@ -426,7 +426,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [ ] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
   taskbar runs and when it doesn't (v0.23), an app bar beside the Windows taskbar, hiding the Windows
   taskbar cleanly on Windows 11, and a no-activate radial menu that still sends keys to the window
-  underneath
+  underneath. All four are written ([tools/spikes](tools/spikes/README.md))
+  - [x] A no-activate menu leaves the window in front in front (checked)
+  - [ ] Its keys reach the window underneath (run `radial` and click it)
+  - [ ] The app bar, hiding the taskbar, and the tray with and without Explorer: they change the
+    desktop while they run, so they're run by hand
 
 ### v0.21: docks
 - [ ] Any number of docks, each on any edge of any screen, using the whole edge or only part of it

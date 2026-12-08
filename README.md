@@ -246,7 +246,7 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/Eyedropper.cs        picks a color from anywhere on screen
 src/Modules/Jardines/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
-tests/Huma.Tests/           unit tests of the program: its settings, loading modules, its texts
+tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
@@ -264,6 +264,7 @@ tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)
 docs/explorer-inventory.md   what HUMA needs Explorer for, and what replaces it
+tools/spikes/                small experiments: what Windows allows docks, the tray, menus
 installer/                   Windows Installer package (WiX): Package.wxs, build.ps1
 ```
 
