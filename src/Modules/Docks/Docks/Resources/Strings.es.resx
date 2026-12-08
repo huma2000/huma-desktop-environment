@@ -121,5 +121,10 @@
   <data name="DockShowsOnHint" xml:space="preserve"><value>No marques ninguno para mostrar el dock en todos.</value></data>
   <data name="DockStart" xml:space="preserve"><value>Inicio</value></data>
   <data name="DockAddStart" xml:space="preserve"><value>Añadir un botón de inicio</value></data>
+  <data name="DockAddTaskbarButton" xml:space="preserve"><value>Añadir un botón de la barra de tareas</value></data>
+  <data name="DockSearch" xml:space="preserve"><value>Buscar</value></data>
+  <data name="DockTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
+  <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="DockShowDesktop" xml:space="preserve"><value>Mostrar el escritorio</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>

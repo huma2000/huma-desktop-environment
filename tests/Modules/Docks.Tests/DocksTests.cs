@@ -466,6 +466,32 @@ public class DocksTests
     }
 
     [Fact]
+    public void Taskbar_buttons_go_where_the_taskbar_has_them_and_press_its_keys()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var _ = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var dock = new DockSettings();
+        manager.Config.Docks.Add(dock);
+        manager.AddItems(dock, new[] { @"C:\Windows\notepad.exe" });
+        manager.AddStart(dock);
+        manager.AddTaskbarButton(dock, DockItemKind.ShowDesktop);
+        manager.AddTaskbarButton(dock, DockItemKind.TaskView);
+        manager.AddTaskbarButton(dock, DockItemKind.Search);
+        Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Search, DockItemKind.TaskView, DockItemKind.Action, DockItemKind.ShowDesktop },
+            dock.Items.Select(i => i.Kind));
+        Assert.Equal(dock.Items.Select(i => i.Kind), new DocksStore(folder).Load().Docks[0].Items.Select(i => i.Kind)); // kept
+
+        foreach (var button in DockManager.TaskbarButtons)
+        {
+            var action = DockManager.BuiltInAction(button.Kind)!;
+            Assert.Equal(HumaActionKind.Keys, action.Kind);
+            Assert.NotNull(HumaActions.ParseKeys(action.Target));
+        }
+        Assert.Null(DockManager.BuiltInAction(DockItemKind.Action));
+    }
+
+    [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {
         var english = new System.Resources.ResourceManager("Docks.Resources.Strings", typeof(DockSettings).Assembly);

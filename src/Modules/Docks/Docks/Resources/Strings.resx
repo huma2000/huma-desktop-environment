@@ -121,5 +121,10 @@
   <data name="DockShowsOnHint" xml:space="preserve"><value>Tick none to show the dock on all of them.</value></data>
   <data name="DockStart" xml:space="preserve"><value>Start</value></data>
   <data name="DockAddStart" xml:space="preserve"><value>Add a start button</value></data>
+  <data name="DockAddTaskbarButton" xml:space="preserve"><value>Add a taskbar button</value></data>
+  <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="DockTaskView" xml:space="preserve"><value>Task view</value></data>
+  <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="DockShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Add a program or file, or drop them here</value></data>
 </root>

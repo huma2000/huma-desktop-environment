@@ -816,6 +816,11 @@ DOCKS = [
     ("DockShowsOnHint", "Tick none to show the dock on all of them.", "No marques ninguno para mostrar el dock en todos."),
     ("DockStart", "Start", "Inicio"),
     ("DockAddStart", "Add a start button", "Añadir un botón de inicio"),
+    ("DockAddTaskbarButton", "Add a taskbar button", "Añadir un botón de la barra de tareas"),
+    ("DockSearch", "Search", "Buscar"),
+    ("DockTaskView", "Task view", "Vista de tareas"),
+    ("DockWidgets", "Widgets", "Widgets"),
+    ("DockShowDesktop", "Show desktop", "Mostrar el escritorio"),
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 

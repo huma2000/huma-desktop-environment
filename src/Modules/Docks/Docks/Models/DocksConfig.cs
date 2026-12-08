@@ -126,8 +126,11 @@ public sealed class DockTab
     public List<DockItem> Items { get; set; } = new();
 }
 
-/// <summary>What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.29).</summary>
-public enum DockItemKind { Action, Separator, Start }
+/// <summary>
+/// What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.29).
+/// Search, TaskView, Widgets, ShowDesktop: the taskbar's buttons of those names.
+/// </summary>
+public enum DockItemKind { Action, Separator, Start, Search, TaskView, Widgets, ShowDesktop }
 
 /// <summary>One thing on a dock: something to click (an action) or a separator.</summary>
 public sealed class DockItem

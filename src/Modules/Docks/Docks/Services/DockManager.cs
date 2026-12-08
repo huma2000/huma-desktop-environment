@@ -368,10 +368,46 @@ internal sealed class DockManager : IDisposable
     /// <summary>What the start button does: opens Windows' Start, as the Windows key does.</summary>
     public static HumaAction StartAction() => new() { Kind = HumaActionKind.Keys, Target = "Win", Title = Loc.Get("DockStart") };
 
+    /// <summary>The taskbar's own buttons a dock can have (besides Start), with the keys that do what they do and their symbols.</summary>
+    public static readonly IReadOnlyList<(DockItemKind Kind, string Keys, string Name, string Glyph)> TaskbarButtons = new[]
+    {
+        (DockItemKind.Search, "Win+S", "DockSearch", "\uE721"),
+        (DockItemKind.TaskView, "Win+Tab", "DockTaskView", "\uE7C4"),
+        (DockItemKind.Widgets, "Win+W", "DockWidgets", "\uECA5"),
+        (DockItemKind.ShowDesktop, "Win+D", "DockShowDesktop", "\uE7F4"),
+    };
+
+    /// <summary>What a built-in item (Start, the taskbar's buttons) does; null for the others.</summary>
+    public static HumaAction? BuiltInAction(DockItemKind kind) =>
+        kind == DockItemKind.Start ? StartAction()
+        : TaskbarButtons.FirstOrDefault(b => b.Kind == kind) is { Keys: not null } b
+            ? new HumaAction { Kind = HumaActionKind.Keys, Target = b.Keys, Title = Loc.Get(b.Name) }
+            : null;
+
     /// <summary>A start button, first on the dock (where Start usually is).</summary>
     public void AddStart(DockSettings dock)
     {
         dock.Items.Insert(0, new DockItem { Kind = DockItemKind.Start });
+        Changed(dock);
+    }
+
+    /// <summary>
+    /// One of the taskbar's buttons, where the taskbar has it: Show desktop at the end, the others
+    /// after the start button (or first).
+    /// </summary>
+    public void AddTaskbarButton(DockSettings dock, DockItemKind kind)
+    {
+        var item = new DockItem { Kind = kind };
+        if (kind == DockItemKind.ShowDesktop) dock.Items.Add(item);
+        else
+        {
+            // After Start and the taskbar buttons already there, in the taskbar's order.
+            var order = TaskbarButtons.Select(b => b.Kind).ToList();
+            var index = 0;
+            while (index < dock.Items.Count && (dock.Items[index].Kind == DockItemKind.Start
+                || (order.IndexOf(dock.Items[index].Kind) is var at and >= 0 && at < order.IndexOf(kind)))) index++;
+            dock.Items.Insert(index, item);
+        }
         Changed(dock);
     }
 

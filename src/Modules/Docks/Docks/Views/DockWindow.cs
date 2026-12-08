@@ -437,9 +437,10 @@ internal sealed class DockWindow : Window
 
     private FrameworkElement ItemView(DockItem item)
     {
-        var start = item.Kind == DockItemKind.Start;
-        var action = start ? DockManager.StartAction() : item.Action ?? new HumaAction();
-        var icon = start ? StartIcon(_dock.IconSize) : ItemIcon(action);
+        var action = DockManager.BuiltInAction(item.Kind) ?? item.Action ?? new HumaAction();
+        var icon = item.Kind == DockItemKind.Start ? StartIcon(_dock.IconSize)
+            : DockManager.TaskbarButtons.FirstOrDefault(b => b.Kind == item.Kind) is { Glyph: { } glyph } ? Glyph(glyph, _dock.IconSize)
+            : ItemIcon(action);
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -975,6 +976,18 @@ internal sealed class DockWindow : Window
         Add(menu, "DockMenuAddAction", AddAction);
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
         if (!_dock.Items.Any(i => i.Kind == DockItemKind.Start)) Add(menu, "DockAddStart", () => _manager.AddStart(_dock));
+        var missing = DockManager.TaskbarButtons.Where(b => !_dock.Items.Any(i => i.Kind == b.Kind)).ToList();
+        if (missing.Count > 0)
+        {
+            var buttons = new MenuItem { Header = Loc.Get("DockAddTaskbarButton") };
+            foreach (var button in missing)
+            {
+                var entry = new MenuItem { Header = Loc.Get(button.Name) };
+                entry.Click += (_, _) => _manager.AddTaskbarButton(_dock, button.Kind);
+                buttons.Items.Add(entry);
+            }
+            menu.Items.Add(buttons);
+        }
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         menu.Items.Add(ColorMenu(_dock.Background, ("DockColorAuto", "auto"), color =>
         {
