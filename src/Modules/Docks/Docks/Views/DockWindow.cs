@@ -326,7 +326,9 @@ internal sealed class DockWindow : Window
         view.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
-            HumaActions.Run(action);
+            if (item.FolderView != DockFolderView.Window && action.Kind == HumaActionKind.Open && Directory.Exists(action.Target))
+                FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX);
+            else HumaActions.Run(action);
         };
         view.MouseRightButtonUp += (_, e) =>
         {
@@ -419,6 +421,7 @@ internal sealed class DockWindow : Window
     {
         var menu = new ContextMenu { PlacementTarget = this };
         Add(menu, "DockMenuAdd", PickItems);
+        Add(menu, "DockMenuAddAction", AddAction);
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         menu.Items.Add(new System.Windows.Controls.Separator());
@@ -432,6 +435,22 @@ internal sealed class DockWindow : Window
         if (item.Action is { Kind: HumaActionKind.Open or HumaActionKind.Run } action
             && (File.Exists(action.Target) || Directory.Exists(action.Target)))
             Add(menu, "DockMenuOpenLocation", () => DockManager.OpenLocation(item));
+        if (item.Kind == DockItemKind.Action)
+            Add(menu, "DockMenuEdit", () =>
+            {
+                if (ActionEditor.Edit(item.Action) is { } edited) _manager.UpdateAction(_dock, item, edited);
+            });
+        if (item.Action is { Kind: HumaActionKind.Open } folder && Directory.Exists(folder.Target))
+        {
+            var showAs = new MenuItem { Header = Loc.Get("DockShowAs") };
+            foreach (var (view, key) in new[] { (DockFolderView.Window, "DockShowWindow"), (DockFolderView.Stack, "DockShowStack"), (DockFolderView.Grid, "DockShowGrid") })
+            {
+                var choice = new MenuItem { Header = Loc.Get(key), IsCheckable = true, IsChecked = item.FolderView == view };
+                choice.Click += (_, _) => _manager.SetFolderView(_dock, item, view);
+                showAs.Items.Add(choice);
+            }
+            menu.Items.Add(showAs);
+        }
         Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuAdd", PickItems);
@@ -444,6 +463,11 @@ internal sealed class DockWindow : Window
         var entry = new MenuItem { Header = Loc.Get(key) };
         entry.Click += (_, _) => click();
         menu.Items.Add(entry);
+    }
+
+    private void AddAction()
+    {
+        if (ActionEditor.Edit() is { } action) _manager.AddAction(_dock, action);
     }
 
     private void PickItems()

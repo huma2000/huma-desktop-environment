@@ -234,6 +234,57 @@ public class DocksTests
     }
 
     [Fact]
+    public void A_folder_shows_newest_first_as_a_stack_and_folders_first_as_a_grid()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var cleanup = new Cleanup(folder);
+        Directory.CreateDirectory(Path.Combine(folder, "Zeta"));
+        void Make(string name, int daysAgo)
+        {
+            var path = Path.Combine(folder, name);
+            System.IO.File.WriteAllText(path, "");
+            System.IO.File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-daysAgo));
+        }
+        Make("b.txt", 1);
+        Make("a.txt", 5);
+        Make("new.txt", 0);
+        Make("hidden.txt", 0);
+        System.IO.File.SetAttributes(Path.Combine(folder, "hidden.txt"), FileAttributes.Hidden);
+        Directory.SetLastWriteTimeUtc(Path.Combine(folder, "Zeta"), DateTime.UtcNow.AddDays(-3));
+
+        var (stack, more) = Views.FolderPopup.List(folder, DockFolderView.Stack);
+        Assert.Equal(new[] { "new.txt", "b.txt", "Zeta", "a.txt" }, stack!.Select(Path.GetFileName));
+        Assert.Equal(0, more);
+        var (grid, _) = Views.FolderPopup.List(folder, DockFolderView.Grid);
+        Assert.Equal(new[] { "Zeta", "a.txt", "b.txt", "new.txt" }, grid!.Select(Path.GetFileName));
+
+        for (var i = 0; i < Views.FolderPopup.MaxShown + 5; i++) Make($"many{i:000}.txt", 10);
+        (grid, more) = Views.FolderPopup.List(folder, DockFolderView.Grid);
+        Assert.Equal((Views.FolderPopup.MaxShown, 9), (grid!.Count, more)); // the rest is in File Explorer
+
+        Assert.Null(Views.FolderPopup.List(Path.Combine(folder, "gone"), DockFolderView.Grid).Entries);
+    }
+
+    [Fact]
+    public void Edited_actions_and_folder_views_are_kept()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var cleanup = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var dock = new DockSettings();
+        manager.Config.Docks.Add(dock);
+        manager.AddItems(dock, new[] { @"C:\Users" });
+        manager.SetFolderView(dock, dock.Items[0], DockFolderView.Grid);
+        manager.AddAction(dock, new HumaAction { Kind = HumaActionKind.Keys, Target = "Win+D", Title = "Desktop" });
+        manager.UpdateAction(dock, dock.Items[1], new HumaAction { Kind = HumaActionKind.Run, Target = "cmd.exe", Arguments = "/k" });
+
+        var saved = new DocksStore(folder).Load().Docks[0];
+        Assert.Equal(DockFolderView.Grid, saved.Items[0].FolderView);
+        Assert.Equal(new HumaAction { Kind = HumaActionKind.Run, Target = "cmd.exe", Arguments = "/k" }, saved.Items[1].Action);
+        Assert.Contains("\"Grid\"", System.IO.File.ReadAllText(new DocksStore(folder).FilePath));
+    }
+
+    [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {
         var english = new System.Resources.ResourceManager("Docks.Resources.Strings", typeof(DockSettings).Assembly);

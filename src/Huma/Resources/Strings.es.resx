@@ -15,5 +15,24 @@
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaOK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="HumaActionEditorTitle" xml:space="preserve"><value>Acción</value></data>
+  <data name="HumaActionKind" xml:space="preserve"><value>Hace</value></data>
+  <data name="HumaActionOpen" xml:space="preserve"><value>Abrir un archivo, una carpeta o una dirección web</value></data>
+  <data name="HumaActionRun" xml:space="preserve"><value>Ejecutar un programa</value></data>
+  <data name="HumaActionKeys" xml:space="preserve"><value>Pulsar teclas</value></data>
+  <data name="HumaActionCommand" xml:space="preserve"><value>Un comando de un módulo de HUMA</value></data>
+  <data name="HumaActionTarget" xml:space="preserve"><value>Archivo, carpeta o dirección</value></data>
+  <data name="HumaActionProgram" xml:space="preserve"><value>Programa</value></data>
+  <data name="HumaActionArguments" xml:space="preserve"><value>Argumentos</value></data>
+  <data name="HumaActionFolder" xml:space="preserve"><value>Se inicia en</value></data>
+  <data name="HumaActionKeysLabel" xml:space="preserve"><value>Teclas</value></data>
+  <data name="HumaActionRecord" xml:space="preserve"><value>Grabar</value></data>
+  <data name="HumaActionRecording" xml:space="preserve"><value>Pulsa las teclas…</value></data>
+  <data name="HumaActionCommandLabel" xml:space="preserve"><value>Comando</value></data>
+  <data name="HumaActionTitle" xml:space="preserve"><value>Nombre (opcional)</value></data>
+  <data name="HumaActionBrowse" xml:space="preserve"><value>Archivo…</value></data>
+  <data name="HumaActionBrowseFolder" xml:space="preserve"><value>Carpeta…</value></data>
+  <data name="HumaActionInvalid" xml:space="preserve"><value>Completa lo que necesita la acción (las teclas se escriben así: Ctrl+Shift+Esc).</value></data>
+  <data name="HumaActionNoCommands" xml:space="preserve"><value>Ahora mismo ningún módulo ofrece comandos.</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No hay ningún módulo activado. Activa uno aquí y reinicia HUMA.</value></data>
 </root>

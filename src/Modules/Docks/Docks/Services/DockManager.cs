@@ -78,6 +78,25 @@ internal sealed class DockManager : IDisposable
         Changed(dock);
     }
 
+    /// <summary>Adds an action made in the action editor, at the end.</summary>
+    public void AddAction(DockSettings dock, HumaAction action)
+    {
+        dock.Items.Add(new DockItem { Action = action });
+        Changed(dock);
+    }
+
+    public void UpdateAction(DockSettings dock, DockItem item, HumaAction action)
+    {
+        item.Action = action;
+        Changed(dock);
+    }
+
+    public void SetFolderView(DockSettings dock, DockItem item, DockFolderView view)
+    {
+        item.FolderView = view;
+        Changed(dock);
+    }
+
     public void AddSeparator(DockSettings dock)
     {
         dock.Items.Add(new DockItem { Kind = DockItemKind.Separator });

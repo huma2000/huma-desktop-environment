@@ -445,8 +445,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   end; tabs can be dragged from one dock to another, as gardens' tabs already can. Tabs are renamed
   and deleted from their menu (a deleted tab's items move to the one before it); along a side edge
   their names run along it
-- [ ] Items: programs, files, folders (opening as a stack or grid), separators, actions
-- [ ] The action editor (core, shared with the radial menu): pick a program, file, keys or command
+- [x] Items: programs, files, folders (opening as a stack or grid), separators, actions. A stack
+  lists the newest first, a grid opens subfolders in place; both show up to 60 items and are made
+  only when opened
+- [x] The action editor (core, shared with the radial menu): pick a program, file, keys or command;
+  keys can be recorded
 - [ ] Icon zoom near the pointer (optional), labels, themes, per-dock look, drag to reorder, drop
   files on an item to open them with it
 - [ ] Per monitor, per desktop page and per virtual desktop, like gardens

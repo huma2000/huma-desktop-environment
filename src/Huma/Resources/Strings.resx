@@ -15,5 +15,24 @@
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
   <data name="HumaOK" xml:space="preserve"><value>OK</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="HumaActionEditorTitle" xml:space="preserve"><value>Action</value></data>
+  <data name="HumaActionKind" xml:space="preserve"><value>Does</value></data>
+  <data name="HumaActionOpen" xml:space="preserve"><value>Open a file, folder or web address</value></data>
+  <data name="HumaActionRun" xml:space="preserve"><value>Run a program</value></data>
+  <data name="HumaActionKeys" xml:space="preserve"><value>Press keys</value></data>
+  <data name="HumaActionCommand" xml:space="preserve"><value>A command of a HUMA module</value></data>
+  <data name="HumaActionTarget" xml:space="preserve"><value>File, folder or address</value></data>
+  <data name="HumaActionProgram" xml:space="preserve"><value>Program</value></data>
+  <data name="HumaActionArguments" xml:space="preserve"><value>Arguments</value></data>
+  <data name="HumaActionFolder" xml:space="preserve"><value>Starts in</value></data>
+  <data name="HumaActionKeysLabel" xml:space="preserve"><value>Keys</value></data>
+  <data name="HumaActionRecord" xml:space="preserve"><value>Record</value></data>
+  <data name="HumaActionRecording" xml:space="preserve"><value>Press the keys…</value></data>
+  <data name="HumaActionCommandLabel" xml:space="preserve"><value>Command</value></data>
+  <data name="HumaActionTitle" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="HumaActionBrowse" xml:space="preserve"><value>File…</value></data>
+  <data name="HumaActionBrowseFolder" xml:space="preserve"><value>Folder…</value></data>
+  <data name="HumaActionInvalid" xml:space="preserve"><value>Fill in what the action needs (keys are written like Ctrl+Shift+Esc).</value></data>
+  <data name="HumaActionNoCommands" xml:space="preserve"><value>No module offers commands right now.</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
 </root>

@@ -47,5 +47,15 @@
   <data name="DockRenameTabPrompt" xml:space="preserve"><value>Name of the tab:</value></data>
   <data name="DockDeleteTab" xml:space="preserve"><value>Delete tab</value></data>
   <data name="DockConfirmDeleteTab" xml:space="preserve"><value>Delete the tab "{0}"? What's on it moves to "{1}".</value></data>
+  <data name="DockMenuAddAction" xml:space="preserve"><value>Add an action…</value></data>
+  <data name="DockMenuEdit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="DockShowAs" xml:space="preserve"><value>Show as</value></data>
+  <data name="DockShowWindow" xml:space="preserve"><value>A folder window</value></data>
+  <data name="DockShowStack" xml:space="preserve"><value>A stack</value></data>
+  <data name="DockShowGrid" xml:space="preserve"><value>A grid</value></data>
+  <data name="DockOpenInExplorer" xml:space="preserve"><value>Open in File Explorer</value></data>
+  <data name="DockFolderEmpty" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="DockFolderMissing" xml:space="preserve"><value>This folder isn't there.</value></data>
+  <data name="DockFolderMore" xml:space="preserve"><value>…and {0} more</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Add a program or file, or drop them here</value></data>
 </root>

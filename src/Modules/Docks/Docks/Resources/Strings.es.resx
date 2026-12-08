@@ -47,5 +47,15 @@
   <data name="DockRenameTabPrompt" xml:space="preserve"><value>Nombre de la pestaña:</value></data>
   <data name="DockDeleteTab" xml:space="preserve"><value>Eliminar la pestaña</value></data>
   <data name="DockConfirmDeleteTab" xml:space="preserve"><value>¿Eliminar la pestaña «{0}»? Lo que contiene pasa a «{1}».</value></data>
+  <data name="DockMenuAddAction" xml:space="preserve"><value>Añadir una acción…</value></data>
+  <data name="DockMenuEdit" xml:space="preserve"><value>Editar…</value></data>
+  <data name="DockShowAs" xml:space="preserve"><value>Mostrar como</value></data>
+  <data name="DockShowWindow" xml:space="preserve"><value>Una ventana de carpeta</value></data>
+  <data name="DockShowStack" xml:space="preserve"><value>Una pila</value></data>
+  <data name="DockShowGrid" xml:space="preserve"><value>Una cuadrícula</value></data>
+  <data name="DockOpenInExplorer" xml:space="preserve"><value>Abrir en el Explorador de archivos</value></data>
+  <data name="DockFolderEmpty" xml:space="preserve"><value>Esta carpeta está vacía.</value></data>
+  <data name="DockFolderMissing" xml:space="preserve"><value>Esta carpeta no existe.</value></data>
+  <data name="DockFolderMore" xml:space="preserve"><value>…y {0} más</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>

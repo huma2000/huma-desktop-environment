@@ -84,4 +84,18 @@ public sealed class DockItem
 
     /// <summary>What clicking it does (Action items).</summary>
     public HumaAction? Action { get; set; }
+
+    /// <summary>A folder item: how clicking it shows the folder.</summary>
+    public DockFolderView FolderView { get; set; }
+}
+
+/// <summary>How a folder on a dock opens.</summary>
+public enum DockFolderView
+{
+    /// <summary>In a File Explorer window.</summary>
+    Window,
+    /// <summary>As a list next to the dock.</summary>
+    Stack,
+    /// <summary>As a grid of icons next to the dock, where subfolders open in place.</summary>
+    Grid,
 }

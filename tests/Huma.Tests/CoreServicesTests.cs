@@ -80,6 +80,56 @@ public class CoreServicesTests
     }
 
     [Fact]
+    public void Keys_recorded_in_the_action_editor_read_back_as_the_same_keys()
+    {
+        var keys = new[]
+        {
+            System.Windows.Input.Key.A, System.Windows.Input.Key.D7, System.Windows.Input.Key.NumPad3, System.Windows.Input.Key.F11,
+            System.Windows.Input.Key.Escape, System.Windows.Input.Key.Return, System.Windows.Input.Key.PageDown,
+            System.Windows.Input.Key.Left, System.Windows.Input.Key.Delete, System.Windows.Input.Key.MediaPlayPause,
+        };
+        foreach (var key in keys)
+        {
+            var name = ActionEditor.KeyName(key);
+            Assert.NotNull(name);
+            Assert.NotNull(HumaActions.ParseKeys("Ctrl+" + name));
+        }
+        Assert.Null(ActionEditor.KeyName(System.Windows.Input.Key.Oem3)); // not one an action can press
+        Assert.Equal(new ushort[] { 0x11, 0x22 }, HumaActions.ParseKeys("Ctrl+" + ActionEditor.KeyName(System.Windows.Input.Key.PageDown)));
+    }
+
+    [Fact]
+    public void The_action_editor_shows_what_each_kind_of_action_needs()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                if (Application.Current is null) _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                var make = typeof(ActionEditor).GetConstructor(BindingFlags.NonPublic | BindingFlags.Instance, new[] { typeof(HumaAction) })!;
+                var editor = (ActionEditor)make.Invoke(new object?[] { new HumaAction { Kind = HumaActionKind.Run, Target = "cmd.exe", Arguments = "/k" } });
+                Visibility Row(string field) =>
+                    ((FrameworkElement)typeof(ActionEditor).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)!).Visibility;
+                Assert.Equal((Visibility.Visible, Visibility.Visible, Visibility.Collapsed), (Row("_targetRow"), Row("_argumentsRow"), Row("_keysRow")));
+
+                var kind = (System.Windows.Controls.ComboBox)typeof(ActionEditor).GetField("_kind", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)!;
+                kind.SelectedIndex = 2; // press keys
+                Assert.Equal((Visibility.Collapsed, Visibility.Collapsed, Visibility.Visible), (Row("_targetRow"), Row("_argumentsRow"), Row("_keysRow")));
+                editor.Close();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
+    [Fact]
     public void Key_presses_are_the_size_Windows_expects()
     {
         // SendInput refuses the whole batch if INPUT's size is wrong: 40 bytes in a 64-bit process.
