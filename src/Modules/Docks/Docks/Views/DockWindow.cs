@@ -34,6 +34,8 @@ internal sealed class DockWindow : Window
     /// <summary>How much of a hidden dock shows at the edge, in device-independent pixels.</summary>
     private const int PeekPixels = 3;
     private readonly System.Windows.Threading.DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    /// <summary>The icons that grow under the pointer (when the dock zooms).</summary>
+    private readonly List<FrameworkElement> _icons = new();
 
     public DockWindow(DockManager manager, DockSettings dock)
     {
@@ -50,15 +52,13 @@ internal sealed class DockWindow : Window
         SizeToContent = SizeToContent.Manual;
         Width = Height = 1; // the real size comes from Place
 
-        _frame = new Border
-        {
-            CornerRadius = new CornerRadius(10), Padding = new Thickness(5), BorderThickness = new Thickness(1),
-            Child = _items, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
-        };
-        _frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
-        _frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
+        _frame = new Border { Padding = new Thickness(5), BorderThickness = new Thickness(1), Child = _items };
         _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
-        Content = _frame;
+        // The frame sits on the dock's edge; the rest of the window is room for zoomed icons, and
+        // clear (clicks go through it to whatever is underneath).
+        Content = new Grid { Children = { _frame } };
+        _items.MouseMove += (_, e) => Zoom(e.GetPosition(_items));
+        _items.MouseLeave += (_, _) => Zoom(null);
 
         SourceInitialized += OnSourceInitialized;
         DragOver += OnDragOver;
@@ -151,6 +151,15 @@ internal sealed class DockWindow : Window
                     r = DockLayout.Hidden(r, _dock.Edge, Math.Max(2, (int)Math.Round(PeekPixels * monitor.Scale)));
             }
 
+            if (!(_dock.Mode == DockMode.AutoHide && _hidden) && ZoomRoom(monitor.Scale) is var room and > 0)
+                r = _dock.Edge switch
+                {
+                    DockEdge.Bottom => r with { Top = r.Top - room },
+                    DockEdge.Top => r with { Bottom = r.Bottom + room },
+                    DockEdge.Left => r with { Right = r.Right + room },
+                    _ => r with { Left = r.Left - room },
+                };
+
             var onTop = _dock.Mode != DockMode.Below && !_fullScreenApp;
             Topmost = onTop;
             NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
@@ -199,6 +208,8 @@ internal sealed class DockWindow : Window
         _items.HorizontalAlignment = HorizontalAlignment.Center;
         _items.VerticalAlignment = VerticalAlignment.Center;
         _items.Children.Clear();
+        _icons.Clear();
+        ApplyLook(horizontal);
         if (_dock.Items.Count == 0) _items.Children.Add(EmptyHint());
         foreach (var item in _dock.Items)
         {
@@ -316,15 +327,52 @@ internal sealed class DockWindow : Window
     private FrameworkElement ItemView(DockItem item)
     {
         var action = item.Action ?? new HumaAction();
+        var icon = ItemIcon(action);
+        icon.RenderTransformOrigin = _dock.Edge switch
+        {
+            DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
+        };
+        icon.RenderTransform = new ScaleTransform(1, 1);
+        _icons.Add(icon);
+        FrameworkElement content = icon;
+        if (_dock.ShowLabels)
+        {
+            var label = new TextBlock
+            {
+                Text = HumaActions.Describe(action), FontSize = 11, MaxWidth = _dock.IconSize + 28, TextTrimming = TextTrimming.CharacterEllipsis,
+                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0),
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+            content = new StackPanel { Children = { icon, label } };
+        }
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
-            Background = Brushes.Transparent, Child = ItemIcon(action), ToolTip = HumaActions.Describe(action), Tag = item,
+            Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
         view.MouseEnter += (_, _) => view.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
         view.MouseLeave += (_, _) => view.Background = Brushes.Transparent;
+        Point? down = null;
+        view.MouseLeftButtonDown += (_, e) =>
+        {
+            down = e.GetPosition(this);
+            e.Handled = true;
+        };
+        view.MouseMove += (_, e) =>
+        {
+            if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+            var now = e.GetPosition(this);
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            down = null;
+            Zoom(null);
+            // Dragged: along the dock (reordered) or onto another dock (moved there).
+            DragDrop.DoDragDrop(view, new DataObject(ItemFormat, $"{_dock.Id}|{_dock.Items.IndexOf(item)}"), DragDropEffects.Move);
+        };
         view.MouseLeftButtonUp += (_, e) =>
         {
+            if (down is null) return;
+            down = null;
             e.Handled = true;
             if (item.FolderView != DockFolderView.Window && action.Kind == HumaActionKind.Open && Directory.Exists(action.Target))
                 FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX);
@@ -480,8 +528,10 @@ internal sealed class DockWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(TabFormat) ? DragDropEffects.Move
-            : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Link : DragDropEffects.None;
+        e.Effects = e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
+            : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
+            : ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target) ? DragDropEffects.Copy // opened with it
+            : DragDropEffects.Link; // added to the dock
         e.Handled = true;
     }
 
@@ -494,9 +544,91 @@ internal sealed class DockWindow : Window
             e.Handled = true;
             return;
         }
+        if (e.Data.GetData(ItemFormat) is string dragged && dragged.Split('|') is [var fromId, var position]
+            && _manager.Find(fromId) is { } source && int.TryParse(position, out var itemIndex))
+        {
+            _manager.MoveItem(source, itemIndex, _dock, InsertIndex(e.GetPosition(_items)));
+            e.Handled = true;
+            return;
+        }
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+        if (ItemAt(e.GetPosition(_items)) is { } program && DockManager.OpensFiles(program))
+        {
+            HumaActions.Run(DockManager.OpenWith(program, paths));
+            e.Handled = true;
+            return;
+        }
         _manager.AddItems(_dock, paths, InsertIndex(e.GetPosition(_items)));
         e.Handled = true;
+    }
+
+    /// <summary>What a dragged item carries: "dock id|item index" (in the tab shown).</summary>
+    private const string ItemFormat = "HUMA.DockItem";
+
+    /// <summary>The item under <paramref name="p"/>, if any.</summary>
+    private DockItem? ItemAt(Point p)
+    {
+        foreach (FrameworkElement child in _items.Children)
+        {
+            if (child.Tag is not DockItem item) continue;
+            var corner = child.TranslatePoint(new Point(0, 0), _items);
+            if (new Rect(corner, new Size(child.ActualWidth, child.ActualHeight)).Contains(p)) return item;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------ look and zoom
+
+    private void ApplyLook(bool horizontal)
+    {
+        _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
+        _frame.HorizontalAlignment = horizontal ? HorizontalAlignment.Stretch : _dock.Edge == DockEdge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        _frame.VerticalAlignment = !horizontal ? VerticalAlignment.Stretch : _dock.Edge == DockEdge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        var opacity = Math.Clamp(_dock.OpacityPercent, 0, 100) / 100.0;
+        if (DockLook.Color(_dock.Background) is { } color)
+        {
+            var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * opacity), color.R, color.G, color.B));
+            brush.Freeze();
+            _frame.Background = brush;
+            _frame.BorderBrush = Brushes.Transparent;
+        }
+        else if (opacity >= 1)
+        {
+            _frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
+            _frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
+        }
+        else
+        {
+            // Automatic, see-through: the theme's color, with the dock's opacity.
+            var theme = ((SolidColorBrush)(TryFindResource("Huma.MenuBackground") ?? Brushes.Black)).Color;
+            var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * opacity), theme.R, theme.G, theme.B));
+            brush.Freeze();
+            _frame.Background = brush;
+            _frame.BorderBrush = Brushes.Transparent;
+        }
+    }
+
+    /// <summary>The room zoomed icons need beyond the dock, in physical pixels.</summary>
+    private int ZoomRoom(double scale) =>
+        _dock.ZoomPercent > 100 ? (int)Math.Ceiling(_dock.IconSize * (_dock.ZoomPercent - 100) / 100.0 * scale) : 0;
+
+    /// <summary>Icons near the pointer grow, the nearest the most; null: all back to their size.</summary>
+    private void Zoom(Point? pointer)
+    {
+        if (_dock.ZoomPercent <= 100 && pointer is not null) return;
+        var horizontal = _items.Orientation == Orientation.Horizontal;
+        foreach (var icon in _icons)
+        {
+            var scale = 1.0;
+            if (pointer is { } p && icon.IsVisible)
+            {
+                var middle = icon.TranslatePoint(new Point(icon.ActualWidth / 2, icon.ActualHeight / 2), _items);
+                var distance = Math.Abs(horizontal ? p.X - middle.X : p.Y - middle.Y);
+                scale = DockLook.ZoomAt(distance, _dock.IconSize, _dock.ZoomPercent);
+            }
+            var transform = (ScaleTransform)icon.RenderTransform;
+            transform.ScaleX = transform.ScaleY = scale;
+        }
     }
 
     /// <summary>Where a drop at <paramref name="p"/> goes: before the first item whose middle is past it.</summary>

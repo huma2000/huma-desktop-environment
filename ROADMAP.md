@@ -450,8 +450,9 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   only when opened
 - [x] The action editor (core, shared with the radial menu): pick a program, file, keys or command;
   keys can be recorded
-- [ ] Icon zoom near the pointer (optional), labels, themes, per-dock look, drag to reorder, drop
-  files on an item to open them with it
+- [x] Icon zoom near the pointer (optional, 125–200%: icons grow into a clear margin that clicks
+  pass through), labels, a per-dock background, opacity and corners ("Automatic" follows light and
+  dark), drag items to reorder them or onto another dock, drop files on a program to open them with it
 - [ ] Per monitor, per desktop page and per virtual desktop, like gardens
 - [ ] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29)
 

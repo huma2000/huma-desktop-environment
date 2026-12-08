@@ -285,6 +285,62 @@ public class DocksTests
     }
 
     [Fact]
+    public void Icons_grow_most_under_the_pointer_and_not_at_all_far_from_it()
+    {
+        Assert.Equal(1.5, DockLook.ZoomAt(0, 40, 150), 3);
+        Assert.Equal(1.0, DockLook.ZoomAt(100, 40, 150), 3); // two and a half icons away
+        Assert.Equal(1.0, DockLook.ZoomAt(0, 40, 100), 3);   // zoom off
+        var near = DockLook.ZoomAt(20, 40, 200);
+        var farther = DockLook.ZoomAt(60, 40, 200);
+        Assert.True(2.0 > near && near > farther && farther > 1.0);
+    }
+
+    [Fact]
+    public void Dock_colors_are_automatic_or_read_from_their_setting()
+    {
+        Assert.Null(DockLook.Color("auto"));
+        Assert.Null(DockLook.Color("not a color"));
+        Assert.Equal(System.Windows.Media.Color.FromRgb(0x1E, 0x3A, 0x5F), DockLook.Color("#1E3A5F"));
+        Assert.All(DockLook.Colors.Skip(1), c => Assert.NotNull(DockLook.Color(c.Value)));
+    }
+
+    [Fact]
+    public void Items_are_dragged_along_a_dock_or_onto_another()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var cleanup = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var one = new DockSettings();
+        var two = new DockSettings();
+        manager.Config.Docks.AddRange(new[] { one, two });
+        manager.AddItems(one, new[] { @"C:\a", @"C:\b", @"C:\c" });
+
+        manager.MoveItem(one, 0, one, at: 3); // a to the end
+        Assert.Equal(new[] { @"C:\b", @"C:\c", @"C:\a" }, one.Items.Select(i => i.Action!.Target));
+        manager.MoveItem(one, 2, one, at: 0); // and back to the start
+        Assert.Equal(new[] { @"C:\a", @"C:\b", @"C:\c" }, one.Items.Select(i => i.Action!.Target));
+
+        manager.MoveItem(one, 1, two);
+        Assert.Equal(new[] { @"C:\a", @"C:\c" }, one.Items.Select(i => i.Action!.Target));
+        Assert.Equal(@"C:\b", Assert.Single(two.Items).Action!.Target);
+    }
+
+    [Fact]
+    public void Files_dropped_on_a_program_open_with_it()
+    {
+        var editor = new DockItem { Action = new HumaAction { Kind = HumaActionKind.Run, Target = @"C:\Tools\edit.exe", Arguments = "--new-window" } };
+        var document = new DockItem { Action = new HumaAction { Kind = HumaActionKind.Open, Target = @"C:\notes.txt" } };
+        var shortcut = new DockItem { Action = new HumaAction { Kind = HumaActionKind.Open, Target = @"C:\Desktop\Paint.lnk" } };
+        Assert.True(DockManager.OpensFiles(editor));
+        Assert.True(DockManager.OpensFiles(shortcut));
+        Assert.False(DockManager.OpensFiles(document)); // dropping on it adds the files to the dock instead
+        Assert.False(DockManager.OpensFiles(new DockItem { Kind = DockItemKind.Separator }));
+
+        var run = DockManager.OpenWith(editor, new[] { @"C:\a b.txt", @"C:\c.txt" });
+        Assert.Equal((HumaActionKind.Run, @"C:\Tools\edit.exe", "--new-window \"C:\\a b.txt\" \"C:\\c.txt\""), (run.Kind, run.Target, run.Arguments));
+    }
+
+    [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {
         var english = new System.Resources.ResourceManager("Docks.Resources.Strings", typeof(DockSettings).Assembly);

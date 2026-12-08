@@ -88,6 +88,34 @@ internal sealed class DocksPanel : ScrollViewer
             (Loc.Get("DockModeAutoHide"), DockMode.AutoHide), (Loc.Get("DockModeBelow"), DockMode.Below),
         }, dock.Mode, v => dock.Mode = (DockMode)v!, dock)));
 
+        section.Children.Add(Row("DockZoom", Combo(new (string, object?)[]
+        {
+            (Loc.Get("DockZoomOff"), 100), ("125 %", 125), ("150 %", 150), ("200 %", 200),
+        }, dock.ZoomPercent, v => dock.ZoomPercent = (int)v!, dock)));
+
+        var labels = new CheckBox { Content = Loc.Get("DockShowLabels"), IsChecked = dock.ShowLabels };
+        labels.Click += (_, _) =>
+        {
+            dock.ShowLabels = labels.IsChecked == true;
+            _manager.Changed(dock);
+        };
+        section.Children.Add(Row("DockLabels", labels));
+
+        var colors = DockLook.Colors.Select(c => (Loc.Get(c.Key), (object?)c.Value)).ToList();
+        if (!colors.Any(c => string.Equals((string?)c.Item2, dock.Background, StringComparison.OrdinalIgnoreCase)))
+            colors.Add((dock.Background, dock.Background)); // a color set in docks.json by hand
+        section.Children.Add(Row("DockBackground", Combo(colors,
+            colors.First(c => string.Equals((string?)c.Item2, dock.Background, StringComparison.OrdinalIgnoreCase)).Item2,
+            v => dock.Background = (string)v!, dock)));
+
+        section.Children.Add(Row("DockOpacity", Combo(new[] { 100, 90, 75, 50, 25 }.Select(p => ($"{p} %", (object?)p)),
+            dock.OpacityPercent, v => dock.OpacityPercent = (int)v!, dock)));
+
+        section.Children.Add(Row("DockCorners", Combo(new (string, object?)[]
+        {
+            (Loc.Get("DockCornersSquare"), 0), (Loc.Get("DockCornersSoft"), 4), (Loc.Get("DockCornersRound"), 10), (Loc.Get("DockCornersPill"), 999),
+        }, dock.Corners, v => dock.Corners = (int)v!, dock)));
+
         var remove = new Button { Content = Loc.Get("DockRemove"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         remove.Click += (_, _) =>
         {

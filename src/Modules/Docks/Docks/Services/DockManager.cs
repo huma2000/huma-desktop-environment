@@ -30,6 +30,7 @@ internal sealed class DockManager : IDisposable
         foreach (var dock in Config.Docks) Show(dock);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
+        Theme.Changed += RefreshAll; // light or dark: "Automatic" backgrounds follow
     }
 
     private void Show(DockSettings dock)
@@ -95,6 +96,41 @@ internal sealed class DockManager : IDisposable
     {
         item.FolderView = view;
         Changed(dock);
+    }
+
+    /// <summary>
+    /// Moves an item of <paramref name="from"/>'s tab shown now to <paramref name="to"/>'s, at
+    /// <paramref name="at"/> (-1: the end). The same dock: the items are reordered.
+    /// </summary>
+    public void MoveItem(DockSettings from, int index, DockSettings to, int at = -1)
+    {
+        if (index < 0 || index >= from.Items.Count) return;
+        var item = from.Items[index];
+        from.Items.RemoveAt(index);
+        if (from == to && at > index) at--;
+        if (at < 0 || at > to.Items.Count) at = to.Items.Count;
+        to.Items.Insert(at, item);
+        if (from != to) Changed(from);
+        Changed(to);
+    }
+
+    /// <summary>File types that are programs: files dropped on such an item are opened with it.</summary>
+    private static readonly HashSet<string> Programs = new(StringComparer.OrdinalIgnoreCase) { ".exe", ".lnk", ".bat", ".cmd", ".com", ".appref-ms" };
+
+    /// <summary>Whether files dropped on this item open with it (it's a program).</summary>
+    public static bool OpensFiles(DockItem item) =>
+        item.Action is { Kind: HumaActionKind.Open or HumaActionKind.Run } action && Programs.Contains(Path.GetExtension(action.Target));
+
+    /// <summary>What opening <paramref name="files"/> with a program item runs: the program, its own arguments, then the files.</summary>
+    public static HumaAction OpenWith(DockItem item, IEnumerable<string> files)
+    {
+        var action = item.Action!;
+        var quoted = string.Join(" ", files.Select(f => $"\"{f}\""));
+        return new HumaAction
+        {
+            Kind = HumaActionKind.Run, Target = action.Target, WorkingFolder = action.WorkingFolder,
+            Arguments = string.IsNullOrWhiteSpace(action.Arguments) ? quoted : action.Arguments + " " + quoted,
+        };
     }
 
     public void AddSeparator(DockSettings dock)
@@ -192,6 +228,11 @@ internal sealed class DockManager : IDisposable
         if (e.PropertyName == nameof(SystemParameters.WorkArea)) PlaceAll();
     }
 
+    private void RefreshAll()
+    {
+        foreach (var window in _windows.Values) window.Refresh();
+    }
+
     private void PlaceAll()
     {
         foreach (var window in _windows.Values) window.Place();
@@ -201,6 +242,7 @@ internal sealed class DockManager : IDisposable
     {
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
+        Theme.Changed -= RefreshAll;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
     }

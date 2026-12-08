@@ -45,6 +45,21 @@ public sealed class DockSettings
 
     public DockMode Mode { get; set; } = DockMode.Float;
 
+    /// <summary>How big icons grow under the pointer, in percent; 100: they don't.</summary>
+    public int ZoomPercent { get; set; } = 100;
+
+    /// <summary>Names under the icons (otherwise only in their tooltips).</summary>
+    public bool ShowLabels { get; set; }
+
+    /// <summary>"auto" (light or dark, as HUMA's theme) or a color ("#1E3A5F").</summary>
+    public string Background { get; set; } = "auto";
+
+    /// <summary>How opaque the background is, in percent (the icons always are).</summary>
+    public int OpacityPercent { get; set; } = 100;
+
+    /// <summary>How round its corners are, in device-independent pixels.</summary>
+    public int Corners { get; set; } = 10;
+
     /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
     public List<DockTab> Tabs { get; set; } = new() { new DockTab() };
 

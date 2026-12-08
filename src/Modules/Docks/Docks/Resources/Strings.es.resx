@@ -57,5 +57,23 @@
   <data name="DockFolderEmpty" xml:space="preserve"><value>Esta carpeta está vacía.</value></data>
   <data name="DockFolderMissing" xml:space="preserve"><value>Esta carpeta no existe.</value></data>
   <data name="DockFolderMore" xml:space="preserve"><value>…y {0} más</value></data>
+  <data name="DockZoom" xml:space="preserve"><value>Ampliar bajo el puntero</value></data>
+  <data name="DockZoomOff" xml:space="preserve"><value>No</value></data>
+  <data name="DockLabels" xml:space="preserve"><value>Etiquetas</value></data>
+  <data name="DockShowLabels" xml:space="preserve"><value>Nombres bajo los iconos</value></data>
+  <data name="DockBackground" xml:space="preserve"><value>Fondo</value></data>
+  <data name="DockColorAuto" xml:space="preserve"><value>Automático (claro u oscuro)</value></data>
+  <data name="DockColorBlack" xml:space="preserve"><value>Negro</value></data>
+  <data name="DockColorGraphite" xml:space="preserve"><value>Grafito</value></data>
+  <data name="DockColorWhite" xml:space="preserve"><value>Blanco</value></data>
+  <data name="DockColorBlue" xml:space="preserve"><value>Azul</value></data>
+  <data name="DockColorGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="DockColorPurple" xml:space="preserve"><value>Morado</value></data>
+  <data name="DockOpacity" xml:space="preserve"><value>Opacidad del fondo</value></data>
+  <data name="DockCorners" xml:space="preserve"><value>Esquinas</value></data>
+  <data name="DockCornersSquare" xml:space="preserve"><value>Rectas</value></data>
+  <data name="DockCornersSoft" xml:space="preserve"><value>Algo redondeadas</value></data>
+  <data name="DockCornersRound" xml:space="preserve"><value>Redondeadas</value></data>
+  <data name="DockCornersPill" xml:space="preserve"><value>Totalmente redondeadas</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>
