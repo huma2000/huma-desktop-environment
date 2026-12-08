@@ -289,6 +289,16 @@ internal sealed class DockManager : IDisposable
             WindowApps.Activate(_running.Next(group, foreground).Handle);
     }
 
+    /// <summary>Brings the app's window forward, unless one of its windows is in front already (something dragged rests on it).</summary>
+    public void BringForward(RunningGroup group)
+    {
+        if (group.Windows.Where(w => NativeMethods.IsWindow(w.Handle)).ToList() is not { Count: > 0 } open) return;
+        var foreground = Foreground;
+        if (open.Any(w => w.Handle == foreground)) return;
+        _running.Activated(foreground);
+        WindowApps.Activate(_running.Next(group with { Windows = open }, foreground).Handle);
+    }
+
     /// <summary>Adds files, folders or programs (dropped or picked) at <paramref name="index"/> (-1: the end).</summary>
     public void AddItems(DockSettings dock, IEnumerable<string> paths, int index = -1)
     {

@@ -1026,6 +1026,20 @@ internal sealed class DockWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
+        var at = e.GetPosition(_items);
+        var outside = !e.Data.GetDataPresent(RunningFormat) && !e.Data.GetDataPresent(TabFormat) && !e.Data.GetDataPresent(ItemFormat);
+        if (outside && RunningAt(at) is { } open)
+        {
+            // Held over an open app's button: its window comes forward, to drop into it (as on the taskbar).
+            WaitToBringForward(open.Group, open.Button);
+            if (open.Button) // its own button takes nothing: the window does
+            {
+                e.Effects = DragDropEffects.None;
+                e.Handled = true;
+                return;
+            }
+        }
+        else WaitToBringForward(null, false);
         e.Effects = e.Data.GetDataPresent(RunningFormat) ? (InRunning(e.GetPosition(_items)) ? DragDropEffects.None : DragDropEffects.Link)
             : e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
             : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
@@ -1077,6 +1091,50 @@ internal sealed class DockWindow : Window
         }
         _manager.AddItems(_dock, paths, InsertIndex(e.GetPosition(_items)));
         e.Handled = true;
+    }
+
+    /// <summary>How long something dragged from elsewhere rests on an open app's button before its window comes forward.</summary>
+    private static readonly TimeSpan BringForwardAfter = TimeSpan.FromMilliseconds(600);
+    private object? _dragTarget;
+    private DateTime _dragSince, _dragLast;
+    private bool _dragDone;
+
+    /// <summary>
+    /// Called on every DragOver (Windows repeats it while the pointer rests): once the pointer has
+    /// stayed <see cref="BringForwardAfter"/> on the same open app, its window comes forward.
+    /// </summary>
+    private void WaitToBringForward(RunningGroup? group, bool button)
+    {
+        var now = DateTime.UtcNow;
+        object? target = group is null ? null : button ? group.Group : (object)("item:" + group.Group);
+        if (!Equals(target, _dragTarget) || now - _dragLast > TimeSpan.FromMilliseconds(400))
+        {
+            _dragTarget = target;
+            _dragSince = now;
+            _dragDone = false;
+        }
+        _dragLast = now;
+        if (group is null || _dragDone || now - _dragSince < BringForwardAfter) return;
+        _dragDone = true;
+        WindowPreview.CloseNow();
+        _manager.BringForward(group);
+    }
+
+    /// <summary>The open app under <paramref name="p"/>: an open app's own button, or a pinned item with windows open.</summary>
+    private (RunningGroup Group, bool Button)? RunningAt(Point p)
+    {
+        foreach (FrameworkElement child in _items.Children)
+        {
+            var corner = child.TranslatePoint(new Point(0, 0), _items);
+            if (!new Rect(corner, new Size(child.ActualWidth, child.ActualHeight)).Contains(p)) continue;
+            return child.Tag switch
+            {
+                RunningTag tag => (tag.Group, true),
+                DockItem item when _pinnedRunning.TryGetValue(item, out var group) => (group, false),
+                _ => null,
+            };
+        }
+        return null;
     }
 
     /// <summary>What a dragged item carries: "dock id|item index" (in the tab shown).</summary>
