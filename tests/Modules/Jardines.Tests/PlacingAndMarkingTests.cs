@@ -91,15 +91,15 @@ public class PlacingAndMarkingTests
     [Fact]
     public void Times_are_typed_as_hours_and_minutes()
     {
-        Assert.Equal(9 * 60, SettingsWindow.ParseTime("9"));
-        Assert.Equal(17 * 60 + 30, SettingsWindow.ParseTime(" 17:30 "));
-        Assert.Equal(9 * 60 + 15, SettingsWindow.ParseTime("9.15"));
-        Assert.Equal(24 * 60, SettingsWindow.ParseTime("24:00"));
-        Assert.Null(SettingsWindow.ParseTime("25"));
-        Assert.Null(SettingsWindow.ParseTime("9:60"));
-        Assert.Null(SettingsWindow.ParseTime("-1"));
-        Assert.Null(SettingsWindow.ParseTime("nine"));
-        Assert.Equal("7:05", SettingsWindow.FormatTime(7 * 60 + 5));
+        Assert.Equal(9 * 60, SettingsPanel.ParseTime("9"));
+        Assert.Equal(17 * 60 + 30, SettingsPanel.ParseTime(" 17:30 "));
+        Assert.Equal(9 * 60 + 15, SettingsPanel.ParseTime("9.15"));
+        Assert.Equal(24 * 60, SettingsPanel.ParseTime("24:00"));
+        Assert.Null(SettingsPanel.ParseTime("25"));
+        Assert.Null(SettingsPanel.ParseTime("9:60"));
+        Assert.Null(SettingsPanel.ParseTime("-1"));
+        Assert.Null(SettingsPanel.ParseTime("nine"));
+        Assert.Equal("7:05", SettingsPanel.FormatTime(7 * 60 + 5));
     }
 
     // ------------------------------------------------------------ position and size

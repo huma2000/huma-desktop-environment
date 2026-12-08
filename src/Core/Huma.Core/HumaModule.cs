@@ -34,6 +34,9 @@ public interface IHumaModule
     /// <summary>On the UI thread, once HUMA is up and owns the single-instance lock.</summary>
     void Start(HumaContext context);
 
+    /// <summary>The module's pages in HUMA's settings window (asked after <see cref="Start"/>).</summary>
+    IEnumerable<SettingsPage> SettingsPages() => Array.Empty<SettingsPage>();
+
     /// <summary>HUMA is closing the normal way: give back anything taken from the desktop.</summary>
     void Stop();
 

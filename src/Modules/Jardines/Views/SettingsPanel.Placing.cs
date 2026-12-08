@@ -15,7 +15,7 @@ namespace Jardines.Views;
 /// and size, when the garden shows (virtual desktops, days and hours), and "New on the desktop".
 /// Rebuilt each time a garden is loaded into the editor.
 /// </summary>
-public partial class SettingsWindow
+public partial class SettingsPanel
 {
     /// <summary>How long new items stay, offered in "New on the desktop".</summary>
     private static readonly int[] NewItemsDayChoices = { 1, 2, 3, 5, 7, 14, 30 };
@@ -123,7 +123,7 @@ public partial class SettingsWindow
             Title = Loc.Get("PictureChooseTitle"),
             Filter = $"{Loc.Get("ImageFiles")}|{patterns}",
         };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(OwnerWindow) != true) return;
         try
         {
             _manager.SetPicture(g, dlg.FileName, g.PictureFit);
@@ -131,7 +131,7 @@ public partial class SettingsWindow
         catch (Exception ex)
         {
             Log.Error($"Using {dlg.FileName} as a garden's picture failed", ex);
-            MessageBox.Show(this, Loc.Format("PictureFailed", System.IO.Path.GetFileName(dlg.FileName)), "Jardines", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(OwnerWindow!, Loc.Format("PictureFailed", System.IO.Path.GetFileName(dlg.FileName)), "Jardines", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         LoadGarden(g);

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="HumaSettingsTitle" xml:space="preserve"><value>Configuración de HUMA Desktop Environment</value></data>
+  <data name="HumaPageTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="HumaModulesHeading" xml:space="preserve"><value>Módulos</value></data>
+  <data name="HumaModulesHint" xml:space="preserve"><value>Activa o desactiva las partes de HUMA que uses. Un módulo desactivado no se carga, así que no ocupa memoria. Los cambios se aplican cuando HUMA se reinicia.</value></data>
+  <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: jardines y portales de carpetas en el escritorio</value></data>
+  <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HUMA para aplicar el cambio.</value></data>
+  <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HUMA</value></data>
+  <data name="HumaNoModules" xml:space="preserve"><value>No hay ningún módulo activado. Activa uno aquí y reinicia HUMA.</value></data>
+</root>

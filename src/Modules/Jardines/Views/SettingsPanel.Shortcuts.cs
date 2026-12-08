@@ -11,7 +11,7 @@ namespace Jardines.Views;
 /// The Shortcuts tab: every keyboard shortcut and mouse gesture Jardines reacts to, each one
 /// changeable. Built in code because it is mostly the same few editors repeated.
 /// </summary>
-public partial class SettingsWindow
+public partial class SettingsPanel
 {
     /// <summary>Refreshes "in use" / "conflict" notes after any change.</summary>
     private readonly List<Action> _shortcutRefreshers = new();
@@ -21,7 +21,7 @@ public partial class SettingsWindow
     public static void OpenShortcuts(GardenManager manager)
     {
         Open(manager);
-        _open!.Tabs.SelectedItem = _open.ShortcutsTab;
+        if (_open is { } page) page.Tabs.SelectedItem = page.ShortcutsTab;
     }
 
     private ShortcutSettings S => _manager.Config.Shortcuts;
@@ -104,7 +104,7 @@ public partial class SettingsWindow
         var reset = new Button { Content = Loc.Get("ResetShortcuts"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) };
         reset.Click += (_, _) =>
         {
-            if (MessageBox.Show(this, Loc.Get("ConfirmResetShortcuts"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(OwnerWindow!, Loc.Get("ConfirmResetShortcuts"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _manager.Config.Shortcuts = new ShortcutSettings();
             Hotkeys.Bind();
             _manager.RequestSave();

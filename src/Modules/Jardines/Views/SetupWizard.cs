@@ -54,7 +54,7 @@ public sealed class SetupWizard : Window
         FontSize = 13;
         SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
         SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Jardines;component/Views/Controls.xaml") });
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
 
         // What's on the desktop now, by kind: all of it, and what isn't in a garden yet.
         var now = DateTime.Now;

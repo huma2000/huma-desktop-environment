@@ -12,12 +12,14 @@ using Jardines.Services;
 namespace Jardines.Views;
 
 /// <summary>
-/// Every setting in one window, as an alternative to the right-click menus: app-wide options on
-/// the General tab, and each garden's options on the Gardens tab. Changes apply as you make them.
+/// The Jardines module's page in HUMA's settings window, as an alternative to the right-click
+/// menus: its app-wide options on the General tab, and each garden's options on the Gardens tab.
+/// Changes apply as you make them.
 /// </summary>
-public partial class SettingsWindow : Window
+public partial class SettingsPanel : UserControl
 {
-    private static SettingsWindow? _open;
+    /// <summary>The page while HUMA's settings window shows it (made when the window opens).</summary>
+    private static SettingsPanel? _open;
 
     private readonly GardenManager _manager;
     private GardenModel? _garden;
@@ -25,7 +27,11 @@ public partial class SettingsWindow : Window
     /// <summary>Filling the controls: their change events must not write back. True until set up (XAML loading fires them too).</summary>
     private bool _loading = true;
 
-    private SettingsWindow(GardenManager manager)
+    /// <summary>The settings window this page is in (owner of its dialogs and message boxes).</summary>
+    private Window? OwnerWindow => Window.GetWindow(this);
+
+    /// <summary>Made by HUMA's settings window (see JardinesModule.SettingsPages).</summary>
+    internal SettingsPanel(GardenManager manager)
     {
         InitializeComponent();
         _manager = manager;
@@ -34,42 +40,46 @@ public partial class SettingsWindow : Window
         BuildShortcutsPage();
         RefreshGardenList(null);
         LoadRules(null);
-        Activated += (_, _) =>
-        {
-            // Gardens, pages or rules may have changed meanwhile (menus, drawing a garden…).
-            RefreshGardenList(_garden);
-            LoadRules(_rule);
-            LoadPages();
-            LoadActions();
-            (PowerToysHost.Content as PowerToysPanel)?.Refresh(); // PowerToys may have been installed meanwhile
-        };
-        Closed += (_, _) =>
-        {
-            _open = null;
-            Hotkeys.Suspend(false); // in case it closed while a shortcut box was recording
-            MemoryTrim.Soon(TimeSpan.FromSeconds(3));
-        };
+        _open = this;
+        HumaSettings.Activated += OnWindowActivated;
+        HumaSettings.Closed += OnWindowClosed;
     }
 
-    /// <summary>Opens the settings (or brings them to the front), optionally on one garden's page.</summary>
+    /// <summary>Gardens, pages or rules may have changed meanwhile (menus, drawing a garden…).</summary>
+    private void OnWindowActivated()
+    {
+        RefreshGardenList(_garden);
+        LoadRules(_rule);
+        LoadPages();
+        LoadActions();
+        (PowerToysHost.Content as PowerToysPanel)?.Refresh(); // PowerToys may have been installed meanwhile
+    }
+
+    private void OnWindowClosed()
+    {
+        HumaSettings.Activated -= OnWindowActivated;
+        HumaSettings.Closed -= OnWindowClosed;
+        if (_open == this) _open = null;
+        Hotkeys.Suspend(false); // in case it closed while a shortcut box was recording
+    }
+
+    /// <summary>The page's id in HUMA's settings window.</summary>
+    public const string PageId = "jardines";
+
+    /// <summary>Opens HUMA's settings on this page (or brings them to the front), optionally on one garden.</summary>
     public static void Open(GardenManager manager, GardenModel? garden = null)
     {
-        _open ??= new SettingsWindow(manager);
-        if (garden is not null)
-        {
-            _open.Tabs.SelectedItem = _open.GardensTab;
-            _open.RefreshGardenList(garden);
-        }
-        if (!_open.IsVisible) _open.Show();
-        if (_open.WindowState == WindowState.Minimized) _open.WindowState = WindowState.Normal;
-        _open.Activate();
+        HumaSettings.Open(PageId); // makes the page if the window wasn't open
+        if (_open is null || garden is null) return;
+        _open.Tabs.SelectedItem = _open.GardensTab;
+        _open.RefreshGardenList(garden);
     }
 
     /// <summary>Opens the Rules tab, on a rule for this garden (a new one if it has none).</summary>
     public static void OpenRules(GardenManager manager, GardenModel garden)
     {
         Open(manager);
-        var w = _open!;
+        if (_open is not { } w) return;
         w.Tabs.SelectedItem = w.RulesTab;
         var rule = manager.Config.Rules.FirstOrDefault(r => r.Garden == garden.Id);
         if (rule is null)
@@ -100,7 +110,6 @@ public partial class SettingsWindow : Window
 
     private void Localize()
     {
-        Title = Loc.Get("SettingsTitle");
         GeneralTab.Header = Loc.Get("SettingsGeneral");
         GardensTab.Header = Loc.Get("SettingsGardens");
 
@@ -350,7 +359,7 @@ public partial class SettingsWindow : Window
     {
         if (SelectedBackup is not { } file) return;
         var day = ConfigStore.BackupDate(file)!.Value.ToString("D", Loc.Culture);
-        if (MessageBox.Show(this, Loc.Format("ConfirmRestoreBackup", day), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(OwnerWindow!, Loc.Format("ConfirmRestoreBackup", day), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         if (!_manager.RestoreBackup(file)) return;
         // Every setting may have changed, the language too.
         Localize();
@@ -412,7 +421,7 @@ public partial class SettingsWindow : Window
     private void OnRestoreSnapshot(object sender, RoutedEventArgs e)
     {
         if (SelectedSnapshot is not { } file) return;
-        if (MessageBox.Show(this, Loc.Get("ConfirmRestore"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(OwnerWindow!, Loc.Get("ConfirmRestore"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _manager.RestoreSnapshot(file);
         // Everything may have changed: gardens, rules, pages.
         LoadGeneral();
@@ -437,14 +446,14 @@ public partial class SettingsWindow : Window
 
     private void OnForgetLayouts(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, Loc.Get("ConfirmForgetLayouts"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(OwnerWindow!, Loc.Get("ConfirmForgetLayouts"), "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _manager.ForgetOtherDisplayLayouts();
         LoadActions();
     }
 
     private void OnOpenSettingsFolder(object sender, RoutedEventArgs e) => Launch.Explorer($"\"{_manager.Store.Folder}\"");
 
-    private void OnDebugPackage(object sender, RoutedEventArgs e) => TrayIcon.CreateDebugPackage(_manager, this);
+    private void OnDebugPackage(object sender, RoutedEventArgs e) => TrayIcon.CreateDebugPackage(_manager, OwnerWindow);
 
     private void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
@@ -486,7 +495,7 @@ public partial class SettingsWindow : Window
     {
         var page = SelectedPage;
         var into = _manager.PageName(page == 0 ? 1 : page - 1);
-        if (MessageBox.Show(this, Loc.Format("ConfirmDeletePage", _manager.PageName(page), into), "Jardines",
+        if (MessageBox.Show(OwnerWindow!, Loc.Format("ConfirmDeletePage", _manager.PageName(page), into), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _manager.DeletePage(page);
         LoadPages();
@@ -656,7 +665,7 @@ public partial class SettingsWindow : Window
     {
         Eyedropper.Pick(color =>
         {
-            Activate();
+            OwnerWindow?.Activate();
             if (color is null) return;
             _manager.Config.IconTint.Color = color;
             LoadLooks();
@@ -981,7 +990,7 @@ public partial class SettingsWindow : Window
     {
         if (_garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index } || g.Tabs.Count < 2) return;
         var into = GardenManager.TabName(g, index == 0 ? 1 : index - 1);
-        if (MessageBox.Show(this, Loc.Format("ConfirmDeleteTab", GardenManager.TabName(g, index), into), "Jardines",
+        if (MessageBox.Show(OwnerWindow!, Loc.Format("ConfirmDeleteTab", GardenManager.TabName(g, index), into), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _manager.DeleteTab(g, index);
         LoadGarden(g);
@@ -1179,7 +1188,7 @@ public partial class SettingsWindow : Window
             Title = Loc.Get("ChooseTitleIcon"),
             Filter = $"{Loc.Get("ImageFiles")}|*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif|{Loc.Get("AnyFile")}|*.*",
         };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(OwnerWindow) != true) return;
         g.TitleIcon = dlg.FileName;
         _manager.ApplyGardenSettings(g);
         LoadGarden(g);
@@ -1204,7 +1213,7 @@ public partial class SettingsWindow : Window
     private void OnNewPortal(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Loc.Get("ChoosePortalFolder") };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(OwnerWindow) != true) return;
         var name = Path.GetFileName(dlg.FolderName.TrimEnd('\\'));
         RefreshGardenList(_manager.CreateGarden(string.IsNullOrEmpty(name) ? dlg.FolderName : name, GardenKind.Portal, dlg.FolderName));
     }
@@ -1213,7 +1222,7 @@ public partial class SettingsWindow : Window
     {
         if (_garden is not { } g) return;
         var detail = g.Kind == GardenKind.Portal ? Loc.Get("DeleteDetailPortal") : Loc.Get("DeleteDetailGarden");
-        if (MessageBox.Show(this, Loc.Format("ConfirmDelete", g.Title, detail), "Jardines",
+        if (MessageBox.Show(OwnerWindow!, Loc.Format("ConfirmDelete", g.Title, detail), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _manager.DeleteGarden(g);
         RefreshGardenList(null);

@@ -120,7 +120,7 @@ public sealed class TrayIcon : IDisposable
         var menu = new ContextMenu();
         var s = _manager.Config.Shortcuts;
 
-        Add(menu, Loc.Get("SettingsMenu"), () => Views.SettingsWindow.Open(_manager), shortcut: s.OpenSettings);
+        Add(menu, Loc.Get("SettingsMenu"), () => Views.SettingsPanel.Open(_manager), shortcut: s.OpenSettings);
         Add(menu, Loc.Get("SearchMenu"), () => Views.SearchWindow.Open(_manager), shortcut: s.Search);
         Add(menu, Loc.Get(_manager.IsPeeking ? "EndPeekMenu" : "PeekMenu"), _manager.TogglePeek, shortcut: s.Peek);
 
@@ -170,7 +170,7 @@ public sealed class TrayIcon : IDisposable
             s.DrawGarden.Enabled = !s.DrawGarden.Enabled;
             _manager.RequestSave();
         }, isChecked: s.DrawGarden.Enabled);
-        Add(menu, Loc.Get("ShortcutsMenu"), () => Views.SettingsWindow.OpenShortcuts(_manager));
+        Add(menu, Loc.Get("ShortcutsMenu"), () => Views.SettingsPanel.OpenShortcuts(_manager));
         Add(menu, Loc.Get("PushIconsAside"), () =>
         {
             _manager.Config.PushIconsAside = !_manager.Config.PushIconsAside;

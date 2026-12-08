@@ -74,7 +74,7 @@ public sealed class PowerToysPanel : StackPanel
 
         Children.Add(_clashes);
         _changeShortcuts.Content = Loc.Get("PtChangeShortcuts");
-        _changeShortcuts.Click += (_, _) => SettingsWindow.OpenShortcuts(_manager);
+        _changeShortcuts.Click += (_, _) => SettingsPanel.OpenShortcuts(_manager);
         Children.Add(_changeShortcuts);
 
         IsVisibleChanged += (_, _) => { if (IsVisible) Refresh(); };

@@ -1,3 +1,5 @@
+using System.Resources;
+
 namespace Huma;
 
 /// <summary>
@@ -10,27 +12,30 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        var modules = ModuleCatalog.Load();
+        Loc.AddStrings(new ResourceManager("Huma.Resources.Strings", typeof(Program).Assembly));
+
+        // Run by the installer before it replaces or removes the program's files: every module
+        // cleans up, also those that are off (they may have been on before).
+        if (args.Contains("--exit") || args.Contains("--uninstall"))
+        {
+            InstanceSignals.RequestExit(TimeSpan.FromSeconds(20));
+            var uninstall = args.Contains("--uninstall");
+            if (uninstall)
+            {
+                try { StartupRegistration.Set(false); }
+                catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
+            }
+            foreach (var module in ModuleCatalog.Load())
+                Safely(module, m => { if (uninstall) m.Uninstall(); else m.AfterExit(); });
+            return 0;
+        }
+
+        var settings = HostSettings.Load();
+        var modules = ModuleCatalog.Load(e => settings.IsOn(e.Id));
         foreach (var module in modules)
             if (module.RunWithoutUi(args) is { } code) return code;
 
-        // Run by the installer before it replaces or removes the program's files.
-        if (args.Contains("--exit"))
-        {
-            InstanceExit.Request(TimeSpan.FromSeconds(20));
-            foreach (var module in modules) Safely(module, m => m.AfterExit());
-            return 0;
-        }
-        if (args.Contains("--uninstall"))
-        {
-            InstanceExit.Request(TimeSpan.FromSeconds(20));
-            try { StartupRegistration.Set(false); }
-            catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
-            foreach (var module in modules) Safely(module, m => m.Uninstall());
-            return 0;
-        }
-
-        return RunApp(modules);
+        return RunApp(modules, settings);
     }
 
     internal static void Safely(IHumaModule module, Action<IHumaModule> call)
@@ -44,9 +49,9 @@ public static class Program
     /// assemblies would be loaded into the helper processes too.
     /// </summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static int RunApp(IReadOnlyList<IHumaModule> modules)
+    private static int RunApp(IReadOnlyList<IHumaModule> modules, HostSettings settings)
     {
-        var app = new App(modules);
+        var app = new App(modules, settings);
         app.InitializeComponent();
         return app.Run();
     }

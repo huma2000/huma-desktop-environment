@@ -171,10 +171,15 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
                            session, closes them the normal way
   Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall) without WPF
   App.xaml(.cs)              the running HUMA: theme resources, single instance, modules' lifetime
-  ModuleCatalog.cs           finding and loading the modules
-  InstanceExit.cs            closing for the installer
+  ModuleCatalog.cs           the modules, and loading the ones that are on
+  HostSettings.cs            huma.json: which modules are on
+  SettingsWindow.cs          the one settings window: each module's pages, then HUMA's (modules on/off)
+  InstanceSignals.cs         closing for the installer, showing the settings on a second start
+  Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
+  HumaSettings.cs            settings pages, and opening the settings window from any module
+  Themes/Controls.xaml       control styles in the theme's colors, for every module's windows
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
@@ -224,16 +229,16 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
                              real icons), icon rectangles read from Explorer, thumbnails,
                              preview handlers (PreviewHandlerHost.cs)
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
-  Views/SettingsWindow.xaml  the settings window (General, Gardens, Rules)
+  Views/SettingsPanel.xaml   its page in HUMA's settings window (General, Shortcuts, Gardens, Rules)
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
   Views/Eyedropper.cs        picks a color from anywhere on screen
-  Views/Controls.xaml        themed control styles shared by those windows
 src/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
+tests/Huma.Tests/           unit tests of the program: its settings, loading modules, its texts
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout

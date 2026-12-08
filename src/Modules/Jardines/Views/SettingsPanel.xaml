@@ -1,20 +1,18 @@
-<Window x:Class="Jardines.Views.SettingsWindow"
+<UserControl x:Class="Jardines.Views.SettingsPanel"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Jardines" Width="820" Height="620" MinWidth="680" MinHeight="460"
-        WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Jardines.DialogBackground}"
         Foreground="{DynamicResource Jardines.MenuForeground}"
         FontSize="13">
 
-    <!-- Controls styled with the theme brushes from App.xaml, so the window follows light/dark. -->
-    <Window.Resources>
+    <!-- Controls styled with the theme brushes from App.xaml, so the page follows light/dark. -->
+    <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Controls.xaml" />
+                <ResourceDictionary Source="/Huma.Core;component/Themes/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
-    </Window.Resources>
+    </UserControl.Resources>
 
     <TabControl x:Name="Tabs">
         <!-- ===================================================== General -->
@@ -446,4 +444,4 @@
             </Grid>
         </TabItem>
     </TabControl>
-</Window>
+</UserControl>

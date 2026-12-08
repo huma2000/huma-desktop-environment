@@ -103,7 +103,7 @@ public static class Hotkeys
         PreviousPage => m.PreviousPage,
         ToggleGardens => m.ToggleQuickHide,
         NewGarden => () => m.CreateGarden(Loc.Get("NewGarden")),
-        _ => () => SettingsWindow.Open(m),
+        _ => () => SettingsPanel.Open(m),
     };
 
     /// <summary>False if the shortcut is set but couldn't be registered (usually: another app has it).</summary>

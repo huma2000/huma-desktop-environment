@@ -1,4 +1,8 @@
-"""Generates Strings.resx (English, neutral) and Strings.es.resx (Spanish) for Jardines."""
+"""Generates Strings.resx (English, neutral) and Strings.es.resx (Spanish).
+
+    python tools/make_resx.py src/Modules/Jardines/Resources          the Jardines module (table S)
+    python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
+"""
 import sys
 from xml.sax.saxutils import escape
 
@@ -654,17 +658,33 @@ HEADER = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def write(path, col):
-    keys = [s[0] for s in S]
+# HUMA's program (Huma.exe): its own text, so it works whichever modules are on. Keys start with "Huma".
+HOST = [
+    # key, English, Spanish
+    ("HumaSettingsTitle", "HUMA Desktop Environment settings", "Configuración de HUMA Desktop Environment"),
+    ("HumaPageTitle", "HUMA", "HUMA"),
+    ("HumaModulesHeading", "Modules", "Módulos"),
+    ("HumaModulesHint", "Turn the parts of HUMA you use on or off. A module that is off isn't loaded at all, so it takes no memory. Changes apply when HUMA restarts.",
+     "Activa o desactiva las partes de HUMA que uses. Un módulo desactivado no se carga, así que no ocupa memoria. Los cambios se aplican cuando HUMA se reinicia."),
+    ("HumaModuleJardines", "Jardines: gardens and folder portals on the desktop", "Jardines: jardines y portales de carpetas en el escritorio"),
+    ("HumaRestartNeeded", "Restart HUMA to apply the change.", "Reinicia HUMA para aplicar el cambio."),
+    ("HumaRestart", "Restart HUMA", "Reiniciar HUMA"),
+    ("HumaNoModules", "No module is on. Turn one on here and restart HUMA.", "No hay ningún módulo activado. Activa uno aquí y reinicia HUMA."),
+]
+
+
+def write(path, col, table):
+    keys = [s[0] for s in table]
     assert len(keys) == len(set(keys)), "duplicate key"
     with open(path, "w", encoding="utf-8", newline="\r\n") as f:
         f.write(HEADER)
-        for row in S:
+        for row in table:
             f.write(f'  <data name="{row[0]}" xml:space="preserve"><value>{escape(row[col])}</value></data>\n')
         f.write("</root>\n")
 
 
 out = sys.argv[1]
-write(out + "/Strings.resx", 1)
-write(out + "/Strings.es.resx", 2)
-print(len(S), "strings")
+table = HOST if len(sys.argv) > 2 and sys.argv[2] == "host" else S
+write(out + "/Strings.resx", 1, table)
+write(out + "/Strings.es.resx", 2, table)
+print(len(table), "strings")

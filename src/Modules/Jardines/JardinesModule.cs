@@ -42,14 +42,15 @@ public sealed class JardinesModule : IHumaModule
     }
 
     /// <summary>
-    /// Started again while running: a label or a rule from Windows' menu, the setup wizard, or
-    /// (anything else) the settings.
+    /// Started again while running: a label or a rule from Windows' menu, or the setup wizard.
+    /// Anything else isn't this module's (the host opens the settings).
     /// </summary>
     public bool ForwardToRunning(string[] args)
     {
         if (InstanceControl.LabelArgument(args) is { } label) InstanceControl.RequestLabel(label.Label, label.Path);
         else if (InstanceControl.RuleArgument(args) is { } item) InstanceControl.RequestRule(item);
-        else InstanceControl.RequestShow(setup: args.Contains("--setup"));
+        else if (args.Contains("--setup")) InstanceControl.RequestSetup();
+        else return false;
         return true;
     }
 
@@ -108,11 +109,9 @@ public sealed class JardinesModule : IHumaModule
         PeekTaskbarButton.Apply(_manager);
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
-        // Started again while running: open the settings.
         var running = _manager;
         // --setup: the setup wizard. --rule "path": "Always put files like this…" from Windows' menu.
-        InstanceControl.Listen(dispatcher, () => Views.SettingsWindow.Open(running),
-            () => Views.SetupWizard.Run(running), path => Views.RuleFromItemDialog.Show(running, path));
+        InstanceControl.Listen(dispatcher, () => Views.SetupWizard.Run(running), path => Views.RuleFromItemDialog.Show(running, path));
         // --label red "path": a label from Windows' menu (once per selected item). Started by it
         // while not running: the request waits as a file and is taken now.
         if (InstanceControl.LabelArgument(args) is { } ownLabel) InstanceControl.RequestLabel(ownLabel.Label, ownLabel.Path);
@@ -126,13 +125,19 @@ public sealed class JardinesModule : IHumaModule
         if (!firstRun && InstanceControl.RuleArgument(args) is { } ruleItem)
             dispatcher.InvokeAsync(() => Views.RuleFromItemDialog.Show(running, ruleItem), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         else if (!firstRun && args.Contains("--settings"))
-            dispatcher.InvokeAsync(() => Views.SettingsWindow.Open(running), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            dispatcher.InvokeAsync(() => Views.SettingsPanel.Open(running), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
         if (firstRun || args.Contains("--setup"))
         {
             dispatcher.InvokeAsync(() => Views.SetupWizard.Run(running, firstRun),
                 System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
+    }
+
+    public IEnumerable<SettingsPage> SettingsPages()
+    {
+        if (_manager is not { } manager) yield break;
+        yield return new SettingsPage(Views.SettingsPanel.PageId, "Jardines", () => new Views.SettingsPanel(manager));
     }
 
     /// <summary>Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.</summary>

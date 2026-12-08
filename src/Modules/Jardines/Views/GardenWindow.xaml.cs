@@ -1486,7 +1486,7 @@ public partial class GardenWindow : Window
             {
                 case TitleDoubleClickAction.RollUp: ToggleRoll(); break;
                 case TitleDoubleClickAction.Rename: PromptRename(); break;
-                case TitleDoubleClickAction.OpenSettings: SettingsWindow.Open(_manager, Model); break;
+                case TitleDoubleClickAction.OpenSettings: SettingsPanel.Open(_manager, Model); break;
             }
             e.Handled = true;
             return;
@@ -2681,7 +2681,7 @@ public partial class GardenWindow : Window
         menu.Items.Add(page);
 
         menu.Items.Add(new Separator());
-        Add(menu, Loc.Get("SettingsMenu"), () => SettingsWindow.Open(_manager, Model));
+        Add(menu, Loc.Get("SettingsMenu"), () => SettingsPanel.Open(_manager, Model));
         Add(menu, Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")));
         Add(menu, Loc.Get("DeleteGarden"), Delete);
     }
@@ -2882,7 +2882,7 @@ public partial class GardenWindow : Window
         _manager.RequestSave();
     }
 
-    private void EditRules() => SettingsWindow.OpenRules(_manager, Model);
+    private void EditRules() => SettingsPanel.OpenRules(_manager, Model);
 
     private void Delete()
     {

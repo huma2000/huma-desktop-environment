@@ -1,0 +1,125 @@
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Huma;
+
+/// <summary>
+/// HUMA's one settings window: a list of pages on the left (HUMA's own first, then each module's),
+/// the chosen page on the right. Pages are made when the window opens and let go when it closes.
+/// </summary>
+internal sealed class SettingsWindow : Window
+{
+    private static SettingsWindow? _open;
+
+    private readonly ListBox _nav = new() { Width = 190, BorderThickness = new Thickness(0), Padding = new Thickness(6) };
+    private readonly ContentControl _page = new() { Focusable = false };
+    private readonly Dictionary<string, FrameworkElement> _made = new();
+    private readonly List<SettingsPage> _pages = new();
+
+    private SettingsWindow(IReadOnlyList<IHumaModule> modules, HostSettings settings, Action restart)
+    {
+        Title = Loc.Get("HumaSettingsTitle");
+        Width = 1040;
+        Height = 680;
+        MinWidth = 760;
+        MinHeight = 480;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        FontSize = 13;
+        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
+
+        // Modules' pages first (what people come for), HUMA's own last.
+        foreach (var module in modules)
+        {
+            try { _pages.AddRange(module.SettingsPages()); }
+            catch (Exception ex) { Log.Error($"The {module.Id} module's settings pages failed", ex); }
+        }
+        _pages.Add(new SettingsPage("huma", Loc.Get("HumaPageTitle"), () => new HumaPage(settings, restart)));
+
+        _nav.SetResourceReference(BackgroundProperty, "Jardines.InputBackground");
+        foreach (var page in _pages) _nav.Items.Add(new ListBoxItem { Content = page.Title, Tag = page, Padding = new Thickness(10, 7, 10, 7) });
+        _nav.SelectionChanged += (_, _) => ShowSelected();
+
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        Grid.SetColumn(_page, 1);
+        grid.Children.Add(_nav);
+        grid.Children.Add(_page);
+        Content = grid;
+
+        Activated += (_, _) => HumaSettings.RaiseActivated();
+        Closed += (_, _) =>
+        {
+            _open = null;
+            HumaSettings.RaiseClosed();
+            MemoryTrim.Soon(TimeSpan.FromSeconds(3));
+        };
+    }
+
+    /// <summary>Opens the window (or brings it forward) on a page; null: the one shown, or the first.</summary>
+    public static void Open(IReadOnlyList<IHumaModule> modules, HostSettings settings, string? pageId, Action restart)
+    {
+        _open ??= new SettingsWindow(modules, settings, restart);
+        var w = _open;
+        var item = w._nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => ((SettingsPage)i.Tag).Id == pageId)
+                   ?? (w._nav.SelectedItem as ListBoxItem) ?? w._nav.Items.OfType<ListBoxItem>().FirstOrDefault();
+        w._nav.SelectedItem = item;
+        w.ShowSelected(); // made now, so the caller can adjust the page right after
+        if (!w.IsVisible) w.Show();
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+    }
+
+    private void ShowSelected()
+    {
+        if (_nav.SelectedItem is not ListBoxItem { Tag: SettingsPage page }) return;
+        if (!_made.TryGetValue(page.Id, out var content))
+        {
+            try { content = page.Create(); }
+            catch (Exception ex)
+            {
+                Log.Error($"Making the settings page {page.Id} failed", ex);
+                content = new TextBlock { Text = ex.Message, Margin = new Thickness(24) };
+            }
+            _made[page.Id] = content;
+        }
+        _page.Content = content;
+    }
+}
+
+/// <summary>HUMA's own page: which modules are on.</summary>
+internal sealed class HumaPage : ScrollViewer
+{
+    public HumaPage(HostSettings settings, Action restart)
+    {
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
+        var panel = new StackPanel { Margin = new Thickness(24, 8, 24, 20) };
+        Content = panel;
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaModulesHeading"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaModulesHint"), Style = (Style)FindResource("Hint") });
+
+        var note = new TextBlock { Text = Loc.Get("HumaRestartNeeded"), Margin = new Thickness(0, 10, 0, 6), Visibility = Visibility.Collapsed };
+        var restartButton = new Button { Content = Loc.Get("HumaRestart"), HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };
+        restartButton.Click += (_, _) => restart();
+        var startedWith = ModuleCatalog.Known.ToDictionary(e => e.Id, e => settings.IsOn(e.Id));
+        foreach (var entry in ModuleCatalog.Known)
+        {
+            var box = new CheckBox { Content = Loc.Get(entry.DescriptionKey), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 4) };
+            box.Click += (_, _) =>
+            {
+                settings.Modules[entry.Id] = box.IsChecked == true;
+                settings.Save();
+                var changed = ModuleCatalog.Known.Any(k => settings.IsOn(k.Id) != startedWith[k.Id]);
+                note.Visibility = restartButton.Visibility = changed ? Visibility.Visible : Visibility.Collapsed;
+            };
+            panel.Children.Add(box);
+        }
+        if (!ModuleCatalog.Known.Any(e => settings.IsOn(e.Id)))
+            panel.Children.Add(new TextBlock { Text = Loc.Get("HumaNoModules"), Style = (Style)FindResource("Hint") });
+        panel.Children.Add(note);
+        panel.Children.Add(restartButton);
+    }
+}

@@ -3,34 +3,42 @@ using System.Reflection;
 namespace Huma;
 
 /// <summary>
-/// The modules HUMA knows, and loading the ones that are on. A module is an assembly next to
-/// Huma.exe marked with <see cref="HumaModuleAttribute"/>; it's only loaded when it's on, so one
-/// that is off costs nothing.
+/// The modules HUMA knows, and loading them. A module is an assembly next to Huma.exe marked with
+/// <see cref="HumaModuleAttribute"/>; one that is off is never loaded, so it costs nothing.
 /// </summary>
 internal static class ModuleCatalog
 {
-    /// <summary>The module assemblies, in the order they start (and stop in reverse).</summary>
-    private static readonly string[] Known = { "Jardines" };
+    /// <param name="Id">The module's id (as <see cref="IHumaModule.Id"/>, and in huma.json).</param>
+    /// <param name="Assembly">Its assembly's name.</param>
+    /// <param name="DescriptionKey">What it is, in HUMA's strings (the settings' module list).</param>
+    public sealed record Entry(string Id, string Assembly, string DescriptionKey);
 
-    public static IReadOnlyList<IHumaModule> Load()
+    /// <summary>Every module, in the order they start (and stop in reverse).</summary>
+    public static readonly Entry[] Known =
+    {
+        new("jardines", "Jardines", "HumaModuleJardines"),
+    };
+
+    /// <summary>Loads the modules <paramref name="include"/> picks (all of them by default).</summary>
+    public static IReadOnlyList<IHumaModule> Load(Func<Entry, bool>? include = null)
     {
         var modules = new List<IHumaModule>();
-        foreach (var name in Known)
+        foreach (var entry in Known.Where(e => include?.Invoke(e) ?? true))
         {
             try
             {
-                var assembly = Assembly.Load(new AssemblyName(name));
+                var assembly = System.Reflection.Assembly.Load(new AssemblyName(entry.Assembly));
                 if (assembly.GetCustomAttribute<HumaModuleAttribute>() is not { } mark
                     || Activator.CreateInstance(mark.ModuleType) is not IHumaModule module)
                 {
-                    Log.Error($"{name} isn't a HUMA module");
+                    Log.Error($"{entry.Assembly} isn't a HUMA module");
                     continue;
                 }
                 modules.Add(module);
             }
             catch (Exception ex)
             {
-                Log.Error($"Loading the {name} module failed", ex);
+                Log.Error($"Loading the {entry.Id} module failed", ex);
             }
         }
         return modules;

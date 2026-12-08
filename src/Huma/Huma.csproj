@@ -46,6 +46,10 @@
     <Using Include="Huma.Core" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Huma.Tests" />
+  </ItemGroup>
+
   <!--
     The Command Palette extension (src/Jardines.CommandPalette) ships next to Huma.exe, in
     CommandPalette\, where Settings installs it from. Built and copied with every build; the

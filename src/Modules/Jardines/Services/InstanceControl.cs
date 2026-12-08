@@ -10,32 +10,27 @@ namespace Jardines.Services;
 /// </summary>
 public static class InstanceControl
 {
-    /// <summary>Set when Jardines is started again while it runs (e.g. from the Start menu): it opens its settings.</summary>
-    private const string ShowEventName = @"Local\Jardines.Show";
     /// <summary>Set by <c>Jardines.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
     private const string SetupEventName = @"Local\Jardines.Setup";
     /// <summary>Set by <c>Jardines.exe --rule "path"</c> (Windows' right-click menu) while Jardines runs; the path is in <see cref="RuleRequestFile"/>.</summary>
     private const string RuleEventName = @"Local\Jardines.Rule";
 
-    private static EventWaitHandle? _showEvent, _setupEvent, _ruleEvent;
-    private static RegisteredWaitHandle? _showRegistration, _setupRegistration, _ruleRegistration;
+    private static EventWaitHandle? _setupEvent, _ruleEvent;
+    private static RegisteredWaitHandle? _setupRegistration, _ruleRegistration;
 
     private static string RuleRequestFile => System.IO.Path.Combine(new ConfigStore().Folder, "rule-request.txt");
 
     /// <summary>
-    /// In the running HUMA: open the settings when started again, the setup wizard when started
-    /// again with <c>--setup</c>, and the rule dialog for <c>--rule</c> (all on the UI thread).
+    /// In the running HUMA: open the setup wizard when started again with <c>--setup</c>, and the
+    /// rule dialog for <c>--rule</c> (on the UI thread). Plain second starts are the host's.
     /// </summary>
-    public static void Listen(Dispatcher dispatcher, Action show, Action setup, Action<string> rule)
+    public static void Listen(Dispatcher dispatcher, Action setup, Action<string> rule)
     {
         _ruleEvent = new EventWaitHandle(false, EventResetMode.AutoReset, RuleEventName);
         _ruleRegistration = ThreadPool.RegisterWaitForSingleObject(_ruleEvent, (_, _) =>
         {
             if (TakeRuleRequest() is { } path) dispatcher.InvokeAsync(() => rule(path));
         }, null, Timeout.Infinite, executeOnlyOnce: false);
-        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
-        _showRegistration = ThreadPool.RegisterWaitForSingleObject(_showEvent,
-            (_, _) => dispatcher.InvokeAsync(show), null, Timeout.Infinite, executeOnlyOnce: false);
         _setupEvent = new EventWaitHandle(false, EventResetMode.AutoReset, SetupEventName);
         _setupRegistration = ThreadPool.RegisterWaitForSingleObject(_setupEvent,
             (_, _) => dispatcher.InvokeAsync(setup), null, Timeout.Infinite, executeOnlyOnce: false);
@@ -43,24 +38,21 @@ public static class InstanceControl
 
     public static void StopListening()
     {
-        _showRegistration?.Unregister(null);
         _setupRegistration?.Unregister(null);
         _ruleRegistration?.Unregister(null);
         _labelRegistration?.Unregister(null);
         _labelEvent?.Dispose();
         _ruleEvent?.Dispose();
-        _showEvent?.Dispose();
         _setupEvent?.Dispose();
     }
 
     /// <summary>
-    /// Started while Jardines already runs: ask it to show its settings (or, with
-    /// <paramref name="setup"/>, its setup wizard). This process was just started by the user, so it
-    /// may hand the foreground on to the running one.
+    /// <c>--setup</c> while HUMA already runs: ask it to open the setup wizard. This process was just
+    /// started by the user, so it may hand the foreground on to the running one.
     /// </summary>
-    public static void RequestShow(bool setup = false)
+    public static void RequestSetup()
     {
-        if (!EventWaitHandle.TryOpenExisting(setup ? SetupEventName : ShowEventName, out var show)) return;
+        if (!EventWaitHandle.TryOpenExisting(SetupEventName, out var show)) return;
         AllowSetForegroundWindow(-1); // ASFW_ANY
         using (show) show.Set();
     }

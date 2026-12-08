@@ -388,9 +388,14 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
   - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)
-  - [ ] Turning modules on and off, and their settings sections
+  - [x] Turning modules on and off (Settings → HUMA; applied on restart, with a *Restart HUMA*
+    button); a module that is off isn't loaded. Each module keeps its own settings file; HUMA's
+    is `huma.json`
 - [ ] Central settings window: a navigation list with General, then one section per module, then
   Shortcuts and Backups; the Gardens tabs move in as they are
+  - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
+    they were) and HUMA's own page; every "Settings…" in Jardines opens it on its page
+  - [ ] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
 - [ ] Shared services taken out of Jardines: icon cache, a window tracker (top-level windows, their
   app, monitor and virtual desktop, from WinEvent hooks), the action model and its editor
 - [ ] An inventory of what needs `explorer.exe` today, and a test mode that runs HUMA with Explorer

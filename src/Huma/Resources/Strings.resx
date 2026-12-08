@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="HumaSettingsTitle" xml:space="preserve"><value>HUMA Desktop Environment settings</value></data>
+  <data name="HumaPageTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="HumaModulesHeading" xml:space="preserve"><value>Modules</value></data>
+  <data name="HumaModulesHint" xml:space="preserve"><value>Turn the parts of HUMA you use on or off. A module that is off isn't loaded at all, so it takes no memory. Changes apply when HUMA restarts.</value></data>
+  <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: gardens and folder portals on the desktop</value></data>
+  <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HUMA to apply the change.</value></data>
+  <data name="HumaRestart" xml:space="preserve"><value>Restart HUMA</value></data>
+  <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
+</root>
