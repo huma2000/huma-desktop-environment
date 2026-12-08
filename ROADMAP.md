@@ -474,9 +474,13 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   (matched by the app ID a shortcut or store app gives them, else by program file) and clicking it
   brings them forward instead of starting another; its windows aren't shown twice; drag an open app
   onto the dock (or right-click → *Pin to the dock*) to pin it
-- [ ] Live window previews with DWM thumbnails (drawn by Windows, no copies in HUMA's memory); a
-  window menu (restore, move, close); middle-click for a new window; attention flashing from the
-  shell hook
+- [x] Live window previews with DWM thumbnails (drawn by Windows, no copies in HUMA's memory), shown
+  while the pointer rests on an app: click one to bring it forward, close it with its ✕ or a
+  middle-click; a window menu (restore, move, minimize, maximize, close); middle-click an app or a
+  pinned item for a new window; windows flashing for attention (from the shell hook) turn their app
+  amber, and bring an autohiding dock out, until they're seen
+- [x] Dock menus take the keyboard while open (Esc, arrows), then give the focus back to the
+  window the user was in
 - [ ] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
   find out which can be received by HUMA instead (as the tray can, v0.23), and list in the docs what
   can't

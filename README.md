@@ -119,7 +119,7 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 | **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator or a start button (it opens Windows' Start). Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. |
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs along its side away from the screen's edge. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
-| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Right-click for its windows and to close them. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both. |
+| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
 | **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette, picked from anywhere on screen, or typed (#RRGGBB). *Automatic* follows light and dark; text stays readable on any color. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
@@ -222,8 +222,9 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   InputDialog.cs             asking for a line of text
   ConfirmDialog.cs           a yes/no question that comes to the front
   Eyedropper.cs              picks a color from anywhere on screen
-  WindowTracker.cs           the open windows, filtered like the taskbar
+  WindowTracker.cs           the open windows, filtered like the taskbar, and which ask for attention
   Shell/WindowApps.cs        a window's app (AppUserModelID), name and icon; activating, minimizing, closing
+  Shell/WindowThumbnail.cs   live window pictures drawn by Windows (DWM thumbnails)
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -288,6 +289,8 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Views/DockWindow.cs        one dock: items, tabs, menus, dragging and dropping, autohide
   Views/FolderPopup.cs       folders shown as a stack or a grid
   Views/DeleteTabDialog.cs   deleting a tab: its items go with it, move, or it stays
+  Views/WindowPreview.cs     previews of an app's open windows, and a window's own menu
+  Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
   Views/DocksPanel.cs        its page in HUMA's settings window
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)

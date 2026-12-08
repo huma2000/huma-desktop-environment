@@ -51,6 +51,9 @@ internal sealed class DockWindow : Window
     private readonly Dictionary<DockItem, RunningGroup> _pinnedRunning = new();
     /// <summary>Views of the app in front: highlighted.</summary>
     private readonly HashSet<Border> _activeViews = new();
+    /// <summary>Views of apps with a window asking for attention (it flashed): in amber until it's brought forward.</summary>
+    private readonly HashSet<Border> _attentionViews = new();
+    private static readonly SolidColorBrush AttentionBrush = MakeAttentionBrush();
     /// <summary>An open app being dragged onto a dock to pin it (drags stay in HUMA).</summary>
     private static RunningGroup? _draggedApp;
     private const string RunningFormat = "HUMA.DockRunning";
@@ -120,6 +123,7 @@ internal sealed class DockWindow : Window
         else
         {
             _hideTimer.Stop();
+            WindowPreview.CloseNow();
             _appBar?.Release();
             Hide();
         }
@@ -251,7 +255,7 @@ internal sealed class DockWindow : Window
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen) return;
+        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || _attentionViews.Count > 0) return;
         _hidden = true;
         Place();
     }
@@ -269,6 +273,8 @@ internal sealed class DockWindow : Window
         _itemViews.Clear();
         _pinnedRunning.Clear();
         _activeViews.Clear();
+        _attentionViews.Clear();
+        WindowPreview.CloseNow();
         ApplyLook(horizontal);
         _emptyHint = null;
         if (_dock.Items.Count == 0) _items.Children.Add(_emptyHint = EmptyHint());
@@ -442,8 +448,24 @@ internal sealed class DockWindow : Window
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
         _itemViews[item] = (view, marks);
-        view.MouseEnter += (_, _) => view.Background = _hover;
-        view.MouseLeave += (_, _) => view.Background = _activeViews.Contains(view) ? _hover : Brushes.Transparent;
+        view.ToolTipOpening += (_, e) => e.Handled = _pinnedRunning.ContainsKey(item); // the preview shows instead
+        view.MouseEnter += (_, _) =>
+        {
+            view.Background = _hover;
+            if (_pinnedRunning.ContainsKey(item)) WindowPreview.Hover(view, () => _pinnedRunning.GetValueOrDefault(item), _dock.Edge, PreviewClosed);
+        };
+        view.MouseLeave += (_, _) =>
+        {
+            view.Background = Resting(view);
+            WindowPreview.Leave();
+        };
+        view.MouseUp += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Middle || item.Kind != DockItemKind.Action) return;
+            e.Handled = true;
+            WindowPreview.CloseNow();
+            HumaActions.Run(action); // another one, as a middle-click on the taskbar
+        };
         Point? down = null;
         view.MouseLeftButtonDown += (_, e) =>
         {
@@ -466,6 +488,7 @@ internal sealed class DockWindow : Window
             if (down is null) return;
             down = null;
             e.Handled = true;
+            WindowPreview.CloseNow();
             if (_pinnedRunning.TryGetValue(item, out var running))
             {
                 _manager.Activate(running); // open already: its windows, as on the taskbar
@@ -499,7 +522,37 @@ internal sealed class DockWindow : Window
     /// <summary>Open windows changed: the dock's buttons for them again, if what they show changed.</summary>
     public void RefreshRunning()
     {
-        if (BuildRunning()) Place();
+        if (!BuildRunning()) return;
+        Place();
+        // A window asking for attention brings a hidden dock out until it's seen.
+        if (_attentionViews.Count > 0) Reveal();
+        else if (_dock.Mode == DockMode.AutoHide && !_hidden && !IsMouseOver) _hideTimer.Start();
+    }
+
+    /// <summary>A button's look while the pointer isn't on it: amber if its app asks for attention, highlighted if it's in front.</summary>
+    private Brush Resting(Border view) =>
+        _attentionViews.Contains(view) ? AttentionBrush : _activeViews.Contains(view) ? _hover : Brushes.Transparent;
+
+    private void Mark(Border view, bool active, bool attention)
+    {
+        if (active) _activeViews.Add(view);
+        else _activeViews.Remove(view);
+        if (attention) _attentionViews.Add(view);
+        else _attentionViews.Remove(view);
+        if (!view.IsMouseOver) view.Background = Resting(view);
+    }
+
+    private static SolidColorBrush MakeAttentionBrush()
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(0xB0, 0xF2, 0xA0, 0x3C));
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>A preview closed: a dock that hides itself goes once the pointer is off it.</summary>
+    private void PreviewClosed()
+    {
+        if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
     }
 
     /// <summary>The open windows' buttons, after the items; true if they changed.</summary>
@@ -519,7 +572,7 @@ internal sealed class DockWindow : Window
         groups = rest;
         // What the buttons show: titles only matter when they're under the icons (tooltips are read when shown).
         string Describe(RunningGroup? g) => g is null ? "-" : g.Group + ":" + string.Join(",", g.Windows.Select(w =>
-            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(_dock.ShowLabels ? w.Title : "")}"));
+            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(w.Attention ? "a" : "")}{(_dock.ShowLabels ? w.Title : "")}"));
         var key = string.Join("|", pinned.Select(Describe)) + "||" + string.Join("|", groups.Select(Describe));
         if (key == _runningKey) return false;
         _runningKey = key;
@@ -532,9 +585,7 @@ internal sealed class DockWindow : Window
             if (pinned[i] is { } open) _pinnedRunning[items[i]] = open;
             else _pinnedRunning.Remove(items[i]);
             FillMarks(itemMarks, pinned[i], active, horizontal);
-            if (active) _activeViews.Add(itemView);
-            else _activeViews.Remove(itemView);
-            if (!itemView.IsMouseOver) itemView.Background = active ? _hover : Brushes.Transparent;
+            Mark(itemView, active, pinned[i]?.Windows.Any(w => w.Attention) == true);
         }
 
         if (_runningStart >= 0)
@@ -543,6 +594,11 @@ internal sealed class DockWindow : Window
             {
                 _items.Children.Remove(old);
                 if (old.Tag is RunningTag { Icon: var icon }) _icons.Remove(icon);
+                if (old is Border button)
+                {
+                    _activeViews.Remove(button);
+                    _attentionViews.Remove(button);
+                }
             }
             _runningStart = -1;
         }
@@ -593,32 +649,45 @@ internal sealed class DockWindow : Window
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
-            Background = active ? _hover : Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon), ToolTip = "",
+            Background = Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon),
         };
-        view.ToolTipOpening += (_, _) =>
+        // No tooltip: the preview shows its windows' titles.
+        Mark(view, active, group.Windows.Any(w => w.Attention));
+        view.MouseEnter += (_, _) =>
         {
-            // Read now: titles change all the time.
-            var name = WindowApps.Name(first.AppId, first.ProgramPath);
-            view.ToolTip = group.Windows.Count == 1 && group.First.Title is { Length: > 0 } title && title != name
-                ? $"{name}\n{title}"
-                : string.Join("\n", new[] { name }.Concat(group.Windows.Select(w => "  " + w.Title)));
+            view.Background = _hover;
+            WindowPreview.Hover(view, () => group, _dock.Edge, PreviewClosed);
         };
-        view.MouseEnter += (_, _) => view.Background = _hover;
-        view.MouseLeave += (_, _) => view.Background = active ? _hover : Brushes.Transparent;
-        Point? down = null;
+        view.MouseLeave += (_, _) =>
+        {
+            view.Background = Resting(view);
+            WindowPreview.Leave();
+        };
+        view.MouseUp += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Middle) return;
+            e.Handled = true;
+            WindowPreview.CloseNow();
+            DockManager.NewWindow(group);
+        };
+        NativeMethods.POINT? down = null;
         view.MouseLeftButtonDown += (_, e) =>
         {
-            down = e.GetPosition(this);
+            // On the screen, not in the dock: the dock may move or grow while the button is held.
+            NativeMethods.GetCursorPos(out var at);
+            down = at;
             e.Handled = true;
         };
         view.MouseMove += (_, e) =>
         {
             if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
-            var now = e.GetPosition(this);
-            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
-                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            NativeMethods.GetCursorPos(out var now);
+            var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance * scale
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance * scale) return;
             down = null;
             Zoom(null);
+            WindowPreview.CloseNow();
             // Dragged among the dock's items (or onto another dock): pinned there.
             _draggedApp = group;
             try { DragDrop.DoDragDrop(view, new DataObject(RunningFormat, group.Group), DragDropEffects.Link); }
@@ -629,6 +698,7 @@ internal sealed class DockWindow : Window
             if (down is null) return;
             down = null;
             e.Handled = true;
+            WindowPreview.CloseNow();
             _manager.Activate(group);
         };
         view.MouseRightButtonUp += (_, e) =>
@@ -655,20 +725,33 @@ internal sealed class DockWindow : Window
     private void AddWindows(ContextMenu menu, RunningGroup group)
     {
         var foreground = _manager.Foreground;
-        foreach (var window in group.Windows)
+        if (group.Windows.Count == 1)
         {
-            var entry = new MenuItem
-            {
-                Header = string.IsNullOrWhiteSpace(window.Title) ? "\u2014" : window.Title,
-                IsCheckable = true, IsChecked = window.Handle == foreground,
-            };
-            entry.Click += (_, _) => WindowApps.Activate(window.Handle);
-            menu.Items.Add(entry);
+            // One window: its own menu.
+            foreach (var entry in WindowMenus.For(group.First)) menu.Items.Add(entry);
         }
-        Add(menu, group.Windows.Count == 1 ? "DockCloseWindow" : "DockCloseAll", () =>
+        else
         {
-            foreach (var window in group.Windows) WindowApps.Close(window.Handle);
-        });
+            // Several: each by its title (click to bring it forward), with its own menu inside.
+            foreach (var window in group.Windows)
+            {
+                var entry = new MenuItem
+                {
+                    Header = string.IsNullOrWhiteSpace(window.Title) ? "\u2014" : window.Title,
+                    IsChecked = window.Handle == foreground,
+                };
+                var bring = new MenuItem { Header = Loc.Get("DockWindowBring"), FontWeight = FontWeights.SemiBold };
+                bring.Click += (_, _) => WindowApps.Activate(window.Handle);
+                entry.Items.Add(bring);
+                foreach (var item in WindowMenus.For(window)) entry.Items.Add(item);
+                menu.Items.Add(entry);
+            }
+            Add(menu, "DockCloseAll", () =>
+            {
+                foreach (var window in group.Windows) WindowApps.Close(window.Handle);
+            });
+        }
+        Add(menu, "DockNewWindow", () => DockManager.NewWindow(group));
     }
 
     /// <summary>Where marks for open windows go: in a button's padding, on the screen's side.</summary>
@@ -786,13 +869,12 @@ internal sealed class DockWindow : Window
     /// <summary>Opens a menu of the dock; an autohide dock stays out while it's open.</summary>
     private void OpenMenu(ContextMenu menu)
     {
-        _menuOpen = true;
-        menu.Closed += (_, _) =>
-        {
-            _menuOpen = false;
-            if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
-        };
-        menu.IsOpen = true;
+        if (MenuFocus.Open(menu, _handle, () =>
+            {
+                _menuOpen = false;
+                if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+            }))
+            _menuOpen = true;
     }
 
     private ContextMenu DockMenu()
@@ -869,7 +951,7 @@ internal sealed class DockWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(RunningFormat) ? DragDropEffects.Link
+        e.Effects = e.Data.GetDataPresent(RunningFormat) ? (InRunning(e.GetPosition(_items)) ? DragDropEffects.None : DragDropEffects.Link)
             : e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
             : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
             : FileEffect(e.AllowedEffects, ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target));
@@ -892,7 +974,8 @@ internal sealed class DockWindow : Window
     {
         if (e.Data.GetDataPresent(RunningFormat))
         {
-            if (_draggedApp is { } app) _manager.Pin(_dock, app, InsertIndex(e.GetPosition(_items)));
+            // Among the items (or on another dock): pinned there. Back among the open apps: nothing.
+            if (_draggedApp is { } app && !InRunning(e.GetPosition(_items))) _manager.Pin(_dock, app, InsertIndex(e.GetPosition(_items)));
             e.Handled = true;
             return;
         }
@@ -973,7 +1056,7 @@ internal sealed class DockWindow : Window
     /// </summary>
     private T Modal<T>(Func<T> dialog)
     {
-        var before = NativeMethods.GetForegroundWindow();
+        var before = MenuFocus.Restorable(NativeMethods.GetForegroundWindow());
         try
         {
             return dialog();
@@ -1023,7 +1106,7 @@ internal sealed class DockWindow : Window
         var pick = new MenuItem { Header = Loc.Get("DockColorPick") };
         pick.Click += (_, _) =>
         {
-            var before = NativeMethods.GetForegroundWindow();
+            var before = MenuFocus.Restorable(NativeMethods.GetForegroundWindow());
             Eyedropper.Pick(color =>
             {
                 NativeMethods.SetForegroundWindow(before); // back to where the user was
@@ -1062,6 +1145,15 @@ internal sealed class DockWindow : Window
             var transform = (ScaleTransform)icon.RenderTransform;
             transform.ScaleX = transform.ScaleY = scale;
         }
+    }
+
+    /// <summary>Whether <paramref name="p"/> is on the open apps' part of the dock (past its items).</summary>
+    private bool InRunning(Point p)
+    {
+        if (_runningStart < 0 || _runningStart >= _items.Children.Count) return false;
+        var first = (FrameworkElement)_items.Children[_runningStart];
+        var corner = first.TranslatePoint(new Point(0, 0), _items);
+        return _items.Orientation == Orientation.Horizontal ? p.X >= corner.X : p.Y >= corner.Y;
     }
 
     /// <summary>Where a drop at <paramref name="p"/> goes: before the first item whose middle is past it.</summary>

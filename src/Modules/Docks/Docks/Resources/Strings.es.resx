@@ -101,6 +101,12 @@
   <data name="DockCloseWindow" xml:space="preserve"><value>Cerrar la ventana</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Cerrar todas las ventanas</value></data>
   <data name="DockPin" xml:space="preserve"><value>Anclar al dock</value></data>
+  <data name="DockNewWindow" xml:space="preserve"><value>Nueva ventana</value></data>
+  <data name="DockWindowBring" xml:space="preserve"><value>Traer al frente</value></data>
+  <data name="DockWindowRestore" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="DockWindowMove" xml:space="preserve"><value>Mover</value></data>
+  <data name="DockWindowMinimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="DockWindowMaximize" xml:space="preserve"><value>Maximizar</value></data>
   <data name="DockOpacity" xml:space="preserve"><value>Opacidad del fondo</value></data>
   <data name="DockCorners" xml:space="preserve"><value>Esquinas</value></data>
   <data name="DockCornersSquare" xml:space="preserve"><value>Rectas</value></data>

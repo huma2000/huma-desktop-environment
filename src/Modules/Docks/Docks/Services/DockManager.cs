@@ -237,7 +237,7 @@ internal sealed class DockManager : IDisposable
     public void Pin(DockSettings dock, RunningGroup group, int index = -1)
     {
         var first = group.First;
-        string? target = first.AppId is { } id && WindowApps.IsRegistered(id) ? WindowApps.AppsFolderPath(id) : first.ProgramPath;
+        var target = WindowApps.StartTarget(first.AppId, first.ProgramPath);
         if (target is null) return;
         // Store apps are pinned by ID: their name is kept, as the ID says nothing.
         var action = new HumaAction
@@ -248,6 +248,20 @@ internal sealed class DockManager : IDisposable
         if (index < 0 || index > dock.Items.Count) index = dock.Items.Count;
         dock.Items.Insert(index, new DockItem { Action = action });
         Changed(dock);
+    }
+
+    /// <summary>Starts another window of an open app (middle-click, as on the taskbar).</summary>
+    public static void NewWindow(RunningGroup group)
+    {
+        if (WindowApps.StartTarget(group.First.AppId, group.First.ProgramPath) is not { } target) return;
+        try
+        {
+            Launch.Open(target);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Starting another window of {target} failed", ex);
+        }
     }
 
     /// <summary>

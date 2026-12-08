@@ -14,8 +14,9 @@ namespace Huma.Core;
 /// <param name="Desktop">The virtual desktop it's on; null if Windows doesn't say.</param>
 /// <param name="Minimized">Whether it's minimized.</param>
 /// <param name="AppId">The app ID it gives itself or its packaged app's (AppUserModelID); null if none.</param>
+/// <param name="Attention">It flashed to ask for attention, and hasn't been brought to the front since.</param>
 public sealed record TrackedWindow(IntPtr Handle, string Title, int ProcessId, string? ProgramPath, IntPtr Monitor,
-    Guid? Desktop, bool Minimized, string? AppId = null)
+    Guid? Desktop, bool Minimized, string? AppId = null, bool Attention = false)
 {
     /// <summary>What the taskbar groups it by: its app ID, or else its program.</summary>
     public string Group => AppId ?? ProgramPath?.ToLowerInvariant() ?? $"process:{ProcessId}";
@@ -61,6 +62,11 @@ public sealed class WindowTracker : IDisposable
     private readonly List<IntPtr> _hooks = new();
     private readonly WinEventProc _proc; // kept: Windows calls it for as long as the hooks exist
     private readonly IVirtualDesktopManager? _desktops;
+    /// <summary>Windows that flashed for attention (from the shell hook), until they come to the front.</summary>
+    private readonly HashSet<IntPtr> _attention = new();
+    private System.Windows.Interop.HwndSource? _shellHook;
+    private int _shellHookMessage;
+    private const int HSHELL_FLASH = 0x8006, HSHELL_WINDOWDESTROYED = 2;
 
     public WindowTracker()
     {
@@ -74,8 +80,48 @@ public sealed class WindowTracker : IDisposable
         Hook(EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE); // create, destroy, show, hide
         Hook(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE);
         Hook(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED);
+        HookShell();
         Refresh();
         Foreground = GetForegroundWindow();
+    }
+
+    /// <summary>
+    /// Windows tell the shell (the taskbar) when they flash for attention; HUMA listens too, with a
+    /// hidden window of its own registered for the shell's messages.
+    /// </summary>
+    private void HookShell()
+    {
+        try
+        {
+            _shellHook = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("HUMA shell hook")
+            {
+                WindowStyle = unchecked((int)0x80000000), // a popup, never shown
+                ExtendedWindowStyle = (int)WS_EX_TOOLWINDOW,
+                Width = 0, Height = 0,
+            });
+            _shellHookMessage = (int)RegisterWindowMessage("SHELLHOOK");
+            _shellHook.AddHook(OnShellMessage);
+            if (!RegisterShellHookWindow(_shellHook.Handle)) Log.Error("Windows didn't let HUMA follow windows asking for attention");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Following windows that ask for attention isn't possible", ex);
+        }
+    }
+
+    private IntPtr OnShellMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != _shellHookMessage || _shellHookMessage == 0) return IntPtr.Zero;
+        try
+        {
+            if ((int)wParam == HSHELL_FLASH && lParam != Foreground && _attention.Add(lParam)) Update(lParam);
+            else if ((int)wParam == HSHELL_WINDOWDESTROYED) _attention.Remove(lParam);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("A window asking for attention couldn't be followed", ex);
+        }
+        return IntPtr.Zero;
     }
 
     /// <summary>The program windows open now.</summary>
@@ -123,6 +169,7 @@ public sealed class WindowTracker : IDisposable
                     break;
                 case EVENT_SYSTEM_FOREGROUND:
                     _appIds.Remove(hwnd);
+                    _attention.Remove(hwnd); // seen
                     Foreground = hwnd;
                     Update(hwnd);
                     ForegroundChanged?.Invoke(hwnd);
@@ -159,6 +206,7 @@ public sealed class WindowTracker : IDisposable
     private void Remove(IntPtr hwnd)
     {
         _appIds.Remove(hwnd);
+        _attention.Remove(hwnd);
         if (!_windows.Remove(hwnd, out var gone)) return;
         if (!_windows.Values.Any(w => w.ProcessId == gone.ProcessId)) _programs.Remove(gone.ProcessId);
         Removed?.Invoke(gone);
@@ -188,7 +236,7 @@ public sealed class WindowTracker : IDisposable
         if (length > 0) GetWindowText(hwnd, title, title.Capacity);
         if (!_appIds.TryGetValue(hwnd, out var appId)) _appIds[hwnd] = appId = WindowApps.AppId(hwnd, (int)pid);
         return new TrackedWindow(hwnd, title.ToString(), (int)pid, Program((int)pid),
-            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), desktop, IsIconic(hwnd), appId);
+            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), desktop, IsIconic(hwnd), appId, _attention.Contains(hwnd));
     }
 
     /// <summary>
@@ -224,10 +272,18 @@ public sealed class WindowTracker : IDisposable
     {
         foreach (var hook in _hooks) UnhookWinEvent(hook);
         _hooks.Clear();
+        if (_shellHook is not null)
+        {
+            DeregisterShellHookWindow(_shellHook.Handle);
+            _shellHook.Dispose();
+            _shellHook = null;
+        }
         if (_desktops is not null) Marshal.ReleaseComObject(_desktops);
     }
 
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool RegisterShellHookWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool DeregisterShellHookWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint cmd);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);

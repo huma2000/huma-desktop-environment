@@ -245,6 +245,59 @@ public static class WindowApps
         SetForegroundWindow(hwnd);
     }
 
+    private const int SC_RESTORE = 0xF120, SC_MAXIMIZE = 0xF030, SC_MOVE = 0xF010;
+
+    /// <summary>Restores a minimized or maximized window, and brings it forward.</summary>
+    public static void Restore(IntPtr hwnd)
+    {
+        PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_RESTORE, IntPtr.Zero);
+        SetForegroundWindow(hwnd);
+    }
+
+    /// <summary>Maximizes a window, and brings it forward.</summary>
+    public static void Maximize(IntPtr hwnd)
+    {
+        PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_MAXIMIZE, IntPtr.Zero);
+        SetForegroundWindow(hwnd);
+    }
+
+    /// <summary>Brings a window forward and starts moving it with the arrow keys (Enter ends it), as its system menu's Move.</summary>
+    public static void Move(IntPtr hwnd)
+    {
+        Activate(hwnd);
+        PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_MOVE, IntPtr.Zero);
+    }
+
+    /// <summary>Whether a window is maximized.</summary>
+    public static bool IsMaximized(IntPtr hwnd) => IsZoomed(hwnd);
+
+    /// <summary>The size a window has when it isn't minimized or maximized (physical pixels); null if unknown.</summary>
+    public static (double Width, double Height)? RestoredSize(IntPtr hwnd)
+    {
+        var placement = new WindowPlacement { Length = Marshal.SizeOf<WindowPlacement>() };
+        if (!GetWindowPlacement(hwnd, ref placement)) return null;
+        var r = placement.Normal;
+        return (r.Right - r.Left, r.Bottom - r.Top);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowPlacement
+    {
+        public int Length, Flags, ShowCommand;
+        public NativeMethods.POINT Minimized, Maximized;
+        public NativeMethods.RECT Normal;
+    }
+
+    [DllImport("user32.dll")] private static extern bool GetWindowPlacement(IntPtr hwnd, ref WindowPlacement placement);
+    [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
+
+    /// <summary>
+    /// What starts another window of an app: the app by its ID if Windows knows it by that (store
+    /// apps and the like), otherwise its program. Null if neither is known.
+    /// </summary>
+    public static string? StartTarget(string? appId, string? program) =>
+        appId is not null && IsRegistered(appId) ? AppsFolderPath(appId) : program;
+
     /// <summary>Minimizes a window as its minimize button does (the program may do something else).</summary>
     public static void Minimize(IntPtr hwnd) => PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_MINIMIZE, IntPtr.Zero);
 
