@@ -431,7 +431,7 @@ internal sealed class DockWindow : Window
         icon.RenderTransform = new ScaleTransform(1, 1);
         _icons.Add(icon);
         var marks = Marks(DockLayout.IsHorizontal(_dock.Edge));
-        FrameworkElement content = new Grid { Children = { icon, marks } };
+        FrameworkElement content = WithMarks(icon, marks);
         if (_dock.ShowLabels)
         {
             var label = new TextBlock
@@ -634,7 +634,7 @@ internal sealed class DockWindow : Window
 
         var marks = Marks(horizontal);
         FillMarks(marks, group, active, horizontal);
-        var stack = new Grid { Children = { icon, marks } };
+        var stack = WithMarks(icon, marks);
         FrameworkElement content = stack;
         if (_dock.ShowLabels)
         {
@@ -754,19 +754,42 @@ internal sealed class DockWindow : Window
         Add(menu, "DockNewWindow", () => DockManager.NewWindow(group));
     }
 
-    /// <summary>Where marks for open windows go: in a button's padding, on the screen's side.</summary>
+    /// <summary>The gap between an icon and its marks, in device-independent pixels.</summary>
+    private const double MarksGap = 3;
+
+    /// <summary>
+    /// Where marks for open windows go: a strip of their own on the screen's side of the icon, a
+    /// little apart from it so they never cover it. Kept (empty) on items with no window open, so
+    /// all icons stay in line; not there at all on docks that don't show windows.
+    /// </summary>
     private StackPanel Marks(bool horizontal) => new()
     {
         Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
-        HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
-        VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
+        HorizontalAlignment = horizontal ? HorizontalAlignment.Center : HorizontalAlignment.Stretch,
+        VerticalAlignment = horizontal ? VerticalAlignment.Stretch : VerticalAlignment.Center,
+        Height = horizontal ? 5 : double.NaN, Width = horizontal ? double.NaN : 5,
         Margin = _dock.Edge switch
         {
-            DockEdge.Bottom => new Thickness(0, 0, 0, -4), DockEdge.Top => new Thickness(0, -4, 0, 0),
-            DockEdge.Left => new Thickness(-4, 0, 0, 0), _ => new Thickness(0, 0, -4, 0),
+            DockEdge.Bottom => new Thickness(0, MarksGap, 0, 0), DockEdge.Top => new Thickness(0, 0, 0, MarksGap),
+            DockEdge.Left => new Thickness(0, 0, MarksGap, 0), _ => new Thickness(MarksGap, 0, 0, 0),
         },
+        Visibility = _dock.RunningWindows == DockWindows.None ? Visibility.Collapsed : Visibility.Visible,
         IsHitTestVisible = false,
     };
+
+    /// <summary>An icon with its marks beside it, on the screen's side.</summary>
+    private FrameworkElement WithMarks(FrameworkElement icon, StackPanel marks)
+    {
+        var panel = new System.Windows.Controls.DockPanel { LastChildFill = true };
+        System.Windows.Controls.DockPanel.SetDock(marks, _dock.Edge switch
+        {
+            DockEdge.Bottom => System.Windows.Controls.Dock.Bottom, DockEdge.Top => System.Windows.Controls.Dock.Top,
+            DockEdge.Left => System.Windows.Controls.Dock.Left, _ => System.Windows.Controls.Dock.Right,
+        });
+        panel.Children.Add(marks);
+        panel.Children.Add(icon);
+        return panel;
+    }
 
     /// <summary>A mark per open window (up to three); one long one for an app in front with one window.</summary>
     private void FillMarks(StackPanel marks, RunningGroup? group, bool active, bool horizontal)
