@@ -464,7 +464,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29): an
   item of its own (right-click a dock → *Add a start button*), pressing the Windows key
 
-### v0.22: docks as taskbars
+### v0.22: docks as taskbars (done in v0.22.0)
 - [x] Running windows in a dock: filtered like a taskbar (visible, unowned, not tool windows, not
   cloaked, not store apps' inner windows), grouped by app (AppUserModelID, or the program), with
   the app's icon as the taskbar shows it (the registered app's, else the window's own, else the
