@@ -347,8 +347,9 @@ internal sealed class DockWindow : Window
 
     private FrameworkElement ItemView(DockItem item)
     {
-        var action = item.Action ?? new HumaAction();
-        var icon = ItemIcon(action);
+        var start = item.Kind == DockItemKind.Start;
+        var action = start ? DockManager.StartAction() : item.Action ?? new HumaAction();
+        var icon = start ? StartIcon(_dock.IconSize) : ItemIcon(action);
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -419,6 +420,19 @@ internal sealed class DockWindow : Window
             _ => "\uE8A5",                      // document
         };
         return Glyph(glyph, size);
+    }
+
+    /// <summary>The start button's icon: four squares.</summary>
+    private static FrameworkElement StartIcon(int size)
+    {
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Rows = 2, Columns = 2, Width = size * 0.55, Height = size * 0.55 };
+        for (var i = 0; i < 4; i++)
+        {
+            var square = new Border { Margin = new Thickness(size * 0.025), CornerRadius = new CornerRadius(size * 0.02) };
+            square.SetResourceReference(Border.BackgroundProperty, "Huma.MenuForeground");
+            grid.Children.Add(square);
+        }
+        return new Grid { Width = size, Height = size, Children = { grid } };
     }
 
     private ImageSource? ShellIcon(string target, int size)
@@ -492,6 +506,7 @@ internal sealed class DockWindow : Window
         Add(menu, "DockMenuAdd", PickItems);
         Add(menu, "DockMenuAddAction", AddAction);
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
+        if (!_dock.Items.Any(i => i.Kind == DockItemKind.Start)) Add(menu, "DockAddStart", () => _manager.AddStart(_dock));
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));

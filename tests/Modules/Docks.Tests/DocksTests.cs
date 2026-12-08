@@ -393,6 +393,24 @@ public class DocksTests
     }
 
     [Fact]
+    public void The_start_button_opens_Windows_Start_and_comes_first()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var _ = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var dock = new DockSettings();
+        manager.Config.Docks.Add(dock);
+        manager.AddItems(dock, new[] { @"C:\Windows\notepad.exe" });
+        manager.AddStart(dock);
+        Assert.Equal(DockItemKind.Start, dock.Items[0].Kind);
+        Assert.Equal(DockItemKind.Start, new DocksStore(folder).Load().Docks[0].Items[0].Kind); // kept
+
+        var start = DockManager.StartAction();
+        Assert.Equal(new ushort[] { 0x5B }, HumaActions.ParseKeys(start.Target)); // the Windows key
+        Assert.False(DockManager.OpensFiles(dock.Items[0]));
+    }
+
+    [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {
         var english = new System.Resources.ResourceManager("Docks.Resources.Strings", typeof(DockSettings).Assembly);

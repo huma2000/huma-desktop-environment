@@ -2,7 +2,11 @@
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (docks, a radial menu, widgets, a Start menu). Its first module is **Jardines**:
+what's coming (taskbars, a radial menu, widgets, a Start menu). Its modules so far are
+**Jardines** (gardens on the desktop) and **Docks** (bars on the screen's edges); turn either off
+in Settings → *HUMA*.
+
+## Jardines
 
 Organize your Windows desktop icons into **gardens**: labeled, translucent areas that keep
 related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
@@ -10,7 +14,7 @@ related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
 
-## Features
+### Features
 
 | Feature | How to use it |
 |---|---|
@@ -56,7 +60,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with Jardines' log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
 
-## How it works
+### How it works
 
 A garden never hides anything. Its icons stay ordinary desktop icons; Jardines only
 **positions** them inside the garden, through Explorer's documented desktop folder view
@@ -104,6 +108,22 @@ Explorer's highlight shows around the copy rather than through it.
 Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** must be off
 (desktop right-click → View). Jardines offers to turn them off on first start, and shows a
 warning in the tray menu while Auto arrange is on.
+
+## Docks
+
+Bars of programs, files, folders and actions on any edge of any screen (Settings → *Docks* →
+*Add a dock*).
+
+| Feature | How to use it |
+|---|---|
+| **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator or a start button (it opens Windows' Start). Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. |
+| **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
+| **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from tabs at its end. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
+| **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
+| **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, background color, opacity and corners, per dock. *Automatic* follows light and dark. |
+| **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
+
+Docks are kept in `%APPDATA%\HUMA\Docks\docks.json`.
 
 ## Install
 
@@ -161,11 +181,13 @@ icons parked (it parks one icon for a moment and puts it back exactly where it w
 
 Each module keeps its own interface text; the Jardines module's is in
 `src/Modules/Jardines/Jardines/Resources/Strings.resx` (English) and
-`Strings.es.resx` (Spanish). Both are generated from one table in `tools/make_resx.py`, so
+`Strings.es.resx` (Spanish). Each is generated from a table in `tools/make_resx.py`, so
 every language always has the same keys:
 
 ```powershell
 python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
+python tools/make_resx.py src/Modules/Docks/Docks/Resources docks
+python tools/make_resx.py src/Huma/Resources host
 ```
 
 To add a language: add a column to the table (and a `write(...)` line), then add the language
@@ -192,6 +214,12 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   Log.cs                     the error log
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
+  DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
+  Theme.cs                   light/dark theme, menu colors, text contrast
+  HumaAction.cs              actions (open, run, press keys, module commands) and running them
+  ActionEditor.cs            the action editor shared by the modules
+  InputDialog.cs             asking for a line of text
+  WindowTracker.cs           the open windows, filtered like the taskbar
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -217,7 +245,6 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
     PortalBrowsing.cs        browsing inside a portal: folder tree, Up, per-folder views, search
     IconParking.cs           parking hidden icons off screen + bringing them back
     Watchdog.cs              brings parked/hidden icons back if Jardines dies
-    Theme.cs                 light/dark theme, menu colors, text contrast
     WallpaperBlur.cs         copies of the wallpaper: frosted blur, Mica, sharp, main color
     LooksController.cs       icon tint, fade and privacy: what to change, revealing on hover
     IconLooks.cs             tinting icon pixels, the wallpaper's main color
@@ -246,6 +273,17 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/Eyedropper.cs        picks a color from anywhere on screen
 src/Modules/Jardines/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
+src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
+  DocksModule.cs             starting and stopping it, its settings page
+  Models/DocksConfig.cs      docks, tabs and items (serialized to docks.json)
+  Services/DockManager.cs    the docks' windows and every change to them
+  Services/DockLayout.cs     where a dock goes on its screen and edge
+  Services/AppBar.cs         reserving an edge, as the taskbar does
+  Services/DockLook.cs       colors and zoom
+  Services/DocksStore.cs     JSON persistence
+  Views/DockWindow.cs        one dock: items, tabs, menus, dragging and dropping, autohide
+  Views/FolderPopup.cs       folders shown as a stack or a grid
+  Views/DocksPanel.cs        its page in HUMA's settings window
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
@@ -260,6 +298,7 @@ tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core
   SeeingFilesTests.cs        v0.17: new sorts, thumbnails, quick look text, defaults
   PowerToysTests.cs          v0.18: PowerToys' settings, Peek's arguments, palette links, the pipe
   PlacingAndMarkingTests.cs  v0.19: exact places, pictures, labels, schedules, desktops, new items
+tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items, look, pages, texts
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)

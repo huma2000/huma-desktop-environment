@@ -458,7 +458,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   docks move to the page before it. A dock whose pages or desktops are gone still shows; with the
   gardens module off there are no pages and every dock shows. A dock that's put away gives back the
   space it reserved
-- [ ] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29)
+- [x] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29): an
+  item of its own (right-click a dock → *Add a start button*), pressing the Windows key
 
 ### v0.22: docks as taskbars
 - [ ] Running windows in a dock: filtered like a taskbar (visible, unowned, not tool windows, not

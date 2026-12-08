@@ -78,5 +78,7 @@
   <data name="DockPages" xml:space="preserve"><value>Páginas del escritorio</value></data>
   <data name="DockVirtualDesktops" xml:space="preserve"><value>Escritorios virtuales</value></data>
   <data name="DockShowsOnHint" xml:space="preserve"><value>No marques ninguno para mostrar el dock en todos.</value></data>
+  <data name="DockStart" xml:space="preserve"><value>Inicio</value></data>
+  <data name="DockAddStart" xml:space="preserve"><value>Añadir un botón de inicio</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>

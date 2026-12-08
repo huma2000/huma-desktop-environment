@@ -190,6 +190,16 @@ internal sealed class DockManager : IDisposable
         };
     }
 
+    /// <summary>What the start button does: opens Windows' Start, as the Windows key does.</summary>
+    public static HumaAction StartAction() => new() { Kind = HumaActionKind.Keys, Target = "Win", Title = Loc.Get("DockStart") };
+
+    /// <summary>A start button, first on the dock (where Start usually is).</summary>
+    public void AddStart(DockSettings dock)
+    {
+        dock.Items.Insert(0, new DockItem { Kind = DockItemKind.Start });
+        Changed(dock);
+    }
+
     public void AddSeparator(DockSettings dock)
     {
         dock.Items.Add(new DockItem { Kind = DockItemKind.Separator });

@@ -773,6 +773,8 @@ DOCKS = [
     ("DockPages", "Desktop pages", "Páginas del escritorio"),
     ("DockVirtualDesktops", "Virtual desktops", "Escritorios virtuales"),
     ("DockShowsOnHint", "Tick none to show the dock on all of them.", "No marques ninguno para mostrar el dock en todos."),
+    ("DockStart", "Start", "Inicio"),
+    ("DockAddStart", "Add a start button", "Añadir un botón de inicio"),
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 
