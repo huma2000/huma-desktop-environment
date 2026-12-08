@@ -79,7 +79,7 @@ public sealed class TaskbarReports : IDisposable
     private void Take()
     {
         if (_window is null) return;
-        _tray = FindWindow("Shell_TrayWnd", null);
+        _tray = TrayService.ExplorerTray(); // not HUMA's own window of that class
         if (_tray == IntPtr.Zero) return; // no Explorer taskbar: nobody to pass messages on to, nothing to take
         var current = GetProp(_tray, Property);
         if (current == _window.Handle) return;

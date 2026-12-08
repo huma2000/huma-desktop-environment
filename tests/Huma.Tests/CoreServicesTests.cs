@@ -184,4 +184,64 @@ public class CoreServicesTests
         Assert.Equal(@"Z:\Tools\tool.exe", Huma.Core.Native.JumpLists.ImplicitAppId(@"Z:\Tools\tool.exe")); // in no known folder
         Assert.Null(Huma.Core.Native.JumpLists.ImplicitAppId(null));
     }
+
+    /// <summary>What Shell_NotifyIcon sends the tray: the signature, the call, then NOTIFYICONDATA with 32-bit handles.</summary>
+    private static byte[] NotifyCall(uint call, int window, uint id, uint flags, string tip, uint version = 0, Guid guid = default)
+    {
+        var data = new byte[8 + 956];
+        BitConverter.GetBytes(Huma.Core.Native.TrayService.Signature).CopyTo(data, 0);
+        BitConverter.GetBytes(call).CopyTo(data, 4);
+        BitConverter.GetBytes(956).CopyTo(data, 8);
+        BitConverter.GetBytes(window).CopyTo(data, 12);
+        BitConverter.GetBytes(id).CopyTo(data, 16);
+        BitConverter.GetBytes(flags).CopyTo(data, 20);
+        BitConverter.GetBytes(0x8001u).CopyTo(data, 24);
+        BitConverter.GetBytes(0x10033).CopyTo(data, 28);
+        System.Text.Encoding.Unicode.GetBytes(tip).CopyTo(data, 32);
+        BitConverter.GetBytes(1u).CopyTo(data, 288); // state: hidden
+        BitConverter.GetBytes(1u).CopyTo(data, 292); // mask: hidden
+        BitConverter.GetBytes(version).CopyTo(data, 808);
+        guid.ToByteArray().CopyTo(data, 944);
+        return data;
+    }
+
+    [Fact]
+    public void Tray_calls_are_read_as_programs_send_them()
+    {
+        var guid = Guid.NewGuid();
+        var call = Huma.Core.Native.TrayService.ReadNotify(NotifyCall(1, 0x560F04, 7, 0x2F, "Downloads: 3", 4, guid))!;
+        Assert.Equal(1u, call.Message);
+        Assert.Equal((IntPtr)0x560F04, call.Window);
+        Assert.Equal(7u, call.Id);
+        Assert.Equal(0x2Fu, call.Flags);
+        Assert.Equal(0x8001u, call.CallbackMessage);
+        Assert.Equal((IntPtr)0x10033, call.Icon);
+        Assert.Equal("Downloads: 3", call.Tip);
+        Assert.Equal((1u, 1u), (call.State, call.StateMask));
+        Assert.Equal(4u, call.Version);
+        Assert.Equal(guid, call.Guid);
+
+        var wrong = NotifyCall(0, 1, 1, 0, "");
+        wrong[0] = 0;
+        Assert.Null(Huma.Core.Native.TrayService.ReadNotify(wrong)); // not the tray's data
+        Assert.Null(Huma.Core.Native.TrayService.ReadNotify(new byte[4]));
+    }
+
+    [Fact]
+    public void Icon_place_questions_are_read_and_clicks_packed_per_version()
+    {
+        var question = new byte[40];
+        BitConverter.GetBytes(Huma.Core.Native.TrayService.Signature).CopyTo(question, 0);
+        BitConverter.GetBytes(2u).CopyTo(question, 4);
+        BitConverter.GetBytes(0x1234).CopyTo(question, 16);
+        BitConverter.GetBytes(9u).CopyTo(question, 20);
+        var asked = Huma.Core.Native.TrayService.ReadIdentifier(question)!;
+        Assert.Equal((2u, (IntPtr)0x1234, 9u, Guid.Empty), (asked.Message, asked.Window, asked.Id, asked.Guid));
+
+        var icon = new Huma.Core.Native.NotificationIcon { Key = "k", Identity = "i", Id = 9, Version = 4 };
+        // Version 4: the place in wParam, the event and the icon's number in lParam.
+        Assert.Equal(((IntPtr)((200 << 16) | 100), (IntPtr)((9 << 16) | 0x202)), Huma.Core.Native.TrayService.Packed(icon, 0x202, 100, 200));
+        // Older: the number in wParam, the event in lParam.
+        Assert.Equal(((IntPtr)9, (IntPtr)0x202), Huma.Core.Native.TrayService.Packed(icon with { Version = 0 }, 0x202, 100, 200));
+    }
 }
