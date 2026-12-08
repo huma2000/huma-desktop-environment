@@ -6,6 +6,12 @@ namespace Docks.Models;
 public sealed class DocksConfig
 {
     public List<DockSettings> Docks { get; set; } = new();
+
+    /// <summary>
+    /// Programs' progress and badges shown on docks' open windows: HUMA receives what programs tell
+    /// Explorer's taskbar, and passes it on. Off unless chosen (see <c>TaskbarReports</c>).
+    /// </summary>
+    public bool AppReports { get; set; }
 }
 
 public enum DockEdge { Left, Top, Right, Bottom }

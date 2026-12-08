@@ -290,6 +290,7 @@ internal sealed class DockWindow : Window
         _pinnedRunning.Clear();
         _activeViews.Clear();
         _attentionViews.Clear();
+        _reportLayers.Clear();
         WindowPreview.CloseNow();
         ApplyLook(horizontal);
         _emptyHint = null;
@@ -441,6 +442,7 @@ internal sealed class DockWindow : Window
         var icon = item.Kind == DockItemKind.Start ? StartIcon(_dock.IconSize)
             : DockManager.TaskbarButtons.FirstOrDefault(b => b.Kind == item.Kind) is { Glyph: { } glyph } ? Glyph(glyph, _dock.IconSize)
             : ItemIcon(action);
+        icon = Face(icon, () => _pinnedRunning.GetValueOrDefault(item), running: false);
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -626,11 +628,14 @@ internal sealed class DockWindow : Window
             _runningStart = -1;
         }
         if (_emptyHint is not null) _emptyHint.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (groups.Count == 0) return true;
-
-        _runningStart = _items.Children.Count;
-        if (_dock.Items.Count > 0) _items.Children.Add(Separator(horizontal));
-        foreach (var group in groups) _items.Children.Add(RunningView(group, group.Windows.Any(w => w.Handle == foreground), horizontal));
+        _reportLayers.RemoveAll(l => l.Running);
+        if (groups.Count > 0)
+        {
+            _runningStart = _items.Children.Count;
+            if (_dock.Items.Count > 0) _items.Children.Add(Separator(horizontal));
+            foreach (var group in groups) _items.Children.Add(RunningView(group, group.Windows.Any(w => w.Handle == foreground), horizontal));
+        }
+        RefreshReports();
         return true;
     }
 
@@ -648,6 +653,7 @@ internal sealed class DockWindow : Window
         FrameworkElement icon = WindowApps.Icon(first.Handle, first.AppId, first.ProgramPath, size, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } image
             ? new Image { Source = image, Width = size, Height = size }
             : Glyph("\uE737", size); // a window
+        icon = Face(icon, () => group, running: true);
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -821,6 +827,82 @@ internal sealed class DockWindow : Window
             });
         }
         Add(menu, "DockNewWindow", () => DockManager.NewWindow(group));
+    }
+
+    // ------------------------------------------------------------ progress and badges
+
+    /// <summary>Over each icon that may have windows: a layer for their progress and badge, and whose windows they are.</summary>
+    private readonly List<(Grid Layer, Func<RunningGroup?> Group, bool Running)> _reportLayers = new();
+
+    private static readonly SolidColorBrush ProgressNormal = Frozen(Color.FromRgb(0x3C, 0xB3, 0x71)),
+        ProgressPaused = Frozen(Color.FromRgb(0xE8, 0xB5, 0x00)), ProgressError = Frozen(Color.FromRgb(0xE8, 0x11, 0x23)),
+        ProgressTrack = Frozen(Color.FromArgb(0x90, 0x20, 0x20, 0x20));
+
+    private static SolidColorBrush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>The icon with a layer over it for its windows' progress and badge (filled by <see cref="RefreshReports"/>).</summary>
+    private FrameworkElement Face(FrameworkElement icon, Func<RunningGroup?> group, bool running)
+    {
+        if (_dock.RunningWindows == DockWindows.None) return icon;
+        var layer = new Grid { IsHitTestVisible = false };
+        _reportLayers.Add((layer, group, running));
+        return new Grid { Children = { icon, layer } };
+    }
+
+    /// <summary>Programs' progress and badges drawn over their icons (nothing when not wanted).</summary>
+    public void RefreshReports()
+    {
+        var reports = _manager.Reports;
+        var size = _dock.IconSize;
+        foreach (var (layer, groupOf, _) in _reportLayers)
+        {
+            layer.Children.Clear();
+            if (reports is null || groupOf() is not { } group) continue;
+            // As on the taskbar: the first window with progress, the first with a badge.
+            var progress = group.Windows.Select(w => reports.Progress(w.Handle)).FirstOrDefault(p => p is not null);
+            var badge = group.Windows.Select(w => reports.Badge(w.Handle)).FirstOrDefault(b => b is not null);
+            if (progress is not null) layer.Children.Add(ProgressBar(progress, size));
+            if (badge is not null)
+                layer.Children.Add(new Image
+                {
+                    Source = badge, Width = Math.Round(size * 0.45), Height = Math.Round(size * 0.45),
+                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+                    Margin = new Thickness(0, 0, 0, progress is null ? 0 : ProgressHeight(size) + 1), // above the bar
+                });
+        }
+    }
+
+    private static double ProgressHeight(int size) => Math.Max(4, Math.Round(size / 9.0));
+
+    /// <summary>A bar along the icon's foot: how far, in the state's colour; one that pulses when the program can't tell.</summary>
+    private static FrameworkElement ProgressBar(TaskbarProgress progress, int size)
+    {
+        var height = ProgressHeight(size);
+        var full = size * 0.84;
+        var fill = new Border
+        {
+            CornerRadius = new CornerRadius(height / 2), HorizontalAlignment = HorizontalAlignment.Left,
+            Background = progress.State switch
+            {
+                TaskbarProgressState.Error => ProgressError, TaskbarProgressState.Paused => ProgressPaused, _ => ProgressNormal,
+            },
+            Width = progress.State == TaskbarProgressState.Indeterminate ? full : Math.Max(height, full * progress.Value),
+        };
+        if (progress.State == TaskbarProgressState.Indeterminate)
+            fill.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.3, 1, TimeSpan.FromSeconds(0.8))
+            {
+                AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
+            });
+        return new Border
+        {
+            Height = height, Width = full, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center,
+            CornerRadius = new CornerRadius(height / 2), Background = ProgressTrack, Child = fill,
+        };
     }
 
     /// <summary>The gap between an icon and its marks, in device-independent pixels.</summary>

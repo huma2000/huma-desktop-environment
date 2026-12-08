@@ -631,15 +631,20 @@ public class RunningWindowsTests
     }
 
     [Fact]
-    public void The_setting_is_kept_and_off_by_default()
+    public void The_settings_are_kept_and_off_by_default()
     {
         Assert.Equal(DockWindows.None, new DockSettings().RunningWindows);
+        Assert.True(new DockSettings().CombineWindows);
+        Assert.False(new DocksConfig().AppReports);
         var folder = Path.Combine(Path.GetTempPath(), "huma-tests", "running-" + Guid.NewGuid().ToString("N"));
         try
         {
             var store = new DocksStore(folder);
-            store.Save(new DocksConfig { Docks = { new DockSettings { RunningWindows = DockWindows.ThisScreenAndDesktop } } });
-            Assert.Equal(DockWindows.ThisScreenAndDesktop, store.Load().Docks[0].RunningWindows);
+            store.Save(new DocksConfig { AppReports = true, Docks = { new DockSettings { RunningWindows = DockWindows.ThisScreenAndDesktop, CombineWindows = false } } });
+            var loaded = store.Load();
+            Assert.Equal(DockWindows.ThisScreenAndDesktop, loaded.Docks[0].RunningWindows);
+            Assert.False(loaded.Docks[0].CombineWindows);
+            Assert.True(loaded.AppReports);
         }
         finally
         {

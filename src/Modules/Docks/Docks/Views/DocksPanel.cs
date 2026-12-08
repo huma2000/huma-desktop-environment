@@ -26,6 +26,12 @@ internal sealed class DocksPanel : ScrollViewer
         var add = new Button { Content = Loc.Get("DockAdd"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
         add.Click += (_, _) => _manager.AddDock();
         panel.Children.Add(add);
+        var reports = new CheckBox { Content = Loc.Get("DockAppReports"), IsChecked = _manager.Config.AppReports, Margin = new Thickness(0, 4, 0, 0) };
+        RoutedEventHandler reportsChanged = (_, _) => _manager.SetAppReports(reports.IsChecked == true);
+        reports.Checked += reportsChanged;
+        reports.Unchecked += reportsChanged;
+        panel.Children.Add(reports);
+        panel.Children.Add(new TextBlock { Text = Loc.Get("DockAppReportsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 8) });
         panel.Children.Add(_list);
 
         Fill();

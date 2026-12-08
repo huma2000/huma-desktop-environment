@@ -17,6 +17,8 @@ internal sealed class DockManager : IDisposable
     private List<Guid> _virtualDesktopIds = new();
     /// <summary>Open windows, followed only while a dock shows them.</summary>
     private WindowTracker? _tracker;
+    private TaskbarReports? _reports;
+    private bool _reportsPending;
     private readonly RunningApps _running = new();
     private bool _runningPending;
 
@@ -161,6 +163,53 @@ internal sealed class DockManager : IDisposable
             _tracker.Dispose();
             _tracker = null;
         }
+        FollowReports(needed && Config.AppReports);
+    }
+
+    /// <summary>Receives programs' progress and badges while some dock shows windows and they're wanted.</summary>
+    private void FollowReports(bool needed)
+    {
+        if (needed && _reports is null)
+        {
+            try
+            {
+                _reports = new TaskbarReports();
+                _reports.Changed += _ => ReportsChanged();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Receiving programs' progress and badges failed", ex);
+            }
+        }
+        else if (!needed && _reports is not null)
+        {
+            _reports.Dispose();
+            _reports = null;
+            ReportsChanged(); // what was shown goes
+        }
+    }
+
+    /// <summary>Programs' progress and badges for docks, when wanted.</summary>
+    public TaskbarReports? Reports => _reports;
+
+    /// <summary>Shows programs' progress and badges on docks, or stops.</summary>
+    public void SetAppReports(bool on)
+    {
+        Config.AppReports = on;
+        Save();
+        FollowWindows();
+    }
+
+    /// <summary>Progress can change many times a second: docks update once per burst.</summary>
+    private void ReportsChanged()
+    {
+        if (_reportsPending || Application.Current is not { } app) return;
+        _reportsPending = true;
+        app.Dispatcher.InvokeAsync(() =>
+        {
+            _reportsPending = false;
+            foreach (var window in _windows.Values) window.RefreshReports();
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void OnWindowChanged(TrackedWindow window) => RunningChanged();
@@ -539,6 +588,8 @@ internal sealed class DockManager : IDisposable
         _desktopsWatcher = null;
         _tracker?.Dispose();
         _tracker = null;
+        _reports?.Dispose();
+        _reports = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
     }
