@@ -493,10 +493,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   categories, pinned items and thumbnail buttons can't)
 
 ### v0.23: the notification area
-- [ ] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
+- [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
   right and double clicks, menus and balloon notifications forwarded to the app the same way
-  Explorer does
-- [ ] Works in both cases: **without Explorer's taskbar** HUMA is the tray (the window apps look
+  Explorer does (balloons: Explorer shows them as notifications while it runs; HUMA with v0.25)
+- [x] Works in both cases: **without Explorer's taskbar** HUMA is the tray (the window apps look
   for); **beside it** HUMA receives every message and passes it on to Explorer so both stay in step.
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
   already do this (ManagedShell, behind RetroBar and Cairo) are worth studying; check their
@@ -506,8 +506,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   as it's undocumented (done early, with v0.22)
 - [x] Jump lists' Recent and Frequent items in an app's menu on a dock (`IApplicationDocumentLists`;
   done early, with v0.22)
-- [ ] Hide, pin and order icons; an overflow menu
-- [ ] Runs in its own process if the spike shows it can take HUMA down with it
+- [x] Hide, pin and order icons; an overflow menu
+- [x] Runs in its own process if the spike shows it can take HUMA down with it: a thread of its own
+  is enough (programs never wait on HUMA's screen work; if HUMA stops, programs find Explorer's
+  tray, which kept every icon)
+- [x] Programs asking where their icon is (`Shell_NotifyIconGetRect`) get its place on the dock
 
 ### v0.24: system widgets
 - [ ] A small widget framework: widgets live in a dock, in a garden, or on their own on the desktop

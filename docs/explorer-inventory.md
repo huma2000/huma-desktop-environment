@@ -1,7 +1,7 @@
 # What HUMA needs Explorer for
 
 HUMA should depend on `explorer.exe` as little as possible (see the roadmap's principles). This
-is what it needs today (v0.22), what happens without it, and which version takes each part over.
+is what it needs today (v0.23), what happens without it, and which version takes each part over.
 Run HUMA with Explorer stopped to check it: `tools\without-explorer.ps1` (see below).
 
 "Needs Explorer" means the running Explorer process (the shell: desktop, taskbar, notification
@@ -18,7 +18,7 @@ the context menu) works without it.
 | Hiding icons (rolled-up gardens, tabs, pages, scrolling) | Moving icons to the parking spot below every monitor; the watchdog brings them back | Nothing hidden (the icons aren't shown either) | v0.30 (no parking needed) |
 | Gardens behind the icons | Windows parented to Explorer's desktop window (`Progman` / `WorkerW`) | Behind-icons gardens can't attach; they reattach when Explorer is back | v0.30 |
 | Frosted (blurred) backgrounds | The wallpaper per monitor from `IDesktopWallpaper`, a shell object | To check in the test mode: likely no wallpaper information, so no blur | v0.30 (HUMA draws the wallpaper) |
-| Tray icon and balloons | `Shell_NotifyIcon`, re-added on `TaskbarCreated` | No tray icon. Settings still open by starting `Huma.exe` again | v0.23, HUMA's notification area |
+| Tray icon and balloons | `Shell_NotifyIcon`, re-added on `TaskbarCreated` | With a dock's notification area (v0.23) the icon is on the dock; otherwise none. Settings still open by starting `Huma.exe` again | Done: HUMA's notification area (v0.23) |
 | "Peek" taskbar button | A taskbar button of an always-minimized window | No taskbar button; a dock showing open windows lists it (v0.22) | Done: docks as taskbars |
 | Entries in Windows' right-click menus ("Configure Jardines", "Always put files like this…", "Label") | Registry verbs Explorer shows | Not shown (they are Explorer's menus) | Gardens' own menus have the same entries |
 | The real context menu on garden items | `IContextMenu` from `shell32.dll`, in HUMA's process | Works; some shell extensions may expect Explorer | Nothing to replace |
@@ -36,6 +36,7 @@ the context menu) works without it.
 | Global shortcuts | `RegisterHotKey` | Work |
 | Start with Windows | The `Run` key, which **Explorer** runs at sign-in | Not started: a replacement shell must start HUMA itself (v0.31 study) |
 | Settings window, Command Palette extension | Ordinary windows; PowerToys runs on its own | Work |
+| Docks' notification area (v0.23) | A hidden window of the tray's class (`Shell_TrayWnd`) kept in front of Explorer's, where programs' `Shell_NotifyIcon` calls arrive; every message passed on to Explorer | Works: HUMA's window is the tray. Balloons aren't shown yet (Explorer shows them as notifications while it runs); appbar questions (`SHAppBarMessage`) go unanswered until HUMA is the taskbar (v0.25) |
 
 ## What only Explorer's taskbar receives
 
@@ -52,6 +53,36 @@ not to every window list, so docks (v0.22) can't show them all. Found out for v0
 | Jump list: Tasks and custom categories | Written by the program (`ICustomDestinationList`) to `%APPDATA%\Microsoft\Windows\Recent\CustomDestinations`, in an undocumented format | **Not reliably:** no API reads them back; the file format is undocumented and may change |
 | Jump list: items pinned by the user | Explorer's own data (`AutomaticDestinations`, undocumented) | **No** |
 | `TaskbarButtonCreated` (programs wait for it before calling `ITaskbarList3`) | Sent by Explorer's taskbar to each new window | Not needed while Explorer runs; once HUMA is the taskbar (v0.25 / v0.31) it must send it, as ManagedShell does |
+
+## How HUMA's notification area works (v0.23)
+
+Programs add, change and remove their icons with `Shell_NotifyIcon`, which sends `WM_COPYDATA` to
+the first top-level window of class `Shell_TrayWnd` it finds. The data is a signature
+(`0x34753423`), the call (`NIM_ADD` 0, `NIM_MODIFY` 1, `NIM_DELETE` 2, `NIM_SETFOCUS` 3,
+`NIM_SETVERSION` 4) and `NOTIFYICONDATA` with 32-bit window and icon handles (956 bytes, the
+same from 32- and 64-bit programs). `Shell_NotifyIconGetRect` asks the same window where an icon
+is (`WM_COPYDATA` 3), in two halves: its top-left corner, then its width and height.
+
+- **Beside Explorer.** HUMA keeps a hidden window of that class in front of Explorer's, checking
+  ten times a second (Explorer's taskbar comes forward when it's clicked), and as big and where
+  Explorer's is, for programs that read the taskbar's place from it. HUMA reads each call, then
+  passes it, and every other message the tray gets (appbars, `WM_COMMAND`, `WM_USER` messages), on
+  to Explorer and returns Explorer's answer. Explorer's taskbar keeps every icon, so nothing needs
+  undoing when HUMA stops: programs simply find Explorer's window first again. Started, HUMA sends
+  the `TaskbarCreated` broadcast, as Explorer does when it restarts, and programs add their icons
+  again (Explorer turns down the copies it has). When Explorer restarts, HUMA's window comes back in
+  front and asks again. ManagedShell (Apache 2.0) was studied for this; it takes Explorer's place
+  instead of standing beside it, and no code was copied.
+- **Clicks** go to the program the way Explorer sends them: `WM_MOUSEMOVE`, the button's down and
+  up, then `NIN_SELECT` or `WM_CONTEXTMENU` (version 3 and 4), `NIN_POPUPOPEN`/`NIN_POPUPCLOSE`
+  (version 4 programs that show their own popup); version 4 gets the place in `wParam` and the
+  event with the icon's number in `lParam`. HUMA lets the program come forward
+  (`AllowSetForegroundWindow`) to show its menu or window.
+- **Its own thread.** Programs wait for the tray's answer, so the window runs its own message loop:
+  HUMA busy on screen never keeps them waiting. A separate process isn't needed: if HUMA stops or
+  crashes its window goes, and programs find Explorer's, which has every icon.
+- **Not handled yet:** balloons (`NIF_INFO`) are shown by Explorer as notifications while it runs;
+  HUMA shows them once it's the taskbar (v0.25).
 
 ## Not HUMA's, but missed without Explorer
 
