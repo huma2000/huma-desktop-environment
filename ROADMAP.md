@@ -441,8 +441,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   or **float** above windows, autohide, or stay below windows like a garden. A reserving dock steps
   behind full-screen programs. A hidden dock is a 3-pixel strip at its edge (shrunk, never slid onto
   the next screen); on the taskbar's edge that strip sits just above the taskbar until v0.25 hides it
-- [ ] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
-  end; tabs can be dragged from one dock to another, as gardens' tabs already can
+- [x] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
+  end; tabs can be dragged from one dock to another, as gardens' tabs already can. Tabs are renamed
+  and deleted from their menu (a deleted tab's items move to the one before it); along a side edge
+  their names run along it
 - [ ] Items: programs, files, folders (opening as a stack or grid), separators, actions
 - [ ] The action editor (core, shared with the radial menu): pick a program, file, keys or command
 - [ ] Icon zoom near the pointer (optional), labels, themes, per-dock look, drag to reorder, drop

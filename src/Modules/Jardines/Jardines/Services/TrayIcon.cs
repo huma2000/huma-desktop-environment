@@ -133,13 +133,13 @@ public sealed class TrayIcon : IDisposable
         pages.Items.Add(new Separator());
         Add(pages, Loc.Get("NewPageMenu"), () =>
         {
-            var name = Views.InputDialog.Prompt(Loc.Get("NewPageTitle"), Loc.Get("PageNameLabel"), Loc.Format("PageNumber", _manager.Config.Pages.Count + 1));
+            var name = InputDialog.Prompt(Loc.Get("NewPageTitle"), Loc.Get("PageNameLabel"), Loc.Format("PageNumber", _manager.Config.Pages.Count + 1));
             if (!string.IsNullOrWhiteSpace(name)) _manager.SetPage(_manager.AddPage(name.Trim()));
         });
         Add(pages, Loc.Get("RenamePageMenu"), () =>
         {
             var page = _manager.Config.CurrentPage;
-            var name = Views.InputDialog.Prompt(Loc.Get("RenamePageTitle"), Loc.Get("PageNameLabel"), _manager.PageName(page));
+            var name = InputDialog.Prompt(Loc.Get("RenamePageTitle"), Loc.Get("PageNameLabel"), _manager.PageName(page));
             if (!string.IsNullOrWhiteSpace(name)) _manager.RenamePage(page, name.Trim());
         });
         if (_manager.Config.Pages.Count > 1)

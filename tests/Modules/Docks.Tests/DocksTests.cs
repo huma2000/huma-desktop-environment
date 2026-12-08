@@ -146,6 +146,93 @@ public class DocksTests
         }
     }
 
+    /// <summary>Deletes a test folder at the end.</summary>
+    private sealed class Cleanup(string folder) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    private static DockItem OpenItem(string path) => new() { Action = new HumaAction { Kind = HumaActionKind.Open, Target = path } };
+
+    private static string[] Names(DockSettings dock) => dock.Tabs.Select(t => t.Name).ToArray();
+
+    [Fact]
+    public void Tabs_hold_their_own_items_and_a_deleted_tab_gives_them_to_its_neighbour()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var manager = new DockManager(new DocksStore(folder));
+            var dock = new DockSettings();
+            manager.Config.Docks.Add(dock);
+            dock.Tabs[0].Name = "Apps";
+            manager.AddItems(dock, new[] { @"C:\app.exe" });
+
+            manager.AddTab(dock); // new and shown at once
+            Assert.Equal(1, dock.ActiveTab);
+            Assert.Empty(dock.Items);
+            manager.RenameTab(dock, 1, "  Games ");
+            manager.AddItems(dock, new[] { @"C:\game.exe" });
+            Assert.Equal(new[] { "Apps", "Games" }, Names(dock));
+            dock.Tabs.Add(new DockTab());
+            Assert.Equal("Tab 3", DockManager.TabName(dock, 2)); // no name of its own
+            dock.Tabs.RemoveAt(2);
+
+            manager.SwitchTab(dock, 0);
+            Assert.Equal(@"C:\app.exe", Assert.Single(dock.Items).Action!.Target);
+
+            manager.DeleteTab(dock, 0); // the first tab's items go to the next one
+            Assert.Equal(new[] { "Games" }, Names(dock));
+            Assert.Equal(new[] { @"C:\game.exe", @"C:\app.exe" }, dock.Items.Select(i => i.Action!.Target));
+            manager.DeleteTab(dock, 0); // the last tab stays
+            Assert.Single(dock.Tabs);
+
+            var saved = Assert.Single(new DocksStore(folder).Load().Docks);
+            Assert.Equal(("Games", 2), (saved.Tabs[0].Name, saved.Items.Count));
+        }
+        finally
+        {
+            try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public void A_tab_dragged_to_another_dock_moves_there_with_its_items()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var cleanup = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var left = new DockSettings { Tabs = { new DockTab { Name = "Work", Items = { OpenItem(@"C:\w.txt") } } } };
+        left.Tabs[0].Name = "Apps";
+        var right = new DockSettings();
+        right.Tabs[0].Name = "Games";
+        manager.Config.Docks.AddRange(new[] { left, right });
+
+        manager.MoveTab(left, 1, right, at: 0);
+        Assert.Equal(new[] { "Apps" }, Names(left));
+        Assert.Equal(new[] { "Work", "Games" }, Names(right));
+        Assert.Equal((0, @"C:\w.txt"), (right.ActiveTab, right.Items[0].Action!.Target)); // shown where it went
+
+        manager.MoveTab(right, 0, right, at: -1); // along the same dock: reordered
+        Assert.Equal(new[] { "Games", "Work" }, Names(right));
+        Assert.Equal(1, right.ActiveTab);
+
+        manager.MoveTab(left, 0, right); // its only tab: the dock keeps an empty one
+        Assert.Equal(new[] { "" }, Names(left));
+        Assert.Equal(new[] { "Games", "Work", "Apps" }, Names(right));
+    }
+
+    [Fact]
+    public void A_dock_always_has_a_tab_to_show()
+    {
+        var dock = new DockSettings { Tabs = new List<DockTab>(), ActiveTab = 5 };
+        Assert.Empty(dock.Items);
+        Assert.Equal((1, 0), (dock.Tabs.Count, dock.ActiveTab));
+    }
+
     [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {

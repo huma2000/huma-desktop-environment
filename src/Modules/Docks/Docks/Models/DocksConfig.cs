@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Docks.Models;
 
 /// <summary>Everything the Docks module keeps (docks.json in %APPDATA%\HUMA\Docks).</summary>
@@ -43,6 +45,33 @@ public sealed class DockSettings
 
     public DockMode Mode { get; set; } = DockMode.Float;
 
+    /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
+    public List<DockTab> Tabs { get; set; } = new() { new DockTab() };
+
+    /// <summary>The tab shown (an index into <see cref="Tabs"/>).</summary>
+    public int ActiveTab { get; set; }
+
+    /// <summary>The tab shown now.</summary>
+    [JsonIgnore]
+    public DockTab Current
+    {
+        get
+        {
+            if (Tabs.Count == 0) Tabs.Add(new DockTab());
+            ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
+            return Tabs[ActiveTab];
+        }
+    }
+
+    /// <summary>The items of the tab shown now.</summary>
+    [JsonIgnore]
+    public List<DockItem> Items => Current.Items;
+}
+
+/// <summary>One set of a dock's items, with a name for its tab.</summary>
+public sealed class DockTab
+{
+    public string Name { get; set; } = "";
     public List<DockItem> Items { get; set; } = new();
 }
 

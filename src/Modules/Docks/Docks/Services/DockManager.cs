@@ -90,6 +90,72 @@ internal sealed class DockManager : IDisposable
         Changed(dock);
     }
 
+    // ------------------------------------------------------------ tabs
+
+    public DockSettings? Find(string id) => Config.Docks.Find(d => d.Id == id);
+
+    /// <summary>The name a tab shows: its own, or "Tab 2".</summary>
+    public static string TabName(DockSettings dock, int index) =>
+        string.IsNullOrWhiteSpace(dock.Tabs[index].Name) ? Loc.Format("DockTabName", index + 1) : dock.Tabs[index].Name;
+
+    /// <summary>A new, empty tab at the end, shown at once.</summary>
+    public void AddTab(DockSettings dock)
+    {
+        dock.Tabs.Add(new DockTab());
+        dock.ActiveTab = dock.Tabs.Count - 1;
+        Changed(dock);
+    }
+
+    public void SwitchTab(DockSettings dock, int index)
+    {
+        if (index < 0 || index >= dock.Tabs.Count || index == dock.ActiveTab) return;
+        dock.ActiveTab = index;
+        Changed(dock);
+    }
+
+    public void RenameTab(DockSettings dock, int index, string name)
+    {
+        dock.Tabs[index].Name = name.Trim();
+        Changed(dock);
+    }
+
+    /// <summary>The tab a deleted tab's items move to: the one before it (the next one, for the first).</summary>
+    public static int MergeTarget(int index) => index == 0 ? 1 : index - 1;
+
+    /// <summary>Deletes a tab; its items move to the tab before it. The last tab can't be deleted.</summary>
+    public void DeleteTab(DockSettings dock, int index)
+    {
+        if (dock.Tabs.Count < 2) return;
+        var into = dock.Tabs[MergeTarget(index)];
+        into.Items.AddRange(dock.Tabs[index].Items);
+        dock.Tabs.RemoveAt(index);
+        dock.ActiveTab = dock.Tabs.IndexOf(into);
+        Changed(dock);
+    }
+
+    /// <summary>
+    /// Moves a tab, with its items, to <paramref name="to"/> at <paramref name="at"/> (-1: the end),
+    /// and shows it there. The same dock: the tabs are reordered. A dock left without tabs gets an
+    /// empty one.
+    /// </summary>
+    public void MoveTab(DockSettings from, int index, DockSettings to, int at = -1)
+    {
+        if (index < 0 || index >= from.Tabs.Count) return;
+        var tab = from.Tabs[index];
+        from.Tabs.RemoveAt(index);
+        if (from == to && at > index) at--;
+        if (at < 0 || at > to.Tabs.Count) at = to.Tabs.Count;
+        to.Tabs.Insert(at, tab);
+        to.ActiveTab = at;
+        if (from != to)
+        {
+            if (from.Tabs.Count == 0) from.Tabs.Add(new DockTab());
+            from.ActiveTab = Math.Clamp(from.ActiveTab > index ? from.ActiveTab - 1 : from.ActiveTab, 0, from.Tabs.Count - 1);
+            Changed(from);
+        }
+        Changed(to);
+    }
+
     /// <summary>The folder an item's file is in, with the file selected.</summary>
     public static void OpenLocation(DockItem item)
     {

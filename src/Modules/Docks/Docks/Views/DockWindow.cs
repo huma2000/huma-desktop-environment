@@ -199,13 +199,118 @@ internal sealed class DockWindow : Window
         _items.HorizontalAlignment = HorizontalAlignment.Center;
         _items.VerticalAlignment = VerticalAlignment.Center;
         _items.Children.Clear();
-        if (_dock.Items.Count == 0)
-        {
-            _items.Children.Add(EmptyHint());
-            return;
-        }
+        if (_dock.Items.Count == 0) _items.Children.Add(EmptyHint());
         foreach (var item in _dock.Items)
-            _items.Children.Add(item.Kind == DockItemKind.Separator ? Separator(horizontal) : ItemView(item));
+        {
+            var view = item.Kind == DockItemKind.Separator ? Separator(horizontal) : ItemView(item);
+            view.Tag = item; // where dropped files go is counted in items
+            _items.Children.Add(view);
+        }
+        if (_dock.Tabs.Count > 1)
+        {
+            _items.Children.Add(Separator(horizontal));
+            for (var i = 0; i < _dock.Tabs.Count; i++) _items.Children.Add(TabView(i, horizontal));
+        }
+    }
+
+    // ------------------------------------------------------------ tabs
+
+    /// <summary>What a dragged tab carries: "dock id|tab index".</summary>
+    private const string TabFormat = "HUMA.DockTab";
+
+    private sealed record TabTag(int Index);
+
+    private FrameworkElement TabView(int index, bool horizontal)
+    {
+        var text = new TextBlock
+        {
+            Text = DockManager.TabName(_dock, index), FontSize = 12, Margin = new Thickness(8, 3, 8, 3),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+        var view = new Border
+        {
+            CornerRadius = new CornerRadius(6), Margin = new Thickness(1), Child = text, Tag = new TabTag(index),
+            Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        if (!horizontal)
+        {
+            // Turned to run along a side edge. Its size is fixed first: otherwise WPF fits the
+            // label into the dock's narrow width before turning it, and cuts longer names.
+            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            view.Width = text.DesiredSize.Width;
+            view.Height = text.DesiredSize.Height;
+            view.LayoutTransform = new RotateTransform(_dock.Edge == DockEdge.Left ? -90 : 90);
+        }
+        if (index == _dock.ActiveTab) view.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+
+        Point? down = null;
+        view.MouseLeftButtonDown += (_, e) =>
+        {
+            down = e.GetPosition(this);
+            e.Handled = true;
+        };
+        view.MouseMove += (_, e) =>
+        {
+            if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+            var now = e.GetPosition(this);
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            down = null;
+            // Dragged: onto another dock (it moves there) or along this one (reordered).
+            DragDrop.DoDragDrop(view, new DataObject(TabFormat, $"{_dock.Id}|{index}"), DragDropEffects.Move);
+        };
+        view.MouseLeftButtonUp += (_, e) =>
+        {
+            if (down is null) return;
+            down = null;
+            e.Handled = true;
+            _manager.SwitchTab(_dock, index);
+        };
+        view.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OpenMenu(TabMenu(index));
+        };
+        return view;
+    }
+
+    private ContextMenu TabMenu(int index)
+    {
+        var menu = new ContextMenu { PlacementTarget = this };
+        Add(menu, "DockRenameTab", () =>
+        {
+            if (InputDialog.Prompt(Loc.Get("DockRenameTab"), Loc.Get("DockRenameTabPrompt"), DockManager.TabName(_dock, index)) is { } name
+                && !string.IsNullOrWhiteSpace(name))
+                _manager.RenameTab(_dock, index, name);
+        });
+        if (_dock.Tabs.Count > 1)
+        {
+            Add(menu, "DockDeleteTab", () =>
+            {
+                var into = DockManager.TabName(_dock, DockManager.MergeTarget(index));
+                if (_dock.Tabs[index].Items.Count == 0
+                    || MessageBox.Show(Loc.Format("DockConfirmDeleteTab", DockManager.TabName(_dock, index), into), Loc.Get("DocksHeading"),
+                        MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+                    _manager.DeleteTab(_dock, index);
+            });
+        }
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
+        return menu;
+    }
+
+    /// <summary>Where a tab dropped at <paramref name="p"/> goes among this dock's tabs (-1: the end).</summary>
+    private int TabInsertIndex(Point p)
+    {
+        var horizontal = _items.Orientation == Orientation.Horizontal;
+        foreach (FrameworkElement child in _items.Children)
+        {
+            if (child.Tag is not TabTag tab) continue;
+            var middle = child.TranslatePoint(new Point(child.ActualWidth / 2, child.ActualHeight / 2), _items);
+            if (horizontal ? p.X < middle.X : p.Y < middle.Y) return tab.Index;
+        }
+        return -1;
     }
 
     private FrameworkElement ItemView(DockItem item)
@@ -238,9 +343,9 @@ internal sealed class DockWindow : Window
             return new Image { Source = image, Width = size, Height = size };
         var glyph = action.Kind switch
         {
-            HumaActionKind.Keys => "",    // keyboard
-            HumaActionKind.Command => "", // lightning
-            _ => "",                      // document
+            HumaActionKind.Keys => "\uE765",    // keyboard
+            HumaActionKind.Command => "\uE945", // lightning
+            _ => "\uE8A5",                      // document
         };
         return Glyph(glyph, size);
     }
@@ -286,7 +391,7 @@ internal sealed class DockWindow : Window
         var view = new Border
         {
             Padding = new Thickness(4), CornerRadius = new CornerRadius(6), Background = Brushes.Transparent,
-            Child = Glyph("", _dock.IconSize), ToolTip = Loc.Get("DockEmptyHint"),
+            Child = Glyph("\uE710", _dock.IconSize), ToolTip = Loc.Get("DockEmptyHint"),
         };
         view.MouseLeftButtonUp += (_, e) =>
         {
@@ -315,6 +420,7 @@ internal sealed class DockWindow : Window
         var menu = new ContextMenu { PlacementTarget = this };
         Add(menu, "DockMenuAdd", PickItems);
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
+        Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
@@ -350,12 +456,20 @@ internal sealed class DockWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Link : DragDropEffects.None;
+        e.Effects = e.Data.GetDataPresent(TabFormat) ? DragDropEffects.Move
+            : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Link : DragDropEffects.None;
         e.Handled = true;
     }
 
     private void OnDrop(object sender, DragEventArgs e)
     {
+        if (e.Data.GetData(TabFormat) is string tab && tab.Split('|') is [var dockId, var number]
+            && _manager.Find(dockId) is { } from && int.TryParse(number, out var index))
+        {
+            _manager.MoveTab(from, index, _dock, TabInsertIndex(e.GetPosition(_items)));
+            e.Handled = true;
+            return;
+        }
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
         _manager.AddItems(_dock, paths, InsertIndex(e.GetPosition(_items)));
         e.Handled = true;
@@ -364,13 +478,14 @@ internal sealed class DockWindow : Window
     /// <summary>Where a drop at <paramref name="p"/> goes: before the first item whose middle is past it.</summary>
     private int InsertIndex(Point p)
     {
-        if (_dock.Items.Count == 0) return 0;
         var horizontal = _items.Orientation == Orientation.Horizontal;
-        for (var i = 0; i < _items.Children.Count; i++)
+        var index = 0;
+        foreach (FrameworkElement child in _items.Children)
         {
-            var child = (FrameworkElement)_items.Children[i];
+            if (child.Tag is not DockItem) continue;
             var middle = child.TranslatePoint(new Point(child.ActualWidth / 2, child.ActualHeight / 2), _items);
-            if (horizontal ? p.X < middle.X : p.Y < middle.Y) return i;
+            if (horizontal ? p.X < middle.X : p.Y < middle.Y) return index;
+            index++;
         }
         return _dock.Items.Count;
     }

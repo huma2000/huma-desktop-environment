@@ -13,5 +13,7 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HUMA to apply the change.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Restart HUMA</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
+  <data name="HumaOK" xml:space="preserve"><value>OK</value></data>
+  <data name="HumaCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
 </root>

@@ -671,6 +671,8 @@ HOST = [
     ("HumaRestartNeeded", "Restart HUMA to apply the change.", "Reinicia HUMA para aplicar el cambio."),
     ("HumaRestart", "Restart HUMA", "Reiniciar HUMA"),
     ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
+    ("HumaOK", "OK", "Aceptar"),
+    ("HumaCancel", "Cancel", "Cancelar"),
     ("HumaNoModules", "No module is on. Turn one on here and restart HUMA.", "No hay ningún módulo activado. Activa uno aquí y reinicia HUMA."),
 ]
 
@@ -715,6 +717,12 @@ DOCKS = [
     ("DockMenuSettings", "Dock settings…", "Configuración de los docks…"),
     ("DockMenuRemoveItem", "Remove from the dock", "Quitar del dock"),
     ("DockMenuOpenLocation", "Open file location", "Abrir la ubicación del archivo"),
+    ("DockTabName", "Tab {0}", "Pestaña {0}"),
+    ("DockNewTab", "New tab", "Nueva pestaña"),
+    ("DockRenameTab", "Rename tab…", "Cambiar el nombre de la pestaña…"),
+    ("DockRenameTabPrompt", "Name of the tab:", "Nombre de la pestaña:"),
+    ("DockDeleteTab", "Delete tab", "Eliminar la pestaña"),
+    ("DockConfirmDeleteTab", "Delete the tab \"{0}\"? What's on it moves to \"{1}\".", "¿Eliminar la pestaña «{0}»? Lo que contiene pasa a «{1}»."),
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 

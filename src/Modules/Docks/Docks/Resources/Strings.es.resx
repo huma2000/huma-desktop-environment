@@ -41,5 +41,11 @@
   <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los docks…</value></data>
   <data name="DockMenuRemoveItem" xml:space="preserve"><value>Quitar del dock</value></data>
   <data name="DockMenuOpenLocation" xml:space="preserve"><value>Abrir la ubicación del archivo</value></data>
+  <data name="DockTabName" xml:space="preserve"><value>Pestaña {0}</value></data>
+  <data name="DockNewTab" xml:space="preserve"><value>Nueva pestaña</value></data>
+  <data name="DockRenameTab" xml:space="preserve"><value>Cambiar el nombre de la pestaña…</value></data>
+  <data name="DockRenameTabPrompt" xml:space="preserve"><value>Nombre de la pestaña:</value></data>
+  <data name="DockDeleteTab" xml:space="preserve"><value>Eliminar la pestaña</value></data>
+  <data name="DockConfirmDeleteTab" xml:space="preserve"><value>¿Eliminar la pestaña «{0}»? Lo que contiene pasa a «{1}».</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>
