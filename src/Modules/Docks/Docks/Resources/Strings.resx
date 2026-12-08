@@ -34,6 +34,8 @@
   <data name="DockMode" xml:space="preserve"><value>Stays</value></data>
   <data name="DockModeFloat" xml:space="preserve"><value>Above windows</value></data>
   <data name="DockModeBelow" xml:space="preserve"><value>Below windows, on the desktop</value></data>
+  <data name="DockModeReserve" xml:space="preserve"><value>Above windows, keeping its edge clear (maximized windows stop at it)</value></data>
+  <data name="DockModeAutoHide" xml:space="preserve"><value>Hidden at the edge until the pointer reaches it</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Add a program or file…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Add a separator</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Dock settings…</value></data>

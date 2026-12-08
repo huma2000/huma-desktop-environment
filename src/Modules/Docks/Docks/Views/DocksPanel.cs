@@ -84,7 +84,8 @@ internal sealed class DocksPanel : ScrollViewer
 
         section.Children.Add(Row("DockMode", Combo(new (string, object?)[]
         {
-            (Loc.Get("DockModeFloat"), DockMode.Float), (Loc.Get("DockModeBelow"), DockMode.Below),
+            (Loc.Get("DockModeFloat"), DockMode.Float), (Loc.Get("DockModeReserve"), DockMode.Reserve),
+            (Loc.Get("DockModeAutoHide"), DockMode.AutoHide), (Loc.Get("DockModeBelow"), DockMode.Below),
         }, dock.Mode, v => dock.Mode = (DockMode)v!, dock)));
 
         var remove = new Button { Content = Loc.Get("DockRemove"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };

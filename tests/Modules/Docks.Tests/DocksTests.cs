@@ -57,6 +57,37 @@ public class DocksTests
     }
 
     [Fact]
+    public void A_reserving_dock_asks_for_its_whole_edge_and_keeps_its_depth()
+    {
+        var band = DockLayout.Band(Screen.Bounds, DockEdge.Left, 60);
+        Assert.Equal((0, 0, 60, 1080), (band.Left, band.Top, band.Right, band.Bottom));
+        band = DockLayout.Band(Screen.Bounds, DockEdge.Bottom, 60);
+        Assert.Equal((0, 1020, 1920, 1080), (band.Left, band.Top, band.Right, band.Bottom));
+
+        // Windows moved the bottom band up off the taskbar, and shrank it: 60 pixels deep again.
+        var moved = new RECT { Left = 0, Top = 1020, Right = 1920, Bottom = 1032 };
+        var fitted = DockLayout.Fit(moved, DockEdge.Bottom, 60);
+        Assert.Equal((972, 1032), (fitted.Top, fitted.Bottom));
+
+        // The dock goes inside its band, centered along it.
+        var dock = new DockSettings { Edge = DockEdge.Bottom };
+        var r = DockLayout.Place(fitted, dock, 400, 60);
+        Assert.Equal((760, 972, 1160, 1032), (r.Left, r.Top, r.Right, r.Bottom));
+    }
+
+    [Fact]
+    public void A_hidden_dock_is_a_strip_at_its_edge_that_stays_on_its_screen()
+    {
+        var shown = new RECT { Left = 760, Top = 972, Right = 1160, Bottom = 1032 };
+        var hidden = DockLayout.Hidden(shown, DockEdge.Bottom, 3);
+        Assert.Equal((1029, 1032), (hidden.Top, hidden.Bottom)); // a 3-pixel strip at the edge
+        Assert.Equal((760, 1160), (hidden.Left, hidden.Right));
+
+        hidden = DockLayout.Hidden(new RECT { Left = 0, Top = 100, Right = 60, Bottom = 500 }, DockEdge.Left, 3);
+        Assert.Equal((0, 3), (hidden.Left, hidden.Right)); // never onto a screen to the left
+    }
+
+    [Fact]
     public void Docks_are_kept_and_a_damaged_file_starts_empty()
     {
         var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));

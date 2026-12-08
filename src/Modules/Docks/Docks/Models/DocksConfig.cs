@@ -18,6 +18,10 @@ public enum DockMode
     Float,
     /// <summary>Below every window, on the desktop, like a garden.</summary>
     Below,
+    /// <summary>Above windows, and its edge of the screen is kept clear for it: maximized windows stop at it (an app bar).</summary>
+    Reserve,
+    /// <summary>Hidden at the edge, a thin strip showing, until the pointer (or a dragged file) reaches it.</summary>
+    AutoHide,
 }
 
 public sealed class DockSettings

@@ -29,6 +29,11 @@ internal sealed class DockWindow : Window
     private readonly StackPanel _items = new();
     private readonly Border _frame;
     private IntPtr _handle;
+    private AppBar? _appBar;
+    private bool _placing, _hidden = true, _fullScreenApp, _menuOpen;
+    /// <summary>How much of a hidden dock shows at the edge, in device-independent pixels.</summary>
+    private const int PeekPixels = 3;
+    private readonly System.Windows.Threading.DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
 
     public DockWindow(DockManager manager, DockSettings dock)
     {
@@ -52,11 +57,20 @@ internal sealed class DockWindow : Window
         };
         _frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
         _frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
-        _frame.MouseRightButtonUp += (_, e) => { DockMenu().IsOpen = true; e.Handled = true; };
+        _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
         Content = _frame;
 
         SourceInitialized += OnSourceInitialized;
         DragOver += OnDragOver;
+        DragEnter += OnDragEnter;
+        MouseEnter += OnMouseEnter;
+        MouseLeave += OnMouseLeave;
+        _hideTimer.Tick += (_, _) => HideNow();
+        Closed += (_, _) =>
+        {
+            _hideTimer.Stop();
+            _appBar?.Dispose(); // the space goes back to windows
+        };
         Drop += OnDrop;
         Build();
     }
@@ -64,6 +78,7 @@ internal sealed class DockWindow : Window
     /// <summary>The settings changed: the items, the look and the place again.</summary>
     public void Refresh()
     {
+        _hidden = _dock.Mode == DockMode.AutoHide && !IsMouseOver;
         Build();
         Place();
     }
@@ -84,6 +99,15 @@ internal sealed class DockWindow : Window
             case WM_MOUSEACTIVATE: // clicked: don't take the focus from the window the user works in
                 handled = true;
                 return MA_NOACTIVATE;
+            case var _ when msg == AppBar.CallbackMessage:
+                if ((int)wParam == AppBar.ABN_POSCHANGED) Dispatcher.InvokeAsync(Place);
+                else if ((int)wParam == AppBar.ABN_FULLSCREENAPP)
+                {
+                    // A program went full screen (a game, a video): the dock steps behind it.
+                    _fullScreenApp = lParam != IntPtr.Zero;
+                    Dispatcher.InvokeAsync(Place);
+                }
+                break;
             case WM_WINDOWPOSCHANGING when _dock.Mode == DockMode.Below:
                 // Below windows: whatever moves it in the stack, it goes back to the bottom.
                 var flags = (uint)Marshal.ReadInt32(lParam, IntPtr.Size * 2 + 16);
@@ -104,19 +128,66 @@ internal sealed class DockWindow : Window
     /// <summary>Puts the dock on its screen and edge, as long as its items need (or its share of the edge).</summary>
     public void Place()
     {
-        if (_handle == IntPtr.Zero) return;
-        var setup = DisplaySetup.Current();
-        var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
-        _frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var need = _frame.DesiredSize;
-        var horizontal = DockLayout.IsHorizontal(_dock.Edge);
-        var along = (int)Math.Ceiling((horizontal ? need.Width : need.Height) * monitor.Scale);
-        var across = (int)Math.Ceiling((horizontal ? need.Height : need.Width) * monitor.Scale);
-        var r = DockLayout.Place(monitor, _dock, along, across);
+        if (_handle == IntPtr.Zero || _placing) return;
+        _placing = true; // reserving space changes the work area, which asks every dock to place itself again
+        try
+        {
+            var setup = DisplaySetup.Current();
+            var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
+            _frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var need = _frame.DesiredSize;
+            var horizontal = DockLayout.IsHorizontal(_dock.Edge);
+            var along = (int)Math.Ceiling((horizontal ? need.Width : need.Height) * monitor.Scale);
+            var across = (int)Math.Ceiling((horizontal ? need.Height : need.Width) * monitor.Scale);
 
-        Topmost = _dock.Mode == DockMode.Float;
-        var after = _dock.Mode == DockMode.Float ? HWND_TOPMOST : HWND_BOTTOM;
-        NativeMethods.SetWindowPos(_handle, after, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
+            NativeMethods.RECT r;
+            if (_dock.Mode == DockMode.Reserve && (_appBar ??= new AppBar(_handle)).Reserve(monitor.Bounds, _dock.Edge, across) is { } band)
+                r = DockLayout.Place(band, _dock, along, across);
+            else
+            {
+                _appBar?.Release();
+                r = DockLayout.Place(monitor, _dock, along, across);
+                if (_dock.Mode == DockMode.AutoHide && _hidden)
+                    r = DockLayout.Hidden(r, _dock.Edge, Math.Max(2, (int)Math.Round(PeekPixels * monitor.Scale)));
+            }
+
+            var onTop = _dock.Mode != DockMode.Below && !_fullScreenApp;
+            Topmost = onTop;
+            NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
+            _appBar?.Moved();
+        }
+        finally
+        {
+            _placing = false;
+        }
+    }
+
+    // ------------------------------------------------------------ autohide
+
+    private void OnMouseEnter(object sender, MouseEventArgs e) => Reveal();
+
+    private void OnDragEnter(object sender, DragEventArgs e) => Reveal();
+
+    private void Reveal()
+    {
+        _hideTimer.Stop();
+        if (_dock.Mode != DockMode.AutoHide || !_hidden) return;
+        _hidden = false;
+        Place();
+    }
+
+    private void OnMouseLeave(object sender, MouseEventArgs e)
+    {
+        if (_dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+    }
+
+    /// <summary>The pointer left a while ago: hidden again, unless it came back or a menu of the dock is open.</summary>
+    private void HideNow()
+    {
+        _hideTimer.Stop();
+        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen) return;
+        _hidden = true;
+        Place();
     }
 
     // ------------------------------------------------------------ items
@@ -155,7 +226,7 @@ internal sealed class DockWindow : Window
         view.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
-            ItemMenu(item).IsOpen = true;
+            OpenMenu(ItemMenu(item));
         };
         return view;
     }
@@ -226,6 +297,18 @@ internal sealed class DockWindow : Window
     }
 
     // ------------------------------------------------------------ menus
+
+    /// <summary>Opens a menu of the dock; an autohide dock stays out while it's open.</summary>
+    private void OpenMenu(ContextMenu menu)
+    {
+        _menuOpen = true;
+        menu.Closed += (_, _) =>
+        {
+            _menuOpen = false;
+            if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+        };
+        menu.IsOpen = true;
+    }
 
     private ContextMenu DockMenu()
     {

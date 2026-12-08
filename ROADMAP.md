@@ -437,8 +437,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   (aligned at the start, center or end, with a length or "as long as its items"). The Docks module
   (`src/Modules/Docks`) starts with no docks: they're added in Settings → Docks. Items are dropped
   on a dock or picked from its menu; a dock never takes the focus
-- [ ] Either **reserve space** (an app bar: windows don't cover it, maximized windows stop at it)
-  or **float** above windows, autohide, or stay below windows like a garden
+- [x] Either **reserve space** (an app bar: windows don't cover it, maximized windows stop at it)
+  or **float** above windows, autohide, or stay below windows like a garden. A reserving dock steps
+  behind full-screen programs. A hidden dock is a 3-pixel strip at its edge (shrunk, never slid onto
+  the next screen); on the taskbar's edge that strip sits just above the taskbar until v0.25 hides it
 - [ ] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
   end; tabs can be dragged from one dock to another, as gardens' tabs already can
 - [ ] Items: programs, files, folders (opening as a stack or grid), separators, actions

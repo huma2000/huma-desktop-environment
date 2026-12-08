@@ -34,6 +34,8 @@
   <data name="DockMode" xml:space="preserve"><value>Se queda</value></data>
   <data name="DockModeFloat" xml:space="preserve"><value>Sobre las ventanas</value></data>
   <data name="DockModeBelow" xml:space="preserve"><value>Bajo las ventanas, en el escritorio</value></data>
+  <data name="DockModeReserve" xml:space="preserve"><value>Sobre las ventanas, con su borde reservado (las ventanas maximizadas se detienen en él)</value></data>
+  <data name="DockModeAutoHide" xml:space="preserve"><value>Oculto en el borde hasta que llega el puntero</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los docks…</value></data>

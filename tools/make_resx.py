@@ -708,6 +708,8 @@ DOCKS = [
     ("DockMode", "Stays", "Se queda"),
     ("DockModeFloat", "Above windows", "Sobre las ventanas"),
     ("DockModeBelow", "Below windows, on the desktop", "Bajo las ventanas, en el escritorio"),
+    ("DockModeReserve", "Above windows, keeping its edge clear (maximized windows stop at it)", "Sobre las ventanas, con su borde reservado (las ventanas maximizadas se detienen en él)"),
+    ("DockModeAutoHide", "Hidden at the edge until the pointer reaches it", "Oculto en el borde hasta que llega el puntero"),
     ("DockMenuAdd", "Add a program or file…", "Añadir un programa o archivo…"),
     ("DockAddSeparator", "Add a separator", "Añadir un separador"),
     ("DockMenuSettings", "Dock settings…", "Configuración de los docks…"),

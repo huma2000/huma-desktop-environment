@@ -14,9 +14,12 @@ internal static class DockLayout
     /// taskbar). <paramref name="contentLength"/> and <paramref name="thickness"/>: what its items
     /// need, in physical pixels, along the edge and across it. A dock never gets longer than the edge.
     /// </summary>
-    public static RECT Place(MonitorInfo monitor, DockSettings dock, int contentLength, int thickness)
+    public static RECT Place(MonitorInfo monitor, DockSettings dock, int contentLength, int thickness) =>
+        Place(monitor.Work, dock, contentLength, thickness);
+
+    /// <summary>The same within <paramref name="area"/> (a reserved band, say).</summary>
+    public static RECT Place(RECT area, DockSettings dock, int contentLength, int thickness)
     {
-        var area = monitor.Work;
         var horizontal = IsHorizontal(dock.Edge);
         var edgeLength = horizontal ? area.Width : area.Height;
         // A share of the edge, unless the items need more: they win, up to the whole edge.
@@ -38,6 +41,39 @@ internal static class DockLayout
             _ => Rect(area.Right - thickness, area.Top + start, thickness, length),
         };
     }
+
+    /// <summary>
+    /// The band to ask Windows to keep clear (an app bar): the whole edge of the screen,
+    /// <paramref name="thickness"/> deep. Windows then moves it off the taskbar and other app bars.
+    /// </summary>
+    public static RECT Band(RECT bounds, DockEdge edge, int thickness) => edge switch
+    {
+        DockEdge.Top => Rect(bounds.Left, bounds.Top, bounds.Width, thickness),
+        DockEdge.Bottom => Rect(bounds.Left, bounds.Bottom - thickness, bounds.Width, thickness),
+        DockEdge.Left => Rect(bounds.Left, bounds.Top, thickness, bounds.Height),
+        _ => Rect(bounds.Right - thickness, bounds.Top, thickness, bounds.Height),
+    };
+
+    /// <summary>After Windows moved a band (off the taskbar): <paramref name="thickness"/> deep again, from its outer side.</summary>
+    public static RECT Fit(RECT band, DockEdge edge, int thickness) => edge switch
+    {
+        DockEdge.Top => band with { Bottom = band.Top + thickness },
+        DockEdge.Bottom => band with { Top = band.Bottom - thickness },
+        DockEdge.Left => band with { Right = band.Left + thickness },
+        _ => band with { Left = band.Right - thickness },
+    };
+
+    /// <summary>
+    /// A hidden dock: only a <paramref name="peek"/>-pixel strip of it, along its edge. Shrunk
+    /// rather than moved past the edge, which would show it on a screen next to this one.
+    /// </summary>
+    public static RECT Hidden(RECT r, DockEdge edge, int peek) => edge switch
+    {
+        DockEdge.Top => r with { Bottom = r.Top + peek },
+        DockEdge.Bottom => r with { Top = r.Bottom - peek },
+        DockEdge.Left => r with { Right = r.Left + peek },
+        _ => r with { Left = r.Right - peek },
+    };
 
     private static RECT Rect(int x, int y, int width, int height) =>
         new() { Left = x, Top = y, Right = x + width, Bottom = y + height };
