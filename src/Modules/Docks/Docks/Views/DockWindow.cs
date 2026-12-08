@@ -90,9 +90,13 @@ internal sealed class DockWindow : Window
         MouseEnter += OnMouseEnter;
         MouseLeave += OnMouseLeave;
         _hideTimer.Tick += (_, _) => HideNow();
+        _manager.TrayChanged += OnTrayChanged;
         Closed += (_, _) =>
         {
             _hideTimer.Stop();
+            _manager.TrayChanged -= OnTrayChanged;
+            _trayArea?.Forget();
+            TrayOverflow.CloseNow();
             _appBar?.Dispose(); // the space goes back to windows
         };
         Drop += OnDrop;
@@ -225,6 +229,7 @@ internal sealed class DockWindow : Window
             Topmost = onTop;
             NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
             _appBar?.Moved();
+            if (_trayArea is { } tray) Dispatcher.InvokeAsync(tray.Publish, System.Windows.Threading.DispatcherPriority.Loaded);
         }
         finally
         {
@@ -271,7 +276,7 @@ internal sealed class DockWindow : Window
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || _attentionViews.Count > 0) return;
+        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || TrayOverflow.IsOpen || _attentionViews.Count > 0) return;
         _hidden = true;
         Place();
     }
@@ -291,13 +296,20 @@ internal sealed class DockWindow : Window
         _activeViews.Clear();
         _attentionViews.Clear();
         _reportLayers.Clear();
+        _trayArea?.Forget();
+        _trayArea = null;
         WindowPreview.CloseNow();
         ApplyLook(horizontal);
         _emptyHint = null;
         if (_dock.Items.Count == 0) _items.Children.Add(_emptyHint = EmptyHint());
         foreach (var item in _dock.Items)
         {
-            var view = item.Kind == DockItemKind.Separator ? Separator(horizontal) : ItemView(item);
+            var view = item.Kind switch
+            {
+                DockItemKind.Separator => Separator(horizontal),
+                DockItemKind.NotificationArea => TrayView(item),
+                _ => ItemView(item),
+            };
             view.Tag = item; // where dropped files go is counted in items
             _items.Children.Add(view);
         }
@@ -851,6 +863,34 @@ internal sealed class DockWindow : Window
         Add(menu, "DockNewWindow", () => DockManager.NewWindow(group));
     }
 
+    // ------------------------------------------------------------ the notification area
+
+    private TrayArea? _trayArea;
+
+    /// <summary>The notification area: programs' icons; right-click around them for the item's menu.</summary>
+    private FrameworkElement TrayView(DockItem item)
+    {
+        _trayArea = new TrayArea(_manager, _dock, _text, _hover, menu =>
+        {
+            OpenMenu(menu);
+            return true;
+        });
+        var view = new Border { Padding = new Thickness(2, 0, 2, 0), Background = Brushes.Transparent, Child = _trayArea, Tag = item };
+        view.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OpenMenu(ItemMenu(item));
+        };
+        return view;
+    }
+
+    private void OnTrayChanged()
+    {
+        if (_trayArea is not { } tray) return;
+        tray.Refresh();
+        if (tray.CountChanged) Place(); // more or fewer icons: the dock's length changes
+    }
+
     // ------------------------------------------------------------ progress and badges
 
     /// <summary>Over each icon that may have windows: a layer for their progress and badge, and whose windows they are.</summary>
@@ -1080,7 +1120,9 @@ internal sealed class DockWindow : Window
         Add(menu, "DockMenuAddAction", AddAction);
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
         if (!_dock.Items.Any(i => i.Kind == DockItemKind.Start)) Add(menu, "DockAddStart", () => _manager.AddStart(_dock));
-        var missing = DockManager.TaskbarButtons.Where(b => !_dock.Items.Any(i => i.Kind == b.Kind)).ToList();
+        var missing = DockManager.TaskbarButtons.Select(b => (Kind: b.Kind, Name: b.Name))
+            .Append((Kind: DockItemKind.NotificationArea, Name: "DockNotificationArea"))
+            .Where(b => !_dock.Items.Any(i => i.Kind == b.Kind)).ToList();
         if (missing.Count > 0)
         {
             var buttons = new MenuItem { Header = Loc.Get("DockAddTaskbarButton") };

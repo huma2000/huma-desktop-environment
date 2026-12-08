@@ -164,7 +164,120 @@ internal sealed class DockManager : IDisposable
             _tracker = null;
         }
         FollowReports(needed && Config.AppReports);
+        FollowTray();
     }
+
+    // ------------------------------------------------------------ the notification area
+
+    private TrayService? _tray;
+
+    /// <summary>Programs' notification-area icons, while some dock shows them.</summary>
+    public TrayService? Tray => _tray;
+
+    /// <summary>The icons, their places or their order changed.</summary>
+    public event Action? TrayChanged;
+
+    /// <summary>Receives programs' icons while some dock has a notification area; stops otherwise.</summary>
+    private void FollowTray()
+    {
+        var needed = Config.Docks.Any(d => d.Tabs.Any(t => t.Items.Any(i => i.Kind == DockItemKind.NotificationArea)));
+        if (needed && _tray is null)
+        {
+            try
+            {
+                _tray = new TrayService();
+                if (!_tray.Running)
+                {
+                    _tray.Dispose();
+                    _tray = null;
+                    return;
+                }
+                _tray.IconRect = key => _trayRects.TryGetValue(key, out var r) ? r : null;
+                _tray.Changed += () => TrayChanged?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("HUMA's notification area couldn't start", ex);
+                _tray = null;
+            }
+        }
+        else if (!needed && _tray is not null)
+        {
+            _tray.Dispose();
+            _tray = null;
+            _trayRects.Clear();
+            TrayChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Where docks show icons now (screen pixels), for programs that ask: read on the tray's thread.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, NativeMethods.RECT> _trayRects = new();
+
+    /// <summary>A dock shows an icon there now (null: not any more).</summary>
+    public void TrayIconAt(string key, NativeMethods.RECT? rect)
+    {
+        if (rect is { } r) _trayRects[key] = r;
+        else _trayRects.TryRemove(key, out _);
+    }
+
+    /// <summary>Where an icon goes: as set, else the overflow.</summary>
+    public TrayPlace PlaceOf(NotificationIcon icon) =>
+        Config.TrayIcons.FirstOrDefault(s => s.Identity == icon.Identity)?.Place ?? TrayPlace.Overflow;
+
+    /// <summary>The icons that go <paramref name="place"/>: shown ones in their set order, then the rest as they came.</summary>
+    public IReadOnlyList<NotificationIcon> TrayIcons(TrayPlace place)
+    {
+        if (_tray is null) return Array.Empty<NotificationIcon>();
+        var order = Config.TrayIcons.Select(s => s.Identity).ToList();
+        return _tray.Icons.Where(i => !i.Hidden && PlaceOf(i) == place)
+            .OrderBy(i => order.IndexOf(i.Identity) is var at and >= 0 ? at : int.MaxValue).ThenBy(i => i.Order).ToList();
+    }
+
+    /// <summary>Puts an icon on docks, in the overflow, or nowhere.</summary>
+    public void SetTrayPlace(NotificationIcon icon, TrayPlace place)
+    {
+        var setting = TraySetting(icon);
+        setting.Place = place;
+        if (place == TrayPlace.Shown)
+        {
+            // Newly shown icons go last among the shown ones.
+            Config.TrayIcons.Remove(setting);
+            Config.TrayIcons.Add(setting);
+        }
+        Save();
+        TrayChanged?.Invoke();
+    }
+
+    /// <summary>Moves a shown icon one place earlier (-1) or later (+1) among the shown ones.</summary>
+    public void MoveTrayIcon(NotificationIcon icon, int by)
+    {
+        var shown = TrayIcons(TrayPlace.Shown).ToList();
+        var at = shown.FindIndex(i => i.Identity == icon.Identity);
+        var to = at + by;
+        if (at < 0 || to < 0 || to >= shown.Count) return;
+        (shown[at], shown[to]) = (shown[to], shown[at]);
+        // The shown ones first, in their new order; the others keep theirs.
+        var settings = shown.Select(TraySetting).ToList();
+        Config.TrayIcons = settings.Concat(Config.TrayIcons.Where(s => !settings.Contains(s))).ToList();
+        Save();
+        TrayChanged?.Invoke();
+    }
+
+    private TrayIconSetting TraySetting(NotificationIcon icon)
+    {
+        var setting = Config.TrayIcons.FirstOrDefault(s => s.Identity == icon.Identity);
+        if (setting is null)
+        {
+            setting = new TrayIconSetting { Identity = icon.Identity, Place = TrayPlace.Overflow };
+            Config.TrayIcons.Add(setting);
+        }
+        setting.Name = TrayName(icon);
+        return setting;
+    }
+
+    /// <summary>What to call an icon: its program's name, else its tip.</summary>
+    public static string TrayName(NotificationIcon icon) =>
+        icon.Program is { } program ? WindowApps.Name(null, program) : icon.Tip;
 
     /// <summary>Receives programs' progress and badges while some dock shows windows and they're wanted.</summary>
     private void FollowReports(bool needed)
@@ -467,6 +580,12 @@ internal sealed class DockManager : IDisposable
     {
         var item = new DockItem { Kind = kind };
         if (kind == DockItemKind.ShowDesktop) dock.Items.Add(item);
+        else if (kind == DockItemKind.NotificationArea)
+        {
+            // At the end, as on the taskbar, before Show desktop if it's there.
+            var desktop = dock.Items.FindIndex(i => i.Kind == DockItemKind.ShowDesktop);
+            dock.Items.Insert(desktop >= 0 ? desktop : dock.Items.Count, item);
+        }
         else
         {
             // After Start and the taskbar buttons already there, in the taskbar's order.
@@ -609,6 +728,8 @@ internal sealed class DockManager : IDisposable
         _tracker = null;
         _reports?.Dispose();
         _reports = null;
+        _tray?.Dispose();
+        _tray = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
     }

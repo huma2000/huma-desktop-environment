@@ -12,6 +12,32 @@ public sealed class DocksConfig
     /// Explorer's taskbar, and passes it on. Off unless chosen (see <c>TaskbarReports</c>).
     /// </summary>
     public bool AppReports { get; set; }
+
+    /// <summary>
+    /// Where notification-area icons go, by their identity (see <c>NotificationIcon.Identity</c>);
+    /// shown ones in this order. Icons not listed go to the overflow, as on Windows' taskbar.
+    /// </summary>
+    public List<TrayIconSetting> TrayIcons { get; set; } = new();
+}
+
+/// <summary>Where a notification-area icon goes on docks.</summary>
+public enum TrayPlace
+{
+    /// <summary>In the overflow, opened from the chevron.</summary>
+    Overflow,
+    /// <summary>On the dock.</summary>
+    Shown,
+    /// <summary>Nowhere on docks (Explorer's taskbar keeps it).</summary>
+    Hidden,
+}
+
+/// <summary>A notification-area icon's place, and (from the list's order) its order.</summary>
+public sealed class TrayIconSetting
+{
+    public string Identity { get; set; } = "";
+    public TrayPlace Place { get; set; }
+    /// <summary>What it was called when last seen (its program's name), for the settings page.</summary>
+    public string? Name { get; set; }
 }
 
 public enum DockEdge { Left, Top, Right, Bottom }
@@ -134,9 +160,10 @@ public sealed class DockTab
 
 /// <summary>
 /// What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.29).
-/// Search, TaskView, Widgets, ShowDesktop: the taskbar's buttons of those names.
+/// Search, TaskView, Widgets, ShowDesktop: the taskbar's buttons of those names. NotificationArea:
+/// programs' icons (the system tray).
 /// </summary>
-public enum DockItemKind { Action, Separator, Start, Search, TaskView, Widgets, ShowDesktop }
+public enum DockItemKind { Action, Separator, Start, Search, TaskView, Widgets, ShowDesktop, NotificationArea }
 
 /// <summary>One thing on a dock: something to click (an action) or a separator.</summary>
 public sealed class DockItem

@@ -126,6 +126,14 @@
   <data name="DockAddStart" xml:space="preserve"><value>Añadir un botón de inicio</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Añadir un botón de la barra de tareas</value></data>
   <data name="DockSearch" xml:space="preserve"><value>Buscar</value></data>
+  <data name="DockNotificationArea" xml:space="preserve"><value>Área de notificación</value></data>
+  <data name="DockTrayMore" xml:space="preserve"><value>Más iconos</value></data>
+  <data name="DockTrayUnavailable" xml:space="preserve"><value>Sin área de notificación</value></data>
+  <data name="DockTrayShown" xml:space="preserve"><value>Mostrar en el dock</value></data>
+  <data name="DockTrayOverflow" xml:space="preserve"><value>Dejar en el desbordamiento</value></data>
+  <data name="DockTrayHidden" xml:space="preserve"><value>Ocultar en los docks</value></data>
+  <data name="DockTrayEarlier" xml:space="preserve"><value>Mover antes</value></data>
+  <data name="DockTrayLater" xml:space="preserve"><value>Mover después</value></data>
   <data name="DockTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
   <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
   <data name="DockShowDesktop" xml:space="preserve"><value>Mostrar el escritorio</value></data>

@@ -126,6 +126,14 @@
   <data name="DockAddStart" xml:space="preserve"><value>Add a start button</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Add a taskbar button</value></data>
   <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="DockNotificationArea" xml:space="preserve"><value>Notification area</value></data>
+  <data name="DockTrayMore" xml:space="preserve"><value>More icons</value></data>
+  <data name="DockTrayUnavailable" xml:space="preserve"><value>No notification area</value></data>
+  <data name="DockTrayShown" xml:space="preserve"><value>Show on the dock</value></data>
+  <data name="DockTrayOverflow" xml:space="preserve"><value>Keep in the overflow</value></data>
+  <data name="DockTrayHidden" xml:space="preserve"><value>Hide on docks</value></data>
+  <data name="DockTrayEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="DockTrayLater" xml:space="preserve"><value>Move later</value></data>
   <data name="DockTaskView" xml:space="preserve"><value>Task view</value></data>
   <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
   <data name="DockShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
