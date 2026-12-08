@@ -322,18 +322,221 @@ the palette's settings give their shortcuts); Jardines reads these and never cha
   - Set from the garden menu (*New items land here*), Settings → *Gardens*, or the setup wizard
     (*Also a "New on the desktop" garden*)
 
+## Plan: HUMA Desktop Environment (preliminary)
+
+Jardines grows into **HUMA Desktop Environment**: a set of desktop modules for Windows, with gardens
+(Jardines) as one module among docks and taskbars, the notification area, widgets, a radial menu,
+a Start menu and PowerToys' Command Palette. It relies on Explorer as little as possible, and replacing
+Explorer may be explored later. This is a first outline to agree on scope and order, not a
+commitment. Versions stay 0.x until all of it is done, so v1.0 moves to the end of this plan.
+
+Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial launchers
+(RadialDeck, Radial Menu, Splat). HUMA makes its own design, names and look; it doesn't copy theirs.
+
+### Principles
+- **Memory first:** each module has a memory budget, measured in every release (working set and
+  private bytes, idle and in use), next to the overall budget. A module that is turned off isn't
+  loaded at all. Prefer event-driven work (WinEvent hooks, shell hook messages, registry and file
+  notifications) to polling. Share one icon cache, one window tracker and one timer. Let go of what
+  isn't on screen (as `MemoryTrim` and the picture cache already do)
+- **One process, separate modules:** one host process shares the .NET runtime and WPF, which is
+  where most of the memory goes. A second process would roughly double that, so only a part that
+  could take the rest down (the tray host, maybe) gets one, and only if a test shows it needs it.
+  Each module is its own assembly against a small contract: start, stop, its settings pages, its
+  settings section, the actions it offers
+- **One settings window:** sections for each module (plus General, Shortcuts, Backups), each
+  module turned on or off there. One theme, one language, one shortcut registry (with the
+  conflict checks the Shortcuts tab already has), one backup of everything
+- **Shared building blocks before features:** docks, the radial menu, widgets and the palette all
+  launch things, so they share one **action** model (open a program, file, folder or address;
+  send keys; run a command or script; a system action such as lock, sleep or volume; a module
+  action such as peek, show a garden or switch page; a Command Palette command)
+- **As little Explorer as possible:** "Explorer" here means the `explorer.exe` process (the
+  taskbar, Start, the desktop's icons, the tray). Windows' shell libraries (`shell32`: icons, file
+  menus, file operations, thumbnails) work without it and stay in use. Every new module works the
+  same whether `explorer.exe` runs or not, and each release says what still needs it. While
+  Explorer runs, whatever of it HUMA hides always comes back when HUMA closes or crashes (the
+  watchdog already does this for icons)
+
+### Order, and why
+1. **The module host** comes first: everything else plugs into it.
+2. **Docks**, then **docks as taskbars**, the **notification area** and the **system widgets**
+   (clock, volume, network, battery): together they cover everything the Windows taskbar does, so
+   it can be hidden (v0.25). That is the biggest step away from Explorer, and the dock builds the
+   action model and window tracker the later modules use.
+3. **The radial menu** next: a small module once actions exist.
+4. **More widgets** and **the Command Palette everywhere**, which tie the modules together.
+5. **HUMA's own Start menu**: until then the docks' start button opens Windows' Start. It comes
+   after the palette work so it can reuse that search, and before the study of running without
+   Explorer, because Windows' Start needs Explorer.
+6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
+   **without Explorer at all**.
+
+### v0.20: the module host (no new features)
+- [ ] Measure the memory baseline: Jardines today, idle and busy, on one screen and on several
+- [ ] Rename to HUMA Desktop Environment: program, installer, Start menu entry, settings folder
+  (moved over from `%APPDATA%\Jardines` without losing anything, with the old one kept as a backup),
+  the shell menu entries and the Command Palette extension; gardens keep the name Jardines inside it
+- [ ] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
+  logging, watchdog, backups) and **Jardines** (everything gardens do today)
+- [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
+  the config file
+- [ ] Central settings window: a navigation list with General, then one section per module, then
+  Shortcuts and Backups; the Gardens tabs move in as they are
+- [ ] Shared services taken out of Jardines: icon cache, a window tracker (top-level windows, their
+  app, monitor and virtual desktop, from WinEvent hooks), the action model and its editor
+- [ ] An inventory of what needs `explorer.exe` today, and a test mode that runs HUMA with Explorer
+  stopped, to see what breaks
+- [ ] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
+  taskbar runs and when it doesn't (v0.23), an app bar beside the Windows taskbar, hiding the Windows
+  taskbar cleanly on Windows 11, and a no-activate radial menu that still sends keys to the window
+  underneath
+
+### v0.21: docks
+- [ ] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
+  (aligned at the start, center or end, with a length or "as long as its items")
+- [ ] Either **reserve space** (an app bar: windows don't cover it, maximized windows stop at it)
+  or **float** above windows, autohide, or stay below windows like a garden
+- [ ] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
+  end; tabs can be dragged from one dock to another, as gardens' tabs already can
+- [ ] Items: programs, files, folders (opening as a stack or grid), separators, actions
+- [ ] Icon zoom near the pointer (optional), labels, themes, per-dock look, drag to reorder, drop
+  files on an item to open them with it
+- [ ] Per monitor, per desktop page and per virtual desktop, like gardens
+- [ ] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29)
+
+### v0.22: docks as taskbars
+- [ ] Running windows in a dock: filtered like a taskbar (visible, unowned, not tool windows, not
+  cloaked), grouped by app (AppUserModelID), with the window's own icon
+- [ ] Pinned and running together (a pinned app shows it's running), only this screen's or this
+  virtual desktop's windows, or all of them
+- [ ] Live window previews with DWM thumbnails (drawn by Windows, no copies in HUMA's memory); a
+  window menu (restore, move, close); middle-click for a new window; attention flashing from the
+  shell hook
+- [ ] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
+  find out which can be received by HUMA instead (as the tray can, v0.23), and list in the docs what
+  can't
+
+### v0.23: the notification area
+- [ ] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
+  right and double clicks, menus and balloon notifications forwarded to the app the same way
+  Explorer does
+- [ ] Works in both cases: **without Explorer's taskbar** HUMA is the tray (the window apps look
+  for); **beside it** HUMA receives every message and passes it on to Explorer so both stay in step.
+  The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
+  already do this (ManagedShell, behind RetroBar and Cairo) are worth studying; check their
+  licenses before reusing any code
+- [ ] Hide, pin and order icons; an overflow menu
+- [ ] Runs in its own process if the spike shows it can take HUMA down with it
+
+### v0.24: system widgets
+- [ ] A small widget framework: widgets live in a dock, in a garden, or on their own on the desktop
+- [ ] One shared clock tick, updates only while visible, paused while a full-screen app or game runs
+  and in battery saver
+- [ ] The widgets the Windows taskbar has: **clock** (several time zones) with a **calendar** month
+  view, **volume** (Core Audio: devices, per-app levels), **network** (connection, and use per
+  adapter from the interface counters), **battery**; plus **CPU, memory and disk**
+
+### v0.25: no Windows taskbar needed
+- [ ] Optional, per screen: hide the Windows taskbar when a dock takes over, and always bring it
+  back on exit, crash (watchdog) or uninstall
+- [ ] Win+number, Win+T and Win+B go to HUMA's docks, where Windows allows it; the Windows key
+  still opens Windows' Start (until v0.29)
+- [ ] Each Windows 11 update can change the taskbar, so this stays an option, off by default, and
+  is checked against every new Windows build
+
+### v0.26: radial menu
+- [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,
+  or a mouse gesture, using the desktop mouse hook made global; a pen button on tablets
+- [ ] Slices with icons and labels; a center action; nested rings for submenus; flick to choose
+  without waiting for the menu to draw
+- [ ] Never takes focus (`WS_EX_NOACTIVATE`), so keys it sends reach the window it opened over
+- [ ] Any action; edited by dragging items in, as in the docks
+- [ ] Looks: size, ring count, opacity, blur, theme colors, icon size
+- [ ] **Per program:** profiles by foreground program, with a fallback menu
+- [ ] Recent and frequent items, a clipboard ring, window actions (snap, minimize, always on top,
+  move to another screen or virtual desktop); import and export of menus
+- [ ] Limitation to note: it can't send keys to programs running as administrator unless HUMA gets
+  `uiAccess`, which needs a signed program (v1.0)
+
+### v0.27: more widgets
+- [ ] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
+  Windows' calendar if Windows allows it without a packaged app, otherwise in v1.0), notes, a timer
+  and stopwatch, a folder or recent-files list, weather (opt-in, a service without an account,
+  sending nothing but the place the user chooses)
+- [ ] Widget layouts saved with desktop pages and snapshots
+
+### v0.28: the Command Palette everywhere
+- [ ] The extension (v0.18) grows to cover every module: run any action, open a dock tab, a radial
+  menu, a widget or a settings section, switch page or virtual desktop
+- [ ] The palette as an action: a dock's start button, a radial slice or a hotkey opens it on a
+  given page or query
+- [ ] Docks, radial menus and widgets show up in its results; without PowerToys, HUMA's own search
+  does the same, as it does for gardens now
+
+### v0.29: Start menu
+A list of the installed apps, and nothing else: no pinned apps, no recently used apps, no
+recommendations.
+- [ ] **The apps:** the classic programs and the packaged (Store) apps, read from Windows' Apps
+  folder (`shell:AppsFolder`, through the shell libraries, without `explorer.exe`), with their own
+  icons. The Start menu's folders stay folders and open in place. An app installed since it was
+  last opened is marked *New*; one Windows is still installing is marked *Install*. An app's menu
+  has *Open file location* and *Uninstall*
+- [ ] **Two orders:**
+  - **Alphabetical:** an *All* heading, then a heading per letter (`#` for names starting with a
+    number or symbol, then A to Z), each followed by its apps
+  - **User defined:** the user's own order, arranged by dragging; newly installed apps are added at
+    the end, marked *New*, until they are moved
+- [ ] **Two views**, chosen from a *View: List / Grid* menu at the top right:
+  - **List:** one app per row, its icon and name, with *New* or *Install* under the name
+  - **Grid:** icons in rows that fill the width, with the name under each (two lines at most, then
+    cut short with "…") and *New* or *Install* under it
+- [ ] **Search** as you type: apps first, then settings, files and actions (HUMA's own search, or
+  the Command Palette's results when it's there)
+- [ ] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
+  (with Windows' own confirmation when something is unsaved), the user's picture, and shortcuts to
+  Windows settings, the file manager and HUMA's settings
+- [ ] Opens from the **Windows key** (a press on its own; Win+key shortcuts still reach Windows),
+  a dock's start button, a radial slice or a hotkey; it appears next to the button that opened it,
+  on any screen edge
+- [ ] Size, look and theme like the docks
+- [ ] Built when opened and released soon after it closes (or kept ready, a setting), so it costs
+  next to nothing while closed
+- [ ] Windows' Start stays one setting away, and is what the Windows key opens while HUMA's Start
+  is off
+- [ ] Later, to explore: more orders and views
+
+### v0.30: HUMA's own desktop
+- [ ] The desktop drawn by HUMA: wallpaper, gardens and loose items (the "Drawn by Jardines" style
+  for everything), so nothing moves or parks Explorer's desktop icons any more
+- [ ] Explorer's desktop icons turned off while HUMA's desktop runs, and back when it stops
+- [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
+  while this matures
+
+### v0.31: without Explorer (study)
+- [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
+  `explorer.exe` started only as a file manager when a folder is opened
+- [ ] What Windows provides only through Explorer, and what HUMA would need instead: virtual desktops
+  (Explorer manages them), Win+X, Win+key shortcuts, the quick settings and notification panes,
+  display and session events (Start is covered by v0.29)
+- [ ] A decision, from what the study finds: a supported "HUMA as shell" mode, or staying beside
+  Explorer
+
 ### v1.0: release
+- [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
   installed with Windows developer mode on (`Add-AppxPackage -Register`); without developer mode the
   panel says so and doesn't offer it. A signed `Jardines.CommandPalette.msix` next to the program is
   used instead when there is one. Signing also covers Jardines.exe and the installer (no SmartScreen
   warning), and allows the Windows 11 right-click menu entries from v0.16 (a signed sparse package
   with an `IExplorerCommand`). Options: Azure Artifact Signing or the Microsoft Store
+- [ ] With signing: `uiAccess` so the radial menu and docks also work over programs running as
+  administrator, and package identity where Windows needs it (calendar events, if v0.27 couldn't)
 
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"
   gestures
-- From other organizers: wallpapers, widgets, AI chat and taskbar themes (iTop Easy Desktop), a
+- From other organizers: wallpapers, AI chat and taskbar themes (iTop Easy Desktop), a
   whole-disk index and timeline (Deskora), a drag basket summoned by shaking the mouse (Tokri), and
   password-locked boxes (they would need real file encryption to be honest about privacy)
 
