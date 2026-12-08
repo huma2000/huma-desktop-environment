@@ -481,6 +481,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   amber, and bring an autohiding dock out, until they're seen
 - [x] Dock menus take the keyboard while open (Esc, arrows), then give the focus back to the
   window the user was in
+- [x] As on the taskbar: Shift+click for a new window, Ctrl+Shift+click as administrator,
+  Shift+right-click to restore, minimize or close all of an app's windows; something dragged onto
+  an open app brings its window forward; one button per app or per window; a dock longer than its
+  edge squeezes its items; the taskbar's Search, Task view, Widgets and Show desktop buttons
+- [x] App IDs as the taskbar resolves them (also those programs set for all their windows at once)
 - [x] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
   find out which can be received by HUMA instead (as the tray can, v0.23), and list in the docs what
   can't (docs/explorer-inventory.md: flashing is received now; progress and badges only by taking
@@ -496,10 +501,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
   already do this (ManagedShell, behind RetroBar and Cairo) are worth studying; check their
   licenses before reusing any code
-- [ ] Progress bars and badges on docks, received the same way (the taskbar's `TaskbandHWND`
+- [x] Progress bars and badges on docks, received the same way (the taskbar's `TaskbandHWND`
   window, `WM_USER+64/65/79/85`) and passed on to Explorer while its taskbar is there; optional,
-  as it's undocumented
-- [ ] Jump lists' Recent and Frequent items in an app's menu on a dock (`IApplicationDocumentLists`)
+  as it's undocumented (done early, with v0.22)
+- [x] Jump lists' Recent and Frequent items in an app's menu on a dock (`IApplicationDocumentLists`;
+  done early, with v0.22)
 - [ ] Hide, pin and order icons; an overflow menu
 - [ ] Runs in its own process if the spike shows it can take HUMA down with it
 
