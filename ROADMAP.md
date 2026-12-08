@@ -372,7 +372,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
    **without Explorer at all**.
 
-### v0.20: the module host (no new features)
+### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
 - [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
   0.19 and HUMA 0.20 measure the same, so the split into a host and modules costs nothing:
 
