@@ -492,7 +492,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   Explorer's place for them, with v0.23; jump lists' Recent and Frequent can be read; tasks, custom
   categories, pinned items and thumbnail buttons can't)
 
-### v0.23: the notification area
+### v0.23: the notification area (done in v0.23.0)
 - [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
   right and double clicks, menus and balloon notifications forwarded to the app the same way
   Explorer does (balloons: Explorer shows them as notifications while it runs; HUMA with v0.25)
