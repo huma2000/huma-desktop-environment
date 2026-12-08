@@ -1,7 +1,7 @@
 # What HUMA needs Explorer for
 
 HUMA should depend on `explorer.exe` as little as possible (see the roadmap's principles). This
-is what it needs today (v0.20), what happens without it, and which version takes each part over.
+is what it needs today (v0.22), what happens without it, and which version takes each part over.
 Run HUMA with Explorer stopped to check it: `tools\without-explorer.ps1` (see below).
 
 "Needs Explorer" means the running Explorer process (the shell: desktop, taskbar, notification
@@ -19,7 +19,7 @@ the context menu) works without it.
 | Gardens behind the icons | Windows parented to Explorer's desktop window (`Progman` / `WorkerW`) | Behind-icons gardens can't attach; they reattach when Explorer is back | v0.30 |
 | Frosted (blurred) backgrounds | The wallpaper per monitor from `IDesktopWallpaper`, a shell object | To check in the test mode: likely no wallpaper information, so no blur | v0.30 (HUMA draws the wallpaper) |
 | Tray icon and balloons | `Shell_NotifyIcon`, re-added on `TaskbarCreated` | No tray icon. Settings still open by starting `Huma.exe` again | v0.23, HUMA's notification area |
-| "Peek" taskbar button | A taskbar button of an always-minimized window | No button (the Peek shortcut still works) | v0.22, docks as taskbars |
+| "Peek" taskbar button | A taskbar button of an always-minimized window | No taskbar button; a dock showing open windows lists it (v0.22) | Done: docks as taskbars |
 | Entries in Windows' right-click menus ("Configure Jardines", "Always put files like this…", "Label") | Registry verbs Explorer shows | Not shown (they are Explorer's menus) | Gardens' own menus have the same entries |
 | The real context menu on garden items | `IContextMenu` from `shell32.dll`, in HUMA's process | Works; some shell extensions may expect Explorer | Nothing to replace |
 | Opening items | `ShellExecute` | Files and programs open. **Opening a folder starts `explorer.exe`, which becomes the shell again** | A file browser is out of scope; folders may open in portals or stacks |
@@ -30,11 +30,28 @@ the context menu) works without it.
 
 | What | How | Without Explorer |
 |---|---|---|
-| Window list (`WindowTracker`) | WinEvent hooks, `IVirtualDesktopManager` | Works; every window counts as on the one desktop |
+| Window list (`WindowTracker`) | WinEvent hooks, `IVirtualDesktopManager`; windows asking for attention from the shell hook (`RegisterShellHookWindow`, `HSHELL_FLASH`), a `user32` feature | Works; every window counts as on the one desktop. The shell hook is `user32`'s, so flashing should still be seen (to check in the test mode) |
+| Docks' open windows | The window list, app IDs (`SHGetPropertyStoreForWindow`), icons (`WM_GETICON`, the Start menu's list of apps), live previews (DWM thumbnails) | Work: none of it is Explorer's (the apps list is `shell32`'s) |
 | Actions | `ShellExecute`, `SendInput` | Work; key shortcuts that belong to Explorer (`Win+D`, `Win+E`) do nothing |
 | Global shortcuts | `RegisterHotKey` | Work |
 | Start with Windows | The `Run` key, which **Explorer** runs at sign-in | Not started: a replacement shell must start HUMA itself (v0.31 study) |
 | Settings window, Command Palette extension | Ordinary windows; PowerToys runs on its own | Work |
+
+## What only Explorer's taskbar receives
+
+Programs talk to the taskbar through `ITaskbarList3` and jump lists. These calls go to Explorer,
+not to every window list, so docks (v0.22) can't show them all. Found out for v0.22:
+
+| What | How it travels | Can HUMA get it? |
+|---|---|---|
+| Flashing for attention | The shell hook (`HSHELL_FLASH`), sent to every window registered with `RegisterShellHookWindow` | **Yes, done (v0.22):** the app turns amber on docks until the window comes forward |
+| Progress bars (`SetProgressValue`, `SetProgressState`) | `ITaskbarList3` (in the program's process) posts messages to the window named by the `TaskbandHWND` property of the taskbar window (`Shell_TrayWnd`): `WM_USER+64` (value; the window in `wParam`, the value in `lParam`) and `WM_USER+65` (state). Undocumented; ManagedShell (Cairo, RetroBar) relies on it | **Only by standing in Explorer's way:** pointing `TaskbandHWND` at a HUMA window takes the messages from Explorer's taskbar, so HUMA would have to pass each one on (to Explorer's `MSTaskSwWClass` window), as v0.23 plans for the notification area; or keep them when Explorer's taskbar is hidden (v0.25). Undocumented, so it stays optional; planned with v0.23 |
+| Badges (`SetOverlayIcon`) | The same way: `WM_USER+79` (icon) and `WM_USER+85` (its description) | As progress bars: with the taskbar window, v0.23 / v0.25 |
+| Thumbnail toolbar buttons (`ThumbBarAddButtons`…), custom thumbnails and clips (`SetThumbnailClip`, `DwmSetIconicThumbnail`) | The same messages (`WM_USER+76` to `+81`), whose data stays in the program's memory or in Explorer's | **No:** the button data isn't in the message; even ManagedShell only logs them. Previews show the live window instead |
+| Jump list: Recent and Frequent | Kept by Windows per app ID; read with `IApplicationDocumentLists` (`SetAppID` with the app's ID, then `GetList`), documented | **Yes:** a later version can list them in an app's menu on a dock |
+| Jump list: Tasks and custom categories | Written by the program (`ICustomDestinationList`) to `%APPDATA%\Microsoft\Windows\Recent\CustomDestinations`, in an undocumented format | **Not reliably:** no API reads them back; the file format is undocumented and may change |
+| Jump list: items pinned by the user | Explorer's own data (`AutomaticDestinations`, undocumented) | **No** |
+| `TaskbarButtonCreated` (programs wait for it before calling `ITaskbarList3`) | Sent by Explorer's taskbar to each new window | Not needed while Explorer runs; once HUMA is the taskbar (v0.25 / v0.31) it must send it, as ManagedShell does |
 
 ## Not HUMA's, but missed without Explorer
 

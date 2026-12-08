@@ -481,9 +481,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   amber, and bring an autohiding dock out, until they're seen
 - [x] Dock menus take the keyboard while open (Esc, arrows), then give the focus back to the
   window the user was in
-- [ ] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
+- [x] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
   find out which can be received by HUMA instead (as the tray can, v0.23), and list in the docs what
-  can't
+  can't (docs/explorer-inventory.md: flashing is received now; progress and badges only by taking
+  Explorer's place for them, with v0.23; jump lists' Recent and Frequent can be read; tasks, custom
+  categories, pinned items and thumbnail buttons can't)
 
 ### v0.23: the notification area
 - [ ] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
@@ -494,6 +496,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
   already do this (ManagedShell, behind RetroBar and Cairo) are worth studying; check their
   licenses before reusing any code
+- [ ] Progress bars and badges on docks, received the same way (the taskbar's `TaskbandHWND`
+  window, `WM_USER+64/65/79/85`) and passed on to Explorer while its taskbar is there; optional,
+  as it's undocumented
+- [ ] Jump lists' Recent and Frequent items in an app's menu on a dock (`IApplicationDocumentLists`)
 - [ ] Hide, pin and order icons; an overflow menu
 - [ ] Runs in its own process if the spike shows it can take HUMA down with it
 
