@@ -11,6 +11,17 @@ internal sealed record RunningGroup(string Group, IReadOnlyList<TrackedWindow> W
 }
 
 /// <summary>
+/// What a pinned item starts, to know its windows: an app ID (a store app, or a shortcut that sets
+/// one) or a program file. With an app ID, only windows that give that ID are the item's.
+/// </summary>
+internal sealed record AppKey(string? AppId, string? Program)
+{
+    public bool Matches(TrackedWindow window) => AppId is not null
+        ? string.Equals(window.AppId, AppId, StringComparison.OrdinalIgnoreCase)
+        : Program is not null && string.Equals(window.ProgramPath, Program, StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>
 /// Open windows grouped by app, as the taskbar does. A group keeps its place while any of its windows
 /// is open (new apps go at the end), and windows keep the order they opened in. Also remembers which
 /// window of an app was in front last, so clicking the app brings that one back.
@@ -59,6 +70,29 @@ internal sealed class RunningApps
         var at = group.Windows.ToList().FindIndex(w => w.Handle == foreground);
         if (at >= 0) return group.Windows[(at + 1) % group.Windows.Count];
         return group.Windows.OrderByDescending(w => _active.GetValueOrDefault(w.Handle)).ThenByDescending(w => _opened.GetValueOrDefault(w.Handle)).First();
+    }
+
+    /// <summary>
+    /// Pinned items and open windows together: each pinned item's windows (null: none open, or it
+    /// isn't an app), and the groups left with the windows no item took. An earlier item takes a
+    /// window before a later one.
+    /// </summary>
+    public static (IReadOnlyList<RunningGroup?> Pinned, IReadOnlyList<RunningGroup> Others) Split(IReadOnlyList<RunningGroup> groups, IReadOnlyList<AppKey?> pinned)
+    {
+        var taken = new HashSet<IntPtr>();
+        var mine = new List<RunningGroup?>();
+        foreach (var key in pinned)
+        {
+            var windows = key is null ? new List<TrackedWindow>()
+                : groups.SelectMany(g => g.Windows).Where(w => !taken.Contains(w.Handle) && key.Matches(w)).ToList();
+            foreach (var w in windows) taken.Add(w.Handle);
+            mine.Add(windows.Count == 0 ? null : new RunningGroup(windows[0].Group, windows));
+        }
+        var rest = groups
+            .Select(g => g with { Windows = g.Windows.Where(w => !taken.Contains(w.Handle)).ToList() })
+            .Where(g => g.Windows.Count > 0)
+            .ToList();
+        return (mine, rest);
     }
 
     /// <summary>Whether a window belongs on a dock that shows <paramref name="which"/> windows.</summary>

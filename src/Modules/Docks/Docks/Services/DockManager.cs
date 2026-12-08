@@ -200,6 +200,56 @@ internal sealed class DockManager : IDisposable
             RunningApps.Shows(dock.RunningWindows, w, dockScreen, ScreenOf(w.Monitor), _virtualDesktop));
     }
 
+    private readonly Dictionary<string, AppKey?> _appKeys = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The app a pinned item starts (its open windows are shown on it): a program, a shortcut to
+    /// one (with the app ID it may set), or a registered app; null for anything else. Read once per target.
+    /// </summary>
+    public AppKey? AppKeyOf(DockItem item)
+    {
+        if (item.Action is not { Kind: HumaActionKind.Open or HumaActionKind.Run } action || string.IsNullOrWhiteSpace(action.Target)) return null;
+        var target = Environment.ExpandEnvironmentVariables(action.Target.Trim('"'));
+        if (_appKeys.TryGetValue(target, out var known)) return known;
+        AppKey? key = null;
+        try { key = AppKeyFor(target); }
+        catch (Exception) { /* not a path */ }
+        return _appKeys[target] = key;
+    }
+
+    /// <summary>The app a target starts (see <see cref="AppKeyOf"/>); shortcuts are read from the disk.</summary>
+    internal static AppKey? AppKeyFor(string target, Func<string, (string? AppId, string? Target)>? readShortcut = null)
+    {
+        const string Apps = @"shell:AppsFolder\";
+        if (target.StartsWith(Apps, StringComparison.OrdinalIgnoreCase)) return new AppKey(target[Apps.Length..], null);
+        var extension = Path.GetExtension(target).ToLowerInvariant();
+        if (extension == ".exe") return new AppKey(null, Path.GetFullPath(target));
+        if (extension != ".lnk") return null;
+        var (appId, linked) = (readShortcut ?? WindowApps.Shortcut)(target);
+        if (appId is not null) return new AppKey(appId, null);
+        return linked is not null && Path.GetExtension(linked).Equals(".exe", StringComparison.OrdinalIgnoreCase) ? new AppKey(null, linked) : null;
+    }
+
+    /// <summary>
+    /// Pins an open app to the dock at <paramref name="index"/> (-1: the end): by its app ID if
+    /// Windows knows the app by it (store apps and the like), otherwise by its program.
+    /// </summary>
+    public void Pin(DockSettings dock, RunningGroup group, int index = -1)
+    {
+        var first = group.First;
+        string? target = first.AppId is { } id && WindowApps.IsRegistered(id) ? WindowApps.AppsFolderPath(id) : first.ProgramPath;
+        if (target is null) return;
+        // Store apps are pinned by ID: their name is kept, as the ID says nothing.
+        var action = new HumaAction
+        {
+            Kind = HumaActionKind.Open, Target = target,
+            Title = target != first.ProgramPath ? WindowApps.Name(first.AppId, first.ProgramPath) : null,
+        };
+        if (index < 0 || index > dock.Items.Count) index = dock.Items.Count;
+        dock.Items.Insert(index, new DockItem { Action = action });
+        Changed(dock);
+    }
+
     /// <summary>
     /// A group clicked: its only window minimized if it's in front; otherwise the next of its
     /// windows (or the one used last) brought forward.

@@ -46,6 +46,14 @@ internal sealed class DockWindow : Window
     private int _runningStart = -1;
     private string? _runningKey;
     private FrameworkElement? _emptyHint;
+    /// <summary>The items' views and their marks for open windows; the pinned items whose app is open, and with which windows.</summary>
+    private readonly Dictionary<DockItem, (Border View, StackPanel Marks)> _itemViews = new();
+    private readonly Dictionary<DockItem, RunningGroup> _pinnedRunning = new();
+    /// <summary>Views of the app in front: highlighted.</summary>
+    private readonly HashSet<Border> _activeViews = new();
+    /// <summary>An open app being dragged onto a dock to pin it (drags stay in HUMA).</summary>
+    private static RunningGroup? _draggedApp;
+    private const string RunningFormat = "HUMA.DockRunning";
 
     public DockWindow(DockManager manager, DockSettings dock)
     {
@@ -258,6 +266,9 @@ internal sealed class DockWindow : Window
         _items.VerticalAlignment = VerticalAlignment.Center;
         _items.Children.Clear();
         _icons.Clear();
+        _itemViews.Clear();
+        _pinnedRunning.Clear();
+        _activeViews.Clear();
         ApplyLook(horizontal);
         _emptyHint = null;
         if (_dock.Items.Count == 0) _items.Children.Add(_emptyHint = EmptyHint());
@@ -413,7 +424,8 @@ internal sealed class DockWindow : Window
         };
         icon.RenderTransform = new ScaleTransform(1, 1);
         _icons.Add(icon);
-        FrameworkElement content = icon;
+        var marks = Marks(DockLayout.IsHorizontal(_dock.Edge));
+        FrameworkElement content = new Grid { Children = { icon, marks } };
         if (_dock.ShowLabels)
         {
             var label = new TextBlock
@@ -422,15 +434,16 @@ internal sealed class DockWindow : Window
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0),
             };
             label.Foreground = _text;
-            content = new StackPanel { Children = { icon, label } };
+            content = new StackPanel { Children = { content, label } };
         }
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
+        _itemViews[item] = (view, marks);
         view.MouseEnter += (_, _) => view.Background = _hover;
-        view.MouseLeave += (_, _) => view.Background = Brushes.Transparent;
+        view.MouseLeave += (_, _) => view.Background = _activeViews.Contains(view) ? _hover : Brushes.Transparent;
         Point? down = null;
         view.MouseLeftButtonDown += (_, e) =>
         {
@@ -453,6 +466,11 @@ internal sealed class DockWindow : Window
             if (down is null) return;
             down = null;
             e.Handled = true;
+            if (_pinnedRunning.TryGetValue(item, out var running))
+            {
+                _manager.Activate(running); // open already: its windows, as on the taskbar
+                return;
+            }
             if (item.FolderView != DockFolderView.Window && action.Kind == HumaActionKind.Open && Directory.Exists(action.Target))
             {
                 if (FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } popup)
@@ -495,11 +513,29 @@ internal sealed class DockWindow : Window
             groups = _manager.Running(_dock, screen);
         }
         var foreground = _manager.Foreground;
+        // Pinned apps that are open take their windows; the rest are shown after the items.
+        var items = _dock.Items.Where(i => _itemViews.ContainsKey(i)).ToList();
+        var (pinned, rest) = RunningApps.Split(groups, items.Select(_manager.AppKeyOf).ToList());
+        groups = rest;
         // What the buttons show: titles only matter when they're under the icons (tooltips are read when shown).
-        var key = string.Join("|", groups.Select(g => g.Group + ":" + string.Join(",", g.Windows.Select(w =>
-            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(_dock.ShowLabels ? w.Title : "")}"))));
+        string Describe(RunningGroup? g) => g is null ? "-" : g.Group + ":" + string.Join(",", g.Windows.Select(w =>
+            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(_dock.ShowLabels ? w.Title : "")}"));
+        var key = string.Join("|", pinned.Select(Describe)) + "||" + string.Join("|", groups.Select(Describe));
         if (key == _runningKey) return false;
         _runningKey = key;
+
+        var horizontal = DockLayout.IsHorizontal(_dock.Edge);
+        for (var i = 0; i < items.Count; i++)
+        {
+            var (itemView, itemMarks) = _itemViews[items[i]];
+            var active = pinned[i]?.Windows.Any(w => w.Handle == foreground) == true;
+            if (pinned[i] is { } open) _pinnedRunning[items[i]] = open;
+            else _pinnedRunning.Remove(items[i]);
+            FillMarks(itemMarks, pinned[i], active, horizontal);
+            if (active) _activeViews.Add(itemView);
+            else _activeViews.Remove(itemView);
+            if (!itemView.IsMouseOver) itemView.Background = active ? _hover : Brushes.Transparent;
+        }
 
         if (_runningStart >= 0)
         {
@@ -513,7 +549,6 @@ internal sealed class DockWindow : Window
         if (_emptyHint is not null) _emptyHint.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (groups.Count == 0) return true;
 
-        var horizontal = DockLayout.IsHorizontal(_dock.Edge);
         _runningStart = _items.Children.Count;
         if (_dock.Items.Count > 0) _items.Children.Add(Separator(horizontal));
         foreach (var group in groups) _items.Children.Add(RunningView(group, group.Windows.Any(w => w.Handle == foreground), horizontal));
@@ -541,28 +576,8 @@ internal sealed class DockWindow : Window
         icon.RenderTransform = new ScaleTransform(1, 1);
         _icons.Add(icon);
 
-        var marks = new StackPanel
-        {
-            Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
-            HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
-            VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
-            // In the button's padding, on the screen's side.
-            Margin = _dock.Edge switch
-            {
-                DockEdge.Bottom => new Thickness(0, 0, 0, -4), DockEdge.Top => new Thickness(0, -4, 0, 0),
-                DockEdge.Left => new Thickness(-4, 0, 0, 0), _ => new Thickness(0, 0, -4, 0),
-            },
-            Opacity = active ? 1 : 0.55, IsHitTestVisible = false,
-        };
-        for (var i = 0; i < Math.Min(3, group.Windows.Count); i++)
-        {
-            var along = active && group.Windows.Count == 1 ? 12 : 4;
-            marks.Children.Add(new Border
-            {
-                Width = horizontal ? along : 3, Height = horizontal ? 3 : along, CornerRadius = new CornerRadius(1.5),
-                Margin = new Thickness(1), Background = _text,
-            });
-        }
+        var marks = Marks(horizontal);
+        FillMarks(marks, group, active, horizontal);
         var stack = new Grid { Children = { icon, marks } };
         FrameworkElement content = stack;
         if (_dock.ShowLabels)
@@ -590,16 +605,29 @@ internal sealed class DockWindow : Window
         };
         view.MouseEnter += (_, _) => view.Background = _hover;
         view.MouseLeave += (_, _) => view.Background = active ? _hover : Brushes.Transparent;
-        var pressed = false;
+        Point? down = null;
         view.MouseLeftButtonDown += (_, e) =>
         {
-            pressed = true;
+            down = e.GetPosition(this);
             e.Handled = true;
+        };
+        view.MouseMove += (_, e) =>
+        {
+            if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+            var now = e.GetPosition(this);
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            down = null;
+            Zoom(null);
+            // Dragged among the dock's items (or onto another dock): pinned there.
+            _draggedApp = group;
+            try { DragDrop.DoDragDrop(view, new DataObject(RunningFormat, group.Group), DragDropEffects.Link); }
+            finally { _draggedApp = null; }
         };
         view.MouseLeftButtonUp += (_, e) =>
         {
-            if (!pressed) return;
-            pressed = false;
+            if (down is null) return;
+            down = null;
             e.Handled = true;
             _manager.Activate(group);
         };
@@ -615,8 +643,18 @@ internal sealed class DockWindow : Window
     private ContextMenu RunningMenu(RunningGroup group)
     {
         var menu = new ContextMenu { PlacementTarget = this };
-        var foreground = _manager.Foreground;
         menu.Items.Add(new MenuItem { Header = WindowApps.Name(group.First.AppId, group.First.ProgramPath), IsEnabled = false });
+        AddWindows(menu, group);
+        Add(menu, "DockPin", () => _manager.Pin(_dock, group));
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+        return menu;
+    }
+
+    /// <summary>An app's windows (click one to bring it forward), and closing them.</summary>
+    private void AddWindows(ContextMenu menu, RunningGroup group)
+    {
+        var foreground = _manager.Foreground;
         foreach (var window in group.Windows)
         {
             var entry = new MenuItem
@@ -627,14 +665,41 @@ internal sealed class DockWindow : Window
             entry.Click += (_, _) => WindowApps.Activate(window.Handle);
             menu.Items.Add(entry);
         }
-        menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, group.Windows.Count == 1 ? "DockCloseWindow" : "DockCloseAll", () =>
         {
             foreach (var window in group.Windows) WindowApps.Close(window.Handle);
         });
-        menu.Items.Add(new System.Windows.Controls.Separator());
-        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
-        return menu;
+    }
+
+    /// <summary>Where marks for open windows go: in a button's padding, on the screen's side.</summary>
+    private StackPanel Marks(bool horizontal) => new()
+    {
+        Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
+        HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
+        VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
+        Margin = _dock.Edge switch
+        {
+            DockEdge.Bottom => new Thickness(0, 0, 0, -4), DockEdge.Top => new Thickness(0, -4, 0, 0),
+            DockEdge.Left => new Thickness(-4, 0, 0, 0), _ => new Thickness(0, 0, -4, 0),
+        },
+        IsHitTestVisible = false,
+    };
+
+    /// <summary>A mark per open window (up to three); one long one for an app in front with one window.</summary>
+    private void FillMarks(StackPanel marks, RunningGroup? group, bool active, bool horizontal)
+    {
+        marks.Children.Clear();
+        marks.Opacity = active ? 1 : 0.55;
+        if (group is null) return;
+        for (var i = 0; i < Math.Min(3, group.Windows.Count); i++)
+        {
+            var along = active && group.Windows.Count == 1 ? 12 : 4;
+            marks.Children.Add(new Border
+            {
+                Width = horizontal ? along : 3, Height = horizontal ? 3 : along, CornerRadius = new CornerRadius(1.5),
+                Margin = new Thickness(1), Background = _text,
+            });
+        }
     }
 
     private FrameworkElement ItemIcon(HumaAction action)
@@ -751,6 +816,11 @@ internal sealed class DockWindow : Window
     private ContextMenu ItemMenu(DockItem item)
     {
         var menu = new ContextMenu { PlacementTarget = this };
+        if (_pinnedRunning.TryGetValue(item, out var running))
+        {
+            AddWindows(menu, running);
+            menu.Items.Add(new System.Windows.Controls.Separator());
+        }
         if (item.Action is { Kind: HumaActionKind.Open or HumaActionKind.Run } action
             && (File.Exists(action.Target) || Directory.Exists(action.Target)))
             Add(menu, "DockMenuOpenLocation", () => DockManager.OpenLocation(item));
@@ -799,7 +869,8 @@ internal sealed class DockWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
+        e.Effects = e.Data.GetDataPresent(RunningFormat) ? DragDropEffects.Link
+            : e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
             : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
             : FileEffect(e.AllowedEffects, ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target));
         e.Handled = true;
@@ -819,6 +890,12 @@ internal sealed class DockWindow : Window
 
     private void OnDrop(object sender, DragEventArgs e)
     {
+        if (e.Data.GetDataPresent(RunningFormat))
+        {
+            if (_draggedApp is { } app) _manager.Pin(_dock, app, InsertIndex(e.GetPosition(_items)));
+            e.Handled = true;
+            return;
+        }
         if (e.Data.GetData(TabFormat) is string tab && tab.Split('|') is [var dockId, var number]
             && _manager.Find(dockId) is { } from && int.TryParse(number, out var index))
         {

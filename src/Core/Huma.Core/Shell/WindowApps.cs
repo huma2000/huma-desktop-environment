@@ -92,6 +92,44 @@ public static class WindowApps
         }
     }
 
+    /// <summary>
+    /// What a shortcut (.lnk) starts: the app ID it gives its windows, if it sets one, and its
+    /// target file. Either may be null; both are if it can't be read.
+    /// </summary>
+    public static (string? AppId, string? Target) Shortcut(string path)
+    {
+        object? link = null;
+        try
+        {
+            link = new ShellLink();
+            ((IPersistFile)link).Load(path, 0 /* STGM_READ */);
+            string? target = null;
+            var buffer = new StringBuilder(1024);
+            if (((IShellLinkW)link).GetPath(buffer, buffer.Capacity, IntPtr.Zero, 0) == 0 && buffer.Length > 0) target = buffer.ToString();
+            string? appId = null;
+            if (((IPropertyStore)link).GetValue(ref PKEY_AppUserModel_ID, out var value) == 0)
+            {
+                try
+                {
+                    if (value.vt == VT_LPWSTR && value.pointer != IntPtr.Zero) appId = Marshal.PtrToStringUni(value.pointer);
+                }
+                finally
+                {
+                    PropVariantClear(ref value);
+                }
+            }
+            return (string.IsNullOrWhiteSpace(appId) ? null : appId, target);
+        }
+        catch (Exception)
+        {
+            return (null, null); // broken, or not a shortcut
+        }
+        finally
+        {
+            if (link is not null) Marshal.ReleaseComObject(link);
+        }
+    }
+
     /// <summary>Where Windows keeps an app by its ID (its icon and name come from there).</summary>
     public static string AppsFolderPath(string appId) => @"shell:AppsFolder\" + appId;
 
@@ -143,6 +181,9 @@ public static class WindowApps
         if (!host && program is not null && ShellIcon(program, sizeDip, scale) is { } file) return file;
         return own?.Image;
     }
+
+    /// <summary>Whether Windows knows an app by this ID (it's in the Start menu's list of apps).</summary>
+    public static bool IsRegistered(string appId) => AppIconIndex(appId) >= 0;
 
     /// <summary>A registered app's icon in the system image list (-1: not registered), looked up once per app.</summary>
     private static int AppIconIndex(string appId)
@@ -232,6 +273,23 @@ public static class WindowApps
         [PreserveSig] int GetCount(out uint count);
         [PreserveSig] int GetAt(uint index, out PropertyKey key);
         [PreserveSig] int GetValue(ref PropertyKey key, out PropVariant value);
+    }
+
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLink { }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+    private interface IShellLinkW
+    {
+        [PreserveSig] int GetPath([MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int max, IntPtr findData, uint flags);
+    }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("0000010b-0000-0000-C000-000000000046")]
+    private interface IPersistFile
+    {
+        void GetClassID(out Guid clsid);
+        [PreserveSig] int IsDirty();
+        void Load([MarshalAs(UnmanagedType.LPWStr)] string file, uint mode);
     }
 
     [DllImport("shell32.dll")] private static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore? store);

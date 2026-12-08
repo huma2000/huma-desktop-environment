@@ -541,6 +541,49 @@ public class RunningWindowsTests
     }
 
     [Fact]
+    public void A_pinned_item_knows_its_app_by_program_shortcut_or_app_id()
+    {
+        Assert.Equal(new AppKey(null, @"C:\Apps\app.exe"), DockManager.AppKeyFor(@"C:\Apps\app.exe"));
+        Assert.Equal(new AppKey("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", null),
+            DockManager.AppKeyFor(@"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"));
+        // A shortcut: the app ID it sets, else the program it starts; a shortcut to a document isn't an app.
+        Assert.Equal(new AppKey("Chrome.Profile2", null), DockManager.AppKeyFor(@"C:\l\chrome.lnk", _ => ("Chrome.Profile2", @"C:\c\chrome.exe")));
+        Assert.Equal(new AppKey(null, @"C:\c\chrome.exe"), DockManager.AppKeyFor(@"C:\l\chrome.lnk", _ => (null, @"C:\c\chrome.exe")));
+        Assert.Null(DockManager.AppKeyFor(@"C:\l\notes.lnk", _ => (null, @"C:\d\notes.txt")));
+        Assert.Null(DockManager.AppKeyFor(@"C:\d\notes.txt"));
+        Assert.Null(DockManager.AppKeyFor(@"C:\d"));
+    }
+
+    [Fact]
+    public void Pinned_apps_take_their_windows_and_the_rest_show_after_the_items()
+    {
+        var apps = new RunningApps();
+        var code1 = Win(1, null, @"C:\Code\Code.exe"); var code2 = Win(2, null, @"C:\Code\code.exe");
+        var calc = Win(3, "Calc"); var other = Win(4, null, @"C:\Other\other.exe");
+        var groups = apps.Groups(new[] { code1, calc, other, code2 }, _ => true);
+        var (pinned, others) = RunningApps.Split(groups, new AppKey?[]
+        {
+            null,                              // a folder or a document
+            new(null, @"c:\code\code.exe"),  // the program (any case)
+            new("Calc", null),                 // a store app
+            new("Paint", null),                // not open
+        });
+        Assert.Null(pinned[0]);
+        Assert.Equal(new[] { code1, code2 }, pinned[1]!.Windows);
+        Assert.Equal(new[] { calc }, pinned[2]!.Windows);
+        Assert.Null(pinned[3]);
+        Assert.Equal(new[] { other }, others.Single().Windows);
+
+        // Pinned twice: the first item has its windows.
+        (pinned, _) = RunningApps.Split(groups, new AppKey?[] { new("Calc", null), new("Calc", null) });
+        Assert.NotNull(pinned[0]);
+        Assert.Null(pinned[1]);
+
+        // An item by app ID doesn't take the program's windows that give another ID.
+        Assert.False(new AppKey("Chrome.Profile2", null).Matches(Win(5, "Chrome", @"C:\c\chrome.exe")));
+    }
+
+    [Fact]
     public void The_setting_is_kept_and_off_by_default()
     {
         Assert.Equal(DockWindows.None, new DockSettings().RunningWindows);
