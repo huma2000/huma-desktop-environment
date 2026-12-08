@@ -87,15 +87,6 @@ public enum PortalView
     Details,
 }
 
-/// <summary>Light or dark look for Jardines' own menus and the "Automatic" garden color.</summary>
-public enum AppTheme
-{
-    /// <summary>Follow the Windows app theme (Settings → Personalization → Colors).</summary>
-    Auto,
-    Light,
-    Dark,
-}
-
 public enum QuickHideTrigger
 {
     Off,

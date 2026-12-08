@@ -433,8 +433,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
     desktop while they run, so they're run by hand
 
 ### v0.21: docks
-- [ ] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
-  (aligned at the start, center or end, with a length or "as long as its items")
+- [x] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
+  (aligned at the start, center or end, with a length or "as long as its items"). The Docks module
+  (`src/Modules/Docks`) starts with no docks: they're added in Settings → Docks. Items are dropped
+  on a dock or picked from its menu; a dock never takes the focus
 - [ ] Either **reserve space** (an app bar: windows don't cover it, maximized windows stop at it)
   or **float** above windows, autohide, or stay below windows like a garden
 - [ ] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its

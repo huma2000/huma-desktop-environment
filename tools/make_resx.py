@@ -2,6 +2,7 @@
 
     python tools/make_resx.py src/Modules/Jardines/Jardines/Resources          the Jardines module (table S)
     python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
+    python tools/make_resx.py src/Modules/Docks/Docks/Resources docks the Docks module (table DOCKS)
 """
 import sys
 from xml.sax.saxutils import escape
@@ -669,7 +670,50 @@ HOST = [
     ("HumaModuleJardines", "Jardines: gardens and folder portals on the desktop", "Jardines: jardines y portales de carpetas en el escritorio"),
     ("HumaRestartNeeded", "Restart HUMA to apply the change.", "Reinicia HUMA para aplicar el cambio."),
     ("HumaRestart", "Restart HUMA", "Reiniciar HUMA"),
+    ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
     ("HumaNoModules", "No module is on. Turn one on here and restart HUMA.", "No hay ningún módulo activado. Activa uno aquí y reinicia HUMA."),
+]
+
+
+# The Docks module. Keys start with "Dock".
+DOCKS = [
+    # key, English, Spanish
+    ("DockPageTitle", "Docks", "Docks"),
+    ("DocksHeading", "Docks", "Docks"),
+    ("DocksHint", "Bars of programs, files and actions on any edge of any screen. Drop files on a dock to add them; right-click it for more.",
+     "Barras de programas, archivos y acciones en cualquier borde de cualquier pantalla. Suelta archivos en un dock para añadirlos; haz clic derecho en él para ver más."),
+    ("DockAdd", "Add a dock", "Añadir un dock"),
+    ("DockNone", "No docks yet.", "Todavía no hay ningún dock."),
+    ("DockDefaultName", "Dock {0}", "Dock {0}"),
+    ("DockRemove", "Remove this dock", "Quitar este dock"),
+    ("DockConfirmRemove", "Remove the dock \"{0}\" and everything on it?", "¿Quitar el dock «{0}» y todo lo que contiene?"),
+    ("DockName", "Name", "Nombre"),
+    ("DockScreen", "Screen", "Pantalla"),
+    ("DockScreenPrimary", "Main screen", "Pantalla principal"),
+    ("DockScreenN", "Screen {0}", "Pantalla {0}"),
+    ("DockEdge", "Edge", "Borde"),
+    ("DockEdgeBottom", "Bottom", "Abajo"),
+    ("DockEdgeTop", "Top", "Arriba"),
+    ("DockEdgeLeft", "Left", "Izquierda"),
+    ("DockEdgeRight", "Right", "Derecha"),
+    ("DockAlign", "Position on the edge", "Posición en el borde"),
+    ("DockAlignStart", "At the start", "Al principio"),
+    ("DockAlignCenter", "Centered", "En el centro"),
+    ("DockAlignEnd", "At the end", "Al final"),
+    ("DockLength", "Length", "Longitud"),
+    ("DockLengthItems", "As long as its items", "Lo que ocupen sus elementos"),
+    ("DockLengthPercent", "{0}% of the edge", "El {0} % del borde"),
+    ("DockLengthFull", "The whole edge", "Todo el borde"),
+    ("DockIconSize", "Icon size", "Tamaño de los iconos"),
+    ("DockMode", "Stays", "Se queda"),
+    ("DockModeFloat", "Above windows", "Sobre las ventanas"),
+    ("DockModeBelow", "Below windows, on the desktop", "Bajo las ventanas, en el escritorio"),
+    ("DockMenuAdd", "Add a program or file…", "Añadir un programa o archivo…"),
+    ("DockAddSeparator", "Add a separator", "Añadir un separador"),
+    ("DockMenuSettings", "Dock settings…", "Configuración de los docks…"),
+    ("DockMenuRemoveItem", "Remove from the dock", "Quitar del dock"),
+    ("DockMenuOpenLocation", "Open file location", "Abrir la ubicación del archivo"),
+    ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 
 
@@ -684,7 +728,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = HOST if len(sys.argv) > 2 and sys.argv[2] == "host" else S
+table = {"host": HOST, "docks": DOCKS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

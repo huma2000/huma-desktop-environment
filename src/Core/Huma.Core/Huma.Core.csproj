@@ -23,6 +23,7 @@
     <InternalsVisibleTo Include="Jardines" />
     <InternalsVisibleTo Include="Jardines.Tests" />
     <InternalsVisibleTo Include="Huma.Tests" />
+    <InternalsVisibleTo Include="Docks.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,16 +1,24 @@
 using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
-using Jardines.Models;
 using Drawing = System.Drawing;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>
-/// Light/dark look. Drives Jardines' own menus and dialogs (through the brushes in the
-/// application resources, which the styles in App.xaml use) and the "Automatic" garden color.
+/// Light/dark look, the same for every module: menus and dialogs (through the Huma.* brushes in the
+/// application resources, which the styles in App.xaml and Controls.xaml use) and "Automatic" colors.
 /// Text on a garden always picks the color that contrasts with that garden's background.
 /// </summary>
+/// <summary>Light or dark look for HUMA's menus, dialogs and "Automatic" colors.</summary>
+public enum AppTheme
+{
+    /// <summary>Follow the Windows app theme (Settings → Personalization → Colors).</summary>
+    Auto,
+    Light,
+    Dark,
+}
+
 public static class Theme
 {
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
@@ -22,8 +30,17 @@ public static class Theme
     /// <summary>Raised on the UI thread after the theme changed.</summary>
     public static event Action? Changed;
 
+    private static bool _initialized;
+
+    /// <summary>Started by the host; follows Windows' setting until a preference is applied. Once only.</summary>
     public static void Initialize(AppTheme preference)
     {
+        if (_initialized)
+        {
+            Apply(preference);
+            return;
+        }
+        _initialized = true;
         _preference = preference;
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {

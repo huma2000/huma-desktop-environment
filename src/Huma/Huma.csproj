@@ -43,6 +43,7 @@
     <!-- Modules: referenced so they're built and shipped next to Huma.exe. The host only reaches
          them through IHumaModule (ModuleCatalog), so a module that is off is never loaded. -->
     <ProjectReference Include="..\Modules\Jardines\Jardines\Jardines.csproj" />
+    <ProjectReference Include="..\Modules\Docks\Docks\Docks.csproj" />
     <Using Include="Huma.Core" />
   </ItemGroup>
 

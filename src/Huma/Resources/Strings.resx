@@ -12,5 +12,6 @@
   <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: gardens and folder portals on the desktop</value></data>
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HUMA to apply the change.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Restart HUMA</value></data>
+  <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
 </root>

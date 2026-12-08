@@ -83,7 +83,7 @@ public sealed class JardinesModule : IHumaModule
         var config = store.Load();
         store.BackUpIfDue(DateTime.Today);
         Loc.SetLanguage(config.Language);
-        Theme.Initialize(config.Theme);
+        Theme.Apply(config.Theme);
         _manager = new GardenManager(config, store);
         Watchdog.Launch(); // before anything gets parked or hidden
         _manager.Start(createDefaultGarden: !firstRun);

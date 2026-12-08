@@ -17,6 +17,7 @@ internal static class ModuleCatalog
     public static readonly Entry[] Known =
     {
         new("jardines", "Jardines", "HumaModuleJardines"),
+        new("docks", "Docks", "HumaModuleDocks"),
     };
 
     /// <summary>Loads the modules <paramref name="include"/> picks (all of them by default).</summary>

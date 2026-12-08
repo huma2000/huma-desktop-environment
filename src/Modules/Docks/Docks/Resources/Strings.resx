@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DockPageTitle" xml:space="preserve"><value>Docks</value></data>
+  <data name="DocksHeading" xml:space="preserve"><value>Docks</value></data>
+  <data name="DocksHint" xml:space="preserve"><value>Bars of programs, files and actions on any edge of any screen. Drop files on a dock to add them; right-click it for more.</value></data>
+  <data name="DockAdd" xml:space="preserve"><value>Add a dock</value></data>
+  <data name="DockNone" xml:space="preserve"><value>No docks yet.</value></data>
+  <data name="DockDefaultName" xml:space="preserve"><value>Dock {0}</value></data>
+  <data name="DockRemove" xml:space="preserve"><value>Remove this dock</value></data>
+  <data name="DockConfirmRemove" xml:space="preserve"><value>Remove the dock "{0}" and everything on it?</value></data>
+  <data name="DockName" xml:space="preserve"><value>Name</value></data>
+  <data name="DockScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="DockScreenPrimary" xml:space="preserve"><value>Main screen</value></data>
+  <data name="DockScreenN" xml:space="preserve"><value>Screen {0}</value></data>
+  <data name="DockEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="DockEdgeBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="DockEdgeTop" xml:space="preserve"><value>Top</value></data>
+  <data name="DockEdgeLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="DockEdgeRight" xml:space="preserve"><value>Right</value></data>
+  <data name="DockAlign" xml:space="preserve"><value>Position on the edge</value></data>
+  <data name="DockAlignStart" xml:space="preserve"><value>At the start</value></data>
+  <data name="DockAlignCenter" xml:space="preserve"><value>Centered</value></data>
+  <data name="DockAlignEnd" xml:space="preserve"><value>At the end</value></data>
+  <data name="DockLength" xml:space="preserve"><value>Length</value></data>
+  <data name="DockLengthItems" xml:space="preserve"><value>As long as its items</value></data>
+  <data name="DockLengthPercent" xml:space="preserve"><value>{0}% of the edge</value></data>
+  <data name="DockLengthFull" xml:space="preserve"><value>The whole edge</value></data>
+  <data name="DockIconSize" xml:space="preserve"><value>Icon size</value></data>
+  <data name="DockMode" xml:space="preserve"><value>Stays</value></data>
+  <data name="DockModeFloat" xml:space="preserve"><value>Above windows</value></data>
+  <data name="DockModeBelow" xml:space="preserve"><value>Below windows, on the desktop</value></data>
+  <data name="DockMenuAdd" xml:space="preserve"><value>Add a program or file…</value></data>
+  <data name="DockAddSeparator" xml:space="preserve"><value>Add a separator</value></data>
+  <data name="DockMenuSettings" xml:space="preserve"><value>Dock settings…</value></data>
+  <data name="DockMenuRemoveItem" xml:space="preserve"><value>Remove from the dock</value></data>
+  <data name="DockMenuOpenLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="DockEmptyHint" xml:space="preserve"><value>Add a program or file, or drop them here</value></data>
+</root>
