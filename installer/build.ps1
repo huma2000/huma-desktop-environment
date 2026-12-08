@@ -8,7 +8,7 @@
 # 3. Builds the MSI with the WiX Toolset (restored from NuGet; nothing to install).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$project = Join-Path $root 'src\Modules\Jardines\Jardines.csproj'
+$project = Join-Path $root 'src\Huma\Huma.csproj'
 $publish = Join-Path $root 'artifacts\publish'
 $artifacts = Join-Path $root 'artifacts'
 

@@ -1,0 +1,154 @@
+using Jardines.Services;
+
+[assembly: HumaModule(typeof(Jardines.JardinesModule))]
+
+namespace Jardines;
+
+/// <summary>
+/// The Jardines module: gardens and folder portals on the desktop. Started by HUMA's host on the
+/// UI thread; owns its tray icon, hooks, watchers and the Command Palette's search answers.
+/// </summary>
+public sealed class JardinesModule : IHumaModule
+{
+    private static JardinesModule? _current;
+
+    private GardenManager? _manager;
+    private TrayIcon? _tray;
+    private DesktopWatcher? _watcher;
+    private DesktopMouseHook? _hook;
+    private DesktopKeyHook? _keys;
+    private SearchServer? _searchServer;
+
+    public string Id => "jardines";
+
+    /// <summary>A note from the tray icon (nothing if the tray icon isn't there yet).</summary>
+    public static void ShowBalloon(string text) => _current?._tray?.ShowBalloon(text);
+
+    // ------------------------------------------------------------ helper processes
+
+    public int? RunWithoutUi(string[] args)
+    {
+        if (!args.Contains(Watchdog.Argument)) return null;
+        Watchdog.Run(args);
+        return 0;
+    }
+
+    public void AfterExit() => PowerToys.StopExtension();
+
+    public void Uninstall()
+    {
+        ShellMenuEntries.Remove();
+        PowerToys.RemoveForUninstall();
+    }
+
+    /// <summary>
+    /// Started again while running: a label or a rule from Windows' menu, the setup wizard, or
+    /// (anything else) the settings.
+    /// </summary>
+    public bool ForwardToRunning(string[] args)
+    {
+        if (InstanceControl.LabelArgument(args) is { } label) InstanceControl.RequestLabel(label.Label, label.Path);
+        else if (InstanceControl.RuleArgument(args) is { } item) InstanceControl.RequestRule(item);
+        else InstanceControl.RequestShow(setup: args.Contains("--setup"));
+        return true;
+    }
+
+    public bool RunTool(string[] args)
+    {
+        if (args.Contains("--diag"))
+        {
+            Diagnostics.Run();
+            return true;
+        }
+        if (args.Contains("--diag-park"))
+        {
+            Diagnostics.RunParkTest();
+            return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------ running
+
+    public void Start(HumaContext context)
+    {
+        _current = this;
+        var args = context.Args;
+        var dispatcher = context.Ui;
+
+        var store = new ConfigStore();
+        // No settings file yet: the very first run, which starts with the setup wizard.
+        var firstRun = !System.IO.File.Exists(store.ConfigPath);
+        var config = store.Load();
+        store.BackUpIfDue(DateTime.Today);
+        Loc.SetLanguage(config.Language);
+        Theme.Initialize(config.Theme);
+        _manager = new GardenManager(config, store);
+        Watchdog.Launch(); // before anything gets parked or hidden
+        _manager.Start(createDefaultGarden: !firstRun);
+
+        _tray = new TrayIcon(_manager);
+        if (store.RecoveredFrom is { } day)
+        {
+            _manager.SaveNow(); // the damaged file was kept aside; this replaces it
+            _tray.ShowBalloon(Loc.Format("SettingsRecovered", day.ToString("D", Loc.Culture)));
+        }
+        _watcher = new DesktopWatcher(_manager, dispatcher);
+
+        _hook = new DesktopMouseHook(dispatcher, _manager);
+        _hook.Install();
+        _keys = new DesktopKeyHook(dispatcher, _manager);
+        _keys.Install();
+        // Results for the Command Palette's Jardines page (only asked for if the extension is installed).
+        _searchServer = new SearchServer(dispatcher, _manager);
+        _searchServer.Start();
+        PowerToys.RememberExePath(); // so the extension can start HUMA when it isn't running
+
+        Hotkeys.Initialize(_manager);
+        PeekTaskbarButton.Apply(_manager);
+        _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
+
+        // Started again while running: open the settings.
+        var running = _manager;
+        // --setup: the setup wizard. --rule "path": "Always put files like this…" from Windows' menu.
+        InstanceControl.Listen(dispatcher, () => Views.SettingsWindow.Open(running),
+            () => Views.SetupWizard.Run(running), path => Views.RuleFromItemDialog.Show(running, path));
+        // --label red "path": a label from Windows' menu (once per selected item). Started by it
+        // while not running: the request waits as a file and is taken now.
+        if (InstanceControl.LabelArgument(args) is { } ownLabel) InstanceControl.RequestLabel(ownLabel.Label, ownLabel.Path);
+        InstanceControl.ListenForLabels(dispatcher, requests =>
+        {
+            foreach (var group in requests.GroupBy(r => r.Label)) running.SetLabel(group.Select(r => r.Path), group.Key);
+        });
+        ShellMenuEntries.Apply(config.ShellMenuEntries);
+
+        // Started by one of the menu entries while it wasn't running: do what was asked once it's up.
+        if (!firstRun && InstanceControl.RuleArgument(args) is { } ruleItem)
+            dispatcher.InvokeAsync(() => Views.RuleFromItemDialog.Show(running, ruleItem), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        else if (!firstRun && args.Contains("--settings"))
+            dispatcher.InvokeAsync(() => Views.SettingsWindow.Open(running), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+        if (firstRun || args.Contains("--setup"))
+        {
+            dispatcher.InvokeAsync(() => Views.SetupWizard.Run(running, firstRun),
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+    }
+
+    /// <summary>Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.</summary>
+    public void OnSessionEnding() => _manager?.OnSessionEnding();
+
+    public void Stop()
+    {
+        InstanceControl.StopListening();
+        Hotkeys.Shutdown();
+        PeekTaskbarButton.Remove();
+        _hook?.Dispose();
+        _keys?.Dispose();
+        _searchServer?.Dispose();
+        _watcher?.Dispose();
+        _manager?.Shutdown();
+        _tray?.Dispose();
+        _current = null;
+    }
+}

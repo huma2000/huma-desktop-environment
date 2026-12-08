@@ -124,7 +124,7 @@ public partial class SearchWindow : Window
             if (!_toldPaletteMissing)
             {
                 _toldPaletteMissing = true;
-                App.ShowBalloon(Loc.Get("CmdPalMissing"));
+                JardinesModule.ShowBalloon(Loc.Get("CmdPalMissing"));
             }
         }
         _open ??= new SearchWindow(manager);

@@ -6,7 +6,7 @@ namespace Huma.Core;
 /// The error log (%APPDATA%\Jardines\jardines.log). Written from several threads (UI, mouse hook,
 /// backdrops), so writes are serialized; kept small by rolling over to jardines.old.log at 1 MB.
 /// </summary>
-internal static class Log
+public static class Log
 {
     private const long MaxBytes = 1024 * 1024;
 

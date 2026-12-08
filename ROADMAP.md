@@ -381,9 +381,14 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   logging, watchdog, backups) and **Jardines** (everything gardens do today)
   - [x] `src/Core/Huma.Core`: text lookup across modules' strings, the log, monitors, virtual
     desktops, memory trimming, launching, start with Windows, Win32 calls
-  - [ ] Still in Jardines: the program itself, settings, theme, hotkeys, gestures, tray, watchdog
+  - [x] `src/Huma`: the program (`Huma.exe`) loads the modules, keeps one copy running, closes
+    them for the installer; Jardines is a library module (`IHumaModule`). The installer closes an
+    older `Jardines.exe` when upgrading, and "start with Windows" follows the new program
+  - [ ] Still in Jardines: settings, theme, hotkeys, gestures, tray, watchdog
 - [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
+  - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)
+  - [ ] Turning modules on and off, and their settings sections
 - [ ] Central settings window: a navigation list with General, then one section per module, then
   Shortcuts and Backups; the Gardens tabs move in as they are
 - [ ] Shared services taken out of Jardines: icon cache, a window tracker (top-level windows, their

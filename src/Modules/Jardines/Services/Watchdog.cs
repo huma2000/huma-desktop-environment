@@ -85,7 +85,7 @@ internal static class Watchdog
 
     private static bool JardinesIsRunning()
     {
-        if (!Mutex.TryOpenExisting(Program.InstanceMutexName, out var running)) return false;
+        if (!Mutex.TryOpenExisting(HumaInstance.MutexName, out var running)) return false;
         running.Dispose();
         return true;
     }

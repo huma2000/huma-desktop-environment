@@ -25,7 +25,7 @@
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- How it looks in Settings > Apps. -->
-    <Icon Id="JardinesIcon" SourceFile="..\src\Modules\Jardines\Assets\jardines.ico" />
+    <Icon Id="JardinesIcon" SourceFile="..\src\Huma\Assets\huma.ico" />
     <Property Id="ARPPRODUCTICON" Value="JardinesIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/huma2000/jardines" />
 
@@ -40,7 +40,7 @@
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
       <Component Id="MainExe">
         <!-- Name is needed: without it the bind path's text ends up in the installed file name. -->
-        <File Id="JardinesExe" Name="Jardines.exe" Source="!(bindpath.publish)Jardines.exe" KeyPath="yes" />
+        <File Id="JardinesExe" Name="Huma.exe" Source="!(bindpath.publish)Huma.exe" KeyPath="yes" />
       </Component>
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
@@ -54,7 +54,7 @@
       </Component>
       <!-- Everything else the app was published with (the .NET runtime, libraries, translations). -->
       <Files Include="!(bindpath.publish)**">
-        <Exclude Files="!(bindpath.publish)Jardines.exe" />
+        <Exclude Files="!(bindpath.publish)Huma.exe" />
       </Files>
     </ComponentGroup>
 
@@ -65,12 +65,16 @@
         - uninstall: close it and remove its "start with Windows" entry
     -->
     <CustomAction Id="CloseJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --exit" />
+    <!-- Upgrading from Jardines 0.19 or older: that version's program is still Jardines.exe. -->
+    <CustomAction Id="CloseOldJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]Jardines.exe&quot; --exit" />
     <CustomAction Id="UninstallJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
-                  ExeCommand="&quot;[INSTALLFOLDER]Jardines.exe&quot; --uninstall" />
+                  ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --uninstall" />
     <InstallExecuteSequence>
       <Custom Action="CloseJardines" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
+      <Custom Action="CloseOldJardines" Before="InstallValidate" Condition="WIX_UPGRADE_DETECTED" />
       <Custom Action="UninstallJardines" Before="InstallValidate"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>

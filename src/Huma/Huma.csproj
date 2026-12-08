@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HUMA Desktop Environment's program: starts the modules that are turned on, keeps one copy
+    running, and closes them the normal way. Each module is its own assembly, loaded only when on.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Huma</AssemblyName>
+    <RootNamespace>Huma</RootNamespace>
+    <!-- Program.Main decides whether to start WPF (the watchdog doesn't need it). -->
+    <StartupObject>Huma.Program</StartupObject>
+    <!-- Made by tools/make_icon.ps1. Also used for the tray icon (loaded from the exe at the system's small-icon size). -->
+    <ApplicationIcon>Assets\huma.ico</ApplicationIcon>
+    <Version>0.19.0</Version>
+    <Product>HUMA Desktop Environment</Product>
+    <Description>HUMA Desktop Environment: gardens, docks and more for the Windows desktop.</Description>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Only ship the satellite resources for languages HUMA is translated into. -->
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+    <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
+
+    <!-- Memory: HUMA sits idle most of the time, so favour a small footprint. -->
+    <!-- No background GC thread (pauses are tiny with heaps this small). -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- No profile-guided JIT instrumentation (it keeps extra code and data per method). -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Have the GC compact more eagerly rather than keep freed memory around. -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Huma.Core\Huma.Core.csproj" />
+    <!-- Modules: referenced so they're built and shipped next to Huma.exe. The host only reaches
+         them through IHumaModule (ModuleCatalog), so a module that is off is never loaded. -->
+    <ProjectReference Include="..\Modules\Jardines\Jardines.csproj" />
+    <Using Include="Huma.Core" />
+  </ItemGroup>
+
+  <!--
+    The Command Palette extension (src/Jardines.CommandPalette) ships next to Huma.exe, in
+    CommandPalette\, where Settings installs it from. Built and copied with every build; the
+    installer's build publishes it there itself (installer/build.ps1). While the palette runs the
+    extension from this folder its files are in use: the copy then keeps the old ones and warns.
+  -->
+  <Target Name="BuildCommandPaletteExtension" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true' and '$(NoCommandPaletteExtension)' != 'true'">
+    <MSBuild Projects="..\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="CommandPaletteProgram" />
+    </MSBuild>
+    <PropertyGroup>
+      <CommandPaletteOutput>@(CommandPaletteProgram->'%(RootDir)%(Directory)')</CommandPaletteOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <CommandPaletteFiles Include="$(CommandPaletteOutput)**" Exclude="$(CommandPaletteOutput)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CommandPaletteFiles)" DestinationFiles="@(CommandPaletteFiles->'$(OutDir)CommandPalette\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
+  </Target>
+
+</Project>

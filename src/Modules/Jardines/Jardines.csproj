@@ -1,58 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Jardines</AssemblyName>
     <RootNamespace>Jardines</RootNamespace>
-    <!-- Program.Main decides whether to start WPF (the watchdog doesn't need it). -->
-    <StartupObject>Jardines.Program</StartupObject>
-    <!-- Made by tools/make_icon.ps1. Also used for the tray icon (loaded from the exe at the system's small-icon size). -->
-    <ApplicationIcon>Assets\jardines.ico</ApplicationIcon>
     <Version>0.19.0</Version>
     <Product>Jardines</Product>
-    <Description>Organize your Windows desktop icons into gardens.</Description>
+    <Description>HUMA Desktop Environment's Jardines module: desktop icons organized into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- Only ship the satellite resources for languages Jardines is translated into. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
-    <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
-
-    <!-- Memory: Jardines sits idle in the tray most of the time, so favour a small footprint. -->
-    <!-- No background GC thread (pauses are tiny with heaps this small). -->
-    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
-    <!-- No profile-guided JIT instrumentation (it keeps extra code and data per method). -->
-    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Have the GC compact more eagerly rather than keep freed memory around. -->
-    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
-  </ItemGroup>
-
-  <!--
-    The Command Palette extension (src/Jardines.CommandPalette) ships next to Jardines.exe, in
-    CommandPalette\, where Settings installs it from. Built and copied with every build; the
-    installer's build publishes it there itself (installer/build.ps1). While the palette runs the
-    extension from this folder its files are in use: the copy then keeps the old ones and warns.
-  -->
-  <Target Name="BuildCommandPaletteExtension" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true' and '$(NoCommandPaletteExtension)' != 'true'">
-    <MSBuild Projects="..\..\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
-      <Output TaskParameter="TargetOutputs" ItemName="CommandPaletteProgram" />
-    </MSBuild>
-    <PropertyGroup>
-      <CommandPaletteOutput>@(CommandPaletteProgram->'%(RootDir)%(Directory)')</CommandPaletteOutput>
-    </PropertyGroup>
-    <ItemGroup>
-      <CommandPaletteFiles Include="$(CommandPaletteOutput)**" Exclude="$(CommandPaletteOutput)**\*.pdb" />
-    </ItemGroup>
-    <Copy SourceFiles="@(CommandPaletteFiles)" DestinationFiles="@(CommandPaletteFiles->'$(OutDir)CommandPalette\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
-  </Target>
 
   <!-- The unit tests can reach internal helpers (e.g. preparing a loaded config). -->
   <ItemGroup>

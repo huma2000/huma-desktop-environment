@@ -76,12 +76,17 @@ internal static class Jardines
         _ = SearchProtocol.AskAsync(request, TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
     }
 
-    /// <summary>Where Jardines is installed: it writes this when it starts. Only ever Jardines.exe, a full path.</summary>
+    /// <summary>
+    /// Where HUMA is installed: it writes this when it starts. Only ever Huma.exe (or Jardines.exe,
+    /// before HUMA), a full path.
+    /// </summary>
     public static string? ExePath()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Jardines");
         return key?.GetValue("ExePath") as string is { } path && Path.IsPathFullyQualified(path)
-            && Path.GetFileName(path).Equals("Jardines.exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path)
+            && Path.GetFileName(path) is { } name
+            && (name.Equals("Huma.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("Jardines.exe", StringComparison.OrdinalIgnoreCase))
+            && File.Exists(path)
             ? path : null;
     }
 

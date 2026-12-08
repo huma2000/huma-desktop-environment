@@ -4,14 +4,12 @@ using System.Windows.Threading;
 namespace Jardines.Services;
 
 /// <summary>
-/// Lets another process (the installer) ask the running Jardines to close the normal way, which
-/// brings hidden icons back on screen first. Used by <c>Jardines.exe --exit</c> and
-/// <c>--uninstall</c>, which the installer runs before replacing or removing the program's files.
+/// Requests handed to the running HUMA's Jardines module by a second <c>Huma.exe</c> started with
+/// arguments: open the settings or the setup wizard, a rule or labels from Windows' menu. (Closing
+/// for the installer is the host's: see Huma's InstanceExit.)
 /// </summary>
 public static class InstanceControl
 {
-    /// <summary>Set by <c>--exit</c>; the running Jardines waits on it.</summary>
-    private const string ExitEventName = @"Local\Jardines.Exit";
     /// <summary>Set when Jardines is started again while it runs (e.g. from the Start menu): it opens its settings.</summary>
     private const string ShowEventName = @"Local\Jardines.Show";
     /// <summary>Set by <c>Jardines.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
@@ -19,25 +17,22 @@ public static class InstanceControl
     /// <summary>Set by <c>Jardines.exe --rule "path"</c> (Windows' right-click menu) while Jardines runs; the path is in <see cref="RuleRequestFile"/>.</summary>
     private const string RuleEventName = @"Local\Jardines.Rule";
 
-    private static EventWaitHandle? _exitEvent, _showEvent, _setupEvent, _ruleEvent;
-    private static RegisteredWaitHandle? _registration, _showRegistration, _setupRegistration, _ruleRegistration;
+    private static EventWaitHandle? _showEvent, _setupEvent, _ruleEvent;
+    private static RegisteredWaitHandle? _showRegistration, _setupRegistration, _ruleRegistration;
 
     private static string RuleRequestFile => System.IO.Path.Combine(new ConfigStore().Folder, "rule-request.txt");
 
     /// <summary>
-    /// In the running Jardines: close when asked to, open the settings when started again, and open
-    /// the setup wizard when started again with <c>--setup</c> (all on the UI thread).
+    /// In the running HUMA: open the settings when started again, the setup wizard when started
+    /// again with <c>--setup</c>, and the rule dialog for <c>--rule</c> (all on the UI thread).
     /// </summary>
-    public static void Listen(Dispatcher dispatcher, Action exit, Action show, Action setup, Action<string> rule)
+    public static void Listen(Dispatcher dispatcher, Action show, Action setup, Action<string> rule)
     {
         _ruleEvent = new EventWaitHandle(false, EventResetMode.AutoReset, RuleEventName);
         _ruleRegistration = ThreadPool.RegisterWaitForSingleObject(_ruleEvent, (_, _) =>
         {
             if (TakeRuleRequest() is { } path) dispatcher.InvokeAsync(() => rule(path));
         }, null, Timeout.Infinite, executeOnlyOnce: false);
-        _exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
-        _registration = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
-            (_, _) => dispatcher.InvokeAsync(exit), null, Timeout.Infinite, executeOnlyOnce: true);
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         _showRegistration = ThreadPool.RegisterWaitForSingleObject(_showEvent,
             (_, _) => dispatcher.InvokeAsync(show), null, Timeout.Infinite, executeOnlyOnce: false);
@@ -48,14 +43,12 @@ public static class InstanceControl
 
     public static void StopListening()
     {
-        _registration?.Unregister(null);
         _showRegistration?.Unregister(null);
         _setupRegistration?.Unregister(null);
         _ruleRegistration?.Unregister(null);
         _labelRegistration?.Unregister(null);
         _labelEvent?.Dispose();
         _ruleEvent?.Dispose();
-        _exitEvent?.Dispose();
         _showEvent?.Dispose();
         _setupEvent?.Dispose();
     }
@@ -200,55 +193,4 @@ public static class InstanceControl
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool AllowSetForegroundWindow(int processId);
-
-    /// <summary>
-    /// <c>--exit</c>: asks the running Jardines to close and waits until it and its watchdog are gone
-    /// (their files are in use until then). Returns quietly if Jardines isn't running.
-    /// </summary>
-    public static void RequestExit(TimeSpan timeout)
-    {
-        var deadline = DateTime.UtcNow + timeout;
-        if (EventWaitHandle.TryOpenExisting(ExitEventName, out var exit))
-        {
-            using (exit) exit.Set();
-            while (DateTime.UtcNow < deadline && Mutex.TryOpenExisting(Program.InstanceMutexName, out var running))
-            {
-                running.Dispose();
-                Thread.Sleep(200);
-            }
-        }
-
-        // The watchdog leaves a moment after Jardines does.
-        using var self = Process.GetCurrentProcess();
-        foreach (var other in Process.GetProcessesByName(self.ProcessName))
-        {
-            using (other)
-            {
-                if (other.Id == self.Id) continue;
-                var left = deadline - DateTime.UtcNow;
-                try
-                {
-                    if (left > TimeSpan.Zero) other.WaitForExit(left);
-                }
-                catch (Exception)
-                {
-                    // Belongs to another user, or already gone.
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// <c>--uninstall</c>: closes Jardines (bringing hidden icons back) and removes what it set up for
-    /// this user outside its own folder: the "start with Windows" entry. Settings in %APPDATA% stay,
-    /// so reinstalling picks up where the user left off.
-    /// </summary>
-    public static void Uninstall()
-    {
-        RequestExit(TimeSpan.FromSeconds(20));
-        try { StartupRegistration.Set(false); }
-        catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
-        ShellMenuEntries.Remove();
-        PowerToys.RemoveForUninstall();
-    }
 }

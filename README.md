@@ -126,7 +126,7 @@ Requirements: Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/d
 
 ```powershell
 dotnet build
-dotnet run --project src/Modules/Jardines
+dotnet run --project src/Huma
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
@@ -142,7 +142,7 @@ Studio's *Desktop development with C++* tools):
 powershell -File installer/build.ps1      # -> artifacts\Jardines-<version>-x64.msi
 ```
 
-The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Modules\Jardines\Assets\jardines.ico`).
+The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 `Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
@@ -167,7 +167,14 @@ to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLangu
 ## Project layout
 
 ```
+src/Huma/                  the program (Huma.exe): starts the modules that are on, one copy per
+                           session, closes them the normal way
+  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall) without WPF
+  App.xaml(.cs)              the running HUMA: theme resources, single instance, modules' lifetime
+  ModuleCatalog.cs           finding and loading the modules
+  InstanceExit.cs            closing for the installer
 src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
+  HumaModule.cs              the module contract (IHumaModule) and names every process shares
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
@@ -176,8 +183,8 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
   Native/NativeMethods.cs    Win32 calls and structures every module uses
-src/Modules/Jardines/      the Jardines module (gardens): today, also the program itself
-  App.xaml(.cs)              startup, single instance, wiring
+src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loads
+  JardinesModule.cs          starting and stopping it, its command-line options
   Models/AppConfig.cs        gardens + settings (serialized to config.json)
   Resources/Strings*.resx    interface text (English, Spanish)
   Services/
