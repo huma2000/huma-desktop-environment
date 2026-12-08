@@ -10,7 +10,7 @@ public sealed class InputDialog : Window
 
     private InputDialog(string title, string message, string initial)
     {
-        Title = title;
+        Title = title.TrimEnd('\u2026'); // a menu's "Rename…" names the dialog "Rename"
         Width = 440;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;

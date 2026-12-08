@@ -17,11 +17,22 @@ internal static class FolderPopup
     /// <summary>The most a stack or grid shows; the rest is a click away in File Explorer.</summary>
     internal const int MaxShown = 60;
 
-    public static void Open(FrameworkElement anchor, string folder, DockFolderView view, DockEdge edge, double dpiScale)
+    /// <summary>The folder item whose popup a press outside just closed (a click on it closes, not reopens).</summary>
+    private static (FrameworkElement? Anchor, DateTime At) _closedBy;
+
+    /// <summary>Opens the folder by its item; null if this click only closed its open popup.</summary>
+    public static Popup? Open(FrameworkElement anchor, string folder, DockFolderView view, DockEdge edge, double dpiScale)
     {
+        if (_closedBy.Anchor == anchor && DateTime.UtcNow - _closedBy.At < TimeSpan.FromSeconds(1))
+        {
+            _closedBy = default;
+            return null;
+        }
+        // Docks never take the focus, so Windows doesn't let the popup hold the mouse, and WPF's own
+        // "closes when clicking elsewhere" never hears of the click: a press outside it is watched for.
         var popup = new Popup
         {
-            PlacementTarget = anchor, StaysOpen = false, AllowsTransparency = true,
+            PlacementTarget = anchor, StaysOpen = true, AllowsTransparency = true,
             Placement = edge switch
             {
                 DockEdge.Bottom => PlacementMode.Top,
@@ -41,8 +52,21 @@ internal static class FolderPopup
         void Show(string path)
         {
             var content = new StackPanel();
-            var heading = new TextBlock { Text = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } name ? name : path, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 4, 6) };
+            var title = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } name ? name : path;
+            var inside = !string.Equals(path.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            // In a subfolder (a grid opens them in place): the heading goes back up a level.
+            var heading = new TextBlock { Text = inside ? "←  " + title : title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 4, 6) };
             heading.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+            if (inside && Path.GetDirectoryName(path.TrimEnd('\\')) is { } parent)
+            {
+                heading.Cursor = System.Windows.Input.Cursors.Hand;
+                heading.ToolTip = Loc.Get("DockFolderBack");
+                heading.MouseLeftButtonUp += (_, e) =>
+                {
+                    e.Handled = true;
+                    Show(parent);
+                };
+            }
             content.Children.Add(heading);
 
             var (entries, more) = List(path, view);
@@ -89,8 +113,30 @@ internal static class FolderPopup
         }
 
         Show(folder);
-        popup.Closed += (_, _) => popup.Child = null; // let the icons go
+        var watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        watch.Tick += (_, _) =>
+        {
+            if (!PressedOutside(frame)) return;
+            if (anchor.IsMouseOver) _closedBy = (anchor, DateTime.UtcNow);
+            popup.IsOpen = false;
+        };
+        popup.Opened += (_, _) => watch.Start();
+        popup.Closed += (_, _) =>
+        {
+            watch.Stop();
+            popup.Child = null; // let the icons go
+        };
         popup.IsOpen = true;
+        return popup;
+    }
+
+    /// <summary>A mouse button is down with the pointer outside the popup.</summary>
+    private static bool PressedOutside(FrameworkElement content)
+    {
+        if (!NativeMethods.IsKeyDown(0x01) && !NativeMethods.IsKeyDown(0x02) && !NativeMethods.IsKeyDown(0x04)) return false;
+        if (PresentationSource.FromVisual(content) is not System.Windows.Interop.HwndSource source
+            || !NativeMethods.GetWindowRect(source.Handle, out var r) || !NativeMethods.GetCursorPos(out var p)) return true;
+        return p.X < r.Left || p.X >= r.Right || p.Y < r.Top || p.Y >= r.Bottom;
     }
 
     /// <summary>

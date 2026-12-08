@@ -76,6 +76,12 @@ public sealed class ActionEditor : Window
         Load(action ?? new HumaAction());
         _kind.SelectionChanged += (_, _) => ShowRows();
         ShowRows();
+        // Opened from a dock or a menu, HUMA isn't the program in front: the editor comes forward.
+        Loaded += (_, _) =>
+        {
+            Activate();
+            _kind.Focus();
+        };
     }
 
     /// <summary>The result, once OK was pressed.</summary>

@@ -94,11 +94,14 @@ internal sealed class DocksPanel : ScrollViewer
         }, dock.ZoomPercent, v => dock.ZoomPercent = (int)v!, dock)));
 
         var labels = new CheckBox { Content = Loc.Get("DockShowLabels"), IsChecked = dock.ShowLabels };
-        labels.Click += (_, _) =>
+        // Checked/Unchecked rather than Click: also ticked by the keyboard and by accessibility tools.
+        RoutedEventHandler labelsChanged = (_, _) =>
         {
             dock.ShowLabels = labels.IsChecked == true;
             _manager.Changed(dock);
         };
+        labels.Checked += labelsChanged;
+        labels.Unchecked += labelsChanged;
         section.Children.Add(Row("DockLabels", labels));
 
         var colors = DockLook.Colors.Select(c => (Loc.Get(c.Key), (object?)c.Value)).ToList();
@@ -159,11 +162,13 @@ internal sealed class DocksPanel : ScrollViewer
         foreach (var (name, value) in choices)
         {
             var box = new CheckBox { Content = name, Tag = value, IsChecked = current?.Contains(value) == true, Margin = new Thickness(0, 0, 16, 4) };
-            box.Click += (_, _) =>
+            RoutedEventHandler changed = (_, _) =>
             {
                 var chosen = boxes.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (T)b.Tag).ToList();
                 set(chosen.Count == 0 ? null : chosen.Concat(kept).ToList());
             };
+            box.Checked += changed;
+            box.Unchecked += changed;
             boxes.Children.Add(box);
         }
         panel.Children.Add(boxes);

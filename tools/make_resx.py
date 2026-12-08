@@ -751,6 +751,7 @@ DOCKS = [
     ("DockOpenInExplorer", "Open in File Explorer", "Abrir en el Explorador de archivos"),
     ("DockFolderEmpty", "This folder is empty.", "Esta carpeta está vacía."),
     ("DockFolderMissing", "This folder isn't there.", "Esta carpeta no existe."),
+    ("DockFolderBack", "Back", "Atrás"),
     ("DockFolderMore", "…and {0} more", "…y {0} más"),
     ("DockZoom", "Zoom under the pointer", "Ampliar bajo el puntero"),
     ("DockZoomOff", "Off", "No"),

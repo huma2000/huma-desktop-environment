@@ -1,15 +1,12 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
 using Drawing = System.Drawing;
 
 namespace Huma.Core;
 
-/// <summary>
-/// Light/dark look, the same for every module: menus and dialogs (through the Huma.* brushes in the
-/// application resources, which the styles in App.xaml and Controls.xaml use) and "Automatic" colors.
-/// Text on a garden always picks the color that contrasts with that garden's background.
-/// </summary>
 /// <summary>Light or dark look for HUMA's menus, dialogs and "Automatic" colors.</summary>
 public enum AppTheme
 {
@@ -19,6 +16,12 @@ public enum AppTheme
     Dark,
 }
 
+/// <summary>
+/// Light/dark look, the same for every module: menus and dialogs (through the Huma.* brushes in the
+/// application resources, which the styles in App.xaml and Controls.xaml use), windows' title bars,
+/// and "Automatic" colors. Text on a garden always picks the color that contrasts with that garden's
+/// background.
+/// </summary>
 public static class Theme
 {
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
@@ -42,6 +45,9 @@ public static class Theme
         }
         _initialized = true;
         _preference = preference;
+        // Every window's title bar in the theme (Windows draws it light unless told otherwise).
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) => TitleBar((Window)sender)));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             // Switching the Windows app theme arrives as a "General" preference change.
@@ -63,8 +69,24 @@ public static class Theme
         var changed = dark != IsDark;
         IsDark = dark;
         UpdateResources();
+        if (changed && Application.Current is { } app)
+            foreach (Window window in app.Windows) TitleBar(window);
         if (changed) Changed?.Invoke();
     }
+
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+
+    /// <summary>A window's title bar, dark or light as the theme is.</summary>
+    public static void TitleBar(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero) return;
+        var dark = IsDark ? 1 : 0;
+        DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
     private static bool WindowsUsesDarkApps()
     {

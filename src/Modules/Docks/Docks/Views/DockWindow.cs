@@ -155,6 +155,9 @@ internal sealed class DockWindow : Window
         {
             var setup = DisplaySetup.Current();
             var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
+            _frame.Margin = new Thickness(0);
+            // Items just changed are only marked on themselves: without this the frame keeps its old size.
+            _frame.InvalidateMeasure();
             _frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var need = _frame.DesiredSize;
             var horizontal = DockLayout.IsHorizontal(_dock.Edge);
@@ -172,14 +175,24 @@ internal sealed class DockWindow : Window
                     r = DockLayout.Hidden(r, _dock.Edge, Math.Max(2, (int)Math.Round(PeekPixels * monitor.Scale)));
             }
 
+            var frameRect = r;
             if (!(_dock.Mode == DockMode.AutoHide && _hidden) && ZoomRoom(monitor.Scale) is var room and > 0)
+            {
+                // Grown icons stick out inwards, and by half their growth at the ends (kept on the screen).
+                var ends = room / 2 + 2;
+                var b = monitor.Bounds;
                 r = _dock.Edge switch
                 {
-                    DockEdge.Bottom => r with { Top = r.Top - room },
-                    DockEdge.Top => r with { Bottom = r.Bottom + room },
-                    DockEdge.Left => r with { Right = r.Right + room },
-                    _ => r with { Left = r.Left - room },
+                    DockEdge.Bottom => new NativeMethods.RECT { Left = Math.Max(b.Left, r.Left - ends), Right = Math.Min(b.Right, r.Right + ends), Top = r.Top - room, Bottom = r.Bottom },
+                    DockEdge.Top => new NativeMethods.RECT { Left = Math.Max(b.Left, r.Left - ends), Right = Math.Min(b.Right, r.Right + ends), Top = r.Top, Bottom = r.Bottom + room },
+                    DockEdge.Left => new NativeMethods.RECT { Left = r.Left, Right = r.Right + room, Top = Math.Max(b.Top, r.Top - ends), Bottom = Math.Min(b.Bottom, r.Bottom + ends) },
+                    _ => new NativeMethods.RECT { Left = r.Left - room, Right = r.Right, Top = Math.Max(b.Top, r.Top - ends), Bottom = Math.Min(b.Bottom, r.Bottom + ends) },
                 };
+            }
+            // The frame keeps its place in the (maybe larger) window.
+            _frame.Margin = horizontal
+                ? new Thickness((frameRect.Left - r.Left) / monitor.Scale, 0, (r.Right - frameRect.Right) / monitor.Scale, 0)
+                : new Thickness(0, (frameRect.Top - r.Top) / monitor.Scale, 0, (r.Bottom - frameRect.Bottom) / monitor.Scale);
 
             var onTop = _dock.Mode != DockMode.Below && !_fullScreenApp;
             Topmost = onTop;
@@ -322,8 +335,7 @@ internal sealed class DockWindow : Window
             {
                 var into = DockManager.TabName(_dock, DockManager.MergeTarget(index));
                 if (_dock.Tabs[index].Items.Count == 0
-                    || MessageBox.Show(Loc.Format("DockConfirmDeleteTab", DockManager.TabName(_dock, index), into), Loc.Get("DocksHeading"),
-                        MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+                    || ConfirmDialog.Ask(Loc.Get("DockDeleteTab"), Loc.Format("DockConfirmDeleteTab", DockManager.TabName(_dock, index), into)))
                     _manager.DeleteTab(_dock, index);
             });
         }
@@ -397,7 +409,18 @@ internal sealed class DockWindow : Window
             down = null;
             e.Handled = true;
             if (item.FolderView != DockFolderView.Window && action.Kind == HumaActionKind.Open && Directory.Exists(action.Target))
-                FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX);
+            {
+                if (FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } popup)
+                {
+                    // Open: an autohide dock stays out meanwhile, as for its menus.
+                    _menuOpen = true;
+                    popup.Closed += (_, _) =>
+                    {
+                        _menuOpen = false;
+                        if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+                    };
+                }
+            }
             else HumaActions.Run(action);
         };
         view.MouseRightButtonUp += (_, e) =>
@@ -566,9 +589,20 @@ internal sealed class DockWindow : Window
     {
         e.Effects = e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
             : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
-            : ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target) ? DragDropEffects.Copy // opened with it
-            : DragDropEffects.Link; // added to the dock
+            : FileEffect(e.AllowedEffects, ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target));
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// What dropping files does, among what their source allows: a link when added to the dock, a
+    /// copy when a program opens them; the other one if the source doesn't allow it. Never a move:
+    /// the source would delete the files afterwards.
+    /// </summary>
+    internal static DragDropEffects FileEffect(DragDropEffects allowed, bool openWith)
+    {
+        var first = openWith ? DragDropEffects.Copy : DragDropEffects.Link;
+        var second = openWith ? DragDropEffects.Link : DragDropEffects.Copy;
+        return (allowed & first) != 0 ? first : (allowed & second) != 0 ? second : DragDropEffects.None;
     }
 
     private void OnDrop(object sender, DragEventArgs e)

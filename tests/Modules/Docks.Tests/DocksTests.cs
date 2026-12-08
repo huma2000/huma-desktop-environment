@@ -336,6 +336,13 @@ public class DocksTests
         Assert.False(DockManager.OpensFiles(document)); // dropping on it adds the files to the dock instead
         Assert.False(DockManager.OpensFiles(new DockItem { Kind = DockItemKind.Separator }));
 
+        // What the drop does, among what the source allows; never a move (the source would delete the files).
+        const System.Windows.DragDropEffects copy = System.Windows.DragDropEffects.Copy, link = System.Windows.DragDropEffects.Link, move = System.Windows.DragDropEffects.Move;
+        Assert.Equal(link, Docks.Views.DockWindow.FileEffect(copy | move | link, openWith: false)); // File Explorer
+        Assert.Equal(copy, Docks.Views.DockWindow.FileEffect(copy, openWith: false)); // a browser, many programs
+        Assert.Equal(copy, Docks.Views.DockWindow.FileEffect(copy | link, openWith: true));
+        Assert.Equal(System.Windows.DragDropEffects.None, Docks.Views.DockWindow.FileEffect(move, openWith: false));
+
         var run = DockManager.OpenWith(editor, new[] { @"C:\a b.txt", @"C:\c.txt" });
         Assert.Equal((HumaActionKind.Run, @"C:\Tools\edit.exe", "--new-window \"C:\\a b.txt\" \"C:\\c.txt\""), (run.Kind, run.Target, run.Arguments));
     }

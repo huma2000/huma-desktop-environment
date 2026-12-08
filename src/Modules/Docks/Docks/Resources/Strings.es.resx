@@ -56,6 +56,7 @@
   <data name="DockOpenInExplorer" xml:space="preserve"><value>Abrir en el Explorador de archivos</value></data>
   <data name="DockFolderEmpty" xml:space="preserve"><value>Esta carpeta está vacía.</value></data>
   <data name="DockFolderMissing" xml:space="preserve"><value>Esta carpeta no existe.</value></data>
+  <data name="DockFolderBack" xml:space="preserve"><value>Atrás</value></data>
   <data name="DockFolderMore" xml:space="preserve"><value>…y {0} más</value></data>
   <data name="DockZoom" xml:space="preserve"><value>Ampliar bajo el puntero</value></data>
   <data name="DockZoomOff" xml:space="preserve"><value>No</value></data>
