@@ -174,4 +174,14 @@ public class CoreServicesTests
         Assert.Contains("\"Run\"", json);
         Assert.Equal(action, JsonSerializer.Deserialize<HumaAction>(json, options));
     }
+
+    [Fact]
+    public void Programs_without_an_app_id_get_the_one_windows_makes_from_their_path()
+    {
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        Assert.Equal(@"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\notepad.exe",
+            Huma.Core.Native.JumpLists.ImplicitAppId(Path.Combine(system, "notepad.exe")), ignoreCase: true);
+        Assert.Equal(@"Z:\Tools\tool.exe", Huma.Core.Native.JumpLists.ImplicitAppId(@"Z:\Tools\tool.exe")); // in no known folder
+        Assert.Null(Huma.Core.Native.JumpLists.ImplicitAppId(null));
+    }
 }

@@ -34,8 +34,9 @@ public static class WindowApps
     private static readonly Dictionary<string, int> AppIcons = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The app ID a window gives itself (its AppUserModelID), or the one of the packaged app its
-    /// process is; null if neither: windows of such programs are grouped by program file.
+    /// The app ID a window gives itself (its AppUserModelID), or its program gives all its windows,
+    /// or the one of the packaged app its process is; null if none: windows of such programs are
+    /// grouped by program file.
     /// </summary>
     public static string? AppId(IntPtr hwnd, int processId)
     {
@@ -47,7 +48,57 @@ public static class WindowApps
         {
             // Some windows' property stores fail: the process tells instead.
         }
+        if (Resolved(hwnd) is { Explicit: true, Id: var id }) return id;
         return PackageAppId(processId);
+    }
+
+    /// <summary>
+    /// The app ID the taskbar uses for a window, chosen by the program or made up by Windows (from
+    /// the program's path or its Start menu shortcut); null if Windows won't tell.
+    /// </summary>
+    public static string? TaskbarAppId(IntPtr hwnd) => Resolved(hwnd)?.Id;
+
+    [ThreadStatic] private static IApplicationResolver? _resolver;
+    [ThreadStatic] private static bool _noResolver;
+
+    /// <summary>
+    /// Asks Windows' own resolver, the one the taskbar uses (not documented: if it isn't there or
+    /// fails, null). It also knows the IDs programs set for all their windows at once, which a
+    /// window's own properties don't show.
+    /// </summary>
+    private static (string Id, bool Explicit)? Resolved(IntPtr hwnd)
+    {
+        if (_noResolver) return null;
+        try
+        {
+            _resolver ??= (IApplicationResolver)new ApplicationResolver();
+            if (_resolver.GetAppIDForWindow(hwnd, out var text, out _, out var isExplicit, out _) != 0 || text == IntPtr.Zero) return null;
+            try
+            {
+                return Marshal.PtrToStringUni(text) is { Length: > 0 } id ? (id, isExplicit != 0) : null;
+            }
+            finally
+            {
+                Marshal.FreeCoTaskMem(text);
+            }
+        }
+        catch (Exception)
+        {
+            _noResolver = true; // not on this Windows: the other ways only
+            return null;
+        }
+    }
+
+    [ComImport, Guid("660b90c8-73a9-4b58-8cae-355b7f55341b")]
+    private class ApplicationResolver { }
+
+    /// <summary>Windows 8 and later's IApplicationResolver, as far as needed.</summary>
+    [ComImport, Guid("DE25675A-72DE-44b4-9373-05170450C140"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IApplicationResolver
+    {
+        [PreserveSig] int GetAppIDForShortcut(IntPtr item, out IntPtr id);
+        [PreserveSig] int GetAppIDForShortcutObject(IntPtr link, IntPtr item, out IntPtr id);
+        [PreserveSig] int GetAppIDForWindow(IntPtr hwnd, out IntPtr id, out int pinningPrevented, out int isExplicit, out int embeddedShortcutValid);
     }
 
     private static string? WindowAppId(IntPtr hwnd)
@@ -177,10 +228,13 @@ public static class WindowApps
         var own = OwnIcon(hwnd, pixels);
         if (own is { } o && o.Native >= pixels) return o.Image;
         // Programs that host other apps' windows have the wrong icon for them.
-        var host = program is not null && Path.GetFileName(program).ToLowerInvariant() is "applicationframehost.exe" or "explorer.exe";
-        if (!host && program is not null && ShellIcon(program, sizeDip, scale) is { } file) return file;
+        if (!IsHost(program) && program is not null && ShellIcon(program, sizeDip, scale) is { } file) return file;
         return own?.Image;
     }
+
+    /// <summary>Whether a program shows other apps' windows (Explorer, the host of Store apps): its own icon and file say nothing about them.</summary>
+    public static bool IsHost(string? program) =>
+        program is not null && Path.GetFileName(program).ToLowerInvariant() is "applicationframehost.exe" or "explorer.exe";
 
     /// <summary>Whether Windows knows an app by this ID (it's in the Start menu's list of apps).</summary>
     public static bool IsRegistered(string appId) => AppIconIndex(appId) >= 0;

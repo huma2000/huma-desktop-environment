@@ -322,6 +322,25 @@ internal sealed class DockManager : IDisposable
     }
 
     /// <summary>
+    /// A file from an app's recent ones, opened with that app: its program, unless the app is a
+    /// packaged one or Explorer, which open what they're given their own way.
+    /// </summary>
+    public static void OpenRecent(string path, string? appId, string? program)
+    {
+        try
+        {
+            var packaged = appId is not null && appId.Contains('!');
+            if (!packaged && program is not null && File.Exists(program) && !WindowApps.IsHost(program))
+                using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(program) { ArgumentList = { path }, UseShellExecute = false })) { }
+            else Launch.Open(path);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Opening {path} failed", ex);
+        }
+    }
+
+    /// <summary>
     /// A group clicked: its only window minimized if it's in front; otherwise the next of its
     /// windows (or the one used last) brought forward.
     /// </summary>

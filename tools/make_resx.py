@@ -797,6 +797,7 @@ DOCKS = [
     ("DockCloseAll", "Close all windows", "Cerrar todas las ventanas"),
     ("DockAppReports", "Show programs' progress and badges on docks' open windows", "Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los docks"),
     ("DockAppReportsHint", "HUMA receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HUMA is stopped abruptly, those programs show them on the taskbar again once restarted.", "HUMA recibe lo que los programas cuentan a la barra de tareas y se lo pasa. Lo muestran los programas iniciados tras activarlo; si HUMA se detiene de golpe, esos programas vuelven a mostrarlo en la barra de tareas al reiniciarlos."),
+    ("DockRecent", "Recent", "Recientes"),
     ("DockCombine", "One button per app (otherwise one per window)", "Un botón por aplicación (si no, uno por ventana)"),
     ("DockRestoreAll", "Restore all windows", "Restaurar todas las ventanas"),
     ("DockMinimizeAll", "Minimize all windows", "Minimizar todas las ventanas"),

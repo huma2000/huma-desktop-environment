@@ -747,12 +747,34 @@ internal sealed class DockWindow : Window
     private ContextMenu RunningMenu(RunningGroup group)
     {
         var menu = new ContextMenu { PlacementTarget = this };
+        AddRecent(menu, WindowApps.TaskbarAppId(group.First.Handle) ?? group.First.AppId, group.First.ProgramPath);
         menu.Items.Add(new MenuItem { Header = WindowApps.Name(group.First.AppId, group.First.ProgramPath), IsEnabled = false });
         AddWindows(menu, group);
         Add(menu, "DockPin", () => _manager.Pin(_dock, group));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
+    }
+
+    /// <summary>How many of an app's recent files its menu lists.</summary>
+    private const int RecentCount = 8;
+
+    /// <summary>
+    /// The app's recent files first, as its jump list on the taskbar has them; opened with the app.
+    /// Nothing if it keeps none (many apps keep theirs in lists of their own, which can't be read).
+    /// </summary>
+    private static void AddRecent(ContextMenu menu, string? appId, string? program)
+    {
+        var recent = JumpLists.Recent(appId, program, RecentCount);
+        if (recent.Count == 0) return;
+        menu.Items.Add(new MenuItem { Header = Loc.Get("DockRecent"), IsEnabled = false });
+        foreach (var entry in recent)
+        {
+            var open = new MenuItem { Header = entry.Name.Replace("_", "__"), ToolTip = entry.Path };
+            open.Click += (_, _) => DockManager.OpenRecent(entry.Path, appId, program);
+            menu.Items.Add(open);
+        }
+        menu.Items.Add(new System.Windows.Controls.Separator());
     }
 
     /// <summary>
@@ -1085,6 +1107,10 @@ internal sealed class DockWindow : Window
     {
         var menu = new ContextMenu { PlacementTarget = this };
         if (_pinnedRunning.TryGetValue(item, out var running))
+            AddRecent(menu, WindowApps.TaskbarAppId(running.First.Handle) ?? running.First.AppId, running.First.ProgramPath);
+        else if (_manager.AppKeyOf(item) is { } app)
+            AddRecent(menu, app.AppId, app.Program);
+        if (running is not null)
         {
             AddWindows(menu, running);
             menu.Items.Add(new System.Windows.Controls.Separator());

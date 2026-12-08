@@ -102,6 +102,7 @@
   <data name="DockCloseAll" xml:space="preserve"><value>Cerrar todas las ventanas</value></data>
   <data name="DockAppReports" xml:space="preserve"><value>Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los docks</value></data>
   <data name="DockAppReportsHint" xml:space="preserve"><value>HUMA recibe lo que los programas cuentan a la barra de tareas y se lo pasa. Lo muestran los programas iniciados tras activarlo; si HUMA se detiene de golpe, esos programas vuelven a mostrarlo en la barra de tareas al reiniciarlos.</value></data>
+  <data name="DockRecent" xml:space="preserve"><value>Recientes</value></data>
   <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restaurar todas las ventanas</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimizar todas las ventanas</value></data>
