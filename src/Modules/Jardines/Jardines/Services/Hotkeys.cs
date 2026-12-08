@@ -95,7 +95,8 @@ public static class Hotkeys
         }
     }
 
-    private static Action ActionFor(GardenManager m, string name) => name switch
+    /// <summary>What a shortcut does; also offered to HUMA's actions as the commands "jardines.Search" and so on.</summary>
+    internal static Action ActionFor(GardenManager m, string name) => name switch
     {
         Peek => m.TogglePeek,
         Search => () => SearchWindow.Open(m),

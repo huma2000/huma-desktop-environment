@@ -105,6 +105,12 @@ public sealed class JardinesModule : IHumaModule
         _searchServer.Start();
 
         Hotkeys.Initialize(_manager);
+        // What the shortcuts do, also for other modules' buttons and menus ("jardines.Search").
+        foreach (var name in Hotkeys.Global)
+        {
+            var key = "Hotkey" + name;
+            HumaActions.Register(CommandPrefix + name, () => Loc.Get(key), Hotkeys.ActionFor(_manager, name));
+        }
         PeekTaskbarButton.Apply(_manager);
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
@@ -139,6 +145,9 @@ public sealed class JardinesModule : IHumaModule
         yield return new SettingsPage(Views.SettingsPanel.PageId, "Jardines", () => new Views.SettingsPanel(manager));
     }
 
+    /// <summary>The start of this module's command ids.</summary>
+    public const string CommandPrefix = "jardines.";
+
     /// <summary>Signing out / shutting down: give parked icons back before Explorer saves the desktop layout.</summary>
     public void OnSessionEnding() => _manager?.OnSessionEnding();
 
@@ -146,6 +155,7 @@ public sealed class JardinesModule : IHumaModule
     {
         InstanceControl.StopListening();
         Hotkeys.Shutdown();
+        HumaActions.Unregister(CommandPrefix);
         PeekTaskbarButton.Remove();
         _hook?.Dispose();
         _keys?.Dispose();

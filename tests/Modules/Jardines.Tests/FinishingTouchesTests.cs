@@ -51,7 +51,7 @@ public class FinishingTouchesTests
     [InlineData("::{645FF040-5081-101B-9F08-00AA002F954E}")]
     public void Shell_items_have_their_shown_name_not_their_id(string recycleBin)
     {
-        var (name, _, icon) = Jardines.Native.ShellInfo.Describe(recycleBin);
+        var (name, _, icon) = ShellInfo.Describe(recycleBin);
         Assert.DoesNotContain("645FF040", name); // "Recycle Bin", in the system's language
         Assert.True(icon >= 0);
     }

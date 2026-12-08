@@ -400,8 +400,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
     they were) and HUMA's own page; every "Settings…" in Jardines opens it on its page
   - [ ] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
-- [ ] Shared services taken out of Jardines: icon cache, a window tracker (top-level windows, their
-  app, monitor and virtual desktop, from WinEvent hooks), the action model and its editor
+- [x] Shared services in the core: the icon cache and thumbnails (from Jardines), a window tracker
+  (the windows a taskbar lists, on every virtual desktop, with their app, monitor, desktop and
+  minimized state, from WinEvent hooks, nothing polled) and the action model (open, run, press keys,
+  or a module's command; Jardines offers its seven shortcut actions as commands). The action
+  editor comes with the docks (v0.21), the first place that edits actions
 - [ ] An inventory of what needs `explorer.exe` today, and a test mode that runs HUMA with Explorer
   stopped, to see what breaks
 - [ ] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
@@ -417,6 +420,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [ ] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
   end; tabs can be dragged from one dock to another, as gardens' tabs already can
 - [ ] Items: programs, files, folders (opening as a stack or grid), separators, actions
+- [ ] The action editor (core, shared with the radial menu): pick a program, file, keys or command
 - [ ] Icon zoom near the pointer (optional), labels, themes, per-dock look, drag to reorder, drop
   files on an item to open them with it
 - [ ] Per monitor, per desktop page and per virtual desktop, like gardens

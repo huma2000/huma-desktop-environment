@@ -5,14 +5,14 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using static Huma.Core.Native.NativeMethods;
 
-namespace Jardines.Native;
+namespace Huma.Core.Native;
 
 /// <summary>
 /// Display names, type names and shell icons. Icons are kept at the pixel size they're shown at and
 /// in a bounded cache (least recently used ones go first), so browsing big folders doesn't make
-/// Jardines grow for good.
+/// HUMA grow for good.
 /// </summary>
-internal static class ShellInfo
+public static class ShellInfo
 {
     private const int SHIL_LARGE = 0;  // 32 px
     private const int SHIL_JUMBO = 4;  // 256 px

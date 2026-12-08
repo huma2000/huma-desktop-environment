@@ -53,7 +53,7 @@ public static class GardenOptions
         static string Name(string p) => System.IO.Path.GetFileName(p.TrimEnd('\\')).ToLowerInvariant();
         static bool IsFolder(string p) => System.IO.Directory.Exists(p);
         static long Size(string p) => System.IO.File.Exists(p) ? new System.IO.FileInfo(p).Length : -1;
-        typeName ??= p => Native.ShellInfo.Describe(p).TypeName;
+        typeName ??= p => ShellInfo.Describe(p).TypeName;
         var list = items.ToList();
         IOrderedEnumerable<string> ordered = by switch
         {

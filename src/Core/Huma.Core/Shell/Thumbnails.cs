@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using static Huma.Core.Native.NativeMethods;
 
-namespace Jardines.Native;
+namespace Huma.Core.Native;
 
 /// <summary>
 /// Thumbnails of pictures, videos, PDFs and documents, as File Explorer shows them, from Windows'
@@ -13,7 +13,7 @@ namespace Jardines.Native;
 /// Only real thumbnails come back: for files that have none (programs, shortcuts, unknown types)
 /// the answer is null and their icon stays.
 /// </summary>
-internal static class Thumbnails
+public static class Thumbnails
 {
     /// <summary>About 300 thumbnails: some tens of MB at most, even at the largest size.</summary>
     private const int MaxCached = 300;
@@ -65,7 +65,7 @@ internal static class Thumbnails
     {
         if (_worker is not null) return;
         // The shell's thumbnail handlers are COM objects that expect a single-threaded apartment.
-        _worker = new Thread(Work) { IsBackground = true, Name = "Jardines thumbnails", Priority = ThreadPriority.BelowNormal };
+        _worker = new Thread(Work) { IsBackground = true, Name = "HUMA thumbnails", Priority = ThreadPriority.BelowNormal };
         _worker.SetApartmentState(ApartmentState.STA);
         _worker.Start();
     }
