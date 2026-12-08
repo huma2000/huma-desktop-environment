@@ -405,8 +405,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   minimized state, from WinEvent hooks, nothing polled) and the action model (open, run, press keys,
   or a module's command; Jardines offers its seven shortcut actions as commands). The action
   editor comes with the docks (v0.21), the first place that edits actions
-- [ ] An inventory of what needs `explorer.exe` today, and a test mode that runs HUMA with Explorer
-  stopped, to see what breaks
+- [x] An inventory of what needs `explorer.exe` today ([docs/explorer-inventory.md](docs/explorer-inventory.md)),
+  and a test mode that runs HUMA with Explorer stopped, to see what breaks (`tools/without-explorer.ps1`)
 - [ ] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
   taskbar runs and when it doesn't (v0.23), an app bar beside the Windows taskbar, hiding the Windows
   taskbar cleanly on Windows 11, and a no-activate radial menu that still sends keys to the window

@@ -262,6 +262,8 @@ tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core
   PlacingAndMarkingTests.cs  v0.19: exact places, pictures, labels, schedules, desktops, new items
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
+tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)
+docs/explorer-inventory.md   what HUMA needs Explorer for, and what replaces it
 installer/                   Windows Installer package (WiX): Package.wxs, build.ps1
 ```
 
