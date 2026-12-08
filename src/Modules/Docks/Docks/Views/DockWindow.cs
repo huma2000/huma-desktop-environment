@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -896,6 +897,9 @@ internal sealed class DockWindow : Window
     /// <summary>Over each icon that may have windows: a layer for their progress and badge, and whose windows they are.</summary>
     private readonly List<(Grid Layer, Func<RunningGroup?> Group, bool Running)> _reportLayers = new();
 
+    /// <summary>What each layer shows now: a layer is drawn again only when that changes (programs report often).</summary>
+    private readonly ConditionalWeakTable<Grid, object> _reportShown = new();
+
     private static readonly SolidColorBrush ProgressNormal = Frozen(Color.FromRgb(0x3C, 0xB3, 0x71)),
         ProgressPaused = Frozen(Color.FromRgb(0xE8, 0xB5, 0x00)), ProgressError = Frozen(Color.FromRgb(0xE8, 0x11, 0x23)),
         ProgressTrack = Frozen(Color.FromArgb(0x90, 0x20, 0x20, 0x20));
@@ -923,11 +927,18 @@ internal sealed class DockWindow : Window
         var size = _dock.IconSize;
         foreach (var (layer, groupOf, _) in _reportLayers)
         {
+            TaskbarProgress? progress = null;
+            ImageSource? badge = null;
+            if (reports is not null && groupOf() is { } group)
+            {
+                // As on the taskbar: the first window with progress, the first with a badge.
+                progress = group.Windows.Select(w => reports.Progress(w.Handle)).FirstOrDefault(p => p is not null);
+                badge = group.Windows.Select(w => reports.Badge(w.Handle)).FirstOrDefault(b => b is not null);
+            }
+            var shows = (progress, badge, size);
+            if (_reportShown.TryGetValue(layer, out var was) && Equals(was, shows)) continue;
+            _reportShown.AddOrUpdate(layer, shows);
             layer.Children.Clear();
-            if (reports is null || groupOf() is not { } group) continue;
-            // As on the taskbar: the first window with progress, the first with a badge.
-            var progress = group.Windows.Select(w => reports.Progress(w.Handle)).FirstOrDefault(p => p is not null);
-            var badge = group.Windows.Select(w => reports.Badge(w.Handle)).FirstOrDefault(b => b is not null);
             if (progress is not null) layer.Children.Add(ProgressBar(progress, size));
             if (badge is not null)
                 layer.Children.Add(new Image

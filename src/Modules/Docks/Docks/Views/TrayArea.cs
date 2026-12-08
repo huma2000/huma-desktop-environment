@@ -90,7 +90,8 @@ internal sealed class TrayArea : StackPanel
         Sync(_icons, icons, icon => new TrayButton(icon, IconSize, this));
         _shown.Clear();
         _shown.AddRange(_icons.Children.OfType<TrayButton>());
-        _chevron.Visibility = _manager.TrayIcons(TrayPlace.Overflow).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Overflow = _manager.Tray is null ? [] : _manager.TrayIcons(TrayPlace.Overflow);
+        _chevron.Visibility = Overflow.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (_manager.Tray is null && _icons.Children.Count == 0)
             _icons.Children.Add(new TextBlock { Text = Loc.Get("DockTrayUnavailable"), Foreground = Text, Opacity = 0.6, Margin = new Thickness(6, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
         TrayOverflow.Refresh(this);
@@ -171,8 +172,8 @@ internal sealed class TrayArea : StackPanel
         return menu;
     }
 
-    /// <summary>The icons in the overflow, for its popup.</summary>
-    public IReadOnlyList<NotificationIcon> Overflow => _manager.TrayIcons(TrayPlace.Overflow);
+    /// <summary>The icons in the overflow, for its popup (as of the last <see cref="Refresh"/>).</summary>
+    public IReadOnlyList<NotificationIcon> Overflow { get; private set; } = [];
 }
 
 /// <summary>

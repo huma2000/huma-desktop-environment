@@ -39,6 +39,8 @@ public sealed class TaskbarReports : IDisposable
     private readonly uint _taskbarCreated;
     private readonly Dictionary<IntPtr, TaskbarProgress> _progress = new();
     private readonly Dictionary<IntPtr, ImageSource> _badges = new();
+    private System.Windows.Threading.DispatcherTimer? _retake;
+    private long _lastError = -60_000;
 
     /// <summary>A window's progress or badge changed (raised on the UI thread).</summary>
     public event Action<IntPtr>? Changed;
@@ -52,10 +54,15 @@ public sealed class TaskbarReports : IDisposable
             Width = 0, Height = 0,
         });
         _window.AddHook(OnMessage);
-        // Programs running as administrator may tell it too, as they tell Explorer.
-        for (var msg = FirstMessage; msg <= LastMessage; msg++) ChangeWindowMessageFilterEx(_window.Handle, (uint)msg, MSGFLT_ALLOW, IntPtr.Zero);
         _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-        if (_taskbarCreated != 0) ChangeWindowMessageFilterEx(_window.Handle, _taskbarCreated, MSGFLT_ALLOW, IntPtr.Zero);
+        if (Elevation.IsElevated)
+        {
+            // Windows keeps messages from lower integrity out. HUMA elevated lets ordinary programs
+            // tell it, as they tell Explorer; not elevated, nothing needs letting in, and sandboxed
+            // (low-integrity) programs stay out instead of reaching Explorer through HUMA.
+            for (var msg = FirstMessage; msg <= LastMessage; msg++) ChangeWindowMessageFilterEx(_window.Handle, (uint)msg, MSGFLT_ALLOW, IntPtr.Zero);
+            if (_taskbarCreated != 0) ChangeWindowMessageFilterEx(_window.Handle, _taskbarCreated, MSGFLT_ALLOW, IntPtr.Zero);
+        }
         Take();
         if (_current is null)
         {
@@ -122,14 +129,19 @@ public sealed class TaskbarReports : IDisposable
         if (_taskbarCreated != 0 && msg == (int)_taskbarCreated)
         {
             // Explorer started again: a new taskbar, with its own property, once it's ready.
-            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-            timer.Tick += (_, _) =>
+            // One look however many arrive (anyone can send it).
+            if (_retake is null)
             {
-                timer.Stop();
-                _explorer = IntPtr.Zero;
-                Take();
-            };
-            timer.Start();
+                _retake = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                _retake.Tick += (_, _) =>
+                {
+                    _retake.Stop();
+                    if (_tray != IntPtr.Zero && IsWindow(_tray) && TrayService.ExplorerTray() == _tray && Receiving) return; // still HUMA's
+                    _explorer = IntPtr.Zero;
+                    Take();
+                };
+            }
+            if (!_retake.IsEnabled) _retake.Start();
             return IntPtr.Zero;
         }
         if (msg < FirstMessage || msg > LastMessage) return IntPtr.Zero;
@@ -140,7 +152,12 @@ public sealed class TaskbarReports : IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error("Reading a program's message to the taskbar failed", ex);
+            // Once a minute at most: any program can send these.
+            if (Environment.TickCount64 - _lastError > 60_000)
+            {
+                _lastError = Environment.TickCount64;
+                Log.Error("Reading a program's message to the taskbar failed", ex);
+            }
         }
         // Explorer gets it as it was meant: sent (the program waits for the answer) or posted.
         if (_explorer == IntPtr.Zero || !IsWindow(_explorer)) return IntPtr.Zero;
@@ -156,10 +173,13 @@ public sealed class TaskbarReports : IDisposable
     private void Read(int msg, IntPtr wParam, IntPtr lParam)
     {
         var window = wParam;
+        // About a window that's there (as Explorer, which shows reports only on its buttons).
+        if (msg is SetProgressState or SetProgressValue or SetOverlayIcon && !IsWindow(window)) return;
         switch (msg)
         {
             case SetProgressState:
                 var state = (TaskbarProgressState)(int)lParam;
+                if (!Enum.IsDefined(state)) return;
                 if (state == TaskbarProgressState.None) _progress.Remove(window);
                 else _progress[window] = new TaskbarProgress(state, _progress.GetValueOrDefault(window)?.Value ?? 0);
                 break;
@@ -174,8 +194,8 @@ public sealed class TaskbarReports : IDisposable
                 if (lParam == IntPtr.Zero) _badges.Remove(window);
                 else
                 {
-                    var image = Imaging.CreateBitmapSourceFromHIcon(lParam, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                    image.Freeze();
+                    // Badges are drawn small: 64 pixels is plenty at any scale.
+                    if (IconImages.FromHandle(lParam, 64) is not { } image) return;
                     _badges[window] = image;
                 }
                 break;
@@ -196,6 +216,7 @@ public sealed class TaskbarReports : IDisposable
 
     public void Dispose()
     {
+        _retake?.Stop();
         GiveBack();
         if (_current == this) _current = null;
         if (_window is null) return;

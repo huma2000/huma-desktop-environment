@@ -244,4 +244,38 @@ public class CoreServicesTests
         // Older: the number in wParam, the event in lParam.
         Assert.Equal(((IntPtr)9, (IntPtr)0x202), Huma.Core.Native.TrayService.Packed(icon with { Version = 0 }, 0x202, 100, 200));
     }
+
+    [Fact]
+    public void Other_programs_icons_are_copied_only_if_they_are_icons_and_never_large()
+    {
+        // A 256-pixel icon is copied at most 64 pixels a side.
+        var big = CreateIconBig(256);
+        try
+        {
+            var image = (System.Windows.Media.Imaging.BitmapSource)Huma.Core.Native.IconImages.FromHandle(big, 64)!;
+            Assert.True(image.IsFrozen);
+            Assert.Equal((64, 64), (image.PixelWidth, image.PixelHeight));
+            image = (System.Windows.Media.Imaging.BitmapSource)Huma.Core.Native.IconImages.FromHandle(big, 512)!;
+            Assert.Equal(256, image.PixelWidth); // small enough: as it is
+        }
+        finally
+        {
+            DestroyIcon(big);
+        }
+        // A handle that isn't an icon (a window, a made-up number) gives nothing.
+        Assert.Null(Huma.Core.Native.IconImages.FromHandle(IntPtr.Zero));
+        Assert.Null(Huma.Core.Native.IconImages.FromHandle((IntPtr)0x1234567));
+    }
+
+    private static IntPtr CreateIconBig(int size)
+    {
+        var and = new byte[size * size / 8];
+        var xor = new byte[size * size * 4];
+        var icon = CreateIcon(IntPtr.Zero, size, size, 1, 32, and, xor);
+        Assert.NotEqual(IntPtr.Zero, icon);
+        return icon;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr CreateIcon(IntPtr instance, int width, int height, byte planes, byte bits, byte[] and, byte[] xor);
+    [DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr icon);
 }

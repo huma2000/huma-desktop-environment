@@ -70,9 +70,14 @@ public sealed class TrayService : IDisposable
     private readonly ManualResetEventSlim _ready = new();
     private readonly object _lock = new();
     private readonly Dictionary<string, NotificationIcon> _icons = new();
-    private readonly Dictionary<int, string?> _programs = new();
     private WndProcDelegate? _proc; // kept alive while the window is
     private IntPtr _window, _notify, _explorer;
+    /// <summary>Explorer's taskbar when programs were last asked for their icons.</summary>
+    private IntPtr _askedOf;
+    /// <summary>More than any desktop has: a program adding icons without end is turned down.</summary>
+    private const int MostIcons = 512, MostIconsPerWindow = 64;
+    /// <summary>The largest Shell_NotifyIcon call read: the signature, the call and NOTIFYICONDATA (956 bytes).</summary>
+    private const int MostData = 4096;
     private uint _threadId, _taskbarCreated;
     private bool _broadcasting, _changePending;
     private long _order;
@@ -144,8 +149,15 @@ public sealed class TrayService : IDisposable
             // Some programs look for the notification area inside the tray, to place themselves next to it.
             _notify = CreateWindowEx(0, NotifyClass, "", WS_CHILD, 0, 0, 0, 0, _window, IntPtr.Zero, instance, IntPtr.Zero);
             _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-            ChangeWindowMessageFilterEx(_window, _taskbarCreated, 1, IntPtr.Zero);
-            ChangeWindowMessageFilterEx(_window, WM_COPYDATA, 1, IntPtr.Zero); // programs running as administrator too
+            if (Elevation.IsElevated)
+            {
+                // Windows keeps messages from lower integrity out. HUMA elevated lets ordinary
+                // programs' icons in, as Explorer does; not elevated, nothing needs letting in
+                // (higher-integrity programs get through anyway), so sandboxed ones stay out.
+                ChangeWindowMessageFilterEx(_window, _taskbarCreated, 1, IntPtr.Zero);
+                ChangeWindowMessageFilterEx(_window, WM_COPYDATA, 1, IntPtr.Zero);
+            }
+            _askedOf = _explorer;
             KeepInFront();
             SetTimer(_window, (IntPtr)TopTimer, 100, IntPtr.Zero);
             SetTimer(_window, (IntPtr)CheckTimer, 3000, IntPtr.Zero);
@@ -247,11 +259,13 @@ public sealed class TrayService : IDisposable
             }
             if (hwnd == _window && msg == _taskbarCreated && _taskbarCreated != 0)
             {
-                if (!_broadcasting)
+                // Explorer started again: its new taskbar may be in front, and programs added their
+                // icons to it. HUMA's goes back in front and asks them again. Only when Explorer's
+                // window is a new one: anyone can send this message, and each one asked again
+                // would have every program add its icons again.
+                if (!_broadcasting && ExplorerTray() is var now && now != IntPtr.Zero && now != _askedOf)
                 {
-                    // Explorer started again: its new taskbar may be in front, and programs added
-                    // their icons to it. HUMA's goes back in front and asks them again.
-                    _explorer = ExplorerTray();
+                    _explorer = _askedOf = now;
                     KeepInFront();
                     SetTimer(hwnd, (IntPtr)AgainTimer, 1500, IntPtr.Zero);
                 }
@@ -287,7 +301,8 @@ public sealed class TrayService : IDisposable
         {
             case 1 when data.cbData >= 8 && data.lpData != IntPtr.Zero:
             {
-                var bytes = new byte[data.cbData];
+                // Only what a call holds is read: the size comes from the sender.
+                var bytes = new byte[Math.Min(data.cbData, MostData)];
                 Marshal.Copy(data.lpData, bytes, 0, bytes.Length);
                 var mine = ReadNotify(bytes) is { } notify && Apply(notify);
                 // Explorer's taskbar keeps every icon too. Either keeping it is success for the program.
@@ -297,7 +312,7 @@ public sealed class TrayService : IDisposable
             case 3 when data.cbData >= 32 && data.lpData != IntPtr.Zero && IconRect is { } where:
             {
                 // Shell_NotifyIconGetRect: where an icon is, asked in two halves (1: its top-left corner, 2: its size).
-                var bytes = new byte[data.cbData];
+                var bytes = new byte[Math.Min(data.cbData, 64)];
                 Marshal.Copy(data.lpData, bytes, 0, bytes.Length);
                 if (ReadIdentifier(bytes) is { } asked && FindKey(asked.Window, asked.Id, asked.Guid) is { } key && where(key) is { } r)
                     return asked.Message == 1 ? MakeLong(r.Left, r.Top) : MakeLong(r.Width, r.Height);
@@ -369,7 +384,8 @@ public sealed class TrayService : IDisposable
             switch (call.Message)
             {
                 case NIM_ADD:
-                    if (icon is not null || call.Window == IntPtr.Zero) return false;
+                    if (icon is not null || call.Window == IntPtr.Zero || !IsWindow(call.Window)) return false;
+                    if (_icons.Count >= MostIcons || _icons.Values.Count(i => i.Window == call.Window) >= MostIconsPerWindow) return false;
                     var program = ProgramOf(call.Window);
                     icon = new NotificationIcon
                     {
@@ -411,26 +427,16 @@ public sealed class TrayService : IDisposable
         return icon with { ShowTip = (call.Flags & NIF_SHOWTIP) != 0 || (icon.ShowTip && (call.Flags & NIF_TIP) == 0) };
     }
 
-    /// <summary>The program's icon, copied now: it may destroy it once the call returns.</summary>
-    private static ImageSource? Picture(IntPtr icon)
-    {
-        if (icon == IntPtr.Zero) return null;
-        try
-        {
-            var image = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-            image.Freeze(); // drawn on HUMA's UI thread
-            return image;
-        }
-        catch (Exception)
-        {
-            return null; // gone already
-        }
-    }
+    /// <summary>
+    /// The program's icon, copied now (it may destroy it once the call returns), frozen to be drawn
+    /// on HUMA's UI thread. Tray icons are drawn small: 64 pixels is plenty at any scale.
+    /// </summary>
+    private static ImageSource? Picture(IntPtr icon) => IconImages.FromHandle(icon, 64);
 
-    private string? ProgramOf(IntPtr window)
+    /// <summary>The window's program, asked when its icon is added (a process number alone may be reused).</summary>
+    private static string? ProgramOf(IntPtr window)
     {
         GetWindowThreadProcessId(window, out var pid);
-        if (_programs.TryGetValue((int)pid, out var known)) return known;
         string? path = null;
         var process = OpenProcess(0x1000, false, pid);
         if (process != IntPtr.Zero)
@@ -440,7 +446,7 @@ public sealed class TrayService : IDisposable
             if (QueryFullProcessImageName(process, 0, text, ref size)) path = text.ToString();
             CloseHandle(process);
         }
-        return _programs[(int)pid] = path;
+        return path;
     }
 
     /// <summary>Icons of programs that closed without removing them go.</summary>
@@ -451,9 +457,7 @@ public sealed class TrayService : IDisposable
         {
             var gone = _icons.Where(i => !IsWindow(i.Value.Window)).Select(i => i.Key).ToList();
             foreach (var key in gone) _icons.Remove(key);
-            any = gone.Count > 0;
-            if (_icons.Count == 0) _programs.Clear();
-        }
+            any = gone.Count > 0;        }
         if (any) Notify();
     }
 

@@ -81,6 +81,12 @@ is (`WM_COPYDATA` 3), in two halves: its top-left corner, then its width and hei
 - **Its own thread.** Programs wait for the tray's answer, so the window runs its own message loop:
   HUMA busy on screen never keeps them waiting. A separate process isn't needed: if HUMA stops or
   crashes its window goes, and programs find Explorer's, which has every icon.
+- **What it trusts.** Any program can send to the tray, so HUMA reads at most 4 KB of a call,
+  keeps at most 512 icons (64 per window), copies icons at most 64 pixels a side and refuses
+  handles that aren't icons. Windows keeps messages from lower-integrity (sandboxed) programs out;
+  HUMA lets them in only when it runs as administrator, as Explorer does, so ordinary programs can
+  still reach it. `TaskbarCreated` asks programs for their icons again only when Explorer's taskbar
+  window is a new one. Progress and badges follow the same rules.
 - **Not handled yet:** balloons (`NIF_INFO`) are shown by Explorer as notifications while it runs;
   HUMA shows them once it's the taskbar (v0.25).
 
