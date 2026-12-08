@@ -83,8 +83,11 @@ public sealed class HumaModuleAttribute : Attribute
 public static class HumaInstance
 {
     /// <summary>Held by the running HUMA; the watchdog checks it to know whether HUMA came back.</summary>
-    public const string MutexName = @"Local\Jardines.SingleInstance";
+    public const string MutexName = @"Local\HUMA.SingleInstance";
 
     /// <summary>The program's process names, now and before (an upgrade must also close the old one).</summary>
     public static readonly string[] ProcessNames = { "Huma", "Jardines" };
+
+    /// <summary>What Jardines 0.19 and older held while running.</summary>
+    public const string LegacyMutexName = @"Local\Jardines.SingleInstance";
 }

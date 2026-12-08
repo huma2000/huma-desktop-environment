@@ -14,7 +14,7 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border Background="{DynamicResource Jardines.DialogBackground}" BorderBrush="{DynamicResource Jardines.MenuBorder}"
+    <Border Background="{DynamicResource Huma.DialogBackground}" BorderBrush="{DynamicResource Huma.MenuBorder}"
             BorderThickness="1" CornerRadius="10" Padding="12" Margin="8">
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35" />
@@ -26,9 +26,9 @@
                 <TextBox x:Name="Query" FontSize="17" BorderThickness="0" Background="Transparent" Padding="34,6,6,6"
                          TextChanged="OnQueryChanged" />
                 <TextBlock x:Name="Placeholder" FontSize="17" Margin="38,0,0,0" IsHitTestVisible="False"
-                           Foreground="{DynamicResource Jardines.MenuDisabled}" />
+                           Foreground="{DynamicResource Huma.MenuDisabled}" />
             </Grid>
-            <Border Height="1" Margin="0,10,0,6" Background="{DynamicResource Jardines.MenuSeparator}" />
+            <Border Height="1" Margin="0,10,0,6" Background="{DynamicResource Huma.MenuSeparator}" />
             <ListBox x:Name="Results" MaxHeight="400" Background="Transparent" BorderThickness="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="OnResultDoubleClick">
                 <ListBox.ItemTemplate>
@@ -43,7 +43,7 @@
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding Where}" FontSize="11" TextTrimming="CharacterEllipsis"
-                                           Foreground="{DynamicResource Jardines.MenuDisabled}" />
+                                           Foreground="{DynamicResource Huma.MenuDisabled}" />
                             </StackPanel>
                         </Grid>
                     </DataTemplate>

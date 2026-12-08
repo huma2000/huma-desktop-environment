@@ -10,12 +10,13 @@ internal static class TestSetup
 {
     /// <summary>
     /// English texts for every test, whatever the language of the machine running them; and errors
-    /// the tests provoke on purpose go to a log of their own, not the user's Jardines log.
+    /// the tests provoke on purpose go to a log of their own, not the user's log, and nothing goes into %APPDATA%\HUMA.
     /// </summary>
     [ModuleInitializer]
     internal static void Prepare()
     {
         Loc.SetLanguage("en");
+        HumaPaths.DataFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "huma-tests");
         Log.LogPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "jardines-tests.log");
     }
 }

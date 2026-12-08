@@ -26,8 +26,8 @@ public sealed class RuleFromItemDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         ResizeMode = ResizeMode.NoResize;
         Topmost = true;
-        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
-        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
 
         var panel = new StackPanel { Margin = new Thickness(14) };
         panel.Children.Add(Text(Loc.Format("RuleFromItemFor", DisplayName(path)), bold: true));
@@ -35,7 +35,7 @@ public sealed class RuleFromItemDialog : Window
         foreach (var s in suggestions)
         {
             var button = new RadioButton { Content = s.Text, GroupName = "like", Margin = new Thickness(0, 4, 0, 0), IsChecked = _choices.Count == 0 };
-            button.SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+            button.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
             _choices.Add((button, s));
             panel.Children.Add(button);
         }
@@ -50,7 +50,7 @@ public sealed class RuleFromItemDialog : Window
         panel.Children.Add(_gardens);
 
         _sortOthers.Content = Loc.Get("RuleFromItemSortOthers");
-        _sortOthers.SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        _sortOthers.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         panel.Children.Add(_sortOthers);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
@@ -66,7 +66,7 @@ public sealed class RuleFromItemDialog : Window
     private static TextBlock Text(string text, bool bold = false, double top = 6)
     {
         var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, top, 0, 0), FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
-        block.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+        block.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         return block;
     }
 

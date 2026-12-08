@@ -26,9 +26,13 @@ internal static class DebugPackage
         {
             using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
             {
-                foreach (var name in new[] { "jardines.log", "jardines.old.log", "config.json", "diag.txt" })
+                foreach (var file in new[]
                 {
-                    var file = Path.Combine(folder, name);
+                    Path.Combine(HumaPaths.DataFolder, "huma.log"), Path.Combine(HumaPaths.DataFolder, "huma.old.log"),
+                    Path.Combine(folder, "config.json"), Path.Combine(folder, "diag.txt"),
+                })
+                {
+                    var name = Path.GetFileName(file);
                     if (!File.Exists(file)) continue;
                     // Shared read: the log can be written to while it's copied.
                     using var source = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -72,7 +76,7 @@ internal static class DebugPackage
         return sb.ToString();
     }
 
-    /// <summary><c>Jardines.exe --diag</c> in a process of its own (it switches languages to test them, which this one mustn't).</summary>
+    /// <summary><c>Huma.exe --diag</c> in a process of its own (it switches languages to test them, which this one mustn't).</summary>
     private static void RunDiag(string folder)
     {
         try

@@ -374,9 +374,13 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 
 ### v0.20: the module host (no new features)
 - [ ] Measure the memory baseline: Jardines today, idle and busy, on one screen and on several
-- [ ] Rename to HUMA Desktop Environment: program, installer, Start menu entry, settings folder
-  (moved over from `%APPDATA%\Jardines` without losing anything, with the old one kept as a backup),
-  the shell menu entries and the Command Palette extension; gardens keep the name Jardines inside it
+- [x] Rename to HUMA Desktop Environment: program, installer (`HUMA-<version>-x64.msi`, Program
+  Files\HUMA), Start menu entry, settings folder (`%APPDATA%\HUMA`, copied over from
+  `%APPDATA%\Jardines` on the first start, with the old one kept as a backup), "start with Windows",
+  the registry key and the names the running program listens on (an older Jardines still running
+  is asked to close). The solution is `Huma.sln`; the Jardines module and its Command Palette
+  extension live together in `src/Modules/Jardines`. Gardens keep the name Jardines, and so do
+  the module's own shell menu entries and extension
 - [ ] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
   logging, watchdog, backups) and **Jardines** (everything gardens do today)
   - [x] `src/Core/Huma.Core`: text lookup across modules' strings, the log, monitors, virtual

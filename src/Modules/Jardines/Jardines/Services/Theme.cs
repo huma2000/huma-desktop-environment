@@ -100,25 +100,25 @@ public static class Theme
 
         if (IsDark)
         {
-            Set("Jardines.MenuBackground", 0xFF2B2B2B);
-            Set("Jardines.MenuBorder", 0xFF454545);
-            Set("Jardines.MenuForeground", 0xFFF2F2F2);
-            Set("Jardines.MenuDisabled", 0xFF8A8A8A);
-            Set("Jardines.MenuHighlight", 0xFF3D3D3D);
-            Set("Jardines.MenuSeparator", 0xFF454545);
-            Set("Jardines.DialogBackground", 0xFF202020);
-            Set("Jardines.InputBackground", 0xFF2D2D2D);
+            Set("Huma.MenuBackground", 0xFF2B2B2B);
+            Set("Huma.MenuBorder", 0xFF454545);
+            Set("Huma.MenuForeground", 0xFFF2F2F2);
+            Set("Huma.MenuDisabled", 0xFF8A8A8A);
+            Set("Huma.MenuHighlight", 0xFF3D3D3D);
+            Set("Huma.MenuSeparator", 0xFF454545);
+            Set("Huma.DialogBackground", 0xFF202020);
+            Set("Huma.InputBackground", 0xFF2D2D2D);
         }
         else
         {
-            Set("Jardines.MenuBackground", 0xFFF9F9F9);
-            Set("Jardines.MenuBorder", 0xFFD5D5D5);
-            Set("Jardines.MenuForeground", 0xFF1B1B1B);
-            Set("Jardines.MenuDisabled", 0xFF9A9A9A);
-            Set("Jardines.MenuHighlight", 0xFFE8E8E8);
-            Set("Jardines.MenuSeparator", 0xFFDDDDDD);
-            Set("Jardines.DialogBackground", 0xFFF3F3F3);
-            Set("Jardines.InputBackground", 0xFFFFFFFF);
+            Set("Huma.MenuBackground", 0xFFF9F9F9);
+            Set("Huma.MenuBorder", 0xFFD5D5D5);
+            Set("Huma.MenuForeground", 0xFF1B1B1B);
+            Set("Huma.MenuDisabled", 0xFF9A9A9A);
+            Set("Huma.MenuHighlight", 0xFFE8E8E8);
+            Set("Huma.MenuSeparator", 0xFFDDDDDD);
+            Set("Huma.DialogBackground", 0xFFF3F3F3);
+            Set("Huma.InputBackground", 0xFFFFFFFF);
         }
     }
 

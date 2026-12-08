@@ -1,7 +1,7 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
 
   <!--
-    The Windows Installer package for Jardines. Build it with installer/build.ps1, which publishes
+    The Windows Installer package for HUMA Desktop Environment. Build it with installer/build.ps1, which publishes
     the app first and passes the version and the published folder in:
       powershell -File installer/build.ps1
     Not part of Huma.sln on purpose: it needs the published files, so a plain `dotnet build`
@@ -10,7 +10,7 @@
   <PropertyGroup>
     <Version Condition="'$(Version)' == ''">0.0.0</Version>
     <PublishDir Condition="'$(PublishDir)' == ''">..\artifacts\publish\</PublishDir>
-    <OutputName>Jardines-$(Version)-x64</OutputName>
+    <OutputName>HUMA-$(Version)-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
     <DefineConstants>Version=$(Version)</DefineConstants>
     <SuppressValidation>false</SuppressValidation>

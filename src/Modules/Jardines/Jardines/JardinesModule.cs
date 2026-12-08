@@ -103,7 +103,6 @@ public sealed class JardinesModule : IHumaModule
         // Results for the Command Palette's Jardines page (only asked for if the extension is installed).
         _searchServer = new SearchServer(dispatcher, _manager);
         _searchServer.Start();
-        PowerToys.RememberExePath(); // so the extension can start HUMA when it isn't running
 
         Hotkeys.Initialize(_manager);
         PeekTaskbarButton.Apply(_manager);

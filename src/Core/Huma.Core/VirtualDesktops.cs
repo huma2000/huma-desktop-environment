@@ -87,7 +87,7 @@ public static class VirtualDesktops
 
         public Watcher(Action changed)
         {
-            _thread = new Thread(() => Run(changed)) { IsBackground = true, Name = "Jardines virtual desktops" };
+            _thread = new Thread(() => Run(changed)) { IsBackground = true, Name = "HUMA virtual desktops" };
             _thread.Start();
         }
 

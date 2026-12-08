@@ -6,27 +6,30 @@ namespace Huma.Core;
 public static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Jardines";
+    private const string ValueName = "HUMA";
+    /// <summary>The entry Jardines 0.19 and older made.</summary>
+    private const string LegacyValueName = "Jardines";
 
     public static bool IsEnabled
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(ValueName) is string;
+            return key?.GetValue(ValueName) is string || key?.GetValue(LegacyValueName) is string;
         }
     }
 
     /// <summary>
-    /// When the entry is on but points somewhere else (the program moved, or was renamed by an
-    /// upgrade from Jardines.exe to Huma.exe), points it at this program again.
+    /// When the entry is on but points somewhere else (the program moved), or is still Jardines'
+    /// from before the upgrade, makes it HUMA's entry for this program.
     /// </summary>
     public static void Refresh()
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            if (key?.GetValue(ValueName) is string command && Environment.ProcessPath is { } exe
+            if (key?.GetValue(LegacyValueName) is string) Set(true);
+            else if (key?.GetValue(ValueName) is string command && Environment.ProcessPath is { } exe
                 && !command.Contains(exe, StringComparison.OrdinalIgnoreCase))
                 Set(true);
         }
@@ -41,5 +44,6 @@ public static class StartupRegistration
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled) key.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
         else key.DeleteValue(ValueName, throwOnMissingValue: false);
+        key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
     }
 }

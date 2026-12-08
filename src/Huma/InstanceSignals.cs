@@ -11,9 +11,11 @@ namespace Huma;
 internal static class InstanceSignals
 {
     /// <summary>Set to ask the running HUMA to close.</summary>
-    private const string ExitEventName = @"Local\Jardines.Exit";
+    private const string ExitEventName = @"Local\HUMA.Exit";
+    /// <summary>What Jardines 0.19 and older listened to.</summary>
+    private const string LegacyExitEventName = @"Local\Jardines.Exit";
     /// <summary>Set when HUMA is started again while it runs (e.g. from the Start menu): it opens its settings.</summary>
-    private const string ShowEventName = @"Local\Jardines.Show";
+    private const string ShowEventName = @"Local\HUMA.Show";
 
     private static EventWaitHandle? _exit, _show;
     private static RegisteredWaitHandle? _exitWait, _showWait;
@@ -50,15 +52,8 @@ internal static class InstanceSignals
     public static void RequestExit(TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
-        if (EventWaitHandle.TryOpenExisting(ExitEventName, out var exit))
-        {
-            using (exit) exit.Set();
-            while (DateTime.UtcNow < deadline && Mutex.TryOpenExisting(HumaInstance.MutexName, out var running))
-            {
-                running.Dispose();
-                Thread.Sleep(200);
-            }
-        }
+        Close(ExitEventName, HumaInstance.MutexName, deadline);
+        Close(LegacyExitEventName, HumaInstance.LegacyMutexName, deadline);
 
         // Helper processes (the watchdog) leave a moment after HUMA does; also those of an older
         // version (Jardines.exe) being upgraded.
@@ -81,6 +76,29 @@ internal static class InstanceSignals
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Jardines 0.19 or older is running (started by its own "start with Windows" entry, say):
+    /// asks it to close the normal way, so its icons come back before HUMA's Jardines takes over.
+    /// </summary>
+    public static void CloseLegacy()
+    {
+        if (!Mutex.TryOpenExisting(HumaInstance.LegacyMutexName, out var legacy)) return;
+        legacy.Dispose();
+        Close(LegacyExitEventName, HumaInstance.LegacyMutexName, DateTime.UtcNow + TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>Sets the exit event, if someone listens, and waits until the instance's mutex is gone.</summary>
+    private static void Close(string exitEvent, string mutex, DateTime deadline)
+    {
+        if (!EventWaitHandle.TryOpenExisting(exitEvent, out var exit)) return;
+        using (exit) exit.Set();
+        while (DateTime.UtcNow < deadline && Mutex.TryOpenExisting(mutex, out var running))
+        {
+            running.Dispose();
+            Thread.Sleep(200);
         }
     }
 

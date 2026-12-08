@@ -1,4 +1,8 @@
-# Jardines
+# HUMA Desktop Environment
+
+A desktop environment for Windows, built from modules that each do one thing and cost nothing
+when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
+what's coming (docks, a radial menu, widgets, a Start menu). Its first module is **Jardines**:
 
 Organize your Windows desktop icons into **gardens**: labeled, translucent areas that keep
 related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
@@ -10,7 +14,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 
 | Feature | How to use it |
 |---|---|
-| **Setup wizard** | The first time Jardines starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Jardines.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
+| **Setup wizard** | The first time Jardines starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Huma.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
 | **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag the edges to resize. Right-click the title for options. |
 | **Draw a garden** | Right-drag on empty desktop space (by default) to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Button, keys and cancel key: Settings → *Shortcuts*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
@@ -77,7 +81,7 @@ icons; nobody can see them there.
 icons. Parked icons are always brought back into view:
 
 - when Jardines exits (tray → *Exit*);
-- by a small **watchdog** process (`Jardines.exe --watchdog`) if Jardines crashes or is killed;
+- by a small **watchdog** process (`Huma.exe --watchdog`) if Jardines crashes or is killed;
 - at the next start, which also brings back any icon it finds at the parking spot.
 
 When Windows signs out or shuts down, Jardines brings parked icons back (and switches quick-hidden
@@ -103,22 +107,24 @@ warning in the tray menu while Auto arrange is on.
 
 ## Install
 
-Download `Jardines-<version>-x64.msi` and run it. It installs for all users to
-`C:\Program Files\Jardines` (Windows asks for permission once), adds Jardines to the Start menu
+Download `HUMA-<version>-x64.msi` and run it. It installs for all users to
+`C:\Program Files\HUMA` (Windows asks for permission once), adds HUMA to the Start menu
 and offers to start it right away. It needs 64-bit Windows 10 or 11; .NET is included, nothing
 else to install.
 
-- **Upgrade:** run the installer of a newer version. It closes Jardines (bringing any hidden icons
-  back first) and replaces it in place; your gardens and settings stay.
-- **Uninstall:** Settings → Apps → Jardines → Uninstall. Jardines is closed the normal way first,
+- **Upgrade:** run the installer of a newer version. It closes HUMA (bringing any hidden icons
+  back first) and replaces it in place; your gardens and settings stay. Upgrading from Jardines
+  0.19 or older removes Jardines and its folder in Program Files; HUMA copies the settings from
+  `%APPDATA%\Jardines` on its first start and leaves that folder as it was, as a backup.
+- **Uninstall:** Settings → Apps → HUMA Desktop Environment → Uninstall. HUMA is closed the normal way first,
   so icons hidden in rolled-up gardens, tabs or other pages come back to your desktop, and its
-  "Start with Windows" entry is removed. Your settings in `%APPDATA%\Jardines` are kept, so a
+  "Start with Windows" entry is removed. Your settings in `%APPDATA%\HUMA` are kept, so a
   reinstall picks up where you left off; delete that folder to remove them too.
 
-Command-line options used by the installer, also handy on their own: `Jardines.exe --exit` closes
-the running Jardines the normal way, and `Jardines.exe --uninstall` also removes its
-"Start with Windows" entry. `Jardines.exe --setup` opens the setup wizard (starting Jardines if
-it isn't running), and starting Jardines while it runs opens its settings.
+Command-line options used by the installer, also handy on their own: `Huma.exe --exit` closes
+the running HUMA the normal way, and `Huma.exe --uninstall` also removes its
+"Start with Windows" entry. `Huma.exe --setup` opens Jardines' setup wizard (starting HUMA if
+it isn't running), and starting HUMA while it runs opens its settings.
 
 ## Build and run
 
@@ -131,7 +137,7 @@ dotnet test          # unit tests: rule engine, config model, config files, shor
 ```
 
 `dotnet build` also builds the Command Palette extension (`src/Modules/Jardines/Jardines.CommandPalette`) into
-`CommandPalette\` next to Jardines.exe, where Settings installs it from. Until the extension is
+`CommandPalette\` next to Huma.exe, where Settings installs it from. Until the extension is
 signed, installing it needs Windows' developer mode (Settings → System → For developers).
 
 To build the installer (publishes a self-contained build and the extension compiled to native
@@ -139,14 +145,16 @@ code, then makes the MSI with the WiX Toolset, restored from NuGet; the native c
 Studio's *Desktop development with C++* tools):
 
 ```powershell
-powershell -File installer/build.ps1      # -> artifacts\Jardines-<version>-x64.msi
+powershell -File installer/build.ps1      # -> artifacts\HUMA-<version>-x64.msi
 ```
 
 The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
 
-Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
-`Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
-`%APPDATA%\Jardines\diag.txt`, plus `diag-blur.png`, a preview of a blurred garden background. `Jardines.exe --diag-park` checks that this Windows version keeps
+HUMA's settings (`huma.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
+module's settings in a folder of its own there: Jardines' settings, snapshots and backups in
+`%APPDATA%\HUMA\Jardines\`.
+`Huma.exe --diag` writes a read-only report of what Jardines sees on the desktop to
+`%APPDATA%\HUMA\Jardines\diag.txt`, plus `diag-blur.png`, a preview of a blurred garden background. `Huma.exe --diag-park` checks that this Windows version keeps
 icons parked (it parks one icon for a moment and puts it back exactly where it was).
 
 ## Translations

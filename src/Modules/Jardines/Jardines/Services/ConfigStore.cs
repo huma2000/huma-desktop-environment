@@ -19,8 +19,7 @@ public sealed class ConfigStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public string Folder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines");
+    public string Folder { get; } = HumaPaths.ModuleFolder("Jardines");
 
     public string ConfigPath => Path.Combine(Folder, "config.json");
     public string SnapshotFolder => Path.Combine(Folder, "snapshots");

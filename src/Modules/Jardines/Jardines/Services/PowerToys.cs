@@ -325,7 +325,7 @@ public static class PowerToys
 
     // ------------------------------------------------------------ the Jardines extension
 
-    /// <summary>The extension's files, shipped next to Jardines.exe (its manifest is AppxManifest.xml).</summary>
+    /// <summary>The extension's files, shipped next to Huma.exe (its manifest is AppxManifest.xml).</summary>
     public static string ExtensionFolder => Path.Combine(AppContext.BaseDirectory, "CommandPalette");
 
     /// <summary>A signed package of the extension, if one ships with Jardines (preferred over the loose files).</summary>
@@ -410,31 +410,13 @@ public static class PowerToys
 
     private static string FirstLines(string text) => string.Join("\n", text.Split('\n').Take(4)).Trim();
 
-    private const string JardinesKey = @"Software\Jardines";
-
-    /// <summary>Writes where Jardines.exe is (HKCU\Software\Jardines, ExePath), for the extension's "Start Jardines".</summary>
-    public static void RememberExePath()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.CreateSubKey(JardinesKey);
-            var exe = Environment.ProcessPath;
-            if (exe is not null && !Equals(key.GetValue("ExePath"), exe)) key.SetValue("ExePath", exe);
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Writing Jardines' path for the extension failed", ex);
-        }
-    }
-
-    /// <summary>On uninstall: removes the extension, if installed, and what Jardines wrote for it.</summary>
+    /// <summary>On uninstall: removes the extension, if installed.</summary>
     public static void RemoveForUninstall()
     {
         try
         {
             if (ExtensionInstalled && RemoveExtensionAsync().Wait(TimeSpan.FromSeconds(60)) is false)
                 Log.Error("Removing the Command Palette extension took too long");
-            Registry.CurrentUser.DeleteSubKeyTree(JardinesKey, throwOnMissingSubKey: false);
         }
         catch (Exception ex)
         {

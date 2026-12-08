@@ -14,8 +14,7 @@ internal sealed class HostSettings
     /// <summary>Module id → on. A module missing here is on (new modules start on).</summary>
     public Dictionary<string, bool> Modules { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public static string FilePath { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "huma.json");
+    public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.json");
 
     public bool IsOn(string id) => !Modules.TryGetValue(id, out var on) || on;
 

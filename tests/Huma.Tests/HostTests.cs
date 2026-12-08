@@ -32,6 +32,49 @@ public class HostTests
     }
 
     [Fact]
+    public void The_first_start_copies_Jardines_settings_into_HUMA_and_keeps_the_old_folder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "huma-tests-" + Guid.NewGuid().ToString("N"));
+        var (data, legacy) = (HumaPaths.DataFolder, HumaPaths.LegacyFolder);
+        HumaPaths.DataFolder = Path.Combine(root, "HUMA");
+        HumaPaths.LegacyFolder = Path.Combine(root, "Jardines");
+        try
+        {
+            HumaPaths.MoveFromJardines(); // nothing to copy: no HUMA folder is made either
+            Assert.False(Directory.Exists(HumaPaths.DataFolder));
+
+            // HUMA's own folder may be there already (an error logged early): no reason to skip the copy.
+            Directory.CreateDirectory(HumaPaths.DataFolder);
+            File.WriteAllText(Path.Combine(HumaPaths.DataFolder, "huma.log"), "an early error");
+
+            Directory.CreateDirectory(Path.Combine(HumaPaths.LegacyFolder, "backups"));
+            File.WriteAllText(Path.Combine(HumaPaths.LegacyFolder, "config.json"), "{}");
+            File.WriteAllText(Path.Combine(HumaPaths.LegacyFolder, "backups", "config 2026-12-01.json"), "{}");
+            File.WriteAllText(Path.Combine(HumaPaths.LegacyFolder, "huma.json"), "{}");
+            File.WriteAllText(Path.Combine(HumaPaths.LegacyFolder, "jardines.log"), "old errors");
+
+            HumaPaths.MoveFromJardines();
+            var module = HumaPaths.ModuleFolder("Jardines");
+            Assert.True(File.Exists(Path.Combine(module, "config.json")));
+            Assert.True(File.Exists(Path.Combine(module, "backups", "config 2026-12-01.json")));
+            Assert.True(File.Exists(Path.Combine(HumaPaths.DataFolder, "huma.json")));
+            Assert.False(File.Exists(Path.Combine(module, "huma.json")));
+            Assert.False(File.Exists(Path.Combine(module, "jardines.log")));
+            Assert.True(File.Exists(Path.Combine(HumaPaths.LegacyFolder, "config.json"))); // the old folder stays
+            Assert.Single(Directory.GetDirectories(HumaPaths.DataFolder)); // no half-made folder left
+
+            File.WriteAllText(Path.Combine(module, "config.json"), "{ \"changed\": true }");
+            HumaPaths.MoveFromJardines(); // only once: HUMA's folder is never overwritten
+            Assert.Contains("changed", File.ReadAllText(Path.Combine(module, "config.json")));
+        }
+        finally
+        {
+            (HumaPaths.DataFolder, HumaPaths.LegacyFolder) = (data, legacy);
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public void Every_known_module_loads_and_says_who_it_is()
     {
         var modules = ModuleCatalog.Load();

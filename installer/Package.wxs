@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Jardines installer: installs for all users to C:\Program Files\Jardines, adds a Start menu
-  shortcut, and offers to start Jardines at the end. Uninstall from Settings > Apps.
+  HUMA Desktop Environment installer: installs for all users to C:\Program Files\HUMA, adds a
+  Start menu shortcut, and offers to start HUMA at the end. Uninstall from Settings > Apps.
 
-  Before files are replaced or removed, the running Jardines is asked to close the normal way
-  (Jardines.exe with its exit or uninstall option), so any icons it had hidden off screen come back
-  first.
-  Settings in %APPDATA%\Jardines are left in place: reinstalling picks up where you left off.
+  Before files are replaced or removed, the running HUMA is asked to close the normal way
+  (Huma.exe with its exit or uninstall option), so any icons it had hidden off screen come back
+  first. Upgrading from Jardines (0.19 or older, in C:\Program Files\Jardines): that version is
+  closed and removed, and HUMA copies its settings on its first start.
+  Settings in %APPDATA%\HUMA are left in place: reinstalling picks up where you left off.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
-  <Package Name="Jardines"
+  <Package Name="HUMA Desktop Environment"
            Manufacturer="huma2000"
            Version="$(Version)"
            UpgradeCode="{6E0B5E7C-3C59-4B7C-9D8E-2B1A4F8C5D31}"
@@ -21,35 +22,35 @@
 
     <!-- A newer installer replaces the installed version in place; an older one refuses. -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-                  DowngradeErrorMessage="A newer version of Jardines is already installed." />
+                  DowngradeErrorMessage="A newer version of HUMA Desktop Environment is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- How it looks in Settings > Apps. -->
-    <Icon Id="JardinesIcon" SourceFile="..\src\Huma\Assets\huma.ico" />
-    <Property Id="ARPPRODUCTICON" Value="JardinesIcon" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/huma2000/jardines" />
+    <Icon Id="HumaIcon" SourceFile="..\src\Huma\Assets\huma.ico" />
+    <Property Id="ARPPRODUCTICON" Value="HumaIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/huma2000/huma-desktop-environment" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="Jardines" />
+      <Directory Id="INSTALLFOLDER" Name="HUMA" />
     </StandardDirectory>
 
-    <Feature Id="Main" Title="Jardines" Level="1">
+    <Feature Id="Main" Title="HUMA Desktop Environment" Level="1">
       <ComponentGroupRef Id="AppFiles" />
     </Feature>
 
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
       <Component Id="MainExe">
         <!-- Name is needed: without it the bind path's text ends up in the installed file name. -->
-        <File Id="JardinesExe" Name="Huma.exe" Source="!(bindpath.publish)Huma.exe" KeyPath="yes" />
+        <File Id="HumaExe" Name="Huma.exe" Source="!(bindpath.publish)Huma.exe" KeyPath="yes" />
       </Component>
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
         <Shortcut Id="StartMenuShortcut"
-                  Name="Jardines"
-                  Description="Organize your desktop icons into gardens"
-                  Target="[#JardinesExe]"
+                  Name="HUMA"
+                  Description="HUMA Desktop Environment: gardens for your desktop icons, and more"
+                  Target="[#HumaExe]"
                   WorkingDirectory="INSTALLFOLDER" />
-        <RegistryValue Root="HKCU" Key="Software\Jardines\Installer" Name="StartMenuShortcut"
+        <RegistryValue Root="HKCU" Key="Software\HUMA\Installer" Name="StartMenuShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>
       <!-- Everything else the app was published with (the .NET runtime, libraries, translations). -->
@@ -59,23 +60,29 @@
     </ComponentGroup>
 
     <!--
-      Close Jardines before its files change. Run as the user who installs (immediate custom actions
-      are), in their session, where the running Jardines listens. Never fails the install.
+      Close HUMA before its files change. Run as the user who installs (immediate custom actions
+      are), in their session, where the running HUMA listens. Never fails the install.
         - upgrade or repair: just close it (it's started again from the finish page or at sign-in)
         - uninstall: close it and remove its "start with Windows" entry
     -->
-    <CustomAction Id="CloseJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
+    <CustomAction Id="CloseHuma" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --exit" />
-    <!-- Upgrading from Jardines 0.19 or older: that version's program is still Jardines.exe. -->
-    <CustomAction Id="CloseOldJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
-                  ExeCommand="&quot;[INSTALLFOLDER]Jardines.exe&quot; --exit" />
-    <CustomAction Id="UninstallJardines" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
+    <!--
+      Upgrading from Jardines 0.19 or older: that version's program is Jardines.exe, in its own
+      folder; where it is comes from what it wrote when it last started.
+    -->
+    <Property Id="OLDJARDINESEXE">
+      <RegistrySearch Id="OldJardinesExe" Root="HKCU" Key="Software\Jardines" Name="ExePath" Type="raw" />
+    </Property>
+    <CustomAction Id="CloseOldJardines" Property="OLDJARDINESEXE" ExeCommand="--exit"
+                  Execute="immediate" Return="ignore" />
+    <CustomAction Id="UninstallHuma" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --uninstall" />
     <InstallExecuteSequence>
-      <Custom Action="CloseJardines" Before="InstallValidate"
+      <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
-      <Custom Action="CloseOldJardines" Before="InstallValidate" Condition="WIX_UPGRADE_DETECTED" />
-      <Custom Action="UninstallJardines" Before="InstallValidate"
+      <Custom Action="CloseOldJardines" Before="InstallValidate" Condition="WIX_UPGRADE_DETECTED AND OLDJARDINESEXE" />
+      <Custom Action="UninstallHuma" Before="InstallValidate"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
@@ -83,13 +90,13 @@
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
-    <!-- "Launch Jardines" on the finish page (ticked), started as the user, not elevated. -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Jardines" />
+    <!-- "Launch HUMA" on the finish page (ticked), started as the user, not elevated. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch HUMA" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
-    <Property Id="WixShellExecTarget" Value="[#JardinesExe]" />
-    <CustomAction Id="LaunchJardines" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
+    <Property Id="WixShellExecTarget" Value="[#HumaExe]" />
+    <CustomAction Id="LaunchHuma" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
     <UI>
-      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchJardines"
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchHuma"
                Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
   </Package>

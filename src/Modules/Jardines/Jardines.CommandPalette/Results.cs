@@ -77,12 +77,14 @@ internal static class Jardines
     }
 
     /// <summary>
-    /// Where HUMA is installed: it writes this when it starts. Only ever Huma.exe (or Jardines.exe,
-    /// before HUMA), a full path.
+    /// Where HUMA is installed: it writes this when it starts (HKCU\Software\HUMA; Jardines 0.19 and
+    /// older wrote HKCU\Software\Jardines). Only ever Huma.exe or Jardines.exe, a full path.
     /// </summary>
-    public static string? ExePath()
+    public static string? ExePath() => ExePath(@"Software\HUMA") ?? ExePath(@"Software\Jardines");
+
+    private static string? ExePath(string keyName)
     {
-        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Jardines");
+        using var key = Registry.CurrentUser.OpenSubKey(keyName);
         return key?.GetValue("ExePath") as string is { } path && Path.IsPathFullyQualified(path)
             && Path.GetFileName(path) is { } name
             && (name.Equals("Huma.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("Jardines.exe", StringComparison.OrdinalIgnoreCase))

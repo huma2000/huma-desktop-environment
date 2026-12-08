@@ -5,7 +5,7 @@ using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Services;
 
-/// <summary>`Jardines.exe --diag` writes what Jardines can see of the desktop to diag.txt (read-only).</summary>
+/// <summary>`Huma.exe --diag` writes what Jardines can see of the desktop to diag.txt (read-only).</summary>
 internal static class Diagnostics
 {
     public static void Run()
@@ -54,7 +54,7 @@ internal static class Diagnostics
                 LayeredPaint.FrostedPanel(g, area.Width, area.Height, area, wallpaper,
                     System.Drawing.Color.FromArgb(140, 0x20, 0x20, 0x20), 12);
             }
-            var preview = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "diag-blur.png");
+            var preview = Path.Combine(HumaPaths.ModuleFolder("Jardines"), "diag-blur.png");
             bmp.Save(preview, System.Drawing.Imaging.ImageFormat.Png);
             sb.AppendLine($"Blurred background preview: {preview}");
         }
@@ -66,7 +66,7 @@ internal static class Diagnostics
     }
 
     /// <summary>
-    /// `Jardines.exe --diag-park`: checks that Explorer keeps an icon parked off screen (what roll-up
+    /// `Huma.exe --diag-park`: checks that Explorer keeps an icon parked off screen (what roll-up
     /// and scrolling rely on). Moves one icon there for a moment and puts it back.
     /// </summary>
     public static void RunParkTest()
@@ -118,7 +118,7 @@ internal static class Diagnostics
 
     private static void Write(StringBuilder sb)
     {
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "diag.txt");
+        var path = Path.Combine(HumaPaths.ModuleFolder("Jardines"), "diag.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, sb.ToString());
     }

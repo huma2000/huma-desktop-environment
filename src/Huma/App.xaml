@@ -4,26 +4,26 @@
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <!-- Theme brushes; Services/Theme.cs replaces them when the theme changes. -->
-        <SolidColorBrush x:Key="Jardines.MenuBackground" Color="#2B2B2B" />
-        <SolidColorBrush x:Key="Jardines.MenuBorder" Color="#454545" />
-        <SolidColorBrush x:Key="Jardines.MenuForeground" Color="#F2F2F2" />
-        <SolidColorBrush x:Key="Jardines.MenuDisabled" Color="#8A8A8A" />
-        <SolidColorBrush x:Key="Jardines.MenuHighlight" Color="#3D3D3D" />
-        <SolidColorBrush x:Key="Jardines.MenuSeparator" Color="#454545" />
-        <SolidColorBrush x:Key="Jardines.DialogBackground" Color="#202020" />
-        <SolidColorBrush x:Key="Jardines.InputBackground" Color="#2D2D2D" />
+        <SolidColorBrush x:Key="Huma.MenuBackground" Color="#2B2B2B" />
+        <SolidColorBrush x:Key="Huma.MenuBorder" Color="#454545" />
+        <SolidColorBrush x:Key="Huma.MenuForeground" Color="#F2F2F2" />
+        <SolidColorBrush x:Key="Huma.MenuDisabled" Color="#8A8A8A" />
+        <SolidColorBrush x:Key="Huma.MenuHighlight" Color="#3D3D3D" />
+        <SolidColorBrush x:Key="Huma.MenuSeparator" Color="#454545" />
+        <SolidColorBrush x:Key="Huma.DialogBackground" Color="#202020" />
+        <SolidColorBrush x:Key="Huma.InputBackground" Color="#2D2D2D" />
 
         <!-- Garden context menus, themed. -->
         <Style TargetType="ContextMenu">
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="OverridesDefaultStyle" Value="True" />
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
+            <Setter Property="Foreground" Value="{DynamicResource Huma.MenuForeground}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
-                        <Border Background="{DynamicResource Jardines.MenuBackground}"
-                                BorderBrush="{DynamicResource Jardines.MenuBorder}"
+                        <Border Background="{DynamicResource Huma.MenuBackground}"
+                                BorderBrush="{DynamicResource Huma.MenuBorder}"
                                 BorderThickness="1" CornerRadius="6" Padding="3">
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
@@ -37,7 +37,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Separator">
-                        <Border Height="1" Margin="8,4" Background="{DynamicResource Jardines.MenuSeparator}" />
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource Huma.MenuSeparator}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -45,7 +45,7 @@
 
         <Style TargetType="MenuItem">
             <Setter Property="OverridesDefaultStyle" Value="True" />
-            <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuForeground}" />
+            <Setter Property="Foreground" Value="{DynamicResource Huma.MenuForeground}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
@@ -71,8 +71,8 @@
                             <Popup x:Name="Sub" Placement="Right" HorizontalOffset="2" VerticalOffset="-4"
                                    IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True"
                                    Focusable="False" PopupAnimation="Fade">
-                                <Border Background="{DynamicResource Jardines.MenuBackground}"
-                                        BorderBrush="{DynamicResource Jardines.MenuBorder}"
+                                <Border Background="{DynamicResource Huma.MenuBackground}"
+                                        BorderBrush="{DynamicResource Huma.MenuBorder}"
                                         BorderThickness="1" CornerRadius="6" Padding="3">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                                 </Border>
@@ -86,10 +86,10 @@
                                 <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
                             </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Jardines.MenuHighlight}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.MenuHighlight}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="{DynamicResource Jardines.MenuDisabled}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Huma.MenuDisabled}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

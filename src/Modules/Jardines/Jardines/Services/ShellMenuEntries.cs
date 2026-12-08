@@ -61,7 +61,7 @@ internal static class ShellMenuEntries
             .Select(f => $"System.ItemFolderPathDisplay:=\"{f}\""));
 
     /// <summary>
-    /// "Label" on desktop items, with a color submenu: each color runs <c>Jardines.exe --label red "path"</c>
+    /// "Label" on desktop items, with a color submenu: each color runs <c>Huma.exe --label red "path"</c>
     /// once per selected item (Windows runs it for each of them).
     /// </summary>
     private static void WriteLabelMenu(string exe, string appliesTo)

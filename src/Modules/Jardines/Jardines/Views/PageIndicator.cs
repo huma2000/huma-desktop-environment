@@ -37,10 +37,10 @@ public sealed class PageIndicator : Window
         panel.Children.Add(_dots);
         panel.Children.Add(_name);
         var border = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 10, 20, 10), BorderThickness = new Thickness(1), Child = panel };
-        border.SetResourceReference(Border.BackgroundProperty, "Jardines.MenuBackground");
-        border.SetResourceReference(Border.BorderBrushProperty, "Jardines.MenuBorder");
-        _dots.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
-        _name.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+        border.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
+        border.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
+        _dots.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+        _name.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         Content = border;
 
         _hide.Tick += (_, _) =>

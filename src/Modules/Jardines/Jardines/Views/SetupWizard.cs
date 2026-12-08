@@ -52,8 +52,8 @@ public sealed class SetupWizard : Window
         MinHeight = 440;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         FontSize = 13;
-        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
-        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
 
         // What's on the desktop now, by kind: all of it, and what isn't in a garden yet.
@@ -196,7 +196,7 @@ public sealed class SetupWizard : Window
         panel.Children.Add(_startOverMode);
         var hint = Hint(Loc.Get("SetupModeStartOverHint"));
         hint.Margin = new Thickness(20, 2, 0, 0);
-        hint.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuDisabled");
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
         panel.Children.Add(hint);
         return panel;
     }
@@ -226,7 +226,7 @@ public sealed class SetupWizard : Window
                 Margin = new Thickness(12, 0, 0, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
             };
-            count.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuDisabled");
+            count.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
             line.Children.Add(count);
             line.Opacity = items.Count > 0 ? 1 : 0.6;
             panel.Children.Add(line);
@@ -238,7 +238,7 @@ public sealed class SetupWizard : Window
                 hint.Margin = new Thickness(26, 2, 0, 2);
                 hint.TextTrimming = TextTrimming.CharacterEllipsis;
                 hint.TextWrapping = TextWrapping.NoWrap;
-                hint.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuDisabled");
+                hint.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
                 panel.Children.Add(hint);
             }
         }

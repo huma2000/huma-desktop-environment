@@ -6,7 +6,7 @@ using Jardines.Native;
 namespace Jardines.Services;
 
 /// <summary>
-/// A second, idle Jardines process (<c>Jardines.exe --watchdog &lt;pid&gt;</c>) that waits for the main
+/// A second, idle Jardines process (<c>Huma.exe --watchdog &lt;pid&gt;</c>) that waits for the main
 /// one to end. If it ended without cleaning up (crash, killed, power button in the task manager),
 /// the watchdog brings parked icons back into view and switches desktop icons back on if quick-hide
 /// had them off, so a dead Jardines never leaves the desktop looking empty.

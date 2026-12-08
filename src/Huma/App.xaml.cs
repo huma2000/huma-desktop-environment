@@ -51,7 +51,9 @@ public partial class App : Application
             return;
         }
 
-        StartupRegistration.Refresh(); // the program may have moved, or been renamed by an upgrade
+        StartupRegistration.Refresh(); // the program may have moved, or Jardines' entry is still there
+        HumaPaths.RememberExePath(); // so helpers (the Command Palette extension) can start HUMA
+        InstanceSignals.CloseLegacy(); // Jardines 0.19 or older still running: it would do the same work
         HumaSettings.OpenHandler = page => SettingsWindow.Open(_started, _settings, page, Restart);
         // The installer asks HUMA to close (Huma.exe --exit / --uninstall) before replacing it.
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());

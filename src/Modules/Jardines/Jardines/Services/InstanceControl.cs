@@ -10,9 +10,9 @@ namespace Jardines.Services;
 /// </summary>
 public static class InstanceControl
 {
-    /// <summary>Set by <c>Jardines.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
+    /// <summary>Set by <c>Huma.exe --setup</c> while Jardines runs: it opens the setup wizard.</summary>
     private const string SetupEventName = @"Local\Jardines.Setup";
-    /// <summary>Set by <c>Jardines.exe --rule "path"</c> (Windows' right-click menu) while Jardines runs; the path is in <see cref="RuleRequestFile"/>.</summary>
+    /// <summary>Set by <c>Huma.exe --rule "path"</c> (Windows' right-click menu) while Jardines runs; the path is in <see cref="RuleRequestFile"/>.</summary>
     private const string RuleEventName = @"Local\Jardines.Rule";
 
     private static EventWaitHandle? _setupEvent, _ruleEvent;
@@ -94,7 +94,7 @@ public static class InstanceControl
 
     // ------------------------------------------------------------ labels from Windows' menu
 
-    /// <summary>Set by <c>Jardines.exe --label red "path"</c>; the requests are files in <see cref="RequestFolder"/>.</summary>
+    /// <summary>Set by <c>Huma.exe --label red "path"</c>; the requests are files in <see cref="RequestFolder"/>.</summary>
     private const string LabelEventName = @"Local\Jardines.Label";
     private static EventWaitHandle? _labelEvent;
     private static RegisteredWaitHandle? _labelRegistration;

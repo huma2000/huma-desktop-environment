@@ -25,8 +25,8 @@ internal sealed class SettingsWindow : Window
         MinHeight = 480;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         FontSize = 13;
-        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
-        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
 
         // Modules' pages first (what people come for), HUMA's own last.
@@ -37,7 +37,7 @@ internal sealed class SettingsWindow : Window
         }
         _pages.Add(new SettingsPage("huma", Loc.Get("HumaPageTitle"), () => new HumaPage(settings, restart)));
 
-        _nav.SetResourceReference(BackgroundProperty, "Jardines.InputBackground");
+        _nav.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
         foreach (var page in _pages) _nav.Items.Add(new ListBoxItem { Content = page.Title, Tag = page, Padding = new Thickness(10, 7, 10, 7) });
         _nav.SelectionChanged += (_, _) => ShowSelected();
 

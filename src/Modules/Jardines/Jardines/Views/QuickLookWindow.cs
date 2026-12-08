@@ -109,12 +109,12 @@ public sealed class QuickLookWindow : Window
         WindowStyle = WindowStyle.ToolWindow;
         ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        SetResourceReference(BackgroundProperty, "Jardines.DialogBackground");
-        SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+        SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
 
         var root = new DockPanel();
         DockPanel.SetDock(_details, Dock.Bottom);
-        _details.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+        _details.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         root.Children.Add(_details);
         root.Children.Add(_content);
         Content = root;
@@ -334,7 +334,7 @@ public sealed class QuickLookWindow : Window
                 Padding = new Thickness(10),
                 Background = Brushes.Transparent,
             };
-            box.SetResourceReference(ForegroundProperty, "Jardines.MenuForeground");
+            box.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
             _content.Children.Add(box);
         }));
     }
@@ -370,7 +370,7 @@ public sealed class QuickLookWindow : Window
             var panel = new StackPanel { Margin = new Thickness(24, 16, 24, 16) };
             var name = family.FamilyNames.Values.FirstOrDefault() ?? Path.GetFileNameWithoutExtension(path);
             var title = new TextBlock { Text = name, FontSize = 22, Margin = new Thickness(0, 0, 0, 16) };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+            title.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
             panel.Children.Add(title);
             foreach (var size in new[] { 12, 18, 24, 36, 48, 72 })
             {
@@ -382,7 +382,7 @@ public sealed class QuickLookWindow : Window
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     Margin = new Thickness(0, 0, 0, 6),
                 };
-                line.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+                line.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
                 panel.Children.Add(line);
             }
             _content.Children.Add(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
@@ -430,7 +430,7 @@ public sealed class QuickLookWindow : Window
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 520,
         };
-        name.SetResourceReference(TextBlock.ForegroundProperty, "Jardines.MenuForeground");
+        name.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         panel.Children.Add(name);
         _content.Children.Add(panel);
 

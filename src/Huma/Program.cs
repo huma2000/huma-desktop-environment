@@ -24,12 +24,14 @@ public static class Program
             {
                 try { StartupRegistration.Set(false); }
                 catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
+                HumaPaths.ForgetExePath();
             }
             foreach (var module in ModuleCatalog.Load())
                 Safely(module, m => { if (uninstall) m.Uninstall(); else m.AfterExit(); });
             return 0;
         }
 
+        HumaPaths.MoveFromJardines(); // the first start after the upgrade from Jardines
         var settings = HostSettings.Load();
         var modules = ModuleCatalog.Load(e => settings.IsOn(e.Id));
         foreach (var module in modules)

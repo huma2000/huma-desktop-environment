@@ -1,7 +1,7 @@
-# Builds the Jardines installer: artifacts\Jardines-<version>-x64.msi
+# Builds the HUMA Desktop Environment installer: artifacts\HUMA-<version>-x64.msi
 #   powershell -File installer\build.ps1
 #
-# 1. Publishes Jardines self-contained for 64-bit Windows (the .NET runtime is included, so the
+# 1. Publishes HUMA self-contained for 64-bit Windows (the .NET runtime is included, so the
 #    installer works on any Windows 10/11 x64 without installing .NET first), and the Command
 #    Palette extension next to it.
 # 2. Turns LICENSE into the RTF the license page shows.
@@ -16,7 +16,7 @@ $artifacts = Join-Path $root 'artifacts'
 [xml]$csproj = Get-Content $project
 $version = ($csproj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
 if (-not $version) { throw "No <Version> in $project" }
-Write-Host "Jardines $version"
+Write-Host "HUMA Desktop Environment $version"
 
 # 1. Publish (a clean folder each time, so nothing stale ends up in the installer).
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
@@ -45,6 +45,6 @@ dotnet build (Join-Path $PSScriptRoot 'Huma.Installer.wixproj') --no-incremental
     "-p:Version=$version" "-p:PublishDir=$publish\" -o $artifacts
 if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed' }
 
-$msi = Join-Path $artifacts "Jardines-$version-x64.msi"
+$msi = Join-Path $artifacts "HUMA-$version-x64.msi"
 $size = '{0:N1} MB' -f ((Get-Item $msi).Length / 1MB)
 Write-Host "Installer: $msi ($size)"

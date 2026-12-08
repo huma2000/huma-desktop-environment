@@ -3,16 +3,15 @@ using System.IO;
 namespace Huma.Core;
 
 /// <summary>
-/// The error log (%APPDATA%\Jardines\jardines.log). Written from several threads (UI, mouse hook,
-/// backdrops), so writes are serialized; kept small by rolling over to jardines.old.log at 1 MB.
+/// The error log (%APPDATA%\HUMA\huma.log). Written from several threads (UI, mouse hook,
+/// backdrops), so writes are serialized; kept small by rolling over to huma.old.log at 1 MB.
 /// </summary>
 public static class Log
 {
     private const long MaxBytes = 1024 * 1024;
 
     /// <summary>Where the log goes. The unit tests point it elsewhere so they never write into the user's log.</summary>
-    internal static string LogPath { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jardines", "jardines.log");
+    internal static string LogPath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.log");
 
     private static readonly object Gate = new();
 
