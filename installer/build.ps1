@@ -28,7 +28,7 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 #     linker is found with vswhere, which Visual Studio's installer puts outside PATH.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
 if (Test-Path $vswhere) { $env:PATH = "$vswhere;$env:PATH" }
-$extension = Join-Path $root 'src\Jardines.CommandPalette\Jardines.CommandPalette.csproj'
+$extension = Join-Path $root 'src\Modules\Jardines\Jardines.CommandPalette\Jardines.CommandPalette.csproj'
 dotnet publish $extension -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o (Join-Path $publish 'CommandPalette') -p:DebugType=none -p:DebugSymbols=false
 if ($LASTEXITCODE -ne 0) { throw 'Publishing the Command Palette extension failed (Native AOT needs the "Desktop development with C++" tools)' }
 Get-ChildItem (Join-Path $publish 'CommandPalette') -Filter *.pdb | Remove-Item
@@ -41,7 +41,7 @@ Set-Content -Path (Join-Path $PSScriptRoot 'license.rtf') -Value $rtf -Encoding 
 
 # 3. The MSI. Always a full build: an incremental one skips linking when only the version changed,
 #    and then fails to find the new file name (or keeps the previous package's product code).
-dotnet build (Join-Path $PSScriptRoot 'Jardines.Installer.wixproj') --no-incremental -c Release `
+dotnet build (Join-Path $PSScriptRoot 'Huma.Installer.wixproj') --no-incremental -c Release `
     "-p:Version=$version" "-p:PublishDir=$publish\" -o $artifacts
 if ($LASTEXITCODE -ne 0) { throw 'Building the installer failed' }
 

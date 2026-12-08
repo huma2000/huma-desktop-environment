@@ -130,7 +130,7 @@ dotnet run --project src/Huma
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
-`dotnet build` also builds the Command Palette extension (`src/Jardines.CommandPalette`) into
+`dotnet build` also builds the Command Palette extension (`src/Modules/Jardines/Jardines.CommandPalette`) into
 `CommandPalette\` next to Jardines.exe, where Settings installs it from. Until the extension is
 signed, installing it needs Windows' developer mode (Settings → System → For developers).
 
@@ -152,12 +152,12 @@ icons parked (it parks one icon for a moment and puts it back exactly where it w
 ## Translations
 
 Each module keeps its own interface text; the Jardines module's is in
-`src/Modules/Jardines/Resources/Strings.resx` (English) and
+`src/Modules/Jardines/Jardines/Resources/Strings.resx` (English) and
 `Strings.es.resx` (Spanish). Both are generated from one table in `tools/make_resx.py`, so
 every language always has the same keys:
 
 ```powershell
-python tools/make_resx.py src/Modules/Jardines/Resources
+python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
 ```
 
 To add a language: add a column to the table (and a `write(...)` line), then add the language
@@ -236,7 +236,7 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
   Views/Eyedropper.cs        picks a color from anywhere on screen
-src/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
+src/Modules/Jardines/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
 tests/Huma.Tests/           unit tests of the program: its settings, loading modules, its texts
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)

@@ -4,7 +4,7 @@
     The Windows Installer package for Jardines. Build it with installer/build.ps1, which publishes
     the app first and passes the version and the published folder in:
       powershell -File installer/build.ps1
-    Not part of Jardines.sln on purpose: it needs the published files, so a plain `dotnet build`
+    Not part of Huma.sln on purpose: it needs the published files, so a plain `dotnet build`
     of the solution doesn't try to make it.
   -->
   <PropertyGroup>

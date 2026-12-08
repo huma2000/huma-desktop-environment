@@ -42,7 +42,7 @@
     <ProjectReference Include="..\Core\Huma.Core\Huma.Core.csproj" />
     <!-- Modules: referenced so they're built and shipped next to Huma.exe. The host only reaches
          them through IHumaModule (ModuleCatalog), so a module that is off is never loaded. -->
-    <ProjectReference Include="..\Modules\Jardines\Jardines.csproj" />
+    <ProjectReference Include="..\Modules\Jardines\Jardines\Jardines.csproj" />
     <Using Include="Huma.Core" />
   </ItemGroup>
 
@@ -51,13 +51,13 @@
   </ItemGroup>
 
   <!--
-    The Command Palette extension (src/Jardines.CommandPalette) ships next to Huma.exe, in
+    The Jardines module's Command Palette extension (src/Modules/Jardines/Jardines.CommandPalette) ships next to Huma.exe, in
     CommandPalette\, where Settings installs it from. Built and copied with every build; the
     installer's build publishes it there itself (installer/build.ps1). While the palette runs the
     extension from this folder its files are in use: the copy then keeps the old ones and warns.
   -->
   <Target Name="BuildCommandPaletteExtension" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true' and '$(NoCommandPaletteExtension)' != 'true'">
-    <MSBuild Projects="..\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+    <MSBuild Projects="..\Modules\Jardines\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
       <Output TaskParameter="TargetOutputs" ItemName="CommandPaletteProgram" />
     </MSBuild>
     <PropertyGroup>

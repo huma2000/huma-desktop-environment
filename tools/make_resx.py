@@ -1,6 +1,6 @@
 """Generates Strings.resx (English, neutral) and Strings.es.resx (Spanish).
 
-    python tools/make_resx.py src/Modules/Jardines/Resources          the Jardines module (table S)
+    python tools/make_resx.py src/Modules/Jardines/Jardines/Resources          the Jardines module (table S)
     python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
 """
 import sys

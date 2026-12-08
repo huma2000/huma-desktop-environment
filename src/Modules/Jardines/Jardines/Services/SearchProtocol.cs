@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Jardines.Services;
 
-// Shared with the Command Palette extension (src/Jardines.CommandPalette links this file): how it
+// Shared with the Command Palette extension (src/Modules/Jardines/Jardines.CommandPalette links this file): how it
 // asks the running Jardines for search results and hands it what to do with one. One request and one
 // answer per connection, each a line of JSON, over a named pipe only this user can open.
 
