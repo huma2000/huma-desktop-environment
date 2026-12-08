@@ -373,7 +373,23 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    **without Explorer at all**.
 
 ### v0.20: the module host (no new features)
-- [ ] Measure the memory baseline: Jardines today, idle and busy, on one screen and on several
+- [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
+  0.19 and HUMA 0.20 measure the same, so the split into a host and modules costs nothing:
+
+  | | 0.19 Jardines.exe | 0.20 Huma.exe |
+  |---|---|---|
+  | Working set 8 s after start | 170.9 MB | 170.8 MB |
+  | Working set idle (after the trim at 20 s) | 18.5 MB | 18.4 MB |
+  | Working set idle, 2 minutes in | 22.7 MB | 23.0 MB |
+  | Private memory, idle | 101.2 MB | 100.9 MB |
+  | Peak working set | 175.3 MB | 174.9 MB |
+  | Threads / handles, idle | 22 / 2074 | 22 / 2076 |
+  | Watchdog: working set / private | 4.9 / 8.1 MB | 5.1 / 8.3 MB |
+
+  Most of the private memory is WPF and the .NET runtime, set aside at start and paged out by the
+  trim. That's the cost every module after Jardines shares rather than adds to
+- [ ] The same measured busy (settings open, a search, a portal browsed) and on one screen, to
+  compare each new module against
 - [x] Rename to HUMA Desktop Environment: program, installer (`HUMA-<version>-x64.msi`, Program
   Files\HUMA), Start menu entry, settings folder (`%APPDATA%\HUMA`, copied over from
   `%APPDATA%\Jardines` on the first start, with the old one kept as a backup), "start with Windows",
