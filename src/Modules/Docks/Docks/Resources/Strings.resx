@@ -128,6 +128,8 @@
   <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Notification area</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>More icons</value></data>
+  <data name="DockTrayNone" xml:space="preserve"><value>Programs' icons show on a dock with a notification area: right-click a dock → Add a taskbar button → Notification area.</value></data>
+  <data name="DockTrayHint" xml:space="preserve"><value>Where each program's icon goes on docks: on the dock, in the overflow (the arrow next to them), or hidden. Explorer's taskbar keeps them all. Shift+right-click an icon on a dock for the same.</value></data>
   <data name="DockTrayUnavailable" xml:space="preserve"><value>No notification area</value></data>
   <data name="DockTrayShown" xml:space="preserve"><value>Show on the dock</value></data>
   <data name="DockTrayOverflow" xml:space="preserve"><value>Keep in the overflow</value></data>

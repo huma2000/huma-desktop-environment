@@ -221,16 +221,12 @@ internal sealed class DockManager : IDisposable
     }
 
     /// <summary>Where an icon goes: as set, else the overflow.</summary>
-    public TrayPlace PlaceOf(NotificationIcon icon) =>
-        Config.TrayIcons.FirstOrDefault(s => s.Identity == icon.Identity)?.Place ?? TrayPlace.Overflow;
+    public TrayPlace PlaceOf(NotificationIcon icon) => TrayLayout.PlaceOf(Config.TrayIcons, icon.Identity);
 
     /// <summary>The icons that go <paramref name="place"/>: shown ones in their set order, then the rest as they came.</summary>
     public IReadOnlyList<NotificationIcon> TrayIcons(TrayPlace place)
     {
-        if (_tray is null) return Array.Empty<NotificationIcon>();
-        var order = Config.TrayIcons.Select(s => s.Identity).ToList();
-        return _tray.Icons.Where(i => !i.Hidden && PlaceOf(i) == place)
-            .OrderBy(i => order.IndexOf(i.Identity) is var at and >= 0 ? at : int.MaxValue).ThenBy(i => i.Order).ToList();
+        return _tray is null ? Array.Empty<NotificationIcon>() : TrayLayout.Arrange(_tray.Icons, Config.TrayIcons, place);
     }
 
     /// <summary>Puts an icon on docks, in the overflow, or nowhere.</summary>
@@ -251,14 +247,9 @@ internal sealed class DockManager : IDisposable
     /// <summary>Moves a shown icon one place earlier (-1) or later (+1) among the shown ones.</summary>
     public void MoveTrayIcon(NotificationIcon icon, int by)
     {
-        var shown = TrayIcons(TrayPlace.Shown).ToList();
-        var at = shown.FindIndex(i => i.Identity == icon.Identity);
-        var to = at + by;
-        if (at < 0 || to < 0 || to >= shown.Count) return;
-        (shown[at], shown[to]) = (shown[to], shown[at]);
-        // The shown ones first, in their new order; the others keep theirs.
-        var settings = shown.Select(TraySetting).ToList();
-        Config.TrayIcons = settings.Concat(Config.TrayIcons.Where(s => !settings.Contains(s))).ToList();
+        var shown = TrayIcons(TrayPlace.Shown);
+        foreach (var each in shown) TraySetting(each); // every shown icon has its setting (and name)
+        Config.TrayIcons = TrayLayout.Move(Config.TrayIcons, shown.Select(i => i.Identity).ToList(), icon.Identity, by);
         Save();
         TrayChanged?.Invoke();
     }

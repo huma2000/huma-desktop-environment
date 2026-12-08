@@ -32,12 +32,91 @@ internal sealed class DocksPanel : ScrollViewer
         reports.Unchecked += reportsChanged;
         panel.Children.Add(reports);
         panel.Children.Add(new TextBlock { Text = Loc.Get("DockAppReportsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 8) });
+        panel.Children.Add(_tray);
         panel.Children.Add(_list);
 
         Fill();
+        FillTray();
         _manager.DocksChanged += Fill;
-        Unloaded += (_, _) => _manager.DocksChanged -= Fill;
+        _manager.TrayChanged += FillTray;
+        Unloaded += (_, _) =>
+        {
+            _manager.DocksChanged -= Fill;
+            _manager.TrayChanged -= FillTray;
+        };
     }
+
+    // ------------------------------------------------------------ the notification area
+
+    private readonly StackPanel _tray = new() { Margin = new Thickness(0, 4, 0, 12) };
+    private string? _trayShown;
+
+    /// <summary>
+    /// Every icon programs have in the notification area, and where it goes on docks: shown, in
+    /// the overflow or hidden; shown ones in order. Built again only when icons or places change
+    /// (not when a program changes its tip, which some do every second).
+    /// </summary>
+    private void FillTray()
+    {
+        var places = new[] { TrayPlace.Shown, TrayPlace.Overflow, TrayPlace.Hidden };
+        var icons = places.SelectMany(p => _manager.TrayIcons(p).Select(i => (Icon: i, Place: p))).ToList();
+        var shown = (_manager.Tray is null) + "|" + string.Join("|", icons.Select(i => $"{i.Icon.Key}:{i.Place}"));
+        if (shown == _trayShown) return;
+        _trayShown = shown;
+
+        _tray.Children.Clear();
+        _tray.Children.Add(new TextBlock { Text = Loc.Get("DockNotificationArea"), Style = (Style)FindResource("Heading") });
+        if (_manager.Tray is null)
+        {
+            _tray.Children.Add(new TextBlock { Text = Loc.Get("DockTrayNone"), Style = (Style)FindResource("Hint") });
+            return;
+        }
+        _tray.Children.Add(new TextBlock { Text = Loc.Get("DockTrayHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 0, 0, 6) });
+        var shownCount = icons.Count(i => i.Place == TrayPlace.Shown);
+        var index = 0;
+        foreach (var (icon, place) in icons)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2), ToolTip = string.IsNullOrWhiteSpace(icon.Tip) ? null : icon.Tip };
+            var picture = new Image { Source = icon.Image, Width = 20, Height = 20, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(picture, System.Windows.Controls.Dock.Left);
+            row.Children.Add(picture);
+
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+            DockPanel.SetDock(buttons, System.Windows.Controls.Dock.Right);
+            var choice = new ComboBox { MinWidth = 200, Margin = new Thickness(8, 0, 4, 0) };
+            foreach (var p in places)
+            {
+                var entry = new ComboBoxItem { Content = Loc.Get(p switch { TrayPlace.Shown => "DockTrayShown", TrayPlace.Overflow => "DockTrayOverflow", _ => "DockTrayHidden" }), Tag = p };
+                choice.Items.Add(entry);
+                if (p == place) choice.SelectedItem = entry;
+            }
+            choice.SelectionChanged += (_, _) =>
+            {
+                if (choice.SelectedItem is ComboBoxItem { Tag: TrayPlace chosen } && chosen != place) _manager.SetTrayPlace(icon, chosen);
+            };
+            buttons.Children.Add(choice);
+            var at = index++;
+            Button Arrow(string glyph, string tip, bool enabled, int by)
+            {
+                var arrow = new Button
+                {
+                    Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 10 },
+                    ToolTip = Loc.Get(tip), IsEnabled = enabled, Width = 28, Margin = new Thickness(2, 0, 0, 0),
+                    Visibility = place == TrayPlace.Shown ? Visibility.Visible : Visibility.Hidden,
+                };
+                arrow.Click += (_, _) => _manager.MoveTrayIcon(icon, by);
+                return arrow;
+            }
+            buttons.Children.Add(Arrow(Glyph(0xE70E), "DockTrayEarlier", at > 0, -1));
+            buttons.Children.Add(Arrow(Glyph(0xE70D), "DockTrayLater", at < shownCount - 1, +1));
+            row.Children.Add(buttons);
+
+            row.Children.Add(new TextBlock { Text = DockManager.TrayName(icon), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            _tray.Children.Add(row);
+        }
+    }
+
+    private static string Glyph(int code) => char.ConvertFromUtf32(code);
 
     private void Fill()
     {

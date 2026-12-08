@@ -823,6 +823,8 @@ DOCKS = [
     ("DockSearch", "Search", "Buscar"),
     ("DockNotificationArea", "Notification area", "Área de notificación"),
     ("DockTrayMore", "More icons", "Más iconos"),
+    ("DockTrayNone", "Programs' icons show on a dock with a notification area: right-click a dock → Add a taskbar button → Notification area.", "Los iconos de los programas se muestran en un dock con área de notificación: clic derecho en un dock → Añadir un botón de la barra de tareas → Área de notificación."),
+    ("DockTrayHint", "Where each program's icon goes on docks: on the dock, in the overflow (the arrow next to them), or hidden. Explorer's taskbar keeps them all. Shift+right-click an icon on a dock for the same.", "Dónde va el icono de cada programa en los docks: en el dock, en el desbordamiento (la flecha junto a ellos) u oculto. La barra de tareas de Explorer los conserva todos. Mayús+clic derecho en un icono de un dock para lo mismo."),
     ("DockTrayUnavailable", "No notification area", "Sin área de notificación"),
     ("DockTrayShown", "Show on the dock", "Mostrar en el dock"),
     ("DockTrayOverflow", "Keep in the overflow", "Dejar en el desbordamiento"),

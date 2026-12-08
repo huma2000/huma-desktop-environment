@@ -652,3 +652,60 @@ public class RunningWindowsTests
         }
     }
 }
+
+/// <summary>v0.23: the notification area on docks.</summary>
+public class TrayTests
+{
+    private static NotificationIcon Icon(string identity, long order, bool hidden = false) =>
+        new() { Key = identity, Identity = identity, Order = order, Hidden = hidden };
+
+    [Fact]
+    public void Icons_go_to_the_overflow_unless_set_and_shown_ones_keep_their_order()
+    {
+        var icons = new[] { Icon("a", 1), Icon("b", 2), Icon("c", 3), Icon("d", 4), Icon("hidden by its program", 5, hidden: true) };
+        var settings = new List<TrayIconSetting>
+        {
+            new() { Identity = "c", Place = TrayPlace.Shown },
+            new() { Identity = "a", Place = TrayPlace.Shown },
+            new() { Identity = "b", Place = TrayPlace.Hidden },
+            new() { Identity = "hidden by its program", Place = TrayPlace.Shown },
+        };
+        Assert.Equal(new[] { "c", "a" }, TrayLayout.Arrange(icons, settings, TrayPlace.Shown).Select(i => i.Identity));
+        Assert.Equal(new[] { "d" }, TrayLayout.Arrange(icons, settings, TrayPlace.Overflow).Select(i => i.Identity));
+        Assert.Equal(new[] { "b" }, TrayLayout.Arrange(icons, settings, TrayPlace.Hidden).Select(i => i.Identity));
+        Assert.Equal(TrayPlace.Overflow, TrayLayout.PlaceOf(settings, "never seen"));
+    }
+
+    [Fact]
+    public void A_shown_icon_moves_among_the_shown_ones_and_no_further()
+    {
+        var settings = new List<TrayIconSetting>
+        {
+            new() { Identity = "hidden", Place = TrayPlace.Hidden },
+            new() { Identity = "a", Place = TrayPlace.Shown },
+            new() { Identity = "b", Place = TrayPlace.Shown },
+        };
+        var shown = new[] { "a", "b" };
+        var moved = TrayLayout.Move(settings, shown, "b", -1);
+        Assert.Equal(new[] { "b", "a", "hidden" }, moved.Select(s => s.Identity));
+        Assert.Same(settings, TrayLayout.Move(settings, shown, "a", -1)); // first already
+        Assert.Same(settings, TrayLayout.Move(settings, shown, "b", +1)); // last already
+    }
+
+    [Fact]
+    public void Places_are_kept()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new DocksStore(folder);
+            store.Save(new DocksConfig { TrayIcons = { new TrayIconSetting { Identity = "{x}", Place = TrayPlace.Shown, Name = "X" } } });
+            var loaded = store.Load().TrayIcons.Single();
+            Assert.Equal(("{x}", TrayPlace.Shown, "X"), (loaded.Identity, loaded.Place, loaded.Name));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+}
