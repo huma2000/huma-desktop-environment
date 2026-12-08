@@ -341,6 +341,58 @@ public class DocksTests
     }
 
     [Fact]
+    public void A_dock_shows_on_its_pages_and_is_never_lost()
+    {
+        Assert.True(DesktopPages.Shows(null, current: 1, count: 3));
+        Assert.True(DesktopPages.Shows(new[] { 0, 2 }, current: 1, count: 0)); // no gardens module: no pages
+        Assert.True(DesktopPages.Shows(new[] { 0, 2 }, current: 2, count: 3));
+        Assert.False(DesktopPages.Shows(new[] { 0, 2 }, current: 1, count: 3));
+        Assert.True(DesktopPages.Shows(new[] { 5 }, current: 1, count: 3)); // its page is gone
+
+        // A page deleted: its docks go to the page before it (the next one for the first), like gardens.
+        Assert.Equal(new[] { 0, 1 }, DesktopPages.AfterDelete(new() { 1, 2 }, deleted: 1));
+        Assert.Equal(new[] { 0 }, DesktopPages.AfterDelete(new() { 0 }, deleted: 0));
+        Assert.Equal(new[] { 0, 2 }, DesktopPages.AfterDelete(new() { 0, 3 }, deleted: 2));
+        Assert.Null(DesktopPages.AfterDelete(null, deleted: 0));
+    }
+
+    [Fact]
+    public void Docks_follow_the_pages_the_gardens_publish()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var _ = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var dock = new DockSettings();
+        manager.Config.Docks.Add(dock);
+        var changes = 0;
+        void Count() => changes++;
+        DesktopPages.Changed += Count;
+        try
+        {
+            manager.SetShowOn(dock, new() { 2, 0, 2 }, new());
+            Assert.Equal(new[] { 0, 2 }, dock.Pages);
+            Assert.Null(dock.VirtualDesktops); // none ticked: all of them
+            Assert.Equal(new[] { 0, 2 }, new DocksStore(folder).Load().Docks[0].Pages); // saved
+
+            Assert.True(manager.ShowsNow(dock)); // no pages published yet
+            DesktopPages.Publish(new[] { "Work", "Play", "Page 3" }, 1);
+            Assert.False(manager.ShowsNow(dock));
+            DesktopPages.Publish(new[] { "Work", "Play", "Page 3" }, 1);
+            Assert.Equal(1, changes); // nothing new: nobody told
+            DesktopPages.Publish(new[] { "Work", "Play", "Page 3" }, 2);
+            Assert.True(manager.ShowsNow(dock));
+            DesktopPages.Clear(); // the gardens module stopped
+            DesktopPages.Publish(new[] { "Work", "Play" }, 1);
+            Assert.False(manager.ShowsNow(dock));
+        }
+        finally
+        {
+            DesktopPages.Changed -= Count;
+            DesktopPages.Clear();
+        }
+    }
+
+    [Fact]
     public void Every_text_is_there_in_English_and_Spanish()
     {
         var english = new System.Resources.ResourceManager("Docks.Resources.Strings", typeof(DockSettings).Assembly);

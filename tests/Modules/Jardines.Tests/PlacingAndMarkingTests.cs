@@ -353,7 +353,7 @@ public class PlacingAndMarkingTests
     {
         var keys = new[]
             {
-                "LabelMenu", "LabelNone", "SortByLabel", "RuleLabel", "RuleLabelNone", "RuleLabelShort", "VirtualDesktopNumber",
+                "LabelMenu", "LabelNone", "SortByLabel", "RuleLabel", "RuleLabelNone", "RuleLabelShort",
                 "PictureLabel", "PictureChoose", "PictureRemove", "PictureChooseTitle", "PictureFailed", "PictureFitLabel",
                 "PictureFill", "PictureFitWhole", "PictureTile", "PictureCenter", "PictureHint",
                 "PositionHeading", "PositionMonitor", "PositionPlace", "PositionSize", "PositionHint",

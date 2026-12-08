@@ -529,7 +529,6 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="RuleLabel" xml:space="preserve"><value>Y etiquetarlo</value></data>
   <data name="RuleLabelNone" xml:space="preserve"><value>Sin etiqueta</value></data>
   <data name="RuleLabelShort" xml:space="preserve"><value>(etiqueta: {0})</value></data>
-  <data name="VirtualDesktopNumber" xml:space="preserve"><value>Escritorio {0}</value></data>
   <data name="PictureLabel" xml:space="preserve"><value>Imagen</value></data>
   <data name="PictureChoose" xml:space="preserve"><value>Elegir…</value></data>
   <data name="PictureRemove" xml:space="preserve"><value>Quitar</value></data>

@@ -529,7 +529,6 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="RuleLabel" xml:space="preserve"><value>Then label it</value></data>
   <data name="RuleLabelNone" xml:space="preserve"><value>No label</value></data>
   <data name="RuleLabelShort" xml:space="preserve"><value>(label: {0})</value></data>
-  <data name="VirtualDesktopNumber" xml:space="preserve"><value>Desktop {0}</value></data>
   <data name="PictureLabel" xml:space="preserve"><value>Picture</value></data>
   <data name="PictureChoose" xml:space="preserve"><value>Choose…</value></data>
   <data name="PictureRemove" xml:space="preserve"><value>Remove</value></data>

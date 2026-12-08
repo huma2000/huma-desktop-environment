@@ -60,6 +60,12 @@ public sealed class DockSettings
     /// <summary>How round its corners are, in device-independent pixels.</summary>
     public int Corners { get; set; } = 10;
 
+    /// <summary>Shown only on these desktop pages (the gardens' pages, by index). Null: on every page.</summary>
+    public List<int>? Pages { get; set; }
+
+    /// <summary>Shown only on these virtual desktops (Windows' IDs). Null: on all of them.</summary>
+    public List<Guid>? VirtualDesktops { get; set; }
+
     /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
     public List<DockTab> Tabs { get; set; } = new() { new DockTab() };
 

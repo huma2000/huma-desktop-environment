@@ -606,7 +606,6 @@ S = [
     ("RuleLabel", "Then label it", "Y etiquetarlo"),
     ("RuleLabelNone", "No label", "Sin etiqueta"),
     ("RuleLabelShort", "(label: {0})", "(etiqueta: {0})"),
-    ("VirtualDesktopNumber", "Desktop {0}", "Escritorio {0}"),
     ("PictureLabel", "Picture", "Imagen"),
     ("PictureChoose", "Choose…", "Elegir…"),
     ("PictureRemove", "Remove", "Quitar"),
@@ -692,6 +691,7 @@ HOST = [
     ("HumaActionBrowseFolder", "Folder…", "Carpeta…"),
     ("HumaActionInvalid", "Fill in what the action needs (keys are written like Ctrl+Shift+Esc).", "Completa lo que necesita la acción (las teclas se escriben así: Ctrl+Shift+Esc)."),
     ("HumaActionNoCommands", "No module offers commands right now.", "Ahora mismo ningún módulo ofrece comandos."),
+    ("HumaVirtualDesktopNumber", "Desktop {0}", "Escritorio {0}"),
     ("HumaNoModules", "No module is on. Turn one on here and restart HUMA.", "No hay ningún módulo activado. Activa uno aquí y reinicia HUMA."),
 ]
 
@@ -770,6 +770,9 @@ DOCKS = [
     ("DockCornersSoft", "Slightly rounded", "Algo redondeadas"),
     ("DockCornersRound", "Rounded", "Redondeadas"),
     ("DockCornersPill", "Fully rounded", "Totalmente redondeadas"),
+    ("DockPages", "Desktop pages", "Páginas del escritorio"),
+    ("DockVirtualDesktops", "Virtual desktops", "Escritorios virtuales"),
+    ("DockShowsOnHint", "Tick none to show the dock on all of them.", "No marques ninguno para mostrar el dock en todos."),
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 

@@ -30,7 +30,7 @@ internal sealed class DockWindow : Window
     private readonly Border _frame;
     private IntPtr _handle;
     private AppBar? _appBar;
-    private bool _placing, _hidden = true, _fullScreenApp, _menuOpen;
+    private bool _placing, _hidden = true, _fullScreenApp, _menuOpen, _shown;
     /// <summary>How much of a hidden dock shows at the edge, in device-independent pixels.</summary>
     private const int PeekPixels = 3;
     private readonly System.Windows.Threading.DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
@@ -83,6 +83,27 @@ internal sealed class DockWindow : Window
         Place();
     }
 
+    /// <summary>
+    /// Shows the dock, or hides it (another desktop page or virtual desktop): a hidden dock gives
+    /// back the space it reserved.
+    /// </summary>
+    public void SetShown(bool show)
+    {
+        if (show == _shown) return;
+        _shown = show;
+        if (show)
+        {
+            Show();
+            Place();
+        }
+        else
+        {
+            _hideTimer.Stop();
+            _appBar?.Release();
+            Hide();
+        }
+    }
+
     private void OnSourceInitialized(object? sender, EventArgs e)
     {
         _handle = new WindowInteropHelper(this).Handle;
@@ -128,7 +149,7 @@ internal sealed class DockWindow : Window
     /// <summary>Puts the dock on its screen and edge, as long as its items need (or its share of the edge).</summary>
     public void Place()
     {
-        if (_handle == IntPtr.Zero || _placing) return;
+        if (_handle == IntPtr.Zero || _placing || !_shown) return;
         _placing = true; // reserving space changes the work area, which asks every dock to place itself again
         try
         {

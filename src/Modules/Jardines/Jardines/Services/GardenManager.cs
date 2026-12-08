@@ -201,6 +201,7 @@ public sealed partial class GardenManager
         ApplyAutoHide();
         StartWhenWatching();
         StartNewItems();
+        PublishPages();
         _pictureInUse = Config.Gardens.Any(g => g.Picture is not null);
         var usedPictures = GardenPictures.UsedBy(Config).ToList();
         var started = DateTime.UtcNow;
@@ -1748,8 +1749,13 @@ public sealed partial class GardenManager
         }
         PublishGardenRects();
         PageChanged?.Invoke();
+        PublishPages();
         RequestSave();
     }
+
+    /// <summary>Tells other modules (docks) the pages and the page shown.</summary>
+    private void PublishPages() =>
+        DesktopPages.Publish(Enumerable.Range(0, Config.Pages.Count).Select(PageName).ToList(), Config.CurrentPage);
 
     public void NextPage() => SetPage((Config.CurrentPage + 1) % Config.Pages.Count);
 
@@ -1764,6 +1770,7 @@ public sealed partial class GardenManager
     public int AddPage(string name)
     {
         Config.Pages.Add(name);
+        PublishPages();
         RequestSave();
         return Config.Pages.Count - 1;
     }
@@ -1773,6 +1780,7 @@ public sealed partial class GardenManager
         if (page < 0 || page >= Config.Pages.Count) return;
         Config.Pages[page] = name;
         PageChanged?.Invoke();
+        PublishPages();
         RequestSave();
     }
 
@@ -1787,6 +1795,7 @@ public sealed partial class GardenManager
             else if (g.Page > page) g.Page--;
         }
         Config.Pages.RemoveAt(page);
+        DesktopPages.PageDeleted(page);
         var current = Config.CurrentPage;
         if (current >= page && current > 0) current--;
         Config.CurrentPage = -1; // force SetPage to re-show everything
@@ -2405,6 +2414,7 @@ public sealed partial class GardenManager
         _changes.Dispose();
         _desktopUse.Dispose();
         StopWhenWatching();
+        DesktopPages.Clear(); // other modules' things show on every page again
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 

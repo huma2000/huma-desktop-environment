@@ -75,5 +75,8 @@
   <data name="DockCornersSoft" xml:space="preserve"><value>Algo redondeadas</value></data>
   <data name="DockCornersRound" xml:space="preserve"><value>Redondeadas</value></data>
   <data name="DockCornersPill" xml:space="preserve"><value>Totalmente redondeadas</value></data>
+  <data name="DockPages" xml:space="preserve"><value>Páginas del escritorio</value></data>
+  <data name="DockVirtualDesktops" xml:space="preserve"><value>Escritorios virtuales</value></data>
+  <data name="DockShowsOnHint" xml:space="preserve"><value>No marques ninguno para mostrar el dock en todos.</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Añade un programa o archivo, o suéltalos aquí</value></data>
 </root>

@@ -453,7 +453,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Icon zoom near the pointer (optional, 125–200%: icons grow into a clear margin that clicks
   pass through), labels, a per-dock background, opacity and corners ("Automatic" follows light and
   dark), drag items to reorder them or onto another dock, drop files on a program to open them with it
-- [ ] Per monitor, per desktop page and per virtual desktop, like gardens
+- [x] Per monitor, per desktop page and per virtual desktop, like gardens: the gardens module
+  publishes its pages through the core (`DesktopPages`), so docks follow them, and a deleted page's
+  docks move to the page before it. A dock whose pages or desktops are gone still shows; with the
+  gardens module off there are no pages and every dock shows. A dock that's put away gives back the
+  space it reserved
 - [ ] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.29)
 
 ### v0.22: docks as taskbars

@@ -12,6 +12,9 @@ internal sealed class DockManager : IDisposable
 {
     private readonly DocksStore _store;
     private readonly Dictionary<string, DockWindow> _windows = new();
+    private VirtualDesktops.Watcher? _desktopsWatcher;
+    private Guid? _virtualDesktop;
+    private List<Guid> _virtualDesktopIds = new();
 
     public DockManager(DocksStore store)
     {
@@ -27,17 +30,71 @@ internal sealed class DockManager : IDisposable
     /// <summary>Shows every dock, and follows changes of screens and of the work area.</summary>
     public void Start()
     {
+        ReadVirtualDesktops();
         foreach (var dock in Config.Docks) Show(dock);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         Theme.Changed += RefreshAll; // light or dark: "Automatic" backgrounds follow
+        DesktopPages.Changed += RefreshShown;
+        DesktopPages.Deleted += OnPageDeleted;
+        var ui = Application.Current?.Dispatcher;
+        if (ui is not null) _desktopsWatcher = new VirtualDesktops.Watcher(() => ui.InvokeAsync(OnVirtualDesktopsChanged));
     }
 
     private void Show(DockSettings dock)
     {
         var window = new DockWindow(this, dock);
         _windows[dock.Id] = window;
-        window.Show();
+        window.SetShown(ShowsNow(dock));
+    }
+
+    // ------------------------------------------------------------ when it shows
+
+    /// <summary>The dock's pages and virtual desktops allow it to show now.</summary>
+    public bool ShowsNow(DockSettings dock) =>
+        DesktopPages.Shows(dock.Pages, DesktopPages.Current, DesktopPages.Names.Count)
+        && VirtualDesktops.Shows(dock.VirtualDesktops, _virtualDesktop, _virtualDesktopIds);
+
+    /// <summary>Shows the docks that may show now, and hides (and frees the space of) the others.</summary>
+    public void RefreshShown()
+    {
+        foreach (var dock in Config.Docks)
+            if (_windows.TryGetValue(dock.Id, out var window)) window.SetShown(ShowsNow(dock));
+    }
+
+    /// <summary>Sets the pages and virtual desktops a dock shows on (null or empty: all).</summary>
+    public void SetShowOn(DockSettings dock, List<int>? pages, List<Guid>? virtualDesktops)
+    {
+        dock.Pages = pages is { Count: > 0 } ? pages.Distinct().Order().ToList() : null;
+        dock.VirtualDesktops = virtualDesktops is { Count: > 0 } ? virtualDesktops.Distinct().ToList() : null;
+        Save();
+        RefreshShown();
+    }
+
+    /// <summary>A gardens' page went: docks on it move to the page before it, as its gardens do.</summary>
+    private void OnPageDeleted(int page)
+    {
+        var changed = false;
+        foreach (var dock in Config.Docks.Where(d => d.Pages is not null))
+        {
+            dock.Pages = DesktopPages.AfterDelete(dock.Pages, page);
+            changed = true;
+        }
+        if (changed) Save();
+    }
+
+    private void ReadVirtualDesktops()
+    {
+        _virtualDesktop = VirtualDesktops.Current();
+        _virtualDesktopIds = VirtualDesktops.List().Select(d => d.Id).ToList();
+    }
+
+    private void OnVirtualDesktopsChanged()
+    {
+        if (_desktopsWatcher is null) return; // stopped
+        var before = (_virtualDesktop, string.Join(",", _virtualDesktopIds));
+        ReadVirtualDesktops();
+        if (before != (_virtualDesktop, string.Join(",", _virtualDesktopIds))) RefreshShown();
     }
 
     public DockSettings AddDock()
@@ -243,6 +300,10 @@ internal sealed class DockManager : IDisposable
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         Theme.Changed -= RefreshAll;
+        DesktopPages.Changed -= RefreshShown;
+        DesktopPages.Deleted -= OnPageDeleted;
+        _desktopsWatcher?.Dispose();
+        _desktopsWatcher = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
     }

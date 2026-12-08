@@ -26,7 +26,7 @@ public static class VirtualDesktops
             {
                 using var desktop = key?.OpenSubKey($@"Desktops\{ids[i]:B}");
                 var name = desktop?.GetValue("Name") as string;
-                list.Add(new Desktop(ids[i], string.IsNullOrWhiteSpace(name) ? Loc.Format("VirtualDesktopNumber", i + 1) : name));
+                list.Add(new Desktop(ids[i], string.IsNullOrWhiteSpace(name) ? Loc.Format("HumaVirtualDesktopNumber", i + 1) : name));
             }
         }
         catch (Exception ex)

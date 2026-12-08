@@ -34,5 +34,6 @@
   <data name="HumaActionBrowseFolder" xml:space="preserve"><value>Folder…</value></data>
   <data name="HumaActionInvalid" xml:space="preserve"><value>Fill in what the action needs (keys are written like Ctrl+Shift+Esc).</value></data>
   <data name="HumaActionNoCommands" xml:space="preserve"><value>No module offers commands right now.</value></data>
+  <data name="HumaVirtualDesktopNumber" xml:space="preserve"><value>Desktop {0}</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
 </root>

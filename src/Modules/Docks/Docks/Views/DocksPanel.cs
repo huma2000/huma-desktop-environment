@@ -116,6 +116,16 @@ internal sealed class DocksPanel : ScrollViewer
             (Loc.Get("DockCornersSquare"), 0), (Loc.Get("DockCornersSoft"), 4), (Loc.Get("DockCornersRound"), 10), (Loc.Get("DockCornersPill"), 999),
         }, dock.Corners, v => dock.Corners = (int)v!, dock)));
 
+        // Like gardens: only on some desktop pages, or some virtual desktops (rows only when there's a choice).
+        if (DesktopPages.Names.Count > 1)
+            section.Children.Add(Row("DockPages", Choices(
+                DesktopPages.Names.Select((n, i) => (n, i)).ToList(), dock.Pages,
+                chosen => _manager.SetShowOn(dock, chosen, dock.VirtualDesktops))));
+        if (VirtualDesktops.List() is { Count: > 1 } desktops)
+            section.Children.Add(Row("DockVirtualDesktops", Choices(
+                desktops.Select(d => (d.Name, d.Id)).ToList(), dock.VirtualDesktops,
+                chosen => _manager.SetShowOn(dock, dock.Pages, chosen))));
+
         var remove = new Button { Content = Loc.Get("DockRemove"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         remove.Click += (_, _) =>
         {
@@ -135,6 +145,30 @@ internal sealed class DocksPanel : ScrollViewer
         row.Children.Add(label);
         row.Children.Add(control);
         return row;
+    }
+
+    /// <summary>
+    /// A box to tick per choice; none ticked means all. Values ticked but not offered now (a page or
+    /// desktop that's gone) are kept.
+    /// </summary>
+    private static FrameworkElement Choices<T>(List<(string Name, T Value)> choices, List<T>? current, Action<List<T>?> set)
+    {
+        var panel = new StackPanel();
+        var boxes = new WrapPanel();
+        var kept = current?.Where(v => !choices.Any(c => Equals(c.Value, v))).ToList() ?? new List<T>();
+        foreach (var (name, value) in choices)
+        {
+            var box = new CheckBox { Content = name, Tag = value, IsChecked = current?.Contains(value) == true, Margin = new Thickness(0, 0, 16, 4) };
+            box.Click += (_, _) =>
+            {
+                var chosen = boxes.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (T)b.Tag).ToList();
+                set(chosen.Count == 0 ? null : chosen.Concat(kept).ToList());
+            };
+            boxes.Children.Add(box);
+        }
+        panel.Children.Add(boxes);
+        panel.Children.Add(new TextBlock { Text = Loc.Get("DockShowsOnHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
+        return panel;
     }
 
     private ComboBox Combo(IEnumerable<(string Text, object? Value)> choices, object? current, Action<object?> set, DockSettings dock)
