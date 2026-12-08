@@ -46,7 +46,11 @@
   <data name="DockRenameTab" xml:space="preserve"><value>Rename tab…</value></data>
   <data name="DockRenameTabPrompt" xml:space="preserve"><value>Name of the tab:</value></data>
   <data name="DockDeleteTab" xml:space="preserve"><value>Delete tab</value></data>
-  <data name="DockConfirmDeleteTab" xml:space="preserve"><value>Delete the tab "{0}"? What's on it moves to "{1}".</value></data>
+  <data name="DockDeleteTabQuestion" xml:space="preserve"><value>The tab "{0}" holds {1} items. What should happen to them?</value></data>
+  <data name="DockDeleteTabMove" xml:space="preserve"><value>Move them to</value></data>
+  <data name="DockDeleteTabDiscard" xml:space="preserve"><value>Delete them with the tab</value></data>
+  <data name="DockDeleteTabConfirm" xml:space="preserve"><value>Delete tab</value></data>
+  <data name="DockDeleteTabKeep" xml:space="preserve"><value>Don't delete</value></data>
   <data name="DockMenuAddAction" xml:space="preserve"><value>Add an action…</value></data>
   <data name="DockMenuEdit" xml:space="preserve"><value>Edit…</value></data>
   <data name="DockShowAs" xml:space="preserve"><value>Show as</value></data>
@@ -70,6 +74,23 @@
   <data name="DockColorBlue" xml:space="preserve"><value>Blue</value></data>
   <data name="DockColorGreen" xml:space="preserve"><value>Green</value></data>
   <data name="DockColorPurple" xml:space="preserve"><value>Purple</value></data>
+  <data name="DockColorRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="DockColorSand" xml:space="preserve"><value>Sand</value></data>
+  <data name="DockColorLime" xml:space="preserve"><value>Lime</value></data>
+  <data name="DockColorSky" xml:space="preserve"><value>Sky</value></data>
+  <data name="DockColorLilac" xml:space="preserve"><value>Lilac</value></data>
+  <data name="DockColorPeach" xml:space="preserve"><value>Peach</value></data>
+  <data name="DockColorPick" xml:space="preserve"><value>Pick from the screen…</value></data>
+  <data name="DockColorEnter" xml:space="preserve"><value>Enter a color…</value></data>
+  <data name="DockColorEnterPrompt" xml:space="preserve"><value>A color, written like #F4B6B6:</value></data>
+  <data name="DockMenuColor" xml:space="preserve"><value>Color</value></data>
+  <data name="DockBorder" xml:space="preserve"><value>Outline</value></data>
+  <data name="DockBorderAuto" xml:space="preserve"><value>Automatic (light or dark)</value></data>
+  <data name="DockBorderNone" xml:space="preserve"><value>None</value></data>
+  <data name="DockText" xml:space="preserve"><value>Text</value></data>
+  <data name="DockTextAuto" xml:space="preserve"><value>Automatic (readable on its color)</value></data>
+  <data name="DockTabColors" xml:space="preserve"><value>Tab colors</value></data>
+  <data name="DockTabColorSame" xml:space="preserve"><value>Same as the dock</value></data>
   <data name="DockOpacity" xml:space="preserve"><value>Background opacity</value></data>
   <data name="DockCorners" xml:space="preserve"><value>Corners</value></data>
   <data name="DockCornersSquare" xml:space="preserve"><value>Square</value></data>

@@ -184,10 +184,10 @@ public class DocksTests
             manager.SwitchTab(dock, 0);
             Assert.Equal(@"C:\app.exe", Assert.Single(dock.Items).Action!.Target);
 
-            manager.DeleteTab(dock, 0); // the first tab's items go to the next one
+            manager.DeleteTab(dock, 0, moveTo: 1); // the first tab's items moved to the other one
             Assert.Equal(new[] { "Games" }, Names(dock));
             Assert.Equal(new[] { @"C:\game.exe", @"C:\app.exe" }, dock.Items.Select(i => i.Action!.Target));
-            manager.DeleteTab(dock, 0); // the last tab stays
+            manager.DeleteTab(dock, 0, moveTo: null); // the last tab stays
             Assert.Single(dock.Tabs);
 
             var saved = Assert.Single(new DocksStore(folder).Load().Docks);
@@ -197,6 +197,44 @@ public class DocksTests
         {
             try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
         }
+    }
+
+    [Fact]
+    public void A_deleted_tab_s_items_go_with_it_or_to_the_tab_chosen()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        using var _ = new Cleanup(folder);
+        var manager = new DockManager(new DocksStore(folder));
+        var dock = new DockSettings { Tabs = { new DockTab { Name = "B" }, new DockTab { Name = "C" } } };
+        dock.Tabs[0].Name = "A";
+        dock.Tabs[1].Items.Add(OpenItem("b.txt"));
+        manager.Config.Docks.Add(dock);
+
+        manager.DeleteTab(dock, 1, moveTo: 2); // B's items to C (not the one next to it)
+        Assert.Equal(new[] { "A", "C" }, Names(dock));
+        Assert.Equal(("C", "b.txt"), (dock.Tabs[dock.ActiveTab].Name, dock.Items.Single().Action!.Target));
+
+        manager.DeleteTab(dock, 1, moveTo: null); // C's items go with it
+        Assert.Equal(new[] { "A" }, Names(dock));
+        Assert.Empty(dock.Tabs.SelectMany(t => t.Items));
+    }
+
+    [Fact]
+    public void A_dock_takes_its_tab_s_color_and_text_reads_on_it()
+    {
+        var theme = System.Windows.Media.Color.FromRgb(0x2B, 0x2B, 0x2B);
+        var dock = new DockSettings { Background = "#1E3A5F", Tabs = { new DockTab { Color = "#F4B6B6" } } };
+        Assert.Equal(DockLook.Color("#1E3A5F"), DockLook.Body(dock, 0, theme)); // the first tab has no color: the dock's
+        Assert.Equal(DockLook.Color("#F4B6B6"), DockLook.Body(dock, 1, theme));
+        dock.Background = "auto";
+        Assert.Equal(theme, DockLook.Body(dock, 0, theme));
+
+        Assert.True(DockLook.Luminance(DockLook.Text("auto", DockLook.Color("#F4B6B6")!.Value)) < 0.2); // dark on pink
+        Assert.True(DockLook.Luminance(DockLook.Text("auto", theme)) > 0.8); // light on graphite
+        Assert.Equal(DockLook.Color("#FF0000"), DockLook.Text("#FF0000", theme)); // chosen
+        Assert.Null(DockLook.Border("none", theme));
+        Assert.Equal(theme, DockLook.Border("auto", theme));
+        Assert.All(DockLook.Palette, c => Assert.NotNull(DockLook.Color(c.Value)));
     }
 
     [Fact]

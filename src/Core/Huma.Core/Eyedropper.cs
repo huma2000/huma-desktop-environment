@@ -1,17 +1,15 @@
 using System.Runtime.InteropServices;
-using Jardines.Native;
-using Jardines.Services;
 using static Huma.Core.Native.NativeMethods;
 
-namespace Jardines.Views;
+namespace Huma.Core;
 
 /// <summary>
 /// Takes a color from anywhere on screen: a nearly invisible window over every monitor, with a
 /// crosshair cursor. Click takes the color under the cursor; Esc or right-click cancels.
 /// </summary>
-internal static class Eyedropper
+public static class Eyedropper
 {
-    private const string ClassName = "JardinesEyedropper";
+    private const string ClassName = "HumaEyedropper";
     private const uint WM_LBUTTONDOWN = 0x0201, WM_RBUTTONDOWN = 0x0204, WM_KEYDOWN = 0x0100, WM_SETCURSOR = 0x0020, WM_KILLFOCUS = 0x0008;
     private const int VK_ESCAPE = 0x1B, IDC_CROSS = 32515;
     private const uint LWA_ALPHA = 0x2;

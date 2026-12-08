@@ -441,10 +441,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   or **float** above windows, autohide, or stay below windows like a garden. A reserving dock steps
   behind full-screen programs. A hidden dock is a 3-pixel strip at its edge (shrunk, never slid onto
   the next screen); on the taskbar's edge that strip sits just above the taskbar until v0.25 hides it
-- [x] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…) switched from tabs at its
-  end; tabs can be dragged from one dock to another, as gardens' tabs already can. Tabs are renamed
-  and deleted from their menu (a deleted tab's items move to the one before it); along a side edge
-  their names run along it
+- [x] **Tabs:** a dock can hold several sets of items (Apps, Games, Work…), switched from folder
+  tabs on its long edge away from the screen's edge (as ObjectDock has them); each tab has its own
+  color, which the dock takes while it's shown. Tabs can be dragged from one dock to another, as
+  gardens' tabs already can, and renamed from their menu. Deleting a tab that holds items asks what
+  to do with them: delete them with it, move them to a tab chosen, or don't delete the tab
 - [x] Items: programs, files, folders (opening as a stack or grid), separators, actions. A stack
   lists the newest first, a grid opens subfolders in place; both show up to 60 items and are made
   only when opened
@@ -453,6 +454,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Icon zoom near the pointer (optional, 125–200%: icons grow into a clear margin that clicks
   pass through), labels, a per-dock background, opacity and corners ("Automatic" follows light and
   dark), drag items to reorder them or onto another dock, drop files on a program to open them with it
+- [x] Colors for every part, as for gardens: the dock's background, its outline, its text and each
+  tab's, from a palette, picked from the screen or typed; text is readable on any color by itself
 - [x] Per monitor, per desktop page and per virtual desktop, like gardens: the gardens module
   publishes its pages through the core (`DesktopPages`), so docks follow them, and a deleted page's
   docks move to the page before it. A dock whose pages or desktops are gone still shows; with the

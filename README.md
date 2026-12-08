@@ -47,7 +47,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
 | **Sorting rules** | Settings → *Rules* (or right-click a garden → *Auto-sort rules…*). A rule sends new desktop items into a garden (optionally a specific tab) when all its conditions match: files or folders, extensions, name wildcards (`invoice*;*receipt*`), a regular expression, a size range, modified in the last N days or more than N days ago, **exact names**, and **what a shortcut points to** (`.lnk`, `.url`, `.website`: the program, file or address, e.g. `steam://*` for every Steam game). Rules are tried from the top, so their order is their priority. *Apply sorting rules now* sorts what's already on the desktop. **From an icon**: right-click an item in a drawn garden, or a desktop icon (*Show more options* on Windows 11) → *Always put files like this in a garden…* to make a rule for its type, what it opens or its exact name, and sort the matching items right away. |
-| **Tabs** | Right-click a garden → *Tabs* → *New tab…*. A garden with several tabs shows them in its title bar; click one to show its icons (the other tabs' icons wait off screen). Drop desktop icons on a tab to move them there; double-click a tab to rename it. **Drop a garden on another's title bar** to make it a tab there; **drag a tab out** onto the desktop (or right-click it → *Make it a garden*) to make it a garden again, or onto another garden's title bar to move it there. Each tab can have its own color (right-click it → *Tab color*). **Tab style** (garden menu → *Tabs*, or Settings → *Gardens*): flat, segmented, rounded, or *menu only* (just the current tab, with a ▾ that lists the others, for narrow gardens). |
+| **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs on its side away from the screen's edge. Each tab can have its own color (right-click it → *Color*), which the dock takes while it's shown. Drag a tab to reorder it or onto another dock. Deleting a tab with items asks whether they go with it or move to another tab (or the tab stays). |
 | **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. Also in the tray menu, and as an optional **Peek button on the taskbar** (Settings → *General*). The windows behind can be **dimmed or blurred** while peeking (Settings → *General* → *Behind the gardens while peeking*). |
 | **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. With PowerToys installed, the search can be its **Command Palette** instead: Settings → *General* → *Search and quick look* installs the Jardines extension for it, and then the same shortcut opens the palette on your gardens (thumbnails, *Show in its garden*, quick look, copy path). No PowerToys yet? *Install PowerToys…* there (or in the setup wizard) gets it. |
@@ -120,7 +120,7 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from tabs at its end. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
-| **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, background color, opacity and corners, per dock. *Automatic* follows light and dark. |
+| **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette, picked from anywhere on screen, or typed (#RRGGBB). *Automatic* follows light and dark; text stays readable on any color. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
 
 Docks are kept in `%APPDATA%\HUMA\Docks\docks.json`.
@@ -219,6 +219,8 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   HumaAction.cs              actions (open, run, press keys, module commands) and running them
   ActionEditor.cs            the action editor shared by the modules
   InputDialog.cs             asking for a line of text
+  ConfirmDialog.cs           a yes/no question that comes to the front
+  Eyedropper.cs              picks a color from anywhere on screen
   WindowTracker.cs           the open windows, filtered like the taskbar
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
@@ -270,7 +272,6 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
-  Views/Eyedropper.cs        picks a color from anywhere on screen
 src/Modules/Jardines/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
 src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
@@ -283,6 +284,7 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Services/DocksStore.cs     JSON persistence
   Views/DockWindow.cs        one dock: items, tabs, menus, dragging and dropping, autohide
   Views/FolderPopup.cs       folders shown as a stack or a grid
+  Views/DeleteTabDialog.cs   deleting a tab: its items go with it, move, or it stays
   Views/DocksPanel.cs        its page in HUMA's settings window
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)

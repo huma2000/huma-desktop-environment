@@ -244,14 +244,26 @@ internal sealed class DockManager : IDisposable
     /// <summary>The tab a deleted tab's items move to: the one before it (the next one, for the first).</summary>
     public static int MergeTarget(int index) => index == 0 ? 1 : index - 1;
 
-    /// <summary>Deletes a tab; its items move to the tab before it. The last tab can't be deleted.</summary>
-    public void DeleteTab(DockSettings dock, int index)
+    /// <summary>
+    /// Deletes a tab. Its items move to the tab <paramref name="moveTo"/> (an index before the
+    /// deletion), or go with it when null. The last tab can't be deleted.
+    /// </summary>
+    public void DeleteTab(DockSettings dock, int index, int? moveTo)
     {
-        if (dock.Tabs.Count < 2) return;
-        var into = dock.Tabs[MergeTarget(index)];
-        into.Items.AddRange(dock.Tabs[index].Items);
+        if (dock.Tabs.Count < 2 || index < 0 || index >= dock.Tabs.Count) return;
+        var into = moveTo is { } m && m != index && m >= 0 && m < dock.Tabs.Count ? dock.Tabs[m] : null;
+        into?.Items.AddRange(dock.Tabs[index].Items);
+        var shown = into ?? dock.Tabs[MergeTarget(index)];
         dock.Tabs.RemoveAt(index);
-        dock.ActiveTab = dock.Tabs.IndexOf(into);
+        dock.ActiveTab = dock.Tabs.IndexOf(shown);
+        Changed(dock);
+    }
+
+    /// <summary>A tab's color (null: the dock's background).</summary>
+    public void SetTabColor(DockSettings dock, int index, string? color)
+    {
+        if (index < 0 || index >= dock.Tabs.Count) return;
+        dock.Tabs[index].Color = string.IsNullOrWhiteSpace(color) ? null : color;
         Changed(dock);
     }
 

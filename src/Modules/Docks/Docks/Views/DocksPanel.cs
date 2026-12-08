@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Docks.Models;
 using Docks.Services;
 
@@ -104,12 +105,34 @@ internal sealed class DocksPanel : ScrollViewer
         labels.Unchecked += labelsChanged;
         section.Children.Add(Row("DockLabels", labels));
 
-        var colors = DockLook.Colors.Select(c => (Loc.Get(c.Key), (object?)c.Value)).ToList();
-        if (!colors.Any(c => string.Equals((string?)c.Item2, dock.Background, StringComparison.OrdinalIgnoreCase)))
-            colors.Add((dock.Background, dock.Background)); // a color set in docks.json by hand
-        section.Children.Add(Row("DockBackground", Combo(colors,
-            colors.First(c => string.Equals((string?)c.Item2, dock.Background, StringComparison.OrdinalIgnoreCase)).Item2,
-            v => dock.Background = (string)v!, dock)));
+        // Colors, as for gardens: a palette, or any color picked from the screen or typed.
+        section.Children.Add(Row("DockBackground", ColorChoice(dock.Background, new[] { ("DockColorAuto", (string?)"auto") }, v =>
+        {
+            dock.Background = v ?? "auto";
+            _manager.Changed(dock);
+        })));
+        section.Children.Add(Row("DockBorder", ColorChoice(dock.BorderColor, new[] { ("DockBorderAuto", (string?)"auto"), ("DockBorderNone", "none") }, v =>
+        {
+            dock.BorderColor = v ?? "auto";
+            _manager.Changed(dock);
+        })));
+        section.Children.Add(Row("DockText", ColorChoice(dock.TextColor, new[] { ("DockTextAuto", (string?)"auto") }, v =>
+        {
+            dock.TextColor = v ?? "auto";
+            _manager.Changed(dock);
+        })));
+        var tabColors = new StackPanel();
+        for (var i = 0; i < dock.Tabs.Count; i++)
+        {
+            var index = i;
+            var line = new System.Windows.Controls.DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            var tabName = new TextBlock { Text = DockManager.TabName(dock, i), Width = 120, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            System.Windows.Controls.DockPanel.SetDock(tabName, System.Windows.Controls.Dock.Left);
+            line.Children.Add(tabName);
+            line.Children.Add(ColorChoice(dock.Tabs[i].Color, new[] { ("DockTabColorSame", (string?)null) }, v => _manager.SetTabColor(dock, index, v)));
+            tabColors.Children.Add(line);
+        }
+        section.Children.Add(Row("DockTabColors", tabColors));
 
         section.Children.Add(Row("DockOpacity", Combo(new[] { 100, 90, 75, 50, 25 }.Select(p => ($"{p} %", (object?)p)),
             dock.OpacityPercent, v => dock.OpacityPercent = (int)v!, dock)));
@@ -174,6 +197,81 @@ internal sealed class DocksPanel : ScrollViewer
         panel.Children.Add(boxes);
         panel.Children.Add(new TextBlock { Text = Loc.Get("DockShowsOnHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
         return panel;
+    }
+
+    private static readonly object PickTag = new(), EnterTag = new();
+
+    /// <summary>
+    /// A color choice: <paramref name="first"/> (automatic and the like), the palette with swatches,
+    /// a color set before that isn't in it, then "Pick from the screen…" and "Enter a color…".
+    /// </summary>
+    private ComboBox ColorChoice(string? current, (string Key, string? Value)[] first, Action<string?> set)
+    {
+        var box = new ComboBox { MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
+        var filling = false;
+        static bool Same(object? a, string? b) => !ReferenceEquals(a, PickTag) && !ReferenceEquals(a, EnterTag) && string.Equals(a as string, b, StringComparison.OrdinalIgnoreCase);
+        static FrameworkElement Swatch(string text, Color? color)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            if (color is { } c)
+                row.Children.Add(new Border
+                {
+                    Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Background = new SolidColorBrush(c), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1),
+                });
+            row.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
+            System.Windows.Automation.AutomationProperties.SetName(row, text); // read out by screen readers
+            return row;
+        }
+        static ComboBoxItem Item(string text, Color? color, object? tag)
+        {
+            var item = new ComboBoxItem { Content = Swatch(text, color), Tag = tag };
+            System.Windows.Automation.AutomationProperties.SetName(item, text); // what screen readers say
+            return item;
+        }
+        void Fill()
+        {
+            filling = true;
+            box.Items.Clear();
+            foreach (var (key, value) in first) box.Items.Add(Item(Loc.Get(key), null, value));
+            foreach (var (key, value) in DockLook.Palette) box.Items.Add(Item(Loc.Get(key), DockLook.Color(value), value));
+            if (!box.Items.OfType<ComboBoxItem>().Any(i => Same(i.Tag, current)) && current is not null)
+                box.Items.Add(Item(current, DockLook.Color(current), current)); // picked, typed or set by hand
+            box.Items.Add(Item(Loc.Get("DockColorPick"), null, PickTag));
+            box.Items.Add(Item(Loc.Get("DockColorEnter"), null, EnterTag));
+            box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => Same(i.Tag, current))
+                               ?? box.Items.OfType<ComboBoxItem>().First();
+            filling = false;
+        }
+        void Choose(string? value)
+        {
+            current = value;
+            set(value);
+            Fill();
+        }
+        box.SelectionChanged += (_, _) =>
+        {
+            if (filling || box.SelectedItem is not ComboBoxItem chosen) return;
+            if (chosen.Tag == PickTag)
+            {
+                var window = Window.GetWindow(this);
+                Fill(); // back to the color in use while picking
+                Eyedropper.Pick(color =>
+                {
+                    window?.Activate();
+                    if (color is not null) Choose(color);
+                });
+            }
+            else if (chosen.Tag == EnterTag)
+            {
+                Fill();
+                if (InputDialog.Prompt(Loc.Get("DockColorEnter"), Loc.Get("DockColorEnterPrompt"), current ?? "#") is { } typed && DockLook.Color(typed.Trim()) is not null)
+                    Choose(typed.Trim());
+            }
+            else Choose(chosen.Tag as string);
+        };
+        Fill();
+        return box;
     }
 
     private ComboBox Combo(IEnumerable<(string Text, object? Value)> choices, object? current, Action<object?> set, DockSettings dock)

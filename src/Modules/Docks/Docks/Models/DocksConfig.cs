@@ -54,6 +54,12 @@ public sealed class DockSettings
     /// <summary>"auto" (light or dark, as HUMA's theme) or a color ("#1E3A5F").</summary>
     public string Background { get; set; } = "auto";
 
+    /// <summary>The dock's and its tabs' outline: "auto" (the theme's), "none", or a color.</summary>
+    public string BorderColor { get; set; } = "auto";
+
+    /// <summary>Labels' and tab names' color: "auto" (readable on what's behind them) or a color.</summary>
+    public string TextColor { get; set; } = "auto";
+
     /// <summary>How opaque the background is, in percent (the icons always are).</summary>
     public int OpacityPercent { get; set; } = 100;
 
@@ -93,6 +99,9 @@ public sealed class DockSettings
 public sealed class DockTab
 {
     public string Name { get; set; } = "";
+
+    /// <summary>The tab's color, which the dock takes while the tab is shown. Null: the dock's background.</summary>
+    public string? Color { get; set; }
     public List<DockItem> Items { get; set; } = new();
 }
 

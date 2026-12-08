@@ -28,6 +28,12 @@ internal sealed class DockWindow : Window
     private readonly DockSettings _dock;
     private readonly StackPanel _items = new();
     private readonly Border _frame;
+    /// <summary>The tabs, like folder tabs on the dock's long edge away from the screen's edge.</summary>
+    private readonly StackPanel _tabs = new();
+    /// <summary>The frame and its tabs: the dock itself (the rest of the window is room for zoom).</summary>
+    private readonly DockPanel _body = new() { LastChildFill = true };
+    /// <summary>Text and the hover highlight, readable on the dock's color now.</summary>
+    private Brush _text = Brushes.White, _hover = Brushes.Transparent;
     private IntPtr _handle;
     private AppBar? _appBar;
     private bool _placing, _hidden = true, _fullScreenApp, _menuOpen, _shown;
@@ -54,9 +60,12 @@ internal sealed class DockWindow : Window
 
         _frame = new Border { Padding = new Thickness(5), BorderThickness = new Thickness(1), Child = _items };
         _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
-        // The frame sits on the dock's edge; the rest of the window is room for zoomed icons, and
-        // clear (clicks go through it to whatever is underneath).
-        Content = new Grid { Children = { _frame } };
+        // The frame (with its tabs) sits on the dock's edge; the rest of the window is room for
+        // zoomed icons, and clear (clicks go through it to whatever is underneath).
+        Panel.SetZIndex(_tabs, 1); // over the frame's outline: the tab shown joins the frame
+        _body.Children.Add(_tabs);
+        _body.Children.Add(_frame);
+        Content = new Grid { Children = { _body } };
         _items.MouseMove += (_, e) => Zoom(e.GetPosition(_items));
         _items.MouseLeave += (_, _) => Zoom(null);
 
@@ -155,11 +164,13 @@ internal sealed class DockWindow : Window
         {
             var setup = DisplaySetup.Current();
             var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
-            _frame.Margin = new Thickness(0);
-            // Items just changed are only marked on themselves: without this the frame keeps its old size.
+            _body.Margin = new Thickness(0);
+            // Items just changed are only marked on themselves: without this the dock keeps its old size.
             _frame.InvalidateMeasure();
-            _frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            var need = _frame.DesiredSize;
+            _tabs.InvalidateMeasure();
+            _body.InvalidateMeasure();
+            _body.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var need = _body.DesiredSize;
             var horizontal = DockLayout.IsHorizontal(_dock.Edge);
             var along = (int)Math.Ceiling((horizontal ? need.Width : need.Height) * monitor.Scale);
             var across = (int)Math.Ceiling((horizontal ? need.Height : need.Width) * monitor.Scale);
@@ -189,8 +200,8 @@ internal sealed class DockWindow : Window
                     _ => new NativeMethods.RECT { Left = r.Left - room, Right = r.Right, Top = Math.Max(b.Top, r.Top - ends), Bottom = Math.Min(b.Bottom, r.Bottom + ends) },
                 };
             }
-            // The frame keeps its place in the (maybe larger) window.
-            _frame.Margin = horizontal
+            // The dock keeps its place in the (maybe larger) window.
+            _body.Margin = horizontal
                 ? new Thickness((frameRect.Left - r.Left) / monitor.Scale, 0, (r.Right - frameRect.Right) / monitor.Scale, 0)
                 : new Thickness(0, (frameRect.Top - r.Top) / monitor.Scale, 0, (r.Bottom - frameRect.Bottom) / monitor.Scale);
 
@@ -251,12 +262,13 @@ internal sealed class DockWindow : Window
             view.Tag = item; // where dropped files go is counted in items
             _items.Children.Add(view);
         }
-        if (_dock.Tabs.Count > 1)
-        {
-            _items.Children.Add(Separator(horizontal));
-            for (var i = 0; i < _dock.Tabs.Count; i++) _items.Children.Add(TabView(i, horizontal));
-        }
+        _tabs.Children.Clear();
+        if (ShowsTabs)
+            for (var i = 0; i < _dock.Tabs.Count; i++) _tabs.Children.Add(TabView(i, horizontal));
     }
+
+    /// <summary>Tabs show once there are two, or the only one has a name.</summary>
+    private bool ShowsTabs => _dock.Tabs.Count > 1 || !string.IsNullOrWhiteSpace(_dock.Tabs[0].Name);
 
     // ------------------------------------------------------------ tabs
 
@@ -265,29 +277,54 @@ internal sealed class DockWindow : Window
 
     private sealed record TabTag(int Index);
 
+    /// <summary>
+    /// A tab like a folder's: in its own color, rounded on the side away from the dock and open
+    /// towards it. The one shown is taller and joins the dock, which takes its color.
+    /// </summary>
     private FrameworkElement TabView(int index, bool horizontal)
     {
+        var active = index == _dock.ActiveTab;
+        var color = DockLook.TabColor(_dock, index, ThemeBackground);
         var text = new TextBlock
         {
-            Text = DockManager.TabName(_dock, index), FontSize = 12, Margin = new Thickness(8, 3, 8, 3),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-        };
-        text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
-        var view = new Border
-        {
-            CornerRadius = new CornerRadius(6), Margin = new Thickness(1), Child = text, Tag = new TabTag(index),
-            Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+            Text = DockManager.TabName(_dock, index), FontSize = 12, FontWeight = FontWeights.SemiBold,
+            Foreground = Paint(DockLook.Text(_dock.TextColor, color)),
         };
         if (!horizontal)
         {
-            // Turned to run along a side edge. Its size is fixed first: otherwise WPF fits the
-            // label into the dock's narrow width before turning it, and cuts longer names.
+            // Turned to run along a side edge, its top towards the outside. Its size is fixed first:
+            // otherwise WPF fits the name into the dock's narrow width before turning it, and cuts it.
             text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            view.Width = text.DesiredSize.Width;
-            view.Height = text.DesiredSize.Height;
-            view.LayoutTransform = new RotateTransform(_dock.Edge == DockEdge.Left ? -90 : 90);
+            text.Width = text.DesiredSize.Width;
+            text.Height = text.DesiredSize.Height;
+            text.LayoutTransform = new RotateTransform(_dock.Edge == DockEdge.Left ? 90 : -90);
         }
-        if (index == _dock.ActiveTab) view.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+        var r = Math.Min(8, Math.Max(0, _dock.Corners));
+        var height = active ? 5 : 2; // across the dock: the one shown stands out
+        var outline = DockLook.Border(_dock.BorderColor, ThemeBorder);
+        var inward = active ? 0 : 1; // the one shown has no line where it meets the dock
+        var view = new Border
+        {
+            Child = text, Tag = new TabTag(index), Background = Paint(color, DockOpacity),
+            BorderBrush = outline is { } line ? Paint(line) : Brushes.Transparent,
+            Padding = horizontal ? new Thickness(14, height, 14, height) : new Thickness(height, 14, height, 14),
+            Margin = horizontal ? new Thickness(0, 0, 2, 0) : new Thickness(0, 0, 0, 2),
+            CornerRadius = _dock.Edge switch
+            {
+                DockEdge.Bottom => new CornerRadius(r, r, 0, 0), DockEdge.Top => new CornerRadius(0, 0, r, r),
+                DockEdge.Left => new CornerRadius(0, r, r, 0), _ => new CornerRadius(r, 0, 0, r),
+            },
+            BorderThickness = _dock.Edge switch
+            {
+                DockEdge.Bottom => new Thickness(1, 1, 1, inward), DockEdge.Top => new Thickness(1, inward, 1, 1),
+                DockEdge.Left => new Thickness(inward, 1, 1, 1), _ => new Thickness(1, 1, inward, 1),
+            },
+            // Shorter tabs sit on the dock.
+            VerticalAlignment = _dock.Edge switch { DockEdge.Bottom => VerticalAlignment.Bottom, DockEdge.Top => VerticalAlignment.Top, _ => VerticalAlignment.Stretch },
+            HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Stretch },
+            ToolTip = DockManager.TabName(_dock, index),
+        };
+        if (active) Panel.SetZIndex(view, 1);
 
         Point? down = null;
         view.MouseLeftButtonDown += (_, e) =>
@@ -325,18 +362,18 @@ internal sealed class DockWindow : Window
         var menu = new ContextMenu { PlacementTarget = this };
         Add(menu, "DockRenameTab", () =>
         {
-            if (InputDialog.Prompt(Loc.Get("DockRenameTab"), Loc.Get("DockRenameTabPrompt"), DockManager.TabName(_dock, index)) is { } name
+            if (Modal(() => InputDialog.Prompt(Loc.Get("DockRenameTab"), Loc.Get("DockRenameTabPrompt"), DockManager.TabName(_dock, index))) is { } name
                 && !string.IsNullOrWhiteSpace(name))
                 _manager.RenameTab(_dock, index, name);
         });
+        menu.Items.Add(ColorMenu(_dock.Tabs[index].Color, ("DockTabColorSame", null), color => _manager.SetTabColor(_dock, index, color)));
         if (_dock.Tabs.Count > 1)
         {
             Add(menu, "DockDeleteTab", () =>
             {
-                var into = DockManager.TabName(_dock, DockManager.MergeTarget(index));
-                if (_dock.Tabs[index].Items.Count == 0
-                    || ConfirmDialog.Ask(Loc.Get("DockDeleteTab"), Loc.Format("DockConfirmDeleteTab", DockManager.TabName(_dock, index), into)))
-                    _manager.DeleteTab(_dock, index);
+                // Empty: nothing to ask. Otherwise: its items go with it, move to a tab chosen, or it stays.
+                if (_dock.Tabs[index].Items.Count == 0) _manager.DeleteTab(_dock, index, moveTo: null);
+                else if (Modal(() => DeleteTabDialog.Ask(_dock, index)) is { Delete: true } answer) _manager.DeleteTab(_dock, index, answer.MoveTo);
             });
         }
         menu.Items.Add(new System.Windows.Controls.Separator());
@@ -347,11 +384,11 @@ internal sealed class DockWindow : Window
     /// <summary>Where a tab dropped at <paramref name="p"/> goes among this dock's tabs (-1: the end).</summary>
     private int TabInsertIndex(Point p)
     {
-        var horizontal = _items.Orientation == Orientation.Horizontal;
-        foreach (FrameworkElement child in _items.Children)
+        var horizontal = _tabs.Orientation == Orientation.Horizontal;
+        foreach (FrameworkElement child in _tabs.Children)
         {
             if (child.Tag is not TabTag tab) continue;
-            var middle = child.TranslatePoint(new Point(child.ActualWidth / 2, child.ActualHeight / 2), _items);
+            var middle = child.TranslatePoint(new Point(child.ActualWidth / 2, child.ActualHeight / 2), _tabs);
             if (horizontal ? p.X < middle.X : p.Y < middle.Y) return tab.Index;
         }
         return -1;
@@ -376,7 +413,7 @@ internal sealed class DockWindow : Window
                 Text = HumaActions.Describe(action), FontSize = 11, MaxWidth = _dock.IconSize + 28, TextTrimming = TextTrimming.CharacterEllipsis,
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0),
             };
-            label.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+            label.Foreground = _text;
             content = new StackPanel { Children = { icon, label } };
         }
         var view = new Border
@@ -384,7 +421,7 @@ internal sealed class DockWindow : Window
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
-        view.MouseEnter += (_, _) => view.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+        view.MouseEnter += (_, _) => view.Background = _hover;
         view.MouseLeave += (_, _) => view.Background = Brushes.Transparent;
         Point? down = null;
         view.MouseLeftButtonDown += (_, e) =>
@@ -446,13 +483,13 @@ internal sealed class DockWindow : Window
     }
 
     /// <summary>The start button's icon: four squares.</summary>
-    private static FrameworkElement StartIcon(int size)
+    private FrameworkElement StartIcon(int size)
     {
         var grid = new System.Windows.Controls.Primitives.UniformGrid { Rows = 2, Columns = 2, Width = size * 0.55, Height = size * 0.55 };
         for (var i = 0; i < 4; i++)
         {
             var square = new Border { Margin = new Thickness(size * 0.025), CornerRadius = new CornerRadius(size * 0.02) };
-            square.SetResourceReference(Border.BackgroundProperty, "Huma.MenuForeground");
+            square.Background = _text;
             grid.Children.Add(square);
         }
         return new Grid { Width = size, Height = size, Children = { grid } };
@@ -471,14 +508,14 @@ internal sealed class DockWindow : Window
         }
     }
 
-    private static FrameworkElement Glyph(string glyph, int size)
+    private FrameworkElement Glyph(string glyph, int size)
     {
         var text = new TextBlock
         {
             Text = glyph, FontFamily = new FontFamily(IconFont), FontSize = size * 0.6,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         };
-        text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
+        text.Foreground = _text;
         return new Grid { Width = size, Height = size, Children = { text } };
     }
 
@@ -489,7 +526,8 @@ internal sealed class DockWindow : Window
             Width = horizontal ? 1 : _dock.IconSize * 0.7, Height = horizontal ? _dock.IconSize * 0.7 : 1,
             Margin = horizontal ? new Thickness(6, 0, 6, 0) : new Thickness(0, 6, 0, 6),
         };
-        line.SetResourceReference(Border.BackgroundProperty, "Huma.MenuSeparator");
+        line.Background = _text;
+        line.Opacity = 0.35;
         return line;
     }
 
@@ -531,6 +569,11 @@ internal sealed class DockWindow : Window
         Add(menu, "DockAddSeparator", () => _manager.AddSeparator(_dock));
         if (!_dock.Items.Any(i => i.Kind == DockItemKind.Start)) Add(menu, "DockAddStart", () => _manager.AddStart(_dock));
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
+        menu.Items.Add(ColorMenu(_dock.Background, ("DockColorAuto", "auto"), color =>
+        {
+            _dock.Background = color ?? "auto";
+            _manager.Changed(_dock);
+        }));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
@@ -545,7 +588,7 @@ internal sealed class DockWindow : Window
         if (item.Kind == DockItemKind.Action)
             Add(menu, "DockMenuEdit", () =>
             {
-                if (ActionEditor.Edit(item.Action) is { } edited) _manager.UpdateAction(_dock, item, edited);
+                if (Modal(() => ActionEditor.Edit(item.Action)) is { } edited) _manager.UpdateAction(_dock, item, edited);
             });
         if (item.Action is { Kind: HumaActionKind.Open } folder && Directory.Exists(folder.Target))
         {
@@ -574,13 +617,13 @@ internal sealed class DockWindow : Window
 
     private void AddAction()
     {
-        if (ActionEditor.Edit() is { } action) _manager.AddAction(_dock, action);
+        if (Modal(() => ActionEditor.Edit()) is { } action) _manager.AddAction(_dock, action);
     }
 
     private void PickItems()
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, DereferenceLinks = false, Title = Loc.Get("DockMenuAdd") };
-        if (dialog.ShowDialog() == true) _manager.AddItems(_dock, dialog.FileNames);
+        if (Modal(() => dialog.ShowDialog()) == true) _manager.AddItems(_dock, dialog.FileNames);
     }
 
     // ------------------------------------------------------------ dropping files
@@ -610,7 +653,7 @@ internal sealed class DockWindow : Window
         if (e.Data.GetData(TabFormat) is string tab && tab.Split('|') is [var dockId, var number]
             && _manager.Find(dockId) is { } from && int.TryParse(number, out var index))
         {
-            _manager.MoveTab(from, index, _dock, TabInsertIndex(e.GetPosition(_items)));
+            _manager.MoveTab(from, index, _dock, TabInsertIndex(e.GetPosition(_tabs)));
             e.Handled = true;
             return;
         }
@@ -651,31 +694,105 @@ internal sealed class DockWindow : Window
 
     private void ApplyLook(bool horizontal)
     {
+        var body = DockLook.Body(_dock, _dock.ActiveTab, ThemeBackground);
         _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
-        _frame.HorizontalAlignment = horizontal ? HorizontalAlignment.Stretch : _dock.Edge == DockEdge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        _frame.VerticalAlignment = !horizontal ? VerticalAlignment.Stretch : _dock.Edge == DockEdge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-        var opacity = Math.Clamp(_dock.OpacityPercent, 0, 100) / 100.0;
-        if (DockLook.Color(_dock.Background) is { } color)
+        _frame.Background = Paint(body, DockOpacity);
+        _frame.BorderBrush = DockLook.Border(_dock.BorderColor, ThemeBorder) is { } line ? Paint(line) : Brushes.Transparent;
+        _text = Paint(DockLook.Text(_dock.TextColor, body));
+        _hover = Paint(DockLook.Luminance(body) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+
+        // The dock on the screen's edge, its tabs along the side away from it (a little in from the
+        // start, clear of the corner), over the outline so the tab shown joins the dock.
+        _body.HorizontalAlignment = horizontal ? HorizontalAlignment.Stretch : _dock.Edge == DockEdge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        _body.VerticalAlignment = !horizontal ? VerticalAlignment.Stretch : _dock.Edge == DockEdge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        System.Windows.Controls.DockPanel.SetDock(_tabs, _dock.Edge switch
         {
-            var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * opacity), color.R, color.G, color.B));
-            brush.Freeze();
-            _frame.Background = brush;
-            _frame.BorderBrush = Brushes.Transparent;
-        }
-        else if (opacity >= 1)
+            DockEdge.Bottom => System.Windows.Controls.Dock.Top, DockEdge.Top => System.Windows.Controls.Dock.Bottom,
+            DockEdge.Left => System.Windows.Controls.Dock.Right, _ => System.Windows.Controls.Dock.Left,
+        });
+        _tabs.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
+        var inset = Math.Clamp(_dock.Corners, 0, 20) + 4;
+        _tabs.HorizontalAlignment = horizontal ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        _tabs.VerticalAlignment = horizontal ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        _tabs.Margin = _dock.Edge switch
         {
-            _frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
-            _frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
-        }
-        else
+            DockEdge.Bottom => new Thickness(inset, 0, inset, -1), DockEdge.Top => new Thickness(inset, -1, inset, 0),
+            DockEdge.Left => new Thickness(-1, inset, 0, inset), _ => new Thickness(0, inset, -1, inset),
+        };
+    }
+
+    /// <summary>
+    /// Runs a dialog asked for from the dock. The dock never takes the focus, so when the dialog
+    /// closes Windows would bring forward whatever is next: the window the user was in comes back.
+    /// </summary>
+    private T Modal<T>(Func<T> dialog)
+    {
+        var before = NativeMethods.GetForegroundWindow();
+        try
         {
-            // Automatic, see-through: the theme's color, with the dock's opacity.
-            var theme = ((SolidColorBrush)(TryFindResource("Huma.MenuBackground") ?? Brushes.Black)).Color;
-            var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * opacity), theme.R, theme.G, theme.B));
-            brush.Freeze();
-            _frame.Background = brush;
-            _frame.BorderBrush = Brushes.Transparent;
+            return dialog();
         }
+        finally
+        {
+            if (before != IntPtr.Zero && before != _handle) NativeMethods.SetForegroundWindow(before);
+        }
+    }
+
+    private double DockOpacity => Math.Clamp(_dock.OpacityPercent, 0, 100) / 100.0;
+
+    private Color ThemeBackground => ((SolidColorBrush)(TryFindResource("Huma.MenuBackground") ?? Brushes.Black)).Color;
+
+    private Color ThemeBorder => ((SolidColorBrush)(TryFindResource("Huma.MenuBorder") ?? Brushes.Gray)).Color;
+
+    private static SolidColorBrush Paint(Color color, double opacity = 1)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb((byte)Math.Round(color.A * opacity), color.R, color.G, color.B));
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>
+    /// A "Color" menu: <paramref name="first"/> (automatic, or the dock's), the palette with
+    /// swatches, then picking from the screen or typing a color.
+    /// </summary>
+    private MenuItem ColorMenu(string? current, (string Key, string? Value) first, Action<string?> set)
+    {
+        var menu = new MenuItem { Header = Loc.Get("DockMenuColor") };
+        void Choice(string text, string? value, Color? swatch)
+        {
+            var entry = new MenuItem
+            {
+                Header = text, IsCheckable = true,
+                IsChecked = string.Equals(current ?? first.Value, value ?? first.Value, StringComparison.OrdinalIgnoreCase),
+            };
+            if (swatch is { } c) entry.Icon = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Background = Paint(c), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
+            entry.Click += (_, _) => set(value);
+            menu.Items.Add(entry);
+        }
+        Choice(Loc.Get(first.Key), first.Value, null);
+        foreach (var (key, value) in DockLook.Palette) Choice(Loc.Get(key), value, DockLook.Color(value));
+        if (DockLook.Color(current) is { } own && !DockLook.Palette.Any(p => string.Equals(p.Value, current, StringComparison.OrdinalIgnoreCase)))
+            Choice(current!, current, own); // picked or typed before
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        var pick = new MenuItem { Header = Loc.Get("DockColorPick") };
+        pick.Click += (_, _) =>
+        {
+            var before = NativeMethods.GetForegroundWindow();
+            Eyedropper.Pick(color =>
+            {
+                NativeMethods.SetForegroundWindow(before); // back to where the user was
+                if (color is not null) set(color);
+            });
+        };
+        menu.Items.Add(pick);
+        var type = new MenuItem { Header = Loc.Get("DockColorEnter") };
+        type.Click += (_, _) =>
+        {
+            if (Modal(() => InputDialog.Prompt(Loc.Get("DockColorEnter"), Loc.Get("DockColorEnterPrompt"), current ?? "#")) is { } typed && DockLook.Color(typed.Trim()) is not null)
+                set(typed.Trim());
+        };
+        menu.Items.Add(type);
+        return menu;
     }
 
     /// <summary>The room zoomed icons need beyond the dock, in physical pixels.</summary>
