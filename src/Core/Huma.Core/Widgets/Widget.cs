@@ -1,0 +1,177 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Huma.Core.Widgets;
+
+/// <summary>How the place a widget sits in draws it: text colour, the hover colour, its size (a dock's icon size) and direction.</summary>
+public sealed record WidgetLook(Brush Text, Brush Hover, double Size, bool Horizontal);
+
+/// <summary>
+/// A widget: a small face that updates itself on <see cref="WidgetTicker"/>'s tick while shown, and
+/// details in a flyout (<see cref="Open"/>). Hosts (a dock, a garden, the desktop) place it, open it
+/// when it's clicked, add its <see cref="AddOptions">options</see> to their menu, and keep its settings
+/// when <see cref="SettingsChanged"/> says they changed.
+/// </summary>
+public abstract class Widget : Border
+{
+    protected const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
+
+    protected Widget(WidgetSettings settings, WidgetLook look)
+    {
+        Settings = settings;
+        Look = look;
+        Background = Brushes.Transparent;
+        CornerRadius = new CornerRadius(6);
+        Padding = new Thickness(4, 2, 4, 2);
+        WidgetTicker.Follow(this, Update); // not shown yet: the first update comes when it shows
+    }
+
+    public WidgetSettings Settings { get; }
+    protected WidgetLook Look { get; }
+
+    /// <summary>The options changed (from the widget's menu): the host keeps them and may build it again.</summary>
+    public event Action? SettingsChanged;
+
+    protected void Changed() => SettingsChanged?.Invoke();
+
+    /// <summary>On each tick while shown: the face again.</summary>
+    protected abstract void Update();
+
+    /// <summary>What the flyout shows; null: the widget has none.</summary>
+    protected virtual FrameworkElement? Details() => null;
+
+    /// <summary>The widget's own entries, added at the top of the host's menu for it.</summary>
+    public virtual void AddOptions(ItemsControl menu) { }
+
+    /// <summary>Opens its flyout (or closes it, if open).</summary>
+    public void Open() => WidgetFlyout.Toggle(this, () => Details() ?? new TextBlock { Text = KindName(Settings.Kind) }, Look.Horizontal);
+
+    public static Widget Create(WidgetSettings settings, WidgetLook look) => settings.Kind switch
+    {
+        WidgetKind.Clock => new ClockWidget(settings, look),
+        WidgetKind.Volume => new VolumeWidget(settings, look),
+        WidgetKind.Network => new NetworkWidget(settings, look),
+        WidgetKind.Battery => new BatteryWidget(settings, look),
+        _ => new MeterWidget(settings, look),
+    };
+
+    /// <summary>"Clock", "Volume"…: for menus and settings.</summary>
+    public static string KindName(WidgetKind kind) => Loc.Get("Widget" + kind);
+
+    /// <summary>The widgets offered, in the order menus list them.</summary>
+    public static readonly WidgetKind[] Kinds =
+        { WidgetKind.Clock, WidgetKind.Volume, WidgetKind.Network, WidgetKind.Battery, WidgetKind.Cpu, WidgetKind.Memory, WidgetKind.Disk };
+
+    // ------------------------------------------------------------ pieces for faces and flyouts
+
+    /// <summary>Face text a size that fits two lines in the host's thickness.</summary>
+    protected double FaceFont => Math.Max(9, Math.Round(Look.Size * 0.3));
+
+    protected TextBlock FaceText(bool bold = false) => new()
+    {
+        FontSize = FaceFont, Foreground = Look.Text, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+        HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center,
+    };
+
+    protected TextBlock FaceGlyph(string glyph, double share = 0.5) => new()
+    {
+        Text = glyph, FontFamily = new FontFamily(IconFont), FontSize = Math.Round(Look.Size * share), Foreground = Look.Text,
+        VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+    };
+
+    /// <summary>The face, as tall as the host's icons (and no wider than them on a dock at a side).</summary>
+    protected void SetFace(FrameworkElement face)
+    {
+        face.VerticalAlignment = VerticalAlignment.Center;
+        var holder = new Grid { MinHeight = Look.Size, MinWidth = Look.Horizontal ? 0 : Look.Size };
+        if (Look.Horizontal) holder.Children.Add(face);
+        else holder.Children.Add(new Viewbox { Child = face, StretchDirection = StretchDirection.DownOnly, MaxWidth = Look.Size });
+        Child = holder;
+    }
+
+    /// <summary>Windows' accent colour (the taskbar's highlights).</summary>
+    protected static Brush Accent => SystemParameters.WindowGlassBrush is SolidColorBrush { } glass ? Opaque(glass.Color) : Brushes.DodgerBlue;
+
+    private static Brush Opaque(Color c)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>A thin bar filled to <paramref name="share"/> (0 to 1).</summary>
+    protected static (Border Track, Border Fill) Bar(double width, double height, Brush fill, Brush track)
+    {
+        var inner = new Border { Background = fill, CornerRadius = new CornerRadius(height / 2), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
+        var outer = new Border { Background = track, CornerRadius = new CornerRadius(height / 2), Width = width, Height = height, Child = inner };
+        return (outer, inner);
+    }
+
+    protected static void Fill((Border Track, Border Fill) bar, double share) => bar.Fill.Width = bar.Track.Width * Math.Clamp(share, 0, 1);
+
+    protected static Brush FlyoutTrack
+    {
+        get
+        {
+            var brush = new SolidColorBrush(Color.FromArgb(0x40, 0x80, 0x80, 0x80));
+            brush.Freeze();
+            return brush;
+        }
+    }
+
+    protected static TextBlock Big() => new() { FontSize = 28, FontWeight = FontWeights.Light };
+
+    protected static TextBlock Line(string text = "", double opacity = 1) => new() { Text = text, Opacity = opacity, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
+
+    protected static TextBlock Heading(string text) => new() { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) };
+
+    /// <summary>A link at the flyout's foot ("Network settings").</summary>
+    protected static TextBlock Link(string text, Action click)
+    {
+        var link = new TextBlock { Text = text, Foreground = Accent, Margin = new Thickness(0, 12, 0, 0), Cursor = Cursors.Hand };
+        link.MouseEnter += (_, _) => link.TextDecorations = TextDecorations.Underline;
+        link.MouseLeave += (_, _) => link.TextDecorations = null;
+        link.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            WidgetFlyout.CloseNow();
+            Run(click);
+        };
+        return link;
+    }
+
+    /// <summary>Opens a settings page or program; a failure is logged, not thrown.</summary>
+    protected static void Run(Action open)
+    {
+        try
+        {
+            open();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("A widget couldn't open what was asked", ex);
+        }
+    }
+
+    protected static void Open(string uriOrProgram) => Run(() => Launch.Open(uriOrProgram));
+
+    protected static MenuItem Check(string key, bool on, Action<bool> set)
+    {
+        var item = new MenuItem { Header = Loc.Get(key), IsCheckable = true, IsChecked = on };
+        item.Click += (_, _) => set(item.IsChecked);
+        return item;
+    }
+
+    protected static MenuItem Entry(string text, Action click)
+    {
+        var item = new MenuItem { Header = text };
+        item.Click += (_, _) => click();
+        return item;
+    }
+
+    /// <summary>The user's formats (their regional settings), whatever HUMA's language is.</summary>
+    protected static CultureInfo Formats => CultureInfo.CurrentCulture;
+}

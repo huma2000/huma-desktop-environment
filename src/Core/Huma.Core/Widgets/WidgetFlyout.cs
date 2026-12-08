@@ -1,0 +1,185 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Huma.Core.Native;
+
+namespace Huma.Core.Widgets;
+
+/// <summary>
+/// What a widget shows when clicked (the calendar, the sound's levels…): a small window next to it,
+/// on the side away from the screen's edge, as the taskbar's flyouts open. It never takes the focus
+/// from the window the user works in, and goes when the user clicks anywhere else.
+/// </summary>
+public sealed class WidgetFlyout : Window
+{
+    private const int GWL_EXSTYLE = -20;
+    private const long WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+    private const int WM_MOUSEACTIVATE = 0x21, MA_NOACTIVATE = 3;
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_ROUND = 2;
+    private const double Gap = 8;
+
+    private static WidgetFlyout? _open;
+    private readonly FrameworkElement _anchor;
+    private readonly bool _horizontal;
+    private readonly IntPtr _handle;
+    private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private bool _wasDown = true; // the click that opened it isn't one elsewhere
+
+    /// <summary>Whether a widget's flyout is open (a dock that hides itself stays out meanwhile).</summary>
+    public static bool IsOpen => _open is not null;
+
+    /// <summary>A menu or dialog opened from the flyout keeps it open.</summary>
+    public static bool Holding { get; set; }
+
+    /// <summary>Opens <paramref name="content"/> next to <paramref name="anchor"/>; closes it if it was open there.</summary>
+    public static WidgetFlyout? Toggle(FrameworkElement anchor, Func<FrameworkElement> content, bool horizontal = true)
+    {
+        if (_open is { } open)
+        {
+            var same = open._anchor == anchor;
+            open.Close();
+            if (same) return null;
+        }
+        var flyout = new WidgetFlyout(anchor, content(), horizontal);
+        _open = flyout;
+        flyout.Show();
+        return flyout;
+    }
+
+    public static void CloseNow() => _open?.Close();
+
+    private WidgetFlyout(FrameworkElement anchor, FrameworkElement content, bool horizontal)
+    {
+        _anchor = anchor;
+        _horizontal = horizontal;
+        Title = "HUMA widget";
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        ShowActivated = false;
+        Topmost = true;
+        SizeToContent = SizeToContent.WidthAndHeight;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = Top = -32000; // placed once its size is known
+        SetResourceReference(BackgroundProperty, "Huma.MenuBackground");
+        SetResourceReference(BorderBrushProperty, "Huma.MenuBorder");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+        BorderThickness = new Thickness(1);
+        FontSize = 12;
+        Content = new Border { Padding = new Thickness(14), Child = content };
+
+        _handle = new WindowInteropHelper(this).EnsureHandle();
+        var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
+        NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
+        var round = DWMWCP_ROUND;
+        DwmSetWindowAttribute(_handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
+        HwndSource.FromHwnd(_handle)!.AddHook((IntPtr _, int msg, IntPtr _, IntPtr _, ref bool handled) =>
+        {
+            if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
+            handled = true; // clicked: the window the user works in keeps the focus
+            return MA_NOACTIVATE;
+        });
+        _watch.Tick += (_, _) => Watch();
+        ContentRendered += (_, _) =>
+        {
+            Place();
+            _watch.Start();
+        };
+        SizeChanged += (_, _) => Dispatcher.InvokeAsync(Place, DispatcherPriority.Loaded);
+        Closed += (_, _) =>
+        {
+            _watch.Stop();
+            if (_open == this) _open = null;
+        };
+    }
+
+    /// <summary>A click anywhere but the flyout and its widget closes it (the widget's own click toggles it).</summary>
+    private void Watch()
+    {
+        if (PresentationSource.FromVisual(_anchor) is null)
+        {
+            Close(); // the widget went (its dock was rebuilt)
+            return;
+        }
+        var down = NativeMethods.IsKeyDown(0x01) || NativeMethods.IsKeyDown(0x02) || NativeMethods.IsKeyDown(0x04);
+        if (down && !_wasDown && !Holding && !Over(_handle) && !OverAnchor()) Close();
+        _wasDown = down;
+    }
+
+    private static bool Over(IntPtr window)
+    {
+        NativeMethods.GetCursorPos(out var p);
+        NativeMethods.GetWindowRect(window, out var r);
+        return p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
+    }
+
+    private bool OverAnchor()
+    {
+        NativeMethods.GetCursorPos(out var p);
+        var r = ScreenRect(_anchor);
+        return p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
+    }
+
+    private static NativeMethods.RECT ScreenRect(FrameworkElement view)
+    {
+        var a = view.PointToScreen(new Point(0, 0));
+        var b = view.PointToScreen(new Point(view.ActualWidth, view.ActualHeight));
+        return new NativeMethods.RECT
+        {
+            Left = (int)Math.Min(a.X, b.X), Top = (int)Math.Min(a.Y, b.Y), Right = (int)Math.Max(a.X, b.X), Bottom = (int)Math.Max(a.Y, b.Y),
+        };
+    }
+
+    /// <summary>Next to the widget, away from the screen edge it's nearest (a dock's edge), kept on its screen.</summary>
+    private void Place()
+    {
+        if (PresentationSource.FromVisual(_anchor) is null) return;
+        var anchor = ScreenRect(_anchor);
+        var monitor = DisplaySetup.Current().FromRect(anchor);
+        var work = monitor.Work;
+        NativeMethods.GetWindowRect(_handle, out var mine);
+        int w = mine.Width, h = mine.Height, gap = (int)Math.Round(Gap * monitor.Scale);
+        var (x, y) = FlyoutPlace(anchor, work, w, h, gap, _horizontal);
+        NativeMethods.SetWindowPos(_handle, new IntPtr(-1), x, y, 0, 0, 0x0001 | 0x0010); // topmost, no size, no activation
+    }
+
+    /// <summary>
+    /// Where a flyout of <paramref name="w"/>×<paramref name="h"/> goes for a widget at <paramref name="anchor"/>
+    /// (screen pixels): above or below it in a row of things (<paramref name="horizontal"/>), beside it in
+    /// a column, away from the nearer edge of the work area.
+    /// </summary>
+    public static (int X, int Y) FlyoutPlace(NativeMethods.RECT anchor, NativeMethods.RECT work, int w, int h, int gap, bool horizontal = true)
+    {
+        var side = horizontal
+            ? work.Bottom - anchor.Bottom <= anchor.Top - work.Top ? 0 : 1
+            : anchor.Left - work.Left <= work.Right - anchor.Right ? 2 : 3;
+        int x, y;
+        switch (side)
+        {
+            case 0: // bottom: above it
+                x = (anchor.Left + anchor.Right - w) / 2;
+                y = anchor.Top - gap - h;
+                break;
+            case 1: // top: below it
+                x = (anchor.Left + anchor.Right - w) / 2;
+                y = anchor.Bottom + gap;
+                break;
+            case 2: // left: to its right
+                x = anchor.Right + gap;
+                y = (anchor.Top + anchor.Bottom - h) / 2;
+                break;
+            default: // right: to its left
+                x = anchor.Left - gap - w;
+                y = (anchor.Top + anchor.Bottom - h) / 2;
+                break;
+        }
+        x = Math.Clamp(x, work.Left + gap, Math.Max(work.Left + gap, work.Right - gap - w));
+        y = Math.Clamp(y, work.Top + gap, Math.Max(work.Top + gap, work.Bottom - gap - h));
+        return (x, y);
+    }
+
+    [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+}

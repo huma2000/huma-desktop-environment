@@ -8,6 +8,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Docks.Models;
 using Docks.Services;
+using Huma.Core.Widgets;
 
 namespace Docks.Views;
 
@@ -277,7 +278,7 @@ internal sealed class DockWindow : Window
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || TrayOverflow.IsOpen || _attentionViews.Count > 0) return;
+        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
         _hidden = true;
         Place();
     }
@@ -309,6 +310,7 @@ internal sealed class DockWindow : Window
             {
                 DockItemKind.Separator => Separator(horizontal),
                 DockItemKind.NotificationArea => TrayView(item),
+                DockItemKind.Widget => WidgetView(item),
                 _ => ItemView(item),
             };
             view.Tag = item; // where dropped files go is counted in items
@@ -432,6 +434,14 @@ internal sealed class DockWindow : Window
             });
         }
         menu.Items.Add(new System.Windows.Controls.Separator());
+        var widgets = new MenuItem { Header = Loc.Get("DockAddWidget") };
+        foreach (var kind in Widget.Kinds)
+        {
+            var entry = new MenuItem { Header = Widget.KindName(kind) };
+            entry.Click += (_, _) => _manager.AddWidget(_dock, kind);
+            widgets.Items.Add(entry);
+        }
+        menu.Items.Add(widgets);
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         return menu;
     }
@@ -883,6 +893,70 @@ internal sealed class DockWindow : Window
             OpenMenu(ItemMenu(item));
         };
         return view;
+    }
+
+    /// <summary>
+    /// A widget (the clock, the volume…): it updates itself while shown; clicked, its flyout opens
+    /// (a dock that hides itself stays out meanwhile); dragged, it moves as the other items do.
+    /// </summary>
+    private FrameworkElement WidgetView(DockItem item)
+    {
+        var settings = item.Widget ??= new WidgetSettings();
+        var widget = Widget.Create(settings, new WidgetLook(_text, _hover, _dock.IconSize, DockLayout.IsHorizontal(_dock.Edge)));
+        widget.Margin = new Thickness(1);
+        widget.SettingsChanged += () => _manager.Changed(_dock);
+        widget.MouseEnter += (_, _) => widget.Background = _hover;
+        widget.MouseLeave += (_, _) => widget.Background = Brushes.Transparent;
+        Point? down = null;
+        widget.MouseLeftButtonDown += (_, e) =>
+        {
+            down = e.GetPosition(this);
+            e.Handled = true;
+        };
+        widget.MouseMove += (_, e) =>
+        {
+            if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+            var now = e.GetPosition(this);
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            down = null;
+            WidgetFlyout.CloseNow();
+            DragDrop.DoDragDrop(widget, new DataObject(ItemFormat, $"{_dock.Id}|{_dock.Items.IndexOf(item)}"), DragDropEffects.Move);
+        };
+        widget.MouseLeftButtonUp += (_, e) =>
+        {
+            if (down is null) return;
+            down = null;
+            e.Handled = true;
+            WindowPreview.CloseNow();
+            widget.Open();
+            if (WidgetFlyout.IsOpen) WatchFlyout();
+        };
+        widget.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            var menu = new ContextMenu { PlacementTarget = this };
+            menu.Items.Add(new MenuItem { Header = Widget.KindName(settings.Kind), IsEnabled = false });
+            widget.AddOptions(menu);
+            menu.Items.Add(new System.Windows.Controls.Separator());
+            Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
+            Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+            OpenMenu(menu);
+        };
+        return widget;
+    }
+
+    /// <summary>A widget's flyout is open: an autohide dock stays out until it closes and the pointer is off the dock.</summary>
+    private void WatchFlyout()
+    {
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        timer.Tick += (_, _) =>
+        {
+            if (WidgetFlyout.IsOpen) return;
+            timer.Stop();
+            if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+        };
+        timer.Start();
     }
 
     private void OnTrayChanged()

@@ -125,6 +125,7 @@
   <data name="DockStart" xml:space="preserve"><value>Start</value></data>
   <data name="DockAddStart" xml:space="preserve"><value>Add a start button</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Add a taskbar button</value></data>
+  <data name="DockAddWidget" xml:space="preserve"><value>Add a widget</value></data>
   <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Notification area</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>More icons</value></data>

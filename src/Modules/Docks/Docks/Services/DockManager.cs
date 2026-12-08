@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using Docks.Models;
 using Docks.Views;
+using Huma.Core.Widgets;
 using Microsoft.Win32;
 
 namespace Docks.Services;
@@ -586,6 +587,14 @@ internal sealed class DockManager : IDisposable
                 || (order.IndexOf(dock.Items[index].Kind) is var at and >= 0 && at < order.IndexOf(kind)))) index++;
             dock.Items.Insert(index, item);
         }
+        Changed(dock);
+    }
+
+    /// <summary>A widget, at the end as the taskbar's clock is (before Show desktop if it's there).</summary>
+    public void AddWidget(DockSettings dock, WidgetKind kind)
+    {
+        var desktop = dock.Items.FindIndex(i => i.Kind == DockItemKind.ShowDesktop);
+        dock.Items.Insert(desktop >= 0 ? desktop : dock.Items.Count, new DockItem { Kind = DockItemKind.Widget, Widget = new WidgetSettings { Kind = kind } });
         Changed(dock);
     }
 

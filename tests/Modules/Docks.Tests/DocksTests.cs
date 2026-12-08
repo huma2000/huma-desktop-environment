@@ -708,4 +708,31 @@ public class TrayTests
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
     }
+
+    [Fact]
+    public void Widgets_on_a_dock_keep_their_options()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new DocksStore(folder);
+            var dock = new DockSettings();
+            dock.Items.Add(new DockItem
+            {
+                Kind = DockItemKind.Widget,
+                Widget = new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Clock, Seconds = true, TimeZones = new() { "Tokyo Standard Time" } },
+            });
+            dock.Items.Add(new DockItem { Kind = DockItemKind.Separator });
+            store.Save(new DocksConfig { Docks = { dock } });
+            var items = store.Load().Docks.Single().Items;
+            var clock = items[0].Widget!;
+            Assert.Equal((DockItemKind.Widget, Huma.Core.Widgets.WidgetKind.Clock, true, true), (items[0].Kind, clock.Kind, clock.Seconds, clock.Date));
+            Assert.Equal(new[] { "Tokyo Standard Time" }, clock.TimeZones);
+            Assert.Null(items[1].Widget); // other items carry none
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
 }

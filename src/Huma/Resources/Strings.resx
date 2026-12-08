@@ -36,4 +36,58 @@
   <data name="HumaActionNoCommands" xml:space="preserve"><value>No module offers commands right now.</value></data>
   <data name="HumaVirtualDesktopNumber" xml:space="preserve"><value>Desktop {0}</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No module is on. Turn one on here and restart HUMA.</value></data>
+  <data name="WidgetClock" xml:space="preserve"><value>Clock</value></data>
+  <data name="WidgetVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="WidgetNetwork" xml:space="preserve"><value>Network</value></data>
+  <data name="WidgetBattery" xml:space="preserve"><value>Battery</value></data>
+  <data name="WidgetCpu" xml:space="preserve"><value>Processor</value></data>
+  <data name="WidgetMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="WidgetDisk" xml:space="preserve"><value>Disk</value></data>
+  <data name="WidgetCpuShort" xml:space="preserve"><value>CPU</value></data>
+  <data name="WidgetMemoryShort" xml:space="preserve"><value>RAM</value></data>
+  <data name="WidgetSeconds" xml:space="preserve"><value>Show seconds</value></data>
+  <data name="WidgetDate" xml:space="preserve"><value>Show the date</value></data>
+  <data name="WidgetTimeZones" xml:space="preserve"><value>Other time zones…</value></data>
+  <data name="WidgetOtherZones" xml:space="preserve"><value>Other time zones</value></data>
+  <data name="WidgetTimeZonesHint" xml:space="preserve"><value>Their times show under the calendar and in the clock's tooltip.</value></data>
+  <data name="WidgetDateSettings" xml:space="preserve"><value>Date and time settings</value></data>
+  <data name="WidgetToday" xml:space="preserve"><value>Today</value></data>
+  <data name="WidgetTomorrow" xml:space="preserve"><value>tomorrow</value></data>
+  <data name="WidgetYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="WidgetSpeeds" xml:space="preserve"><value>Show speeds</value></data>
+  <data name="WidgetNetworkSettings" xml:space="preserve"><value>Network settings</value></data>
+  <data name="WidgetInternet" xml:space="preserve"><value>Connected to the internet</value></data>
+  <data name="WidgetNoInternet" xml:space="preserve"><value>Connected, no internet</value></data>
+  <data name="WidgetNoNetwork" xml:space="preserve"><value>Not connected</value></data>
+  <data name="WidgetMobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="WidgetAddress" xml:space="preserve"><value>Address: {0}</value></data>
+  <data name="WidgetLinkSpeed" xml:space="preserve"><value>Link speed: {0}</value></data>
+  <data name="WidgetTotals" xml:space="preserve"><value>Since it connected: {0} down, {1} up</value></data>
+  <data name="WidgetBatteryCharging" xml:space="preserve"><value>Charging</value></data>
+  <data name="WidgetBatteryPlugged" xml:space="preserve"><value>Plugged in</value></data>
+  <data name="WidgetBatteryOnBattery" xml:space="preserve"><value>On battery</value></data>
+  <data name="WidgetBatteryLeft" xml:space="preserve"><value>{0} left</value></data>
+  <data name="WidgetBatterySaver" xml:space="preserve"><value>Battery saver is on</value></data>
+  <data name="WidgetNoBattery" xml:space="preserve"><value>No battery: plugged in</value></data>
+  <data name="WidgetPowerSettings" xml:space="preserve"><value>Power settings</value></data>
+  <data name="WidgetTaskManager" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="WidgetProcessorCount" xml:space="preserve"><value>{0} logical processors</value></data>
+  <data name="WidgetUpTime" xml:space="preserve"><value>Up time: {0}</value></data>
+  <data name="WidgetMemoryUse" xml:space="preserve"><value>In use: {0} of {1}</value></data>
+  <data name="WidgetMemoryAvailable" xml:space="preserve"><value>Available: {0}</value></data>
+  <data name="WidgetCommitted" xml:space="preserve"><value>Committed: {0} of {1}</value></data>
+  <data name="WidgetDiskActiveTitle" xml:space="preserve"><value>Disks' active time</value></data>
+  <data name="WidgetDiskRead" xml:space="preserve"><value>Read: {0}</value></data>
+  <data name="WidgetDiskWrite" xml:space="preserve"><value>Write: {0}</value></data>
+  <data name="WidgetDriveFree" xml:space="preserve"><value>{0} free of {1}</value></data>
+  <data name="WidgetDrive" xml:space="preserve"><value>Drive</value></data>
+  <data name="WidgetStorageSettings" xml:space="preserve"><value>Storage settings</value></data>
+  <data name="WidgetNoSound" xml:space="preserve"><value>No sound device</value></data>
+  <data name="WidgetMuted" xml:space="preserve"><value>muted</value></data>
+  <data name="WidgetSoundSettings" xml:space="preserve"><value>Sound settings</value></data>
+  <data name="WidgetMixer" xml:space="preserve"><value>Volume mixer</value></data>
+  <data name="WidgetOutput" xml:space="preserve"><value>Sound goes to</value></data>
+  <data name="WidgetApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="WidgetNoApps" xml:space="preserve"><value>No app is playing sound.</value></data>
+  <data name="WidgetSystemSounds" xml:space="preserve"><value>System sounds</value></data>
 </root>

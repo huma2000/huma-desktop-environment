@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Huma.Core.Widgets;
 
 namespace Docks.Models;
 
@@ -161,9 +162,9 @@ public sealed class DockTab
 /// <summary>
 /// What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.29).
 /// Search, TaskView, Widgets, ShowDesktop: the taskbar's buttons of those names. NotificationArea:
-/// programs' icons (the system tray).
+/// programs' icons (the system tray). Widget: one of HUMA's widgets (the clock, the volume…).
 /// </summary>
-public enum DockItemKind { Action, Separator, Start, Search, TaskView, Widgets, ShowDesktop, NotificationArea }
+public enum DockItemKind { Action, Separator, Start, Search, TaskView, Widgets, ShowDesktop, NotificationArea, Widget }
 
 /// <summary>One thing on a dock: something to click (an action) or a separator.</summary>
 public sealed class DockItem
@@ -175,6 +176,10 @@ public sealed class DockItem
 
     /// <summary>A folder item: how clicking it shows the folder.</summary>
     public DockFolderView FolderView { get; set; }
+
+    /// <summary>Widget items: which widget, and its options.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WidgetSettings? Widget { get; set; }
 }
 
 /// <summary>How a folder on a dock opens.</summary>
