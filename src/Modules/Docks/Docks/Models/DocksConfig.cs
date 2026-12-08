@@ -90,6 +90,9 @@ public sealed class DockSettings
     /// <summary>The program windows open shown after the items, as on a taskbar; and which of them.</summary>
     public DockWindows RunningWindows { get; set; } = DockWindows.None;
 
+    /// <summary>An app's windows on one button (true), or each window on its own (as the taskbar's "never combine").</summary>
+    public bool CombineWindows { get; set; } = true;
+
     /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
     public List<DockTab> Tabs { get; set; } = new() { new DockTab() };
 

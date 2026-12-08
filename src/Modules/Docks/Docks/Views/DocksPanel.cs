@@ -113,6 +113,15 @@ internal sealed class DocksPanel : ScrollViewer
             (Loc.Get("DockRunningAll"), DockWindows.All),
         }, dock.RunningWindows, v => dock.RunningWindows = (DockWindows)v!, dock));
         running.Children.Add(new TextBlock { Text = Loc.Get("DockRunningHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        var combine = new CheckBox { Content = Loc.Get("DockCombine"), IsChecked = dock.CombineWindows, Margin = new Thickness(0, 6, 0, 0) };
+        RoutedEventHandler combineChanged = (_, _) =>
+        {
+            dock.CombineWindows = combine.IsChecked == true;
+            _manager.Changed(dock);
+        };
+        combine.Checked += combineChanged;
+        combine.Unchecked += combineChanged;
+        running.Children.Add(combine);
         section.Children.Add(Row("DockRunning", running));
 
         // Colors, as for gardens: a palette, or any color picked from the screen or typed.

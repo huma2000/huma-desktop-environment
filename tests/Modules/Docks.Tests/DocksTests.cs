@@ -496,6 +496,17 @@ public class RunningWindowsTests
     }
 
     [Fact]
+    public void Not_combined_each_window_gets_its_own_button_in_the_same_order()
+    {
+        var apps = new RunningApps();
+        var a1 = Win(1, "A"); var b = Win(2, "B"); var a2 = Win(3, "A");
+        var separate = RunningApps.Separate(apps.Groups(new[] { a1, b, a2 }, _ => true));
+        Assert.Equal(new[] { a1, a2, b }, separate.Select(g => g.First));
+        Assert.Equal(3, separate.Select(g => g.Group).Distinct().Count());
+        Assert.Equal("B", separate[2].Group); // a lone window keeps its group
+    }
+
+    [Fact]
     public void Groups_keep_their_place_while_any_window_of_theirs_is_open()
     {
         var apps = new RunningApps();

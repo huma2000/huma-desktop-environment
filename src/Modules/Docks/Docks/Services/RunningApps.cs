@@ -72,6 +72,11 @@ internal sealed class RunningApps
         return group.Windows.OrderByDescending(w => _active.GetValueOrDefault(w.Handle)).ThenByDescending(w => _opened.GetValueOrDefault(w.Handle)).First();
     }
 
+    /// <summary>Each window on a button of its own, in the same order (apps' windows not combined).</summary>
+    public static IReadOnlyList<RunningGroup> Separate(IReadOnlyList<RunningGroup> groups) =>
+        groups.SelectMany(g => g.Windows.Count == 1 ? new[] { g }
+            : g.Windows.Select(w => new RunningGroup($"{g.Group}#{w.Handle}", new[] { w }))).ToList();
+
     /// <summary>
     /// Pinned items and open windows together: each pinned item's windows (null: none open, or it
     /// isn't an app), and the groups left with the windows no item took. An earlier item takes a

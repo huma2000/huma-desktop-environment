@@ -795,6 +795,7 @@ DOCKS = [
     ("DockRunningHint", "Shown after the dock's items and grouped by app, as on the taskbar.", "Se muestran tras los elementos del dock, agrupadas por aplicación, como en la barra de tareas."),
     ("DockCloseWindow", "Close window", "Cerrar la ventana"),
     ("DockCloseAll", "Close all windows", "Cerrar todas las ventanas"),
+    ("DockCombine", "One button per app (otherwise one per window)", "Un botón por aplicación (si no, uno por ventana)"),
     ("DockRestoreAll", "Restore all windows", "Restaurar todas las ventanas"),
     ("DockMinimizeAll", "Minimize all windows", "Minimizar todas las ventanas"),
     ("DockPin", "Pin to the dock", "Anclar al dock"),

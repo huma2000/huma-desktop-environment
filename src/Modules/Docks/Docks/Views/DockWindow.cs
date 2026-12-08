@@ -591,7 +591,7 @@ internal sealed class DockWindow : Window
         // Pinned apps that are open take their windows; the rest are shown after the items.
         var items = _dock.Items.Where(i => _itemViews.ContainsKey(i)).ToList();
         var (pinned, rest) = RunningApps.Split(groups, items.Select(_manager.AppKeyOf).ToList());
-        groups = rest;
+        groups = _dock.CombineWindows ? rest : RunningApps.Separate(rest);
         // What the buttons show: titles only matter when they're under the icons (tooltips are read when shown).
         string Describe(RunningGroup? g) => g is null ? "-" : g.Group + ":" + string.Join(",", g.Windows.Select(w =>
             $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(w.Attention ? "a" : "")}{(_dock.ShowLabels ? w.Title : "")}"));

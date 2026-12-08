@@ -100,6 +100,7 @@
   <data name="DockRunningHint" xml:space="preserve"><value>Se muestran tras los elementos del dock, agrupadas por aplicación, como en la barra de tareas.</value></data>
   <data name="DockCloseWindow" xml:space="preserve"><value>Cerrar la ventana</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Cerrar todas las ventanas</value></data>
+  <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restaurar todas las ventanas</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimizar todas las ventanas</value></data>
   <data name="DockPin" xml:space="preserve"><value>Anclar al dock</value></data>
