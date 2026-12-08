@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>
 /// The error log (%APPDATA%\Jardines\jardines.log). Written from several threads (UI, mouse hook,

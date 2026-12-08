@@ -151,7 +151,8 @@ icons parked (it parks one icon for a moment and puts it back exactly where it w
 
 ## Translations
 
-All interface text lives in `src/Modules/Jardines/Resources/Strings.resx` (English) and
+Each module keeps its own interface text; the Jardines module's is in
+`src/Modules/Jardines/Resources/Strings.resx` (English) and
 `Strings.es.resx` (Spanish). Both are generated from one table in `tools/make_resx.py`, so
 every language always has the same keys:
 
@@ -160,13 +161,22 @@ python tools/make_resx.py src/Modules/Jardines/Resources
 ```
 
 To add a language: add a column to the table (and a `write(...)` line), then add the language
-to `Loc.Languages` in `src/Modules/Jardines/Services/Loc.cs` and to `SatelliteResourceLanguages` in
+to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLanguages` in
 `Jardines.csproj`.
 
 ## Project layout
 
 ```
-src/Modules/Jardines/      the Jardines module (gardens): today, the whole program
+src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
+  Loc.cs                     language selection + string lookup in every module's strings
+  Log.cs                     the error log
+  DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
+  VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
+  MemoryTrim.cs              giving memory back while idle
+  Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
+  StartupRegistration.cs     "start with Windows"
+  Native/NativeMethods.cs    Win32 calls and structures every module uses
+src/Modules/Jardines/      the Jardines module (gardens): today, also the program itself
   App.xaml(.cs)              startup, single instance, wiring
   Models/AppConfig.cs        gardens + settings (serialized to config.json)
   Resources/Strings*.resx    interface text (English, Spanish)
@@ -175,10 +185,9 @@ src/Modules/Jardines/      the Jardines module (gardens): today, the whole progr
     GardenManager.*.cs       its parts for labels and pictures, when gardens show, new items
     ItemLabels.cs            label colors, names, reading them from the command line
     GardenPictures.cs        garden pictures: keeping copies, cleaning up, loading, painting
-    VirtualDesktops.cs       Windows' virtual desktops from the registry, and watching them
     DesktopIcons.cs          reads/moves real desktop icons (IFolderView)
     BackdropHost.cs          garden backdrops on their own thread
-    DisplaySetup.cs          monitor setups + per-setup garden placement
+    PlacementMath.cs         per-setup garden placement, moving gardens between screens
     DesktopWatcher.cs        reacts to new/renamed/deleted desktop files
     DesktopMouseHook.cs      desktop gestures (quick-hide, right-drag to draw), on its own thread
     DesktopKeyHook.cs        desktop keys: quick look, type to search, on its own thread
@@ -202,7 +211,6 @@ src/Modules/Jardines/      the Jardines module (gardens): today, the whole progr
     PowerToys.cs             finding PowerToys, Peek, the Command Palette; installing the extension
     SearchServer.cs          answers the Command Palette extension's searches (named pipe)
     SearchProtocol.cs        the messages between Jardines and the extension (shared with it)
-    Loc.cs                   language selection + string lookup
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
   Native/                    Win32 / shell interop, backdrop window, icon veil (paints over
@@ -219,7 +227,7 @@ src/Modules/Jardines/      the Jardines module (gardens): today, the whole progr
   Views/Controls.xaml        themed control styles shared by those windows
 src/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
-tests/Modules/Jardines.Tests/ unit tests of the Jardines module (xUnit)
+tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
   GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles

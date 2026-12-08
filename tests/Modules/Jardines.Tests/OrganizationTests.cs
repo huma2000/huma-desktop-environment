@@ -2,7 +2,7 @@ using System.Text.Json;
 using Jardines.Models;
 using Jardines.Native;
 using Jardines.Services;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Tests;
 

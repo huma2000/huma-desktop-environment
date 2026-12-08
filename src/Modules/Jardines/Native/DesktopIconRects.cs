@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Native;
 
@@ -65,7 +65,7 @@ internal static class DesktopIconRects
         }
         catch (Exception ex)
         {
-            Services.Log.Error("Reading desktop icon rectangles failed", ex);
+            Log.Error("Reading desktop icon rectangles failed", ex);
             return null;
         }
         finally

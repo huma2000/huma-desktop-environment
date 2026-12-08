@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>
 /// Windows' virtual desktops (Task View), as Explorer records them in the registry: which ones

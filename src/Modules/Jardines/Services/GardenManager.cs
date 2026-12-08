@@ -6,7 +6,7 @@ using Microsoft.Win32;
 using Jardines.Models;
 using Jardines.Native;
 using Jardines.Views;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 using Drawing = System.Drawing;
 
 namespace Jardines.Services;

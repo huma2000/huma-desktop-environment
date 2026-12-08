@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Jardines.Native;
+namespace Huma.Core.Native;
 
 public static class NativeMethods
 {

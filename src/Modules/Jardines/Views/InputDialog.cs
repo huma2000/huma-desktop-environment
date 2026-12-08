@@ -33,10 +33,10 @@ public sealed class InputDialog : Window
         panel.Children.Add(_box);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        var ok = new Button { Content = Services.Loc.Get("OK"), MinWidth = 80, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var ok = new Button { Content = Loc.Get("OK"), MinWidth = 80, Padding = new Thickness(8, 2, 8, 2), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         ok.Click += (_, _) => DialogResult = true;
         buttons.Children.Add(ok);
-        buttons.Children.Add(new Button { Content = Services.Loc.Get("Cancel"), MinWidth = 80, Padding = new Thickness(8, 2, 8, 2), IsCancel = true });
+        buttons.Children.Add(new Button { Content = Loc.Get("Cancel"), MinWidth = 80, Padding = new Thickness(8, 2, 8, 2), IsCancel = true });
         panel.Children.Add(buttons);
         Content = panel;
 

@@ -1,6 +1,6 @@
 using System.Windows.Threading;
 using Jardines.Native;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Services;
 

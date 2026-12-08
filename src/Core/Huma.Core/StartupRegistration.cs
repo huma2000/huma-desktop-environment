@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>Per-user "start with Windows" via the HKCU Run key.</summary>
 internal static class StartupRegistration

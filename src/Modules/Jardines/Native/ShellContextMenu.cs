@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Jardines.Services;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Native;
 

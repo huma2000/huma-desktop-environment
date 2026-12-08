@@ -59,5 +59,12 @@
     <InternalsVisibleTo Include="Jardines.Tests" />
   </ItemGroup>
 
+  <!-- HUMA's core: shared by every module. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <Using Include="Huma.Core" />
+    <Using Include="Huma.Core.Native" />
+  </ItemGroup>
+
 
 </Project>

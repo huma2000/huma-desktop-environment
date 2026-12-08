@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 using Jardines.Native;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Services;
 

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>
 /// Starts Explorer or opens an item. The Process objects Process.Start returns hold a handle to the

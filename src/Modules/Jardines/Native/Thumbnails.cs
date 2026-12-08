@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Native;
 
@@ -84,7 +84,7 @@ internal static class Thumbnails
 
             BitmapSource? image = null;
             try { image = Make(job.Path, job.Pixels); }
-            catch (Exception ex) { Services.Log.Error($"Making a thumbnail of {job.Path} failed", ex); }
+            catch (Exception ex) { Log.Error($"Making a thumbnail of {job.Path} failed", ex); }
 
             lock (Lock)
             {

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using Jardines.Native;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 using Drawing = System.Drawing;
 using Drawing2D = System.Drawing.Drawing2D;
 using Imaging = System.Drawing.Imaging;

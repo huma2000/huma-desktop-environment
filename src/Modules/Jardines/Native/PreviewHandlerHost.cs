@@ -4,7 +4,7 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Native;
 
@@ -44,7 +44,7 @@ internal sealed class PreviewHandlerHost : HwndHost
         }
         catch (Exception ex)
         {
-            Services.Log.Error($"Previewing {path} failed", ex);
+            Log.Error($"Previewing {path} failed", ex);
             return Fail(instance);
         }
     }

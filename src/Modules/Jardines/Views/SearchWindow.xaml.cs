@@ -6,7 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Jardines.Native;
 using Jardines.Services;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 
 namespace Jardines.Views;
 

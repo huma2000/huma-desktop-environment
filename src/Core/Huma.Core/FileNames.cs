@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 public static class FileNames
 {

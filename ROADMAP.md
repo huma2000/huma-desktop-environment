@@ -379,6 +379,9 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   the shell menu entries and the Command Palette extension; gardens keep the name Jardines inside it
 - [ ] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
   logging, watchdog, backups) and **Jardines** (everything gardens do today)
+  - [x] `src/Core/Huma.Core`: text lookup across modules' strings, the log, monitors, virtual
+    desktops, memory trimming, launching, start with Windows, Win32 calls
+  - [ ] Still in Jardines: the program itself, settings, theme, hotkeys, gestures, tray, watchdog
 - [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
 - [ ] Central settings window: a navigation list with General, then one section per module, then

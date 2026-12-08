@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using Jardines.Native;
-using static Jardines.Native.NativeMethods;
+using static Huma.Core.Native.NativeMethods;
 using static Jardines.Native.ShellViewConstants;
 
 namespace Jardines.Services;

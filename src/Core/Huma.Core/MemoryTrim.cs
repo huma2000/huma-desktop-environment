@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Windows.Threading;
-using Jardines.Native;
+using Huma.Core.Native;
 
-namespace Jardines.Services;
+namespace Huma.Core;
 
 /// <summary>
 /// Gives memory back to Windows after something big is done with (start-up, the settings or search

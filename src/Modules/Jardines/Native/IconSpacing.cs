@@ -30,7 +30,7 @@ internal static class IconSpacing
         var v = Math.Clamp(vertical, Min, Max);
         var ok = SystemParametersInfo(SPI_ICONHORIZONTALSPACING, (uint)h, IntPtr.Zero, SPIF_UPDATEINIFILE)
                  & SystemParametersInfo(SPI_ICONVERTICALSPACING, (uint)v, IntPtr.Zero, SPIF_UPDATEINIFILE);
-        if (!ok) Services.Log.Error($"Setting the desktop icon spacing failed: {Marshal.GetLastWin32Error()}");
+        if (!ok) Log.Error($"Setting the desktop icon spacing failed: {Marshal.GetLastWin32Error()}");
         return ok;
     }
 

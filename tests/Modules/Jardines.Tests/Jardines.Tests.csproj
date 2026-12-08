@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Huma.Core" />
+    <Using Include="Huma.Core.Native" />
     <!-- WPF projects leave System.IO out of the implicit usings. -->
     <Using Include="System.IO" />
   </ItemGroup>
