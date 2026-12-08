@@ -17,6 +17,21 @@ internal static class DockLayout
     public static RECT Place(MonitorInfo monitor, DockSettings dock, int contentLength, int thickness) =>
         Place(monitor.Work, dock, contentLength, thickness);
 
+    /// <summary>The smallest the items are squeezed to, as a share of their size.</summary>
+    public const double SmallestSqueeze = 0.35;
+
+    /// <summary>
+    /// How much the items shrink so the dock fits its edge, as the taskbar squeezes its buttons:
+    /// 1 when everything fits. <paramref name="need"/>: the whole dock's length; <paramref name="items"/>:
+    /// the part of it the items take (the rest, tabs and padding, keeps its size); <paramref name="room"/>:
+    /// the edge's length.
+    /// </summary>
+    public static double Squeeze(double need, double items, double room)
+    {
+        if (need <= room || items <= 0) return 1;
+        return Math.Clamp((room - (need - items)) / items, SmallestSqueeze, 1);
+    }
+
     /// <summary>The same within <paramref name="area"/> (a reserved band, say).</summary>
     public static RECT Place(RECT area, DockSettings dock, int contentLength, int thickness)
     {

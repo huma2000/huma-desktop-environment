@@ -181,13 +181,13 @@ internal sealed class DockWindow : Window
             var setup = DisplaySetup.Current();
             var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
             _body.Margin = new Thickness(0);
-            // Items just changed are only marked on themselves: without this the dock keeps its old size.
-            _frame.InvalidateMeasure();
-            _tabs.InvalidateMeasure();
-            _body.InvalidateMeasure();
-            _body.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            var need = _body.DesiredSize;
             var horizontal = DockLayout.IsHorizontal(_dock.Edge);
+            var need = Measure(Transform.Identity);
+            // More than the edge holds: the items squeezed to fit, as the taskbar's buttons are.
+            var edge = (horizontal ? monitor.Work.Width : monitor.Work.Height) / monitor.Scale - EdgeRoom;
+            var itemsLength = horizontal ? _items.DesiredSize.Width : _items.DesiredSize.Height;
+            if (DockLayout.Squeeze(horizontal ? need.Width : need.Height, itemsLength, edge) is var squeeze and < 1)
+                need = Measure(new ScaleTransform(squeeze, squeeze));
             var along = (int)Math.Ceiling((horizontal ? need.Width : need.Height) * monitor.Scale);
             var across = (int)Math.Ceiling((horizontal ? need.Height : need.Width) * monitor.Scale);
 
@@ -230,6 +230,22 @@ internal sealed class DockWindow : Window
         {
             _placing = false;
         }
+    }
+
+    /// <summary>Kept free at the ends of an edge the dock fills, in device-independent pixels.</summary>
+    private const double EdgeRoom = 8;
+
+    /// <summary>The dock's size with its items drawn through <paramref name="squeeze"/>.</summary>
+    private Size Measure(Transform squeeze)
+    {
+        _items.LayoutTransform = squeeze;
+        // Items just changed are only marked on themselves: without this the dock keeps its old size.
+        _items.InvalidateMeasure();
+        _frame.InvalidateMeasure();
+        _tabs.InvalidateMeasure();
+        _body.InvalidateMeasure();
+        _body.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return _body.DesiredSize;
     }
 
     // ------------------------------------------------------------ autohide

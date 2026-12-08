@@ -57,6 +57,16 @@ public class DocksTests
     }
 
     [Fact]
+    public void Items_past_the_edge_are_squeezed_to_fit_and_no_further()
+    {
+        Assert.Equal(1, DockLayout.Squeeze(need: 900, items: 800, room: 1000)); // fits
+        // 100 of tabs and padding keep their size; the items get the other 900 of the 1000.
+        Assert.Equal(0.5, DockLayout.Squeeze(need: 1900, items: 1800, room: 1000), 6);
+        Assert.Equal(DockLayout.SmallestSqueeze, DockLayout.Squeeze(need: 20000, items: 19900, room: 1000));
+        Assert.Equal(1, DockLayout.Squeeze(need: 2000, items: 0, room: 1000));
+    }
+
+    [Fact]
     public void A_reserving_dock_asks_for_its_whole_edge_and_keeps_its_depth()
     {
         var band = DockLayout.Band(Screen.Bounds, DockEdge.Left, 60);
