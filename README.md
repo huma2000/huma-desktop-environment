@@ -118,7 +118,8 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 |---|---|
 | **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator or a start button (it opens Windows' Start). Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. |
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
-| **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from tabs at its end. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
+| **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs along its side away from the screen's edge. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
+| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Right-click for its windows and to close them. All of them, or only this screen's, this virtual desktop's, or both. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
 | **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette, picked from anywhere on screen, or typed (#RRGGBB). *Automatic* follows light and dark; text stays readable on any color. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
@@ -222,6 +223,7 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   ConfirmDialog.cs           a yes/no question that comes to the front
   Eyedropper.cs              picks a color from anywhere on screen
   WindowTracker.cs           the open windows, filtered like the taskbar
+  Shell/WindowApps.cs        a window's app (AppUserModelID), name and icon; activating, minimizing, closing
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -281,6 +283,7 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Services/DockLayout.cs     where a dock goes on its screen and edge
   Services/AppBar.cs         reserving an edge, as the taskbar does
   Services/DockLook.cs       colors and zoom
+  Services/RunningApps.cs    open windows grouped by app, in a steady order; which one a click brings
   Services/DocksStore.cs     JSON persistence
   Views/DockWindow.cs        one dock: items, tabs, menus, dragging and dropping, autohide
   Views/FolderPopup.cs       folders shown as a stack or a grid

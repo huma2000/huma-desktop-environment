@@ -42,6 +42,10 @@ internal sealed class DockWindow : Window
     private readonly System.Windows.Threading.DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
     /// <summary>The icons that grow under the pointer (when the dock zooms).</summary>
     private readonly List<FrameworkElement> _icons = new();
+    /// <summary>Where the open windows start among the items' views (-1: none shown), and what they showed.</summary>
+    private int _runningStart = -1;
+    private string? _runningKey;
+    private FrameworkElement? _emptyHint;
 
     public DockWindow(DockManager manager, DockSettings dock)
     {
@@ -255,13 +259,17 @@ internal sealed class DockWindow : Window
         _items.Children.Clear();
         _icons.Clear();
         ApplyLook(horizontal);
-        if (_dock.Items.Count == 0) _items.Children.Add(EmptyHint());
+        _emptyHint = null;
+        if (_dock.Items.Count == 0) _items.Children.Add(_emptyHint = EmptyHint());
         foreach (var item in _dock.Items)
         {
             var view = item.Kind == DockItemKind.Separator ? Separator(horizontal) : ItemView(item);
             view.Tag = item; // where dropped files go is counted in items
             _items.Children.Add(view);
         }
+        _runningStart = -1;
+        _runningKey = null;
+        BuildRunning();
         _tabs.Children.Clear();
         if (ShowsTabs)
             for (var i = 0; i < _dock.Tabs.Count; i++) _tabs.Children.Add(TabView(i, horizontal));
@@ -466,6 +474,167 @@ internal sealed class DockWindow : Window
             OpenMenu(ItemMenu(item));
         };
         return view;
+    }
+
+    // ------------------------------------------------------------ open windows
+
+    /// <summary>Open windows changed: the dock's buttons for them again, if what they show changed.</summary>
+    public void RefreshRunning()
+    {
+        if (BuildRunning()) Place();
+    }
+
+    /// <summary>The open windows' buttons, after the items; true if they changed.</summary>
+    private bool BuildRunning()
+    {
+        IReadOnlyList<RunningGroup> groups = Array.Empty<RunningGroup>();
+        if (_dock.RunningWindows != DockWindows.None)
+        {
+            var setup = DisplaySetup.Current();
+            var screen = ((_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device;
+            groups = _manager.Running(_dock, screen);
+        }
+        var foreground = _manager.Foreground;
+        // What the buttons show: titles only matter when they're under the icons (tooltips are read when shown).
+        var key = string.Join("|", groups.Select(g => g.Group + ":" + string.Join(",", g.Windows.Select(w =>
+            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(_dock.ShowLabels ? w.Title : "")}"))));
+        if (key == _runningKey) return false;
+        _runningKey = key;
+
+        if (_runningStart >= 0)
+        {
+            foreach (var old in _items.Children.Cast<FrameworkElement>().Skip(_runningStart).ToList())
+            {
+                _items.Children.Remove(old);
+                if (old.Tag is RunningTag { Icon: var icon }) _icons.Remove(icon);
+            }
+            _runningStart = -1;
+        }
+        if (_emptyHint is not null) _emptyHint.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (groups.Count == 0) return true;
+
+        var horizontal = DockLayout.IsHorizontal(_dock.Edge);
+        _runningStart = _items.Children.Count;
+        if (_dock.Items.Count > 0) _items.Children.Add(Separator(horizontal));
+        foreach (var group in groups) _items.Children.Add(RunningView(group, group.Windows.Any(w => w.Handle == foreground), horizontal));
+        return true;
+    }
+
+    /// <summary>What an open app's button carries (its icon, which zooms).</summary>
+    private sealed record RunningTag(RunningGroup Group, FrameworkElement Icon);
+
+    /// <summary>
+    /// An app with open windows: the first window's icon, a mark per window (up to three) on the
+    /// screen's side, brighter for the app in front.
+    /// </summary>
+    private FrameworkElement RunningView(RunningGroup group, bool active, bool horizontal)
+    {
+        var size = _dock.IconSize;
+        var first = group.First;
+        FrameworkElement icon = WindowApps.Icon(first.Handle, first.AppId, first.ProgramPath, size, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } image
+            ? new Image { Source = image, Width = size, Height = size }
+            : Glyph("\uE737", size); // a window
+        icon.RenderTransformOrigin = _dock.Edge switch
+        {
+            DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
+        };
+        icon.RenderTransform = new ScaleTransform(1, 1);
+        _icons.Add(icon);
+
+        var marks = new StackPanel
+        {
+            Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
+            HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
+            VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
+            // In the button's padding, on the screen's side.
+            Margin = _dock.Edge switch
+            {
+                DockEdge.Bottom => new Thickness(0, 0, 0, -4), DockEdge.Top => new Thickness(0, -4, 0, 0),
+                DockEdge.Left => new Thickness(-4, 0, 0, 0), _ => new Thickness(0, 0, -4, 0),
+            },
+            Opacity = active ? 1 : 0.55, IsHitTestVisible = false,
+        };
+        for (var i = 0; i < Math.Min(3, group.Windows.Count); i++)
+        {
+            var along = active && group.Windows.Count == 1 ? 12 : 4;
+            marks.Children.Add(new Border
+            {
+                Width = horizontal ? along : 3, Height = horizontal ? 3 : along, CornerRadius = new CornerRadius(1.5),
+                Margin = new Thickness(1), Background = _text,
+            });
+        }
+        var stack = new Grid { Children = { icon, marks } };
+        FrameworkElement content = stack;
+        if (_dock.ShowLabels)
+        {
+            var label = new TextBlock
+            {
+                Text = group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath),
+                FontSize = 11, MaxWidth = size + 28, TextTrimming = TextTrimming.CharacterEllipsis,
+                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0), Foreground = _text,
+            };
+            content = new StackPanel { Children = { stack, label } };
+        }
+        var view = new Border
+        {
+            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Background = active ? _hover : Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon), ToolTip = "",
+        };
+        view.ToolTipOpening += (_, _) =>
+        {
+            // Read now: titles change all the time.
+            var name = WindowApps.Name(first.AppId, first.ProgramPath);
+            view.ToolTip = group.Windows.Count == 1 && group.First.Title is { Length: > 0 } title && title != name
+                ? $"{name}\n{title}"
+                : string.Join("\n", new[] { name }.Concat(group.Windows.Select(w => "  " + w.Title)));
+        };
+        view.MouseEnter += (_, _) => view.Background = _hover;
+        view.MouseLeave += (_, _) => view.Background = active ? _hover : Brushes.Transparent;
+        var pressed = false;
+        view.MouseLeftButtonDown += (_, e) =>
+        {
+            pressed = true;
+            e.Handled = true;
+        };
+        view.MouseLeftButtonUp += (_, e) =>
+        {
+            if (!pressed) return;
+            pressed = false;
+            e.Handled = true;
+            _manager.Activate(group);
+        };
+        view.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OpenMenu(RunningMenu(group));
+        };
+        return view;
+    }
+
+    /// <summary>An app's windows (click one to bring it forward), and closing them.</summary>
+    private ContextMenu RunningMenu(RunningGroup group)
+    {
+        var menu = new ContextMenu { PlacementTarget = this };
+        var foreground = _manager.Foreground;
+        menu.Items.Add(new MenuItem { Header = WindowApps.Name(group.First.AppId, group.First.ProgramPath), IsEnabled = false });
+        foreach (var window in group.Windows)
+        {
+            var entry = new MenuItem
+            {
+                Header = string.IsNullOrWhiteSpace(window.Title) ? "\u2014" : window.Title,
+                IsCheckable = true, IsChecked = window.Handle == foreground,
+            };
+            entry.Click += (_, _) => WindowApps.Activate(window.Handle);
+            menu.Items.Add(entry);
+        }
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        Add(menu, group.Windows.Count == 1 ? "DockCloseWindow" : "DockCloseAll", () =>
+        {
+            foreach (var window in group.Windows) WindowApps.Close(window.Handle);
+        });
+        menu.Items.Add(new System.Windows.Controls.Separator());
+        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+        return menu;
     }
 
     private FrameworkElement ItemIcon(HumaAction action)

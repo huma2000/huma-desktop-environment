@@ -15,6 +15,10 @@ internal sealed class DockManager : IDisposable
     private VirtualDesktops.Watcher? _desktopsWatcher;
     private Guid? _virtualDesktop;
     private List<Guid> _virtualDesktopIds = new();
+    /// <summary>Open windows, followed only while a dock shows them.</summary>
+    private WindowTracker? _tracker;
+    private readonly RunningApps _running = new();
+    private bool _runningPending;
 
     public DockManager(DocksStore store)
     {
@@ -39,6 +43,7 @@ internal sealed class DockManager : IDisposable
         DesktopPages.Deleted += OnPageDeleted;
         var ui = Application.Current?.Dispatcher;
         if (ui is not null) _desktopsWatcher = new VirtualDesktops.Watcher(() => ui.InvokeAsync(OnVirtualDesktopsChanged));
+        FollowWindows();
     }
 
     private void Show(DockSettings dock)
@@ -94,7 +99,9 @@ internal sealed class DockManager : IDisposable
         if (_desktopsWatcher is null) return; // stopped
         var before = (_virtualDesktop, string.Join(",", _virtualDesktopIds));
         ReadVirtualDesktops();
-        if (before != (_virtualDesktop, string.Join(",", _virtualDesktopIds))) RefreshShown();
+        if (before == (_virtualDesktop, string.Join(",", _virtualDesktopIds))) return;
+        RefreshShown();
+        RunningChanged(); // other windows are on this desktop
     }
 
     public DockSettings AddDock()
@@ -121,7 +128,93 @@ internal sealed class DockManager : IDisposable
     public void Changed(DockSettings dock)
     {
         Save();
+        FollowWindows();
         if (_windows.TryGetValue(dock.Id, out var window)) window.Refresh();
+    }
+
+    // ------------------------------------------------------------ open windows
+
+    /// <summary>Follows open windows while some dock shows them; stops (and forgets them) otherwise.</summary>
+    private void FollowWindows()
+    {
+        var needed = Config.Docks.Any(d => d.RunningWindows != DockWindows.None);
+        if (needed && _tracker is null)
+        {
+            try
+            {
+                _tracker = new WindowTracker();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Following open windows for the docks failed", ex);
+                return;
+            }
+            _tracker.Added += OnWindowChanged;
+            _tracker.Changed += OnWindowChanged;
+            _tracker.Removed += OnWindowChanged;
+            _tracker.ForegroundChanged += OnForegroundChanged;
+            _running.Activated(_tracker.Foreground);
+            RunningChanged(); // the windows open already
+        }
+        else if (!needed && _tracker is not null)
+        {
+            _tracker.Dispose();
+            _tracker = null;
+        }
+    }
+
+    private void OnWindowChanged(TrackedWindow window) => RunningChanged();
+
+    private void OnForegroundChanged(IntPtr window)
+    {
+        _running.Activated(window);
+        RunningChanged();
+    }
+
+    /// <summary>Docks showing windows update once the burst of changes is over (one update for many events).</summary>
+    private void RunningChanged()
+    {
+        if (_runningPending || _tracker is null || Application.Current is not { } app) return;
+        _runningPending = true;
+        app.Dispatcher.InvokeAsync(() =>
+        {
+            _runningPending = false;
+            foreach (var dock in Config.Docks.Where(d => d.RunningWindows != DockWindows.None))
+                if (_windows.TryGetValue(dock.Id, out var window)) window.RefreshRunning();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// The window in front now, asked of Windows: its foreground events can come late, or not at
+    /// all (seen when a window is brought forward by another program). Docks never take the front.
+    /// </summary>
+    public IntPtr Foreground => NativeMethods.GetForegroundWindow();
+
+    /// <summary>The open windows a dock shows, grouped by app.</summary>
+    public IReadOnlyList<RunningGroup> Running(DockSettings dock, string dockScreen)
+    {
+        if (_tracker is null || dock.RunningWindows == DockWindows.None) return Array.Empty<RunningGroup>();
+        var screens = new Dictionary<IntPtr, string?>();
+        string? ScreenOf(IntPtr monitor) => screens.TryGetValue(monitor, out var known) ? known : screens[monitor] = DisplaySetup.DeviceOf(monitor);
+        return _running.Groups(_tracker.Windows, w =>
+            RunningApps.Shows(dock.RunningWindows, w, dockScreen, ScreenOf(w.Monitor), _virtualDesktop));
+    }
+
+    /// <summary>
+    /// A group clicked: its only window minimized if it's in front; otherwise the next of its
+    /// windows (or the one used last) brought forward.
+    /// </summary>
+    public void Activate(RunningGroup group)
+    {
+        // Windows closed since the dock last updated are left out.
+        if (group.Windows.Where(w => NativeMethods.IsWindow(w.Handle)).ToList() is not { Count: > 0 } open) return;
+        group = group with { Windows = open };
+        var foreground = Foreground;
+        _running.Activated(foreground);
+        if (group.Windows.Count == 1 && group.First.Handle == foreground && !group.First.Minimized)
+            WindowApps.Minimize(group.First.Handle);
+        else
+            WindowApps.Activate(_running.Next(group, foreground).Handle);
     }
 
     /// <summary>Adds files, folders or programs (dropped or picked) at <paramref name="index"/> (-1: the end).</summary>
@@ -326,6 +419,8 @@ internal sealed class DockManager : IDisposable
         DesktopPages.Deleted -= OnPageDeleted;
         _desktopsWatcher?.Dispose();
         _desktopsWatcher = null;
+        _tracker?.Dispose();
+        _tracker = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
     }

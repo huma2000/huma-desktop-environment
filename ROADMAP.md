@@ -465,10 +465,13 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   item of its own (right-click a dock → *Add a start button*), pressing the Windows key
 
 ### v0.22: docks as taskbars
-- [ ] Running windows in a dock: filtered like a taskbar (visible, unowned, not tool windows, not
-  cloaked), grouped by app (AppUserModelID), with the window's own icon
-- [ ] Pinned and running together (a pinned app shows it's running), only this screen's or this
-  virtual desktop's windows, or all of them
+- [x] Running windows in a dock: filtered like a taskbar (visible, unowned, not tool windows, not
+  cloaked, not store apps' inner windows), grouped by app (AppUserModelID, or the program), with
+  the app's icon as the taskbar shows it (the registered app's, else the window's own, else the
+  program's); click to bring forward, cycle through an app's windows, or minimize; a menu of its
+  windows and closing them; only this screen's or this virtual desktop's windows, or all of them
+- [ ] Pinned and running together (a pinned app shows it's running, and its windows don't show
+  twice); drag an open app onto the dock to pin it
 - [ ] Live window previews with DWM thumbnails (drawn by Windows, no copies in HUMA's memory); a
   window menu (restore, move, close); middle-click for a new window; attention flashing from the
   shell hook

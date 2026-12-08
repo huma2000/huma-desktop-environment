@@ -468,3 +468,92 @@ public class DocksTests
         Assert.Equal("Dock 2", string.Format(english.GetString("DockDefaultName")!, 2));
     }
 }
+
+/// <summary>v0.22: open windows on docks, grouped by app as on the taskbar.</summary>
+public class RunningWindowsTests
+{
+    private static readonly Guid Here = Guid.NewGuid(), There = Guid.NewGuid();
+
+    private static TrackedWindow Win(int handle, string? appId, string program = @"C:\Apps\app.exe", Guid? desktop = null, bool minimized = false) =>
+        new((IntPtr)handle, $"window {handle}", handle, program, IntPtr.Zero, desktop ?? Here, minimized, appId);
+
+    [Fact]
+    public void Windows_group_by_their_app_id_or_else_their_program()
+    {
+        Assert.Equal("Microsoft.WindowsTerminal", Win(1, "Microsoft.WindowsTerminal").Group);
+        Assert.Equal(@"c:\apps\app.exe", Win(2, null, @"C:\Apps\App.exe").Group);
+        Assert.Equal("process:7", new TrackedWindow((IntPtr)7, "", 7, null, IntPtr.Zero, null, false).Group);
+    }
+
+    [Fact]
+    public void Groups_keep_their_place_while_any_window_of_theirs_is_open()
+    {
+        var apps = new RunningApps();
+        var a1 = Win(1, "A"); var b = Win(2, "B"); var a2 = Win(3, "A");
+        var groups = apps.Groups(new[] { a1, b, a2 }, _ => true);
+        Assert.Equal(new[] { "A", "B" }, groups.Select(g => g.Group));
+        Assert.Equal(new[] { a1, a2 }, groups[0].Windows);
+
+        // A's first window closes: A stays first; a new app goes at the end.
+        var c = Win(4, "C");
+        groups = apps.Groups(new[] { c, b, a2 }, _ => true);
+        Assert.Equal(new[] { "A", "B", "C" }, groups.Select(g => g.Group));
+
+        // A closes, then opens again: now it's last.
+        apps.Groups(new[] { b, c }, _ => true);
+        groups = apps.Groups(new[] { Win(5, "A"), b, c }, _ => true);
+        Assert.Equal(new[] { "B", "C", "A" }, groups.Select(g => g.Group));
+
+        // Windows a dock doesn't show leave their group out, if that empties it.
+        groups = apps.Groups(new[] { Win(5, "A"), b, c }, w => w.Group != "C");
+        Assert.Equal(new[] { "B", "A" }, groups.Select(g => g.Group));
+    }
+
+    [Fact]
+    public void Clicking_an_app_brings_back_its_last_window_or_the_next_one()
+    {
+        var apps = new RunningApps();
+        var w1 = Win(1, "A"); var w2 = Win(2, "A"); var w3 = Win(3, "A");
+        var group = apps.Groups(new[] { w1, w2, w3 }, _ => true)[0];
+        apps.Activated(w2.Handle);
+        apps.Activated((IntPtr)99); // another app's window
+        Assert.Equal(w2, apps.Next(group, (IntPtr)99)); // the one used last
+        Assert.Equal(w3, apps.Next(group, w2.Handle));  // one of them in front: the next
+        Assert.Equal(w1, apps.Next(group, w3.Handle));  // round again
+    }
+
+    [Fact]
+    public void A_dock_shows_this_screens_or_this_desktops_windows_or_all()
+    {
+        var here = Win(1, "A", desktop: Here);
+        var there = Win(2, "A", desktop: There);
+        const string Dock = @"\.\DISPLAY1", Other = @"\.\DISPLAY2";
+        Assert.True(RunningApps.Shows(DockWindows.All, there, Dock, Other, Here));
+        Assert.False(RunningApps.Shows(DockWindows.None, here, Dock, Dock, Here));
+        Assert.True(RunningApps.Shows(DockWindows.ThisDesktop, here, Dock, Other, Here));
+        Assert.False(RunningApps.Shows(DockWindows.ThisDesktop, there, Dock, Dock, Here));
+        Assert.False(RunningApps.Shows(DockWindows.ThisScreen, here, Dock, Other, Here));
+        Assert.True(RunningApps.Shows(DockWindows.ThisScreen, there, Dock, Dock, Here));
+        Assert.False(RunningApps.Shows(DockWindows.ThisScreenAndDesktop, there, Dock, Dock, Here));
+        Assert.True(RunningApps.Shows(DockWindows.ThisScreenAndDesktop, here, Dock, Dock, Here));
+        // Windows that don't say where they are are shown.
+        Assert.True(RunningApps.Shows(DockWindows.ThisScreenAndDesktop, Win(3, "A") with { Desktop = null }, Dock, null, Here));
+    }
+
+    [Fact]
+    public void The_setting_is_kept_and_off_by_default()
+    {
+        Assert.Equal(DockWindows.None, new DockSettings().RunningWindows);
+        var folder = Path.Combine(Path.GetTempPath(), "huma-tests", "running-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new DocksStore(folder);
+            store.Save(new DocksConfig { Docks = { new DockSettings { RunningWindows = DockWindows.ThisScreenAndDesktop } } });
+            Assert.Equal(DockWindows.ThisScreenAndDesktop, store.Load().Docks[0].RunningWindows);
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+}

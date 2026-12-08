@@ -105,6 +105,16 @@ internal sealed class DocksPanel : ScrollViewer
         labels.Unchecked += labelsChanged;
         section.Children.Add(Row("DockLabels", labels));
 
+        var running = new StackPanel();
+        running.Children.Add(Combo(new (string, object?)[]
+        {
+            (Loc.Get("DockRunningNone"), DockWindows.None), (Loc.Get("DockRunningThisDesktop"), DockWindows.ThisDesktop),
+            (Loc.Get("DockRunningThisScreenAndDesktop"), DockWindows.ThisScreenAndDesktop), (Loc.Get("DockRunningThisScreen"), DockWindows.ThisScreen),
+            (Loc.Get("DockRunningAll"), DockWindows.All),
+        }, dock.RunningWindows, v => dock.RunningWindows = (DockWindows)v!, dock));
+        running.Children.Add(new TextBlock { Text = Loc.Get("DockRunningHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        section.Children.Add(Row("DockRunning", running));
+
         // Colors, as for gardens: a palette, or any color picked from the screen or typed.
         section.Children.Add(Row("DockBackground", ColorChoice(dock.Background, new[] { ("DockColorAuto", (string?)"auto") }, v =>
         {

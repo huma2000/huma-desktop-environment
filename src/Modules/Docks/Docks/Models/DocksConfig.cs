@@ -26,6 +26,21 @@ public enum DockMode
     AutoHide,
 }
 
+/// <summary>Which open windows a dock shows, grouped by app as on the taskbar.</summary>
+public enum DockWindows
+{
+    /// <summary>None: the dock shows only its items.</summary>
+    None,
+    /// <summary>Every one, on any screen and virtual desktop.</summary>
+    All,
+    /// <summary>Those on the virtual desktop shown now (as the taskbar does).</summary>
+    ThisDesktop,
+    /// <summary>Those on the dock's screen.</summary>
+    ThisScreen,
+    /// <summary>Those on the dock's screen and the virtual desktop shown now.</summary>
+    ThisScreenAndDesktop,
+}
+
 public sealed class DockSettings
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -71,6 +86,9 @@ public sealed class DockSettings
 
     /// <summary>Shown only on these virtual desktops (Windows' IDs). Null: on all of them.</summary>
     public List<Guid>? VirtualDesktops { get; set; }
+
+    /// <summary>The program windows open shown after the items, as on a taskbar; and which of them.</summary>
+    public DockWindows RunningWindows { get; set; } = DockWindows.None;
 
     /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
     public List<DockTab> Tabs { get; set; } = new() { new DockTab() };

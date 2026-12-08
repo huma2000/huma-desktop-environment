@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using Huma.Core.Native;
 using static Huma.Core.Native.NativeMethods;
 
 namespace Huma.Core;
@@ -12,8 +13,13 @@ namespace Huma.Core;
 /// <param name="Monitor">The monitor it's on (mostly), as an HMONITOR.</param>
 /// <param name="Desktop">The virtual desktop it's on; null if Windows doesn't say.</param>
 /// <param name="Minimized">Whether it's minimized.</param>
+/// <param name="AppId">The app ID it gives itself or its packaged app's (AppUserModelID); null if none.</param>
 public sealed record TrackedWindow(IntPtr Handle, string Title, int ProcessId, string? ProgramPath, IntPtr Monitor,
-    Guid? Desktop, bool Minimized);
+    Guid? Desktop, bool Minimized, string? AppId = null)
+{
+    /// <summary>What the taskbar groups it by: its app ID, or else its program.</summary>
+    public string Group => AppId ?? ProgramPath?.ToLowerInvariant() ?? $"process:{ProcessId}";
+}
 
 /// <summary>
 /// The program windows that are open (the ones a taskbar lists: on any virtual desktop, minimized
@@ -50,6 +56,8 @@ public sealed class WindowTracker : IDisposable
 
     private readonly Dictionary<IntPtr, TrackedWindow> _windows = new();
     private readonly Dictionary<int, string?> _programs = new();
+    /// <summary>Windows' app IDs, read again when they're shown or come to the front (apps may set them late).</summary>
+    private readonly Dictionary<IntPtr, string?> _appIds = new();
     private readonly List<IntPtr> _hooks = new();
     private readonly WinEventProc _proc; // kept: Windows calls it for as long as the hooks exist
     private readonly IVirtualDesktopManager? _desktops;
@@ -114,13 +122,16 @@ public sealed class WindowTracker : IDisposable
                     Remove(hwnd);
                     break;
                 case EVENT_SYSTEM_FOREGROUND:
+                    _appIds.Remove(hwnd);
                     Foreground = hwnd;
                     Update(hwnd);
                     ForegroundChanged?.Invoke(hwnd);
                     break;
                 default:
                     // Child windows send most of these events: only top-level ones are looked at.
-                    if (GetAncestor(hwnd, GA_ROOT) == hwnd) Update(hwnd);
+                    if (GetAncestor(hwnd, GA_ROOT) != hwnd) break;
+                    if (type == EVENT_OBJECT_SHOW) _appIds.Remove(hwnd);
+                    Update(hwnd);
                     break;
             }
         }
@@ -136,6 +147,7 @@ public sealed class WindowTracker : IDisposable
         var known = _windows.TryGetValue(hwnd, out var before);
         if (listed is null)
         {
+            _appIds.Remove(hwnd);
             if (known) Remove(hwnd);
             return;
         }
@@ -146,6 +158,7 @@ public sealed class WindowTracker : IDisposable
 
     private void Remove(IntPtr hwnd)
     {
+        _appIds.Remove(hwnd);
         if (!_windows.Remove(hwnd, out var gone)) return;
         if (!_windows.Values.Any(w => w.ProcessId == gone.ProcessId)) _programs.Remove(gone.ProcessId);
         Removed?.Invoke(gone);
@@ -166,13 +179,16 @@ public sealed class WindowTracker : IDisposable
             if (_desktops.IsWindowOnCurrentVirtualDesktop(hwnd, out var current) == 0) onCurrent = current;
         }
         if (!IsListed(ex, owned, cloaked, onCurrent)) return null;
+        // Store apps' inner windows (and notifications, the Start menu…): their frame window is the one listed.
+        if (ClassOf(hwnd) == "Windows.UI.Core.CoreWindow") return null;
 
         GetWindowThreadProcessId(hwnd, out var pid);
         var length = GetWindowTextLength(hwnd);
         var title = new StringBuilder(length + 1);
         if (length > 0) GetWindowText(hwnd, title, title.Capacity);
+        if (!_appIds.TryGetValue(hwnd, out var appId)) _appIds[hwnd] = appId = WindowApps.AppId(hwnd, (int)pid);
         return new TrackedWindow(hwnd, title.ToString(), (int)pid, Program((int)pid),
-            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), desktop, IsIconic(hwnd));
+            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), desktop, IsIconic(hwnd), appId);
     }
 
     /// <summary>

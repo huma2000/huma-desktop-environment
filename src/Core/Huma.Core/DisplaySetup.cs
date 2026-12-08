@@ -54,6 +54,9 @@ public sealed class DisplaySetup
         return (Describe(hMon) is { } m ? ByDevice(m.Device) : null) ?? Primary;
     }
 
+    /// <summary>The device name of a monitor handle (a window's monitor, say); null if it's gone.</summary>
+    public static string? DeviceOf(IntPtr hMonitor) => Describe(hMonitor)?.Device;
+
     public MonitorInfo AtCursor()
     {
         GetCursorPos(out var p);

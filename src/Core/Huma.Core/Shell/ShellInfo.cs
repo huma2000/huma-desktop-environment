@@ -104,7 +104,7 @@ public static class ShellInfo
     /// The icon as a frozen bitmap of exactly <paramref name="pixels"/> square: scaled while it's
     /// made, then copied so nothing of the full-size original stays referenced.
     /// </summary>
-    private static ImageSource Copy(IntPtr hIcon, int pixels, int native)
+    internal static ImageSource Copy(IntPtr hIcon, int pixels, int native)
     {
         var size = pixels < native ? BitmapSizeOptions.FromWidthAndHeight(pixels, pixels) : BitmapSizeOptions.FromEmptyOptions();
         var source = new FormatConvertedBitmap(Imaging.CreateBitmapSourceFromHIcon(hIcon, Int32Rect.Empty, size), PixelFormats.Pbgra32, null, 0);
