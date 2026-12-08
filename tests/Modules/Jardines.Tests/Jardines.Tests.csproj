@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Jardines\Jardines.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Jardines\Jardines.csproj" />
   </ItemGroup>
 
   <ItemGroup>

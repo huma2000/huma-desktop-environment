@@ -1,9 +1,9 @@
 # Draws the Jardines icon (four rounded squares, two greens and two blues, like little garden
-# beds) at the standard Windows icon sizes and packs them into src/Jardines/Assets/jardines.ico.
+# beds) at the standard Windows icon sizes and packs them into src/Modules/Jardines/Assets/jardines.ico.
 # Also draws the logos of the Command Palette extension's package (src/Jardines.CommandPalette/Assets).
 #   powershell -File tools/make_icon.ps1
 param(
-    [string]$Out = (Join-Path $PSScriptRoot '..\src\Jardines\Assets\jardines.ico'),
+    [string]$Out = (Join-Path $PSScriptRoot '..\src\Modules\Jardines\Assets\jardines.ico'),
     [string]$Logos = (Join-Path $PSScriptRoot '..\src\Jardines.CommandPalette\Assets')
 )
 

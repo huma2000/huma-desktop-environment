@@ -41,7 +41,7 @@
     extension from this folder its files are in use: the copy then keeps the old ones and warns.
   -->
   <Target Name="BuildCommandPaletteExtension" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true' and '$(NoCommandPaletteExtension)' != 'true'">
-    <MSBuild Projects="..\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+    <MSBuild Projects="..\..\Jardines.CommandPalette\Jardines.CommandPalette.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
       <Output TaskParameter="TargetOutputs" ItemName="CommandPaletteProgram" />
     </MSBuild>
     <PropertyGroup>

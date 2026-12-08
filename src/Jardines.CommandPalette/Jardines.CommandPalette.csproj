@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\Jardines\Services\SearchProtocol.cs" Link="SearchProtocol.cs" />
+    <Compile Include="..\Modules\Jardines\Services\SearchProtocol.cs" Link="SearchProtocol.cs" />
   </ItemGroup>
 
   <!-- The package's files, next to the program: logos (tools/make_icon.ps1 draws them) and the Public folder. -->

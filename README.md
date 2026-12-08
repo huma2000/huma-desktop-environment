@@ -126,7 +126,7 @@ Requirements: Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/d
 
 ```powershell
 dotnet build
-dotnet run --project src/Jardines
+dotnet run --project src/Modules/Jardines
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
@@ -142,7 +142,7 @@ Studio's *Desktop development with C++* tools):
 powershell -File installer/build.ps1      # -> artifacts\Jardines-<version>-x64.msi
 ```
 
-The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Jardines\Assets\jardines.ico`).
+The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Modules\Jardines\Assets\jardines.ico`).
 
 Settings, snapshots and the error log live in `%APPDATA%\Jardines\`.
 `Jardines.exe --diag` writes a read-only report of what Jardines sees on the desktop to
@@ -151,22 +151,22 @@ icons parked (it parks one icon for a moment and puts it back exactly where it w
 
 ## Translations
 
-All interface text lives in `src/Jardines/Resources/Strings.resx` (English) and
+All interface text lives in `src/Modules/Jardines/Resources/Strings.resx` (English) and
 `Strings.es.resx` (Spanish). Both are generated from one table in `tools/make_resx.py`, so
 every language always has the same keys:
 
 ```powershell
-python tools/make_resx.py src/Jardines/Resources
+python tools/make_resx.py src/Modules/Jardines/Resources
 ```
 
 To add a language: add a column to the table (and a `write(...)` line), then add the language
-to `Loc.Languages` in `src/Jardines/Services/Loc.cs` and to `SatelliteResourceLanguages` in
+to `Loc.Languages` in `src/Modules/Jardines/Services/Loc.cs` and to `SatelliteResourceLanguages` in
 `Jardines.csproj`.
 
 ## Project layout
 
 ```
-src/Jardines/
+src/Modules/Jardines/      the Jardines module (gardens): today, the whole program
   App.xaml(.cs)              startup, single instance, wiring
   Models/AppConfig.cs        gardens + settings (serialized to config.json)
   Resources/Strings*.resx    interface text (English, Spanish)
@@ -219,7 +219,7 @@ src/Jardines/
   Views/Controls.xaml        themed control styles shared by those windows
 src/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
                              program and package: search page, fallback result, commands)
-tests/Jardines.Tests/        unit tests (xUnit)
+tests/Modules/Jardines.Tests/ unit tests of the Jardines module (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
   GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles
