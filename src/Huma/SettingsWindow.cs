@@ -122,5 +122,48 @@ internal sealed class HumaPage : ScrollViewer
             panel.Children.Add(new TextBlock { Text = Loc.Get("HumaNoModules"), Style = (Style)FindResource("Hint") });
         panel.Children.Add(note);
         panel.Children.Add(restartButton);
+
+        // All the settings in a file: uninstalling leaves nothing behind, so this is how to keep them.
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSettingsFileHeading"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSettingsFileHint"), Style = (Style)FindResource("Hint") });
+        var save = new Button { Content = Loc.Get("HumaSettingsSave") };
+        save.Click += (_, _) => SaveSettings();
+        var load = new Button { Content = Loc.Get("HumaSettingsLoad") };
+        load.Click += (_, _) => LoadSettings(restart);
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { save, load } });
+    }
+
+    private string Filter => Loc.Get("HumaSettingsFilter") + " (*" + SettingsTransfer.Extension + ")|*" + SettingsTransfer.Extension;
+
+    private void SaveSettings()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = Filter, FileName = "HUMA " + DateTime.Today.ToString("yyyy-MM-dd") + SettingsTransfer.Extension };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        try { SettingsTransfer.Export(dialog.FileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Saving the settings file failed", ex);
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void LoadSettings(Action restart)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Filter };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        if (!SettingsTransfer.IsSettingsFile(dialog.FileName))
+        {
+            MessageBox.Show(Window.GetWindow(this)!, Loc.Get("HumaSettingsNotAFile"), Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!ConfirmDialog.Ask(Loc.Get("HumaSettingsLoad"), Loc.Get("HumaSettingsLoadConfirm"))) return;
+        try { SettingsTransfer.Stage(dialog.FileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Putting the settings file aside failed", ex);
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        restart();
     }
 }

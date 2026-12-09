@@ -1,0 +1,149 @@
+using System.IO;
+using System.IO.Compression;
+
+namespace Huma;
+
+/// <summary>
+/// All of HUMA's settings in one file (.humasettings, a zip of %APPDATA%\HUMA without the log), to
+/// keep before uninstalling (which leaves nothing behind) or to take to another PC. Loading one
+/// replaces every setting: the file is put aside, HUMA restarts, and it is unpacked before any
+/// module reads its settings.
+/// </summary>
+internal static class SettingsTransfer
+{
+    public const string Extension = ".humasettings";
+    private const string PendingName = "pending-import" + Extension;
+    private const int MaxEntries = 20_000;
+    private const long MaxBytes = 1L << 30; // 1 GB unpacked: settings, backups and snapshots are far smaller
+
+    /// <summary>What a settings file is recognized by: at least one of these.</summary>
+    private static readonly string[] Known = { "huma.json", "theme.json", "Jardines/config.json", "Docks/docks.json" };
+
+    /// <summary>Where the settings live (the tests point it elsewhere).</summary>
+    internal static string Folder { get; set; } = HumaPaths.DataFolder;
+
+    private static string PendingPath => Path.Combine(Folder, PendingName);
+
+    /// <summary>Not kept: the log, files being written, a file waiting to be loaded, the hidden-taskbar marker.</summary>
+    private static bool Skipped(string relative)
+    {
+        var name = Path.GetFileName(relative);
+        return name.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
+               || name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
+               || name.Equals(PendingName, StringComparison.OrdinalIgnoreCase)
+               || relative.Replace('\\', '/').Equals("Docks/taskbar-hidden", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Writes every setting to <paramref name="file"/> (built aside, then put in place).</summary>
+    public static void Export(string file)
+    {
+        var temp = file + ".tmp";
+        try
+        {
+            using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
+            {
+                if (Directory.Exists(Folder))
+                    foreach (var path in Directory.EnumerateFiles(Folder, "*", SearchOption.AllDirectories))
+                    {
+                        var relative = Path.GetRelativePath(Folder, path).Replace('\\', '/');
+                        if (Skipped(relative)) continue;
+                        try { zip.CreateEntryFromFile(path, relative, CompressionLevel.Optimal); }
+                        catch (IOException ex) { Log.Error($"Leaving {relative} out of the settings file", ex); } // in use
+                    }
+            }
+            File.Move(temp, file, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    /// <summary>Whether <paramref name="file"/> is a settings file HUMA can load (safe names, sane size, HUMA's files in it).</summary>
+    public static bool IsSettingsFile(string file)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(file);
+            return Valid(zip, Path.Combine(Path.GetTempPath(), "huma-check"));
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Every entry unpacks inside <paramref name="target"/>, there aren't too many or too much, and HUMA's files are there.</summary>
+    private static bool Valid(ZipArchive zip, string target)
+    {
+        if (zip.Entries.Count is 0 or > MaxEntries) return false;
+        long total = 0;
+        var root = Path.GetFullPath(target).TrimEnd('\\') + "\\";
+        foreach (var entry in zip.Entries)
+        {
+            total += entry.Length;
+            if (total > MaxBytes) return false;
+            if (entry.FullName.EndsWith('/')) continue; // a folder
+            string full;
+            try { full = Path.GetFullPath(Path.Combine(target, entry.FullName)); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return false; // "..\" or an absolute path
+        }
+        return zip.Entries.Any(e => Known.Contains(e.FullName.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Puts <paramref name="file"/> aside to be loaded when HUMA starts again.</summary>
+    public static void Stage(string file)
+    {
+        Directory.CreateDirectory(Folder);
+        File.Copy(file, PendingPath, overwrite: true);
+    }
+
+    /// <summary>
+    /// At start: a settings file put aside replaces every setting. Unpacked next to the folder
+    /// first, so a damaged file changes nothing. True: settings were replaced.
+    /// </summary>
+    public static bool ApplyPending()
+    {
+        if (!File.Exists(PendingPath)) return false;
+        var staging = Folder.TrimEnd('\\') + ".importing";
+        try
+        {
+            HumaPaths.DeleteFolder(staging);
+            using (var zip = ZipFile.OpenRead(PendingPath))
+            {
+                if (!Valid(zip, staging))
+                {
+                    Log.Error("The settings file to load wasn't one HUMA can use; nothing changed");
+                    return false;
+                }
+                foreach (var entry in zip.Entries)
+                {
+                    if (entry.FullName.EndsWith('/') || Skipped(entry.FullName)) continue;
+                    var to = Path.GetFullPath(Path.Combine(staging, entry.FullName));
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    entry.ExtractToFile(to, overwrite: true);
+                }
+            }
+            // Everything there now goes (but the log, which keeps telling what happened), then the new settings move in.
+            foreach (var dir in Directory.EnumerateDirectories(Folder)) HumaPaths.DeleteFolder(dir);
+            foreach (var path in Directory.EnumerateFiles(Folder))
+                if (!path.EndsWith(".log", StringComparison.OrdinalIgnoreCase) && !path.Equals(PendingPath, StringComparison.OrdinalIgnoreCase))
+                    File.Delete(path);
+            foreach (var dir in Directory.EnumerateDirectories(staging)) Directory.Move(dir, Path.Combine(Folder, Path.GetFileName(dir)));
+            foreach (var path in Directory.EnumerateFiles(staging)) File.Move(path, Path.Combine(Folder, Path.GetFileName(path)), overwrite: true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Log.Error("Loading the settings file failed", ex);
+            return false;
+        }
+        finally
+        {
+            try { File.Delete(PendingPath); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Error("Removing the loaded settings file failed", ex); }
+            HumaPaths.DeleteFolder(staging);
+        }
+    }
+}

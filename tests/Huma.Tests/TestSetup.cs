@@ -15,5 +15,6 @@ internal static class TestSetup
         HumaPaths.DataFolder = folder;
         Log.LogPath = Path.Combine(folder, "huma-tests.log");
         ThemeSpec.FilePath = Path.Combine(folder, "theme.json");
+        HumaPaths.LegacyFolder = Path.Combine(folder, "legacy-jardines");
     }
 }

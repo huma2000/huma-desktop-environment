@@ -79,6 +79,42 @@ internal static class InstanceSignals
         }
     }
 
+    /// <summary>Whether a HUMA is running in this session (it holds the single-instance mutex).</summary>
+    public static bool Running()
+    {
+        if (!Mutex.TryOpenExisting(HumaInstance.MutexName, out var running)) return false;
+        running.Dispose();
+        return true;
+    }
+
+    /// <summary>
+    /// Uninstalling, after HUMA closed: any of its helper processes still there (a watchdog that
+    /// didn't leave in time) is ended, so nothing writes HUMA's folder back once it is deleted.
+    /// </summary>
+    public static void EndHelpers()
+    {
+        using var self = Process.GetCurrentProcess();
+        foreach (var name in HumaInstance.ProcessNames)
+        {
+            foreach (var other in Process.GetProcessesByName(name))
+            {
+                using (other)
+                {
+                    if (other.Id == self.Id || other.SessionId != self.SessionId) continue;
+                    try
+                    {
+                        other.Kill();
+                        other.WaitForExit(5000);
+                    }
+                    catch (Exception)
+                    {
+                        // Already gone, or not ours to end.
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Jardines 0.19 or older is running (started by its own "start with Windows" entry, say):
     /// asks it to close the normal way, so its icons come back before HUMA's Jardines takes over.

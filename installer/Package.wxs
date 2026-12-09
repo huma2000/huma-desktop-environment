@@ -52,6 +52,8 @@
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\HUMA\Installer" Name="StartMenuShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
+        <!-- The whole key goes on uninstall (HUMA's own uninstall step removes it too): nothing stays. -->
+        <RemoveRegistryKey Root="HKCU" Key="Software\HUMA" Action="removeOnUninstall" />
       </Component>
       <!-- Everything else the app was published with (the .NET runtime, libraries, translations). -->
       <Files Include="!(bindpath.publish)**">

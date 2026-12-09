@@ -15,7 +15,8 @@ public static class Program
         Loc.AddStrings(new ResourceManager("Huma.Resources.Strings", typeof(Program).Assembly));
 
         // Run by the installer before it replaces or removes the program's files: every module
-        // cleans up, also those that are off (they may have been on before).
+        // cleans up, also those that are off (they may have been on before). Uninstalling leaves
+        // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).
         if (args.Contains("--exit") || args.Contains("--uninstall"))
         {
             InstanceSignals.RequestExit(TimeSpan.FromSeconds(20));
@@ -24,10 +25,14 @@ public static class Program
             {
                 try { StartupRegistration.Set(false); }
                 catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
-                HumaPaths.ForgetExePath();
             }
             foreach (var module in ModuleCatalog.Load())
                 Safely(module, m => { if (uninstall) m.Uninstall(); else m.AfterExit(); });
+            if (uninstall)
+            {
+                InstanceSignals.EndHelpers(); // a helper still running could write its folder back
+                HumaPaths.RemoveEverything();
+            }
             return 0;
         }
 
@@ -37,6 +42,13 @@ public static class Program
         foreach (var module in modules)
             if (module.RunWithoutUi(args) is { } code) return code;
 
+        // Settings loaded from a file in the settings window take their place now, before any
+        // module reads its own (and only in the one HUMA that runs).
+        if (!InstanceSignals.Running() && SettingsTransfer.ApplyPending())
+        {
+            settings = HostSettings.Load();
+            modules = ModuleCatalog.Load(e => settings.IsOn(e.Id));
+        }
         return RunApp(modules, settings);
     }
 

@@ -14,6 +14,13 @@ public static class Log
     internal static string LogPath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.log");
 
     private static readonly object Gate = new();
+    private static bool _stopped;
+
+    /// <summary>No more logging (uninstalling: HUMA's folder is about to go, and must stay gone).</summary>
+    public static void Stop()
+    {
+        lock (Gate) _stopped = true;
+    }
 
     public static void Error(string message, Exception? ex = null)
     {
@@ -21,6 +28,7 @@ public static class Log
         {
             lock (Gate)
             {
+                if (_stopped) return;
                 Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!);
                 var info = new FileInfo(LogPath);
                 if (info.Exists && info.Length > MaxBytes)

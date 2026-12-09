@@ -85,18 +85,38 @@ public static class HumaPaths
         }
     }
 
-    /// <summary>On uninstall: removes what HUMA wrote to the registry, and what Jardines 0.19 wrote.</summary>
-    public static void ForgetExePath()
+    /// <summary>
+    /// The last step of uninstalling: nothing of HUMA is left for this user. Its folder (settings,
+    /// backups, snapshots, the log) and Jardines 0.19's, and its registry keys and Jardines 0.19's,
+    /// all go. Logging stops first, so nothing writes the folder back.
+    /// </summary>
+    public static void RemoveEverything()
     {
-        try
+        Log.Stop();
+        DeleteFolder(DataFolder);
+        DeleteFolder(LegacyFolder);
+        foreach (var key in new[] { RegistryKey, LegacyRegistryKey })
         {
-            using (var key = Registry.CurrentUser.OpenSubKey(RegistryKey, writable: true))
-                key?.DeleteValue("ExePath", throwOnMissingValue: false);
-            Registry.CurrentUser.DeleteSubKeyTree(LegacyRegistryKey, throwOnMissingSubKey: false);
+            try { Registry.CurrentUser.DeleteSubKeyTree(key, throwOnMissingSubKey: false); }
+            catch (Exception) { /* nothing to log to any more */ }
         }
-        catch (Exception ex)
+    }
+
+    /// <summary>A folder and everything in it, read-only files too; a file still open is tried again for a few seconds.</summary>
+    public static void DeleteFolder(string path)
+    {
+        for (var attempt = 0; attempt < 10 && Directory.Exists(path); attempt++)
         {
-            Log.Error("Removing the program's path from the registry failed", ex);
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(path, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(300);
+            }
         }
     }
 }

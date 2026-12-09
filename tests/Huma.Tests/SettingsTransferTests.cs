@@ -1,0 +1,86 @@
+using System.IO.Compression;
+
+namespace Huma.Tests;
+
+public class SettingsTransferTests
+{
+    private static string NewFolder() => Path.Combine(Path.GetTempPath(), "huma-transfer-" + Guid.NewGuid().ToString("N"));
+
+    [Fact]
+    public void Settings_saved_to_a_file_come_back_whole_and_replace_what_was_there()
+    {
+        var folder = NewFolder();
+        var file = folder + ".humasettings";
+        var before = SettingsTransfer.Folder;
+        SettingsTransfer.Folder = folder;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "Jardines", "backups"));
+            File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":1}");
+            File.WriteAllText(Path.Combine(folder, "Jardines", "config.json"), "gardens");
+            File.WriteAllText(Path.Combine(folder, "Jardines", "backups", "old.json"), "backup");
+            File.WriteAllText(Path.Combine(folder, "huma.log"), "errors");
+            SettingsTransfer.Export(file);
+            using (var zip = ZipFile.OpenRead(file))
+                Assert.DoesNotContain(zip.Entries, e => e.Name == "huma.log"); // the log isn't a setting
+
+            File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":2}");
+            File.WriteAllText(Path.Combine(folder, "theme.json"), "made after");
+            Assert.True(SettingsTransfer.IsSettingsFile(file));
+            SettingsTransfer.Stage(file);
+            Assert.True(SettingsTransfer.ApplyPending());
+
+            Assert.Equal("{\"a\":1}", File.ReadAllText(Path.Combine(folder, "huma.json")));
+            Assert.Equal("backup", File.ReadAllText(Path.Combine(folder, "Jardines", "backups", "old.json")));
+            Assert.False(File.Exists(Path.Combine(folder, "theme.json"))); // replaced, not merged
+            Assert.True(File.Exists(Path.Combine(folder, "huma.log"))); // the log stays
+            Assert.False(File.Exists(Path.Combine(folder, "pending-import.humasettings")));
+            Assert.False(SettingsTransfer.ApplyPending()); // once only
+        }
+        finally
+        {
+            SettingsTransfer.Folder = before;
+            HumaPaths.DeleteFolder(folder);
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void A_file_that_would_write_outside_HUMAs_folder_or_isnt_HUMAs_is_refused()
+    {
+        var folder = NewFolder();
+        Directory.CreateDirectory(folder);
+        var evil = Path.Combine(folder, "evil.humasettings");
+        var other = Path.Combine(folder, "other.humasettings");
+        var text = Path.Combine(folder, "text.humasettings");
+        try
+        {
+            using (var zip = ZipFile.Open(evil, ZipArchiveMode.Create))
+            {
+                zip.CreateEntry("huma.json");
+                zip.CreateEntry("../outside.txt");
+            }
+            using (var zip = ZipFile.Open(other, ZipArchiveMode.Create)) zip.CreateEntry("notes.txt");
+            File.WriteAllText(text, "not a zip");
+            Assert.False(SettingsTransfer.IsSettingsFile(evil));
+            Assert.False(SettingsTransfer.IsSettingsFile(other));
+            Assert.False(SettingsTransfer.IsSettingsFile(text));
+        }
+        finally
+        {
+            HumaPaths.DeleteFolder(folder);
+        }
+    }
+
+    [Fact]
+    public void Deleting_a_folder_takes_read_only_files_too()
+    {
+        var folder = NewFolder();
+        Directory.CreateDirectory(Path.Combine(folder, "sub"));
+        var file = Path.Combine(folder, "sub", "locked.json");
+        File.WriteAllText(file, "x");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        HumaPaths.DeleteFolder(folder);
+        Assert.False(Directory.Exists(folder));
+    }
+}
