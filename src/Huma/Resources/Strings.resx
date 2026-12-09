@@ -203,4 +203,31 @@
   <data name="WidgetNoRecent" xml:space="preserve"><value>No files opened lately.</value></data>
   <data name="WidgetFolderEmpty" xml:space="preserve"><value>The folder is empty (or gone).</value></data>
   <data name="WidgetOpenFolder" xml:space="preserve"><value>Open the folder</value></data>
+  <data name="WidgetWeatherChoose" xml:space="preserve"><value>Choose a place…</value></data>
+  <data name="WidgetWeatherPick" xml:space="preserve"><value>Choose a place to see its weather</value></data>
+  <data name="WidgetWeatherAbout" xml:space="preserve"><value>The weather comes from Open-Meteo, without an account. Only the name you search for, and then the place's position, are sent: nothing else about you or this PC.</value></data>
+  <data name="WidgetWeatherSearch" xml:space="preserve"><value>A town or city</value></data>
+  <data name="WidgetWeatherFind" xml:space="preserve"><value>Search</value></data>
+  <data name="WidgetWeatherSearching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="WidgetWeatherNoPlaces" xml:space="preserve"><value>No place by that name.</value></data>
+  <data name="WidgetWeatherFailed" xml:space="preserve"><value>Couldn't get the weather. It's tried again in a few minutes.</value></data>
+  <data name="WidgetWeatherLoading" xml:space="preserve"><value>Getting the weather…</value></data>
+  <data name="WidgetWeatherFeels" xml:space="preserve"><value>Feels like {0}</value></data>
+  <data name="WidgetWeatherWind" xml:space="preserve"><value>Wind {0}</value></data>
+  <data name="WidgetWeatherHumidity" xml:space="preserve"><value>Humidity {0}</value></data>
+  <data name="WidgetWeatherUpdated" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="WidgetWeatherFahrenheit" xml:space="preserve"><value>Fahrenheit</value></data>
+  <data name="WidgetWeatherForget" xml:space="preserve"><value>Forget the place</value></data>
+  <data name="WidgetWeatherCredit" xml:space="preserve"><value>Weather data by Open-Meteo.com</value></data>
+  <data name="WeatherClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="WeatherMostlyClear" xml:space="preserve"><value>Mostly clear</value></data>
+  <data name="WeatherPartlyCloudy" xml:space="preserve"><value>Partly cloudy</value></data>
+  <data name="WeatherCloudy" xml:space="preserve"><value>Cloudy</value></data>
+  <data name="WeatherFog" xml:space="preserve"><value>Fog</value></data>
+  <data name="WeatherDrizzle" xml:space="preserve"><value>Drizzle</value></data>
+  <data name="WeatherRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="WeatherFreezingRain" xml:space="preserve"><value>Freezing rain</value></data>
+  <data name="WeatherShowers" xml:space="preserve"><value>Showers</value></data>
+  <data name="WeatherSnow" xml:space="preserve"><value>Snow</value></data>
+  <data name="WeatherStorm" xml:space="preserve"><value>Thunderstorm</value></data>
 </root>

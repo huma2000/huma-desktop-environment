@@ -203,4 +203,31 @@
   <data name="WidgetNoRecent" xml:space="preserve"><value>No se ha abierto ningún archivo últimamente.</value></data>
   <data name="WidgetFolderEmpty" xml:space="preserve"><value>La carpeta está vacía (o ya no existe).</value></data>
   <data name="WidgetOpenFolder" xml:space="preserve"><value>Abrir la carpeta</value></data>
+  <data name="WidgetWeatherChoose" xml:space="preserve"><value>Elegir un lugar…</value></data>
+  <data name="WidgetWeatherPick" xml:space="preserve"><value>Elige un lugar para ver su tiempo</value></data>
+  <data name="WidgetWeatherAbout" xml:space="preserve"><value>El tiempo viene de Open-Meteo, sin cuenta. Solo se envía el nombre que buscas y, después, la posición del lugar: nada más sobre ti ni sobre este PC.</value></data>
+  <data name="WidgetWeatherSearch" xml:space="preserve"><value>Una ciudad o un pueblo</value></data>
+  <data name="WidgetWeatherFind" xml:space="preserve"><value>Buscar</value></data>
+  <data name="WidgetWeatherSearching" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="WidgetWeatherNoPlaces" xml:space="preserve"><value>No hay ningún lugar con ese nombre.</value></data>
+  <data name="WidgetWeatherFailed" xml:space="preserve"><value>No se pudo obtener el tiempo. Se vuelve a intentar en unos minutos.</value></data>
+  <data name="WidgetWeatherLoading" xml:space="preserve"><value>Obteniendo el tiempo…</value></data>
+  <data name="WidgetWeatherFeels" xml:space="preserve"><value>Sensación de {0}</value></data>
+  <data name="WidgetWeatherWind" xml:space="preserve"><value>Viento {0}</value></data>
+  <data name="WidgetWeatherHumidity" xml:space="preserve"><value>Humedad {0}</value></data>
+  <data name="WidgetWeatherUpdated" xml:space="preserve"><value>A las {0}</value></data>
+  <data name="WidgetWeatherFahrenheit" xml:space="preserve"><value>Fahrenheit</value></data>
+  <data name="WidgetWeatherForget" xml:space="preserve"><value>Olvidar el lugar</value></data>
+  <data name="WidgetWeatherCredit" xml:space="preserve"><value>Datos meteorológicos de Open-Meteo.com</value></data>
+  <data name="WeatherClear" xml:space="preserve"><value>Despejado</value></data>
+  <data name="WeatherMostlyClear" xml:space="preserve"><value>Casi despejado</value></data>
+  <data name="WeatherPartlyCloudy" xml:space="preserve"><value>Parcialmente nublado</value></data>
+  <data name="WeatherCloudy" xml:space="preserve"><value>Nublado</value></data>
+  <data name="WeatherFog" xml:space="preserve"><value>Niebla</value></data>
+  <data name="WeatherDrizzle" xml:space="preserve"><value>Llovizna</value></data>
+  <data name="WeatherRain" xml:space="preserve"><value>Lluvia</value></data>
+  <data name="WeatherFreezingRain" xml:space="preserve"><value>Lluvia helada</value></data>
+  <data name="WeatherShowers" xml:space="preserve"><value>Chubascos</value></data>
+  <data name="WeatherSnow" xml:space="preserve"><value>Nieve</value></data>
+  <data name="WeatherStorm" xml:space="preserve"><value>Tormenta</value></data>
 </root>

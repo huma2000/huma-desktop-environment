@@ -166,4 +166,47 @@ public class WidgetTests
             Directory.Delete(folder, true);
         }
     }
+
+    [Fact]
+    public void Only_the_rounded_position_and_the_units_go_to_the_weather_service()
+    {
+        var url = WeatherService.ForecastUrl(51.508530, -0.125740, false);
+        Assert.StartsWith("https://api.open-meteo.com/v1/forecast?latitude=51.51&longitude=-0.13&", url);
+        Assert.DoesNotContain("fahrenheit", url);
+        Assert.EndsWith("&temperature_unit=fahrenheit&wind_speed_unit=mph", WeatherService.ForecastUrl(40.7, -74, true));
+        Assert.Equal("https://geocoding-api.open-meteo.com/v1/search?name=S%C3%A3o%20Paulo&count=8&language=es&format=json", WeatherService.PlacesUrl(" São Paulo ", "es"));
+    }
+
+    [Fact]
+    public void Places_and_forecasts_read_from_the_service()
+    {
+        var places = WeatherService.ParsePlaces("""
+            {"results":[{"name":"London","latitude":51.5,"longitude":-0.12,"country":"United Kingdom","admin1":"England"},
+                        {"name":"London","latitude":42.98,"longitude":-81.23,"country":"Canada"},{"latitude":1,"longitude":2}]}
+            """);
+        Assert.Equal(new[] { "England, United Kingdom", "Canada" }, places.Select(p => p.Detail));
+        Assert.Empty(WeatherService.ParsePlaces("""{"generationtime_ms":0.2}"""));
+
+        var report = WeatherService.ParseForecast("""
+            {"current":{"time":"2026-12-09T20:30","temperature_2m":-0.4,"apparent_temperature":-3.6,"relative_humidity_2m":83,"weather_code":3,"is_day":0,"wind_speed_10m":12.6},
+             "daily":{"time":["2026-12-09","2026-12-10","2026-12-11"],"weather_code":[51,null,71],"temperature_2m_max":[12.3,12.4,8.8],"temperature_2m_min":[9.8,8.8,3.4]}}
+            """);
+        Assert.Equal("0°", WeatherService.Degrees(report.Temperature)); // never "-0°"
+        Assert.Equal("-4°", WeatherService.Degrees(report.FeelsLike));
+        Assert.False(report.Day);
+        Assert.Equal(new[] { new DateOnly(2026, 12, 9), new DateOnly(2026, 12, 11) }, report.Days.Select(d => d.Date)); // no figures: left out
+    }
+
+    [Theory]
+    [InlineData(0, true, "WeatherClear")]
+    [InlineData(2, false, "WeatherPartlyCloudy")]
+    [InlineData(48, true, "WeatherFog")]
+    [InlineData(55, true, "WeatherDrizzle")]
+    [InlineData(66, true, "WeatherFreezingRain")]
+    [InlineData(63, true, "WeatherRain")]
+    [InlineData(86, true, "WeatherSnow")]
+    [InlineData(81, true, "WeatherShowers")]
+    [InlineData(99, true, "WeatherStorm")]
+    [InlineData(42, true, "WeatherCloudy")]
+    public void Weather_codes_read_as_words(int code, bool day, string key) => Assert.Equal(key, WeatherService.Condition(code, day).Key);
 }

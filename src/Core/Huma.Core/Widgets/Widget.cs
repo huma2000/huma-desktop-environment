@@ -69,6 +69,7 @@ public abstract class Widget : Border
         WidgetKind.Note => new NoteWidget(settings, look),
         WidgetKind.Timer => new TimerWidget(settings, look),
         WidgetKind.Files => new FilesWidget(settings, look),
+        WidgetKind.Weather => new WeatherWidget(settings, look),
         _ => new MeterWidget(settings, look),
     };
 
@@ -79,7 +80,7 @@ public abstract class Widget : Border
     public static readonly WidgetKind[] Kinds =
         {
             WidgetKind.Clock, WidgetKind.Volume, WidgetKind.Network, WidgetKind.Battery, WidgetKind.Cpu, WidgetKind.Memory, WidgetKind.Disk,
-            WidgetKind.Note, WidgetKind.Timer, WidgetKind.Files,
+            WidgetKind.Note, WidgetKind.Timer, WidgetKind.Files, WidgetKind.Weather,
         };
 
     // ------------------------------------------------------------ pieces for faces and flyouts
