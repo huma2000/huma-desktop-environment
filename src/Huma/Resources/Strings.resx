@@ -208,6 +208,18 @@
   <data name="WidgetNext" xml:space="preserve"><value>Next</value></data>
   <data name="WidgetPlay" xml:space="preserve"><value>Play</value></data>
   <data name="WidgetOpenApp" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Show a calendar's events…</value></data>
+  <data name="WidgetCalendarAsk" xml:space="preserve"><value>The calendar's address in iCal format (.ics), or the path of an .ics file. In Google Calendar it's the secret address in the calendar's settings; in Outlook, publish the calendar and copy its ICS link. HUMA reads it every half hour and sends it nowhere.</value></data>
+  <data name="WidgetCalendarBad" xml:space="preserve"><value>That isn't a web address (https or webcal) or an .ics file that's there.</value></data>
+  <data name="WidgetCalendarForget" xml:space="preserve"><value>Stop showing the events</value></data>
+  <data name="WidgetCalendarNone" xml:space="preserve"><value>Nothing in the next two weeks.</value></data>
+  <data name="WidgetCalendarNoFeed" xml:space="preserve"><value>Events from a calendar you publish (Google, Outlook, iCloud…) show here.</value></data>
+  <data name="WidgetCalendarFailed" xml:space="preserve"><value>Couldn't read the calendar. It's tried again in a few minutes.</value></data>
+  <data name="WidgetCalendarLoading" xml:space="preserve"><value>Reading the calendar…</value></data>
+  <data name="WidgetCalendarAllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="WidgetCalendarNow" xml:space="preserve"><value>Now</value></data>
+  <data name="WidgetCalendarToday" xml:space="preserve"><value>Today</value></data>
+  <data name="WidgetCalendarTomorrow" xml:space="preserve"><value>Tomorrow</value></data>
   <data name="WidgetWeatherChoose" xml:space="preserve"><value>Choose a place…</value></data>
   <data name="WidgetWeatherPick" xml:space="preserve"><value>Choose a place to see its weather</value></data>
   <data name="WidgetWeatherAbout" xml:space="preserve"><value>The weather comes from Open-Meteo, without an account. Only the name you search for, and then the place's position, are sent: nothing else about you or this PC.</value></data>

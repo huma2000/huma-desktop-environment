@@ -208,6 +208,18 @@
   <data name="WidgetNext" xml:space="preserve"><value>Siguiente</value></data>
   <data name="WidgetPlay" xml:space="preserve"><value>Reproducir</value></data>
   <data name="WidgetOpenApp" xml:space="preserve"><value>Abrir {0}</value></data>
+  <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Mostrar los eventos de un calendario…</value></data>
+  <data name="WidgetCalendarAsk" xml:space="preserve"><value>La dirección del calendario en formato iCal (.ics), o la ruta de un archivo .ics. En Google Calendar es la dirección secreta de la configuración del calendario; en Outlook, publica el calendario y copia su vínculo ICS. HUMA la lee cada media hora y no la envía a ningún sitio.</value></data>
+  <data name="WidgetCalendarBad" xml:space="preserve"><value>Eso no es una dirección web (https o webcal) ni un archivo .ics que exista.</value></data>
+  <data name="WidgetCalendarForget" xml:space="preserve"><value>Dejar de mostrar los eventos</value></data>
+  <data name="WidgetCalendarNone" xml:space="preserve"><value>Nada en las próximas dos semanas.</value></data>
+  <data name="WidgetCalendarNoFeed" xml:space="preserve"><value>Aquí se muestran los eventos de un calendario que publiques (Google, Outlook, iCloud…).</value></data>
+  <data name="WidgetCalendarFailed" xml:space="preserve"><value>No se pudo leer el calendario. Se vuelve a intentar en unos minutos.</value></data>
+  <data name="WidgetCalendarLoading" xml:space="preserve"><value>Leyendo el calendario…</value></data>
+  <data name="WidgetCalendarAllDay" xml:space="preserve"><value>Todo el día</value></data>
+  <data name="WidgetCalendarNow" xml:space="preserve"><value>Ahora</value></data>
+  <data name="WidgetCalendarToday" xml:space="preserve"><value>Hoy</value></data>
+  <data name="WidgetCalendarTomorrow" xml:space="preserve"><value>Mañana</value></data>
   <data name="WidgetWeatherChoose" xml:space="preserve"><value>Elegir un lugar…</value></data>
   <data name="WidgetWeatherPick" xml:space="preserve"><value>Elige un lugar para ver su tiempo</value></data>
   <data name="WidgetWeatherAbout" xml:space="preserve"><value>El tiempo viene de Open-Meteo, sin cuenta. Solo se envía el nombre que buscas y, después, la posición del lugar: nada más sobre ti ni sobre este PC.</value></data>
