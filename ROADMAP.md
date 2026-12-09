@@ -512,7 +512,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   tray, which kept every icon)
 - [x] Programs asking where their icon is (`Shell_NotifyIconGetRect`) get its place on the dock
 
-### v0.24: system widgets
+### v0.24: system widgets (done in v0.24.0)
 - [x] A small widget framework: widgets live in a dock, in a garden (widget gardens), or on their
   own on the desktop
 - [x] One shared clock tick, updates only while visible, paused while a full-screen app or game runs

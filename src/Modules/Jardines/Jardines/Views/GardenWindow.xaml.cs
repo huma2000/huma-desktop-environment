@@ -675,7 +675,9 @@ public partial class GardenWindow : Window
         }
         else
         {
-            Root.Background = null;
+            // Widget gardens: the backdrop paints them too, but there are no real icons to reach
+            // through them; alpha 1 (invisible) keeps their empty room clickable (their menu).
+            Root.Background = IsWidgets ? new SolidColorBrush(Color.FromArgb(1, c.R, c.G, c.B)) : null;
         }
         // The title band: automatic (a little stronger than the body) or the garden's own setting.
         // Never fully 0: a layered window lets clicks through fully transparent pixels, and the

@@ -305,7 +305,7 @@ public class ConfigModelTests
         var back = System.Text.Json.JsonSerializer.Deserialize<GardenModel>(json)!;
         Assert.Equal(GardenKind.Widgets, back.Kind);
         Assert.Equal(new[] { Huma.Core.Widgets.WidgetKind.Volume, Huma.Core.Widgets.WidgetKind.Clock }, back.Widgets!.Select(w => w.Kind));
-        Assert.True(back.Widgets[1].Seconds);
+        Assert.True(back.Widgets![1].Seconds);
         Assert.DoesNotContain("\"Widgets\"", System.Text.Json.JsonSerializer.Serialize(standard)); // other gardens write none
     }
 }
