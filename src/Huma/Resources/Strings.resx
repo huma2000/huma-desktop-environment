@@ -42,8 +42,11 @@
   <data name="HumaCornerMenu" xml:space="preserve"><value>Menus, flyouts, popups</value></data>
   <data name="HumaCornerSurface" xml:space="preserve"><value>Docks and desktop widgets</value></data>
   <data name="HumaCornerGarden" xml:space="preserve"><value>Gardens</value></data>
-  <data name="HumaEdgesHeading" xml:space="preserve"><value>Edges and titles</value></data>
+  <data name="HumaEdgesHeading" xml:space="preserve"><value>Controls, edges and titles</value></data>
   <data name="HumaEdgesHint" xml:space="preserve"><value>For menus, buttons and boxes, and for the docks, desktop widgets and gardens set to Automatic.</value></data>
+  <data name="HumaDecor" xml:space="preserve"><value>Controls and menus</value></data>
+  <data name="HumaDecorModern" xml:space="preserve"><value>Modern (HUMA's own)</value></data>
+  <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS and Haiku</value></data>
   <data name="HumaBevel" xml:space="preserve"><value>Bevelled edges: panels and buttons raised, boxes sunk</value></data>
   <data name="HumaTitleTabs" xml:space="preserve"><value>Garden titles as tabs, as wide as the title</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>

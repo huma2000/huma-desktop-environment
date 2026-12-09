@@ -168,6 +168,39 @@ public static class Theme
     /// <summary>Edges are bevelled (raised and sunk) in this theme.</summary>
     public static bool Bevelled => _spec.Bevel;
 
+    /// <summary>How controls, menus and HUMA's window frames are drawn.</summary>
+    public static ThemeDecor Decor => _spec.Decor;
+
+    /// <summary>
+    /// A Haiku tint of <paramref name="c"/>: below 1 towards white (0 is white), above 1 towards
+    /// black (2 is black), as Haiku's tint_color does.
+    /// </summary>
+    public static Color Tint(Color c, double tint)
+    {
+        static byte Lighter(byte x, double t) => (byte)Math.Round(255 - (255 - x) * t);
+        static byte Darker(byte x, double t) => (byte)Math.Round(x * (2 - t));
+        return tint < 1
+            ? System.Windows.Media.Color.FromArgb(c.A, Lighter(c.R, tint), Lighter(c.G, tint), Lighter(c.B, tint))
+            : System.Windows.Media.Color.FromArgb(c.A, Darker(c.R, tint), Darker(c.G, tint), Darker(c.B, tint));
+    }
+
+    /// <summary>Haiku's tints, by name.</summary>
+    public const double LightenMax = 0, Lighten2 = 0.385, Lighten1 = 0.59, Darken1 = 1.147, Darken2 = 1.295, Darken3 = 1.407, Darken4 = 1.555;
+
+    private static ResourceDictionary? _decor;
+    private static ThemeDecor? _decorShown;
+
+    /// <summary>The decor's control templates, in the application's resources.</summary>
+    private static void ShowDecor(ResourceDictionary res)
+    {
+        if (_decorShown == _spec.Decor && _decor is not null && res.MergedDictionaries.Contains(_decor)) return;
+        var next = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Huma.Core;component/Themes/Decor.{_spec.Decor}.xaml") };
+        if (_decor is not null) res.MergedDictionaries.Remove(_decor);
+        res.MergedDictionaries.Add(next);
+        _decor = next;
+        _decorShown = _spec.Decor;
+    }
+
     /// <summary>Gardens following the theme wear their title as a tab.</summary>
     public static bool TitleTabs => _spec.TitleTabs;
 
@@ -181,6 +214,12 @@ public static class Theme
         var light = Color(ThemeColor.BevelLight);
         var shadow = Color(ThemeColor.BevelShadow);
         var (first, second) = sunken ? (shadow, light) : (light, shadow);
+        return Split(first, second);
+    }
+
+    /// <summary>An edge in <paramref name="first"/> on the top and left and <paramref name="second"/> on the bottom and right.</summary>
+    public static Brush Split(Color first, Color second)
+    {
         // Two triangles of a unit square, stretched to the border's box: the split stays on its
         // corners whatever its shape (a gradient's wouldn't: it's square to the box's real diagonal).
         var brush = new DrawingBrush(new DrawingGroup
@@ -287,6 +326,17 @@ public static class Theme
             res["Huma.MenuBorder"] = Edge();
             res["Huma.SurfaceBorder"] = Edge();
         }
+        // Shades of the menus' grey, for decors that draw raised and etched edges (Haiku's tints).
+        var panel = Color(ThemeColor.Menu);
+        foreach (var (name, tint) in new[] { ("LightenMax", LightenMax), ("Lighten2", Lighten2), ("Lighten1", Lighten1), ("Darken1", Darken1), ("Darken2", Darken2), ("Darken3", Darken3), ("Darken4", Darken4) })
+            res["Huma.Shade." + name] = Frozen(Tint(panel, tint));
+        res["Huma.ButtonFace"] = Gradient(Tint(panel, Lighten1), Tint(panel, 1.02));
+        res["Huma.ButtonFacePressed"] = Gradient(Tint(panel, Darken1), Tint(panel, 1.05));
+        res["Huma.TitleTabFace"] = Gradient(Tint(Color(ThemeColor.TitleTab), 0.1925), Color(ThemeColor.TitleTab));
+        res["Huma.EdgeRaised"] = Split(Tint(panel, LightenMax), Tint(panel, Darken2));
+        res["Huma.EdgeSunken"] = Split(Tint(panel, Darken1), Tint(panel, LightenMax));
+        res["Huma.EdgeSunkenInner"] = Split(Tint(panel, Darken4), panel);
+        ShowDecor(res);
         res["Huma.FontFamily"] = Font;
         res["Huma.FontSize"] = _spec.FontSize;
         res["Huma.SettingsFontSize"] = Scaled(13);
@@ -300,6 +350,14 @@ public static class Theme
         res["Huma.CornerSmall"] = new CornerRadius(_spec.Corners.Small);
         res["Huma.CornerMenu"] = new CornerRadius(_spec.Corners.Menu);
         res["Huma.CornerPopup"] = new CornerRadius(_spec.Corners.Menu + 4);
+    }
+
+    /// <summary>From <paramref name="top"/> down to <paramref name="bottom"/>.</summary>
+    public static LinearGradientBrush Gradient(Color top, Color bottom)
+    {
+        var b = new LinearGradientBrush(top, bottom, 90);
+        b.Freeze();
+        return b;
     }
 
     private static SolidColorBrush Frozen(Color c)

@@ -55,6 +55,16 @@ public enum ThemeColor
 }
 
 /// <summary>Where the accent colour comes from.</summary>
+/// <summary>How controls, menus and HUMA's own window frames are drawn.</summary>
+public enum ThemeDecor
+{
+    /// <summary>HUMA's own: flat, rounded as the corners say.</summary>
+    Modern,
+
+    /// <summary>After BeOS and Haiku: raised grey buttons, etched menus, yellow window tabs.</summary>
+    Haiku,
+}
+
 public enum ThemeAccent
 {
     /// <summary>The theme's own (its <see cref="ThemeColor.Accent"/>).</summary>
@@ -122,6 +132,9 @@ public sealed class ThemeSpec
     /// <summary>Gardens following the theme wear their title as a tab as wide as it, on top of the garden.</summary>
     public bool TitleTabs { get; set; }
 
+    /// <summary>How controls, menus and HUMA's window frames are drawn.</summary>
+    public ThemeDecor Decor { get; set; }
+
     /// <summary>Colours for the light look (#RRGGBB or #AARRGGBB); those left out are the HUMA preset's.</summary>
     public Dictionary<ThemeColor, string> Light { get; set; } = new();
 
@@ -151,7 +164,7 @@ public sealed class ThemeSpec
     public ThemeSpec Copy() => new()
     {
         Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
-        Bevel = Bevel, TitleTabs = TitleTabs,
+        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor,
         Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
     };
 
@@ -166,6 +179,7 @@ public sealed class ThemeSpec
         Corners.Menu = Clamp(Corners.Menu, 0, 16, 6);
         Corners.Surface = Clamp(Corners.Surface, 0, 32, 10);
         Corners.Garden = Clamp(Corners.Garden, 0, 24, 8);
+        if (!Enum.IsDefined(Decor)) Decor = ThemeDecor.Modern;
         Light = Clean(Light);
         Dark = Clean(Dark);
         return this;
@@ -301,13 +315,13 @@ public static class ThemePresets
         ("ThemePresetBeOS", () => new ThemeSpec
         {
             // After BeOS: grey panels raised in bevels, square corners, and the yellow title tab.
-            Name = "BeOS style", Mode = AppTheme.Light, Font = "Arial", Bevel = true, TitleTabs = true,
+            Name = "BeOS style", Mode = AppTheme.Light, Font = "Arial", Bevel = true, TitleTabs = true, Decor = ThemeDecor.Haiku,
             Corners = new ThemeCorners { Small = 0, Menu = 0, Surface = 0, Garden = 0 },
             Light =
             {
                 [ThemeColor.Surface] = "#D8D8D8", [ThemeColor.SurfaceBorder] = "#8C8C8C", [ThemeColor.Menu] = "#D8D8D8",
                 [ThemeColor.MenuBorder] = "#6C6C6C", [ThemeColor.Text] = "#000000", [ThemeColor.Hint] = "#7A7A7A",
-                [ThemeColor.Highlight] = "#A8A8A8", [ThemeColor.Separator] = "#989898", [ThemeColor.Dialog] = "#D8D8D8",
+                [ThemeColor.Highlight] = "#999999", [ThemeColor.Separator] = "#989898", [ThemeColor.Dialog] = "#D8D8D8",
                 [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#336698", [ThemeColor.AccentText] = "#FFFFFF",
                 [ThemeColor.Attention] = "#E89A00", [ThemeColor.Error] = "#CC0000",
                 [ThemeColor.BevelLight] = "#FFFFFF", [ThemeColor.BevelShadow] = "#8C8C8C",
