@@ -23,6 +23,8 @@ internal sealed class DockManager : IDisposable
     private bool _reportsPending;
     private readonly RunningApps _running = new();
     private bool _runningPending;
+    /// <summary>Hides Windows' taskbar where a dock asks; made the first time one does.</summary>
+    private TaskbarHider? _taskbar;
 
     public DockManager(DocksStore store)
     {
@@ -49,7 +51,30 @@ internal sealed class DockManager : IDisposable
         var ui = Application.Current?.Dispatcher;
         if (ui is not null) _desktopsWatcher = new VirtualDesktops.Watcher(() => ui.InvokeAsync(OnVirtualDesktopsChanged));
         FollowWindows();
+        FollowTaskbar();
     }
+
+    // ------------------------------------------------------------ Windows' taskbar
+
+    /// <summary>Windows' taskbar hidden on the screens of the shown docks that ask for it, and back on the others.</summary>
+    private void FollowTaskbar()
+    {
+        var setup = DisplaySetup.Current();
+        var screens = Config.Docks
+            .Where(d => d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
+            .Select(d => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device)
+            .ToList();
+        if (screens.Count == 0 && _taskbar is null) return;
+        if (_taskbar is null)
+        {
+            _taskbar = new TaskbarHider();
+            _taskbar.WorkAreaChanged += PlaceAll;
+        }
+        _taskbar.Want(screens);
+    }
+
+    /// <summary>How far a dock at <paramref name="edge"/> of <paramref name="device"/> moves out over the hidden taskbar's band.</summary>
+    public int TaskbarOffset(string device, DockEdge edge) => _taskbar?.Offset(device, edge) ?? 0;
 
     private void Show(DockSettings dock)
     {
@@ -74,6 +99,7 @@ internal sealed class DockManager : IDisposable
             if (_windows.TryGetValue(dock.Id, out var window)) window.SetShown(ShowsNow(dock));
         foreach (var widget in Config.DesktopWidgets)
             if (_widgetWindows.TryGetValue(widget.Id, out var window)) window.SetShown(ShowsNow(widget.Pages, widget.VirtualDesktops));
+        FollowTaskbar();
     }
 
     // ------------------------------------------------------------ widgets on the desktop
@@ -197,6 +223,7 @@ internal sealed class DockManager : IDisposable
         if (_windows.Remove(dock.Id, out var window)) window.Close();
         Config.Docks.Remove(dock);
         Save();
+        FollowTaskbar();
         DocksChanged?.Invoke();
     }
 
@@ -205,6 +232,7 @@ internal sealed class DockManager : IDisposable
     {
         Save();
         FollowWindows();
+        FollowTaskbar(); // its screen, or whether it hides the taskbar, may have changed
         if (_windows.TryGetValue(dock.Id, out var window)) window.Refresh();
     }
 
@@ -771,7 +799,11 @@ internal sealed class DockManager : IDisposable
     private void Save() => _store.Save(Config);
 
     private void OnDisplayChanged(object? sender, EventArgs e) =>
-        Application.Current?.Dispatcher.InvokeAsync(PlaceAll);
+        Application.Current?.Dispatcher.InvokeAsync(() =>
+        {
+            FollowTaskbar(); // a dock's screen may have come or gone
+            PlaceAll();
+        });
 
     private void OnSystemParameterChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -805,6 +837,8 @@ internal sealed class DockManager : IDisposable
         _reports = null;
         _tray?.Dispose();
         _tray = null;
+        _taskbar?.Dispose(); // the taskbar back before the docks go
+        _taskbar = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
         foreach (var window in _widgetWindows.Values) window.Close();

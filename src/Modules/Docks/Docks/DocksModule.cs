@@ -17,8 +17,20 @@ public sealed class DocksModule : IHumaModule
 
     public string Id => "docks";
 
+    public int? RunWithoutUi(string[] args)
+    {
+        if (!args.Contains(TaskbarHider.WatchdogArgument)) return null;
+        TaskbarHider.RunWatchdog(args);
+        return 0;
+    }
+
+    public void AfterExit() => TaskbarHider.Recover();
+
+    public void Uninstall() => TaskbarHider.Recover();
+
     public void Start(HumaContext context)
     {
+        TaskbarHider.Recover(); // HUMA ended before without giving it back (and its watchdog couldn't)
         _manager = new DockManager(new DocksStore());
         _manager.Start();
     }

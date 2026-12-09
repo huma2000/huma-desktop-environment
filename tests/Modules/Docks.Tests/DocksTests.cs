@@ -776,3 +776,36 @@ public class TrayTests
         }
     }
 }
+
+public class TaskbarHiderTests
+{
+    private static RECT R(int l, int t, int r, int b) => new() { Left = l, Top = t, Right = r, Bottom = b };
+
+    [Fact]
+    public void A_hidden_taskbar_gives_its_band_to_windows_and_takes_it_back()
+    {
+        var bounds = R(3440, 0, 5360, 1080);
+        var bar = R(3440, 1032, 5360, 1080);
+        Assert.Equal(DockEdge.Bottom, TaskbarHider.EdgeOf(bar, bounds));
+        Assert.Equal(DockEdge.Left, TaskbarHider.EdgeOf(R(3440, 0, 3488, 1080), bounds));
+        Assert.Equal(DockEdge.Top, TaskbarHider.EdgeOf(R(3440, 0, 5360, 48), bounds));
+
+        // Explorer's area stops at the taskbar: widened over it; a dock reserving above it keeps its share.
+        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1032), bounds, bar, DockEdge.Bottom));
+        Assert.Equal(R(3440, 0, 5360, 1022), TaskbarHider.Widen(R(3440, 0, 5360, 974), bounds, bar, DockEdge.Bottom));
+        // Already widened (or the taskbar isn't in it): left as it is.
+        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1080), bounds, bar, DockEdge.Bottom));
+
+        Assert.Equal(R(3440, 0, 5360, 1032), TaskbarHider.Narrow(R(3440, 0, 5360, 1080), bar, DockEdge.Bottom));
+        Assert.Equal(R(3440, 0, 5360, 1022), TaskbarHider.Narrow(R(3440, 0, 5360, 1022), bar, DockEdge.Bottom));
+    }
+
+    [Fact]
+    public void A_reserving_dock_moves_over_the_hidden_taskbar_to_the_edge()
+    {
+        var band = R(4000, 974, 4400, 1032);
+        Assert.Equal(R(4000, 1022, 4400, 1080), Docks.Views.DockWindow.Shift(band, DockEdge.Bottom, 48));
+        Assert.Equal(R(52, 0, 110, 400), Docks.Views.DockWindow.Shift(R(100, 0, 158, 400), DockEdge.Left, 48));
+        Assert.Equal(band, Docks.Views.DockWindow.Shift(band, DockEdge.Bottom, 0));
+    }
+}

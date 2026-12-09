@@ -156,6 +156,9 @@ public sealed class DockSettings
     /// <summary>An app's windows on one button (true), or each window on its own (as the taskbar's "never combine").</summary>
     public bool CombineWindows { get; set; } = true;
 
+    /// <summary>Windows' taskbar is hidden on the dock's screen while the dock shows (off by default).</summary>
+    public bool HideTaskbar { get; set; }
+
     /// <summary>Sets of items (Apps, Games, Work…); the dock shows one at a time. Never empty.</summary>
     public List<DockTab> Tabs { get; set; } = new() { new DockTab() };
 

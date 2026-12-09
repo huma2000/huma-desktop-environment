@@ -199,7 +199,11 @@ internal sealed class DockWindow : Window
 
             NativeMethods.RECT r;
             if (_dock.Mode == DockMode.Reserve && (_appBar ??= new AppBar(_handle)).Reserve(monitor.Bounds, _dock.Edge, across) is { } band)
-                r = DockLayout.Place(band, _dock, along, across);
+            {
+                // Windows keeps the hidden taskbar's band out of app bars: the dock goes over it, to the edge
+                // (the band stays registered where Windows put it; the work area counts it right).
+                r = DockLayout.Place(Shift(band, _dock.Edge, _manager.TaskbarOffset(monitor.Device, _dock.Edge)), _dock, along, across);
+            }
             else
             {
                 _appBar?.Release();
@@ -237,6 +241,14 @@ internal sealed class DockWindow : Window
         {
             _placing = false;
         }
+    }
+
+    /// <summary><paramref name="band"/> moved <paramref name="by"/> pixels towards <paramref name="edge"/>.</summary>
+    internal static NativeMethods.RECT Shift(NativeMethods.RECT band, DockEdge edge, int by)
+    {
+        if (by == 0) return band;
+        var (dx, dy) = edge switch { DockEdge.Bottom => (0, by), DockEdge.Top => (0, -by), DockEdge.Left => (-by, 0), _ => (by, 0) };
+        return new NativeMethods.RECT { Left = band.Left + dx, Right = band.Right + dx, Top = band.Top + dy, Bottom = band.Bottom + dy };
     }
 
     /// <summary>Kept free at the ends of an edge the dock fills, in device-independent pixels.</summary>

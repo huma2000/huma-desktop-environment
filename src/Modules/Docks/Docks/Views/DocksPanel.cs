@@ -267,6 +267,19 @@ internal sealed class DocksPanel : ScrollViewer
         running.Children.Add(combine);
         section.Children.Add(Row("DockRunning", running));
 
+        var taskbar = new StackPanel();
+        var hideTaskbar = new CheckBox { Content = Loc.Get("DockHideTaskbar"), IsChecked = dock.HideTaskbar };
+        RoutedEventHandler hideTaskbarChanged = (_, _) =>
+        {
+            dock.HideTaskbar = hideTaskbar.IsChecked == true;
+            _manager.Changed(dock);
+        };
+        hideTaskbar.Checked += hideTaskbarChanged;
+        hideTaskbar.Unchecked += hideTaskbarChanged;
+        taskbar.Children.Add(hideTaskbar);
+        taskbar.Children.Add(new TextBlock { Text = Loc.Get("DockHideTaskbarHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        section.Children.Add(Row("DockTaskbar", taskbar));
+
         // Colors, as for gardens: a palette, or any color picked from the screen or typed.
         section.Children.Add(Row("DockBackground", ColorChoice(dock.Background, new[] { ("DockColorAuto", (string?)"auto") }, v =>
         {
