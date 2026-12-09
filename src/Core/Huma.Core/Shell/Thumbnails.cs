@@ -125,7 +125,7 @@ public static class Thumbnails
     /// The shell's 32-bit bitmap as a frozen WPF image. Its alpha is premultiplied; a picture without
     /// any (all zero, as JPEG thumbnails often come) is made opaque.
     /// </summary>
-    private static BitmapSource? FromHBitmap(IntPtr bitmap)
+    internal static BitmapSource? FromHBitmap(IntPtr bitmap)
     {
         if (GetObject(bitmap, Marshal.SizeOf<BITMAP>(), out var info) == 0 || info.bmWidth <= 0 || info.bmHeight == 0) return null;
         var width = info.bmWidth;
