@@ -2,9 +2,9 @@
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (a taskbar without Explorer, a radial menu, a Start menu). Its modules so far are
-**Jardines** (gardens on the desktop) and **Docks** (bars on the screen's edges); turn either off
-in Settings → *HUMA*.
+what's coming (a radial menu, more widgets, a desktop without Explorer). Its modules so far are
+**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges) and **Start** (a
+Start menu of the installed apps); turn any of them off in Settings → *HUMA*.
 
 ## Jardines
 
@@ -117,19 +117,36 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 
 | Feature | How to use it |
 |---|---|
-| **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator, a start button (it opens Windows' Start) or the taskbar's *Search*, *Task view*, *Widgets* and *Show desktop* buttons. Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. A dock longer than its edge shrinks its items to fit. |
+| **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator, a start button (it opens HUMA's Start, or Windows' while the Start module is off) or the taskbar's *Search*, *Task view*, *Widgets* and *Show desktop* buttons. Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. A dock longer than its edge shrinks its items to fit. |
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs along its side away from the screen's edge. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
 | **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both; one button per app, or one per window. As on the taskbar: Shift+click starts another window, Ctrl+Shift+click runs as administrator, Shift+right-click restores, minimizes or closes all of an app's windows, and something dragged onto an app's button brings its window forward to drop it there. An app's menu starts with its recent files, when it keeps them where Windows can read them. Settings → *Show programs' progress and badges* draws downloads' and copies' progress and apps' badges on their buttons (HUMA receives them in Explorer's place and passes them on to its taskbar). |
 | **Notification area** | Right-click a dock → *Add a taskbar button* → *Notification area*: programs' tray icons on the dock, in rows, with the rest behind an arrow (the overflow). Click, double-click, right-click and hover as on the taskbar (programs show their own menus and popups). As on Windows' taskbar, new icons start behind the arrow and you choose which are always shown: drag an icon from behind the arrow onto the dock (dragging onto the arrow opens it), drag it back to hide it, or along the dock to reorder. Shift+right-click an icon does the same and can hide it from docks altogether; Settings → *Docks* → *Notification area* lists them all. Explorer's taskbar keeps every icon too. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
-| **Instead of the taskbar** | Settings → *Docks* → a dock → *Windows taskbar* → *Hide it on this dock's screen* (off by default): while the dock shows, Windows' taskbar on that screen is hidden and its space goes to windows. Your taskbar settings don't change (not even auto-hide), and the taskbar comes back when HUMA stops, even if it's stopped abruptly or crashes. Meanwhile the taskbar's shortcuts go to the dock: **Win+1…Win+0** open or bring forward its apps (Shift: another window), **Win+T** puts the keyboard on its buttons (arrows, Enter, the menu key; Esc gives it back) and **Win+B** on its notification area. The Windows key alone still opens Windows' Start, and in programs run as administrator the shortcuts stay Windows'. Windows updates can change the taskbar: HUMA checks that hiding holds, and if it doesn't on a Windows build, it gives the taskbar back, says so, and tries again after the next update. |
+| **Instead of the taskbar** | Settings → *Docks* → a dock → *Windows taskbar* → *Hide it on this dock's screen* (off by default): while the dock shows, Windows' taskbar on that screen is hidden and its space goes to windows. Your taskbar settings don't change (not even auto-hide), and the taskbar comes back when HUMA stops, even if it's stopped abruptly or crashes. Meanwhile the taskbar's shortcuts go to the dock: **Win+1…Win+0** open or bring forward its apps (Shift: another window), **Win+T** puts the keyboard on its buttons (arrows, Enter, the menu key; Esc gives it back) and **Win+B** on its notification area. The Windows key alone opens HUMA's Start (see *Start* below), and in programs run as administrator the shortcuts stay Windows'. Windows updates can change the taskbar: HUMA checks that hiding holds, and if it doesn't on a Windows build, it gives the taskbar back, says so, and tries again after the next update. |
 | **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette, picked from anywhere on screen, or typed (#RRGGBB). *Automatic* follows light and dark; text stays readable on any color. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
 | **Widgets** | Right-click a dock → *Add a widget*: the **clock** (seconds, the date, other time zones; click it for the month and the other places' times), **volume** (the wheel over it turns it up or down; click it for the device sound goes to, its level and each app's level), **network** (the connection, the speeds if you like; click it for each adapter's use), **battery**, **processor** (click it for the last minute), **memory** and **disk** (active time, and each drive's space). Right-click a widget for its options. They update once a second only while they're shown, not at all while a game or video runs full screen, and once a minute in battery saver. |
 | **Widgets on the desktop** | Settings → *Docks* → *Widgets on the desktop* → *Add a widget*: a widget on its own, below windows. Drag it to move it (it keeps its place when the resolution changes); right-click it for its options, its size, more widgets next to it and where it shows. Widgets also go in gardens (*New widget garden*). |
 
 Docks are kept in `%APPDATA%\HUMA\Docks\docks.json`.
+
+## Start
+
+HUMA's own Start menu: the installed apps and nothing else (no pinned or recently used apps, no
+recommendations), a search, and the account and power buttons (Settings → *Start*).
+
+| Feature | How to use it |
+|---|---|
+| **Opening it** | The **Windows key** on its own (Win+key shortcuts still reach Windows; Settings → *Start* gives the key back to Windows' Start), a dock's **start button** (it opens beside the button, on any screen edge), or a **shortcut** of your own (Settings → *Start* → *Shortcut*). Esc, a click elsewhere or the same key or button closes it. |
+| **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
+| **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
+| **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
+| **Search** | Just type: apps first, then Windows' settings, your files (from Windows Search's index, in your own folders) and HUMA's actions. Enter opens the first result. |
+| **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HUMA's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
+| **Look and memory** | It follows HUMA's theme (Settings → *Appearance*) and has a size of its own (Settings → *Start*). It's made when it opens and let go when it closes, so it takes next to no memory while closed; *Keep Start ready while closed* opens it a little faster instead. |
+
+Its settings are kept in `%APPDATA%\HUMA\Start\start.json`.
 
 ## Install
 
@@ -196,6 +213,7 @@ every language always has the same keys:
 ```powershell
 python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
 python tools/make_resx.py src/Modules/Docks/Docks/Resources docks
+python tools/make_resx.py src/Modules/Start/Start/Resources start
 python tools/make_resx.py src/Huma/Resources host
 ```
 
@@ -228,7 +246,7 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
   ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
-  HumaAction.cs              actions (open, run, press keys, module commands) and running them
+  HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
   ActionEditor.cs            the action editor shared by the modules
   InputDialog.cs             asking for a line of text
   ConfirmDialog.cs           a yes/no question that comes to the front
@@ -236,6 +254,7 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   WindowTracker.cs           the open windows, filtered like the taskbar, and which ask for attention
   Shell/WindowApps.cs        a window's app (AppUserModelID), name and icon; activating, minimizing, closing
   Shell/WindowThumbnail.cs   live window pictures drawn by Windows (DWM thumbnails)
+  Shell/InstalledApps.cs     the installed apps (Windows' Apps folder), their Start menu folders and icons; shell folders
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -305,6 +324,17 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Views/WindowPreview.cs     previews of an app's open windows, and a window's own menu
   Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
   Views/DocksPanel.cs        its page in HUMA's settings window
+src/Modules/Start/Start/     the Start module: HUMA's Start menu, a library Huma.exe loads
+  StartModule.cs             starting and stopping it, its settings page
+  Models/StartSettings.cs    order, view, keys, size, the user's order and new apps (start.json)
+  Services/StartMenu.cs      opening and closing it: the command, the Windows key, the shortcut
+  Services/StartList.cs      headings, the user's order, new apps, search ranking (no interface)
+  Services/LoneWinKey.cs     the Windows key pressed on its own, without Windows' Start opening
+  Services/FileSearch.cs     files from Windows Search's index
+  Services/Power.cs          lock, sign out, switch user, sleep, hibernate, restart, shut down
+  Services/Account.cs        the user's name and account picture
+  Views/StartWindow.cs       the menu itself: list or grid, folders, search, account and power
+  Views/StartPanel.cs        its page in HUMA's settings window
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
@@ -320,6 +350,7 @@ tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core
   PowerToysTests.cs          v0.18: PowerToys' settings, Peek's arguments, palette links, the pipe
   PlacingAndMarkingTests.cs  v0.19: exact places, pictures, labels, schedules, desktops, new items
 tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items, look, pages, texts
+tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)

@@ -547,33 +547,37 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 ### v0.26: Start menu
 A list of the installed apps, and nothing else: no pinned apps, no recently used apps, no
 recommendations.
-- [ ] **The apps:** the classic programs and the packaged (Store) apps, read from Windows' Apps
+- [x] **The apps:** the classic programs and the packaged (Store) apps, read from Windows' Apps
   folder (`shell:AppsFolder`, through the shell libraries, without `explorer.exe`), with their own
-  icons. The Start menu's folders stay folders and open in place. An app installed since it was
-  last opened is marked *New*; one Windows is still installing is marked *Install*. An app's menu
-  has *Open file location* and *Uninstall*
-- [ ] **Two orders:**
+  icons. The Start menu's folders stay folders and open in place. An app installed since Start
+  last looked is marked *New* until it's opened. An app's menu has *Open file location* and
+  *Uninstall* (and *Run as administrator*)
+- [ ] **Install:** an app Windows is still installing, marked *Install*. The Apps folder doesn't
+  list apps before they're installed: this needs Windows' install queue (the Store's), which is
+  only reachable through WinRT, a large dependency for one marker; still to find a lighter way
+- [x] **Two orders:**
   - **Alphabetical:** an *All* heading, then a heading per letter (`#` for names starting with a
     number or symbol, then A to Z), each followed by its apps
   - **User defined:** the user's own order, arranged by dragging; newly installed apps are added at
     the end, marked *New*, until they are moved
-- [ ] **Two views**, chosen from a *View: List / Grid* menu at the top right:
-  - **List:** one app per row, its icon and name, with *New* or *Install* under the name
+- [x] **Two views**, chosen from a *View: List / Grid* menu at the top right:
+  - **List:** one app per row, its icon and name, with *New* under the name
   - **Grid:** icons in rows that fill the width, with the name under each (two lines at most, then
-    cut short with "…") and *New* or *Install* under it
-- [ ] **Search** as you type: apps first, then settings, files and actions (HUMA's own search; the
+    cut short with "…") and *New* under it
+- [x] **Search** as you type: apps first, then settings (Windows' own list of settings by task),
+  files (Windows Search's index, the user's own folders) and HUMA's actions (HUMA's own search; the
   Command Palette's results join in v0.29)
-- [ ] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
-  (with Windows' own confirmation when something is unsaved), the user's picture, and shortcuts to
-  Windows settings, the file manager and HUMA's settings
-- [ ] Opens from the **Windows key** (a press on its own; Win+key shortcuts still reach Windows),
-  a dock's start button or a hotkey (and a radial slice, v0.27); it appears next to the button
+- [x] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
+  (never forced: Windows' own screen asks when something is unsaved), the user's picture and name,
+  and shortcuts to Windows settings, the file manager and HUMA's settings
+- [x] Opens from the **Windows key** (a press on its own; Win+key shortcuts still reach Windows),
+  a dock's start button or a shortcut (and a radial slice, v0.27); it appears next to the button
   that opened it, on any screen edge
-- [ ] Size, look and theme like the docks
-- [ ] Built when opened and released soon after it closes (or kept ready, a setting), so it costs
+- [x] Size, look and theme like the docks (HUMA's theme, its own size setting)
+- [x] Built when opened and released when it closes (or kept ready, a setting), so it costs
   next to nothing while closed
-- [ ] Windows' Start stays one setting away, and is what the Windows key opens while HUMA's Start
-  is off
+- [x] Windows' Start stays one setting away (Settings → *Start*, or turning the module off), and is
+  what the Windows key opens while HUMA's Start doesn't take it
 - [ ] Later, to explore: more orders and views
 
 ### v0.27: radial menu
