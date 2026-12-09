@@ -49,7 +49,7 @@ internal sealed class TrayArea : StackPanel
 
         _chevron = new Border
         {
-            CornerRadius = new CornerRadius(4), Background = Brushes.Transparent, Margin = new Thickness(1),
+            CornerRadius = new CornerRadius(Theme.Corners.Small), Background = Brushes.Transparent, Margin = new Thickness(1),
             Width = horizontal ? 18 : across, Height = horizontal ? across : 18, ToolTip = Loc.Get("DockTrayMore"),
             Child = new TextBlock
             {
@@ -365,7 +365,7 @@ internal sealed class TrayButton : Border
         _size = size;
         _area = area;
         Padding = new Thickness(2);
-        CornerRadius = new CornerRadius(4);
+        CornerRadius = new CornerRadius(Theme.Corners.Small);
         Background = Brushes.Transparent;
         Show();
 

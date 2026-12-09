@@ -138,6 +138,25 @@ public static class Theme
 
     public static ThemeCorners Corners => _spec.Corners.Copy();
 
+    /// <summary>
+    /// Text that must be dark (<paramref name="dark"/>) or light to read on what's behind it: the
+    /// theme's text colour if it is that, otherwise near-black or white.
+    /// </summary>
+    public static Color ReadableText(bool dark)
+    {
+        var text = Color(ThemeColor.Text);
+        if (dark == Luminance(text) < 0.5) return text;
+        return dark ? System.Windows.Media.Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White;
+    }
+
+    /// <summary>A font setting: "auto" (or none) is the theme's font.</summary>
+    public static FontFamily FontOf(string? setting)
+    {
+        if (string.IsNullOrWhiteSpace(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase)) return Font;
+        try { return new FontFamily(setting); }
+        catch (ArgumentException) { return Font; }
+    }
+
     /// <summary>The "Automatic" background of gardens, docks and desktop widgets.</summary>
     public static Color AutoGardenColor => Color(ThemeColor.Surface);
 

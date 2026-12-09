@@ -43,7 +43,7 @@ internal static class FolderPopup
         };
         var frame = new Border
         {
-            CornerRadius = new CornerRadius(10), Padding = new Thickness(8), BorderThickness = new Thickness(1), Margin = new Thickness(6),
+            CornerRadius = new CornerRadius(Theme.Corners.Menu + 4), Padding = new Thickness(8), BorderThickness = new Thickness(1), Margin = new Thickness(6),
         };
         frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
         frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
@@ -210,7 +210,7 @@ internal static class FolderPopup
 
     private static FrameworkElement Hover(FrameworkElement content)
     {
-        var view = new Border { Child = content, Padding = new Thickness(4), CornerRadius = new CornerRadius(6), Background = Brushes.Transparent };
+        var view = new Border { Child = content, Padding = new Thickness(4), CornerRadius = new CornerRadius(Theme.Corners.Small + 2), Background = Brushes.Transparent };
         view.MouseEnter += (_, _) => view.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
         view.MouseLeave += (_, _) => view.Background = Brushes.Transparent;
         return view;

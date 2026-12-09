@@ -241,7 +241,8 @@ public sealed class GardenModel
     /// <summary>Privacy: the title is blurred until the mouse is over the garden.</summary>
     public bool PrivateTitle { get; set; }
 
-    public string TitleFont { get; set; } = "Segoe UI";
+    /// <summary>"auto": the theme's font; otherwise a font's name.</summary>
+    public string TitleFont { get; set; } = "auto";
     public double TitleSize { get; set; } = 13;
     public bool TitleBold { get; set; } = true;
     public TitleAlignment TitleAlign { get; set; } = TitleAlignment.Center;

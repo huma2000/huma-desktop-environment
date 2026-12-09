@@ -25,7 +25,7 @@ internal sealed class DesktopWidgetWindow : Window
 
     private readonly DockManager _manager;
     private readonly DesktopWidget _model;
-    private readonly Border _plate = new() { CornerRadius = new CornerRadius(10), Padding = new Thickness(6) };
+    private readonly Border _plate = new() { Padding = new Thickness(6) };
     private IntPtr _handle;
     private bool _shown = true, _moving;
 
@@ -75,12 +75,15 @@ internal sealed class DesktopWidgetWindow : Window
     /// <summary>The widget again (its options or size changed, or the theme).</summary>
     public void Build()
     {
-        var dark = Theme.IsDark;
-        _plate.Background = Frozen(dark ? Color.FromArgb(0xB0, 0x20, 0x20, 0x20) : Color.FromArgb(0xB8, 0xF3, 0xF3, 0xF3));
-        _plate.BorderBrush = Frozen(dark ? Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x30, 0, 0, 0));
+        // The theme's surface, a little see-through, as a garden is; its outline and text.
+        var surface = Theme.Color(ThemeColor.Surface);
+        var outline = Theme.Color(ThemeColor.SurfaceBorder);
+        _plate.CornerRadius = new CornerRadius(Theme.Corners.Surface);
+        _plate.Background = Frozen(Color.FromArgb((byte)Math.Round(surface.A * 0.72), surface.R, surface.G, surface.B));
+        _plate.BorderBrush = Frozen(outline);
         _plate.BorderThickness = new Thickness(1);
-        var text = Frozen(dark ? Colors.White : Color.FromRgb(0x1B, 0x1B, 0x1B));
-        var hover = Frozen(dark ? Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x26, 0, 0, 0));
+        var text = Frozen(DockLook.Text(null, surface, Theme.Color(ThemeColor.Text)));
+        var hover = Frozen(DockLook.Luminance(surface) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
         var widget = Widget.Create(_model.Widget, new WidgetLook(text, hover, _model.Size, true));
         widget.SettingsChanged += () => _manager.DesktopWidgetChanged(_model);
         widget.MouseEnter += (_, _) => widget.Background = hover;

@@ -193,6 +193,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="SnapHint" xml:space="preserve"><value>Mantén Alt para moverlos libremente</value></data>
   <data name="DesktopIconSize" xml:space="preserve"><value>Tamaño de los iconos del escritorio</value></data>
   <data name="ThemeMenu" xml:space="preserve"><value>Tema</value></data>
+  <data name="TitleFontAuto" xml:space="preserve"><value>Automática (la del tema)</value></data>
   <data name="ThemeAuto" xml:space="preserve"><value>Igual que Windows</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>

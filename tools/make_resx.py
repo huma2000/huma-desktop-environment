@@ -206,6 +206,7 @@ S = [
     ("SnapHint", "Hold Alt to move freely", "Mantén Alt para moverlos libremente"),
     ("DesktopIconSize", "Desktop icon size", "Tamaño de los iconos del escritorio"),
     ("ThemeMenu", "Theme", "Tema"),
+    ("TitleFontAuto", "Automatic (the theme's)", "Automática (la del tema)"),
     ("ThemeAuto", "Same as Windows", "Igual que Windows"),
     ("ThemeLight", "Light", "Claro"),
     ("ThemeDark", "Dark", "Oscuro"),

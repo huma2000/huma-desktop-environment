@@ -216,7 +216,7 @@ internal sealed class WindowPreview : Window
             };
             var close = new Border
             {
-                Width = 22, Height = 22, CornerRadius = new CornerRadius(4), Background = Brushes.Transparent, Margin = new Thickness(6, 0, 0, 0),
+                Width = 22, Height = 22, CornerRadius = new CornerRadius(Theme.Corners.Small), Background = Brushes.Transparent, Margin = new Thickness(6, 0, 0, 0),
                 Child = new TextBlock { Text = "", FontFamily = new FontFamily(IconFont), FontSize = 10, Foreground = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
                 ToolTip = Loc.Get("DockCloseWindow"),
             };
@@ -231,7 +231,7 @@ internal sealed class WindowPreview : Window
             DockPanel.SetDock(header, Dock.Top);
             body.Children.Add(header);
             body.Children.Add(box);
-            var tile = new Border { Padding = new Thickness(8), Margin = new Thickness(2), CornerRadius = new CornerRadius(6), Background = Brushes.Transparent, Child = body };
+            var tile = new Border { Padding = new Thickness(8), Margin = new Thickness(2), CornerRadius = new CornerRadius(Theme.Corners.Small + 2), Background = Brushes.Transparent, Child = body };
             System.Windows.Automation.AutomationProperties.SetName(tile, title.Text);
             tile.MouseEnter += (_, _) => tile.Background = hover;
             tile.MouseLeave += (_, _) => tile.Background = Brushes.Transparent;

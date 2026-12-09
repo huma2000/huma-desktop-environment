@@ -320,6 +320,7 @@ public partial class GardenWindow : Window
     private void OnThemeChanged()
     {
         ApplyAppearance();
+        ApplyTitle(); // an "Automatic" title font is the theme's
         if (DrawsItemsNow) ApplyPortalView();
     }
 
@@ -656,7 +657,7 @@ public partial class GardenWindow : Window
         var c = Theme.GardenColor(Model.Color);
         var opacity = Math.Clamp(Model.Opacity, 0.05, 1.0);
         _darkText = Theme.UseDarkText(c, opacity, Model.Blur);
-        var fg = _darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White;
+        var fg = Theme.ReadableText(_darkText);
 
         // Standard gardens: the body stays fully transparent so clicks reach the real icons; the
         // color is painted by the backdrop behind the icons. Portals paint their own background.
@@ -720,7 +721,7 @@ public partial class GardenWindow : Window
             Body.Children.Add(_widgetPanel);
         }
         _widgetPanel.Children.Clear();
-        var fg = _darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White;
+        var fg = Theme.ReadableText(_darkText);
         var text = FrozenBrush(fg);
         var hover = FrozenBrush(Color.FromArgb(0x26, fg.R, fg.G, fg.B));
         // Not fully clear: a layered window lets clicks on fully clear pixels through to the desktop.
@@ -993,7 +994,7 @@ public partial class GardenWindow : Window
 
     private void ApplyTitle()
     {
-        try { TitleText.FontFamily = new FontFamily(string.IsNullOrWhiteSpace(Model.TitleFont) ? "Segoe UI" : Model.TitleFont); }
+        try { TitleText.FontFamily = Theme.FontOf(Model.TitleFont); }
         catch { TitleText.FontFamily = new FontFamily("Segoe UI"); }
         TitleText.FontSize = Math.Clamp(Model.TitleSize, 8, 40);
         TitleText.FontWeight = Model.TitleBold ? FontWeights.SemiBold : FontWeights.Normal;
@@ -1146,7 +1147,7 @@ public partial class GardenWindow : Window
                 var alpha = active ? 0.95 : 0.55;
                 background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(alpha * 255), c.R, c.G, c.B));
                 darkText = Theme.UseDarkText(c, alpha, false);
-                text = new SolidColorBrush(darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White);
+                text = new SolidColorBrush(Theme.ReadableText(darkText));
             }
             var tab = new Border
             {
@@ -1219,12 +1220,15 @@ public partial class GardenWindow : Window
         }
     }
 
+    /// <summary>The theme's small corners (tabs, title buttons).</summary>
+    private static double Small => Theme.Corners.Small;
+
     private static CornerRadius TabCorners(TabStyle style, int position, int count) => style switch
     {
         TabStyle.Rounded => new CornerRadius(10),
         // Only the bar's outer corners are round.
-        TabStyle.Segmented => new CornerRadius(position == 0 ? 4 : 0, position == count - 1 ? 4 : 0, position == count - 1 ? 4 : 0, position == 0 ? 4 : 0),
-        _ => new CornerRadius(4),
+        TabStyle.Segmented => new CornerRadius(position == 0 ? Small : 0, position == count - 1 ? Small : 0, position == count - 1 ? Small : 0, position == 0 ? Small : 0),
+        _ => new CornerRadius(Small),
     };
 
     /// <summary>"Menu only" tabs: the list of tabs under the one shown; picking one shows it.</summary>
@@ -2020,7 +2024,7 @@ public partial class GardenWindow : Window
             Width = 22,
             Height = 20,
             Margin = new Thickness(1, 0, 1, 0),
-            CornerRadius = new CornerRadius(4),
+            CornerRadius = new CornerRadius(Small),
             Background = Brushes.Transparent,
             ToolTip = tip,
             Child = text,
@@ -2834,6 +2838,13 @@ public partial class GardenWindow : Window
         // Title.
         var title = new MenuItem { Header = Loc.Get("TitleMenu") };
         var font = new MenuItem { Header = Loc.Get("TitleFont") };
+        var automatic = new MenuItem
+        {
+            Header = Loc.Get("TitleFontAuto"), IsChecked = string.Equals(Model.TitleFont, "auto", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(Model.TitleFont),
+        };
+        automatic.Click += (_, _) => { Model.TitleFont = "auto"; TitleLayoutChanged(); };
+        font.Items.Add(automatic);
+        font.Items.Add(new Separator());
         var installed = Fonts.SystemFontFamilies.Select(f => f.Source).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var name in GardenOptions.TitleFonts.Where(installed.Contains))
         {
@@ -2847,7 +2858,7 @@ public partial class GardenWindow : Window
             font.Items.Add(mi);
         }
         font.Items.Add(new Separator());
-        Add(font, Loc.Get("OtherFont"), ChooseOtherFont, !GardenOptions.TitleFonts.Contains(Model.TitleFont, StringComparer.OrdinalIgnoreCase));
+        Add(font, Loc.Get("OtherFont"), ChooseOtherFont, !automatic.IsChecked && !GardenOptions.TitleFonts.Contains(Model.TitleFont, StringComparer.OrdinalIgnoreCase));
         title.Items.Add(font);
 
         var size = new MenuItem { Header = Loc.Get("TitleSize") };

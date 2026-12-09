@@ -758,11 +758,12 @@ public partial class SettingsPanel : UserControl
 
         if (FontBox.Items.Count == 0)
         {
+            FontBox.Items.Add(new ComboBoxItem { Content = Loc.Get("TitleFontAuto"), Tag = "auto" });
             foreach (var name in Fonts.SystemFontFamilies.Select(f => f.Source).Distinct().OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase))
                 FontBox.Items.Add(new ComboBoxItem { Content = name, Tag = name, FontFamily = new FontFamily(name) });
         }
         Select(FontBox, FontBox.Items.OfType<ComboBoxItem>()
-            .FirstOrDefault(i => string.Equals((string)i.Tag, g.TitleFont, StringComparison.OrdinalIgnoreCase))?.Tag);
+            .FirstOrDefault(i => string.Equals((string)i.Tag, string.IsNullOrWhiteSpace(g.TitleFont) ? "auto" : g.TitleFont, StringComparison.OrdinalIgnoreCase))?.Tag);
         Fill(TitleSizeBox, GardenOptions.TitleSizes.Select(s => ($"{s:0}", (object)s)));
         Select(TitleSizeBox, GardenOptions.TitleSizes.FirstOrDefault(s => Math.Abs(s - g.TitleSize) < 0.1));
         BoldBox.IsChecked = g.TitleBold;

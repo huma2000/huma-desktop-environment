@@ -456,9 +456,12 @@ public sealed partial class GardenManager
 
     // ---------------------------------------------------------------- gardens
 
+    /// <summary>New gardens are as round as the theme says.</summary>
+    private static int ThemeGardenCorners => (int)Math.Round(Theme.Corners.Garden);
+
     private GardenModel AddGardenModel(string title, GardenKind kind, string? portalPath, MonitorInfo monitor, int slot)
     {
-        var f = new GardenModel { Title = title, Kind = kind, PortalPath = portalPath, Page = Config.CurrentPage };
+        var f = new GardenModel { Title = title, Kind = kind, PortalPath = portalPath, Page = Config.CurrentPage, CornerRadius = ThemeGardenCorners };
         f.Placements[_display.Key] = NewPlacement(monitor, slot);
         f.LastLayout = _display.Key;
         Config.Gardens.Add(f);
@@ -527,6 +530,7 @@ public sealed partial class GardenManager
                 Color = plan[i].Category.Color,
                 Page = Config.CurrentPage,
                 Overflow = s.Scroll ? GardenOverflow.Scroll : GardenOverflow.Grow,
+                CornerRadius = ThemeGardenCorners,
             };
             f.Placements[_display.Key] = new GardenPlacement
             {
@@ -1430,7 +1434,7 @@ public sealed partial class GardenManager
             Bottom = Math.Max(drawn.Bottom, drawn.Top + minH) + frame,
         };
 
-        var f = new GardenModel { Title = Loc.Get("NewGarden"), Page = Config.CurrentPage };
+        var f = new GardenModel { Title = Loc.Get("NewGarden"), Page = Config.CurrentPage, CornerRadius = ThemeGardenCorners };
         f.Placements[_display.Key] = PlacementMath.Capture(px, px.Height / m.Scale, _display);
         f.LastLayout = _display.Key;
 

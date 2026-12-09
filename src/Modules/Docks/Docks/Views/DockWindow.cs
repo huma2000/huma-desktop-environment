@@ -55,7 +55,8 @@ internal sealed class DockWindow : Window
     private readonly HashSet<Border> _activeViews = new();
     /// <summary>Views of apps with a window asking for attention (it flashed): in amber until it's brought forward.</summary>
     private readonly HashSet<Border> _attentionViews = new();
-    private static readonly SolidColorBrush AttentionBrush = MakeAttentionBrush();
+    /// <summary>A window asking for attention: the theme's attention colour (made again with the look).</summary>
+    private SolidColorBrush AttentionBrush = MakeAttentionBrush();
     /// <summary>An open app being dragged onto a dock to pin it (drags stay in HUMA).</summary>
     private static RunningGroup? _draggedApp;
     private const string RunningFormat = "HUMA.DockRunning";
@@ -645,7 +646,7 @@ internal sealed class DockWindow : Window
         }
         var view = new Border
         {
-            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
         _itemViews[item] = (view, marks);
@@ -756,7 +757,8 @@ internal sealed class DockWindow : Window
 
     private static SolidColorBrush MakeAttentionBrush()
     {
-        var brush = new SolidColorBrush(Color.FromArgb(0xB0, 0xF2, 0xA0, 0x3C));
+        var c = Theme.Color(ThemeColor.Attention);
+        var brush = new SolidColorBrush(Color.FromArgb(0xB0, c.R, c.G, c.B));
         brush.Freeze();
         return brush;
     }
@@ -865,7 +867,7 @@ internal sealed class DockWindow : Window
         }
         var view = new Border
         {
-            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon),
         };
         // No tooltip: the preview shows its windows' titles.
@@ -1350,7 +1352,7 @@ internal sealed class DockWindow : Window
     {
         var view = new Border
         {
-            Padding = new Thickness(4), CornerRadius = new CornerRadius(6), Background = Brushes.Transparent,
+            Padding = new Thickness(4), CornerRadius = ButtonCorners, Background = Brushes.Transparent,
             Child = Glyph("\uE710", _dock.IconSize), ToolTip = Loc.Get("DockEmptyHint"),
         };
         view.MouseLeftButtonUp += (_, e) =>
@@ -1600,7 +1602,8 @@ internal sealed class DockWindow : Window
         _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
         _frame.Background = Paint(body, DockOpacity);
         _frame.BorderBrush = DockLook.Border(_dock.BorderColor, ThemeBorder) is { } line ? Paint(line) : Brushes.Transparent;
-        _text = Paint(DockLook.Text(_dock.TextColor, body));
+        _text = Paint(DockLook.Text(_dock.TextColor, body, Theme.Color(ThemeColor.Text)));
+        AttentionBrush = MakeAttentionBrush();
         _hover = Paint(DockLook.Luminance(body) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
 
         // The dock on the screen's edge, its tabs along the side away from it (a little in from the
@@ -1640,11 +1643,15 @@ internal sealed class DockWindow : Window
         }
     }
 
+    /// <summary>The rounding of a dock's buttons where the pointer is: a little more than the theme's small corners.</summary>
+    private static CornerRadius ButtonCorners => new(Theme.Corners.Small + 2);
+
     private double DockOpacity => Math.Clamp(_dock.OpacityPercent, 0, 100) / 100.0;
 
-    private Color ThemeBackground => ((SolidColorBrush)(TryFindResource("Huma.MenuBackground") ?? Brushes.Black)).Color;
+    /// <summary>"Automatic": the theme's colours for docks, gardens and desktop widgets.</summary>
+    private static Color ThemeBackground => Theme.Color(ThemeColor.Surface);
 
-    private Color ThemeBorder => ((SolidColorBrush)(TryFindResource("Huma.MenuBorder") ?? Brushes.Gray)).Color;
+    private static Color ThemeBorder => Theme.Color(ThemeColor.SurfaceBorder);
 
     private static SolidColorBrush Paint(Color color, double opacity = 1)
     {

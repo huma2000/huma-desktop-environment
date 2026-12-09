@@ -273,7 +273,7 @@ internal sealed class DockManager : IDisposable
     {
         var number = 1;
         while (Config.Docks.Any(d => d.Name == Loc.Format("DockDefaultName", number))) number++;
-        var dock = new DockSettings { Name = Loc.Format("DockDefaultName", number) };
+        var dock = new DockSettings { Name = Loc.Format("DockDefaultName", number), Corners = (int)Math.Round(Theme.Corners.Surface) };
         Config.Docks.Add(dock);
         Save();
         Show(dock);

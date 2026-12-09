@@ -30,9 +30,16 @@ internal static class DockLook
     public static Color? Border(string? setting, Color theme) =>
         string.Equals(setting, "none", StringComparison.OrdinalIgnoreCase) ? null : Color(setting) ?? theme;
 
-    /// <summary>Text on <paramref name="background"/>: the color set, or (automatic) dark or light, whichever reads.</summary>
-    public static Color Text(string? setting, Color background) =>
-        Color(setting) ?? (Luminance(background) > 0.55 ? System.Windows.Media.Color.FromRgb(0x1B, 0x1B, 0x1B) : System.Windows.Media.Color.FromRgb(0xF2, 0xF2, 0xF2));
+    /// <summary>
+    /// Text on <paramref name="background"/>: the color set, or (automatic) the theme's text colour
+    /// <paramref name="themeText"/> if it reads there, otherwise dark or light, whichever reads.
+    /// </summary>
+    public static Color Text(string? setting, Color background, Color? themeText = null)
+    {
+        if (Color(setting) is { } own) return own;
+        if (themeText is { } theme && Math.Abs(Luminance(theme) - Luminance(background)) >= 0.4) return theme;
+        return Luminance(background) > 0.55 ? System.Windows.Media.Color.FromRgb(0x1B, 0x1B, 0x1B) : System.Windows.Media.Color.FromRgb(0xF2, 0xF2, 0xF2);
+    }
 
     /// <summary>How bright a color looks, 0 to 1.</summary>
     public static double Luminance(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;

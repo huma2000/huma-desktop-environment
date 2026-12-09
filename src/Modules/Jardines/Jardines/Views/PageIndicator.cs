@@ -36,7 +36,7 @@ public sealed class PageIndicator : Window
         var panel = new StackPanel();
         panel.Children.Add(_dots);
         panel.Children.Add(_name);
-        var border = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 10, 20, 10), BorderThickness = new Thickness(1), Child = panel };
+        var border = new Border { CornerRadius = new CornerRadius(Theme.Corners.Menu + 4), Padding = new Thickness(20, 10, 20, 10), BorderThickness = new Thickness(1), Child = panel };
         border.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
         border.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
         _dots.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");

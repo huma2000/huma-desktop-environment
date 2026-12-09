@@ -52,8 +52,10 @@ public sealed class ThemeCorners
     public double Small { get; set; } = 4;
     /// <summary>Menus, flyouts, popups, previews.</summary>
     public double Menu { get; set; } = 6;
-    /// <summary>New docks, gardens and desktop widgets (each can have its own).</summary>
+    /// <summary>New docks, and desktop widgets (each dock can have its own).</summary>
     public double Surface { get; set; } = 10;
+    /// <summary>New gardens (each can have its own).</summary>
+    public double Garden { get; set; } = 8;
 
     public ThemeCorners Copy() => (ThemeCorners)MemberwiseClone();
 }
@@ -131,6 +133,7 @@ public sealed class ThemeSpec
         Corners.Small = Clamp(Corners.Small, 0, 12, 4);
         Corners.Menu = Clamp(Corners.Menu, 0, 16, 6);
         Corners.Surface = Clamp(Corners.Surface, 0, 32, 10);
+        Corners.Garden = Clamp(Corners.Garden, 0, 24, 8);
         Light = Clean(Light);
         Dark = Clean(Dark);
         return this;
@@ -219,12 +222,12 @@ public static class ThemePresets
         ("ThemePresetWindows", () => new ThemeSpec
         {
             Name = "Windows", AccentFrom = ThemeAccent.Windows, Font = "Segoe UI Variable Text",
-            Corners = new ThemeCorners { Small = 4, Menu = 8, Surface = 8 },
+            Corners = new ThemeCorners { Small = 4, Menu = 8, Surface = 8, Garden = 8 },
             Dark = { [ThemeColor.Menu] = "#2C2C2C", [ThemeColor.Highlight] = "#383838" },
         }),
         ("ThemePresetGraphite", () => new ThemeSpec
         {
-            Name = "Graphite", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 2, Menu = 3, Surface = 4 },
+            Name = "Graphite", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 2, Menu = 3, Surface = 4, Garden = 3 },
             Dark =
             {
                 [ThemeColor.Surface] = "#141414", [ThemeColor.SurfaceBorder] = "#2E2E2E", [ThemeColor.Menu] = "#1C1C1C",
@@ -235,7 +238,7 @@ public static class ThemePresets
         }),
         ("ThemePresetMidnight", () => new ThemeSpec
         {
-            Name = "Midnight", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 6, Menu = 10, Surface = 14 },
+            Name = "Midnight", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 6, Menu = 10, Surface = 14, Garden = 12 },
             Dark =
             {
                 [ThemeColor.Surface] = "#141B2D", [ThemeColor.SurfaceBorder] = "#2A3654", [ThemeColor.Menu] = "#1A2238",
@@ -246,7 +249,7 @@ public static class ThemePresets
         }),
         ("ThemePresetPaper", () => new ThemeSpec
         {
-            Name = "Paper", Mode = AppTheme.Light, Font = "Georgia", Corners = new ThemeCorners { Small = 3, Menu = 4, Surface = 6 },
+            Name = "Paper", Mode = AppTheme.Light, Font = "Georgia", Corners = new ThemeCorners { Small = 3, Menu = 4, Surface = 6, Garden = 6 },
             Light =
             {
                 [ThemeColor.Surface] = "#F4EFE6", [ThemeColor.SurfaceBorder] = "#D8CDBA", [ThemeColor.Menu] = "#FBF8F2",
