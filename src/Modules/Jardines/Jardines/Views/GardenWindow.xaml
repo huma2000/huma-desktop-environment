@@ -28,6 +28,9 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
+                <!-- With titles as tabs (the theme's), the garden's panel is the body alone, under its tab. -->
+                <Border x:Name="BodyFrame" Grid.Row="1" BorderThickness="0" />
+
                 <Grid x:Name="Body" Grid.Row="1">
                     <TextBlock x:Name="EmptyHint" Foreground="#B0FFFFFF" FontStyle="Italic"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -71,10 +74,13 @@
                         <!-- Portals browsing a subfolder: Back and Up (filled in code). -->
                         <StackPanel x:Name="NavButtons" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                                     Margin="-6,0,4,0" Visibility="Collapsed" />
+                        <!-- The title, or its tabs; with titles as tabs (the theme's) on a tab of their own. -->
+                        <Border x:Name="TitleTab" Grid.Column="2" BorderThickness="0">
+                        <Grid>
                         <!-- A garden with several tabs shows them here instead of its title. -->
-                        <StackPanel x:Name="TabStrip" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                        <StackPanel x:Name="TabStrip" Orientation="Horizontal" VerticalAlignment="Center"
                                     Visibility="Collapsed" />
-                        <StackPanel x:Name="TitleStack" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="TitleStack" Orientation="Horizontal" VerticalAlignment="Center">
                             <Image x:Name="TitleIconImage" Margin="0,0,6,0" Visibility="Collapsed"
                                    VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
@@ -84,6 +90,8 @@
                                 </TextBlock.Effect>
                             </TextBlock>
                         </StackPanel>
+                        </Grid>
+                        </Border>
                         <TextBlock x:Name="LockGlyph" Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE72E;" FontSize="11"
                                    Opacity="0.75" Margin="6,0,0,0" Visibility="Collapsed" />

@@ -717,7 +717,7 @@ public sealed partial class GardenManager
         var w = v.Window;
         var f = w.Model;
         v.Backdrop.Update(new BackdropState(
-            w.GardenRectPx ?? default,
+            w.BackdropRectPx ?? default,
             Theme.GardenColorGdi(f.Color),
             (byte)Math.Round(Math.Clamp(f.Opacity, 0, 1) * 255),
             (int)Math.Round(f.CornerRadius * w.Scale),

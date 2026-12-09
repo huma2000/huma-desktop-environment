@@ -29,7 +29,7 @@ public sealed class InputDialog : Window
         _box.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
         _box.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         _box.SetResourceReference(TextBox.CaretBrushProperty, "Huma.MenuForeground");
-        _box.SetResourceReference(BorderBrushProperty, "Huma.MenuBorder");
+        _box.SetResourceReference(BorderBrushProperty, "Huma.InputBorder");
         panel.Children.Add(_box);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };

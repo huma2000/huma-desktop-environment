@@ -26,7 +26,9 @@ public enum AppTheme
 /// <para>
 /// Resource keys: brushes Huma.MenuBackground, Huma.MenuBorder, Huma.MenuForeground, Huma.MenuDisabled,
 /// Huma.MenuHighlight, Huma.MenuSeparator, Huma.DialogBackground, Huma.InputBackground, Huma.Accent,
-/// Huma.AccentText, Huma.Attention, Huma.Surface, Huma.SurfaceBorder; Huma.FontFamily (FontFamily),
+/// Huma.AccentText, Huma.Attention, Huma.Surface, Huma.SurfaceBorder (Huma.MenuBorder and
+/// Huma.SurfaceBorder are bevels when the theme is bevelled; Huma.InputBorder is sunk then, and
+/// Huma.MenuBorderSolid is always the plain colour); Huma.FontFamily (FontFamily),
 /// Huma.FontSize and Huma.SettingsFontSize (double); Huma.CornerSmall and Huma.CornerMenu (CornerRadius).
 /// </para>
 /// </summary>
@@ -163,6 +165,40 @@ public static class Theme
         catch (ArgumentException) { return Font; }
     }
 
+    /// <summary>Edges are bevelled (raised and sunk) in this theme.</summary>
+    public static bool Bevelled => _spec.Bevel;
+
+    /// <summary>Gardens following the theme wear their title as a tab.</summary>
+    public static bool TitleTabs => _spec.TitleTabs;
+
+    /// <summary>
+    /// A bevelled edge as one brush for a border: lit on the top and left, in shadow on the bottom
+    /// and right (the other way round when <paramref name="sunken"/>). The split runs from corner to
+    /// corner, as a bevel's mitre does.
+    /// </summary>
+    public static Brush Edge(bool sunken = false)
+    {
+        var light = Color(ThemeColor.BevelLight);
+        var shadow = Color(ThemeColor.BevelShadow);
+        var (first, second) = sunken ? (shadow, light) : (light, shadow);
+        // Two triangles of a unit square, stretched to the border's box: the split stays on its
+        // corners whatever its shape (a gradient's wouldn't: it's square to the box's real diagonal).
+        var brush = new DrawingBrush(new DrawingGroup
+        {
+            Children =
+            {
+                new GeometryDrawing(Frozen(first), null, Geometry.Parse("M0,0 L1,0 L0,1 Z")),
+                new GeometryDrawing(Frozen(second), null, Geometry.Parse("M1,0 L1,1 L0,1 Z")),
+            },
+        })
+        { Stretch = Stretch.Fill };
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>An outline of the theme's: bevelled when the theme is, otherwise <paramref name="color"/>.</summary>
+    public static Brush Outline(ThemeColor color) => _spec.Bevel ? Edge() : Brush(color);
+
     /// <summary>The "Automatic" background of gardens, docks and desktop widgets.</summary>
     public static Color AutoGardenColor => Color(ThemeColor.Surface);
 
@@ -243,6 +279,14 @@ public static class Theme
     {
         if (Application.Current?.Resources is not { } res) return;
         foreach (var color in Enum.GetValues<ThemeColor>()) res[Key(color)] = Brush(color);
+        // Bevelled: outlines raised, boxes one types in sunk; a thin track keeps the plain colour.
+        res["Huma.MenuBorderSolid"] = Brush(ThemeColor.MenuBorder);
+        res["Huma.InputBorder"] = _spec.Bevel ? Edge(sunken: true) : Brush(ThemeColor.MenuBorder);
+        if (_spec.Bevel)
+        {
+            res["Huma.MenuBorder"] = Edge();
+            res["Huma.SurfaceBorder"] = Edge();
+        }
         res["Huma.FontFamily"] = Font;
         res["Huma.FontSize"] = _spec.FontSize;
         res["Huma.SettingsFontSize"] = Scaled(13);

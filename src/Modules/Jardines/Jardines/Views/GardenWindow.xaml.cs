@@ -624,7 +624,7 @@ public partial class GardenWindow : Window
         if (on)
         {
             _flashTimer?.Stop();
-            Root.BorderBrush = Theme.Brush(ThemeColor.Accent);
+            Plate.BorderBrush = Theme.Brush(ThemeColor.Accent);
             TitleBar.ToolTip = Loc.Get("DropToMakeTab");
         }
         else
@@ -652,6 +652,69 @@ public partial class GardenWindow : Window
 
     // ------------------------------------------------------------ appearance
 
+    /// <summary>
+    /// The theme's titles as tabs, for a garden following the theme (its colour Automatic) with a
+    /// title showing: the title on a tab as wide as it, the panel the body alone under it.
+    /// </summary>
+    public bool TitleTabbed => Theme.TitleTabs && !Model.HideTitle
+        && (string.IsNullOrEmpty(Model.Color) || Model.Color.Equals("auto", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>What's painted as the garden: the whole window, or (titles as tabs) the body under the tab.</summary>
+    private Border Plate => TitleTabbed ? BodyFrame : Root;
+
+    /// <summary>The garden's outline at rest: bevelled when the theme is and the garden follows it.</summary>
+    private Brush RestingOutline() =>
+        Theme.Bevelled && (string.IsNullOrEmpty(Model.Color) || Model.Color.Equals("auto", StringComparison.OrdinalIgnoreCase))
+            ? Theme.Edge()
+            : new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+
+    /// <summary>Puts the title on its tab, or back on the band across the garden.</summary>
+    private void ApplyTitleTab(Color surface, double opacity)
+    {
+        var r = Math.Clamp(Model.CornerRadius, 0, GardenModel.MaxCornerRadius);
+        if (TitleTabbed)
+        {
+            // The band stays (invisible: alpha 1) so the whole top can still be grabbed; the tab is the title's.
+            Root.Background = null;
+            Root.BorderThickness = new Thickness(0);
+            BodyFrame.BorderThickness = new Thickness(1);
+            BodyFrame.CornerRadius = new CornerRadius(Model.TitleAlign == TitleAlignment.Left ? 0 : r, Model.TitleAlign == TitleAlignment.Right ? 0 : r, r, r);
+            TitleBar.Background = new SolidColorBrush(Color.FromArgb(1, surface.R, surface.G, surface.B));
+            TitleTab.Background = Theme.Brush(ThemeColor.TitleTab);
+            TitleTab.BorderBrush = Theme.Bevelled ? Theme.Edge() : Theme.Brush(ThemeColor.SurfaceBorder);
+            TitleTab.BorderThickness = new Thickness(1, 1, 1, 0);
+            TitleTab.CornerRadius = new CornerRadius(Math.Min(r, 6), Math.Min(r, 6), 0, 0);
+            TitleTab.Padding = new Thickness(10, 0, 10, 0);
+            TitleContent.Margin = new Thickness(0);
+        }
+        else
+        {
+            BodyFrame.Background = null;
+            BodyFrame.BorderBrush = null;
+            BodyFrame.BorderThickness = new Thickness(0);
+            Root.BorderThickness = new Thickness(1);
+            TitleTab.Background = null;
+            TitleTab.BorderBrush = null;
+            TitleTab.BorderThickness = new Thickness(0);
+            TitleTab.Padding = new Thickness(0);
+            TitleContent.Margin = new Thickness(10, 0, 10, 0);
+        }
+    }
+
+    /// <summary>
+    /// Where the garden's backdrop goes, in screen pixels: the whole garden, or (titles as tabs) the
+    /// body under the title row.
+    /// </summary>
+    public RECT? BackdropRectPx
+    {
+        get
+        {
+            if (GardenRectPx is not { } r) return null;
+            if (TitleTabbed) r.Top = Math.Min(r.Bottom, r.Top + (int)Math.Round(TitleRowDip * Scale));
+            return r;
+        }
+    }
+
     private void ApplyAppearance()
     {
         var c = Theme.GardenColor(Model.Color);
@@ -671,14 +734,14 @@ public partial class GardenWindow : Window
             else
             {
                 DropBlurBuffers();
-                Root.Background = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B));
+                Plate.Background = new SolidColorBrush(Color.FromArgb((byte)(opacity * 255), c.R, c.G, c.B));
             }
         }
         else
         {
             // Widget gardens: the backdrop paints them too, but there are no real icons to reach
             // through them; alpha 1 (invisible) keeps their empty room clickable (their menu).
-            Root.Background = IsWidgets ? new SolidColorBrush(Color.FromArgb(1, c.R, c.G, c.B)) : null;
+            Plate.Background = IsWidgets ? new SolidColorBrush(Color.FromArgb(1, c.R, c.G, c.B)) : null;
         }
         // The title band: automatic (a little stronger than the body) or the garden's own setting.
         // Never fully 0: a layered window lets clicks through fully transparent pixels, and the
@@ -687,11 +750,12 @@ public partial class GardenWindow : Window
         TitleBar.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, Math.Round(titleAlpha)), c.R, c.G, c.B));
         Root.CornerRadius = new CornerRadius(Math.Clamp(Model.CornerRadius, 0, GardenModel.MaxCornerRadius));
         ApplyTitleRow();
-        Root.BorderBrush = new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+        Plate.BorderBrush = RestingOutline();
+        ApplyTitleTab(c, opacity);
 
-        TitleText.Foreground = new SolidColorBrush(fg);
-        LockGlyph.Foreground = TitleText.Foreground;
-        TitleShadow.Opacity = _darkText ? 0 : 0.8;
+        TitleText.Foreground = new SolidColorBrush(TitleTabbed ? Theme.Color(ThemeColor.TitleTabText) : fg);
+        LockGlyph.Foreground = new SolidColorBrush(fg);
+        TitleShadow.Opacity = _darkText || TitleTabbed ? 0 : 0.8;
         EmptyHint.Foreground = new SolidColorBrush(Color.FromArgb(0xB0, fg.R, fg.G, fg.B));
         ScrollTrack.Background = new SolidColorBrush(Color.FromArgb(0x26, fg.R, fg.G, fg.B));
         ScrollThumb.Background = new SolidColorBrush(Color.FromArgb(0xB0, fg.R, fg.G, fg.B));
@@ -830,14 +894,14 @@ public partial class GardenWindow : Window
     /// </summary>
     private void PaintPicture()
     {
-        if (GardenRectPx is not { } r || r.Width <= 0 || r.Height <= 0 || _manager.PicturePath(Model) is not { } path) return;
+        if (BackdropRectPx is not { } r || r.Width <= 0 || r.Height <= 0 || _manager.PicturePath(Model) is not { } path) return;
         var c = Theme.GardenColor(Model.Color);
         var radius = (int)Math.Round(Model.CornerRadius * Scale);
         var look = (r.Width, r.Height, path, Model.PictureFit, c, radius);
         var opacity = Math.Clamp(Model.Opacity, 0.05, 1);
-        if (_paintedPicture == look && Root.Background is ImageBrush painted)
+        if (_paintedPicture == look && Plate.Background is ImageBrush painted)
         {
-            if (Math.Abs(painted.Opacity - opacity) > 0.001) Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
+            if (Math.Abs(painted.Opacity - opacity) > 0.001) Plate.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
             return;
         }
         if (GardenPictures.Load(path) is not { } picture) return;
@@ -883,14 +947,14 @@ public partial class GardenWindow : Window
         {
             _blurBuffer.UnlockBits(data);
         }
-        Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
+        Plate.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill, Opacity = opacity };
         _paintedPicture = look;
     }
 
     /// <summary>A blurred portal shows the wallpaper behind it, frosted and tinted, as its background.</summary>
     private void PaintPortalBlur()
     {
-        if (GardenRectPx is not { } r || r.Width <= 0 || r.Height <= 0) return;
+        if (BackdropRectPx is not { } r || r.Width <= 0 || r.Height <= 0) return;
         var c = Theme.GardenColor(Model.Color);
         var tint = Drawing.Color.FromArgb((int)(Math.Clamp(Model.Opacity, 0.05, 1) * 255), c.R, c.G, c.B);
         var radius = (int)Math.Round(Model.CornerRadius * Scale);
@@ -904,11 +968,11 @@ public partial class GardenWindow : Window
             _blurBuffer?.Dispose();
             _blurBuffer = new Drawing.Bitmap(r.Width, r.Height, Imaging.PixelFormat.Format32bppPArgb);
             _blurTarget = new WriteableBitmap(r.Width, r.Height, dpi, dpi, PixelFormats.Pbgra32, null);
-            Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
+            Plate.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
         }
-        else if (Root.Background is not ImageBrush { ImageSource: WriteableBitmap, Opacity: 1.0 }) // (a picture's brush is see-through)
+        else if (Plate.Background is not ImageBrush { ImageSource: WriteableBitmap, Opacity: 1.0 }) // (a picture's brush is see-through)
         {
-            Root.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
+            Plate.Background = new ImageBrush(_blurTarget) { Stretch = Stretch.Fill };
         }
 
         using (var g = Drawing.Graphics.FromImage(_blurBuffer))
@@ -1408,10 +1472,10 @@ public partial class GardenWindow : Window
                 ApplyAppearance();
                 return;
             }
-            if (blink % 2 == 1) Root.BorderBrush = accent;
+            if (blink % 2 == 1) Plate.BorderBrush = accent;
             else ApplyAppearance();
         };
-        Root.BorderBrush = accent;
+        Plate.BorderBrush = accent;
         _flashTimer.Start();
     }
 
@@ -2541,9 +2605,9 @@ public partial class GardenWindow : Window
     {
         if (on == _dropHighlighted) return;
         _dropHighlighted = on;
-        Root.BorderBrush = on
+        Plate.BorderBrush = on
             ? new SolidColorBrush(_darkText ? Color.FromArgb(0xC0, 0, 0, 0) : Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF))
-            : new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+            : RestingOutline();
     }
 
     private static GardenItemView? ItemAt(object source)

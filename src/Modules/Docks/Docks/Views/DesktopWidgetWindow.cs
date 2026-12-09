@@ -77,10 +77,9 @@ internal sealed class DesktopWidgetWindow : Window
     {
         // The theme's surface, a little see-through, as a garden is; its outline and text.
         var surface = Theme.Color(ThemeColor.Surface);
-        var outline = Theme.Color(ThemeColor.SurfaceBorder);
         _plate.CornerRadius = new CornerRadius(Theme.Corners.Surface);
         _plate.Background = Frozen(Color.FromArgb((byte)Math.Round(surface.A * 0.72), surface.R, surface.G, surface.B));
-        _plate.BorderBrush = Frozen(outline);
+        _plate.BorderBrush = Theme.Outline(ThemeColor.SurfaceBorder);
         _plate.BorderThickness = new Thickness(1);
         var text = Frozen(DockLook.Text(null, surface, Theme.Color(ThemeColor.Text)));
         var hover = Frozen(DockLook.Luminance(surface) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));

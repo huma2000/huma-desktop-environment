@@ -114,6 +114,11 @@ internal sealed class AppearancePage : ScrollViewer
         _panel.Children.Add(Row("HumaCornerSurface", Slider(_spec.Corners.Surface, 0, 32, v => Change(s => s.Corners.Surface = v))));
         _panel.Children.Add(Row("HumaCornerGarden", Slider(_spec.Corners.Garden, 0, 24, v => Change(s => s.Corners.Garden = v))));
 
+        Heading("HumaEdgesHeading");
+        Hint("HumaEdgesHint");
+        _panel.Children.Add(Toggle("HumaBevel", _spec.Bevel, on => Change(s => s.Bevel = on)));
+        _panel.Children.Add(Toggle("HumaTitleTabs", _spec.TitleTabs, on => Change(s => s.TitleTabs = on)));
+
         Heading("HumaColorsHeading");
         Hint("HumaColorsHint");
         var dark = _editingDark ?? Theme.IsDark;
@@ -279,6 +284,13 @@ internal sealed class AppearancePage : ScrollViewer
     }
 
     // ------------------------------------------------------------ building blocks
+
+    private static CheckBox Toggle(string key, bool on, Action<bool> set)
+    {
+        var box = new CheckBox { Content = Loc.Get(key), IsChecked = on, Margin = new Thickness(0, 4, 0, 4) };
+        box.Click += (_, _) => set(box.IsChecked == true);
+        return box;
+    }
 
     private void Heading(string key) => _panel.Children.Add(new TextBlock { Text = Loc.Get(key), Style = (Style)FindResource("Heading") });
 

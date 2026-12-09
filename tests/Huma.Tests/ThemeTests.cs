@@ -78,6 +78,44 @@ public class ThemeTests
     }
 
     [Fact]
+    public void Bevels_and_title_tabs_are_kept_and_a_bevel_is_lit_from_the_top_left()
+    {
+        // The look (light or dark) as it is: switching it would reach for windows other tests' application owns.
+        var spec = new ThemeSpec
+        {
+            Mode = Theme.Spec.Mode, Bevel = true, TitleTabs = true,
+            Light = { [ThemeColor.BevelLight] = "#FFFFFF", [ThemeColor.BevelShadow] = "#808080" },
+            Dark = { [ThemeColor.BevelLight] = "#FFFFFF", [ThemeColor.BevelShadow] = "#808080" },
+        };
+        var back = ThemeSpec.FromJson(spec.ToJson())!;
+        Assert.True(back.Bevel && back.TitleTabs && spec.Copy().Bevel && spec.Copy().TitleTabs);
+        Assert.False(ThemeSpec.FromJson("{}")!.Bevel); // themes from before: flat
+        var grey = Color.FromRgb(0x80, 0x80, 0x80);
+        var before = Theme.Spec;
+        try
+        {
+            Theme.Set(spec, save: false);
+            static (Color TopLeft, Color BottomRight) Sides(Brush edge)
+            {
+                var parts = ((DrawingGroup)((DrawingBrush)edge).Drawing).Children.Cast<GeometryDrawing>().ToList();
+                Color At(double x, double y) => ((SolidColorBrush)parts.First(p => p.Geometry.FillContains(new System.Windows.Point(x, y))).Brush).Color;
+                return (At(0.3, 0.01), At(0.99, 0.7)); // the top and the right, near the corner they share
+            }
+            Assert.Equal((Colors.White, grey), Sides(Theme.Edge()));
+            Assert.Equal((grey, Colors.White), Sides(Theme.Edge(sunken: true)));
+            Assert.Equal(Stretch.Fill, ((DrawingBrush)Theme.Edge()).Stretch); // corner to corner, whatever the shape
+            Assert.IsType<DrawingBrush>(Theme.Outline(ThemeColor.SurfaceBorder));
+            Assert.True(Theme.Bevelled && Theme.TitleTabs);
+            Theme.Set(new ThemeSpec { Mode = spec.Mode }, save: false);
+            Assert.IsType<SolidColorBrush>(Theme.Outline(ThemeColor.SurfaceBorder));
+        }
+        finally
+        {
+            Theme.Set(before, save: false);
+        }
+    }
+
+    [Fact]
     public void Each_colour_has_its_own_resource_and_the_old_names_stay()
     {
         var keys = Enum.GetValues<ThemeColor>().Select(Theme.Key).ToList();

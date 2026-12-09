@@ -7,6 +7,8 @@
         <!-- Theme brushes; Services/Theme.cs replaces them when the theme changes. -->
         <SolidColorBrush x:Key="Huma.MenuBackground" Color="#2B2B2B" />
         <SolidColorBrush x:Key="Huma.MenuBorder" Color="#454545" />
+        <SolidColorBrush x:Key="Huma.MenuBorderSolid" Color="#454545" />
+        <SolidColorBrush x:Key="Huma.InputBorder" Color="#454545" />
         <SolidColorBrush x:Key="Huma.MenuForeground" Color="#F2F2F2" />
         <SolidColorBrush x:Key="Huma.MenuDisabled" Color="#8A8A8A" />
         <SolidColorBrush x:Key="Huma.MenuHighlight" Color="#3D3D3D" />

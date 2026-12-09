@@ -19,6 +19,7 @@
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Graphite</value></data>
   <data name="ThemePresetMidnight" xml:space="preserve"><value>Midnight</value></data>
   <data name="ThemePresetPaper" xml:space="preserve"><value>Paper</value></data>
+  <data name="ThemePresetBeOS" xml:space="preserve"><value>BeOS style</value></data>
   <data name="HumaAppearanceTitle" xml:space="preserve"><value>Appearance</value></data>
   <data name="HumaThemeHeading" xml:space="preserve"><value>Theme</value></data>
   <data name="HumaThemeHint" xml:space="preserve"><value>One look for all of HUMA: gardens, docks, widgets, menus, flyouts, dialogs and settings change together, as you go. Start from a theme and change anything.</value></data>
@@ -41,6 +42,10 @@
   <data name="HumaCornerMenu" xml:space="preserve"><value>Menus, flyouts, popups</value></data>
   <data name="HumaCornerSurface" xml:space="preserve"><value>Docks and desktop widgets</value></data>
   <data name="HumaCornerGarden" xml:space="preserve"><value>Gardens</value></data>
+  <data name="HumaEdgesHeading" xml:space="preserve"><value>Edges and titles</value></data>
+  <data name="HumaEdgesHint" xml:space="preserve"><value>For menus, buttons and boxes, and for the docks, desktop widgets and gardens set to Automatic.</value></data>
+  <data name="HumaBevel" xml:space="preserve"><value>Bevelled edges: panels and buttons raised, boxes sunk</value></data>
+  <data name="HumaTitleTabs" xml:space="preserve"><value>Garden titles as tabs, as wide as the title</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>
   <data name="HumaColorsHint" xml:space="preserve"><value>Each color has a light and a dark value. Type a color (#RRGGBB, or #AARRGGBB to see through it), take it from the screen, or go back to the default.</value></data>
   <data name="HumaColorsOf" xml:space="preserve"><value>Colors for the</value></data>
@@ -82,6 +87,14 @@
   <data name="HumaColorTipProgress" xml:space="preserve"><value>A program's progress shown on its icon on docks, such as a download or a copy.</value></data>
   <data name="HumaColorTipProgressPaused" xml:space="preserve"><value>That progress while the program has paused it.</value></data>
   <data name="HumaColorTipProgressError" xml:space="preserve"><value>That progress when the program reports an error.</value></data>
+  <data name="HumaColorBevelLight" xml:space="preserve"><value>Bevels, lit side</value></data>
+  <data name="HumaColorBevelShadow" xml:space="preserve"><value>Bevels, shadow side</value></data>
+  <data name="HumaColorTitleTab" xml:space="preserve"><value>Title tabs</value></data>
+  <data name="HumaColorTitleTabText" xml:space="preserve"><value>Text on title tabs</value></data>
+  <data name="HumaColorTipBevelLight" xml:space="preserve"><value>With bevelled edges: the top and left of what's raised (the bottom and right of boxes).</value></data>
+  <data name="HumaColorTipBevelShadow" xml:space="preserve"><value>With bevelled edges: the bottom and right of what's raised.</value></data>
+  <data name="HumaColorTipTitleTab" xml:space="preserve"><value>With titles as tabs: the tab a garden's title sits on.</value></data>
+  <data name="HumaColorTipTitleTabText" xml:space="preserve"><value>The title on it.</value></data>
   <data name="HumaColorTipProgressTrack" xml:space="preserve"><value>The bar the progress fills (a little see-through by default).</value></data>
   <data name="HumaColorTipError" xml:space="preserve"><value>Warnings in settings, such as a shortcut that is already taken.</value></data>
   <data name="HumaThemeShareHeading" xml:space="preserve"><value>Save and share</value></data>

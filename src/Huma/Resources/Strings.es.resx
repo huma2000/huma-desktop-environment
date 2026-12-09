@@ -19,6 +19,7 @@
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Grafito</value></data>
   <data name="ThemePresetMidnight" xml:space="preserve"><value>Medianoche</value></data>
   <data name="ThemePresetPaper" xml:space="preserve"><value>Papel</value></data>
+  <data name="ThemePresetBeOS" xml:space="preserve"><value>Estilo BeOS</value></data>
   <data name="HumaAppearanceTitle" xml:space="preserve"><value>Apariencia</value></data>
   <data name="HumaThemeHeading" xml:space="preserve"><value>Tema</value></data>
   <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HUMA: jardines, docks, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
@@ -41,6 +42,10 @@
   <data name="HumaCornerMenu" xml:space="preserve"><value>Menús, paneles, ventanas emergentes</value></data>
   <data name="HumaCornerSurface" xml:space="preserve"><value>Docks y widgets del escritorio</value></data>
   <data name="HumaCornerGarden" xml:space="preserve"><value>Jardines</value></data>
+  <data name="HumaEdgesHeading" xml:space="preserve"><value>Bordes y títulos</value></data>
+  <data name="HumaEdgesHint" xml:space="preserve"><value>Para menús, botones y cuadros, y para los docks, widgets del escritorio y jardines en Automático.</value></data>
+  <data name="HumaBevel" xml:space="preserve"><value>Bordes biselados: paneles y botones en relieve, cuadros hundidos</value></data>
+  <data name="HumaTitleTabs" xml:space="preserve"><value>Títulos de los jardines como pestañas, tan anchas como el título</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colores</value></data>
   <data name="HumaColorsHint" xml:space="preserve"><value>Cada color tiene un valor claro y uno oscuro. Escribe un color (#RRGGBB, o #AARRGGBB para que se vea a través), tómalo de la pantalla o vuelve al predeterminado.</value></data>
   <data name="HumaColorsOf" xml:space="preserve"><value>Colores del aspecto</value></data>
@@ -82,6 +87,14 @@
   <data name="HumaColorTipProgress" xml:space="preserve"><value>El progreso que un programa muestra en su icono de los docks, como una descarga o una copia.</value></data>
   <data name="HumaColorTipProgressPaused" xml:space="preserve"><value>Ese progreso mientras el programa lo tiene en pausa.</value></data>
   <data name="HumaColorTipProgressError" xml:space="preserve"><value>Ese progreso cuando el programa informa de un error.</value></data>
+  <data name="HumaColorBevelLight" xml:space="preserve"><value>Biseles, lado iluminado</value></data>
+  <data name="HumaColorBevelShadow" xml:space="preserve"><value>Biseles, lado en sombra</value></data>
+  <data name="HumaColorTitleTab" xml:space="preserve"><value>Pestañas de título</value></data>
+  <data name="HumaColorTitleTabText" xml:space="preserve"><value>Texto de las pestañas de título</value></data>
+  <data name="HumaColorTipBevelLight" xml:space="preserve"><value>Con bordes biselados: arriba y a la izquierda de lo que está en relieve (abajo y a la derecha de los cuadros).</value></data>
+  <data name="HumaColorTipBevelShadow" xml:space="preserve"><value>Con bordes biselados: abajo y a la derecha de lo que está en relieve.</value></data>
+  <data name="HumaColorTipTitleTab" xml:space="preserve"><value>Con títulos como pestañas: la pestaña donde va el título de un jardín.</value></data>
+  <data name="HumaColorTipTitleTabText" xml:space="preserve"><value>El título sobre ella.</value></data>
   <data name="HumaColorTipProgressTrack" xml:space="preserve"><value>La barra que llena el progreso (algo transparente por defecto).</value></data>
   <data name="HumaColorTipError" xml:space="preserve"><value>Advertencias en la configuración, como un atajo que ya está ocupado.</value></data>
   <data name="HumaThemeShareHeading" xml:space="preserve"><value>Guardar y compartir</value></data>

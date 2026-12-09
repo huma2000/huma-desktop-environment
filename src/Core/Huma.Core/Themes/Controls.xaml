@@ -147,7 +147,7 @@
                             <ControlTemplate TargetType="Slider">
                                 <Grid Background="Transparent" VerticalAlignment="Center">
                                     <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Margin="9,0"
-                                            Background="{DynamicResource Huma.MenuBorder}" />
+                                            Background="{DynamicResource Huma.MenuBorderSolid}" />
                                     <Track x:Name="PART_Track">
                                         <Track.DecreaseRepeatButton>
                                             <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Huma.SliderFill}"
@@ -177,7 +177,7 @@
             <Setter Property="Background" Value="{DynamicResource Huma.InputBackground}" />
             <Setter Property="Foreground" Value="{DynamicResource Huma.MenuForeground}" />
             <Setter Property="CaretBrush" Value="{DynamicResource Huma.MenuForeground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Huma.MenuBorder}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Huma.InputBorder}" />
             <Setter Property="Padding" Value="5,4" />
         </Style>
 

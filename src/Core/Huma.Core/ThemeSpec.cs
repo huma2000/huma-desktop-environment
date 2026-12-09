@@ -44,6 +44,14 @@ public enum ThemeColor
     ProgressError,
     /// <summary>The bar under the progress.</summary>
     ProgressTrack,
+    /// <summary>With bevelled edges: the lit side (top and left of what's raised).</summary>
+    BevelLight,
+    /// <summary>With bevelled edges: the side in shadow (bottom and right).</summary>
+    BevelShadow,
+    /// <summary>With titles as tabs: a garden's title tab.</summary>
+    TitleTab,
+    /// <summary>The text on it.</summary>
+    TitleTabText,
 }
 
 /// <summary>Where the accent colour comes from.</summary>
@@ -104,6 +112,16 @@ public sealed class ThemeSpec
 
     public ThemeCorners Corners { get; set; } = new();
 
+    /// <summary>
+    /// Edges drawn raised, lit from the top left (<see cref="ThemeColor.BevelLight"/> above and left,
+    /// <see cref="ThemeColor.BevelShadow"/> below and right), and boxes sunk: menus, buttons, docks,
+    /// desktop widgets, and gardens following the theme.
+    /// </summary>
+    public bool Bevel { get; set; }
+
+    /// <summary>Gardens following the theme wear their title as a tab as wide as it, on top of the garden.</summary>
+    public bool TitleTabs { get; set; }
+
     /// <summary>Colours for the light look (#RRGGBB or #AARRGGBB); those left out are the HUMA preset's.</summary>
     public Dictionary<ThemeColor, string> Light { get; set; } = new();
 
@@ -133,6 +151,7 @@ public sealed class ThemeSpec
     public ThemeSpec Copy() => new()
     {
         Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
+        Bevel = Bevel, TitleTabs = TitleTabs,
         Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
     };
 
@@ -219,6 +238,8 @@ public static class ThemePresets
         [ThemeColor.Attention] = "#F2A03C", [ThemeColor.Error] = "#E06C6C",
         [ThemeColor.Progress] = "#3CB371", [ThemeColor.ProgressPaused] = "#E8B500", [ThemeColor.ProgressError] = "#E81123",
         [ThemeColor.ProgressTrack] = "#90202020",
+        [ThemeColor.BevelLight] = "#5A5A5A", [ThemeColor.BevelShadow] = "#0E0E0E",
+        [ThemeColor.TitleTab] = "#3D3D3D", [ThemeColor.TitleTabText] = "#F2F2F2",
     };
 
     public static readonly IReadOnlyDictionary<ThemeColor, string> HumaLight = new Dictionary<ThemeColor, string>
@@ -230,6 +251,8 @@ public static class ThemePresets
         [ThemeColor.Attention] = "#E08A1E", [ThemeColor.Error] = "#C42B1C",
         [ThemeColor.Progress] = "#2E9E5B", [ThemeColor.ProgressPaused] = "#C99A00", [ThemeColor.ProgressError] = "#C42B1C",
         [ThemeColor.ProgressTrack] = "#90D0D0D0",
+        [ThemeColor.BevelLight] = "#FFFFFF", [ThemeColor.BevelShadow] = "#9A9A9A",
+        [ThemeColor.TitleTab] = "#E0E0E0", [ThemeColor.TitleTabText] = "#1B1B1B",
     };
 
     /// <summary>The presets offered, by name (each a fresh copy).</summary>
@@ -273,6 +296,26 @@ public static class ThemePresets
                 [ThemeColor.MenuBorder] = "#D8CDBA", [ThemeColor.Text] = "#2B2620", [ThemeColor.Hint] = "#8C8273",
                 [ThemeColor.Highlight] = "#EDE4D3", [ThemeColor.Separator] = "#E2D8C6", [ThemeColor.Dialog] = "#F4EFE6",
                 [ThemeColor.Input] = "#FFFDF8", [ThemeColor.Accent] = "#A0522D",
+            },
+        }),
+        ("ThemePresetBeOS", () => new ThemeSpec
+        {
+            // After BeOS: grey panels raised in bevels, square corners, and the yellow title tab.
+            Name = "BeOS style", Mode = AppTheme.Light, Font = "Arial", Bevel = true, TitleTabs = true,
+            Corners = new ThemeCorners { Small = 0, Menu = 0, Surface = 0, Garden = 0 },
+            Light =
+            {
+                [ThemeColor.Surface] = "#D8D8D8", [ThemeColor.SurfaceBorder] = "#8C8C8C", [ThemeColor.Menu] = "#D8D8D8",
+                [ThemeColor.MenuBorder] = "#6C6C6C", [ThemeColor.Text] = "#000000", [ThemeColor.Hint] = "#7A7A7A",
+                [ThemeColor.Highlight] = "#A8A8A8", [ThemeColor.Separator] = "#989898", [ThemeColor.Dialog] = "#D8D8D8",
+                [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#336698", [ThemeColor.AccentText] = "#FFFFFF",
+                [ThemeColor.Attention] = "#E89A00", [ThemeColor.Error] = "#CC0000",
+                [ThemeColor.BevelLight] = "#FFFFFF", [ThemeColor.BevelShadow] = "#8C8C8C",
+                [ThemeColor.TitleTab] = "#FFCB00", [ThemeColor.TitleTabText] = "#000000",
+            },
+            Dark =
+            {
+                [ThemeColor.TitleTab] = "#FFCB00", [ThemeColor.TitleTabText] = "#000000",
             },
         }),
     };

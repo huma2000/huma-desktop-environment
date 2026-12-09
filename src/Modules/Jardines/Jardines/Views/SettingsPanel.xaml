@@ -107,7 +107,7 @@
                     <CheckBox x:Name="WheelPagesBox" Click="OnGeneralChanged" />
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <ListBox x:Name="PageList" Height="120" Width="390"
-                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.MenuBorder}"
+                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.InputBorder}"
                                  MouseDoubleClick="OnPageDoubleClick" />
                         <StackPanel Margin="8,0,0,0">
                             <Button x:Name="AddPageButton" Click="OnAddPage" Margin="0,0,0,6" />
@@ -134,7 +134,7 @@
                     <TextBlock x:Name="H_Snapshots" Style="{StaticResource Heading}" />
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <ListBox x:Name="SnapshotList" Height="120" Width="390"
-                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.MenuBorder}"
+                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.InputBorder}"
                                  SelectionChanged="OnSnapshotSelected" MouseDoubleClick="OnRestoreSnapshot" />
                         <StackPanel Margin="8,0,0,0">
                             <Button x:Name="SaveSnapshotButton" Click="OnSaveSnapshot" Margin="0,0,0,6" />
@@ -146,7 +146,7 @@
                     <TextBlock x:Name="T_BackupsHint" Style="{StaticResource Hint}" />
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <ListBox x:Name="BackupList" Height="120" Width="390"
-                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.MenuBorder}"
+                                 Background="{DynamicResource Huma.InputBackground}" BorderBrush="{DynamicResource Huma.InputBorder}"
                                  SelectionChanged="OnBackupSelected" MouseDoubleClick="OnRestoreBackup" />
                         <StackPanel Margin="8,0,0,0">
                             <Button x:Name="RestoreBackupButton" Click="OnRestoreBackup" Margin="0,0,0,6" />

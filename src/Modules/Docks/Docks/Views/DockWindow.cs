@@ -532,12 +532,11 @@ internal sealed class DockWindow : Window
         }
         var r = Math.Min(8, Math.Max(0, _dock.Corners));
         var height = active ? 5 : 2; // across the dock: the one shown stands out
-        var outline = DockLook.Border(_dock.BorderColor, ThemeBorder);
         var inward = active ? 0 : 1; // the one shown has no line where it meets the dock
         var view = new Border
         {
             Child = text, Tag = new TabTag(index), Background = Paint(color, DockOpacity),
-            BorderBrush = outline is { } line ? Paint(line) : Brushes.Transparent,
+            BorderBrush = OutlineBrush(),
             Padding = horizontal ? new Thickness(14, height, 14, height) : new Thickness(height, 14, height, 14),
             Margin = horizontal ? new Thickness(0, 0, 2, 0) : new Thickness(0, 0, 0, 2),
             CornerRadius = _dock.Edge switch
@@ -1643,7 +1642,7 @@ internal sealed class DockWindow : Window
         var body = DockLook.Body(_dock, _dock.ActiveTab, ThemeBackground);
         _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
         _frame.Background = Paint(body, DockOpacity);
-        _frame.BorderBrush = DockLook.Border(_dock.BorderColor, ThemeBorder) is { } line ? Paint(line) : Brushes.Transparent;
+        _frame.BorderBrush = OutlineBrush();
         _text = Paint(DockLook.Text(_dock.TextColor, body, Theme.Color(ThemeColor.Text)));
         AttentionBrush = MakeAttentionBrush();
         _hover = Paint(DockLook.Luminance(body) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
@@ -1694,6 +1693,13 @@ internal sealed class DockWindow : Window
     private static Color ThemeBackground => Theme.Color(ThemeColor.Surface);
 
     private static Color ThemeBorder => Theme.Color(ThemeColor.SurfaceBorder);
+
+    /// <summary>The dock's outline: its own colour, none, or (automatic) the theme's, bevelled if the theme is.</summary>
+    private Brush OutlineBrush()
+    {
+        if (DockLook.Border(_dock.BorderColor, ThemeBorder) is not { } line) return Brushes.Transparent;
+        return Theme.Bevelled && DockLook.Color(_dock.BorderColor) is null ? Theme.Edge() : Paint(line);
+    }
 
     private static SolidColorBrush Paint(Color color, double opacity = 1)
     {
