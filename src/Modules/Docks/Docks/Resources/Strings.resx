@@ -105,6 +105,7 @@
   <data name="DockRecent" xml:space="preserve"><value>Recent</value></data>
   <data name="DockCombine" xml:space="preserve"><value>One button per app (otherwise one per window)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Windows taskbar</value></data>
+  <data name="DockTaskbarFailed" xml:space="preserve"><value>On this Windows build ({0}), HUMA couldn't keep the taskbar hidden, so it's showing again. HUMA tries again after the next Windows update.</value></data>
   <data name="DockHideTaskbar" xml:space="preserve"><value>Hide it on this dock's screen while the dock shows</value></data>
   <data name="DockHideTaskbarHint" xml:space="preserve"><value>Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HUMA stops, even if it stops abruptly. Windows updates can change the taskbar: if hiding it stops working, turn this off.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restore all windows</value></data>

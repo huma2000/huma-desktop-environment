@@ -45,11 +45,32 @@ internal sealed class TaskbarHider : IDisposable
     /// <summary>Explorer redoing it over and over (a loop): left alone for a while.</summary>
     private readonly Queue<long> _redone = new();
     private long _pausedUntil;
+    /// <summary>
+    /// Checks a moment after hiding that it worked, and every few seconds after: Windows updates can
+    /// change the taskbar, and not every change of the work area is announced.
+    /// </summary>
+    private readonly DispatcherTimer _check = new() { Interval = TimeSpan.FromMilliseconds(1500) };
+    private static readonly TimeSpan CheckSoon = TimeSpan.FromMilliseconds(1500), CheckLater = TimeSpan.FromSeconds(5);
+    private int _failures;
+    private bool _broken;
 
     private sealed record Hidden(string Device, RECT Bar, DockEdge Edge);
 
     /// <summary>A screen's work area changed (docks there place themselves again).</summary>
     public event Action? WorkAreaChanged;
+
+    /// <summary>Hiding didn't hold on this Windows build: the taskbar was given back, and stays.</summary>
+    public event Action? Failed;
+
+    /// <summary>The Windows build and its update ("26100.2605"): the taskbar may change with either.</summary>
+    public static string WindowsBuild
+    {
+        get
+        {
+            var update = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "UBR", null);
+            return $"{Environment.OSVersion.Version.Build}.{update ?? 0}";
+        }
+    }
 
     public TaskbarHider()
     {
@@ -67,6 +88,11 @@ internal sealed class TaskbarHider : IDisposable
             _soon.Stop();
             Apply();
         };
+        _check.Tick += (_, _) =>
+        {
+            _check.Stop();
+            Check();
+        };
         if (_current is null)
         {
             AppDomain.CurrentDomain.ProcessExit += (_, _) => _current?.GiveBackAll();
@@ -81,7 +107,7 @@ internal sealed class TaskbarHider : IDisposable
     /// <summary>The screens (device names) whose taskbar is hidden from now on; the others get theirs back.</summary>
     public void Want(IEnumerable<string> devices)
     {
-        var wanted = new HashSet<string>(devices, StringComparer.OrdinalIgnoreCase);
+        var wanted = new HashSet<string>(_broken ? Array.Empty<string>() : devices, StringComparer.OrdinalIgnoreCase);
         if (wanted.SetEquals(_wanted)) return;
         _wanted = wanted;
         Apply();
@@ -132,7 +158,44 @@ internal sealed class TaskbarHider : IDisposable
         }
 
         if (_hidden.Count == 0) DeleteMarker();
+        else if (!_check.IsEnabled) CheckIn(CheckSoon);
         if (changed) WorkAreaChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Whether the taskbars meant to be hidden are, and their band is the windows'. Tried again if
+    /// not; after a few seconds of not holding, everything is given back for good (this Windows build).
+    /// </summary>
+    private void Check()
+    {
+        if (_hidden.Count == 0 || _broken) return;
+        if (Environment.TickCount64 < _pausedUntil)
+        {
+            CheckIn(CheckSoon);
+            return;
+        }
+        var setup = DisplaySetup.Current();
+        var holds = _hidden.All(h => IsWindow(h.Key) && !IsWindowVisible(h.Key) && setup.ByDevice(h.Value.Device) is { } monitor
+            && Widen(monitor.Work, monitor.Bounds, h.Value.Bar, h.Value.Edge).Equals(monitor.Work));
+        if (holds)
+        {
+            _failures = 0;
+            CheckIn(CheckLater);
+            return;
+        }
+        if (++_failures < 4)
+        {
+            _check.Stop();
+            Apply();
+            CheckIn(CheckSoon);
+            return;
+        }
+        Log.Error($"Hiding the Windows taskbar doesn't hold on Windows build {WindowsBuild}: it was given back");
+        _broken = true;
+        _wanted.Clear();
+        GiveBackAll();
+        WorkAreaChanged?.Invoke();
+        Failed?.Invoke();
     }
 
     /// <summary>The taskbar's band added to the screen's work area, unless it's in it already.</summary>
@@ -156,6 +219,13 @@ internal sealed class TaskbarHider : IDisposable
         var narrower = Narrow(monitor.Work, hidden.Bar, hidden.Edge);
         SystemParametersInfo(SPI_SETWORKAREA, 0, ref narrower, SPIF_SENDCHANGE);
         return true;
+    }
+
+    private void CheckIn(TimeSpan wait)
+    {
+        _check.Stop();
+        _check.Interval = wait;
+        _check.Start();
     }
 
     /// <summary>Explorer narrowed the area more than 8 times in 2 seconds: something answers every change; wait 5 seconds.</summary>
@@ -262,6 +332,7 @@ internal sealed class TaskbarHider : IDisposable
     public void Dispose()
     {
         _soon.Stop();
+        _check.Stop();
         GiveBackAll();
         if (_showHook != IntPtr.Zero) UnhookWinEvent(_showHook);
         _showHook = IntPtr.Zero;

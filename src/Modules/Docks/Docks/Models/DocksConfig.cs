@@ -22,6 +22,9 @@ public sealed class DocksConfig
 
     /// <summary>Widgets on their own on the desktop (each in a small window of its own).</summary>
     public List<DesktopWidget> DesktopWidgets { get; set; } = new();
+
+    /// <summary>The Windows build on which hiding the taskbar didn't hold: not tried again until Windows updates.</summary>
+    public string? TaskbarFailedBuild { get; set; }
 }
 
 /// <summary>A widget on its own on the desktop, below windows: which one, where and how big.</summary>

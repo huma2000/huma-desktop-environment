@@ -62,8 +62,9 @@ internal sealed class DockManager : IDisposable
     private void FollowTaskbar()
     {
         var setup = DisplaySetup.Current();
+        var failedHere = Config.TaskbarFailedBuild is { } failed && failed == TaskbarHider.WindowsBuild;
         var screens = Config.Docks
-            .Where(d => d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
+            .Where(d => !failedHere && d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
             .Select(d => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device)
             .ToList();
         if (screens.Count == 0)
@@ -80,6 +81,7 @@ internal sealed class DockManager : IDisposable
         {
             _taskbar = new TaskbarHider();
             _taskbar.WorkAreaChanged += PlaceAll;
+            _taskbar.Failed += OnTaskbarFailed;
         }
         _taskbar.Want(screens);
     }
@@ -118,6 +120,20 @@ internal sealed class DockManager : IDisposable
                 candidates[0].Window.KeyboardOn(tray: key == WinKey.Tray);
                 break;
         }
+    }
+
+    /// <summary>Whether hiding the taskbar didn't hold on this Windows build (the settings say so).</summary>
+    public bool TaskbarFailedHere => Config.TaskbarFailedBuild is { } failed && failed == TaskbarHider.WindowsBuild;
+
+    /// <summary>Hiding the taskbar didn't hold (a Windows update changed it): kept off for this build, and the user told once.</summary>
+    private void OnTaskbarFailed()
+    {
+        Config.TaskbarFailedBuild = TaskbarHider.WindowsBuild;
+        Save();
+        FollowTaskbar(); // the shortcuts go back to Explorer too
+        DocksChanged?.Invoke(); // the settings page shows why
+        Application.Current?.Dispatcher.BeginInvoke(() =>
+            MessageBox.Show(Loc.Format("DockTaskbarFailed", TaskbarHider.WindowsBuild), Loc.Get("DockPageTitle"), MessageBoxButton.OK, MessageBoxImage.Information));
     }
 
     /// <summary>How far a dock at <paramref name="edge"/> of <paramref name="device"/> moves out over the hidden taskbar's band.</summary>

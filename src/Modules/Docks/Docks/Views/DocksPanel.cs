@@ -278,6 +278,8 @@ internal sealed class DocksPanel : ScrollViewer
         hideTaskbar.Unchecked += hideTaskbarChanged;
         taskbar.Children.Add(hideTaskbar);
         taskbar.Children.Add(new TextBlock { Text = Loc.Get("DockHideTaskbarHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        if (dock.HideTaskbar && _manager.TaskbarFailedHere)
+            taskbar.Children.Add(new TextBlock { Text = Loc.Format("DockTaskbarFailed", TaskbarHider.WindowsBuild), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
         section.Children.Add(Row("DockTaskbar", taskbar));
 
         // Colors, as for gardens: a palette, or any color picked from the screen or typed.
