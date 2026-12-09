@@ -2,7 +2,7 @@
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (taskbars, a radial menu, widgets, a Start menu). Its modules so far are
+what's coming (a taskbar without Explorer, a radial menu, a Start menu). Its modules so far are
 **Jardines** (gardens on the desktop) and **Docks** (bars on the screen's edges); turn either off
 in Settings → *HUMA*.
 
@@ -26,6 +26,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. **Browse inside it**: double-click a folder to open it right in the portal (the title shows where you are; Back and Up in the title bar, or the mouse's Back button), and each folder remembers its own view, icon size and column widths. The **search button** in the title bar filters what the portal shows as you type (Enter opens the first match, Esc clears it). Right-click → *Browsing* to open folders in File Explorer instead, or to go back to the portal's folder when the mouse leaves. |
+| **Widget gardens** | Tray → *New widget garden* (or Settings → *Gardens*): a garden of HUMA's widgets (see *Widgets* below) instead of icons, with the garden's look, title, pages and moving. Right-click it to add widgets and choose their size; right-click a widget for its options, to move it among the others or to remove it. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons (or click it: Settings → *Shortcuts* → *Clicking a rolled-up garden's title opens it for a look*). Works for standard gardens and portals. Right-click → *Roll up when docked to a screen edge*: a garden snapped against the edge of the screen stays rolled up and opens while the mouse is over it. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. The scrollbar only shows while the mouse is over the garden (Settings → *General* to keep it always visible). |
 | **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
@@ -124,6 +125,8 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
 | **Look** | Position on the edge, length, icon size, zoom under the pointer, labels, opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette, picked from anywhere on screen, or typed (#RRGGBB). *Automatic* follows light and dark; text stays readable on any color. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
+| **Widgets** | Right-click a dock → *Add a widget*: the **clock** (seconds, the date, other time zones; click it for the month and the other places' times), **volume** (the wheel over it turns it up or down; click it for the device sound goes to, its level and each app's level), **network** (the connection, the speeds if you like; click it for each adapter's use), **battery**, **processor** (click it for the last minute), **memory** and **disk** (active time, and each drive's space). Right-click a widget for its options. They update once a second only while they're shown, not at all while a game or video runs full screen, and once a minute in battery saver. |
+| **Widgets on the desktop** | Settings → *Docks* → *Widgets on the desktop* → *Add a widget*: a widget on its own, below windows. Drag it to move it (it keeps its place when the resolution changes); right-click it for its options, its size, more widgets next to it and where it shows. Widgets also go in gardens (*New widget garden*). |
 
 Docks are kept in `%APPDATA%\HUMA\Docks\docks.json`.
 

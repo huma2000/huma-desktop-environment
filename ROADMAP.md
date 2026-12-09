@@ -513,12 +513,14 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Programs asking where their icon is (`Shell_NotifyIconGetRect`) get its place on the dock
 
 ### v0.24: system widgets
-- [ ] A small widget framework: widgets live in a dock, in a garden, or on their own on the desktop
-- [ ] One shared clock tick, updates only while visible, paused while a full-screen app or game runs
-  and in battery saver
-- [ ] The widgets the Windows taskbar has: **clock** (several time zones) with a **calendar** month
+- [x] A small widget framework: widgets live in a dock, in a garden (widget gardens), or on their
+  own on the desktop
+- [x] One shared clock tick, updates only while visible, paused while a full-screen app or game runs
+  and in battery saver (there: once a minute, so the clock's minutes stay right)
+- [x] The widgets the Windows taskbar has: **clock** (several time zones) with a **calendar** month
   view, **volume** (Core Audio: devices, per-app levels), **network** (connection, and use per
-  adapter from the interface counters), **battery**; plus **CPU, memory and disk**
+  adapter from the interface counters), **battery**; plus **CPU, memory and disk** (active time
+  from the disks' performance counters, and each drive's space)
 
 ### v0.25: no Windows taskbar needed
 - [ ] Optional, per screen: hide the Windows taskbar when a dock takes over, and always bring it

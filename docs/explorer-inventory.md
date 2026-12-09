@@ -36,6 +36,7 @@ the context menu) works without it.
 | Global shortcuts | `RegisterHotKey` | Work |
 | Start with Windows | The `Run` key, which **Explorer** runs at sign-in | Not started: a replacement shell must start HUMA itself (v0.31 study) |
 | Settings window, Command Palette extension | Ordinary windows; PowerToys runs on its own | Work |
+| Widgets (v0.24) | The clock; Core Audio (`IMMDeviceEnumerator`, `IAudioEndpointVolume`, audio sessions; choosing the device through the undocumented `IPolicyConfig` Windows' settings use); the network adapters' counters (`System.Net.NetworkInformation`); the disks' performance counters (PDH); `GlobalMemoryStatusEx`, `GetSystemTimes`, `GetSystemPowerStatus`; full screen from `SHQueryUserNotificationState` | Work: none of it is Explorer's. Their links open Windows' Settings and Task Manager, which don't need Explorer either |
 | Docks' notification area (v0.23) | A hidden window of the tray's class (`Shell_TrayWnd`) kept in front of Explorer's, where programs' `Shell_NotifyIcon` calls arrive; every message passed on to Explorer | Works: HUMA's window is the tray. Balloons aren't shown yet (Explorer shows them as notifications while it runs); appbar questions (`SHAppBarMessage`) go unanswered until HUMA is the taskbar (v0.25) |
 
 ## What only Explorer's taskbar receives
