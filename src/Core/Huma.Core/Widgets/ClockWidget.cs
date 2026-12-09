@@ -169,13 +169,14 @@ internal sealed class ClockWidget : Widget
         {
             var arrow = new Border
             {
-                Width = 28, Height = 24, CornerRadius = new CornerRadius(4), Background = Brushes.Transparent, Cursor = Cursors.Hand,
+                Width = 28, Height = 24, Background = Brushes.Transparent, Cursor = Cursors.Hand,
                 Child = new TextBlock
                 {
                     Text = glyph, FontFamily = new FontFamily(IconFont), FontSize = 11,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 },
             };
+            Rounded(arrow);
             arrow.MouseEnter += (_, _) => arrow.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
             arrow.MouseLeave += (_, _) => arrow.Background = Brushes.Transparent;
             arrow.MouseLeftButtonUp += (_, e) =>
@@ -218,11 +219,11 @@ internal sealed class ClockWidget : Widget
                     Opacity = date.Month == _shown.Month ? 1 : 0.4,
                 };
                 // Cells as HUMA's menu items: rounded a little; today in the accent colour.
-                var day = new Border { Width = 32, Height = 28, Margin = new Thickness(1), CornerRadius = new CornerRadius(4), Child = text, Background = Brushes.Transparent };
+                var day = Rounded(new Border { Width = 32, Height = 28, Margin = new Thickness(1), Child = text, Background = Brushes.Transparent });
                 if (isToday)
                 {
                     day.SetResourceReference(Border.BackgroundProperty, "Huma.Accent");
-                    text.Foreground = Brushes.White;
+                    text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.AccentText");
                     text.FontWeight = FontWeights.SemiBold;
                 }
                 else

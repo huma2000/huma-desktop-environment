@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -55,8 +56,15 @@ public static class Theme
         _initialized = true;
         _spec = spec.Copy().Normalize();
         // Every window's title bar in the theme (Windows draws it light unless told otherwise).
+        // And its text in the theme's font, unless it chose one itself.
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
-            new RoutedEventHandler((sender, _) => TitleBar((Window)sender)));
+            new RoutedEventHandler((sender, _) =>
+            {
+                var window = (Window)sender;
+                TitleBar(window);
+                if (window.ReadLocalValue(Control.FontFamilyProperty) == DependencyProperty.UnsetValue)
+                    window.SetResourceReference(Control.FontFamilyProperty, "Huma.FontFamily");
+            }));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             // Switching the Windows app theme arrives as "General"; the accent colour as "General" or "Color".

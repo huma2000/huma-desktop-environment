@@ -110,11 +110,11 @@ internal sealed class MeterWidget : Widget
         panel.Children.Add(value);
         var graph = new Polyline { Stroke = Accent, StrokeThickness = 1.5 };
         const double width = 280, height = 64;
-        panel.Children.Add(new Border
+        panel.Children.Add(Rounded(new Border
         {
-            Height = height, Width = width, Margin = new Thickness(0, 6, 0, 0), Background = FlyoutTrack, CornerRadius = new CornerRadius(4),
+            Height = height, Width = width, Margin = new Thickness(0, 6, 0, 0), Background = FlyoutTrack,
             ClipToBounds = true, Child = new Canvas { Children = { graph } },
-        });
+        }));
         if (ProcessorName() is { } name) panel.Children.Add(Line(name, 0.8));
         panel.Children.Add(Line(Loc.Format("WidgetProcessorCount", Environment.ProcessorCount), 0.8));
         var up = Line("", 0.8);
@@ -205,7 +205,7 @@ internal sealed class MeterWidget : Widget
             {
                 var name = d.Name.TrimEnd('\\');
                 drives.Children.Add(Heading(string.IsNullOrWhiteSpace(d.Label) ? name : $"{d.Label} ({name})"));
-                var bar = Bar(280, 6, d.UsedShare > 0.9 ? Brushes.IndianRed : Accent, FlyoutTrack);
+                var bar = Bar(280, 6, d.UsedShare > 0.9 ? Theme.Brush(ThemeColor.Attention) : Accent, FlyoutTrack);
                 Fill(bar, d.UsedShare);
                 drives.Children.Add(bar.Track);
                 drives.Children.Add(Line(Loc.Format("WidgetDriveFree", SystemReadings.Size(d.Free), SystemReadings.Size(d.Total)), 0.8));

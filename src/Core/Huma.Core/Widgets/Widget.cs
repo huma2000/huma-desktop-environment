@@ -24,7 +24,7 @@ public abstract class Widget : Border
         Settings = settings;
         Look = look;
         Background = Brushes.Transparent;
-        CornerRadius = new CornerRadius(6);
+        SetResourceReference(CornerRadiusProperty, "Huma.CornerSmall");
         Padding = new Thickness(4, 2, 4, 2);
         WidgetTicker.Follow(this, Update); // not shown yet: the first update comes when it shows
     }
@@ -114,18 +114,19 @@ public abstract class Widget : Border
 
     protected static void Fill((Border Track, Border Fill) bar, double share) => bar.Fill.Width = bar.Track.Width * Math.Clamp(share, 0, 1);
 
-    protected static Brush FlyoutTrack
+    /// <summary>The empty part of a bar or graph: the theme's hint colour, faint.</summary>
+    protected static Brush FlyoutTrack => Track(0x40);
+
+    internal static Brush Track(byte alpha)
     {
-        get
-        {
-            var brush = new SolidColorBrush(Color.FromArgb(0x40, 0x80, 0x80, 0x80));
-            brush.Freeze();
-            return brush;
-        }
+        var hint = Theme.Color(ThemeColor.Hint);
+        var brush = new SolidColorBrush(Color.FromArgb(alpha, hint.R, hint.G, hint.B));
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>The flyout's main reading (the time, the processor's use), in HUMA's heading type, larger.</summary>
-    protected static TextBlock Big() => new() { FontSize = 20, FontWeight = FontWeights.SemiBold };
+    protected static TextBlock Big() => new() { FontSize = Math.Round(Theme.FontSize * 1.67), FontWeight = FontWeights.SemiBold };
 
     /// <summary>A line of text; a faint one (<paramref name="opacity"/> under 1) in HUMA's hint colour.</summary>
     protected static TextBlock Line(string text = "", double opacity = 1)
@@ -136,7 +137,14 @@ public abstract class Widget : Border
     }
 
     /// <summary>A section's title, as in HUMA's settings.</summary>
-    protected static TextBlock Heading(string text) => new() { Text = text, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) };
+    protected static TextBlock Heading(string text) => new() { Text = text, FontSize = Theme.FontSize + 1, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) };
+
+    /// <summary>A small rounded thing (a button, a row, a day) in the theme's small corners.</summary>
+    internal static T Rounded<T>(T border) where T : Border
+    {
+        border.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerSmall");
+        return border;
+    }
 
     /// <summary>A link at the flyout's foot ("Network settings").</summary>
     protected static TextBlock Link(string text, Action click)

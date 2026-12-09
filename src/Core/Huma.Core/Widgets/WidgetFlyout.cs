@@ -67,8 +67,10 @@ public sealed class WidgetFlyout : Window
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
-        FontSize = 12;
-        var plate = new Border { Padding = new Thickness(14), Child = content, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
+        SetResourceReference(FontSizeProperty, "Huma.FontSize");
+        SetResourceReference(FontFamilyProperty, "Huma.FontFamily");
+        var plate = new Border { Padding = new Thickness(14), Child = content, BorderThickness = new Thickness(1) };
+        plate.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerMenu");
         plate.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
         plate.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
         Content = plate;

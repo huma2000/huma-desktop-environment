@@ -113,7 +113,7 @@ internal sealed class VolumeWidget : Widget
 
     private static FrameworkElement DeviceRow(AudioDevice device)
     {
-        var row = new Border { CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 4, 6, 4), Background = Brushes.Transparent, Cursor = Cursors.Hand };
+        var row = Widget.Rounded(new Border { Padding = new Thickness(6, 4, 6, 4), Background = Brushes.Transparent, Cursor = Cursors.Hand });
         var check = new TextBlock
         {
             Text = device.IsDefault ? "\uE73E" : "", FontFamily = new FontFamily(IconFont), Width = 20, VerticalAlignment = VerticalAlignment.Center, Foreground = Accent,
@@ -148,7 +148,7 @@ internal sealed class VolumeWidget : Widget
         public LevelRow(bool master)
         {
             if (!master) Children.Add(_name);
-            var muteButton = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(4), Background = Brushes.Transparent, Child = _mute, Cursor = Cursors.Hand };
+            var muteButton = Widget.Rounded(new Border { Width = 28, Height = 28, Background = Brushes.Transparent, Child = _mute, Cursor = Cursors.Hand });
             _mute.HorizontalAlignment = HorizontalAlignment.Center;
             muteButton.MouseEnter += (_, _) => muteButton.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
             muteButton.MouseLeave += (_, _) => muteButton.Background = Brushes.Transparent;
@@ -197,7 +197,7 @@ public sealed class LevelSlider : Grid
         Height = 24;
         Background = Brushes.Transparent; // the whole height takes the mouse
         Cursor = Cursors.Hand;
-        var track = new SolidColorBrush(Color.FromArgb(0x60, 0x80, 0x80, 0x80));
+        var track = Widget.Track(0x60);
         track.Freeze();
         var accent = Widget.Accent;
         _track = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = track, VerticalAlignment = VerticalAlignment.Center };

@@ -24,7 +24,7 @@ internal sealed class SettingsWindow : Window
         MinWidth = 760;
         MinHeight = 480;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        FontSize = 13;
+        SetResourceReference(FontSizeProperty, "Huma.SettingsFontSize");
         SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });

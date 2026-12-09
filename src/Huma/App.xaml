@@ -1,6 +1,7 @@
 <Application x:Class="Huma.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <!-- Theme brushes; Services/Theme.cs replaces them when the theme changes. -->
@@ -13,21 +14,43 @@
         <SolidColorBrush x:Key="Huma.DialogBackground" Color="#202020" />
         <SolidColorBrush x:Key="Huma.InputBackground" Color="#2D2D2D" />
         <SolidColorBrush x:Key="Huma.Accent" Color="#4A90E2" />
+        <SolidColorBrush x:Key="Huma.AccentText" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Huma.Attention" Color="#F2A03C" />
+        <SolidColorBrush x:Key="Huma.Surface" Color="#202020" />
+        <SolidColorBrush x:Key="Huma.SurfaceBorder" Color="#454545" />
+        <FontFamily x:Key="Huma.FontFamily">Segoe UI</FontFamily>
+        <sys:Double x:Key="Huma.FontSize">12</sys:Double>
+        <sys:Double x:Key="Huma.SettingsFontSize">13</sys:Double>
+        <CornerRadius x:Key="Huma.CornerSmall">4</CornerRadius>
+        <CornerRadius x:Key="Huma.CornerMenu">6</CornerRadius>
 
         <!-- Garden context menus, themed. -->
         <Style TargetType="ContextMenu">
             <Setter Property="SnapsToDevicePixels" Value="True" />
             <Setter Property="OverridesDefaultStyle" Value="True" />
             <Setter Property="Foreground" Value="{DynamicResource Huma.MenuForeground}" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="{DynamicResource Huma.FontFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource Huma.FontSize}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
                         <Border Background="{DynamicResource Huma.MenuBackground}"
                                 BorderBrush="{DynamicResource Huma.MenuBorder}"
-                                BorderThickness="1" CornerRadius="6" Padding="3">
+                                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}" Padding="3">
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Menus style their separators with this key, not by type: both point at the same look. -->
+        <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource Huma.MenuSeparator}" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -51,7 +74,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
                         <Grid>
-                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="6,5,8,5" MinWidth="180">
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="6,5,8,5" MinWidth="180">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="22" />
@@ -74,7 +97,7 @@
                                    Focusable="False" PopupAnimation="Fade">
                                 <Border Background="{DynamicResource Huma.MenuBackground}"
                                         BorderBrush="{DynamicResource Huma.MenuBorder}"
-                                        BorderThickness="1" CornerRadius="6" Padding="3">
+                                        BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}" Padding="3">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                                 </Border>
                             </Popup>

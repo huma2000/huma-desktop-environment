@@ -44,7 +44,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{DynamicResource Huma.InputBackground}"
-                                BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="4"
+                                BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -66,7 +66,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3" Padding="8,4">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="8,4">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -96,7 +96,7 @@
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="Bd" Background="{DynamicResource Huma.InputBackground}"
-                                                BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="4">
+                                                BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}">
                                             <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"
                                                        Foreground="{DynamicResource Huma.MenuForeground}" />
@@ -115,7 +115,7 @@
                             <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
                                    Focusable="False" PopupAnimation="Fade">
                                 <Border Background="{DynamicResource Huma.MenuBackground}"
-                                        BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="4"
+                                        BorderBrush="{DynamicResource Huma.MenuBorder}" BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}"
                                         Padding="3" Margin="0,2,0,0"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                         MaxHeight="{TemplateBinding MaxDropDownHeight}">
@@ -135,7 +135,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,7" Margin="0,1">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="10,7" Margin="0,1">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -156,7 +156,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd" Padding="14,8" Margin="0,0,4,0" CornerRadius="4,4,0,0" Background="Transparent"
+                        <Border x:Name="Bd" Padding="14,8" Margin="0,0,4,0" CornerRadius="{DynamicResource Huma.CornerSmall}" Background="Transparent"
                                 BorderThickness="0,0,0,2" BorderBrush="Transparent">
                             <ContentPresenter ContentSource="Header" />
                         </Border>
@@ -201,7 +201,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="{DynamicResource Huma.MenuDisabled}" CornerRadius="3" Opacity="0.7" />
+                                            <Border Background="{DynamicResource Huma.MenuDisabled}" CornerRadius="{DynamicResource Huma.CornerSmall}" Opacity="0.7" />
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -222,7 +222,7 @@
                                         <Thumb>
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
-                                                    <Border Background="{DynamicResource Huma.MenuDisabled}" CornerRadius="3" Opacity="0.7" />
+                                                    <Border Background="{DynamicResource Huma.MenuDisabled}" CornerRadius="{DynamicResource Huma.CornerSmall}" Opacity="0.7" />
                                                 </ControlTemplate>
                                             </Thumb.Template>
                                         </Thumb>
