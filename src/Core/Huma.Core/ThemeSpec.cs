@@ -34,6 +34,8 @@ public enum ThemeColor
     AccentText,
     /// <summary>A window asking for attention.</summary>
     Attention,
+    /// <summary>Errors and warnings in settings and dialogs.</summary>
+    Error,
 }
 
 /// <summary>Where the accent colour comes from.</summary>
@@ -87,7 +89,10 @@ public sealed class ThemeSpec
     public string Font { get; set; } = "Segoe UI";
 
     /// <summary>Menus' and flyouts' text size; the settings are one point larger.</summary>
-    public double FontSize { get; set; } = 12;
+    public double FontSize { get; set; } = DefaultFontSize;
+
+    /// <summary>The size every other text size is given for (see <see cref="Theme.Scaled"/>).</summary>
+    public const double DefaultFontSize = 12;
 
     public ThemeCorners Corners { get; set; } = new();
 
@@ -203,7 +208,7 @@ public static class ThemePresets
         [ThemeColor.MenuBorder] = "#454545", [ThemeColor.Text] = "#F2F2F2", [ThemeColor.Hint] = "#8A8A8A",
         [ThemeColor.Highlight] = "#3D3D3D", [ThemeColor.Separator] = "#454545", [ThemeColor.Dialog] = "#202020",
         [ThemeColor.Input] = "#2D2D2D", [ThemeColor.Accent] = "#4A90E2", [ThemeColor.AccentText] = "#FFFFFF",
-        [ThemeColor.Attention] = "#F2A03C",
+        [ThemeColor.Attention] = "#F2A03C", [ThemeColor.Error] = "#E06C6C",
     };
 
     public static readonly IReadOnlyDictionary<ThemeColor, string> HumaLight = new Dictionary<ThemeColor, string>
@@ -212,7 +217,7 @@ public static class ThemePresets
         [ThemeColor.MenuBorder] = "#D5D5D5", [ThemeColor.Text] = "#1B1B1B", [ThemeColor.Hint] = "#9A9A9A",
         [ThemeColor.Highlight] = "#E8E8E8", [ThemeColor.Separator] = "#DDDDDD", [ThemeColor.Dialog] = "#F3F3F3",
         [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#2F78C8", [ThemeColor.AccentText] = "#FFFFFF",
-        [ThemeColor.Attention] = "#E08A1E",
+        [ThemeColor.Attention] = "#E08A1E", [ThemeColor.Error] = "#C42B1C",
     };
 
     /// <summary>The presets offered, by name (each a fresh copy).</summary>

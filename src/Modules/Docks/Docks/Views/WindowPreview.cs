@@ -212,7 +212,7 @@ internal sealed class WindowPreview : Window
             var title = new TextBlock
             {
                 Text = string.IsNullOrWhiteSpace(window.Title) ? WindowApps.Name(window.AppId, window.ProgramPath) : window.Title,
-                Foreground = text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
+                Foreground = text, FontSize = Theme.Scaled(12), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
             };
             var close = new Border
             {

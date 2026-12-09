@@ -624,7 +624,7 @@ public partial class GardenWindow : Window
         if (on)
         {
             _flashTimer?.Stop();
-            Root.BorderBrush = new SolidColorBrush(Color.FromRgb(0x4A, 0x90, 0xE2));
+            Root.BorderBrush = Theme.Brush(ThemeColor.Accent);
             TitleBar.ToolTip = Loc.Get("DropToMakeTab");
         }
         else
@@ -1395,7 +1395,7 @@ public partial class GardenWindow : Window
 
     private void Flash()
     {
-        var accent = new SolidColorBrush(Color.FromRgb(0x4A, 0x90, 0xE2));
+        var accent = Theme.Brush(ThemeColor.Accent);
         var blink = 0;
         _flashTimer?.Stop();
         _flashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };

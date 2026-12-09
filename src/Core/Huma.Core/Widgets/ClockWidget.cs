@@ -206,7 +206,7 @@ internal sealed class ClockWidget : Widget
             {
                 if (cell.Header is { } dayName)
                 {
-                    var header = new TextBlock { Text = dayName, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) };
+                    var header = new TextBlock { Text = dayName, FontSize = Theme.Scaled(11), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) };
                     header.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
                     _days.Children.Add(header);
                     continue;

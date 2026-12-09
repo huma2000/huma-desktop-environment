@@ -60,6 +60,7 @@
   <data name="HumaColorAccent" xml:space="preserve"><value>Énfasis</value></data>
   <data name="HumaColorAccentText" xml:space="preserve"><value>Texto sobre el énfasis</value></data>
   <data name="HumaColorAttention" xml:space="preserve"><value>Pide atención</value></data>
+  <data name="HumaColorError" xml:space="preserve"><value>Errores y advertencias</value></data>
   <data name="HumaColorTipSurface" xml:space="preserve"><value>El fondo de los docks, jardines y widgets del escritorio en Automático.</value></data>
   <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>El contorno de los docks y widgets del escritorio en Automático.</value></data>
   <data name="HumaColorTipMenu" xml:space="preserve"><value>Menús, paneles de los widgets, carpetas emergentes y vistas previas de ventanas.</value></data>
@@ -73,6 +74,7 @@
   <data name="HumaColorTipAccent" xml:space="preserve"><value>Pestañas elegidas, hoy, enlaces y niveles (salvo que el énfasis sea el de Windows).</value></data>
   <data name="HumaColorTipAccentText" xml:space="preserve"><value>Texto sobre el color de énfasis.</value></data>
   <data name="HumaColorTipAttention" xml:space="preserve"><value>Una ventana que pide atención, un disco casi lleno.</value></data>
+  <data name="HumaColorTipError" xml:space="preserve"><value>Advertencias en la configuración, como un atajo que ya está ocupado.</value></data>
   <data name="HumaThemeShareHeading" xml:space="preserve"><value>Guardar y compartir</value></data>
   <data name="HumaThemeShareHint" xml:space="preserve"><value>Guarda el tema en un archivo para conservarlo o compartirlo, o carga uno.</value></data>
   <data name="HumaThemeImport" xml:space="preserve"><value>Cargar un tema…</value></data>

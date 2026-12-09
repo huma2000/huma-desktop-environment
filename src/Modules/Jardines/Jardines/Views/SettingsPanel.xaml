@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Background="{DynamicResource Huma.DialogBackground}"
         Foreground="{DynamicResource Huma.MenuForeground}"
-        FontSize="13">
+        FontSize="{DynamicResource Huma.SettingsFontSize}">
 
     <!-- Controls styled with the theme brushes from App.xaml, so the page follows light/dark. -->
     <UserControl.Resources>
@@ -236,7 +236,7 @@
                         <DockPanel x:Name="RulesRow" Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Rules" Style="{StaticResource Label}" />
                             <Button x:Name="EditRulesButton" Click="OnEditRules" />
-                            <TextBlock x:Name="RulesSummary" Margin="4,0,0,0" FontSize="12" Foreground="{DynamicResource Huma.MenuDisabled}" />
+                            <TextBlock x:Name="RulesSummary" Margin="4,0,0,0" FontSize="{DynamicResource Huma.FontSizeHint}" Foreground="{DynamicResource Huma.MenuDisabled}" />
                         </DockPanel>
                         <DockPanel x:Name="SortRow" Style="{StaticResource Row}">
                             <TextBlock x:Name="L_Sort" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,5,0,0" />
@@ -372,7 +372,7 @@
                         </WrapPanel>
                         <WrapPanel Margin="0,4,0,0">
                             <Button x:Name="ApplyRulesButton" Click="OnApplyRules" />
-                            <TextBlock x:Name="ApplyRulesResult" FontSize="12" />
+                            <TextBlock x:Name="ApplyRulesResult" FontSize="{DynamicResource Huma.FontSizeHint}" />
                         </WrapPanel>
                     </StackPanel>
                     <TextBlock x:Name="T_RulesOrder" DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,6" />
@@ -385,58 +385,58 @@
                     <StackPanel x:Name="RuleEditor" Margin="0,0,8,0">
                         <CheckBox x:Name="RuleEnabledBox" Click="OnRuleChanged" />
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleGarden" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleGarden" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <ComboBox x:Name="RuleGardenBox" SelectionChanged="OnRuleChanged" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleTab" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleTab" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <ComboBox x:Name="RuleTabBox" SelectionChanged="OnRuleChanged" />
                         </DockPanel>
 
                         <TextBlock x:Name="H_RuleWhen" Style="{StaticResource Heading}" />
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleKind" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleKind" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <ComboBox x:Name="RuleKindBox" SelectionChanged="OnRuleChanged" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleExtensions" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleExtensions" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RuleExtensionsBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RulePattern" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RulePattern" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RulePatternBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
                         </DockPanel>
                         <TextBlock x:Name="T_RulePatternHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleExact" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleExact" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RuleExactBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleTarget" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleTarget" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RuleTargetBox" Width="240" LostKeyboardFocus="OnRuleTextCommitted" />
                         </DockPanel>
                         <TextBlock x:Name="T_RuleTargetHint" Style="{StaticResource Hint}" Margin="150,0,0,4" />
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleRegex" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleRegex" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RuleRegexBox" Width="240" FontFamily="Consolas" LostKeyboardFocus="OnRuleTextCommitted"
                                      TextChanged="OnRegexTyped" />
-                            <TextBlock x:Name="RuleRegexStatus" Margin="8,0,0,0" FontSize="12" />
+                            <TextBlock x:Name="RuleRegexStatus" Margin="8,0,0,0" FontSize="{DynamicResource Huma.FontSizeHint}" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleSize" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleSize" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <TextBox x:Name="RuleMinSizeBox" Width="90" LostKeyboardFocus="OnRuleTextCommitted" />
                             <TextBlock Text="–" Margin="8,0" />
                             <TextBox x:Name="RuleMaxSizeBox" Width="90" LostKeyboardFocus="OnRuleTextCommitted" />
                             <TextBlock Text="KB" Margin="8,0,0,0" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleDate" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleDate" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <ComboBox x:Name="RuleDateBox" SelectionChanged="OnRuleChanged" MinWidth="170" />
                             <TextBox x:Name="RuleDaysBox" Width="60" Margin="8,0,0,0" LostKeyboardFocus="OnRuleTextCommitted" />
                             <TextBlock x:Name="L_RuleDays" Margin="8,0,0,0" />
                         </DockPanel>
                         <DockPanel Style="{StaticResource Row}">
-                            <TextBlock x:Name="L_RuleLabel" Style="{StaticResource Label}" Width="150" />
+                            <TextBlock x:Name="L_RuleLabel" Style="{StaticResource Label}" Width="{DynamicResource Huma.LabelWidthNarrow}" />
                             <ComboBox x:Name="RuleLabelBox" SelectionChanged="OnRuleChanged" MinWidth="170" />
                         </DockPanel>
                         <TextBlock x:Name="T_RuleHint" Style="{StaticResource Hint}" Margin="0,10,0,0" />

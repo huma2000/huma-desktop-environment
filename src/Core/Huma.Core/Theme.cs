@@ -139,6 +139,12 @@ public static class Theme
     public static ThemeCorners Corners => _spec.Corners.Copy();
 
     /// <summary>
+    /// A text size given for the default size (12), grown or shrunk with the theme's size, so
+    /// titles, labels and hints keep their proportions (to the half point).
+    /// </summary>
+    public static double Scaled(double size) => Math.Round(size * _spec.FontSize / ThemeSpec.DefaultFontSize * 2) / 2;
+
+    /// <summary>
     /// Text that must be dark (<paramref name="dark"/>) or light to read on what's behind it: the
     /// theme's text colour if it is that, otherwise near-black or white.
     /// </summary>
@@ -239,9 +245,17 @@ public static class Theme
         foreach (var color in Enum.GetValues<ThemeColor>()) res[Key(color)] = Brush(color);
         res["Huma.FontFamily"] = Font;
         res["Huma.FontSize"] = _spec.FontSize;
-        res["Huma.SettingsFontSize"] = _spec.FontSize + 1;
+        res["Huma.SettingsFontSize"] = Scaled(13);
+        res["Huma.FontSizeSmall"] = Scaled(11);
+        res["Huma.FontSizeHint"] = Scaled(12);
+        res["Huma.FontSizeHeading"] = Scaled(14);
+        res["Huma.FontSizeLarge"] = Scaled(17);
+        res["Huma.FontSizeTitle"] = Scaled(20);
+        res["Huma.LabelWidth"] = Scaled(190);
+        res["Huma.LabelWidthNarrow"] = Scaled(150);
         res["Huma.CornerSmall"] = new CornerRadius(_spec.Corners.Small);
         res["Huma.CornerMenu"] = new CornerRadius(_spec.Corners.Menu);
+        res["Huma.CornerPopup"] = new CornerRadius(_spec.Corners.Menu + 4);
     }
 
     private static SolidColorBrush Frozen(Color c)

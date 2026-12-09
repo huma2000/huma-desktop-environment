@@ -86,4 +86,24 @@ public class ThemeTests
         Assert.Equal("Huma.MenuForeground", Theme.Key(ThemeColor.Text));
         Assert.Equal("Huma.Accent", Theme.Key(ThemeColor.Accent));
     }
+
+    [Fact]
+    public void Text_sizes_grow_with_the_themes_size_and_errors_have_a_color_of_their_own()
+    {
+        var before = Theme.Spec;
+        try
+        {
+            Theme.Set(new ThemeSpec(), save: false);
+            Assert.Equal(11, Theme.Scaled(11)); // the default size: as given
+            Theme.Set(new ThemeSpec { FontSize = 18 }, save: false);
+            Assert.Equal(21, Theme.Scaled(14)); // half again
+            Assert.Equal(16.5, Theme.Scaled(11));
+            Assert.Equal("Huma.Error", Theme.Key(ThemeColor.Error));
+            Assert.NotEqual(new ThemeSpec().Get(ThemeColor.Error, dark: true), new ThemeSpec().Get(ThemeColor.Error, dark: false));
+        }
+        finally
+        {
+            Theme.Set(before, save: false);
+        }
+    }
 }

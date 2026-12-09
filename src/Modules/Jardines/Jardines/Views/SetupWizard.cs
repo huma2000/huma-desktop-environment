@@ -20,7 +20,7 @@ public sealed class SetupWizard : Window
     private readonly bool _firstRun;
     private readonly List<Row> _rows = new();
     private readonly ContentControl _page = new();
-    private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) };
+    private readonly TextBlock _heading = new() { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) };
     private readonly Button _skip, _back, _next;
     private readonly CheckBox _keepSorting;
     private readonly CheckBox _startWithWindows;
@@ -51,7 +51,8 @@ public sealed class SetupWizard : Window
         MinWidth = 520;
         MinHeight = 440;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        FontSize = 13;
+        SetResourceReference(FontSizeProperty, "Huma.SettingsFontSize");
+        _heading.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeTitle");
         SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
@@ -178,12 +179,12 @@ public sealed class SetupWizard : Window
         return panel;
     }
 
-    private static TextBlock Hint(string text) => new()
+    private static TextBlock Hint(string text)
     {
-        Text = text,
-        TextWrapping = TextWrapping.Wrap,
-        FontSize = 12,
-    };
+        var hint = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        hint.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHint");
+        return hint;
+    }
 
     private UIElement WelcomePage()
     {

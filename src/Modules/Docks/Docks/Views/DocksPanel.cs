@@ -343,7 +343,8 @@ internal sealed class DocksPanel : ScrollViewer
     private static FrameworkElement Row(string labelKey, FrameworkElement control)
     {
         var row = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };
-        var label = new TextBlock { Text = Loc.Get(labelKey), Width = 200, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = Loc.Get(labelKey), TextWrapping = TextWrapping.Wrap, Padding = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(WidthProperty, "Huma.LabelWidth");
         DockPanel.SetDock(label, System.Windows.Controls.Dock.Left);
         row.Children.Add(label);
         row.Children.Add(control);

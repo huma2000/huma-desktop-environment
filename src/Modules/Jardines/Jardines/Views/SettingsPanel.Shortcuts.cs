@@ -69,7 +69,9 @@ public partial class SettingsPanel
         p.Children.Add(Row(Loc.Get("ShortcutQuickHide"), GestureEditor(S.QuickHide, drag: false)));
         p.Children.Add(Row(Loc.Get("ShortcutDrawGarden"), GestureEditor(S.DrawGarden, drag: true)));
         p.Children.Add(Row(Loc.Get("ShortcutDrawCancel"), KeyRecorder(() => S.DrawCancel, v => S.DrawCancel = v, global: false)));
-        _gestureWarning = new TextBlock { FontSize = 12, Foreground = Brushes.IndianRed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 6) };
+        _gestureWarning = Warning();
+        _gestureWarning.TextWrapping = TextWrapping.Wrap;
+        _gestureWarning.Margin = new Thickness(0, 2, 0, 6);
         p.Children.Add(_gestureWarning);
         _shortcutRefreshers.Add(UpdateGestureWarning);
         p.Children.Add(Row(Loc.Get("ShortcutPageWheelKeys"), ModifierPicker(() => S.PageWheelModifiers, v => S.PageWheelModifiers = v)));
@@ -229,7 +231,8 @@ public partial class SettingsPanel
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
         var box = new TextBox { Width = 200, IsReadOnly = true, IsReadOnlyCaretVisible = false };
         var clear = new Button { Content = Loc.Get("ClearButton"), Margin = new Thickness(8, 0, 0, 0) };
-        var status = new TextBlock { Margin = new Thickness(8, 0, 0, 0), FontSize = 12, Foreground = Brushes.IndianRed };
+        var status = Warning();
+        status.Margin = new Thickness(8, 0, 0, 0);
         panel.Children.Add(box);
         panel.Children.Add(clear);
         panel.Children.Add(status);
@@ -304,5 +307,14 @@ public partial class SettingsPanel
             notes.Add(Loc.Get("GestureLeftClick"));
         _gestureWarning.Text = string.Join(Environment.NewLine, notes);
         _gestureWarning.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>A warning line, in the theme's error color.</summary>
+    private static TextBlock Warning()
+    {
+        var text = new TextBlock();
+        text.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHint");
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Error");
+        return text;
     }
 }

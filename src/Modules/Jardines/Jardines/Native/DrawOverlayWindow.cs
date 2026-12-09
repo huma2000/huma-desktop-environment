@@ -27,12 +27,13 @@ internal sealed class DrawOverlayWindow
             return;
         }
         if (!EnsureWindow()) return;
+        var accent = Theme.Color(ThemeColor.Accent);
 
         SetWindowPos(_hwnd, HWND_TOPMOST, r.Left, r.Top, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-        var radius = (int)Math.Round(8 * scale);
+        var radius = (int)Math.Round(Theme.Corners.Garden * scale); // what the new garden's corners will be
         var outline = (float)Math.Max(1, Math.Round(1.5 * scale));
         LayeredPaint.Present(_hwnd, w, h, g => LayeredPaint.RoundedPanel(g, w, h,
-            Drawing.Color.FromArgb(70, 74, 144, 226), radius, Drawing.Color.FromArgb(230, 255, 255, 255), outline));
+            Drawing.Color.FromArgb(70, accent.R, accent.G, accent.B), radius, Drawing.Color.FromArgb(230, 255, 255, 255), outline));
     }
 
     public void Hide()

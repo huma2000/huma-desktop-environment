@@ -16,13 +16,22 @@
         <SolidColorBrush x:Key="Huma.Accent" Color="#4A90E2" />
         <SolidColorBrush x:Key="Huma.AccentText" Color="#FFFFFF" />
         <SolidColorBrush x:Key="Huma.Attention" Color="#F2A03C" />
+        <SolidColorBrush x:Key="Huma.Error" Color="#E06C6C" />
         <SolidColorBrush x:Key="Huma.Surface" Color="#202020" />
         <SolidColorBrush x:Key="Huma.SurfaceBorder" Color="#454545" />
         <FontFamily x:Key="Huma.FontFamily">Segoe UI</FontFamily>
         <sys:Double x:Key="Huma.FontSize">12</sys:Double>
         <sys:Double x:Key="Huma.SettingsFontSize">13</sys:Double>
+        <sys:Double x:Key="Huma.FontSizeSmall">11</sys:Double>
+        <sys:Double x:Key="Huma.FontSizeHint">12</sys:Double>
+        <sys:Double x:Key="Huma.FontSizeHeading">14</sys:Double>
+        <sys:Double x:Key="Huma.FontSizeLarge">17</sys:Double>
+        <sys:Double x:Key="Huma.FontSizeTitle">20</sys:Double>
+        <sys:Double x:Key="Huma.LabelWidth">190</sys:Double>
+        <sys:Double x:Key="Huma.LabelWidthNarrow">150</sys:Double>
         <CornerRadius x:Key="Huma.CornerSmall">4</CornerRadius>
         <CornerRadius x:Key="Huma.CornerMenu">6</CornerRadius>
+        <CornerRadius x:Key="Huma.CornerPopup">10</CornerRadius>
 
         <!-- Garden context menus, themed. -->
         <Style TargetType="ContextMenu">

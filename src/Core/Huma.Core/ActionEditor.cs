@@ -212,7 +212,8 @@ public sealed class ActionEditor : Window
     private StackPanel Row(string labelKey, FrameworkElement control, params FrameworkElement[] after)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 4) };
-        var label = new TextBlock { Text = Loc.Get(labelKey), Width = 150, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = Loc.Get(labelKey), TextWrapping = TextWrapping.Wrap, Padding = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(WidthProperty, "Huma.LabelWidthNarrow");
         row.Children.Add(label);
         row.Children.Add(control);
         foreach (var extra in after) row.Children.Add(extra);

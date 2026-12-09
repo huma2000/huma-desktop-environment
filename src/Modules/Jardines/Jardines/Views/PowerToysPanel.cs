@@ -25,7 +25,7 @@ public sealed class PowerToysPanel : StackPanel
     private readonly RadioButton _lookJardines = new() { GroupName = "QuickLookWith", Margin = new Thickness(0, 3, 0, 3) };
     private readonly RadioButton _lookPeek = new() { GroupName = "QuickLookWith", Margin = new Thickness(0, 3, 0, 3) };
     private readonly TextBlock _peekNote = Hint("");
-    private readonly TextBlock _clashes = new() { FontSize = 12, Foreground = Brushes.IndianRed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
+    private readonly TextBlock _clashes = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
     private readonly Button _changeShortcuts = new() { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
     private bool _busy, _updating;
 
@@ -72,6 +72,8 @@ public sealed class PowerToysPanel : StackPanel
         _peekNote.Margin = new Thickness(20, 0, 0, 4);
         Children.Add(_peekNote);
 
+        _clashes.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHint");
+        _clashes.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Error");
         Children.Add(_clashes);
         _changeShortcuts.Content = Loc.Get("PtChangeShortcuts");
         _changeShortcuts.Click += (_, _) => SettingsPanel.OpenShortcuts(_manager);

@@ -4,7 +4,7 @@
         Title="Jardines" Width="620" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
-        Left="-32000" Top="-32000" FontSize="13">
+        Left="-32000" Top="-32000" FontSize="{DynamicResource Huma.SettingsFontSize}">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -15,7 +15,7 @@
     </Window.Resources>
 
     <Border Background="{DynamicResource Huma.DialogBackground}" BorderBrush="{DynamicResource Huma.MenuBorder}"
-            BorderThickness="1" CornerRadius="10" Padding="12" Margin="8">
+            BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerPopup}" Padding="12" Margin="8">
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35" />
         </Border.Effect>
@@ -23,9 +23,9 @@
             <Grid>
                 <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="8,0,0,0"
                            Opacity="0.7" IsHitTestVisible="False" />
-                <TextBox x:Name="Query" FontSize="17" BorderThickness="0" Background="Transparent" Padding="34,6,6,6"
+                <TextBox x:Name="Query" FontSize="{DynamicResource Huma.FontSizeLarge}" BorderThickness="0" Background="Transparent" Padding="34,6,6,6"
                          TextChanged="OnQueryChanged" />
-                <TextBlock x:Name="Placeholder" FontSize="17" Margin="38,0,0,0" IsHitTestVisible="False"
+                <TextBlock x:Name="Placeholder" FontSize="{DynamicResource Huma.FontSizeLarge}" Margin="38,0,0,0" IsHitTestVisible="False"
                            Foreground="{DynamicResource Huma.MenuDisabled}" />
             </Grid>
             <Border Height="1" Margin="0,10,0,6" Background="{DynamicResource Huma.MenuSeparator}" />
@@ -42,7 +42,7 @@
                                    RenderOptions.BitmapScalingMode="HighQuality" />
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Where}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                <TextBlock Text="{Binding Where}" FontSize="{DynamicResource Huma.FontSizeSmall}" TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource Huma.MenuDisabled}" />
                             </StackPanel>
                         </Grid>

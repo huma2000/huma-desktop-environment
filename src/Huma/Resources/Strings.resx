@@ -60,6 +60,7 @@
   <data name="HumaColorAccent" xml:space="preserve"><value>Accent</value></data>
   <data name="HumaColorAccentText" xml:space="preserve"><value>Text on the accent</value></data>
   <data name="HumaColorAttention" xml:space="preserve"><value>Asking for attention</value></data>
+  <data name="HumaColorError" xml:space="preserve"><value>Errors and warnings</value></data>
   <data name="HumaColorTipSurface" xml:space="preserve"><value>The background of docks, gardens and desktop widgets set to Automatic.</value></data>
   <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>The outline of docks and desktop widgets set to Automatic.</value></data>
   <data name="HumaColorTipMenu" xml:space="preserve"><value>Menus, widget flyouts, folder popups and window previews.</value></data>
@@ -73,6 +74,7 @@
   <data name="HumaColorTipAccent" xml:space="preserve"><value>Selected tabs, today, links and levels (unless the accent is Windows').</value></data>
   <data name="HumaColorTipAccentText" xml:space="preserve"><value>Text on the accent color.</value></data>
   <data name="HumaColorTipAttention" xml:space="preserve"><value>A window asking for attention, a nearly full drive.</value></data>
+  <data name="HumaColorTipError" xml:space="preserve"><value>Warnings in settings, such as a shortcut that is already taken.</value></data>
   <data name="HumaThemeShareHeading" xml:space="preserve"><value>Save and share</value></data>
   <data name="HumaThemeShareHint" xml:space="preserve"><value>Save the theme to a file to keep it or give it to someone, or load one.</value></data>
   <data name="HumaThemeImport" xml:space="preserve"><value>Load a theme…</value></data>

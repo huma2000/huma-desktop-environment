@@ -17,8 +17,8 @@ public sealed class PageIndicator : Window
 {
     private static PageIndicator? _instance;
 
-    private readonly TextBlock _dots = new() { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 2) };
-    private readonly TextBlock _name = new() { FontSize = 13, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _dots = new() { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 2) };
+    private readonly TextBlock _name = new() { FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly DispatcherTimer _hide = new() { Interval = TimeSpan.FromMilliseconds(1400) };
 
     private PageIndicator()
@@ -36,8 +36,11 @@ public sealed class PageIndicator : Window
         var panel = new StackPanel();
         panel.Children.Add(_dots);
         panel.Children.Add(_name);
-        var border = new Border { CornerRadius = new CornerRadius(Theme.Corners.Menu + 4), Padding = new Thickness(20, 10, 20, 10), BorderThickness = new Thickness(1), Child = panel };
+        _dots.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHeading");
+        _name.SetResourceReference(TextBlock.FontSizeProperty, "Huma.SettingsFontSize");
+        var border = new Border { Padding = new Thickness(20, 10, 20, 10), BorderThickness = new Thickness(1), Child = panel };
         border.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
+        border.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerPopup");
         border.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
         _dots.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         _name.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");

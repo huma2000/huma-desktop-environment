@@ -11,7 +11,7 @@ internal sealed class SettingsWindow : Window
 {
     private static SettingsWindow? _open;
 
-    private readonly ListBox _nav = new() { Width = 190, BorderThickness = new Thickness(0), Padding = new Thickness(6) };
+    private readonly ListBox _nav = new() { MinWidth = 190, BorderThickness = new Thickness(0), Padding = new Thickness(6) };
     private readonly ContentControl _page = new() { Focusable = false };
     private readonly Dictionary<string, FrameworkElement> _made = new();
     private readonly List<SettingsPage> _pages = new();

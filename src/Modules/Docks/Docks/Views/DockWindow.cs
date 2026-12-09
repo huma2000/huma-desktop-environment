@@ -504,8 +504,8 @@ internal sealed class DockWindow : Window
         var color = DockLook.TabColor(_dock, index, ThemeBackground);
         var text = new TextBlock
         {
-            Text = DockManager.TabName(_dock, index), FontSize = 12, FontWeight = FontWeights.SemiBold,
-            Foreground = Paint(DockLook.Text(_dock.TextColor, color)),
+            Text = DockManager.TabName(_dock, index), FontSize = Theme.Scaled(12), FontWeight = FontWeights.SemiBold,
+            Foreground = Paint(DockLook.Text(_dock.TextColor, color, Theme.Color(ThemeColor.Text))),
         };
         if (!horizontal)
         {
@@ -638,7 +638,7 @@ internal sealed class DockWindow : Window
         {
             var label = new TextBlock
             {
-                Text = HumaActions.Describe(action), FontSize = 11, MaxWidth = _dock.IconSize + 28, TextTrimming = TextTrimming.CharacterEllipsis,
+                Text = HumaActions.Describe(action), FontSize = Theme.Scaled(11), MaxWidth = _dock.IconSize + 28, TextTrimming = TextTrimming.CharacterEllipsis,
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0),
             };
             label.Foreground = _text;
@@ -860,7 +860,7 @@ internal sealed class DockWindow : Window
             var label = new TextBlock
             {
                 Text = group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath),
-                FontSize = 11, MaxWidth = size + 28, TextTrimming = TextTrimming.CharacterEllipsis,
+                FontSize = Theme.Scaled(11), MaxWidth = size + 28, TextTrimming = TextTrimming.CharacterEllipsis,
                 HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0), Foreground = _text,
             };
             content = new StackPanel { Children = { stack, label } };

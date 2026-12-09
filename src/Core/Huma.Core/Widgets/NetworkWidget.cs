@@ -13,7 +13,7 @@ internal sealed class NetworkWidget : Widget
     {
         _glyph = FaceGlyph(WiredGlyph);
         _warning = FaceGlyph("!", 0.3);
-        _warning.FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        _warning.FontFamily = Theme.Font;
         _warning.FontWeight = FontWeights.Bold;
         _warning.HorizontalAlignment = HorizontalAlignment.Right;
         _warning.VerticalAlignment = VerticalAlignment.Bottom;

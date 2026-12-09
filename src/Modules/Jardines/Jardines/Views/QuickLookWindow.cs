@@ -424,7 +424,7 @@ public sealed class QuickLookWindow : Window
         var name = new TextBlock
         {
             Text = _name,
-            FontSize = 16,
+            FontSize = Theme.Scaled(16),
             Margin = new Thickness(0, 12, 0, 0),
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
