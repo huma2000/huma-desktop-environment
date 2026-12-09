@@ -523,7 +523,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   adapter from the interface counters), **battery**; plus **CPU, memory and disk** (active time
   from the disks' performance counters, and each drive's space)
 
-### v0.25: no Windows taskbar needed
+### v0.25: no Windows taskbar needed (done in v0.25.0)
 - [x] Optional, per screen: hide the Windows taskbar when a dock takes over, and always bring it
   back on exit, crash (watchdog) or uninstall. The user's taskbar settings stay as they are: the
   taskbar's window is hidden and the screen's work area widened without telling Explorer (which
