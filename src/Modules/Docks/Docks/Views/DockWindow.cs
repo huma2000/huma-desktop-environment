@@ -1152,9 +1152,11 @@ internal sealed class DockWindow : Window
     /// <summary>What each layer shows now: a layer is drawn again only when that changes (programs report often).</summary>
     private readonly ConditionalWeakTable<Grid, object> _reportShown = new();
 
-    private static readonly SolidColorBrush ProgressNormal = Frozen(Color.FromRgb(0x3C, 0xB3, 0x71)),
-        ProgressPaused = Frozen(Color.FromRgb(0xE8, 0xB5, 0x00)), ProgressError = Frozen(Color.FromRgb(0xE8, 0x11, 0x23)),
-        ProgressTrack = Frozen(Color.FromArgb(0x90, 0x20, 0x20, 0x20));
+    // Programs' progress on their icons, in the theme's colors.
+    private static SolidColorBrush ProgressNormal => Theme.Brush(ThemeColor.Progress);
+    private static SolidColorBrush ProgressPaused => Theme.Brush(ThemeColor.ProgressPaused);
+    private static SolidColorBrush ProgressError => Theme.Brush(ThemeColor.ProgressError);
+    private static SolidColorBrush ProgressTrack => Theme.Brush(ThemeColor.ProgressTrack);
 
     private static SolidColorBrush Frozen(Color color)
     {

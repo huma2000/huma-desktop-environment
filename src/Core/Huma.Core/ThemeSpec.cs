@@ -36,6 +36,14 @@ public enum ThemeColor
     Attention,
     /// <summary>Errors and warnings in settings and dialogs.</summary>
     Error,
+    /// <summary>A program's progress on its dock icon (a download, a copy).</summary>
+    Progress,
+    /// <summary>That progress, paused.</summary>
+    ProgressPaused,
+    /// <summary>That progress, stopped by an error.</summary>
+    ProgressError,
+    /// <summary>The bar under the progress.</summary>
+    ProgressTrack,
 }
 
 /// <summary>Where the accent colour comes from.</summary>
@@ -209,6 +217,8 @@ public static class ThemePresets
         [ThemeColor.Highlight] = "#3D3D3D", [ThemeColor.Separator] = "#454545", [ThemeColor.Dialog] = "#202020",
         [ThemeColor.Input] = "#2D2D2D", [ThemeColor.Accent] = "#4A90E2", [ThemeColor.AccentText] = "#FFFFFF",
         [ThemeColor.Attention] = "#F2A03C", [ThemeColor.Error] = "#E06C6C",
+        [ThemeColor.Progress] = "#3CB371", [ThemeColor.ProgressPaused] = "#E8B500", [ThemeColor.ProgressError] = "#E81123",
+        [ThemeColor.ProgressTrack] = "#90202020",
     };
 
     public static readonly IReadOnlyDictionary<ThemeColor, string> HumaLight = new Dictionary<ThemeColor, string>
@@ -218,6 +228,8 @@ public static class ThemePresets
         [ThemeColor.Highlight] = "#E8E8E8", [ThemeColor.Separator] = "#DDDDDD", [ThemeColor.Dialog] = "#F3F3F3",
         [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#2F78C8", [ThemeColor.AccentText] = "#FFFFFF",
         [ThemeColor.Attention] = "#E08A1E", [ThemeColor.Error] = "#C42B1C",
+        [ThemeColor.Progress] = "#2E9E5B", [ThemeColor.ProgressPaused] = "#C99A00", [ThemeColor.ProgressError] = "#C42B1C",
+        [ThemeColor.ProgressTrack] = "#90D0D0D0",
     };
 
     /// <summary>The presets offered, by name (each a fresh copy).</summary>

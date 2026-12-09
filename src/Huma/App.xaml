@@ -17,6 +17,10 @@
         <SolidColorBrush x:Key="Huma.AccentText" Color="#FFFFFF" />
         <SolidColorBrush x:Key="Huma.Attention" Color="#F2A03C" />
         <SolidColorBrush x:Key="Huma.Error" Color="#E06C6C" />
+        <SolidColorBrush x:Key="Huma.Progress" Color="#3CB371" />
+        <SolidColorBrush x:Key="Huma.ProgressPaused" Color="#E8B500" />
+        <SolidColorBrush x:Key="Huma.ProgressError" Color="#E81123" />
+        <SolidColorBrush x:Key="Huma.ProgressTrack" Color="#90202020" />
         <SolidColorBrush x:Key="Huma.Surface" Color="#202020" />
         <SolidColorBrush x:Key="Huma.SurfaceBorder" Color="#454545" />
         <FontFamily x:Key="Huma.FontFamily">Segoe UI</FontFamily>
