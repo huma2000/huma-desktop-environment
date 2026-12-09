@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Huma.Core;
 
@@ -25,4 +26,48 @@ public static class Launch
     {
         using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "runas" });
     }
+
+    /// <summary>
+    /// Opens a shell item by its item ID (as <see cref="Native.InstalledApps.ReadFolderAsync"/>
+    /// gives it: a setting, a Control Panel page), as Explorer does.
+    /// </summary>
+    public static void OpenItem(byte[] idList)
+    {
+        var pidl = Marshal.AllocCoTaskMem(idList.Length);
+        try
+        {
+            Marshal.Copy(idList, 0, pidl, idList.Length);
+            var info = new SHELLEXECUTEINFO
+            {
+                cbSize = Marshal.SizeOf<SHELLEXECUTEINFO>(),
+                fMask = SEE_MASK_INVOKEIDLIST,
+                lpIDList = pidl,
+                nShow = 1, // SW_SHOWNORMAL
+            };
+            if (!ShellExecuteEx(ref info)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(pidl);
+        }
+    }
+
+    private const uint SEE_MASK_INVOKEIDLIST = 0x0000000C;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SHELLEXECUTEINFO
+    {
+        public int cbSize;
+        public uint fMask;
+        public IntPtr hwnd;
+        public string? lpVerb, lpFile, lpParameters, lpDirectory;
+        public int nShow;
+        public IntPtr hInstApp, lpIDList;
+        public string? lpClass;
+        public IntPtr hkeyClass;
+        public uint dwHotKey;
+        public IntPtr hIcon, hProcess;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool ShellExecuteEx(ref SHELLEXECUTEINFO info);
 }

@@ -33,6 +33,9 @@ public static class InstalledApps
 {
     public const string AppsFolder = "shell:AppsFolder";
 
+    /// <summary>Windows' list of every setting by task ("All Tasks"), with names in the user's language.</summary>
+    public const string AllSettings = "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}";
+
     private const uint SIGDN_NORMALDISPLAY = 0, SIGDN_PARENTRELATIVEPARSING = 0x80018001;
     private const int SIIGBF_BIGGERSIZEOK = 0x1, SIIGBF_ICONONLY = 0x4;
     private static readonly Guid BHID_EnumItems = new("94f60519-2850-4924-aa5a-d15e84868039");
@@ -45,7 +48,55 @@ public static class InstalledApps
     public static Task<IReadOnlyList<InstalledApp>> ReadAsync() => OnWorker<IReadOnlyList<InstalledApp>>(Read, Array.Empty<InstalledApp>());
 
     /// <summary>The app's icon, about <paramref name="pixels"/> square; null if it has none.</summary>
-    public static Task<BitmapSource?> IconAsync(string id, int pixels) => OnWorker(() => Icon(id, pixels), null);
+    public static Task<BitmapSource?> IconAsync(string id, int pixels) => OnWorker(() => Icon(AppsFolder + "\\" + id, pixels), null);
+
+    /// <summary>A shell item's icon (by its parsing name, as <see cref="ReadFolderAsync"/> gives it), about <paramref name="pixels"/> square.</summary>
+    public static Task<BitmapSource?> ItemIconAsync(string path, int pixels) => OnWorker(() => Icon(path, pixels), null);
+
+    /// <summary>
+    /// The items of a shell folder, in no particular order: each one's name and its item ID (what
+    /// <see cref="Launch.OpenItem"/> opens it by: items such as settings have no name that can be
+    /// parsed back).
+    /// </summary>
+    public static Task<IReadOnlyList<(string Name, byte[] Item)>> ReadFolderAsync(string folder) =>
+        OnWorker<IReadOnlyList<(string Name, byte[] Item)>>(() => ReadFolder(folder), Array.Empty<(string, byte[])>());
+
+    private static IReadOnlyList<(string Name, byte[] Item)> ReadFolder(string path)
+    {
+        var found = new List<(string Name, byte[] Item)>();
+        var itemId = typeof(IShellItem).GUID;
+        if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref itemId, out var folderObject) != 0 || folderObject is not IShellItem folder) return found;
+        try
+        {
+            var handler = BHID_EnumItems;
+            var enumId = typeof(IEnumShellItems).GUID;
+            if (folder.BindToHandler(IntPtr.Zero, ref handler, ref enumId, out var enumObject) != 0 || enumObject is not IEnumShellItems items) return found;
+            try
+            {
+                while (items.Next(1, out var item, out var fetched) == 0 && fetched == 1 && item is not null)
+                {
+                    try
+                    {
+                        var name = Name(item, SIGDN_NORMALDISPLAY);
+                        if (!string.IsNullOrWhiteSpace(name) && IdList(item) is { } id) found.Add((name, id));
+                    }
+                    finally
+                    {
+                        Marshal.ReleaseComObject(item);
+                    }
+                }
+            }
+            finally
+            {
+                Marshal.ReleaseComObject(items);
+            }
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(folder);
+        }
+        return found;
+    }
 
     private static Task<T> OnWorker<T>(Func<T> work, T failed)
     {
@@ -201,10 +252,10 @@ public static class InstalledApps
         return plain;
     }
 
-    private static BitmapSource? Icon(string id, int pixels)
+    private static BitmapSource? Icon(string path, int pixels)
     {
         var iid = typeof(IShellItemImageFactory).GUID;
-        if (SHCreateItemFromParsingName(AppsFolder + "\\" + id, IntPtr.Zero, ref iid, out var obj) != 0 || obj is not IShellItemImageFactory factory) return null;
+        if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out var obj) != 0 || obj is not IShellItemImageFactory factory) return null;
         try
         {
             if (factory.GetImage(new SIZE { cx = pixels, cy = pixels }, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, out var bitmap) != 0 || bitmap == IntPtr.Zero) return null;
@@ -214,6 +265,22 @@ public static class InstalledApps
         finally
         {
             Marshal.ReleaseComObject(factory);
+        }
+    }
+
+    /// <summary>The item's absolute item ID, copied out of the shell's memory.</summary>
+    private static byte[]? IdList(IShellItem item)
+    {
+        if (SHGetIDListFromObject(item, out var pidl) != 0 || pidl == IntPtr.Zero) return null;
+        try
+        {
+            var bytes = new byte[ILGetSize(pidl)];
+            Marshal.Copy(pidl, bytes, 0, bytes.Length);
+            return bytes;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(pidl);
         }
     }
 
@@ -245,6 +312,9 @@ public static class InstalledApps
     {
         [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr bitmap);
     }
+
+    [DllImport("shell32.dll")] private static extern int SHGetIDListFromObject([MarshalAs(UnmanagedType.IUnknown)] object item, out IntPtr pidl);
+    [DllImport("shell32.dll")] private static extern uint ILGetSize(IntPtr pidl);
 
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
     private static extern int SHLoadIndirectString(string source, System.Text.StringBuilder output, int size, IntPtr reserved);

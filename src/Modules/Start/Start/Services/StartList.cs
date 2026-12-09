@@ -142,15 +142,18 @@ internal static class StartList
     /// those with a word starting with it, then those with it anywhere, then those whose words'
     /// initials start with it ("vsc": Visual Studio Code). Case and accents don't matter.
     /// </summary>
-    public static List<InstalledApp> Find(IEnumerable<InstalledApp> apps, string query)
+    public static List<InstalledApp> Find(IEnumerable<InstalledApp> apps, string query) => Find(apps, a => a.Name, query);
+
+    /// <summary>Anything with a name, matched and ordered as <see cref="Find(IEnumerable{InstalledApp}, string)"/> does apps.</summary>
+    public static List<T> Find<T>(IEnumerable<T> items, Func<T, string> name, string query)
     {
         query = query.Trim();
-        if (query.Length == 0) return new List<InstalledApp>();
-        return apps
-            .Select(a => (App: a, Score: Score(a.Name, query)))
+        if (query.Length == 0) return new List<T>();
+        return items
+            .Select(i => (Item: i, Score: Score(name(i), query)))
             .Where(m => m.Score >= 0)
-            .OrderBy(m => m.Score).ThenBy(m => m.App.Name, Names)
-            .Select(m => m.App)
+            .OrderBy(m => m.Score).ThenBy(m => name(m.Item), Names)
+            .Select(m => m.Item)
             .ToList();
     }
 

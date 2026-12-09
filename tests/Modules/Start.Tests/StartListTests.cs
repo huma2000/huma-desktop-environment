@@ -116,3 +116,19 @@ public class StartListTests
         }
     }
 }
+
+public class FileSearchTests
+{
+    [Fact]
+    public void Only_letters_digits_and_name_punctuation_reach_the_query()
+    {
+        Assert.Equal(new[] { "report", "2026", "v1.2", "draft_b" }, FileSearch.Words("report' 2026 \"v1.2\" (draft_b)"));
+        Assert.Empty(FileSearch.Words("' \" * ( ) %"));
+        var query = FileSearch.Query(FileSearch.Words("o'brien notes"), 8, @"C:\Users\O'Neil");
+        Assert.Contains("CONTAINS(System.FileName, '\"o*\" AND \"brien*\" AND \"notes*\"')", query);
+        Assert.StartsWith("SELECT TOP 8 ", query);
+        // The user's own folder (a quote in its name doubled), without its AppData.
+        Assert.Contains("SCOPE='file:C:/Users/O''Neil'", query);
+        Assert.Contains(@"NOT System.ItemPathDisplay LIKE 'C:\Users\O''Neil\AppData\%'", query);
+    }
+}

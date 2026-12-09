@@ -59,7 +59,7 @@ internal sealed class StartWindow : Window
         _search.TextChanged += (_, _) => placeholder.Visibility = _search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var searchBox = new Grid { Children = { _search, placeholder } };
 
-        var view = Flat(new TextBlock { Text = Loc.Get("StartView") + "  ", FontFamily = new FontFamily("Segoe UI, Segoe Fluent Icons, Segoe MDL2 Assets") }, Loc.Get("StartViewTip"));
+        var view = Flat(new TextBlock { Text = Loc.Get("StartView") + "  \uE70D", FontFamily = new FontFamily("Segoe UI, Segoe Fluent Icons, Segoe MDL2 Assets") }, Loc.Get("StartViewTip"));
         view.Padding = new Thickness(10, 6, 10, 6);
         view.Click += (_, _) => OpenMenu(ViewMenu(), view);
         var top = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
@@ -247,6 +247,13 @@ internal sealed class StartWindow : Window
         }
     }
 
+    /// <summary>Windows' settings by task, read the first time a search needs them (while this window lives).</summary>
+    private IReadOnlyList<(string Name, byte[] Item)>? _settings;
+    private Task? _settingsLoading;
+    private CancellationTokenSource? _fileSearch;
+    private readonly System.Windows.Threading.DispatcherTimer _fileDelay = new() { Interval = TimeSpan.FromMilliseconds(220) };
+
+    /// <summary>The search's results: apps, then settings, files and HUMA's actions.</summary>
     private void FillResults(Panel panel, bool grid)
     {
         var query = _search.Text.Trim();
@@ -257,28 +264,92 @@ internal sealed class StartWindow : Window
             panel.Children.Add(Heading(Loc.Get("StartApps")));
             AddItems(panel, apps.Select(a => (StartEntry)new StartApp(a, newApps.Contains(a.Id))), grid, top: false);
         }
-        var actions = HumaActions.Commands
-            .Where(c => !c.Id.StartsWith("start.", StringComparison.OrdinalIgnoreCase)
-                        && System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(c.Title, query, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0)
-            .ToList();
+
+        if (_settings is null)
+        {
+            _settingsLoading ??= InstalledApps.ReadFolderAsync(InstalledApps.AllSettings).ContinueWith(t =>
+            {
+                _settings = t.Result;
+                if (_search.Text.Trim().Length > 0) Fill();
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+        var settings = _settings is null ? new List<(string Name, byte[] Item)>() : StartList.Find(_settings, s => s.Name, query).Take(6).ToList();
+        if (settings.Count > 0)
+        {
+            panel.Children.Add(Heading(Loc.Get("StartSettings")));
+            var list = new StackPanel();
+            foreach (var (name, item) in settings)
+                list.Children.Add(ResultRow("setting", Glyph("\uE713", 20), name, () => Launch.OpenItem(item)));
+            panel.Children.Add(list);
+        }
+
+        // Files: from Windows Search's index, once typing pauses; they fill in when found.
+        var files = new StackPanel();
+        panel.Children.Add(files);
+        _fileSearch?.Cancel();
+        _fileDelay.Stop();
+        _fileDelay.Tick -= OnFileDelay;
+        _fileDelay.Tick += OnFileDelay;
+        _fileDelay.Tag = (query, files);
+        _fileDelay.Start();
+
+        var actions = StartList.Find(HumaActions.Commands.Where(c => !c.Id.StartsWith("start.", StringComparison.OrdinalIgnoreCase)), c => c.Title, query);
         if (actions.Count > 0)
         {
             panel.Children.Add(Heading(Loc.Get("StartActions")));
             var list = new StackPanel();
             foreach (var (id, title) in actions)
-            {
-                var row = Flat(Row(Glyph("", 20), title, null), null);
-                row.Click += (_, _) =>
-                {
-                    Dismiss();
-                    HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = id });
-                };
-                list.Children.Add(row);
-            }
+                list.Children.Add(ResultRow("action", Glyph("\uE945", 20), title, () => HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = id })));
             panel.Children.Add(list);
         }
-        if (apps.Count == 0 && actions.Count == 0) panel.Children.Add(Note(Loc.Format("StartNothingFound", query)));
+        if (apps.Count == 0 && settings.Count == 0 && actions.Count == 0) panel.Children.Add(Note(Loc.Format("StartNothingFound", query)));
     }
+
+    private async void OnFileDelay(object? sender, EventArgs e)
+    {
+        _fileDelay.Stop();
+        if (_fileDelay.Tag is not (string query, StackPanel files)) return;
+        var cancel = new CancellationTokenSource();
+        _fileSearch = cancel;
+        IReadOnlyList<FileSearch.Found> found;
+        try { found = await FileSearch.FindAsync(query, 8, cancel.Token); }
+        catch (OperationCanceledException) { return; }
+        if (cancel.IsCancellationRequested || _search.Text.Trim() != query || found.Count == 0) return;
+        files.Children.Add(Heading(Loc.Get("StartFiles")));
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        foreach (var file in found)
+        {
+            var icon = new Image { Width = 28, Height = 28, VerticalAlignment = VerticalAlignment.Center };
+            try { icon.Source = ShellInfo.Icon(ShellInfo.Describe(file.Path).IconIndex, 28, scale); }
+            catch (Exception) { /* no icon: the space stays */ }
+            var row = ResultRow("file", icon, file.Name, () => Launch.Open(file.Path), System.IO.Path.GetDirectoryName(file.Path));
+            row.MouseRightButtonUp += (_, args) =>
+            {
+                args.Handled = true;
+                var menu = new ContextMenu();
+                Add(menu, Loc.Get("StartOpen"), () => { Dismiss(); Launch.Open(file.Path); });
+                Add(menu, Loc.Get("StartFileLocation"), () => { Dismiss(); Launch.Explorer($"/select,\"{file.Path}\""); });
+                OpenMenu(menu, row);
+            };
+            files.Children.Add(row);
+        }
+    }
+
+    /// <summary>A search result's row: its icon and name (and where it is, for files); a click runs it and closes Start.</summary>
+    private Button ResultRow(string kind, FrameworkElement icon, string name, Action run, string? detail = null)
+    {
+        var row = Flat(Row(icon, name, null, detail), detail is null ? null : name + "\n" + detail);
+        System.Windows.Automation.AutomationProperties.SetName(row, name);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(row, kind);
+        row.Click += (_, _) =>
+        {
+            Dismiss();
+            try { run(); }
+            catch (Exception ex) { Log.Error($"Opening a search result from Start failed", ex); }
+        };
+        return row;
+    }
+
 
     private FrameworkElement Heading(string text)
     {
@@ -545,21 +616,21 @@ internal sealed class StartWindow : Window
         var picture = Account.Picture((int)Math.Ceiling(32 * 2.0));
         FrameworkElement face = picture is not null
             ? new Ellipse { Width = 32, Height = 32, Fill = new ImageBrush(picture) { Stretch = Stretch.UniformToFill } }
-            : Glyph("", 20);
+            : Glyph("\uE77B", 20);
         var name = new TextBlock { Text = Account.Name(), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 180 };
         var account = Flat(new StackPanel { Orientation = Orientation.Horizontal, Children = { face, name }, Margin = new Thickness(6, 4, 10, 4) }, Loc.Get("StartAccount"));
         account.Click += (_, _) => OpenMenu(AccountMenu(), account);
         DockPanel.SetDock(account, Dock.Left);
         row.Children.Add(account);
 
-        var power = Corner("", Loc.Get("StartPower"));
+        var power = Corner("\uE7E8", Loc.Get("StartPower"));
         power.Click += (_, _) => OpenMenu(PowerMenu(), power);
         foreach (var button in new[]
         {
             power,
-            Corner("", Loc.Get("StartWindowsSettings"), () => Launch.Open("ms-settings:")),
-            Corner("", Loc.Get("StartFileManager"), () => Launch.Explorer("")),
-            Corner("", Loc.Get("StartHumaSettings"), () => HumaSettings.Open()),
+            Corner("\uE713", Loc.Get("StartWindowsSettings"), () => Launch.Open("ms-settings:")),
+            Corner("\uEC50", Loc.Get("StartFileManager"), () => Launch.Explorer("")),
+            Corner("\uE771", Loc.Get("StartHumaSettings"), () => HumaSettings.Open()),
         })
         {
             DockPanel.SetDock(button, Dock.Right);

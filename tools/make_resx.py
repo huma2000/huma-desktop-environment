@@ -1013,7 +1013,7 @@ DOCKS = [
 START = [
     ("StartPageTitle", "Start", "Inicio"),
     ("StartOpenCommand", "Open HUMA's Start", "Abrir el Inicio de HUMA"),
-    ("StartSearchHint", "Search apps and actions", "Buscar aplicaciones y acciones"),
+    ("StartSearchHint", "Search apps, settings and files", "Buscar aplicaciones, configuración y archivos"),
     ("StartView", "View", "Vista"),
     ("StartViewTip", "How the apps are shown and ordered", "Cómo se muestran y ordenan las aplicaciones"),
     ("StartViewList", "List", "Lista"),
@@ -1025,6 +1025,8 @@ START = [
     ("StartLoading", "Looking for the apps…", "Buscando las aplicaciones…"),
     ("StartApps", "Apps", "Aplicaciones"),
     ("StartActions", "Actions", "Acciones"),
+    ("StartSettings", "Settings", "Configuración"),
+    ("StartFiles", "Files", "Archivos"),
     ("StartNothingFound", "Nothing found for \"{0}\".", "No se ha encontrado nada para «{0}»."),
     ("StartNew", "New", "Nueva"),
     ("StartFolderApps", "{0} apps", "{0} aplicaciones"),

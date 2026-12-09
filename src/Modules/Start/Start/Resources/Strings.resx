@@ -7,7 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Open HUMA's Start</value></data>
-  <data name="StartSearchHint" xml:space="preserve"><value>Search apps and actions</value></data>
+  <data name="StartSearchHint" xml:space="preserve"><value>Search apps, settings and files</value></data>
   <data name="StartView" xml:space="preserve"><value>View</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>How the apps are shown and ordered</value></data>
   <data name="StartViewList" xml:space="preserve"><value>List</value></data>
@@ -19,6 +19,8 @@
   <data name="StartLoading" xml:space="preserve"><value>Looking for the apps…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Apps</value></data>
   <data name="StartActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="StartSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="StartFiles" xml:space="preserve"><value>Files</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
   <data name="StartNew" xml:space="preserve"><value>New</value></data>
   <data name="StartFolderApps" xml:space="preserve"><value>{0} apps</value></data>

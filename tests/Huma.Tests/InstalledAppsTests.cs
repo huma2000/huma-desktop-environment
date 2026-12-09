@@ -21,4 +21,12 @@ public class InstalledAppsTests
         Assert.NotNull(icon);
         Assert.True(icon!.PixelWidth >= 32);
     }
+
+    [Fact]
+    public async Task Windows_own_list_of_settings_reads_with_names_and_what_opens_them()
+    {
+        var settings = await InstalledApps.ReadFolderAsync(InstalledApps.AllSettings);
+        Assert.NotEmpty(settings);
+        Assert.All(settings, s => Assert.True(s.Item.Length > 2)); // an item ID: its items, then two zero bytes
+    }
 }
