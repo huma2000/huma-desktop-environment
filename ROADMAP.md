@@ -583,11 +583,21 @@ recommendations.
 - [ ] Later, to explore: more orders and views
 
 ### v0.27: more widgets
-- [ ] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
+- [x] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
   Windows' calendar if Windows allows it without a packaged app, otherwise in v1.0), notes, a timer
   and stopwatch, a folder or recent-files list, weather (opt-in, a service without an account,
   sending nothing but the place the user chooses)
-- [ ] Widget layouts saved with desktop pages and snapshots
+  - Now playing calls Windows' media sessions through their ABI by hand (no 25 MB WinRT
+    projection); its buttons go to the app shown, not whichever has just become current.
+  - Windows' calendar (Windows.ApplicationModel.Appointments) needs package identity, so it moves to
+    v1.0 with the packaged build. Meanwhile the calendar reads any published iCal (.ics) address or
+    file: Google, Outlook, iCloud, with their repeat rules.
+  - The weather is Open-Meteo's: nothing is sent until a place is chosen, then only its position
+    rounded to about a kilometre.
+  - Docks now follow a widget whose face changes length (a timer started, the weather arrived).
+- [x] Widget layouts saved with desktop pages and snapshots: desktop widgets already showed on chosen
+  pages; layout snapshots now keep them too (as a part the docks add to the gardens' snapshot), and
+  widgets in gardens were in snapshots already
 
 ### v0.28: radial menu
 - [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,
