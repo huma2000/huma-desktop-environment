@@ -143,7 +143,6 @@ public static class SystemReadings
     private sealed class DiskCounters
     {
         private readonly IntPtr _query, _idle, _read, _write;
-        private bool _first = true;
 
         public DiskCounters()
         {
@@ -156,12 +155,7 @@ public static class SystemReadings
 
         public (double? Busy, double? Read, double? Write) Read()
         {
-            Check(PdhCollectQueryData(_query));
-            if (_first)
-            {
-                _first = false; // rates need two readings
-                return (null, null, null);
-            }
+            Check(PdhCollectQueryData(_query)); // rates need two readings: the first was taken when the counters were made
             var idle = Value(_idle);
             return (idle is { } i ? Math.Clamp(1 - i / 100, 0, 1) : null, Value(_read), Value(_write));
         }

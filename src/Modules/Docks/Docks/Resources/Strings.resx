@@ -126,6 +126,13 @@
   <data name="DockAddStart" xml:space="preserve"><value>Add a start button</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Add a taskbar button</value></data>
   <data name="DockAddWidget" xml:space="preserve"><value>Add a widget</value></data>
+  <data name="DockDesktopWidgets" xml:space="preserve"><value>Widgets on the desktop</value></data>
+  <data name="DockDesktopWidgetsHint" xml:space="preserve"><value>Widgets on their own, below windows. Drag one to move it; click it for more; right-click it for its options, its size and more widgets next to it. Widgets also go on docks: right-click a dock → Add a widget.</value></data>
+  <data name="DockWidgetSize" xml:space="preserve"><value>Size</value></data>
+  <data name="DockWidgetSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="DockWidgetMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="DockWidgetLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="DockWidgetRemove" xml:space="preserve"><value>Remove from the desktop</value></data>
   <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Notification area</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>More icons</value></data>

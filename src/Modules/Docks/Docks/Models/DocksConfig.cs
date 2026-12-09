@@ -19,6 +19,36 @@ public sealed class DocksConfig
     /// shown ones in this order. Icons not listed go to the overflow, as on Windows' taskbar.
     /// </summary>
     public List<TrayIconSetting> TrayIcons { get; set; } = new();
+
+    /// <summary>Widgets on their own on the desktop (each in a small window of its own).</summary>
+    public List<DesktopWidget> DesktopWidgets { get; set; } = new();
+}
+
+/// <summary>A widget on its own on the desktop, below windows: which one, where and how big.</summary>
+public sealed class DesktopWidget
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public WidgetSettings Widget { get; set; } = new();
+
+    /// <summary>The screen's device name; null or not connected: the main screen.</summary>
+    public string? Monitor { get; set; }
+
+    /// <summary>Where on the screen's work area, from its left (0) to its right (1): kept when the resolution changes.</summary>
+    public double X { get; set; } = 0.5;
+
+    /// <summary>From the top (0) to the bottom (1).</summary>
+    public double Y { get; set; } = 0.2;
+
+    /// <summary>How big, in device-independent pixels (as a dock's icon size): 40, 64 or 96.</summary>
+    public int Size { get; set; } = 64;
+
+    /// <summary>Shown only on these desktop pages (the gardens' pages). Null: on every page.</summary>
+    public List<int>? Pages { get; set; }
+
+    /// <summary>Shown only on these virtual desktops. Null: on all of them.</summary>
+    public List<Guid>? VirtualDesktops { get; set; }
+
+    public static readonly int[] Sizes = { 40, 64, 96 };
 }
 
 /// <summary>Where a notification-area icon goes on docks.</summary>

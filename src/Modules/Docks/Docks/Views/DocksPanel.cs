@@ -33,15 +33,19 @@ internal sealed class DocksPanel : ScrollViewer
         panel.Children.Add(reports);
         panel.Children.Add(new TextBlock { Text = Loc.Get("DockAppReportsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 8) });
         panel.Children.Add(_tray);
+        panel.Children.Add(_widgets);
         panel.Children.Add(_list);
 
         Fill();
         FillTray();
+        FillWidgets();
         _manager.DocksChanged += Fill;
+        _manager.DocksChanged += FillWidgets;
         _manager.TrayChanged += FillTray;
         Unloaded += (_, _) =>
         {
             _manager.DocksChanged -= Fill;
+            _manager.DocksChanged -= FillWidgets;
             _manager.TrayChanged -= FillTray;
         };
     }
@@ -117,6 +121,60 @@ internal sealed class DocksPanel : ScrollViewer
     }
 
     private static string Glyph(int code) => char.ConvertFromUtf32(code);
+
+    // ------------------------------------------------------------ widgets on the desktop
+
+    private readonly StackPanel _widgets = new() { Margin = new Thickness(0, 4, 0, 12) };
+
+    /// <summary>Widgets on their own on the desktop: added here, each with its size, where it shows, and a way to remove it.</summary>
+    private void FillWidgets()
+    {
+        _widgets.Children.Clear();
+        _widgets.Children.Add(new TextBlock { Text = Loc.Get("DockDesktopWidgets"), Style = (Style)FindResource("Heading") });
+        _widgets.Children.Add(new TextBlock { Text = Loc.Get("DockDesktopWidgetsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 0, 0, 6) });
+        var add = new ComboBox { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
+        add.Items.Add(new ComboBoxItem { Content = Loc.Get("DockAddWidget"), IsEnabled = false });
+        foreach (var kind in Huma.Core.Widgets.Widget.Kinds) add.Items.Add(new ComboBoxItem { Content = Huma.Core.Widgets.Widget.KindName(kind), Tag = kind });
+        add.SelectedIndex = 0;
+        add.SelectionChanged += (_, _) =>
+        {
+            if (add.SelectedItem is ComboBoxItem { Tag: Huma.Core.Widgets.WidgetKind kind }) _manager.AddDesktopWidget(kind);
+        };
+        _widgets.Children.Add(add);
+        foreach (var widget in _manager.Config.DesktopWidgets)
+        {
+            var section = new StackPanel { Margin = new Thickness(0, 4, 0, 4) };
+            var line = new DockPanel();
+            var remove = new Button { Content = Loc.Get("DockWidgetRemove"), Margin = new Thickness(8, 0, 0, 0) };
+            remove.Click += (_, _) => _manager.RemoveDesktopWidget(widget);
+            DockPanel.SetDock(remove, System.Windows.Controls.Dock.Right);
+            line.Children.Add(remove);
+            var size = new ComboBox { MinWidth = 120, Margin = new Thickness(8, 0, 0, 0) };
+            foreach (var (value, key) in DesktopWidget.Sizes.Zip(new[] { "DockWidgetSmall", "DockWidgetMedium", "DockWidgetLarge" }))
+            {
+                var entry = new ComboBoxItem { Content = Loc.Get(key), Tag = value };
+                size.Items.Add(entry);
+                if (value == widget.Size) size.SelectedItem = entry;
+            }
+            size.SelectionChanged += (_, _) =>
+            {
+                if (size.SelectedItem is ComboBoxItem { Tag: int chosen } && chosen != widget.Size) _manager.SetDesktopWidgetSize(widget, chosen);
+            };
+            DockPanel.SetDock(size, System.Windows.Controls.Dock.Right);
+            line.Children.Add(size);
+            line.Children.Add(new TextBlock { Text = Huma.Core.Widgets.Widget.KindName(widget.Widget.Kind), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            section.Children.Add(line);
+            if (DesktopPages.Names.Count > 1)
+                section.Children.Add(Row("DockPages", Choices(
+                    DesktopPages.Names.Select((n, i) => (n, i)).ToList(), widget.Pages,
+                    chosen => _manager.SetShowOn(widget, chosen, widget.VirtualDesktops))));
+            if (VirtualDesktops.List() is { Count: > 1 } desktops)
+                section.Children.Add(Row("DockVirtualDesktops", Choices(
+                    desktops.Select(d => (d.Name, d.Id)).ToList(), widget.VirtualDesktops,
+                    chosen => _manager.SetShowOn(widget, widget.Pages, chosen))));
+            _widgets.Children.Add(section);
+        }
+    }
 
     private void Fill()
     {

@@ -15,6 +15,14 @@ internal sealed class ClockWidget : Widget
     {
         _time = FaceText();
         _date = FaceText();
+        if (look.Size >= 64)
+        {
+            // Big (on the desktop): the time stands out over the date.
+            _time.FontSize = Math.Round(FaceFont * 1.4);
+            _time.FontWeight = FontWeights.SemiBold;
+            _date.FontSize = Math.Round(FaceFont * 0.75);
+            _date.Opacity = 0.8;
+        }
         var face = new StackPanel { Margin = new Thickness(4, 0, 4, 0) };
         face.Children.Add(_time);
         if (settings.Date) face.Children.Add(_date);

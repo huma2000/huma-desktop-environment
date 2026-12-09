@@ -126,6 +126,13 @@
   <data name="DockAddStart" xml:space="preserve"><value>Añadir un botón de inicio</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Añadir un botón de la barra de tareas</value></data>
   <data name="DockAddWidget" xml:space="preserve"><value>Añadir un widget</value></data>
+  <data name="DockDesktopWidgets" xml:space="preserve"><value>Widgets en el escritorio</value></data>
+  <data name="DockDesktopWidgetsHint" xml:space="preserve"><value>Widgets sueltos, debajo de las ventanas. Arrastra uno para moverlo; haz clic en él para ver más; haz clic con el botón derecho para sus opciones, su tamaño y más widgets a su lado. Los widgets también van en los docks: clic derecho en un dock → Añadir un widget.</value></data>
+  <data name="DockWidgetSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="DockWidgetSmall" xml:space="preserve"><value>Pequeño</value></data>
+  <data name="DockWidgetMedium" xml:space="preserve"><value>Mediano</value></data>
+  <data name="DockWidgetLarge" xml:space="preserve"><value>Grande</value></data>
+  <data name="DockWidgetRemove" xml:space="preserve"><value>Quitar del escritorio</value></data>
   <data name="DockSearch" xml:space="preserve"><value>Buscar</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Área de notificación</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>Más iconos</value></data>

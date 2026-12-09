@@ -735,4 +735,44 @@ public class TrayTests
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
     }
+
+    [Fact]
+    public void A_desktop_widget_s_place_is_kept_as_shares_of_the_work_area()
+    {
+        var work = new RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1040 };
+        var window = new RECT { Left = 910, Top = 240, Right = 1010, Bottom = 300 };
+        var (x, y) = Docks.Views.DesktopWidgetPlace.Share(window, work);
+        Assert.Equal((0.5, 0.2449), (x, y));
+        Assert.Equal((910, 240), Docks.Views.DesktopWidgetPlace.At(x, y, 100, 60, work));
+        // Another resolution: the same shares, still inside the screen.
+        var bigger = new RECT { Left = 0, Top = 0, Right = 3440, Bottom = 1392 };
+        Assert.Equal((1670, 326), Docks.Views.DesktopWidgetPlace.At(x, y, 100, 60, bigger));
+        // Dragged partly off the screen: kept at its edge.
+        Assert.Equal((1.0, 0.0), Docks.Views.DesktopWidgetPlace.Share(new RECT { Left = 1900, Top = -20, Right = 2000, Bottom = 40 }, work));
+        // A second screen to the left (negative coordinates).
+        var left = new RECT { Left = -1920, Top = 0, Right = 0, Bottom = 1080 };
+        Assert.Equal((-1920, 1020), Docks.Views.DesktopWidgetPlace.At(0, 1, 100, 60, left));
+    }
+
+    [Fact]
+    public void Desktop_widgets_are_kept()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new DocksStore(folder);
+            store.Save(new DocksConfig
+            {
+                DesktopWidgets = { new DesktopWidget { Widget = new() { Kind = Huma.Core.Widgets.WidgetKind.Cpu }, Monitor = @"\.\DISPLAY2", X = 0.25, Y = 0.75, Size = 96, Pages = new() { 1 } } },
+            });
+            var loaded = store.Load().DesktopWidgets.Single();
+            Assert.Equal((Huma.Core.Widgets.WidgetKind.Cpu, @"\.\DISPLAY2", 0.25, 0.75, 96), (loaded.Widget.Kind, loaded.Monitor, loaded.X, loaded.Y, loaded.Size));
+            Assert.Equal(new[] { 1 }, loaded.Pages);
+            Assert.Null(loaded.VirtualDesktops);
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
 }

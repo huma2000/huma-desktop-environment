@@ -13,6 +13,7 @@ internal sealed class DockManager : IDisposable
 {
     private readonly DocksStore _store;
     private readonly Dictionary<string, DockWindow> _windows = new();
+    private readonly Dictionary<string, DesktopWidgetWindow> _widgetWindows = new();
     private VirtualDesktops.Watcher? _desktopsWatcher;
     private Guid? _virtualDesktop;
     private List<Guid> _virtualDesktopIds = new();
@@ -39,6 +40,7 @@ internal sealed class DockManager : IDisposable
     {
         ReadVirtualDesktops();
         foreach (var dock in Config.Docks) Show(dock);
+        foreach (var widget in Config.DesktopWidgets) Show(widget);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         Theme.Changed += RefreshAll; // light or dark: "Automatic" backgrounds follow
@@ -59,15 +61,81 @@ internal sealed class DockManager : IDisposable
     // ------------------------------------------------------------ when it shows
 
     /// <summary>The dock's pages and virtual desktops allow it to show now.</summary>
-    public bool ShowsNow(DockSettings dock) =>
-        DesktopPages.Shows(dock.Pages, DesktopPages.Current, DesktopPages.Names.Count)
-        && VirtualDesktops.Shows(dock.VirtualDesktops, _virtualDesktop, _virtualDesktopIds);
+    public bool ShowsNow(DockSettings dock) => ShowsNow(dock.Pages, dock.VirtualDesktops);
 
-    /// <summary>Shows the docks that may show now, and hides (and frees the space of) the others.</summary>
+    private bool ShowsNow(List<int>? pages, List<Guid>? virtualDesktops) =>
+        DesktopPages.Shows(pages, DesktopPages.Current, DesktopPages.Names.Count)
+        && VirtualDesktops.Shows(virtualDesktops, _virtualDesktop, _virtualDesktopIds);
+
+    /// <summary>Shows the docks (and desktop widgets) that may show now, and hides (and frees the space of) the others.</summary>
     public void RefreshShown()
     {
         foreach (var dock in Config.Docks)
             if (_windows.TryGetValue(dock.Id, out var window)) window.SetShown(ShowsNow(dock));
+        foreach (var widget in Config.DesktopWidgets)
+            if (_widgetWindows.TryGetValue(widget.Id, out var window)) window.SetShown(ShowsNow(widget.Pages, widget.VirtualDesktops));
+    }
+
+    // ------------------------------------------------------------ widgets on the desktop
+
+    private void Show(DesktopWidget widget)
+    {
+        var window = new DesktopWidgetWindow(this, widget);
+        _widgetWindows[widget.Id] = window;
+        window.SetShown(ShowsNow(widget.Pages, widget.VirtualDesktops));
+    }
+
+    /// <summary>A widget on the desktop: below <paramref name="near"/> (on its screen, the same size), or towards the main screen's top.</summary>
+    public DesktopWidget AddDesktopWidget(WidgetKind kind, DesktopWidget? near = null)
+    {
+        var widget = new DesktopWidget
+        {
+            Widget = new WidgetSettings { Kind = kind },
+            Monitor = near?.Monitor, X = near?.X ?? 0.5, Y = near is null ? 0.2 : Math.Min(1, near.Y + 0.12), Size = near?.Size ?? 64,
+            Pages = near?.Pages?.ToList(), VirtualDesktops = near?.VirtualDesktops?.ToList(),
+        };
+        Config.DesktopWidgets.Add(widget);
+        Save();
+        Show(widget);
+        DocksChanged?.Invoke();
+        return widget;
+    }
+
+    public void RemoveDesktopWidget(DesktopWidget widget)
+    {
+        if (_widgetWindows.Remove(widget.Id, out var window)) window.Close();
+        Config.DesktopWidgets.Remove(widget);
+        Save();
+        DocksChanged?.Invoke();
+    }
+
+    /// <summary>Dropped somewhere: kept there (shares of that screen's work area).</summary>
+    public void MoveDesktopWidget(DesktopWidget widget, string? monitor, double x, double y)
+    {
+        (widget.Monitor, widget.X, widget.Y) = (monitor, x, y);
+        Save();
+    }
+
+    public void SetDesktopWidgetSize(DesktopWidget widget, int size)
+    {
+        widget.Size = size;
+        DesktopWidgetChanged(widget);
+    }
+
+    /// <summary>A desktop widget's options changed: kept, and the widget drawn again.</summary>
+    public void DesktopWidgetChanged(DesktopWidget widget)
+    {
+        Save();
+        if (_widgetWindows.TryGetValue(widget.Id, out var window)) window.Build();
+    }
+
+    /// <summary>Sets the pages and virtual desktops a desktop widget shows on (null or empty: all).</summary>
+    public void SetShowOn(DesktopWidget widget, List<int>? pages, List<Guid>? virtualDesktops)
+    {
+        widget.Pages = pages is { Count: > 0 } ? pages.Distinct().Order().ToList() : null;
+        widget.VirtualDesktops = virtualDesktops is { Count: > 0 } ? virtualDesktops.Distinct().ToList() : null;
+        Save();
+        RefreshShown();
     }
 
     /// <summary>Sets the pages and virtual desktops a dock shows on (null or empty: all).</summary>
@@ -86,6 +154,11 @@ internal sealed class DockManager : IDisposable
         foreach (var dock in Config.Docks.Where(d => d.Pages is not null))
         {
             dock.Pages = DesktopPages.AfterDelete(dock.Pages, page);
+            changed = true;
+        }
+        foreach (var widget in Config.DesktopWidgets.Where(w => w.Pages is not null))
+        {
+            widget.Pages = DesktopPages.AfterDelete(widget.Pages, page);
             changed = true;
         }
         if (changed) Save();
@@ -708,11 +781,13 @@ internal sealed class DockManager : IDisposable
     private void RefreshAll()
     {
         foreach (var window in _windows.Values) window.Refresh();
+        foreach (var window in _widgetWindows.Values) window.Build();
     }
 
     private void PlaceAll()
     {
         foreach (var window in _windows.Values) window.Place();
+        foreach (var window in _widgetWindows.Values) window.Place();
     }
 
     public void Dispose()
@@ -732,5 +807,7 @@ internal sealed class DockManager : IDisposable
         _tray = null;
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
+        foreach (var window in _widgetWindows.Values) window.Close();
+        _widgetWindows.Clear();
     }
 }
