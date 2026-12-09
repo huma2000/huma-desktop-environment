@@ -17,62 +17,126 @@ public enum AppTheme
 }
 
 /// <summary>
-/// Light/dark look, the same for every module: menus and dialogs (through the Huma.* brushes in the
-/// application resources, which the styles in App.xaml and Controls.xaml use), windows' title bars,
-/// and "Automatic" colors. Text on a garden always picks the color that contrasts with that garden's
-/// background.
+/// HUMA's look, the same for every module, from one <see cref="ThemeSpec"/> (theme.json): light or
+/// dark, the accent, the type, the corners and every colour. It's put in the application's resources
+/// (the Huma.* keys below), which every style and window refers to dynamically, so a change shows at
+/// once everywhere; code that paints by hand asks <see cref="Color(ThemeColor)"/> and redraws on
+/// <see cref="Changed"/>. Things set to "Automatic" follow it; anything can still have its own look.
+/// <para>
+/// Resource keys: brushes Huma.MenuBackground, Huma.MenuBorder, Huma.MenuForeground, Huma.MenuDisabled,
+/// Huma.MenuHighlight, Huma.MenuSeparator, Huma.DialogBackground, Huma.InputBackground, Huma.Accent,
+/// Huma.AccentText, Huma.Attention, Huma.Surface, Huma.SurfaceBorder; Huma.FontFamily (FontFamily),
+/// Huma.FontSize and Huma.SettingsFontSize (double); Huma.CornerSmall and Huma.CornerMenu (CornerRadius).
+/// </para>
 /// </summary>
 public static class Theme
 {
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
-    private static AppTheme _preference = AppTheme.Auto;
+    private static ThemeSpec _spec = ThemePresets.Huma();
+    private static bool _initialized;
 
     public static bool IsDark { get; private set; } = true;
 
-    /// <summary>Raised on the UI thread after the theme changed.</summary>
+    /// <summary>The theme in use (a copy: change it with <see cref="Set"/>).</summary>
+    public static ThemeSpec Spec => _spec.Copy();
+
+    /// <summary>Raised on the UI thread after anything of the look changed (light or dark, a colour, the type…).</summary>
     public static event Action? Changed;
 
-    private static bool _initialized;
-
-    /// <summary>Started by the host; follows Windows' setting until a preference is applied. Once only.</summary>
-    public static void Initialize(AppTheme preference)
+    /// <summary>Started by the host with the saved theme; follows Windows' light/dark and accent where the theme says so. Once only.</summary>
+    public static void Initialize(ThemeSpec spec)
     {
         if (_initialized)
         {
-            Apply(preference);
+            Set(spec, save: false);
             return;
         }
         _initialized = true;
-        _preference = preference;
+        _spec = spec.Copy().Normalize();
         // Every window's title bar in the theme (Windows draws it light unless told otherwise).
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
             new RoutedEventHandler((sender, _) => TitleBar((Window)sender)));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
-            // Switching the Windows app theme arrives as a "General" preference change.
-            if (e.Category == UserPreferenceCategory.General && _preference == AppTheme.Auto)
-                Application.Current?.Dispatcher.InvokeAsync(() => Apply(_preference));
+            // Switching the Windows app theme arrives as "General"; the accent colour as "General" or "Color".
+            if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color
+                && (_spec.Mode == AppTheme.Auto || _spec.AccentFrom == ThemeAccent.Windows))
+                Application.Current?.Dispatcher.InvokeAsync(() => Refresh(force: _spec.AccentFrom == ThemeAccent.Windows));
         };
-        Apply(preference);
+        Refresh(force: true);
     }
 
-    public static void Apply(AppTheme preference)
+    /// <summary>The older way of choosing: only light, dark or automatic (kept in the theme).</summary>
+    public static void Apply(AppTheme mode)
     {
-        _preference = preference;
-        var dark = preference switch
+        var spec = Spec;
+        spec.Mode = mode;
+        Set(spec);
+    }
+
+    /// <summary>
+    /// A setting from before themes existed (Jardines kept light/dark): taken over once, if no
+    /// theme was saved yet.
+    /// </summary>
+    public static void Adopt(AppTheme mode)
+    {
+        if (ThemeSpec.Saved || mode == _spec.Mode) return;
+        Apply(mode);
+    }
+
+    /// <summary>A new theme: shown everywhere at once, and kept (unless <paramref name="save"/> is false).</summary>
+    public static void Set(ThemeSpec spec, bool save = true)
+    {
+        _spec = spec.Copy().Normalize();
+        if (save) _spec.Save();
+        Refresh(force: true);
+    }
+
+    private static void Refresh(bool force)
+    {
+        var dark = _spec.Mode switch
         {
             AppTheme.Light => false,
             AppTheme.Dark => true,
             _ => WindowsUsesDarkApps(),
         };
-        var changed = dark != IsDark;
+        var darkChanged = dark != IsDark;
         IsDark = dark;
+        if (!darkChanged && !force) return;
         UpdateResources();
-        if (changed && Application.Current is { } app)
+        if (darkChanged && Application.Current is { } app)
             foreach (Window window in app.Windows) TitleBar(window);
-        if (changed) Changed?.Invoke();
+        Changed?.Invoke();
     }
+
+    // ------------------------------------------------------------ what it is now
+
+    /// <summary>A colour of the theme, for the current light or dark look (the accent from Windows if the theme says so).</summary>
+    public static Color Color(ThemeColor color)
+    {
+        if (color == ThemeColor.Accent && _spec.AccentFrom == ThemeAccent.Windows && WindowsAccent() is { } windows) return windows;
+        return _spec.Get(color, IsDark);
+    }
+
+    /// <summary>The same as a frozen brush.</summary>
+    public static SolidColorBrush Brush(ThemeColor color) => Frozen(Color(color));
+
+    /// <summary>The theme's font for text (icons keep their symbol font).</summary>
+    public static FontFamily Font => new(_spec.Font + ", Segoe UI");
+
+    /// <summary>Menus' and flyouts' text size.</summary>
+    public static double FontSize => _spec.FontSize;
+
+    public static ThemeCorners Corners => _spec.Corners.Copy();
+
+    /// <summary>The "Automatic" background of gardens, docks and desktop widgets.</summary>
+    public static Color AutoGardenColor => Color(ThemeColor.Surface);
+
+    private static Color? WindowsAccent() =>
+        SystemParameters.WindowGlassBrush is SolidColorBrush { } glass ? System.Windows.Media.Color.FromRgb(glass.Color.R, glass.Color.G, glass.Color.B) : null;
+
+    // ------------------------------------------------------------ title bars
 
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
@@ -103,15 +167,11 @@ public static class Theme
 
     // ------------------------------------------------------------ garden colors
 
-    /// <summary>The "Automatic" garden color for the current theme.</summary>
-    public static Color AutoGardenColor => IsDark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);
-
     /// <summary>A garden's color setting ("auto" or hex) as a color.</summary>
     public static Color GardenColor(string? setting)
     {
         if (string.IsNullOrEmpty(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase)) return AutoGardenColor;
-        try { return (Color)ColorConverter.ConvertFromString(setting); }
-        catch { return AutoGardenColor; }
+        return ThemeSpec.Parse(setting) ?? AutoGardenColor;
     }
 
     public static Drawing.Color GardenColorGdi(string? setting)
@@ -128,44 +188,38 @@ public static class Theme
     public static bool UseDarkText(Color background, double opacity, bool blur) =>
         Luminance(background) > 0.6 && (opacity >= 0.45 || blur);
 
-    private static double Luminance(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
+    public static double Luminance(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
 
-    // ------------------------------------------------------------ menus and dialogs
+    // ------------------------------------------------------------ resources
+
+    /// <summary>The resource key each colour is published under.</summary>
+    public static string Key(ThemeColor color) => color switch
+    {
+        ThemeColor.Menu => "Huma.MenuBackground",
+        ThemeColor.MenuBorder => "Huma.MenuBorder",
+        ThemeColor.Text => "Huma.MenuForeground",
+        ThemeColor.Hint => "Huma.MenuDisabled",
+        ThemeColor.Highlight => "Huma.MenuHighlight",
+        ThemeColor.Separator => "Huma.MenuSeparator",
+        ThemeColor.Dialog => "Huma.DialogBackground",
+        ThemeColor.Input => "Huma.InputBackground",
+        _ => "Huma." + color,
+    };
 
     private static void UpdateResources()
     {
         if (Application.Current?.Resources is not { } res) return;
-        void Set(string key, uint argb) => res[key] = Frozen(argb);
-
-        if (IsDark)
-        {
-            Set("Huma.MenuBackground", 0xFF2B2B2B);
-            Set("Huma.MenuBorder", 0xFF454545);
-            Set("Huma.MenuForeground", 0xFFF2F2F2);
-            Set("Huma.MenuDisabled", 0xFF8A8A8A);
-            Set("Huma.MenuHighlight", 0xFF3D3D3D);
-            Set("Huma.MenuSeparator", 0xFF454545);
-            Set("Huma.DialogBackground", 0xFF202020);
-            Set("Huma.InputBackground", 0xFF2D2D2D);
-            Set("Huma.Accent", 0xFF4A90E2);
-        }
-        else
-        {
-            Set("Huma.MenuBackground", 0xFFF9F9F9);
-            Set("Huma.MenuBorder", 0xFFD5D5D5);
-            Set("Huma.MenuForeground", 0xFF1B1B1B);
-            Set("Huma.MenuDisabled", 0xFF9A9A9A);
-            Set("Huma.MenuHighlight", 0xFFE8E8E8);
-            Set("Huma.MenuSeparator", 0xFFDDDDDD);
-            Set("Huma.DialogBackground", 0xFFF3F3F3);
-            Set("Huma.InputBackground", 0xFFFFFFFF);
-            Set("Huma.Accent", 0xFF2F78C8); // a little darker: readable as text on the light background
-        }
+        foreach (var color in Enum.GetValues<ThemeColor>()) res[Key(color)] = Brush(color);
+        res["Huma.FontFamily"] = Font;
+        res["Huma.FontSize"] = _spec.FontSize;
+        res["Huma.SettingsFontSize"] = _spec.FontSize + 1;
+        res["Huma.CornerSmall"] = new CornerRadius(_spec.Corners.Small);
+        res["Huma.CornerMenu"] = new CornerRadius(_spec.Corners.Menu);
     }
 
-    private static SolidColorBrush Frozen(uint argb)
+    private static SolidColorBrush Frozen(Color c)
     {
-        var b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+        var b = new SolidColorBrush(c);
         b.Freeze();
         return b;
     }

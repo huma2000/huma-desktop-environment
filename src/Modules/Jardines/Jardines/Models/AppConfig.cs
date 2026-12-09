@@ -627,6 +627,7 @@ public sealed class AppConfig
     /// <summary>Loose icons a garden is moved or resized over are moved out of its way.</summary>
     public bool PushIconsAside { get; set; } = true;
 
+    /// <summary>Light or dark, as chosen here last; HUMA's theme (theme.json) is what's used.</summary>
     public AppTheme Theme { get; set; } = AppTheme.Auto;
 
     /// <summary>Desktop icons tinted one color (off by default).</summary>

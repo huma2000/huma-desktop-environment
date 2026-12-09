@@ -280,7 +280,7 @@ public partial class SettingsPanel : UserControl
 
         Fill(ThemeBox, new[] { ("ThemeAuto", AppTheme.Auto), ("ThemeLight", AppTheme.Light), ("ThemeDark", AppTheme.Dark) }
             .Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
-        Select(ThemeBox, c.Theme);
+        Select(ThemeBox, Theme.Spec.Mode);
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled;
         ShellMenuBox.IsChecked = c.ShellMenuEntries;
 
@@ -524,7 +524,7 @@ public partial class SettingsPanel : UserControl
             BuildShortcutsPage();
             LoadRules(_rule);
         }
-        if (ThemeBox.SelectedItem is ComboBoxItem { Tag: AppTheme theme } && theme != c.Theme)
+        if (ThemeBox.SelectedItem is ComboBoxItem { Tag: AppTheme theme } && theme != Theme.Spec.Mode)
         {
             c.Theme = theme;
             Theme.Apply(theme);

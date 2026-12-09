@@ -197,7 +197,7 @@ public sealed class TrayIcon : IDisposable
                 _manager.Config.Theme = value;
                 Theme.Apply(value);
                 _manager.RequestSave();
-            }, isChecked: _manager.Config.Theme == value);
+            }, isChecked: Theme.Spec.Mode == value);
         }
 
         Add(menu, Loc.Get("ApplyRules"), () => ShowBalloon(Loc.Format("RulesApplied", _manager.ApplyRulesNow())));

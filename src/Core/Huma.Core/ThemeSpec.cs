@@ -1,0 +1,261 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows.Media;
+
+namespace Huma.Core;
+
+/// <summary>A colour of the theme, by what it paints. Each has a light and a dark value.</summary>
+public enum ThemeColor
+{
+    /// <summary>Gardens', docks' and desktop widgets' background when theirs is "Automatic".</summary>
+    Surface,
+    /// <summary>Their outline when "Automatic".</summary>
+    SurfaceBorder,
+    /// <summary>Menus, flyouts, popups and previews.</summary>
+    Menu,
+    /// <summary>Menus' and dialogs' outlines and input boxes' borders.</summary>
+    MenuBorder,
+    /// <summary>Text in menus, dialogs and settings.</summary>
+    Text,
+    /// <summary>Hints, disabled entries, faint text.</summary>
+    Hint,
+    /// <summary>What's under the pointer or chosen.</summary>
+    Highlight,
+    /// <summary>Lines between menu entries.</summary>
+    Separator,
+    /// <summary>Dialogs and the settings window.</summary>
+    Dialog,
+    /// <summary>Text boxes, lists, buttons.</summary>
+    Input,
+    /// <summary>The accent when the theme's accent isn't Windows' (selected tabs, today, links, levels).</summary>
+    Accent,
+    /// <summary>Text on the accent.</summary>
+    AccentText,
+    /// <summary>A window asking for attention.</summary>
+    Attention,
+}
+
+/// <summary>Where the accent colour comes from.</summary>
+public enum ThemeAccent
+{
+    /// <summary>The theme's own (its <see cref="ThemeColor.Accent"/>).</summary>
+    Theme,
+    /// <summary>Windows' accent colour (Settings → Personalization → Colors), followed as it changes.</summary>
+    Windows,
+}
+
+/// <summary>Corner roundness, in device-independent pixels.</summary>
+public sealed class ThemeCorners
+{
+    /// <summary>Buttons, boxes, list entries, calendar days.</summary>
+    public double Small { get; set; } = 4;
+    /// <summary>Menus, flyouts, popups, previews.</summary>
+    public double Menu { get; set; } = 6;
+    /// <summary>New docks, gardens and desktop widgets (each can have its own).</summary>
+    public double Surface { get; set; } = 10;
+
+    public ThemeCorners Copy() => (ThemeCorners)MemberwiseClone();
+}
+
+/// <summary>
+/// The whole look of HUMA in one place: light or dark, the accent, the type, the corners and every
+/// colour for both light and dark. Everything set to "Automatic" (a garden's colour, a dock's
+/// background…) follows it, so changing it changes everything at once; anything can still have its
+/// own look. Kept in theme.json, and shared as .humatheme files (the same JSON).
+/// </summary>
+public sealed class ThemeSpec
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>Shown in the settings and in shared files.</summary>
+    public string Name { get; set; } = "HUMA";
+
+    /// <summary>Light, dark, or as Windows' apps are.</summary>
+    public AppTheme Mode { get; set; } = AppTheme.Auto;
+
+    public ThemeAccent AccentFrom { get; set; } = ThemeAccent.Theme;
+
+    /// <summary>The font of menus, dialogs, settings and widgets' text (not of icons).</summary>
+    public string Font { get; set; } = "Segoe UI";
+
+    /// <summary>Menus' and flyouts' text size; the settings are one point larger.</summary>
+    public double FontSize { get; set; } = 12;
+
+    public ThemeCorners Corners { get; set; } = new();
+
+    /// <summary>Colours for the light look (#RRGGBB or #AARRGGBB); those left out are the HUMA preset's.</summary>
+    public Dictionary<ThemeColor, string> Light { get; set; } = new();
+
+    /// <summary>Colours for the dark look.</summary>
+    public Dictionary<ThemeColor, string> Dark { get; set; } = new();
+
+    /// <summary>The colour for <paramref name="dark"/> or light: this theme's, or the HUMA preset's.</summary>
+    public Color Get(ThemeColor color, bool dark)
+    {
+        var own = dark ? Dark : Light;
+        if (own.TryGetValue(color, out var text) && Parse(text) is { } c) return c;
+        return Parse((dark ? ThemePresets.HumaDark : ThemePresets.HumaLight)[color])!.Value;
+    }
+
+    /// <summary>A colour as text: #RRGGBB, or #AARRGGBB when it isn't opaque.</summary>
+    public static string Format(Color c) => c.A == 255 ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
+
+    /// <summary>#RGB, #RRGGBB or #AARRGGBB (or a colour name); null if it isn't one.</summary>
+    public static Color? Parse(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        try { return (Color)ColorConverter.ConvertFromString(text.Trim()); }
+        catch (FormatException) { return null; }
+        catch (NotSupportedException) { return null; }
+    }
+
+    public ThemeSpec Copy() => new()
+    {
+        Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
+        Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
+    };
+
+    /// <summary>Kept within what still works: a readable size, corners from square to very round, real colours only.</summary>
+    public ThemeSpec Normalize()
+    {
+        Name = string.IsNullOrWhiteSpace(Name) ? "HUMA" : Name.Trim()[..Math.Min(60, Name.Trim().Length)];
+        Font = string.IsNullOrWhiteSpace(Font) ? "Segoe UI" : Font.Trim();
+        FontSize = double.IsFinite(FontSize) ? Math.Clamp(FontSize, 9, 20) : 12;
+        Corners ??= new ThemeCorners();
+        Corners.Small = Clamp(Corners.Small, 0, 12, 4);
+        Corners.Menu = Clamp(Corners.Menu, 0, 16, 6);
+        Corners.Surface = Clamp(Corners.Surface, 0, 32, 10);
+        Light = Clean(Light);
+        Dark = Clean(Dark);
+        return this;
+
+        static double Clamp(double v, double min, double max, double fallback) => double.IsFinite(v) ? Math.Clamp(v, min, max) : fallback;
+        static Dictionary<ThemeColor, string> Clean(Dictionary<ThemeColor, string>? colors) =>
+            (colors ?? new()).Where(p => Enum.IsDefined(p.Key) && Parse(p.Value) is not null)
+                             .ToDictionary(p => p.Key, p => Format(Parse(p.Value)!.Value));
+    }
+
+    // ------------------------------------------------------------ files
+
+    public string ToJson() => JsonSerializer.Serialize(this, Json);
+
+    /// <summary>A theme from JSON (theme.json or a shared file); null if it can't be read.</summary>
+    public static ThemeSpec? FromJson(string json)
+    {
+        try { return JsonSerializer.Deserialize<ThemeSpec>(json, Json)?.Normalize(); }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>Where HUMA keeps the theme in use.</summary>
+    public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "theme.json");
+
+    /// <summary>The theme in use; the HUMA preset if there's none (or it can't be read).</summary>
+    public static ThemeSpec Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+            {
+                if (FromJson(File.ReadAllText(FilePath)) is { } spec) return spec;
+                Log.Error($"The theme ({FilePath}) could not be read; HUMA's own is used");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Reading the theme failed ({FilePath})", ex);
+        }
+        return ThemePresets.Huma();
+    }
+
+    /// <summary>Whether a theme was ever saved (before that, an older setting may say light or dark).</summary>
+    public static bool Saved => File.Exists(FilePath);
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath + ".tmp", ToJson());
+            File.Move(FilePath + ".tmp", FilePath, overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Saving the theme failed ({FilePath})", ex);
+        }
+    }
+}
+
+/// <summary>Themes to start from. "HUMA" is the default; the others only change what makes them different.</summary>
+public static class ThemePresets
+{
+    public static readonly IReadOnlyDictionary<ThemeColor, string> HumaDark = new Dictionary<ThemeColor, string>
+    {
+        [ThemeColor.Surface] = "#202020", [ThemeColor.SurfaceBorder] = "#454545", [ThemeColor.Menu] = "#2B2B2B",
+        [ThemeColor.MenuBorder] = "#454545", [ThemeColor.Text] = "#F2F2F2", [ThemeColor.Hint] = "#8A8A8A",
+        [ThemeColor.Highlight] = "#3D3D3D", [ThemeColor.Separator] = "#454545", [ThemeColor.Dialog] = "#202020",
+        [ThemeColor.Input] = "#2D2D2D", [ThemeColor.Accent] = "#4A90E2", [ThemeColor.AccentText] = "#FFFFFF",
+        [ThemeColor.Attention] = "#F2A03C",
+    };
+
+    public static readonly IReadOnlyDictionary<ThemeColor, string> HumaLight = new Dictionary<ThemeColor, string>
+    {
+        [ThemeColor.Surface] = "#F3F3F3", [ThemeColor.SurfaceBorder] = "#D5D5D5", [ThemeColor.Menu] = "#F9F9F9",
+        [ThemeColor.MenuBorder] = "#D5D5D5", [ThemeColor.Text] = "#1B1B1B", [ThemeColor.Hint] = "#9A9A9A",
+        [ThemeColor.Highlight] = "#E8E8E8", [ThemeColor.Separator] = "#DDDDDD", [ThemeColor.Dialog] = "#F3F3F3",
+        [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#2F78C8", [ThemeColor.AccentText] = "#FFFFFF",
+        [ThemeColor.Attention] = "#E08A1E",
+    };
+
+    /// <summary>The presets offered, by name (each a fresh copy).</summary>
+    public static IReadOnlyList<(string Key, Func<ThemeSpec> Make)> All { get; } = new (string, Func<ThemeSpec>)[]
+    {
+        ("ThemePresetHuma", Huma),
+        ("ThemePresetWindows", () => new ThemeSpec
+        {
+            Name = "Windows", AccentFrom = ThemeAccent.Windows, Font = "Segoe UI Variable Text",
+            Corners = new ThemeCorners { Small = 4, Menu = 8, Surface = 8 },
+            Dark = { [ThemeColor.Menu] = "#2C2C2C", [ThemeColor.Highlight] = "#383838" },
+        }),
+        ("ThemePresetGraphite", () => new ThemeSpec
+        {
+            Name = "Graphite", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 2, Menu = 3, Surface = 4 },
+            Dark =
+            {
+                [ThemeColor.Surface] = "#141414", [ThemeColor.SurfaceBorder] = "#2E2E2E", [ThemeColor.Menu] = "#1C1C1C",
+                [ThemeColor.MenuBorder] = "#333333", [ThemeColor.Highlight] = "#2A2A2A", [ThemeColor.Separator] = "#2E2E2E",
+                [ThemeColor.Dialog] = "#161616", [ThemeColor.Input] = "#202020", [ThemeColor.Accent] = "#9AA5B1",
+                [ThemeColor.AccentText] = "#111111",
+            },
+        }),
+        ("ThemePresetMidnight", () => new ThemeSpec
+        {
+            Name = "Midnight", Mode = AppTheme.Dark, Corners = new ThemeCorners { Small = 6, Menu = 10, Surface = 14 },
+            Dark =
+            {
+                [ThemeColor.Surface] = "#141B2D", [ThemeColor.SurfaceBorder] = "#2A3654", [ThemeColor.Menu] = "#1A2238",
+                [ThemeColor.MenuBorder] = "#2E3A5C", [ThemeColor.Text] = "#E6ECFF", [ThemeColor.Hint] = "#8792B0",
+                [ThemeColor.Highlight] = "#26314F", [ThemeColor.Separator] = "#2E3A5C", [ThemeColor.Dialog] = "#121829",
+                [ThemeColor.Input] = "#1E2740", [ThemeColor.Accent] = "#7AA2F7",
+            },
+        }),
+        ("ThemePresetPaper", () => new ThemeSpec
+        {
+            Name = "Paper", Mode = AppTheme.Light, Font = "Georgia", Corners = new ThemeCorners { Small = 3, Menu = 4, Surface = 6 },
+            Light =
+            {
+                [ThemeColor.Surface] = "#F4EFE6", [ThemeColor.SurfaceBorder] = "#D8CDBA", [ThemeColor.Menu] = "#FBF8F2",
+                [ThemeColor.MenuBorder] = "#D8CDBA", [ThemeColor.Text] = "#2B2620", [ThemeColor.Hint] = "#8C8273",
+                [ThemeColor.Highlight] = "#EDE4D3", [ThemeColor.Separator] = "#E2D8C6", [ThemeColor.Dialog] = "#F4EFE6",
+                [ThemeColor.Input] = "#FFFDF8", [ThemeColor.Accent] = "#A0522D",
+            },
+        }),
+    };
+
+    public static ThemeSpec Huma() => new();
+}

@@ -83,7 +83,7 @@ public sealed class JardinesModule : IHumaModule
         var config = store.Load();
         store.BackUpIfDue(DateTime.Today);
         Loc.SetLanguage(config.Language);
-        Theme.Apply(config.Theme);
+        Theme.Adopt(config.Theme); // light or dark was Jardines' setting before HUMA's theme: taken over once
         _manager = new GardenManager(config, store);
         Watchdog.Launch(); // before anything gets parked or hidden
         _manager.Start(createDefaultGarden: !firstRun);

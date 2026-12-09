@@ -13,6 +13,11 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HUMA para aplicar el cambio.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HUMA</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
+  <data name="ThemePresetHuma" xml:space="preserve"><value>HUMA</value></data>
+  <data name="ThemePresetWindows" xml:space="preserve"><value>Como Windows</value></data>
+  <data name="ThemePresetGraphite" xml:space="preserve"><value>Grafito</value></data>
+  <data name="ThemePresetMidnight" xml:space="preserve"><value>Medianoche</value></data>
+  <data name="ThemePresetPaper" xml:space="preserve"><value>Papel</value></data>
   <data name="HumaOK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HumaActionEditorTitle" xml:space="preserve"><value>Acción</value></data>
