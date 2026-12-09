@@ -165,7 +165,7 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.MenuHighlight}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4A90E2" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

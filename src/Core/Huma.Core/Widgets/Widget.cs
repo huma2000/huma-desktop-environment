@@ -92,12 +92,14 @@ public abstract class Widget : Border
         Child = holder;
     }
 
-    /// <summary>Windows' accent colour (the taskbar's highlights).</summary>
-    protected static Brush Accent => SystemParameters.WindowGlassBrush is SolidColorBrush { } glass ? Opaque(glass.Color) : Brushes.DodgerBlue;
+    /// <summary>HUMA's accent colour (as its settings' selected tab), in the current theme.</summary>
+    internal static Brush Accent => Application.Current?.TryFindResource("Huma.Accent") as Brush ?? DefaultAccent;
 
-    private static Brush Opaque(Color c)
+    private static readonly Brush DefaultAccent = MakeDefaultAccent();
+
+    private static Brush MakeDefaultAccent()
     {
-        var brush = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+        var brush = new SolidColorBrush(Color.FromRgb(0x4A, 0x90, 0xE2));
         brush.Freeze();
         return brush;
     }
@@ -122,16 +124,25 @@ public abstract class Widget : Border
         }
     }
 
-    protected static TextBlock Big() => new() { FontSize = 28, FontWeight = FontWeights.Light };
+    /// <summary>The flyout's main reading (the time, the processor's use), in HUMA's heading type, larger.</summary>
+    protected static TextBlock Big() => new() { FontSize = 20, FontWeight = FontWeights.SemiBold };
 
-    protected static TextBlock Line(string text = "", double opacity = 1) => new() { Text = text, Opacity = opacity, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
+    /// <summary>A line of text; a faint one (<paramref name="opacity"/> under 1) in HUMA's hint colour.</summary>
+    protected static TextBlock Line(string text = "", double opacity = 1)
+    {
+        var line = new TextBlock { Text = text, Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
+        if (opacity < 1) line.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+        return line;
+    }
 
-    protected static TextBlock Heading(string text) => new() { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) };
+    /// <summary>A section's title, as in HUMA's settings.</summary>
+    protected static TextBlock Heading(string text) => new() { Text = text, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) };
 
     /// <summary>A link at the flyout's foot ("Network settings").</summary>
     protected static TextBlock Link(string text, Action click)
     {
-        var link = new TextBlock { Text = text, Foreground = Accent, Margin = new Thickness(0, 12, 0, 0), Cursor = Cursors.Hand };
+        var link = new TextBlock { Text = text, Margin = new Thickness(0, 12, 0, 0), Cursor = Cursors.Hand };
+        link.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Accent");
         link.MouseEnter += (_, _) => link.TextDecorations = TextDecorations.Underline;
         link.MouseLeave += (_, _) => link.TextDecorations = null;
         link.MouseLeftButtonUp += (_, e) =>

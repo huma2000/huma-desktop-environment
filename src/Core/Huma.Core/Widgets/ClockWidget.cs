@@ -205,7 +205,9 @@ internal sealed class ClockWidget : Widget
             {
                 if (cell.Header is { } dayName)
                 {
-                    _days.Children.Add(new TextBlock { Text = dayName, Opacity = 0.6, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) });
+                    var header = new TextBlock { Text = dayName, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) };
+                    header.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+                    _days.Children.Add(header);
                     continue;
                 }
                 var date = cell.Date!.Value;
@@ -215,12 +217,18 @@ internal sealed class ClockWidget : Widget
                     Text = date.Day.ToString(Formats), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                     Opacity = date.Month == _shown.Month ? 1 : 0.4,
                 };
-                var day = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Child = text, Background = Brushes.Transparent };
+                // Cells as HUMA's menu items: rounded a little; today in the accent colour.
+                var day = new Border { Width = 32, Height = 28, Margin = new Thickness(1), CornerRadius = new CornerRadius(4), Child = text, Background = Brushes.Transparent };
                 if (isToday)
                 {
-                    day.Background = Accent;
+                    day.SetResourceReference(Border.BackgroundProperty, "Huma.Accent");
                     text.Foreground = Brushes.White;
                     text.FontWeight = FontWeights.SemiBold;
+                }
+                else
+                {
+                    day.MouseEnter += (_, _) => day.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+                    day.MouseLeave += (_, _) => day.Background = Brushes.Transparent;
                 }
                 _days.Children.Add(day);
             }

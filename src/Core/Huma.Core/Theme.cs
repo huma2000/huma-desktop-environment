@@ -147,6 +147,7 @@ public static class Theme
             Set("Huma.MenuSeparator", 0xFF454545);
             Set("Huma.DialogBackground", 0xFF202020);
             Set("Huma.InputBackground", 0xFF2D2D2D);
+            Set("Huma.Accent", 0xFF4A90E2);
         }
         else
         {
@@ -158,6 +159,7 @@ public static class Theme
             Set("Huma.MenuSeparator", 0xFFDDDDDD);
             Set("Huma.DialogBackground", 0xFFF3F3F3);
             Set("Huma.InputBackground", 0xFFFFFFFF);
+            Set("Huma.Accent", 0xFF2F78C8); // a little darker: readable as text on the light background
         }
     }
 

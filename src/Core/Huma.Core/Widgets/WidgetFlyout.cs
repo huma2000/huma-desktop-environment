@@ -18,7 +18,6 @@ public sealed class WidgetFlyout : Window
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
     private const int WM_MOUSEACTIVATE = 0x21, MA_NOACTIVATE = 3;
-    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_ROUND = 2;
     private const double Gap = 8;
 
     private static WidgetFlyout? _open;
@@ -64,18 +63,19 @@ public sealed class WidgetFlyout : Window
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.Manual;
         Left = Top = -32000; // placed once its size is known
-        SetResourceReference(BackgroundProperty, "Huma.MenuBackground");
-        SetResourceReference(BorderBrushProperty, "Huma.MenuBorder");
+        // Drawn as HUMA's menus are: a plate in the menu colours, rounded as they are.
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
-        BorderThickness = new Thickness(1);
         FontSize = 12;
-        Content = new Border { Padding = new Thickness(14), Child = content };
+        var plate = new Border { Padding = new Thickness(14), Child = content, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
+        plate.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
+        plate.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
+        Content = plate;
 
         _handle = new WindowInteropHelper(this).EnsureHandle();
         var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
         NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
-        var round = DWMWCP_ROUND;
-        DwmSetWindowAttribute(_handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
         HwndSource.FromHwnd(_handle)!.AddHook((IntPtr _, int msg, IntPtr _, IntPtr _, ref bool handled) =>
         {
             if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
@@ -180,6 +180,4 @@ public sealed class WidgetFlyout : Window
         y = Math.Clamp(y, work.Top + gap, Math.Max(work.Top + gap, work.Bottom - gap - h));
         return (x, y);
     }
-
-    [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 }

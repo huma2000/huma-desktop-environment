@@ -199,7 +199,7 @@ public sealed class LevelSlider : Grid
         Cursor = Cursors.Hand;
         var track = new SolidColorBrush(Color.FromArgb(0x60, 0x80, 0x80, 0x80));
         track.Freeze();
-        var accent = SystemParameters.WindowGlassBrush is SolidColorBrush { } glass ? new SolidColorBrush(Color.FromRgb(glass.Color.R, glass.Color.G, glass.Color.B)) : Brushes.DodgerBlue;
+        var accent = Widget.Accent;
         _track = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = track, VerticalAlignment = VerticalAlignment.Center };
         _fill = new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = accent, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
         _knob = new Border

@@ -12,6 +12,7 @@
         <SolidColorBrush x:Key="Huma.MenuSeparator" Color="#454545" />
         <SolidColorBrush x:Key="Huma.DialogBackground" Color="#202020" />
         <SolidColorBrush x:Key="Huma.InputBackground" Color="#2D2D2D" />
+        <SolidColorBrush x:Key="Huma.Accent" Color="#4A90E2" />
 
         <!-- Garden context menus, themed. -->
         <Style TargetType="ContextMenu">
