@@ -41,6 +41,8 @@ public sealed class DocksModule : IHumaModule
             yield return new SettingsPage(DocksPanel.PageId, Loc.Get("DockPageTitle"), () => new DocksPanel(manager));
     }
 
+    public void FollowTheme() => _manager?.FollowTheme();
+
     public void Stop()
     {
         _manager?.Dispose();

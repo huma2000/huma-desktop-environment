@@ -873,6 +873,19 @@ internal sealed class DockManager : IDisposable
         if (e.PropertyName == nameof(SystemParameters.WorkArea)) PlaceAll();
     }
 
+    /// <summary>Every dock in the theme's colours and corners again (its tabs without their own colours).</summary>
+    public void FollowTheme()
+    {
+        foreach (var dock in Config.Docks)
+        {
+            dock.Background = dock.BorderColor = dock.TextColor = "auto";
+            dock.Corners = (int)Math.Round(Theme.Corners.Surface);
+            foreach (var tab in dock.Tabs) tab.Color = null;
+        }
+        Save();
+        RefreshAll();
+    }
+
     private void RefreshAll()
     {
         foreach (var window in _windows.Values) window.Refresh();

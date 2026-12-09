@@ -71,6 +71,8 @@ public sealed class JardinesModule : IHumaModule
 
     // ------------------------------------------------------------ running
 
+    public void FollowTheme() => _manager?.FollowTheme();
+
     public void Start(HumaContext context)
     {
         _current = this;

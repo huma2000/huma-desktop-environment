@@ -156,6 +156,28 @@ public class DocksTests
         }
     }
 
+    [Fact]
+    public void Following_the_theme_drops_a_docks_own_colors_and_corners()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var manager = new DockManager(new DocksStore(folder));
+            var dock = new DockSettings { Background = "#112233", BorderColor = "none", TextColor = "#FFFFFF", Corners = 0 };
+            dock.Tabs[0].Color = "#445566";
+            manager.Config.Docks.Add(dock);
+            manager.FollowTheme();
+            Assert.Equal(("auto", "auto", "auto"), (dock.Background, dock.BorderColor, dock.TextColor));
+            Assert.Equal((int)Math.Round(Theme.Corners.Surface), dock.Corners);
+            Assert.Null(dock.Tabs[0].Color);
+            Assert.Equal("auto", new DocksStore(folder).Load().Docks[0].Background); // saved at once
+        }
+        finally
+        {
+            try { Directory.Delete(folder, recursive: true); } catch (IOException) { }
+        }
+    }
+
     /// <summary>Deletes a test folder at the end.</summary>
     private sealed class Cleanup(string folder) : IDisposable
     {

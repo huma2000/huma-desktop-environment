@@ -1193,6 +1193,20 @@ public sealed partial class GardenManager
     /// False for changes that only affect how the garden looks (title text, color, opacity): no
     /// need to look at the desktop icons again, which matters while typing or dragging a slider.
     /// </param>
+    /// <summary>Every garden in the theme's colour, font and corners again (its tabs without their own colours).</summary>
+    public void FollowTheme()
+    {
+        foreach (var f in Config.Gardens)
+        {
+            f.Color = "auto";
+            f.TitleFont = "auto";
+            f.CornerRadius = ThemeGardenCorners;
+            foreach (var tab in f.Tabs) tab.Color = null;
+            ApplyGardenSettings(f, relayout: false);
+        }
+        RequestSave();
+    }
+
     public void ApplyGardenSettings(GardenModel f, bool relayout = true)
     {
         if (!_views.TryGetValue(f.Id, out var v)) return;

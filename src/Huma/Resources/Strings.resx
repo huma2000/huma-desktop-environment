@@ -18,6 +18,73 @@
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Graphite</value></data>
   <data name="ThemePresetMidnight" xml:space="preserve"><value>Midnight</value></data>
   <data name="ThemePresetPaper" xml:space="preserve"><value>Paper</value></data>
+  <data name="HumaAppearanceTitle" xml:space="preserve"><value>Appearance</value></data>
+  <data name="HumaThemeHeading" xml:space="preserve"><value>Theme</value></data>
+  <data name="HumaThemeHint" xml:space="preserve"><value>One look for all of HUMA: gardens, docks, widgets, menus, flyouts, dialogs and settings change together, as you go. Start from a theme and change anything.</value></data>
+  <data name="HumaThemePreset" xml:space="preserve"><value>Start from</value></data>
+  <data name="HumaThemePresetPick" xml:space="preserve"><value>Choose a theme…</value></data>
+  <data name="HumaThemeName" xml:space="preserve"><value>Name</value></data>
+  <data name="HumaThemeMode" xml:space="preserve"><value>Light or dark</value></data>
+  <data name="HumaModeAuto" xml:space="preserve"><value>As Windows</value></data>
+  <data name="HumaModeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="HumaModeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="HumaThemeAccent" xml:space="preserve"><value>Accent color</value></data>
+  <data name="HumaAccentTheme" xml:space="preserve"><value>The theme's (below)</value></data>
+  <data name="HumaAccentWindows" xml:space="preserve"><value>Windows' accent color</value></data>
+  <data name="HumaTypeHeading" xml:space="preserve"><value>Type</value></data>
+  <data name="HumaFont" xml:space="preserve"><value>Font</value></data>
+  <data name="HumaFontSize" xml:space="preserve"><value>Size</value></data>
+  <data name="HumaCornersHeading" xml:space="preserve"><value>Corners</value></data>
+  <data name="HumaCornersHint" xml:space="preserve"><value>How round things are, in pixels. Docks and gardens with corners of their own keep them; new ones start with these.</value></data>
+  <data name="HumaCornerSmall" xml:space="preserve"><value>Buttons, tabs, entries</value></data>
+  <data name="HumaCornerMenu" xml:space="preserve"><value>Menus, flyouts, popups</value></data>
+  <data name="HumaCornerSurface" xml:space="preserve"><value>Docks and desktop widgets</value></data>
+  <data name="HumaCornerGarden" xml:space="preserve"><value>Gardens</value></data>
+  <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>
+  <data name="HumaColorsHint" xml:space="preserve"><value>Each color has a light and a dark value. Type a color (#RRGGBB, or #AARRGGBB to see through it), take it from the screen, or go back to the default.</value></data>
+  <data name="HumaColorsOf" xml:space="preserve"><value>Colors for the</value></data>
+  <data name="HumaColorsLight" xml:space="preserve"><value>Light look</value></data>
+  <data name="HumaColorsDark" xml:space="preserve"><value>Dark look</value></data>
+  <data name="HumaColorPick" xml:space="preserve"><value>Pick from the screen</value></data>
+  <data name="HumaColorDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="HumaColorSurface" xml:space="preserve"><value>Docks, gardens, widgets</value></data>
+  <data name="HumaColorSurfaceBorder" xml:space="preserve"><value>Their outline</value></data>
+  <data name="HumaColorMenu" xml:space="preserve"><value>Menus and flyouts</value></data>
+  <data name="HumaColorMenuBorder" xml:space="preserve"><value>Menus' outline</value></data>
+  <data name="HumaColorText" xml:space="preserve"><value>Text</value></data>
+  <data name="HumaColorHint" xml:space="preserve"><value>Hints and faint text</value></data>
+  <data name="HumaColorHighlight" xml:space="preserve"><value>Under the pointer</value></data>
+  <data name="HumaColorSeparator" xml:space="preserve"><value>Separators</value></data>
+  <data name="HumaColorDialog" xml:space="preserve"><value>Dialogs and settings</value></data>
+  <data name="HumaColorInput" xml:space="preserve"><value>Boxes, lists, buttons</value></data>
+  <data name="HumaColorAccent" xml:space="preserve"><value>Accent</value></data>
+  <data name="HumaColorAccentText" xml:space="preserve"><value>Text on the accent</value></data>
+  <data name="HumaColorAttention" xml:space="preserve"><value>Asking for attention</value></data>
+  <data name="HumaColorTipSurface" xml:space="preserve"><value>The background of docks, gardens and desktop widgets set to Automatic.</value></data>
+  <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>The outline of docks and desktop widgets set to Automatic.</value></data>
+  <data name="HumaColorTipMenu" xml:space="preserve"><value>Menus, widget flyouts, folder popups and window previews.</value></data>
+  <data name="HumaColorTipMenuBorder" xml:space="preserve"><value>The outline of menus and dialogs, and of input boxes.</value></data>
+  <data name="HumaColorTipText" xml:space="preserve"><value>Text in menus, dialogs and settings; on docks and gardens when it reads there.</value></data>
+  <data name="HumaColorTipHint" xml:space="preserve"><value>Hints, disabled entries and faint text.</value></data>
+  <data name="HumaColorTipHighlight" xml:space="preserve"><value>The entry under the pointer or chosen.</value></data>
+  <data name="HumaColorTipSeparator" xml:space="preserve"><value>Lines between menu entries.</value></data>
+  <data name="HumaColorTipDialog" xml:space="preserve"><value>Dialogs and this window.</value></data>
+  <data name="HumaColorTipInput" xml:space="preserve"><value>Text boxes, lists and buttons.</value></data>
+  <data name="HumaColorTipAccent" xml:space="preserve"><value>Selected tabs, today, links and levels (unless the accent is Windows').</value></data>
+  <data name="HumaColorTipAccentText" xml:space="preserve"><value>Text on the accent color.</value></data>
+  <data name="HumaColorTipAttention" xml:space="preserve"><value>A window asking for attention, a nearly full drive.</value></data>
+  <data name="HumaThemeShareHeading" xml:space="preserve"><value>Save and share</value></data>
+  <data name="HumaThemeShareHint" xml:space="preserve"><value>Save the theme to a file to keep it or give it to someone, or load one.</value></data>
+  <data name="HumaThemeImport" xml:space="preserve"><value>Load a theme…</value></data>
+  <data name="HumaThemeExport" xml:space="preserve"><value>Save the theme…</value></data>
+  <data name="HumaThemeUndo" xml:space="preserve"><value>Back to how it was</value></data>
+  <data name="HumaThemeReset" xml:space="preserve"><value>HUMA's default</value></data>
+  <data name="HumaThemeFilter" xml:space="preserve"><value>HUMA theme</value></data>
+  <data name="HumaThemeImportFailed" xml:space="preserve"><value>That file isn't a HUMA theme.</value></data>
+  <data name="HumaFollowHeading" xml:space="preserve"><value>Make everything follow the theme</value></data>
+  <data name="HumaFollowHint" xml:space="preserve"><value>Gardens and docks can have colors, a font and corners of their own. This puts every one of them back to the theme's.</value></data>
+  <data name="HumaFollowButton" xml:space="preserve"><value>Make everything follow the theme…</value></data>
+  <data name="HumaFollowConfirm" xml:space="preserve"><value>Every garden and dock loses its own background, outline and text colors, tab colors, title font and corners, and takes the theme's. Go ahead?</value></data>
   <data name="HumaOK" xml:space="preserve"><value>OK</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="HumaActionEditorTitle" xml:space="preserve"><value>Action</value></data>

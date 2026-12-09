@@ -18,6 +18,73 @@
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Grafito</value></data>
   <data name="ThemePresetMidnight" xml:space="preserve"><value>Medianoche</value></data>
   <data name="ThemePresetPaper" xml:space="preserve"><value>Papel</value></data>
+  <data name="HumaAppearanceTitle" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="HumaThemeHeading" xml:space="preserve"><value>Tema</value></data>
+  <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HUMA: jardines, docks, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
+  <data name="HumaThemePreset" xml:space="preserve"><value>Partir de</value></data>
+  <data name="HumaThemePresetPick" xml:space="preserve"><value>Elige un tema…</value></data>
+  <data name="HumaThemeName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="HumaThemeMode" xml:space="preserve"><value>Claro u oscuro</value></data>
+  <data name="HumaModeAuto" xml:space="preserve"><value>Como Windows</value></data>
+  <data name="HumaModeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="HumaModeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="HumaThemeAccent" xml:space="preserve"><value>Color de énfasis</value></data>
+  <data name="HumaAccentTheme" xml:space="preserve"><value>El del tema (abajo)</value></data>
+  <data name="HumaAccentWindows" xml:space="preserve"><value>El color de énfasis de Windows</value></data>
+  <data name="HumaTypeHeading" xml:space="preserve"><value>Tipografía</value></data>
+  <data name="HumaFont" xml:space="preserve"><value>Fuente</value></data>
+  <data name="HumaFontSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="HumaCornersHeading" xml:space="preserve"><value>Esquinas</value></data>
+  <data name="HumaCornersHint" xml:space="preserve"><value>Lo redondeado de las cosas, en píxeles. Los docks y jardines con esquinas propias las mantienen; los nuevos empiezan con estas.</value></data>
+  <data name="HumaCornerSmall" xml:space="preserve"><value>Botones, pestañas, entradas</value></data>
+  <data name="HumaCornerMenu" xml:space="preserve"><value>Menús, paneles, ventanas emergentes</value></data>
+  <data name="HumaCornerSurface" xml:space="preserve"><value>Docks y widgets del escritorio</value></data>
+  <data name="HumaCornerGarden" xml:space="preserve"><value>Jardines</value></data>
+  <data name="HumaColorsHeading" xml:space="preserve"><value>Colores</value></data>
+  <data name="HumaColorsHint" xml:space="preserve"><value>Cada color tiene un valor claro y uno oscuro. Escribe un color (#RRGGBB, o #AARRGGBB para que se vea a través), tómalo de la pantalla o vuelve al predeterminado.</value></data>
+  <data name="HumaColorsOf" xml:space="preserve"><value>Colores del aspecto</value></data>
+  <data name="HumaColorsLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="HumaColorsDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="HumaColorPick" xml:space="preserve"><value>Tomar de la pantalla</value></data>
+  <data name="HumaColorDefault" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="HumaColorSurface" xml:space="preserve"><value>Docks, jardines, widgets</value></data>
+  <data name="HumaColorSurfaceBorder" xml:space="preserve"><value>Su contorno</value></data>
+  <data name="HumaColorMenu" xml:space="preserve"><value>Menús y paneles</value></data>
+  <data name="HumaColorMenuBorder" xml:space="preserve"><value>Contorno de los menús</value></data>
+  <data name="HumaColorText" xml:space="preserve"><value>Texto</value></data>
+  <data name="HumaColorHint" xml:space="preserve"><value>Pistas y texto tenue</value></data>
+  <data name="HumaColorHighlight" xml:space="preserve"><value>Bajo el puntero</value></data>
+  <data name="HumaColorSeparator" xml:space="preserve"><value>Separadores</value></data>
+  <data name="HumaColorDialog" xml:space="preserve"><value>Diálogos y configuración</value></data>
+  <data name="HumaColorInput" xml:space="preserve"><value>Cuadros, listas, botones</value></data>
+  <data name="HumaColorAccent" xml:space="preserve"><value>Énfasis</value></data>
+  <data name="HumaColorAccentText" xml:space="preserve"><value>Texto sobre el énfasis</value></data>
+  <data name="HumaColorAttention" xml:space="preserve"><value>Pide atención</value></data>
+  <data name="HumaColorTipSurface" xml:space="preserve"><value>El fondo de los docks, jardines y widgets del escritorio en Automático.</value></data>
+  <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>El contorno de los docks y widgets del escritorio en Automático.</value></data>
+  <data name="HumaColorTipMenu" xml:space="preserve"><value>Menús, paneles de los widgets, carpetas emergentes y vistas previas de ventanas.</value></data>
+  <data name="HumaColorTipMenuBorder" xml:space="preserve"><value>El contorno de menús, diálogos y cuadros de texto.</value></data>
+  <data name="HumaColorTipText" xml:space="preserve"><value>Texto en menús, diálogos y configuración; en docks y jardines cuando se lee bien.</value></data>
+  <data name="HumaColorTipHint" xml:space="preserve"><value>Pistas, entradas desactivadas y texto tenue.</value></data>
+  <data name="HumaColorTipHighlight" xml:space="preserve"><value>La entrada bajo el puntero o elegida.</value></data>
+  <data name="HumaColorTipSeparator" xml:space="preserve"><value>Líneas entre entradas de menú.</value></data>
+  <data name="HumaColorTipDialog" xml:space="preserve"><value>Diálogos y esta ventana.</value></data>
+  <data name="HumaColorTipInput" xml:space="preserve"><value>Cuadros de texto, listas y botones.</value></data>
+  <data name="HumaColorTipAccent" xml:space="preserve"><value>Pestañas elegidas, hoy, enlaces y niveles (salvo que el énfasis sea el de Windows).</value></data>
+  <data name="HumaColorTipAccentText" xml:space="preserve"><value>Texto sobre el color de énfasis.</value></data>
+  <data name="HumaColorTipAttention" xml:space="preserve"><value>Una ventana que pide atención, un disco casi lleno.</value></data>
+  <data name="HumaThemeShareHeading" xml:space="preserve"><value>Guardar y compartir</value></data>
+  <data name="HumaThemeShareHint" xml:space="preserve"><value>Guarda el tema en un archivo para conservarlo o compartirlo, o carga uno.</value></data>
+  <data name="HumaThemeImport" xml:space="preserve"><value>Cargar un tema…</value></data>
+  <data name="HumaThemeExport" xml:space="preserve"><value>Guardar el tema…</value></data>
+  <data name="HumaThemeUndo" xml:space="preserve"><value>Volver a como estaba</value></data>
+  <data name="HumaThemeReset" xml:space="preserve"><value>El predeterminado de HUMA</value></data>
+  <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HUMA</value></data>
+  <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HUMA.</value></data>
+  <data name="HumaFollowHeading" xml:space="preserve"><value>Que todo siga el tema</value></data>
+  <data name="HumaFollowHint" xml:space="preserve"><value>Los jardines y docks pueden tener colores, fuente y esquinas propios. Esto los devuelve todos a los del tema.</value></data>
+  <data name="HumaFollowButton" xml:space="preserve"><value>Que todo siga el tema…</value></data>
+  <data name="HumaFollowConfirm" xml:space="preserve"><value>Todos los jardines y docks pierden sus propios colores de fondo, contorno y texto, los colores de pestañas, la fuente del título y las esquinas, y toman los del tema. ¿Continuar?</value></data>
   <data name="HumaOK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HumaActionEditorTitle" xml:space="preserve"><value>Acción</value></data>

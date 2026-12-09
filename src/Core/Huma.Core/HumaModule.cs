@@ -37,6 +37,12 @@ public interface IHumaModule
     /// <summary>The module's pages in HUMA's settings window (asked after <see cref="Start"/>).</summary>
     IEnumerable<SettingsPage> SettingsPages() => Array.Empty<SettingsPage>();
 
+    /// <summary>
+    /// "Make everything follow the theme": put what has its own colours, font or corners back to
+    /// the theme's ("Automatic"), saved and shown at once.
+    /// </summary>
+    void FollowTheme() { }
+
     /// <summary>HUMA is closing the normal way: give back anything taken from the desktop.</summary>
     void Stop();
 
