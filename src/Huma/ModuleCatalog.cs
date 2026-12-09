@@ -17,6 +17,7 @@ internal static class ModuleCatalog
     public static readonly Entry[] Known =
     {
         new("jardines", "Jardines", "HumaModuleJardines"),
+        new("start", "Start", "HumaModuleStart"), // before the docks: their start buttons open it
         new("docks", "Docks", "HumaModuleDocks"),
     };
 

@@ -43,6 +43,7 @@ internal sealed class DockManager : IDisposable
     public void Start()
     {
         ReadVirtualDesktops();
+        HumaActions.FindButton = FindButton;
         foreach (var dock in Config.Docks) Show(dock);
         foreach (var widget in Config.DesktopWidgets) Show(widget);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
@@ -717,7 +718,29 @@ internal sealed class DockManager : IDisposable
     }
 
     /// <summary>What the start button does: opens Windows' Start, as the Windows key does.</summary>
-    public static HumaAction StartAction() => new() { Kind = HumaActionKind.Keys, Target = "Win", Title = Loc.Get("DockStart") };
+    /// <summary>HUMA's Start menu's command (offered while its module is on).</summary>
+    internal const string StartCommand = "start.Open";
+
+    /// <summary>What the start button does: opens HUMA's Start if it's on, Windows' otherwise.</summary>
+    public static HumaAction StartAction() => HumaActions.Offers(StartCommand)
+        ? new() { Kind = HumaActionKind.Command, Target = StartCommand, Title = Loc.Get("DockStart") }
+        : new() { Kind = HumaActionKind.Keys, Target = "Win", Title = Loc.Get("DockStart") };
+
+    /// <summary>
+    /// For <see cref="HumaActions.FindButton"/>: a shown start button, the one on the screen the
+    /// user works on (the window in front's) first, then the main screen's.
+    /// </summary>
+    private ActionOrigin? FindButton(string command)
+    {
+        if (!command.Equals(StartCommand, StringComparison.OrdinalIgnoreCase)) return null;
+        var buttons = _windows.Values.Select(w => w.StartButton()).OfType<ActionOrigin>().ToList();
+        if (buttons.Count == 0) return null;
+        var setup = DisplaySetup.Current();
+        NativeMethods.GetWindowRect(NativeMethods.GetForegroundWindow(), out var front);
+        var screen = setup.FromRect(front).Device;
+        string DeviceAt(Rect r) => setup.FromRect(new NativeMethods.RECT { Left = (int)r.Left, Top = (int)r.Top, Right = (int)r.Right, Bottom = (int)r.Bottom }).Device;
+        return buttons.OrderBy(b => DeviceAt(b.Bounds) == screen ? 0 : DeviceAt(b.Bounds) == setup.Primary.Device ? 1 : 2).First();
+    }
 
     /// <summary>The taskbar's own buttons a dock can have (besides Start), with the keys that do what they do and their symbols.</summary>
     public static readonly IReadOnlyList<(DockItemKind Kind, string Keys, string Name, string Glyph)> TaskbarButtons = new[]
@@ -914,6 +937,7 @@ internal sealed class DockManager : IDisposable
 
     public void Dispose()
     {
+        if (HumaActions.FindButton == FindButton) HumaActions.FindButton = null;
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         Theme.Changed -= RefreshAll;

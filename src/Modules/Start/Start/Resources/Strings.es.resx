@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="StartPageTitle" xml:space="preserve"><value>Inicio</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HUMA</value></data>
+  <data name="StartSearchHint" xml:space="preserve"><value>Buscar aplicaciones y acciones</value></data>
+  <data name="StartView" xml:space="preserve"><value>Vista</value></data>
+  <data name="StartViewTip" xml:space="preserve"><value>Cómo se muestran y ordenan las aplicaciones</value></data>
+  <data name="StartViewList" xml:space="preserve"><value>Lista</value></data>
+  <data name="StartViewGrid" xml:space="preserve"><value>Cuadrícula</value></data>
+  <data name="StartOrderName" xml:space="preserve"><value>Alfabético</value></data>
+  <data name="StartOrderUser" xml:space="preserve"><value>Mi propio orden</value></data>
+  <data name="StartBack" xml:space="preserve"><value>Volver a todas las aplicaciones</value></data>
+  <data name="StartAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="StartLoading" xml:space="preserve"><value>Buscando las aplicaciones…</value></data>
+  <data name="StartApps" xml:space="preserve"><value>Aplicaciones</value></data>
+  <data name="StartActions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="StartNothingFound" xml:space="preserve"><value>No se ha encontrado nada para «{0}».</value></data>
+  <data name="StartNew" xml:space="preserve"><value>Nueva</value></data>
+  <data name="StartFolderApps" xml:space="preserve"><value>{0} aplicaciones</value></data>
+  <data name="StartFolderOneApp" xml:space="preserve"><value>1 aplicación</value></data>
+  <data name="StartOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="StartRunAsAdmin" xml:space="preserve"><value>Ejecutar como administrador</value></data>
+  <data name="StartFileLocation" xml:space="preserve"><value>Abrir la ubicación del archivo</value></data>
+  <data name="StartMoveToTop" xml:space="preserve"><value>Mover al principio</value></data>
+  <data name="StartUninstall" xml:space="preserve"><value>Desinstalar</value></data>
+  <data name="StartAccount" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="StartAccountSettings" xml:space="preserve"><value>Cambiar la configuración de la cuenta</value></data>
+  <data name="StartLock" xml:space="preserve"><value>Bloquear</value></data>
+  <data name="StartSignOut" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="StartSwitchUser" xml:space="preserve"><value>Cambiar de usuario</value></data>
+  <data name="StartPower" xml:space="preserve"><value>Inicio/apagado</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Suspender</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Hibernar</value></data>
+  <data name="StartShutDown" xml:space="preserve"><value>Apagar</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="StartWindowsSettings" xml:space="preserve"><value>Configuración de Windows</value></data>
+  <data name="StartFileManager" xml:space="preserve"><value>Administrador de archivos</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>Configuración de HUMA</value></data>
+  <data name="StartHeading" xml:space="preserve"><value>Menú Inicio</value></data>
+  <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HUMA: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón.</value></data>
+  <data name="StartOpenNow" xml:space="preserve"><value>Abrir el Inicio</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HUMA</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) siempre llegan a Windows.</value></data>
+  <data name="StartViewLabel" xml:space="preserve"><value>Mostrar las aplicaciones como</value></data>
+  <data name="StartOrderLabel" xml:space="preserve"><value>Orden</value></data>
+  <data name="StartOrderHint" xml:space="preserve"><value>En tu propio orden, arrastra aplicaciones y carpetas en el Inicio para colocarlas; las aplicaciones recién instaladas se añaden al final.</value></data>
+  <data name="StartSizeLabel" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="StartKeepReady" xml:space="preserve"><value>Mantener el Inicio preparado mientras está cerrado</value></data>
+  <data name="StartKeepReadyHint" xml:space="preserve"><value>Se abre un poco más rápido, pero ocupa algo de memoria todo el tiempo. Desactivado: se crea al abrirlo y se libera al cerrarlo.</value></data>
+</root>

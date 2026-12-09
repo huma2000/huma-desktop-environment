@@ -3,6 +3,7 @@
     python tools/make_resx.py src/Modules/Jardines/Jardines/Resources          the Jardines module (table S)
     python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
     python tools/make_resx.py src/Modules/Docks/Docks/Resources docks the Docks module (table DOCKS)
+    python tools/make_resx.py src/Modules/Start/Start/Resources start the Start module (table START)
 """
 import sys
 from xml.sax.saxutils import escape
@@ -683,6 +684,7 @@ HOST = [
     ("HumaRestartNeeded", "Restart HUMA to apply the change.", "Reinicia HUMA para aplicar el cambio."),
     ("HumaRestart", "Restart HUMA", "Reiniciar HUMA"),
     ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
+    ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HUMA", "HUMA"),
     ("ThemePresetWindows", "Like Windows", "Como Windows"),
     ("ThemePresetGraphite", "Graphite", "Grafito"),
@@ -1008,6 +1010,56 @@ DOCKS = [
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
 ]
 
+START = [
+    ("StartPageTitle", "Start", "Inicio"),
+    ("StartOpenCommand", "Open HUMA's Start", "Abrir el Inicio de HUMA"),
+    ("StartSearchHint", "Search apps and actions", "Buscar aplicaciones y acciones"),
+    ("StartView", "View", "Vista"),
+    ("StartViewTip", "How the apps are shown and ordered", "Cómo se muestran y ordenan las aplicaciones"),
+    ("StartViewList", "List", "Lista"),
+    ("StartViewGrid", "Grid", "Cuadrícula"),
+    ("StartOrderName", "Alphabetical", "Alfabético"),
+    ("StartOrderUser", "My own order", "Mi propio orden"),
+    ("StartBack", "Back to all apps", "Volver a todas las aplicaciones"),
+    ("StartAll", "All", "Todas"),
+    ("StartLoading", "Looking for the apps…", "Buscando las aplicaciones…"),
+    ("StartApps", "Apps", "Aplicaciones"),
+    ("StartActions", "Actions", "Acciones"),
+    ("StartNothingFound", "Nothing found for \"{0}\".", "No se ha encontrado nada para «{0}»."),
+    ("StartNew", "New", "Nueva"),
+    ("StartFolderApps", "{0} apps", "{0} aplicaciones"),
+    ("StartFolderOneApp", "1 app", "1 aplicación"),
+    ("StartOpen", "Open", "Abrir"),
+    ("StartRunAsAdmin", "Run as administrator", "Ejecutar como administrador"),
+    ("StartFileLocation", "Open file location", "Abrir la ubicación del archivo"),
+    ("StartMoveToTop", "Move to the top", "Mover al principio"),
+    ("StartUninstall", "Uninstall", "Desinstalar"),
+    ("StartAccount", "Account", "Cuenta"),
+    ("StartAccountSettings", "Change account settings", "Cambiar la configuración de la cuenta"),
+    ("StartLock", "Lock", "Bloquear"),
+    ("StartSignOut", "Sign out", "Cerrar sesión"),
+    ("StartSwitchUser", "Switch user", "Cambiar de usuario"),
+    ("StartPower", "Power", "Inicio/apagado"),
+    ("StartSleep", "Sleep", "Suspender"),
+    ("StartHibernate", "Hibernate", "Hibernar"),
+    ("StartShutDown", "Shut down", "Apagar"),
+    ("StartRestart", "Restart", "Reiniciar"),
+    ("StartWindowsSettings", "Windows settings", "Configuración de Windows"),
+    ("StartFileManager", "File manager", "Administrador de archivos"),
+    ("StartHumaSettings", "HUMA settings", "Configuración de HUMA"),
+    ("StartHeading", "Start menu", "Menú Inicio"),
+    ("StartHint", "HUMA's own Start: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.", "El Inicio propio de HUMA: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón."),
+    ("StartOpenNow", "Open Start", "Abrir el Inicio"),
+    ("StartWindowsKey", "The Windows key opens HUMA's Start", "La tecla Windows abre el Inicio de HUMA"),
+    ("StartWindowsKeyHint", "Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.", "Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) siempre llegan a Windows."),
+    ("StartViewLabel", "Show the apps as", "Mostrar las aplicaciones como"),
+    ("StartOrderLabel", "Order", "Orden"),
+    ("StartOrderHint", "In your own order, drag apps and folders in Start to arrange them; newly installed apps are added at the end.", "En tu propio orden, arrastra aplicaciones y carpetas en el Inicio para colocarlas; las aplicaciones recién instaladas se añaden al final."),
+    ("StartSizeLabel", "Size", "Tamaño"),
+    ("StartKeepReady", "Keep Start ready while closed", "Mantener el Inicio preparado mientras está cerrado"),
+    ("StartKeepReadyHint", "It opens a little faster, but takes some memory all the time. Off: it's made when opened and let go when closed.", "Se abre un poco más rápido, pero ocupa algo de memoria todo el tiempo. Desactivado: se crea al abrirlo y se libera al cerrarlo."),
+]
+
 
 def write(path, col, table):
     keys = [s[0] for s in table]
@@ -1020,7 +1072,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

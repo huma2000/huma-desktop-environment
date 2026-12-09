@@ -38,6 +38,12 @@ public sealed record HumaAction
     public string? Title { get; init; }
 }
 
+/// <summary>
+/// The button an action was run from: its rectangle on the screen (in pixels) and the screen edge it
+/// sits on (a dock's), so what the action opens can appear beside it, away from that edge.
+/// </summary>
+public readonly record struct ActionOrigin(System.Windows.Rect Bounds, System.Windows.Controls.Dock Edge);
+
 /// <summary>Runs actions, and the commands modules offer to them.</summary>
 public static class HumaActions
 {
@@ -119,6 +125,28 @@ public static class HumaActions
         }
         return false;
     }
+
+    /// <summary>Whether a module offers the command now (its module is on and started).</summary>
+    public static bool Offers(string id) => Find(id) is not null;
+
+    /// <summary>
+    /// While a command runs: the button that ran it (a dock's), so what it opens can appear next to it. Null: run by a key, or from nowhere in particular.
+    /// </summary>
+    public static ActionOrigin? Origin { get; private set; }
+
+    /// <summary>Runs it as clicked on a button at <paramref name="origin"/> (see <see cref="Origin"/>).</summary>
+    public static bool Run(HumaAction action, ActionOrigin origin)
+    {
+        Origin = origin;
+        try { return Run(action); }
+        finally { Origin = null; }
+    }
+
+    /// <summary>
+    /// Where a button that runs the command is on the screen, if a module shows one (the docks
+    /// answer for their start buttons), the one on the screen the user works on first. Null: none shown.
+    /// </summary>
+    public static Func<string, ActionOrigin?>? FindButton { get; set; }
 
     private static Entry? Find(string id) => Registered.Find(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 

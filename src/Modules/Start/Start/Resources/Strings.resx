@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Open HUMA's Start</value></data>
+  <data name="StartSearchHint" xml:space="preserve"><value>Search apps and actions</value></data>
+  <data name="StartView" xml:space="preserve"><value>View</value></data>
+  <data name="StartViewTip" xml:space="preserve"><value>How the apps are shown and ordered</value></data>
+  <data name="StartViewList" xml:space="preserve"><value>List</value></data>
+  <data name="StartViewGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="StartOrderName" xml:space="preserve"><value>Alphabetical</value></data>
+  <data name="StartOrderUser" xml:space="preserve"><value>My own order</value></data>
+  <data name="StartBack" xml:space="preserve"><value>Back to all apps</value></data>
+  <data name="StartAll" xml:space="preserve"><value>All</value></data>
+  <data name="StartLoading" xml:space="preserve"><value>Looking for the apps…</value></data>
+  <data name="StartApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="StartActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="StartNothingFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
+  <data name="StartNew" xml:space="preserve"><value>New</value></data>
+  <data name="StartFolderApps" xml:space="preserve"><value>{0} apps</value></data>
+  <data name="StartFolderOneApp" xml:space="preserve"><value>1 app</value></data>
+  <data name="StartOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="StartRunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="StartFileLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="StartMoveToTop" xml:space="preserve"><value>Move to the top</value></data>
+  <data name="StartUninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="StartAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="StartAccountSettings" xml:space="preserve"><value>Change account settings</value></data>
+  <data name="StartLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="StartSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="StartSwitchUser" xml:space="preserve"><value>Switch user</value></data>
+  <data name="StartPower" xml:space="preserve"><value>Power</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="StartShutDown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="StartWindowsSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="StartFileManager" xml:space="preserve"><value>File manager</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>HUMA settings</value></data>
+  <data name="StartHeading" xml:space="preserve"><value>Start menu</value></data>
+  <data name="StartHint" xml:space="preserve"><value>HUMA's own Start: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.</value></data>
+  <data name="StartOpenNow" xml:space="preserve"><value>Open Start</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HUMA's Start</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.</value></data>
+  <data name="StartViewLabel" xml:space="preserve"><value>Show the apps as</value></data>
+  <data name="StartOrderLabel" xml:space="preserve"><value>Order</value></data>
+  <data name="StartOrderHint" xml:space="preserve"><value>In your own order, drag apps and folders in Start to arrange them; newly installed apps are added at the end.</value></data>
+  <data name="StartSizeLabel" xml:space="preserve"><value>Size</value></data>
+  <data name="StartKeepReady" xml:space="preserve"><value>Keep Start ready while closed</value></data>
+  <data name="StartKeepReadyHint" xml:space="preserve"><value>It opens a little faster, but takes some memory all the time. Off: it's made when opened and let go when closed.</value></data>
+</root>

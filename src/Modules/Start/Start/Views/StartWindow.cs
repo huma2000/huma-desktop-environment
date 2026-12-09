@@ -1,0 +1,704 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Start.Models;
+using Start.Services;
+
+namespace Start.Views;
+
+/// <summary>
+/// HUMA's Start menu: the installed apps (a list or a grid, by name or in the user's order), a
+/// search box, and the account and power buttons. It appears next to the button that opened it (a
+/// dock's start button) on any screen edge, or at the bottom middle of the screen the user works
+/// on, and closes as soon as something else is clicked.
+/// </summary>
+internal sealed class StartWindow : Window
+{
+    private const string DragFormat = "HumaStartItem";
+    /// <summary>Its usual size (at 100 %, with the theme's usual font size).</summary>
+    private const double BaseWidth = 460, BaseHeight = 640;
+
+    private static ControlTemplate? _flat;
+
+    private readonly StartMenu _menu;
+    private readonly TextBox _search;
+    private readonly ScrollViewer _scroller;
+    private readonly Dictionary<string, ImageSource?> _icons = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<InstalledApp> _apps = Array.Empty<InstalledApp>();
+    /// <summary>The folder open in place; null: the top level.</summary>
+    private string? _folder;
+    /// <summary>What's shown at the top level, in order (headings included).</summary>
+    private List<StartEntry> _shown = new();
+    private bool _closing;
+
+    public StartWindow(StartMenu menu)
+    {
+        _menu = menu;
+        Title = "HUMA Start";
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        Topmost = true;
+        ShowActivated = true;
+        SetResourceReference(FontFamilyProperty, "Huma.FontFamily");
+        SetResourceReference(FontSizeProperty, "Huma.FontSize");
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+
+        _search = new TextBox { Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 6, 8, 6), VerticalContentAlignment = VerticalAlignment.Center };
+        _search.TextChanged += (_, _) => Fill();
+        _search.PreviewKeyDown += OnSearchKey;
+        var placeholder = new TextBlock { Text = Loc.Get("StartSearchHint"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        placeholder.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+        _search.TextChanged += (_, _) => placeholder.Visibility = _search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var searchBox = new Grid { Children = { _search, placeholder } };
+
+        var view = Flat(new TextBlock { Text = Loc.Get("StartView") + "  ", FontFamily = new FontFamily("Segoe UI, Segoe Fluent Icons, Segoe MDL2 Assets") }, Loc.Get("StartViewTip"));
+        view.Padding = new Thickness(10, 6, 10, 6);
+        view.Click += (_, _) => OpenMenu(ViewMenu(), view);
+        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        DockPanel.SetDock(view, Dock.Right);
+        top.Children.Add(view);
+        top.Children.Add(searchBox);
+
+        _scroller = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
+        _scroller.AllowDrop = true;
+        _scroller.ScrollChanged += (_, e) =>
+        {
+            if (e.ViewportWidthChange != 0) FitGrid();
+        };
+        _scroller.DragOver += OnDragOver;
+        _scroller.Drop += OnDrop;
+
+        var bottom = Bottom();
+        var body = new DockPanel();
+        DockPanel.SetDock(top, Dock.Top);
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        body.Children.Add(top);
+        body.Children.Add(bottom);
+        body.Children.Add(_scroller);
+
+        var frame = new Border { BorderThickness = new Thickness(1), Padding = new Thickness(14), Child = body };
+        frame.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
+        frame.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
+        frame.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerPopup");
+        Content = frame;
+
+        PreviewKeyDown += OnKey;
+        PreviewTextInput += OnText;
+        Deactivated += (_, _) => Dismiss();
+    }
+
+    // ------------------------------------------------------------ showing
+
+    /// <summary>Shows it beside <paramref name="origin"/> (a dock's start button) or, without one, at the bottom middle of the screen in front.</summary>
+    public void Present(ActionOrigin? origin)
+    {
+        _closing = false;
+        _folder = null;
+        _search.Text = "";
+        var hwnd = new WindowInteropHelper(this).EnsureHandle();
+        var setup = DisplaySetup.Current();
+        MonitorInfo screen;
+        if (origin is { } o) screen = setup.FromRect(Pixels(o.Bounds));
+        else
+        {
+            NativeMethods.GetWindowRect(NativeMethods.GetForegroundWindow(), out var front);
+            screen = front.Right > front.Left ? setup.FromRect(front) : setup.AtCursor();
+        }
+        var work = screen.Work;
+        var size = _menu.Settings.SizePercent / 100.0 * Theme.FontSize / ThemeSpec.DefaultFontSize;
+        var gap = 8 * screen.Scale;
+        var width = Math.Min(BaseWidth * size * screen.Scale, work.Right - work.Left - 2 * gap);
+        var height = Math.Min(BaseHeight * size * screen.Scale, work.Bottom - work.Top - 2 * gap);
+        double x, y;
+        if (origin is { } from)
+        {
+            // Beside the button, away from the edge it's on, and inside the work area.
+            var at = from.Bounds;
+            (x, y) = from.Edge switch
+            {
+                Dock.Top => (at.Left, at.Bottom + gap),            // a dock on top: below it
+                Dock.Left => (at.Right + gap, at.Top),             // on the left: to its right
+                Dock.Right => (at.Left - gap - width, at.Top),     // on the right: to its left
+                _ => (at.Left, at.Top - gap - height),             // at the bottom: above it
+            };
+        }
+        else
+        {
+            x = (work.Left + work.Right - width) / 2;
+            y = work.Bottom - gap - height;
+        }
+        x = Math.Clamp(x, work.Left + gap, Math.Max(work.Left + gap, work.Right - gap - width));
+        y = Math.Clamp(y, work.Top + gap, Math.Max(work.Top + gap, work.Bottom - gap - height));
+        // Moved onto its screen first, so WPF knows that screen's scale before the size is set.
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, (int)x, (int)y, 0, 0, 0x0001 | 0x0004 | 0x0010); // NOSIZE | NOZORDER | NOACTIVATE
+        Width = width / screen.Scale;
+        Height = height / screen.Scale;
+        Fill();
+        Show();
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, (int)x, (int)y, (int)width, (int)height, 0x0004 | 0x0010);
+        Activate();
+        NativeMethods.SetForegroundWindow(hwnd);
+        _search.Focus();
+        _ = Refresh();
+    }
+
+    private static NativeMethods.RECT Pixels(Rect r) => new() { Left = (int)r.Left, Top = (int)r.Top, Right = (int)Math.Max(r.Left + 1, r.Right), Bottom = (int)Math.Max(r.Top + 1, r.Bottom) };
+
+    /// <summary>Reads the apps again (one may have been installed); shown again if anything changed.</summary>
+    private async Task Refresh()
+    {
+        var apps = await InstalledApps.ReadAsync();
+        if (apps.Count == 0) return; // couldn't be read: what's there stays
+        var changed = StartList.Track(_menu.Settings, apps);
+        var same = apps.Count == _apps.Count && apps.Select(a => (a.Id, a.Name, a.Folder)).SequenceEqual(_apps.Select(a => (a.Id, a.Name, a.Folder)));
+        _apps = apps;
+        if (changed) _menu.Save();
+        if (!same || changed) Fill();
+    }
+
+    /// <summary>Closes it (the menu decides whether it's let go or kept ready).</summary>
+    public void Dismiss()
+    {
+        if (_closing || !IsVisible) return;
+        _closing = true;
+        _menu.Dismissed(this);
+    }
+
+    // ------------------------------------------------------------ contents
+
+    /// <summary>Shows the search's results, the open folder, or the apps.</summary>
+    private void Fill()
+    {
+        var grid = _menu.Settings.View == StartView.Grid;
+        var panel = new StackPanel();
+        KeyboardNavigation.SetDirectionalNavigation(panel, KeyboardNavigationMode.Contained);
+        if (_search.Text.Trim().Length > 0) FillResults(panel, grid);
+        else if (_folder is { } name && _apps.Count > 0 && Items().OfType<StartFolder>().FirstOrDefault(f => f.Name == name) is { } folder)
+        {
+            var back = Flat(new TextBlock { Text = "←  " + folder.Name, FontWeight = FontWeights.SemiBold }, Loc.Get("StartBack"));
+            back.Click += (_, _) => OpenFolder(null);
+            Describe(back, Loc.Get("StartBack"), "back");
+            back.Margin = new Thickness(0, 0, 0, 6);
+            panel.Children.Add(back);
+            AddItems(panel, folder.Apps, grid, top: false);
+        }
+        else
+        {
+            _folder = null;
+            var items = Items();
+            _shown = _menu.Settings.Order == StartOrder.Alphabetical
+                ? StartList.Alphabetical(items, Loc.Get("StartAll"))
+                : StartList.UserDefined(items, _menu.Settings.UserOrder);
+            if (_apps.Count == 0) panel.Children.Add(Note(Loc.Get("StartLoading")));
+            AddItems(panel, _shown, grid, top: true);
+        }
+        _scroller.Content = panel;
+        _scroller.ScrollToTop();
+        FitGrid();
+    }
+
+    /// <summary>A grid's cells share the width out evenly, as many to a row as fit.</summary>
+    private void FitGrid()
+    {
+        if (_scroller.Content is not Panel panel) return;
+        var width = _scroller.ViewportWidth > 0 ? _scroller.ViewportWidth : _scroller.ActualWidth - SystemParameters.VerticalScrollBarWidth;
+        if (width <= 0) return;
+        var smallest = Theme.Scaled(92) + 4;
+        var cell = width / Math.Max(1, Math.Floor(width / smallest));
+        foreach (var wrap in panel.Children.OfType<WrapPanel>()) wrap.ItemWidth = Math.Floor(cell);
+    }
+
+    private List<StartEntry> Items() => StartList.Items(_apps, _menu.Settings.NewApps);
+
+    /// <summary>The entries, a heading starting a new block (a new row of icons in a grid).</summary>
+    private void AddItems(Panel panel, IEnumerable<StartEntry> entries, bool grid, bool top)
+    {
+        Panel? block = null;
+        foreach (var entry in entries)
+        {
+            if (entry is StartHeading heading)
+            {
+                panel.Children.Add(Heading(heading.Text));
+                block = null;
+                continue;
+            }
+            if (block is null)
+            {
+                block = grid ? new WrapPanel() : new StackPanel();
+                panel.Children.Add(block);
+            }
+            var view = entry switch
+            {
+                StartFolder f => FolderView(f, grid),
+                StartApp a => AppView(a, grid),
+                _ => null,
+            };
+            if (view is null) continue;
+            if (top && _menu.Settings.Order == StartOrder.UserDefined) Draggable(view, entry.Key);
+            block.Children.Add(view);
+        }
+    }
+
+    private void FillResults(Panel panel, bool grid)
+    {
+        var query = _search.Text.Trim();
+        var apps = StartList.Find(_apps, query);
+        var newApps = _menu.Settings.NewApps;
+        if (apps.Count > 0)
+        {
+            panel.Children.Add(Heading(Loc.Get("StartApps")));
+            AddItems(panel, apps.Select(a => (StartEntry)new StartApp(a, newApps.Contains(a.Id))), grid, top: false);
+        }
+        var actions = HumaActions.Commands
+            .Where(c => !c.Id.StartsWith("start.", StringComparison.OrdinalIgnoreCase)
+                        && System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(c.Title, query, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0)
+            .ToList();
+        if (actions.Count > 0)
+        {
+            panel.Children.Add(Heading(Loc.Get("StartActions")));
+            var list = new StackPanel();
+            foreach (var (id, title) in actions)
+            {
+                var row = Flat(Row(Glyph("", 20), title, null), null);
+                row.Click += (_, _) =>
+                {
+                    Dismiss();
+                    HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = id });
+                };
+                list.Children.Add(row);
+            }
+            panel.Children.Add(list);
+        }
+        if (apps.Count == 0 && actions.Count == 0) panel.Children.Add(Note(Loc.Format("StartNothingFound", query)));
+    }
+
+    private FrameworkElement Heading(string text)
+    {
+        var heading = new TextBlock { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 10, 0, 4) };
+        heading.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHeading");
+        return heading;
+    }
+
+    private static FrameworkElement Note(string text)
+    {
+        var note = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) };
+        note.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+        return note;
+    }
+
+    private int IconSize(bool grid) => grid ? 40 : 28;
+
+    private Button AppView(StartApp app, bool grid)
+    {
+        var icon = AppIcon(app.App.Id, IconSize(grid));
+        var mark = app.IsNew ? Loc.Get("StartNew") : null;
+        var button = grid ? Flat(Cell(icon, app.App.Name, mark), app.App.Name) : Flat(Row(icon, app.App.Name, mark), null);
+        Describe(button, app.App.Name, app.Key);
+        button.Click += (_, _) => Open(app.App, elevated: false);
+        button.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OpenMenu(AppMenu(app.App), button);
+        };
+        button.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Apps && !(e.Key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)) return;
+            e.Handled = true;
+            OpenMenu(AppMenu(app.App), button);
+        };
+        return button;
+    }
+
+    private Button FolderView(StartFolder folder, bool grid)
+    {
+        // A tile with its first apps' icons, small, as a folder in Windows' Start shows them.
+        var size = IconSize(grid);
+        var inner = size - 6;
+        var tiles = new UniformGrid { Rows = 2, Columns = 2, Width = inner, Height = inner };
+        foreach (var app in folder.Apps.Take(4))
+        {
+            var small = AppIcon(app.App.Id, inner / 2 - 2);
+            small.Margin = new Thickness(1);
+            tiles.Children.Add(small);
+        }
+        var tile = new Border { Width = size, Height = size, Padding = new Thickness(3), Child = tiles, VerticalAlignment = VerticalAlignment.Center };
+        tile.SetResourceReference(Border.BackgroundProperty, "Huma.MenuSeparator");
+        tile.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerSmall");
+        var mark = folder.IsNew ? Loc.Get("StartNew") : null;
+        var count = folder.Apps.Count == 1 ? Loc.Get("StartFolderOneApp") : Loc.Format("StartFolderApps", folder.Apps.Count);
+        var button = grid ? Flat(Cell(tile, folder.Name, mark), folder.Name) : Flat(Row(tile, folder.Name, mark, count), null);
+        Describe(button, folder.Name, folder.Key);
+        button.Click += (_, _) => OpenFolder(folder.Name);
+        return button;
+    }
+
+    /// <summary>What screen readers (and UI Automation) call it.</summary>
+    private static void Describe(Button button, string name, string key)
+    {
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(button, key);
+    }
+
+    private void OpenFolder(string? name)
+    {
+        _folder = name;
+        Fill();
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_scroller.Content is Panel panel) panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>A list row: the icon, then the name with New (or how many apps a folder has) under it.</summary>
+    private static FrameworkElement Row(FrameworkElement icon, string name, string? mark, string? detail = null)
+    {
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+        text.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis });
+        if (Mark(mark) is { } m) text.Children.Add(m);
+        else if (detail is not null)
+        {
+            var d = new TextBlock { Text = detail };
+            d.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+            d.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeSmall");
+            text.Children.Add(d);
+        }
+        var row = new DockPanel { Margin = new Thickness(6, 4, 6, 4) };
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        row.Children.Add(text);
+        return row;
+    }
+
+    /// <summary>A grid cell: the icon, the name under it (two lines at most, then "…"), New under that.</summary>
+    private FrameworkElement Cell(FrameworkElement icon, string name, string? mark)
+    {
+        var width = Theme.Scaled(92);
+        icon.HorizontalAlignment = HorizontalAlignment.Center;
+        var label = new TextBlock
+        {
+            Text = name, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(0, 6, 0, 0),
+        };
+        label.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeSmall");
+        label.MaxHeight = Theme.Scaled(11) * 1.34 * 2 + 1; // two lines
+        var cell = new StackPanel { Width = width, Margin = new Thickness(2, 6, 2, 6), HorizontalAlignment = HorizontalAlignment.Center };
+        cell.Children.Add(icon);
+        cell.Children.Add(label);
+        if (Mark(mark) is { } m)
+        {
+            m.HorizontalAlignment = HorizontalAlignment.Center;
+            cell.Children.Add(m);
+        }
+        return cell;
+    }
+
+    private static TextBlock? Mark(string? mark)
+    {
+        if (mark is null) return null;
+        var text = new TextBlock { Text = mark, FontWeight = FontWeights.SemiBold };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Accent");
+        text.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeSmall");
+        return text;
+    }
+
+    /// <summary>The app's icon: empty at first, filled in when the shell has made it.</summary>
+    private FrameworkElement AppIcon(string id, int size)
+    {
+        var image = new Image { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        var key = id + "|" + size;
+        if (_icons.TryGetValue(key, out var known)) image.Source = known;
+        else
+        {
+            // Asked at an icon size programs ship (an in-between size can come back as a smaller
+            // icon with room around it), then scaled down here.
+            var needed = (int)Math.Ceiling(size * VisualTreeHelper.GetDpi(this).DpiScaleX);
+            var pixels = new[] { 16, 24, 32, 48, 64, 96, 128, 256 }.FirstOrDefault(p => p >= needed, 256);
+            InstalledApps.IconAsync(id, pixels).ContinueWith(t =>
+            {
+                _icons[key] = t.Result;
+                image.Source = t.Result;
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+        return image;
+    }
+
+    private static TextBlock Glyph(string glyph, double size) => new()
+    {
+        Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = size,
+        Width = size + 8, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    /// <summary>A flat button: no frame, the theme's highlight under the pointer or the keyboard.</summary>
+    private static Button Flat(object content, string? tip)
+    {
+        _flat ??= (ControlTemplate)XamlReader.Parse(
+            "<ControlTemplate TargetType='Button' xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>" +
+            "<Border x:Name='b' Background='Transparent' CornerRadius='{DynamicResource Huma.CornerSmall}' Padding='{TemplateBinding Padding}'>" +
+            "<ContentPresenter HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/></Border>" +
+            "<ControlTemplate.Triggers>" +
+            "<Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='{DynamicResource Huma.MenuHighlight}'/></Trigger>" +
+            "<Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='b' Property='Background' Value='{DynamicResource Huma.MenuHighlight}'/></Trigger>" +
+            "</ControlTemplate.Triggers></ControlTemplate>");
+        var button = new Button
+        {
+            Template = _flat, Content = content, ToolTip = tip, Padding = new Thickness(0), Cursor = Cursors.Arrow,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, FocusVisualStyle = null,
+        };
+        button.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+        return button;
+    }
+
+    // ------------------------------------------------------------ opening apps
+
+    private void Open(InstalledApp app, bool elevated)
+    {
+        Dismiss();
+        if (StartList.Opened(_menu.Settings, app.Id)) _menu.Save();
+        if (elevated) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Open, Target = app.Shortcut ?? app.OpenPath }, elevated: true);
+        else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Open, Target = app.OpenPath });
+    }
+
+    private ContextMenu AppMenu(InstalledApp app)
+    {
+        var menu = new ContextMenu();
+        Add(menu, Loc.Get("StartOpen"), () => Open(app, elevated: false));
+        if (!app.Packaged && app.Shortcut is not null) Add(menu, Loc.Get("StartRunAsAdmin"), () => Open(app, elevated: true));
+        if (app.Shortcut is { } shortcut)
+            Add(menu, Loc.Get("StartFileLocation"), () =>
+            {
+                Dismiss();
+                Launch.Explorer($"/select,\"{shortcut}\"");
+            });
+        if (_menu.Settings.Order == StartOrder.UserDefined && _folder is null && _search.Text.Length == 0)
+            Add(menu, Loc.Get("StartMoveToTop"), () =>
+            {
+                StartList.Move(_menu.Settings, _shown, TopKey(app), 0);
+                _menu.Save();
+                Fill();
+            });
+        menu.Items.Add(new Separator());
+        Add(menu, Loc.Get("StartUninstall"), () =>
+        {
+            Dismiss();
+            // Packaged apps: their page in Settings, which has Uninstall; programs: Windows' list of them.
+            if (app.Packaged) Launch.Open("ms-settings:appsfeatures-app?" + app.Id[..app.Id.IndexOf('!')]);
+            else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Run, Target = System.IO.Path.Combine(Environment.SystemDirectory, "control.exe"), Arguments = "appwiz.cpl" });
+        });
+        return menu;
+    }
+
+    /// <summary>What's moved when an app is moved in the user's order: its folder if it's in one.</summary>
+    private static string TopKey(InstalledApp app) => app.Folder is { } folder ? StartList.FolderPrefix + folder : app.Id;
+
+    private ContextMenu ViewMenu()
+    {
+        var menu = new ContextMenu();
+        var s = _menu.Settings;
+        Check(menu, Loc.Get("StartViewList"), s.View == StartView.List, () => s.View = StartView.List);
+        Check(menu, Loc.Get("StartViewGrid"), s.View == StartView.Grid, () => s.View = StartView.Grid);
+        menu.Items.Add(new Separator());
+        Check(menu, Loc.Get("StartOrderName"), s.Order == StartOrder.Alphabetical, () => s.Order = StartOrder.Alphabetical);
+        Check(menu, Loc.Get("StartOrderUser"), s.Order == StartOrder.UserDefined, () => s.Order = StartOrder.UserDefined);
+        return menu;
+
+        void Check(ContextMenu m, string text, bool on, Action set)
+        {
+            var item = new MenuItem { Header = text, IsCheckable = true, IsChecked = on };
+            item.Click += (_, _) =>
+            {
+                set();
+                _menu.Save();
+                Fill();
+            };
+            m.Items.Add(item);
+        }
+    }
+
+    private static void Add(ItemsControl menu, string text, Action action)
+    {
+        var item = new MenuItem { Header = text };
+        item.Click += (_, _) => action();
+        menu.Items.Add(item);
+    }
+
+    private static void OpenMenu(ContextMenu menu, FrameworkElement at)
+    {
+        menu.PlacementTarget = at;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    // ------------------------------------------------------------ the bottom row
+
+    private FrameworkElement Bottom()
+    {
+        var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0), LastChildFill = false };
+        var picture = Account.Picture((int)Math.Ceiling(32 * 2.0));
+        FrameworkElement face = picture is not null
+            ? new Ellipse { Width = 32, Height = 32, Fill = new ImageBrush(picture) { Stretch = Stretch.UniformToFill } }
+            : Glyph("", 20);
+        var name = new TextBlock { Text = Account.Name(), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 180 };
+        var account = Flat(new StackPanel { Orientation = Orientation.Horizontal, Children = { face, name }, Margin = new Thickness(6, 4, 10, 4) }, Loc.Get("StartAccount"));
+        account.Click += (_, _) => OpenMenu(AccountMenu(), account);
+        DockPanel.SetDock(account, Dock.Left);
+        row.Children.Add(account);
+
+        var power = Corner("", Loc.Get("StartPower"));
+        power.Click += (_, _) => OpenMenu(PowerMenu(), power);
+        foreach (var button in new[]
+        {
+            power,
+            Corner("", Loc.Get("StartWindowsSettings"), () => Launch.Open("ms-settings:")),
+            Corner("", Loc.Get("StartFileManager"), () => Launch.Explorer("")),
+            Corner("", Loc.Get("StartHumaSettings"), () => HumaSettings.Open()),
+        })
+        {
+            DockPanel.SetDock(button, Dock.Right);
+            row.Children.Add(button);
+        }
+        return row;
+
+        Button Corner(string glyph, string tip, Action? run = null)
+        {
+            var button = Flat(Glyph(glyph, 16), tip);
+            button.Padding = new Thickness(6, 8, 6, 8);
+            if (run is not null)
+                button.Click += (_, _) =>
+                {
+                    Dismiss();
+                    try { run(); }
+                    catch (Exception ex) { Log.Error($"{tip} from Start failed", ex); }
+                };
+            return button;
+        }
+    }
+
+    private ContextMenu AccountMenu()
+    {
+        var menu = new ContextMenu();
+        Add(menu, Loc.Get("StartAccountSettings"), () => { Dismiss(); Launch.Open("ms-settings:accounts"); });
+        menu.Items.Add(new Separator());
+        Add(menu, Loc.Get("StartLock"), () => { Dismiss(); Power.Lock(); });
+        Add(menu, Loc.Get("StartSignOut"), () => { Dismiss(); Power.SignOut(); });
+        Add(menu, Loc.Get("StartSwitchUser"), () => { Dismiss(); Power.SwitchUser(); });
+        return menu;
+    }
+
+    private ContextMenu PowerMenu()
+    {
+        var menu = new ContextMenu();
+        Add(menu, Loc.Get("StartSleep"), () => { Dismiss(); Power.Sleep(); });
+        if (Power.CanHibernate) Add(menu, Loc.Get("StartHibernate"), () => { Dismiss(); Power.Hibernate(); });
+        Add(menu, Loc.Get("StartShutDown"), () => { Dismiss(); Power.ShutDown(); });
+        Add(menu, Loc.Get("StartRestart"), () => { Dismiss(); Power.Restart(); });
+        return menu;
+    }
+
+    // ------------------------------------------------------------ keys
+
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        if (_search.Text.Length > 0) _search.Text = "";
+        else if (_folder is not null) OpenFolder(null);
+        else Dismiss();
+    }
+
+    /// <summary>Typing anywhere in it searches.</summary>
+    private void OnText(object sender, TextCompositionEventArgs e)
+    {
+        if (_search.IsKeyboardFocusWithin || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0])) return;
+        e.Handled = true;
+        _search.Focus();
+        _search.Text += e.Text;
+        _search.CaretIndex = _search.Text.Length;
+    }
+
+    private void OnSearchKey(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down:
+                e.Handled = true;
+                (_scroller.Content as UIElement)?.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                break;
+            case Key.Enter when _search.Text.Trim().Length > 0:
+                // The first result.
+                e.Handled = true;
+                if (FirstButton(_scroller.Content as DependencyObject) is { } first) first.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                break;
+        }
+    }
+
+    private static Button? FirstButton(DependencyObject? root)
+    {
+        if (root is null) return null;
+        if (root is Button button) return button;
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            if (FirstButton(child) is { } found) return found;
+        return null;
+    }
+
+    // ------------------------------------------------------------ arranging (the user's order)
+
+    private void Draggable(Button view, string key)
+    {
+        Point? down = null;
+        view.PreviewMouseLeftButtonDown += (_, e) => down = e.GetPosition(this);
+        view.PreviewMouseMove += (_, e) =>
+        {
+            if (down is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+            var now = e.GetPosition(this);
+            if (Math.Abs(now.X - start.X) < SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            down = null;
+            view.Tag = key;
+            DragDrop.DoDragDrop(view, new DataObject(DragFormat, key), DragDropEffects.Move);
+        };
+        view.PreviewMouseLeftButtonUp += (_, _) => down = null;
+    }
+
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DragFormat) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DragFormat) is not string key) return;
+        e.Handled = true;
+        StartList.Move(_menu.Settings, _shown, key, DropIndex(e));
+        _menu.Save();
+        Fill();
+    }
+
+    /// <summary>Where a drop lands among the items: before the first one whose middle is past the pointer.</summary>
+    private int DropIndex(DragEventArgs e)
+    {
+        if (_scroller.Content is not Panel panel) return int.MaxValue;
+        var index = 0;
+        foreach (var block in panel.Children.OfType<Panel>())
+            foreach (var child in block.Children.OfType<FrameworkElement>())
+            {
+                var p = e.GetPosition(child);
+                var grid = block is WrapPanel;
+                var before = grid
+                    ? p.Y < 0 || (p.Y < child.ActualHeight && p.X < child.ActualWidth / 2)
+                    : p.Y < child.ActualHeight / 2;
+                if (before) return index;
+                index++;
+            }
+        return index;
+    }
+}

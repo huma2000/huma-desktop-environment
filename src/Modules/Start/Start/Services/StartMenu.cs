@@ -1,0 +1,121 @@
+using System.Windows.Threading;
+using Start.Models;
+using Start.Views;
+
+namespace Start.Services;
+
+/// <summary>
+/// HUMA's Start menu, as the module runs it: its settings, the command that opens it (a dock's
+/// start button runs it), and the Windows key. The window is made when it opens and let go when it
+/// closes, unless it's kept ready (a setting): closed, it costs next to nothing.
+/// </summary>
+internal sealed class StartMenu : IDisposable
+{
+    /// <summary>Opens (or closes) HUMA's Start: what the docks' start buttons run.</summary>
+    public const string Command = "start.Open";
+
+    private readonly StartStore _store;
+    private readonly Dispatcher _ui;
+    private StartWindow? _window;
+    private LoneWinKey? _key;
+    private DateTime _dismissedAt;
+
+    public StartMenu(StartStore store, Dispatcher ui)
+    {
+        _store = store;
+        _ui = ui;
+        Settings = store.Load();
+    }
+
+    public StartSettings Settings { get; }
+
+    /// <summary>The settings changed (by the menu itself, or the settings page).</summary>
+    public event Action? Changed;
+
+    public void Start()
+    {
+        HumaActions.Register(Command, () => Loc.Get("StartOpenCommand"), () => Toggle(HumaActions.Origin));
+        FollowKey();
+    }
+
+    public void Save()
+    {
+        _store.Save(Settings);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Applies a changed setting: saved, the key taken or given back, a kept window let go.</summary>
+    public void Apply()
+    {
+        Save();
+        FollowKey();
+        if (!Settings.KeepReady && _window is { IsVisible: false } kept)
+        {
+            kept.Close();
+            _window = null;
+        }
+    }
+
+    /// <summary>The Windows key opens HUMA's Start while the setting says so; otherwise it's Windows' again.</summary>
+    private void FollowKey()
+    {
+        if (Settings.WindowsKey && _key is null)
+            _key = new LoneWinKey(_ui, () =>
+            {
+                LoneWinKey.AllowForeground();
+                Toggle(null);
+            });
+        else if (!Settings.WindowsKey && _key is not null)
+        {
+            _key.Dispose();
+            _key = null;
+        }
+    }
+
+    /// <summary>Opens it (next to <paramref name="origin"/>, or a dock's start button if there's one), or closes it if it's open.</summary>
+    public void Toggle(ActionOrigin? origin)
+    {
+        if (_window is { IsVisible: true } open)
+        {
+            open.Dismiss();
+            return;
+        }
+        // The click on a start button that just closed it (it lost the focus to that click) doesn't open it again.
+        if (origin is not null && DateTime.UtcNow - _dismissedAt < TimeSpan.FromMilliseconds(400)) return;
+        try
+        {
+            _window ??= new StartWindow(this);
+            _window.Present(origin ?? HumaActions.FindButton?.Invoke(Command));
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Opening the Start menu failed", ex);
+        }
+    }
+
+    /// <summary>The window closed itself: hidden if kept ready, otherwise let go.</summary>
+    public void Dismissed(StartWindow window)
+    {
+        _dismissedAt = DateTime.UtcNow;
+        _ui.BeginInvoke(() =>
+        {
+            if (Settings.KeepReady && window == _window)
+            {
+                window.Hide();
+                return;
+            }
+            window.Close();
+            if (window == _window) _window = null;
+            MemoryTrim.Soon(TimeSpan.FromSeconds(10));
+        });
+    }
+
+    public void Dispose()
+    {
+        HumaActions.Unregister("start.");
+        _key?.Dispose();
+        _key = null;
+        _window?.Close();
+        _window = null;
+    }
+}

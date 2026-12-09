@@ -719,6 +719,7 @@ internal sealed class DockWindow : Window
                     };
                 }
             }
+            else if (item.Kind == DockItemKind.Start && ScreenRect(view) is { } at) HumaActions.Run(DockManager.StartAction(), new ActionOrigin(at, Side)); // HUMA's Start opens next to it
             else HumaActions.Run(action);
         }
         view.MouseRightButtonUp += (_, e) =>
@@ -1298,6 +1299,25 @@ internal sealed class DockWindow : Window
             _ => "\uE8A5",                      // document
         };
         return Glyph(glyph, size);
+    }
+
+    /// <summary>Where an element of the dock is on the screen, in pixels; null if it isn't shown.</summary>
+    private static Rect? ScreenRect(FrameworkElement element)
+    {
+        if (!element.IsVisible || PresentationSource.FromVisual(element) is null) return null;
+        return new Rect(element.PointToScreen(new Point(0, 0)), element.PointToScreen(new Point(element.ActualWidth, element.ActualHeight)));
+    }
+
+    /// <summary>The screen edge the dock is on, as actions are told it.</summary>
+    private Dock Side => _dock.Edge switch { DockEdge.Top => Dock.Top, DockEdge.Left => Dock.Left, DockEdge.Right => Dock.Right, _ => Dock.Bottom };
+
+    /// <summary>The dock's start button on the screen; null if it has none (or the dock is out of sight).</summary>
+    internal ActionOrigin? StartButton()
+    {
+        if (!IsVisible) return null;
+        foreach (var (item, (view, _)) in _itemViews)
+            if (item.Kind == DockItemKind.Start && ScreenRect(view) is { } rect) return new ActionOrigin(rect, Side);
+        return null;
     }
 
     /// <summary>The start button's icon: four squares.</summary>

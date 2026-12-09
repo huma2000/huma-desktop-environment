@@ -1,0 +1,48 @@
+namespace Start.Models;
+
+/// <summary>How the apps are ordered.</summary>
+public enum StartOrder
+{
+    /// <summary>By name: an "All" heading, then a heading per letter.</summary>
+    Alphabetical,
+    /// <summary>The user's own order, arranged by dragging; new apps at the end.</summary>
+    UserDefined,
+}
+
+/// <summary>How the apps are shown.</summary>
+public enum StartView
+{
+    /// <summary>One app per row: its icon and name.</summary>
+    List,
+    /// <summary>Icons in rows that fill the width, names under them.</summary>
+    Grid,
+}
+
+/// <summary>The Start menu's settings (start.json).</summary>
+public sealed class StartSettings
+{
+    public StartOrder Order { get; set; } = StartOrder.Alphabetical;
+
+    public StartView View { get; set; } = StartView.List;
+
+    /// <summary>The Windows key pressed on its own opens HUMA's Start (otherwise Windows' own).</summary>
+    public bool WindowsKey { get; set; } = true;
+
+    /// <summary>A shortcut that opens it as well ("Ctrl+Alt+S"); null: none.</summary>
+    public string? Hotkey { get; set; }
+
+    /// <summary>Kept ready while closed (opens faster, takes some memory) instead of made each time.</summary>
+    public bool KeepReady { get; set; }
+
+    /// <summary>Its size, in percent of the usual one.</summary>
+    public int SizePercent { get; set; } = 100;
+
+    /// <summary>The user-defined order: apps by ID, folders as "folder:Name". What isn't here goes at the end.</summary>
+    public List<string> UserOrder { get; set; } = new();
+
+    /// <summary>The apps installed when it last looked (to tell new ones).</summary>
+    public List<string> Known { get; set; } = new();
+
+    /// <summary>Apps installed since, marked New until opened (or moved).</summary>
+    public List<string> NewApps { get; set; } = new();
+}

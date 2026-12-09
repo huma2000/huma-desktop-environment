@@ -13,6 +13,7 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HUMA to apply the change.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Restart HUMA</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
+  <data name="HumaModuleStart" xml:space="preserve"><value>Start: a menu of the installed apps, with search, power and account</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HUMA</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Like Windows</value></data>
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Graphite</value></data>
