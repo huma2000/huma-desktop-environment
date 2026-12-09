@@ -368,8 +368,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    Explorer people still open all day, and the docks' start button opens it until then. It uses
    HUMA's own search; the Command Palette's results join later. It comes before the study of
    running without Explorer, because Windows' Start needs Explorer.
-4. **The radial menu**: a small module once actions exist.
-5. **More widgets** and **the Command Palette everywhere**, which tie the modules together.
+4. **More widgets** next (v0.27): the docks, gardens and desktop already host widgets, so new
+   ones are useful at once.
+5. **The radial menu** (v0.28), a small module once actions exist, and **the Command Palette
+   everywhere** (v0.29), which ties the modules together.
 6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
    **without Explorer at all**.
 
@@ -571,7 +573,7 @@ recommendations.
   (never forced: Windows' own screen asks when something is unsaved), the user's picture and name,
   and shortcuts to Windows settings, the file manager and HUMA's settings
 - [x] Opens from the **Windows key** (a press on its own; Win+key shortcuts still reach Windows),
-  a dock's start button or a shortcut (and a radial slice, v0.27); it appears next to the button
+  a dock's start button or a shortcut (and a radial slice, v0.28); it appears next to the button
   that opened it, on any screen edge
 - [x] Size, look and theme like the docks (HUMA's theme, its own size setting)
 - [x] Built when opened and released when it closes (or kept ready, a setting), so it costs
@@ -580,7 +582,14 @@ recommendations.
   what the Windows key opens while HUMA's Start doesn't take it
 - [ ] Later, to explore: more orders and views
 
-### v0.27: radial menu
+### v0.27: more widgets
+- [ ] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
+  Windows' calendar if Windows allows it without a packaged app, otherwise in v1.0), notes, a timer
+  and stopwatch, a folder or recent-files list, weather (opt-in, a service without an account,
+  sending nothing but the place the user chooses)
+- [ ] Widget layouts saved with desktop pages and snapshots
+
+### v0.28: radial menu
 - [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,
   or a mouse gesture, using the desktop mouse hook made global; a pen button on tablets
 - [ ] Slices with icons and labels; a center action; nested rings for submenus; flick to choose
@@ -593,13 +602,6 @@ recommendations.
   move to another screen or virtual desktop); import and export of menus
 - [ ] Limitation to note: it can't send keys to programs running as administrator unless HUMA gets
   `uiAccess`, which needs a signed program (v1.0)
-
-### v0.28: more widgets
-- [ ] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
-  Windows' calendar if Windows allows it without a packaged app, otherwise in v1.0), notes, a timer
-  and stopwatch, a folder or recent-files list, weather (opt-in, a service without an account,
-  sending nothing but the place the user chooses)
-- [ ] Widget layouts saved with desktop pages and snapshots
 
 ### v0.29: the Command Palette everywhere
 - [ ] The extension (v0.18) grows to cover every module: run any action, open a dock tab, a radial
@@ -634,7 +636,7 @@ recommendations.
   warning), and allows the Windows 11 right-click menu entries from v0.16 (a signed sparse package
   with an `IExplorerCommand`). Options: Azure Artifact Signing or the Microsoft Store
 - [ ] With signing: `uiAccess` so the radial menu and docks also work over programs running as
-  administrator, and package identity where Windows needs it (calendar events, if v0.28 couldn't)
+  administrator, and package identity where Windows needs it (calendar events, if v0.27 couldn't)
 
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"

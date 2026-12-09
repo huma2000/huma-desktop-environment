@@ -12,8 +12,8 @@ Every spike puts things back as they were when it ends (Enter in the console). O
 
 | Spike | Question | For | Result |
 |---|---|---|---|
-| `radial --check` | Does a menu shown with `WS_EX_NOACTIVATE` leave the window in front in front? | v0.27 radial menu | **Yes** (2026-12-08, Windows 11): shown off screen, the window in front didn't change |
-| `radial` | Clicking it: do the keys it sends (Ctrl+C, Ctrl+V…) reach the window underneath? | v0.27 | Not run yet: click into an editor, then the menu's buttons |
+| `radial --check` | Does a menu shown with `WS_EX_NOACTIVATE` leave the window in front in front? | v0.28 radial menu | **Yes** (2026-12-08, Windows 11): shown off screen, the window in front didn't change |
+| `radial` | Clicking it: do the keys it sends (Ctrl+C, Ctrl+V…) reach the window underneath? | v0.28 | Not run yet: click into an editor, then the menu's buttons |
 | `appbar [left\|top\|right\|bottom]` | Can a dock reserve an edge next to Windows' taskbar, so maximized windows stop at it? | v0.21 docks | Not run yet |
 | `hide-taskbar` | Can Windows 11's taskbars be hidden cleanly (the space given back) and restored exactly? | v0.25 | Not run yet |
 | `tray` | Can HUMA receive the notification area's icons while Explorer's taskbar runs (passing them on), and without it? | v0.23 notification area | Not run yet |
