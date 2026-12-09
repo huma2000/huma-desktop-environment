@@ -215,16 +215,15 @@ internal sealed class AppearancePage : ScrollViewer
         {
             if (e.Key == Key.Enter) Typed();
         };
-        var pick = new Button { Content = Loc.Get("HumaColorPick"), Margin = new Thickness(8, 0, 0, 0) };
-        pick.Click += (_, _) =>
+        // Any colour, in the picker (which also takes one from the screen); the swatch opens it too.
+        void Choose()
         {
-            var window = Window.GetWindow(this);
-            Eyedropper.Pick(picked =>
-            {
-                window?.Activate();
-                if (picked is not null) Set(picked);
-            });
-        };
+            if (ColorPicker.Ask(ThemeSpec.Format(shown), alpha: true) is { } chosen && ThemeSpec.Parse(chosen) != shown) Set(chosen);
+        }
+        var pick = new Button { Content = Loc.Get("ColorPickerMore"), Margin = new Thickness(8, 0, 0, 0) };
+        pick.Click += (_, _) => Choose();
+        swatch.Cursor = Cursors.Hand;
+        swatch.MouseLeftButtonUp += (_, _) => Choose();
         var reset = new Button { Content = Loc.Get("HumaColorDefault"), Margin = new Thickness(8, 0, 0, 0), IsEnabled = own is not null };
         reset.Click += (_, _) => Set(null);
         var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { swatch, text, pick, reset } };

@@ -1731,24 +1731,13 @@ internal sealed class DockWindow : Window
         if (DockLook.Color(current) is { } own && !DockLook.Palette.Any(p => string.Equals(p.Value, current, StringComparison.OrdinalIgnoreCase)))
             Choice(current!, current, own); // picked or typed before
         menu.Items.Add(new System.Windows.Controls.Separator());
-        var pick = new MenuItem { Header = Loc.Get("DockColorPick") };
-        pick.Click += (_, _) =>
+        // Any colour: the picker (which also takes one from the screen or as typed).
+        var more = new MenuItem { Header = Loc.Get("ColorPickerMore") };
+        more.Click += (_, _) =>
         {
-            var before = MenuFocus.Restorable(NativeMethods.GetForegroundWindow());
-            Eyedropper.Pick(color =>
-            {
-                NativeMethods.SetForegroundWindow(before); // back to where the user was
-                if (color is not null) set(color);
-            });
+            if (Modal(() => ColorPicker.Ask(DockLook.Color(current) is { } now ? ThemeSpec.Format(now) : null)) is { } chosen) set(chosen);
         };
-        menu.Items.Add(pick);
-        var type = new MenuItem { Header = Loc.Get("DockColorEnter") };
-        type.Click += (_, _) =>
-        {
-            if (Modal(() => InputDialog.Prompt(Loc.Get("DockColorEnter"), Loc.Get("DockColorEnterPrompt"), current ?? "#")) is { } typed && DockLook.Color(typed.Trim()) is not null)
-                set(typed.Trim());
-        };
-        menu.Items.Add(type);
+        menu.Items.Add(more);
         return menu;
     }
 

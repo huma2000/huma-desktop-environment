@@ -106,6 +106,33 @@ public partial class SettingsPanel : UserControl
         box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => Equals(i.Tag, tag));
     }
 
+    /// <summary>The "More colors…" entry at the end of a color list.</summary>
+    private static readonly object MoreTag = new();
+
+    private static void AddMore(ComboBox box) => box.Items.Add(Item(Loc.Get("ColorPickerMore"), MoreTag));
+
+    /// <summary>
+    /// When "More colors…" is the choice, asks for any color and selects it in the list (adding it);
+    /// false when that was cancelled (the list goes back to <paramref name="current"/>).
+    /// </summary>
+    private bool TakeMore(ComboBox box, string? current)
+    {
+        if (box.SelectedItem is not ComboBoxItem { Tag: var tag } || tag != MoreTag) return true;
+        var chosen = ColorPicker.Ask(ThemeSpec.Parse(current ?? "") is { } now ? ThemeSpec.Format(now) : null);
+        var was = _loading;
+        _loading = true;
+        var keep = chosen ?? current ?? "";
+        var item = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag is string t && string.Equals(t, keep, StringComparison.OrdinalIgnoreCase));
+        if (item is null)
+        {
+            item = Item(keep, keep);
+            box.Items.Insert(box.Items.Count - 1, item);
+        }
+        box.SelectedItem = item;
+        _loading = was;
+        return chosen is not null;
+    }
+
     private static T? Selected<T>(ComboBox box) => box.SelectedItem is ComboBoxItem { Tag: T value } ? value : default;
 
     private void Localize()
@@ -167,7 +194,7 @@ public partial class SettingsPanel : UserControl
         PrivateTitleBox.Content = Loc.Get("PrivateTitleMenu");
         H_Looks.Text = Loc.Get("LooksHeading");
         L_IconTint.Text = Loc.Get("IconTint");
-        EyedropperButton.Content = Loc.Get("EyedropperButton");
+        EyedropperButton.Content = Loc.Get("ColorPickerMore");
         L_TintScope.Text = Loc.Get("TintScope");
         L_TintStrength.Text = Loc.Get("TintStrength");
         FadeLooseBox.Content = Loc.Get("FadeLooseIcons");
@@ -661,17 +688,14 @@ public partial class SettingsPanel : UserControl
         _manager.OnLooksChanged();
     }
 
-    /// <summary>Takes the tint color from anywhere on screen.</summary>
+    /// <summary>Any tint color, from the color picker (which also takes one from the screen).</summary>
     private void OnEyedropper(object sender, RoutedEventArgs e)
     {
-        Eyedropper.Pick(color =>
-        {
-            OwnerWindow?.Activate();
-            if (color is null) return;
-            _manager.Config.IconTint.Color = color;
-            LoadLooks();
-            _manager.OnLooksChanged();
-        });
+        var now = _manager.Config.IconTint.Color;
+        if (ColorPicker.Ask(ThemeSpec.Parse(now ?? "") is { } c ? ThemeSpec.Format(c) : null) is not { } color) return;
+        _manager.Config.IconTint.Color = color;
+        LoadLooks();
+        _manager.OnLooksChanged();
     }
 
     // ------------------------------------------------------------ Gardens tab
@@ -740,9 +764,10 @@ public partial class SettingsPanel : UserControl
 
         Fill(ColorBox, GardenOptions.Palette.Select(p => (Loc.Get(p.Key), (object)p.Value)));
         if (!GardenOptions.Palette.Any(p => string.Equals(p.Value, g.Color, StringComparison.OrdinalIgnoreCase)))
-            ColorBox.Items.Add(Item(g.Color, g.Color)); // a custom color from the config file
+            ColorBox.Items.Add(Item(g.Color, g.Color)); // a color of its own
+        AddMore(ColorBox);
         Select(ColorBox, ColorBox.Items.OfType<ComboBoxItem>()
-            .FirstOrDefault(i => string.Equals((string)i.Tag, g.Color, StringComparison.OrdinalIgnoreCase))?.Tag);
+            .FirstOrDefault(i => i.Tag is string t && string.Equals(t, g.Color, StringComparison.OrdinalIgnoreCase))?.Tag);
         OpacitySlider.Value = Math.Round(Math.Clamp(g.Opacity, 0.05, 1) * 100);
         OpacityText.Text = $"{OpacitySlider.Value:0}%";
         BlurBox.IsChecked = g.Blur;
@@ -823,6 +848,7 @@ public partial class SettingsPanel : UserControl
             g.ScrollRow = 0;
         }
 
+        if (sender == ColorBox && !TakeMore(ColorBox, g.Color)) return;
         if (ColorBox.SelectedItem is ComboBoxItem { Tag: string color }) g.Color = color;
         g.Opacity = OpacitySlider.Value / 100.0;
         OpacityText.Text = $"{OpacitySlider.Value:0}%";
@@ -924,7 +950,12 @@ public partial class SettingsPanel : UserControl
         Fill(TabColorBox, new[] { (Loc.Get("TabColorGarden"), (object)"") }
             .Concat(GardenOptions.Palette.Select(p => (Loc.Get(p.Key), (object)p.Value))));
         var index = TabList.SelectedItem is ListBoxItem { Tag: int i } ? i : g.ActiveTab;
-        Select(TabColorBox, index < g.Tabs.Count ? g.Tabs[index].Color ?? "" : "");
+        var own = index < g.Tabs.Count ? g.Tabs[index].Color ?? "" : "";
+        if (!TabColorBox.Items.OfType<ComboBoxItem>().Any(i => i.Tag is string t && string.Equals(t, own, StringComparison.OrdinalIgnoreCase)))
+            TabColorBox.Items.Add(Item(own, own)); // a color of its own
+        AddMore(TabColorBox);
+        Select(TabColorBox, TabColorBox.Items.OfType<ComboBoxItem>()
+            .First(i => i.Tag is string t && string.Equals(t, own, StringComparison.OrdinalIgnoreCase)).Tag);
         // One tab shows no tab strip, so its color wouldn't show anywhere.
         TabColorBox.IsEnabled = g.Tabs.Count > 1;
         Fill(TabStyleBox, GardenOptions.TabStyles.Select(t => (Loc.Get(t.Key), (object)t.Value)));
@@ -947,6 +978,7 @@ public partial class SettingsPanel : UserControl
     private void OnTabColorChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || _garden is not { } g || TabList.SelectedItem is not ListBoxItem { Tag: int index }) return;
+        if (!TakeMore(TabColorBox, index < g.Tabs.Count ? g.Tabs[index].Color : null)) return;
         var color = Selected<string>(TabColorBox);
         _manager.SetTabColor(g, index, string.IsNullOrEmpty(color) ? null : color);
     }

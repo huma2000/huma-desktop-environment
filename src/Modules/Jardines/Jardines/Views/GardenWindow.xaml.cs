@@ -1365,6 +1365,11 @@ public partial class GardenWindow : Window
         foreach (var (key, hex) in GardenOptions.Palette)
             Add(color, Loc.Get(key), () => _manager.SetTabColor(Model, index, hex),
                 string.Equals(Model.Tabs[index].Color, hex, StringComparison.OrdinalIgnoreCase));
+        var tabOwn = Model.Tabs[index].Color;
+        Add(color, Loc.Get("ColorPickerMore"), () =>
+        {
+            if (ColorPicker.Ask(tabOwn ?? ThemeSpec.Format(Theme.GardenColor(Model.Color))) is { } chosen) _manager.SetTabColor(Model, index, chosen);
+        }, tabOwn is not null && !GardenOptions.Palette.Any(p => string.Equals(p.Value, tabOwn, StringComparison.OrdinalIgnoreCase)));
         menu.Items.Add(color);
         var split = new MenuItem { Header = Loc.Get("TabToGardenMenu"), IsEnabled = Model.Tabs.Count > 1 };
         split.Click += (_, _) => _manager.TabToGarden(Model, index);
@@ -2878,6 +2883,10 @@ public partial class GardenWindow : Window
         foreach (var (key, hex) in GardenOptions.Palette)
             Add(color, Loc.Get(key), () => { Model.Color = hex; ApplyAppearance(); _manager.RequestSave(); },
                 string.Equals(Model.Color, hex, StringComparison.OrdinalIgnoreCase));
+        Add(color, Loc.Get("ColorPickerMore"), () =>
+        {
+            if (ColorPicker.Ask(ThemeSpec.Format(Theme.GardenColor(Model.Color))) is { } chosen) { Model.Color = chosen; ApplyAppearance(); _manager.RequestSave(); }
+        }, !string.IsNullOrEmpty(Model.Color) && !GardenOptions.Palette.Any(p => string.Equals(p.Value, Model.Color, StringComparison.OrdinalIgnoreCase)));
         appearance.Items.Add(color);
 
         var opacity = new MenuItem { Header = Loc.Get("Opacity") };

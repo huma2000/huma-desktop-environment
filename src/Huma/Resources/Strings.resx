@@ -47,7 +47,7 @@
   <data name="HumaBevel" xml:space="preserve"><value>Bevelled edges: panels and buttons raised, boxes sunk</value></data>
   <data name="HumaTitleTabs" xml:space="preserve"><value>Garden titles as tabs, as wide as the title</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>
-  <data name="HumaColorsHint" xml:space="preserve"><value>Each color has a light and a dark value. Type a color (#RRGGBB, or #AARRGGBB to see through it), take it from the screen, or go back to the default.</value></data>
+  <data name="HumaColorsHint" xml:space="preserve"><value>Each color has a light and a dark value. Type a color (#RRGGBB, or #AARRGGBB to see through it), choose any in More colors (or from the screen there), or go back to the default.</value></data>
   <data name="HumaColorsOf" xml:space="preserve"><value>Colors for the</value></data>
   <data name="HumaColorsLight" xml:space="preserve"><value>Light look</value></data>
   <data name="HumaColorsDark" xml:space="preserve"><value>Dark look</value></data>
@@ -118,6 +118,14 @@
   <data name="HumaFollowConfirm" xml:space="preserve"><value>Every garden and dock loses its own background, outline and text colors, tab colors, title font and corners, and takes the theme's. Go ahead?</value></data>
   <data name="HumaOK" xml:space="preserve"><value>OK</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ColorPickerTitle" xml:space="preserve"><value>Choose a color</value></data>
+  <data name="ColorPickerMore" xml:space="preserve"><value>More colors…</value></data>
+  <data name="ColorPickerNew" xml:space="preserve"><value>New</value></data>
+  <data name="ColorPickerBefore" xml:space="preserve"><value>Before</value></data>
+  <data name="ColorPickerOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="ColorPickerRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="ColorPickerTheme" xml:space="preserve"><value>The theme's</value></data>
+  <data name="ColorPickerBasic" xml:space="preserve"><value>Basic</value></data>
   <data name="HumaActionEditorTitle" xml:space="preserve"><value>Action</value></data>
   <data name="HumaActionKind" xml:space="preserve"><value>Does</value></data>
   <data name="HumaActionOpen" xml:space="preserve"><value>Open a file, folder or web address</value></data>

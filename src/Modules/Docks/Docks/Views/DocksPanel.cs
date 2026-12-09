@@ -377,7 +377,7 @@ internal sealed class DocksPanel : ScrollViewer
         return panel;
     }
 
-    private static readonly object PickTag = new(), EnterTag = new();
+    private static readonly object PickTag = new();
 
     /// <summary>
     /// A color choice: <paramref name="first"/> (automatic and the like), the palette with swatches,
@@ -387,7 +387,7 @@ internal sealed class DocksPanel : ScrollViewer
     {
         var box = new ComboBox { MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
         var filling = false;
-        static bool Same(object? a, string? b) => !ReferenceEquals(a, PickTag) && !ReferenceEquals(a, EnterTag) && string.Equals(a as string, b, StringComparison.OrdinalIgnoreCase);
+        static bool Same(object? a, string? b) => !ReferenceEquals(a, PickTag) && string.Equals(a as string, b, StringComparison.OrdinalIgnoreCase);
         static FrameworkElement Swatch(string text, Color? color)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -415,8 +415,7 @@ internal sealed class DocksPanel : ScrollViewer
             foreach (var (key, value) in DockLook.Palette) box.Items.Add(Item(Loc.Get(key), DockLook.Color(value), value));
             if (!box.Items.OfType<ComboBoxItem>().Any(i => Same(i.Tag, current)) && current is not null)
                 box.Items.Add(Item(current, DockLook.Color(current), current)); // picked, typed or set by hand
-            box.Items.Add(Item(Loc.Get("DockColorPick"), null, PickTag));
-            box.Items.Add(Item(Loc.Get("DockColorEnter"), null, EnterTag));
+            box.Items.Add(Item(Loc.Get("ColorPickerMore"), null, PickTag));
             box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => Same(i.Tag, current))
                                ?? box.Items.OfType<ComboBoxItem>().First();
             filling = false;
@@ -432,19 +431,8 @@ internal sealed class DocksPanel : ScrollViewer
             if (filling || box.SelectedItem is not ComboBoxItem chosen) return;
             if (chosen.Tag == PickTag)
             {
-                var window = Window.GetWindow(this);
-                Fill(); // back to the color in use while picking
-                Eyedropper.Pick(color =>
-                {
-                    window?.Activate();
-                    if (color is not null) Choose(color);
-                });
-            }
-            else if (chosen.Tag == EnterTag)
-            {
-                Fill();
-                if (InputDialog.Prompt(Loc.Get("DockColorEnter"), Loc.Get("DockColorEnterPrompt"), current ?? "#") is { } typed && DockLook.Color(typed.Trim()) is not null)
-                    Choose(typed.Trim());
+                Fill(); // back to the color in use while choosing
+                if (ColorPicker.Ask(DockLook.Color(current) is { } now ? ThemeSpec.Format(now) : null) is { } picked) Choose(picked);
             }
             else Choose(chosen.Tag as string);
         };
