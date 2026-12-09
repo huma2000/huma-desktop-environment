@@ -180,4 +180,27 @@
   <data name="WidgetApps" xml:space="preserve"><value>Aplicaciones</value></data>
   <data name="WidgetNoApps" xml:space="preserve"><value>Ninguna aplicación está reproduciendo sonido.</value></data>
   <data name="WidgetSystemSounds" xml:space="preserve"><value>Sonidos del sistema</value></data>
+  <data name="WidgetNowPlaying" xml:space="preserve"><value>Reproduciendo</value></data>
+  <data name="WidgetNote" xml:space="preserve"><value>Nota</value></data>
+  <data name="WidgetTimer" xml:space="preserve"><value>Temporizador</value></data>
+  <data name="WidgetFiles" xml:space="preserve"><value>Archivos</value></data>
+  <data name="WidgetWeather" xml:space="preserve"><value>Tiempo</value></data>
+  <data name="WidgetCalendar" xml:space="preserve"><value>Calendario</value></data>
+  <data name="WidgetNoteEmpty" xml:space="preserve"><value>Haz clic para escribir una nota</value></data>
+  <data name="WidgetNoteClear" xml:space="preserve"><value>Borrar la nota</value></data>
+  <data name="WidgetNoteClearAsk" xml:space="preserve"><value>¿Borrar esta nota? Su texto no se puede recuperar.</value></data>
+  <data name="WidgetStopwatch" xml:space="preserve"><value>Cronómetro</value></data>
+  <data name="WidgetTimerUp" xml:space="preserve"><value>Se acabó el tiempo</value></data>
+  <data name="WidgetTimerLeft" xml:space="preserve"><value>Quedan {0}</value></data>
+  <data name="WidgetTimerStart" xml:space="preserve"><value>Iniciar un temporizador</value></data>
+  <data name="WidgetTimerStartShort" xml:space="preserve"><value>Iniciar</value></data>
+  <data name="WidgetPause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="WidgetTimerReset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="WidgetMinutes" xml:space="preserve"><value>{0} minutos</value></data>
+  <data name="WidgetMinutesShort" xml:space="preserve"><value>{0} min</value></data>
+  <data name="WidgetRecentFiles" xml:space="preserve"><value>Archivos recientes</value></data>
+  <data name="WidgetFilesChoose" xml:space="preserve"><value>Mostrar una carpeta…</value></data>
+  <data name="WidgetNoRecent" xml:space="preserve"><value>No se ha abierto ningún archivo últimamente.</value></data>
+  <data name="WidgetFolderEmpty" xml:space="preserve"><value>La carpeta está vacía (o ya no existe).</value></data>
+  <data name="WidgetOpenFolder" xml:space="preserve"><value>Abrir la carpeta</value></data>
 </root>

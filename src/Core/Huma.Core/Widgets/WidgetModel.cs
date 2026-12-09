@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Huma.Core.Widgets;
 
-/// <summary>What a widget shows: the ones Windows' taskbar has, and the computer's load.</summary>
+/// <summary>What a widget shows: the ones Windows' taskbar has, the computer's load, and more.</summary>
 public enum WidgetKind
 {
     /// <summary>The time and date; a month calendar and other time zones when clicked.</summary>
@@ -19,6 +19,18 @@ public enum WidgetKind
     Memory,
     /// <summary>How busy the disks are, and how full each drive is.</summary>
     Disk,
+    /// <summary>What's playing (Windows' media session): title, artist, cover, play/pause.</summary>
+    NowPlaying,
+    /// <summary>A note, typed in its flyout.</summary>
+    Note,
+    /// <summary>A countdown timer and a stopwatch.</summary>
+    Timer,
+    /// <summary>A folder's newest files, or the recently opened ones.</summary>
+    Files,
+    /// <summary>The weather at a place the user chooses (opt-in: nothing is asked until then).</summary>
+    Weather,
+    /// <summary>The coming events of a calendar the user subscribes to by its address (.ics).</summary>
+    Calendar,
 }
 
 /// <summary>One widget and its options, kept by whatever shows it (a dock, a garden, the desktop).</summary>
@@ -43,8 +55,59 @@ public sealed class WidgetSettings
     /// <summary>Network: the speeds next to the icon (down and up).</summary>
     public bool Speeds { get; set; }
 
+    /// <summary>Note: its text.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Text { get; set; }
+
+    /// <summary>Timer: how long it counts down from, in seconds (5 minutes if unset).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? TimerSeconds { get; set; }
+
+    /// <summary>Timer: when a running countdown ends (UTC); kept, so it survives a restart.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTime? TimerEnds { get; set; }
+
+    /// <summary>Timer: what's left of a paused countdown, in seconds.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? TimerLeft { get; set; }
+
+    /// <summary>Timer: when the running stopwatch (re)started (UTC).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTime? StopwatchSince { get; set; }
+
+    /// <summary>Timer: the stopwatch's time before it last started, in seconds.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? StopwatchBefore { get; set; }
+
+    /// <summary>Files: the folder shown; null: the recently opened files.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Folder { get; set; }
+
+    /// <summary>Weather: the place's name, as chosen.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Place { get; set; }
+
+    /// <summary>Weather: the place's latitude.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Latitude { get; set; }
+
+    /// <summary>Weather: the place's longitude.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Longitude { get; set; }
+
+    /// <summary>Weather: degrees Fahrenheit (and miles); null: as the region's units.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Fahrenheit { get; set; }
+
+    /// <summary>Calendar: the calendar's address (an .ics link, often called its "secret" or "private" address).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CalendarUrl { get; set; }
+
     public WidgetSettings Copy() => new()
     {
         Kind = Kind, Seconds = Seconds, Date = Date, TimeZones = TimeZones?.ToList(), Drive = Drive, Speeds = Speeds,
+        Text = Text, TimerSeconds = TimerSeconds, TimerEnds = TimerEnds, TimerLeft = TimerLeft, StopwatchSince = StopwatchSince,
+        StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
+        Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl,
     };
 }

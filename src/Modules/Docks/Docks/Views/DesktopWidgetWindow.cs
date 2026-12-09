@@ -86,6 +86,7 @@ internal sealed class DesktopWidgetWindow : Window
         var hover = Frozen(DockLook.Luminance(surface) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
         var widget = Widget.Create(_model.Widget, new WidgetLook(text, hover, _model.Size, true));
         widget.SettingsChanged += () => _manager.DesktopWidgetChanged(_model);
+        widget.StateChanged += _manager.KeepWidgets;
         widget.MouseEnter += (_, _) => widget.Background = hover;
         widget.MouseLeave += (_, _) => widget.Background = Brushes.Transparent;
 

@@ -97,4 +97,73 @@ public class WidgetTests
         Assert.Equal(System.Text.Json.JsonSerializer.Serialize(settings), System.Text.Json.JsonSerializer.Serialize(copy));
         Assert.NotSame(settings.TimeZones, copy.TimeZones);
     }
+
+    [Fact]
+    public void The_timer_counts_down_pauses_and_resumes_from_where_it_was()
+    {
+        var s = new WidgetSettings { Kind = WidgetKind.Timer };
+        var t0 = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(TimeSpan.FromMinutes(5), TimerState.Left(s, t0)); // the default length
+        TimerState.StartNew(s, 600, t0);
+        Assert.True(TimerState.Running(s));
+        Assert.Equal("9:30", TimerState.Format(TimerState.Left(s, t0.AddSeconds(30))));
+        TimerState.Pause(s, t0.AddSeconds(30));
+        Assert.False(TimerState.Running(s));
+        Assert.Equal(570, s.TimerLeft);
+        TimerState.Start(s, t0.AddHours(1)); // a pause doesn't use up the time
+        Assert.Equal(TimeSpan.FromSeconds(570), TimerState.Left(s, t0.AddHours(1)));
+        Assert.False(TimerState.Up(s, t0.AddHours(1).AddSeconds(569)));
+        Assert.True(TimerState.Up(s, t0.AddHours(1).AddSeconds(570)));
+        Assert.Equal(TimeSpan.Zero, TimerState.Left(s, t0.AddHours(2)));
+        TimerState.Reset(s);
+        Assert.Equal(TimeSpan.FromMinutes(10), TimerState.Left(s, t0)); // the last length stays
+    }
+
+    [Fact]
+    public void The_stopwatch_adds_up_its_runs()
+    {
+        var s = new WidgetSettings { Kind = WidgetKind.Timer };
+        var t0 = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        TimerState.StartStopwatch(s, t0);
+        TimerState.StartStopwatch(s, t0.AddSeconds(5)); // already running: unchanged
+        TimerState.PauseStopwatch(s, t0.AddSeconds(10));
+        Assert.False(TimerState.Timing(s));
+        TimerState.StartStopwatch(s, t0.AddMinutes(1));
+        Assert.Equal(TimeSpan.FromSeconds(15), TimerState.Elapsed(s, t0.AddMinutes(1).AddSeconds(5)));
+        TimerState.ResetStopwatch(s);
+        Assert.Equal(TimeSpan.Zero, TimerState.Elapsed(s, t0));
+    }
+
+    [Theory]
+    [InlineData(0, "0:00")]
+    [InlineData(59.2, "1:00")]
+    [InlineData(299.999, "5:00")]
+    [InlineData(3723, "1:02:03")]
+    public void Times_read_as_minutes_and_seconds(double seconds, string text) =>
+        Assert.Equal(text, TimerState.Format(TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public void A_folder_lists_its_newest_visible_items_first()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "huma-files-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var t = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            foreach (var (name, minutes) in new[] { ("old.txt", 0), ("new.txt", 30), ("mid.lnk", 10), ("hidden.txt", 60) })
+            {
+                var path = Path.Combine(folder, name);
+                File.WriteAllText(path, "");
+                File.SetLastWriteTimeUtc(path, t.AddMinutes(minutes));
+            }
+            File.SetAttributes(Path.Combine(folder, "hidden.txt"), FileAttributes.Hidden);
+            var items = FilesWidget.Newest(folder, 2);
+            Assert.Equal(new[] { "new.txt", "mid" }, items.Select(FilesWidget.Shown));
+            Assert.Empty(FilesWidget.Newest(Path.Combine(folder, "missing"), 5));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
 }

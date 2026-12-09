@@ -34,7 +34,8 @@ public sealed class WidgetFlyout : Window
     public static bool Holding { get; set; }
 
     /// <summary>Opens <paramref name="content"/> next to <paramref name="anchor"/>; closes it if it was open there.</summary>
-    public static WidgetFlyout? Toggle(FrameworkElement anchor, Func<FrameworkElement> content, bool horizontal = true)
+    /// <param name="keyboard">It takes the keyboard (a note typed in it): it's brought to the front, and closes when another window is.</param>
+    public static WidgetFlyout? Toggle(FrameworkElement anchor, Func<FrameworkElement> content, bool horizontal = true, bool keyboard = false)
     {
         if (_open is { } open)
         {
@@ -42,15 +43,20 @@ public sealed class WidgetFlyout : Window
             open.Close();
             if (same) return null;
         }
-        var flyout = new WidgetFlyout(anchor, content(), horizontal);
+        var flyout = new WidgetFlyout(anchor, content(), horizontal, keyboard);
         _open = flyout;
         flyout.Show();
+        if (keyboard)
+        {
+            flyout.Activate();
+            NativeMethods.SetForegroundWindow(flyout._handle);
+        }
         return flyout;
     }
 
     public static void CloseNow() => _open?.Close();
 
-    private WidgetFlyout(FrameworkElement anchor, FrameworkElement content, bool horizontal)
+    private WidgetFlyout(FrameworkElement anchor, FrameworkElement content, bool horizontal, bool keyboard)
     {
         _anchor = anchor;
         _horizontal = horizontal;
@@ -58,7 +64,7 @@ public sealed class WidgetFlyout : Window
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
-        ShowActivated = false;
+        ShowActivated = keyboard;
         Topmost = true;
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.Manual;
@@ -66,6 +72,8 @@ public sealed class WidgetFlyout : Window
         // Drawn as HUMA's menus are: a plate in the menu colours, rounded as they are.
         AllowsTransparency = true;
         Background = Brushes.Transparent;
+        // Its buttons, boxes and sliders in the theme, as in HUMA's other windows.
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         SetResourceReference(FontSizeProperty, "Huma.FontSize");
         SetResourceReference(FontFamilyProperty, "Huma.FontFamily");
@@ -77,13 +85,24 @@ public sealed class WidgetFlyout : Window
 
         _handle = new WindowInteropHelper(this).EnsureHandle();
         var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
-        NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
-        HwndSource.FromHwnd(_handle)!.AddHook((IntPtr _, int msg, IntPtr _, IntPtr _, ref bool handled) =>
+        NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | (keyboard ? 0 : WS_EX_NOACTIVATE)));
+        if (keyboard)
         {
-            if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
-            handled = true; // clicked: the window the user works in keeps the focus
-            return MA_NOACTIVATE;
-        });
+            // Typed in: it has the focus, and goes when another window takes it (unless a dialog of its own did).
+            Deactivated += (_, _) =>
+            {
+                if (!Holding && IsLoaded) Dispatcher.BeginInvoke(() => { if (!IsActive && !Holding) Close(); }, DispatcherPriority.Background);
+            };
+        }
+        else
+        {
+            HwndSource.FromHwnd(_handle)!.AddHook((IntPtr _, int msg, IntPtr _, IntPtr _, ref bool handled) =>
+            {
+                if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
+                handled = true; // clicked: the window the user works in keeps the focus
+                return MA_NOACTIVATE;
+            });
+        }
         _watch.Tick += (_, _) => Watch();
         ContentRendered += (_, _) =>
         {

@@ -180,4 +180,27 @@
   <data name="WidgetApps" xml:space="preserve"><value>Apps</value></data>
   <data name="WidgetNoApps" xml:space="preserve"><value>No app is playing sound.</value></data>
   <data name="WidgetSystemSounds" xml:space="preserve"><value>System sounds</value></data>
+  <data name="WidgetNowPlaying" xml:space="preserve"><value>Now playing</value></data>
+  <data name="WidgetNote" xml:space="preserve"><value>Note</value></data>
+  <data name="WidgetTimer" xml:space="preserve"><value>Timer</value></data>
+  <data name="WidgetFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="WidgetWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="WidgetCalendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="WidgetNoteEmpty" xml:space="preserve"><value>Click to write a note</value></data>
+  <data name="WidgetNoteClear" xml:space="preserve"><value>Clear the note</value></data>
+  <data name="WidgetNoteClearAsk" xml:space="preserve"><value>Clear this note? Its text can't be brought back.</value></data>
+  <data name="WidgetStopwatch" xml:space="preserve"><value>Stopwatch</value></data>
+  <data name="WidgetTimerUp" xml:space="preserve"><value>Time's up</value></data>
+  <data name="WidgetTimerLeft" xml:space="preserve"><value>{0} left</value></data>
+  <data name="WidgetTimerStart" xml:space="preserve"><value>Start a timer</value></data>
+  <data name="WidgetTimerStartShort" xml:space="preserve"><value>Start</value></data>
+  <data name="WidgetPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="WidgetTimerReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="WidgetMinutes" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="WidgetMinutesShort" xml:space="preserve"><value>{0} min</value></data>
+  <data name="WidgetRecentFiles" xml:space="preserve"><value>Recent files</value></data>
+  <data name="WidgetFilesChoose" xml:space="preserve"><value>Show a folder…</value></data>
+  <data name="WidgetNoRecent" xml:space="preserve"><value>No files opened lately.</value></data>
+  <data name="WidgetFolderEmpty" xml:space="preserve"><value>The folder is empty (or gone).</value></data>
+  <data name="WidgetOpenFolder" xml:space="preserve"><value>Open the folder</value></data>
 </root>

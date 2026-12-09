@@ -37,6 +37,17 @@ public abstract class Widget : Border
 
     protected void Changed() => SettingsChanged?.Invoke();
 
+    /// <summary>
+    /// Its state changed (a note's text, a timer started) but not how it's built: the host keeps the
+    /// settings without building it again (which would close its flyout).
+    /// </summary>
+    public event Action? StateChanged;
+
+    protected void Keep() => StateChanged?.Invoke();
+
+    /// <summary>Its flyout takes the keyboard (something is typed in it).</summary>
+    protected virtual bool FlyoutTakesKeyboard => false;
+
     /// <summary>On each tick while shown: the face again.</summary>
     protected abstract void Update();
 
@@ -47,7 +58,7 @@ public abstract class Widget : Border
     public virtual void AddOptions(ItemsControl menu) { }
 
     /// <summary>Opens its flyout (or closes it, if open).</summary>
-    public void Open() => WidgetFlyout.Toggle(this, () => Details() ?? new TextBlock { Text = KindName(Settings.Kind) }, Look.Horizontal);
+    public void Open() => WidgetFlyout.Toggle(this, () => Details() ?? new TextBlock { Text = KindName(Settings.Kind) }, Look.Horizontal, FlyoutTakesKeyboard);
 
     public static Widget Create(WidgetSettings settings, WidgetLook look) => settings.Kind switch
     {
@@ -55,6 +66,9 @@ public abstract class Widget : Border
         WidgetKind.Volume => new VolumeWidget(settings, look),
         WidgetKind.Network => new NetworkWidget(settings, look),
         WidgetKind.Battery => new BatteryWidget(settings, look),
+        WidgetKind.Note => new NoteWidget(settings, look),
+        WidgetKind.Timer => new TimerWidget(settings, look),
+        WidgetKind.Files => new FilesWidget(settings, look),
         _ => new MeterWidget(settings, look),
     };
 
@@ -63,7 +77,10 @@ public abstract class Widget : Border
 
     /// <summary>The widgets offered, in the order menus list them.</summary>
     public static readonly WidgetKind[] Kinds =
-        { WidgetKind.Clock, WidgetKind.Volume, WidgetKind.Network, WidgetKind.Battery, WidgetKind.Cpu, WidgetKind.Memory, WidgetKind.Disk };
+        {
+            WidgetKind.Clock, WidgetKind.Volume, WidgetKind.Network, WidgetKind.Battery, WidgetKind.Cpu, WidgetKind.Memory, WidgetKind.Disk,
+            WidgetKind.Note, WidgetKind.Timer, WidgetKind.Files,
+        };
 
     // ------------------------------------------------------------ pieces for faces and flyouts
 

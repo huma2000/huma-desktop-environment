@@ -1074,6 +1074,7 @@ internal sealed class DockWindow : Window
         var widget = Widget.Create(settings, new WidgetLook(_text, _hover, _dock.IconSize, DockLayout.IsHorizontal(_dock.Edge)));
         widget.Margin = new Thickness(1);
         widget.SettingsChanged += () => _manager.Changed(_dock);
+        widget.StateChanged += _manager.KeepWidgets;
         widget.MouseEnter += (_, _) => widget.Background = _hover;
         widget.MouseLeave += (_, _) => widget.Background = Brushes.Transparent;
         Point? down = null;

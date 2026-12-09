@@ -898,6 +898,9 @@ internal sealed class DockManager : IDisposable
 
     private void Save() => _store.Save(Config);
 
+    /// <summary>A widget's state changed (a note, a timer): saved, nothing built again.</summary>
+    public void KeepWidgets() => Save();
+
     private void OnDisplayChanged(object? sender, EventArgs e) =>
         Application.Current?.Dispatcher.InvokeAsync(() =>
         {

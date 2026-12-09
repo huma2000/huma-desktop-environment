@@ -733,6 +733,7 @@ public partial class GardenWindow : Window
             widget.Background = resting;
             widget.Margin = new Thickness(2);
             widget.Tag = settings;
+            widget.StateChanged += _manager.RequestSave;
             widget.SettingsChanged += () =>
             {
                 _manager.RequestSave();
