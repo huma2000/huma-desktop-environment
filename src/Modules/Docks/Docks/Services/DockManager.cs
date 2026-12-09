@@ -46,6 +46,7 @@ internal sealed class DockManager : IDisposable
         HumaActions.FindButton = FindButton;
         foreach (var dock in Config.Docks) Show(dock);
         foreach (var widget in Config.DesktopWidgets) Show(widget);
+        SnapshotParts.Register(SnapshotPart, () => DocksStore.ToNode(Config.DesktopWidgets), RestoreDesktopWidgets);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         Theme.Changed += RefreshAll; // light or dark: "Automatic" backgrounds follow
@@ -189,6 +190,22 @@ internal sealed class DockManager : IDisposable
         Show(widget);
         DocksChanged?.Invoke();
         return widget;
+    }
+
+    /// <summary>The name of the desktop widgets' part in layout snapshots.</summary>
+    public const string SnapshotPart = "desktopWidgets";
+
+    /// <summary>The desktop widgets as a snapshot had them: these ones, where and as they were.</summary>
+    public void RestoreDesktopWidgets(System.Text.Json.Nodes.JsonNode node)
+    {
+        if (DocksStore.WidgetsFrom(node) is not { } widgets) return;
+        WidgetFlyout.CloseNow();
+        foreach (var window in _widgetWindows.Values) window.Close();
+        _widgetWindows.Clear();
+        Config.DesktopWidgets = widgets;
+        Save();
+        foreach (var widget in widgets) Show(widget);
+        DocksChanged?.Invoke();
     }
 
     public void RemoveDesktopWidget(DesktopWidget widget)
@@ -941,6 +958,7 @@ internal sealed class DockManager : IDisposable
     public void Dispose()
     {
         if (HumaActions.FindButton == FindButton) HumaActions.FindButton = null;
+        SnapshotParts.Unregister(SnapshotPart);
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         Theme.Changed -= RefreshAll;

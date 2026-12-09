@@ -17,6 +17,23 @@ public sealed class DocksStore
 
     public DocksStore() : this(HumaPaths.ModuleFolder("Docks")) { }
 
+    /// <summary>Desktop widgets as a snapshot keeps them (as docks.json has them).</summary>
+    internal static System.Text.Json.Nodes.JsonNode? ToNode(List<DesktopWidget> widgets) => JsonSerializer.SerializeToNode(widgets, Json);
+
+    /// <summary>Desktop widgets from a snapshot; null if it isn't a list of them.</summary>
+    internal static List<DesktopWidget>? WidgetsFrom(System.Text.Json.Nodes.JsonNode node)
+    {
+        try
+        {
+            return node.Deserialize<List<DesktopWidget>>(Json);
+        }
+        catch (JsonException ex)
+        {
+            Log.Error("The snapshot's desktop widgets couldn't be read", ex);
+            return null;
+        }
+    }
+
     /// <summary>A store in another folder (for tests).</summary>
     internal DocksStore(string folder) => Folder = folder;
 

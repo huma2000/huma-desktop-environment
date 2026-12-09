@@ -851,3 +851,24 @@ public class TaskbarHiderTests
         Assert.Equal(band, Docks.Views.DockWindow.Shift(band, DockEdge.Bottom, 0));
     }
 }
+
+public class DesktopWidgetSnapshotTests
+{
+    [Fact]
+    public void Desktop_widgets_go_into_a_snapshot_and_come_back_as_they_were()
+    {
+        var widgets = new List<DesktopWidget>
+        {
+            new() { Widget = new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Note, Text = "Hello" }, X = 0.25, Y = 0.75, Size = 96, Pages = new() { 1 } },
+            new() { Widget = new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Clock }, Monitor = @"\\.\DISPLAY2" },
+        };
+        var node = DocksStore.ToNode(widgets)!;
+        Assert.Equal("Note", node[0]!["Widget"]!["Kind"]!.GetValue<string>()); // as docks.json has them
+        var back = DocksStore.WidgetsFrom(node)!;
+        Assert.Equal(widgets.Select(w => (w.Id, w.Widget.Kind, w.X, w.Y, w.Size, w.Monitor)), back.Select(w => (w.Id, w.Widget.Kind, w.X, w.Y, w.Size, w.Monitor)));
+        Assert.Equal("Hello", back[0].Widget.Text);
+        Assert.Equal(new[] { 1 }, back[0].Pages);
+        Assert.Null(DocksStore.WidgetsFrom(System.Text.Json.Nodes.JsonNode.Parse("""{"not":"a list"}""")!));
+    }
+}
+

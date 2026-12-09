@@ -2267,12 +2267,28 @@ public sealed partial class GardenManager
 
     // ---------------------------------------------------------------- snapshots
 
-    public string SaveSnapshot() => _store.SaveSnapshot(Config);
+    /// <summary>A layout snapshot: the gardens, pages and rules, and what other modules keep in it (<see cref="SnapshotParts"/>).</summary>
+    public string SaveSnapshot()
+    {
+        Config.Parts = SnapshotParts.SaveAll();
+        try
+        {
+            return _store.SaveSnapshot(Config);
+        }
+        finally
+        {
+            Config.Parts = null; // in snapshots only, never in config.json
+        }
+    }
 
-    /// <summary>A layout snapshot: the gardens, pages and rules. App-wide preferences stay as they are.</summary>
+    /// <summary>A layout snapshot: the gardens, pages and rules, and the other modules' parts. App-wide preferences stay as they are.</summary>
     public void RestoreSnapshot(string path)
     {
-        if (_store.LoadFrom(path) is { } cfg) Restore(cfg, everything: false);
+        if (_store.LoadFrom(path) is not { } cfg) return;
+        var parts = cfg.Parts;
+        cfg.Parts = null;
+        Restore(cfg, everything: false);
+        SnapshotParts.RestoreAll(parts);
     }
 
     /// <summary>

@@ -579,6 +579,9 @@ public sealed class AppConfig
 {
     public int Version { get; set; } = 8;
 
+    /// <summary>In a layout snapshot only: what other modules keep in it (the docks' desktop widgets), by name.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, System.Text.Json.Nodes.JsonNode>? Parts { get; set; }
+
     /// <summary>UI language code ("en", "es") or "auto" to follow Windows.</summary>
     public string Language { get; set; } = "auto";
 

@@ -16,6 +16,20 @@ public class BackupTests
     }
 
     [Fact]
+    public void A_snapshot_carries_the_other_modules_parts_and_config_json_never_does()
+    {
+        using var temp = new TempFolder();
+        var store = new ConfigStore(temp.Path);
+        var config = WithGardens("Monday");
+        store.Save(config);
+        config.Parts = new() { ["desktopWidgets"] = System.Text.Json.Nodes.JsonNode.Parse("""[{"X":0.25}]""")! };
+        var snapshot = store.SaveSnapshot(config);
+        Assert.Equal(0.25, store.LoadFrom(snapshot)!.Parts!["desktopWidgets"]![0]!["X"]!.GetValue<double>());
+        Assert.Null(store.LoadFrom(store.ConfigPath)!.Parts);
+        Assert.DoesNotContain("Parts", File.ReadAllText(store.ConfigPath));
+    }
+
+    [Fact]
     public void One_backup_a_day_of_the_file_as_it_was()
     {
         using var temp = new TempFolder();
