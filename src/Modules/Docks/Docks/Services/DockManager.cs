@@ -25,6 +25,8 @@ internal sealed class DockManager : IDisposable
     private bool _runningPending;
     /// <summary>Hides Windows' taskbar where a dock asks; made the first time one does.</summary>
     private TaskbarHider? _taskbar;
+    /// <summary>The taskbar's shortcuts, for the docks while a dock hides the taskbar.</summary>
+    private WinKeys? _winKeys;
 
     public DockManager(DocksStore store)
     {
@@ -64,6 +66,15 @@ internal sealed class DockManager : IDisposable
             .Where(d => d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
             .Select(d => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device)
             .ToList();
+        if (screens.Count == 0)
+        {
+            _winKeys?.Dispose();
+            _winKeys = null;
+        }
+        else if (_winKeys is null && Application.Current?.Dispatcher is { } ui)
+        {
+            _winKeys = new WinKeys(ui, OnWinKey);
+        }
         if (screens.Count == 0 && _taskbar is null) return;
         if (_taskbar is null)
         {
@@ -71,6 +82,42 @@ internal sealed class DockManager : IDisposable
             _taskbar.WorkAreaChanged += PlaceAll;
         }
         _taskbar.Want(screens);
+    }
+
+    /// <summary>
+    /// A taskbar shortcut: for the dock hiding the taskbar on the screen the user works on (the
+    /// window in front's), or the main screen's, or any. Win+B goes to a dock with a notification area.
+    /// </summary>
+    private void OnWinKey(WinKey key, int number, bool shift)
+    {
+        var shown = Config.Docks.Where(d => _windows.ContainsKey(d.Id) && ShowsNow(d)).Select(d => (Dock: d, Window: _windows[d.Id])).ToList();
+        if (shown.FirstOrDefault(d => d.Window.KeyboardActive) is { Window: { } active } && key != WinKey.Number)
+        {
+            WinKeys.AllowForeground();
+            active.KeyboardOn(tray: key == WinKey.Tray);
+            return;
+        }
+        var setup = DisplaySetup.Current();
+        NativeMethods.GetWindowRect(NativeMethods.GetForegroundWindow(), out var front);
+        var screen = setup.FromRect(front).Device;
+        string DeviceOf(DockSettings d) => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device;
+        var candidates = shown
+            .Where(d => key != WinKey.Tray || d.Window.HasTray)
+            .OrderBy(d => d.Dock.HideTaskbar ? 0 : 1)
+            .ThenBy(d => DeviceOf(d.Dock) == screen ? 0 : DeviceOf(d.Dock) == setup.Primary.Device ? 1 : 2)
+            .ToList();
+        if (candidates.Count == 0) return;
+        WinKeys.AllowForeground(); // what's chosen may bring a window forward (an app's, the dock itself)
+        switch (key)
+        {
+            case WinKey.Number:
+                foreach (var (_, window) in candidates)
+                    if (window.PressApp(number, shift)) return;
+                break;
+            default:
+                candidates[0].Window.KeyboardOn(tray: key == WinKey.Tray);
+                break;
+        }
     }
 
     /// <summary>How far a dock at <paramref name="edge"/> of <paramref name="device"/> moves out over the hidden taskbar's band.</summary>
@@ -837,6 +884,8 @@ internal sealed class DockManager : IDisposable
         _reports = null;
         _tray?.Dispose();
         _tray = null;
+        _winKeys?.Dispose();
+        _winKeys = null;
         _taskbar?.Dispose(); // the taskbar back before the docks go
         _taskbar = null;
         foreach (var window in _windows.Values) window.Close();

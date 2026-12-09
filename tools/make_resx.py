@@ -868,7 +868,7 @@ DOCKS = [
     ("DockCombine", "One button per app (otherwise one per window)", "Un botón por aplicación (si no, uno por ventana)"),
     ("DockTaskbar", "Windows taskbar", "Barra de tareas de Windows"),
     ("DockHideTaskbar", "Hide it on this dock's screen while the dock shows", "Ocultarla en la pantalla de este dock mientras se muestra"),
-    ("DockHideTaskbarHint", "Its space goes to windows. Your taskbar settings don't change, and the taskbar comes back when HUMA stops, even if it stops abruptly. Windows updates can change the taskbar: if hiding it stops working, turn this off.", "Su espacio pasa a las ventanas. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HUMA se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto."),
+    ("DockHideTaskbarHint", "Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HUMA stops, even if it stops abruptly. Windows updates can change the taskbar: if hiding it stops working, turn this off.", "Su espacio pasa a las ventanas, y Win+número, Win+T y Win+B van al dock. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HUMA se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto."),
     ("DockRestoreAll", "Restore all windows", "Restaurar todas las ventanas"),
     ("DockMinimizeAll", "Minimize all windows", "Minimizar todas las ventanas"),
     ("DockPin", "Pin to the dock", "Anclar al dock"),

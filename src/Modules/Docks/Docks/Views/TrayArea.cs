@@ -73,6 +73,19 @@ internal sealed class TrayArea : StackPanel
 
     public Brush Text { get; }
     public Brush Hover { get; }
+
+    /// <summary>What the keyboard goes through (Win+B): the icons shown, then the arrow to the others.</summary>
+    public IEnumerable<(Border View, Action Press, Action? Menu)> KeyTargets()
+    {
+        foreach (var button in _icons.Children.OfType<TrayButton>())
+            yield return (button, () => button.Press(false), () => button.Press(true));
+        if (_chevron.Visibility == Visibility.Visible)
+            yield return (_chevron, () =>
+            {
+                if (TrayOverflow.IsOpenFor(_chevron)) TrayOverflow.CloseNow();
+                else TrayOverflow.Open(_chevron, _dock.Edge, this);
+            }, null);
+    }
     public DockManager Manager => _manager;
 
     /// <summary>How big tray icons are on this dock: two rows fit across it (one on a thin dock).</summary>
@@ -434,6 +447,9 @@ internal sealed class TrayButton : Border
     }
 
     private void ShowTip() => ToolTip = !OwnPopup && !string.IsNullOrWhiteSpace(Icon.Tip) ? Icon.Tip : null;
+
+    /// <summary>Chosen with the keyboard: as a click (Enter), or its menu (the menu key).</summary>
+    public void Press(bool menu) => Send(menu ? TrayService.Click.Right : TrayService.Click.Left);
 
     private void Send(TrayService.Click click)
     {

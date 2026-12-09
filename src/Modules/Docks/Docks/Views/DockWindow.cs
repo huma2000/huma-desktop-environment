@@ -92,6 +92,8 @@ internal sealed class DockWindow : Window
         MouseEnter += OnMouseEnter;
         MouseLeave += OnMouseLeave;
         _hideTimer.Tick += (_, _) => HideNow();
+        PreviewKeyDown += OnKeyboardKey;
+        Deactivated += (_, _) => KeyboardOff(giveBack: false); // clicked elsewhere: the keyboard went there
         _manager.TrayChanged += OnTrayChanged;
         Closed += (_, _) =>
         {
@@ -267,6 +269,149 @@ internal sealed class DockWindow : Window
         return _body.DesiredSize;
     }
 
+    // ------------------------------------------------------------ the keyboard (Win+number, Win+T, Win+B)
+
+    /// <summary>What a button does when chosen with the keyboard: Enter, Shift+Enter (another one), the menu key.</summary>
+    private sealed record KeyActions(Action Press, Action? ShiftPress, Action? Menu);
+
+    private readonly Dictionary<Border, KeyActions> _keyActions = new();
+    /// <summary>The button the keyboard is on (-1: the keyboard isn't on the dock), among <see cref="KeyTargets"/>.</summary>
+    private int _keyIndex = -1;
+    private Border? _keyView;
+    private IntPtr _keyReturn;
+
+    /// <summary>The buttons in order: the items and open windows (apps only, for Win+number), then the notification area's.</summary>
+    private List<(Border View, KeyActions Actions)> KeyTargets(bool appsOnly)
+    {
+        var list = new List<(Border, KeyActions)>();
+        foreach (var child in _items.Children)
+        {
+            if (child is Border view && _keyActions.TryGetValue(view, out var actions))
+            {
+                if (!appsOnly || view.Tag is RunningTag || view.Tag is DockItem { Kind: not DockItemKind.Widget }) list.Add((view, actions));
+            }
+            else if (!appsOnly && child is Border { Child: TrayArea tray })
+            {
+                foreach (var (button, press, menu) in tray.KeyTargets()) list.Add((button, new KeyActions(press, null, menu)));
+            }
+        }
+        return list;
+    }
+
+    /// <summary>Win+number: the dock's nth app (1 to 10), as a click (with Shift: another one). False: there's none.</summary>
+    public bool PressApp(int number, bool shift)
+    {
+        var apps = KeyTargets(appsOnly: true);
+        if (number < 1 || number > apps.Count) return false;
+        var actions = apps[number - 1].Actions;
+        WindowPreview.CloseNow();
+        (shift && actions.ShiftPress is { } another ? another : actions.Press)();
+        return true;
+    }
+
+    /// <summary>Whether the dock has a notification area (Win+B goes to it).</summary>
+    public bool HasTray => _trayArea is not null;
+
+    /// <summary>The keyboard is on the dock (until Esc, a choice, or a click elsewhere).</summary>
+    public bool KeyboardActive => _keyIndex >= 0;
+
+    /// <summary>
+    /// Win+T: the keyboard on the dock's first button (again: the next one); Win+B: on its notification
+    /// area. The window the user was in gets the keyboard back with Esc.
+    /// </summary>
+    public void KeyboardOn(bool tray)
+    {
+        if (!_shown) return;
+        var targets = KeyTargets(appsOnly: false);
+        if (targets.Count == 0) return;
+        var index = tray && _trayArea is { } area ? targets.FindIndex(t => t.View.IsDescendantOf(area))
+            : _keyIndex >= 0 ? (_keyIndex + 1) % targets.Count : 0;
+        if (index < 0) index = 0;
+        if (_keyIndex < 0)
+        {
+            _keyReturn = NativeMethods.GetForegroundWindow();
+            var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
+            NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex & ~WS_EX_NOACTIVATE));
+            Reveal();
+            NativeMethods.SetForegroundWindow(_handle);
+            Activate();
+            Keyboard.Focus(this);
+        }
+        KeyTo(targets, index);
+    }
+
+    private void KeyTo(List<(Border View, KeyActions Actions)> targets, int index)
+    {
+        if (_keyView is { } old) old.Background = _keyActions.ContainsKey(old) ? Resting(old) : Brushes.Transparent;
+        _keyIndex = index;
+        _keyView = targets[index].View;
+        _keyView.Background = _hover;
+        _keyView.BringIntoView();
+    }
+
+    /// <summary>The keyboard leaves the dock; <paramref name="giveBack"/>: to the window the user was in.</summary>
+    private void KeyboardOff(bool giveBack)
+    {
+        if (_keyIndex < 0) return;
+        _keyIndex = -1;
+        if (_keyView is { } view) view.Background = _keyActions.ContainsKey(view) ? Resting(view) : Brushes.Transparent;
+        _keyView = null;
+        if (_handle != IntPtr.Zero)
+        {
+            var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
+            NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_NOACTIVATE));
+        }
+        if (giveBack && _keyReturn != IntPtr.Zero && NativeMethods.IsWindow(_keyReturn)) NativeMethods.SetForegroundWindow(_keyReturn);
+        _keyReturn = IntPtr.Zero;
+        if (_dock.Mode == DockMode.AutoHide && !IsMouseOver) _hideTimer.Start();
+    }
+
+    private void OnKeyboardKey(object sender, KeyEventArgs e)
+    {
+        if (_keyIndex < 0) return;
+        var targets = KeyTargets(appsOnly: false);
+        if (targets.Count == 0 || _keyView is null)
+        {
+            KeyboardOff(giveBack: true);
+            return;
+        }
+        var at = Math.Max(0, targets.FindIndex(t => t.View == _keyView));
+        var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        e.Handled = true;
+        switch (key)
+        {
+            case Key.Left or Key.Up:
+            case Key.Tab when shift:
+                KeyTo(targets, (at + targets.Count - 1) % targets.Count);
+                break;
+            case Key.Right or Key.Down or Key.Tab:
+                KeyTo(targets, (at + 1) % targets.Count);
+                break;
+            case Key.Home:
+                KeyTo(targets, 0);
+                break;
+            case Key.End:
+                KeyTo(targets, targets.Count - 1);
+                break;
+            case Key.Enter or Key.Space:
+                var actions = targets[at].Actions;
+                KeyboardOff(giveBack: false); // what's chosen takes the keyboard (an app's window, a flyout)
+                (shift && actions.ShiftPress is { } another ? another : actions.Press)();
+                break;
+            case Key.Apps:
+            case Key.F10 when shift:
+                targets[at].Actions.Menu?.Invoke();
+                break;
+            case Key.Escape:
+                KeyboardOff(giveBack: true);
+                break;
+            default:
+                e.Handled = false;
+                break;
+        }
+    }
+
     // ------------------------------------------------------------ autohide
 
     private void OnMouseEnter(object sender, MouseEventArgs e) => Reveal();
@@ -290,7 +435,7 @@ internal sealed class DockWindow : Window
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
+        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || _keyIndex >= 0 || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
         _hidden = true;
         Place();
     }
@@ -306,6 +451,8 @@ internal sealed class DockWindow : Window
         _items.Children.Clear();
         _icons.Clear();
         _itemViews.Clear();
+        _keyActions.Clear();
+        KeyboardOff(giveBack: false);
         _pinnedRunning.Clear();
         _activeViews.Clear();
         _attentionViews.Clear();
@@ -548,6 +695,11 @@ internal sealed class DockWindow : Window
                 case ClickWith.ShiftCtrl: HumaActions.Run(action, elevated: true); return; // as administrator, as on the taskbar
                 case ClickWith.Shift: HumaActions.Run(action); return; // another one, even if open
             }
+            open();
+        };
+        _keyActions[view] = new KeyActions(() => open(), () => HumaActions.Run(action), () => OpenMenu(ItemMenu(item)));
+        void open()
+        {
             if (_pinnedRunning.TryGetValue(item, out var running))
             {
                 _manager.Activate(running); // open already: its windows, as on the taskbar
@@ -567,7 +719,7 @@ internal sealed class DockWindow : Window
                 }
             }
             else HumaActions.Run(action);
-        };
+        }
         view.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
@@ -658,6 +810,7 @@ internal sealed class DockWindow : Window
                 {
                     _activeViews.Remove(button);
                     _attentionViews.Remove(button);
+                    _keyActions.Remove(button);
                 }
             }
             _runningStart = -1;
@@ -775,6 +928,7 @@ internal sealed class DockWindow : Window
             e.Handled = true;
             OpenMenu(Modifiers() == ClickWith.Shift ? WindowsMenu(group) : RunningMenu(group));
         };
+        _keyActions[view] = new KeyActions(() => _manager.Activate(group), () => DockManager.NewWindow(group), () => OpenMenu(RunningMenu(group)));
         return view;
     }
 
@@ -947,6 +1101,17 @@ internal sealed class DockWindow : Window
         widget.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
+            openMenu();
+        };
+        _keyActions[widget] = new KeyActions(() =>
+        {
+            widget.Open();
+            if (WidgetFlyout.IsOpen) WatchFlyout();
+        }, null, openMenu);
+        return widget;
+
+        void openMenu()
+        {
             var menu = new ContextMenu { PlacementTarget = this };
             menu.Items.Add(new MenuItem { Header = Widget.KindName(settings.Kind), IsEnabled = false });
             widget.AddOptions(menu);
@@ -954,8 +1119,7 @@ internal sealed class DockWindow : Window
             Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
             Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
             OpenMenu(menu);
-        };
-        return widget;
+        }
     }
 
     /// <summary>A widget's flyout is open: an autohide dock stays out until it closes and the pointer is off the dock.</summary>

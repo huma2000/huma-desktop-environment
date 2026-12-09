@@ -106,7 +106,7 @@
   <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Barra de tareas de Windows</value></data>
   <data name="DockHideTaskbar" xml:space="preserve"><value>Ocultarla en la pantalla de este dock mientras se muestra</value></data>
-  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Su espacio pasa a las ventanas. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HUMA se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto.</value></data>
+  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Su espacio pasa a las ventanas, y Win+número, Win+T y Win+B van al dock. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HUMA se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restaurar todas las ventanas</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimizar todas las ventanas</value></data>
   <data name="DockPin" xml:space="preserve"><value>Anclar al dock</value></data>
