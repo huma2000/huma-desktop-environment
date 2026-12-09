@@ -495,7 +495,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 ### v0.23: the notification area (done in v0.23.0)
 - [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
   right and double clicks, menus and balloon notifications forwarded to the app the same way
-  Explorer does (balloons: Explorer shows them as notifications while it runs; HUMA with v0.25)
+  Explorer does (balloons: Explorer shows them as notifications while it runs, also with its taskbar
+  hidden, v0.25; HUMA without Explorer, v0.31)
 - [x] Works in both cases: **without Explorer's taskbar** HUMA is the tray (the window apps look
   for); **beside it** HUMA receives every message and passes it on to Explorer so both stay in step.
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
@@ -523,12 +524,15 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   from the disks' performance counters, and each drive's space)
 
 ### v0.25: no Windows taskbar needed
-- [ ] Optional, per screen: hide the Windows taskbar when a dock takes over, and always bring it
-  back on exit, crash (watchdog) or uninstall
-- [ ] Win+number, Win+T and Win+B go to HUMA's docks, where Windows allows it; the Windows key
-  still opens Windows' Start (until v0.29)
-- [ ] Each Windows 11 update can change the taskbar, so this stays an option, off by default, and
-  is checked against every new Windows build
+- [x] Optional, per screen: hide the Windows taskbar when a dock takes over, and always bring it
+  back on exit, crash (watchdog) or uninstall. The user's taskbar settings stay as they are: the
+  taskbar's window is hidden and the screen's work area widened without telling Explorer (which
+  would take the band back), and done again when Explorer recomputes it or restarts
+- [x] Win+number, Win+T and Win+B go to HUMA's docks, where Windows allows it (not in programs run
+  as administrator); the Windows key still opens Windows' Start (until v0.29)
+- [x] Each Windows 11 update can change the taskbar, so this stays an option, off by default, and
+  is checked against every new Windows build: HUMA checks that hiding holds, and if it doesn't on a
+  build (and its update), gives the taskbar back, tells the user, and tries again on the next one
 
 ### v0.26: radial menu
 - [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,

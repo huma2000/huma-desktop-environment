@@ -37,7 +37,9 @@ the context menu) works without it.
 | Start with Windows | The `Run` key, which **Explorer** runs at sign-in | Not started: a replacement shell must start HUMA itself (v0.31 study) |
 | Settings window, Command Palette extension | Ordinary windows; PowerToys runs on its own | Work |
 | Widgets (v0.24) | The clock; Core Audio (`IMMDeviceEnumerator`, `IAudioEndpointVolume`, audio sessions; choosing the device through the undocumented `IPolicyConfig` Windows' settings use); the network adapters' counters (`System.Net.NetworkInformation`); the disks' performance counters (PDH); `GlobalMemoryStatusEx`, `GetSystemTimes`, `GetSystemPowerStatus`; full screen from `SHQueryUserNotificationState` | Work: none of it is Explorer's. Their links open Windows' Settings and Task Manager, which don't need Explorer either |
-| Docks' notification area (v0.23) | A hidden window of the tray's class (`Shell_TrayWnd`) kept in front of Explorer's, where programs' `Shell_NotifyIcon` calls arrive; every message passed on to Explorer | Works: HUMA's window is the tray. Balloons aren't shown yet (Explorer shows them as notifications while it runs); appbar questions (`SHAppBarMessage`) go unanswered until HUMA is the taskbar (v0.25) |
+| Docks' notification area (v0.23) | A hidden window of the tray's class (`Shell_TrayWnd`) kept in front of Explorer's, where programs' `Shell_NotifyIcon` calls arrive; every message passed on to Explorer | Works: HUMA's window is the tray. Balloons aren't shown yet (Explorer shows them as notifications while it runs); appbar questions (`SHAppBarMessage`) go unanswered until HUMA replaces Explorer (v0.31 study) |
+| Hiding Explorer's taskbar (v0.25) | `ShowWindow` on Explorer's `Shell_TrayWnd` / `Shell_SecondaryTrayWnd`; the screen's work area widened with `SPI_SETWORKAREA` **without** `SPIF_SENDCHANGE` (announced, Explorer shows its taskbar again and takes the band back); a WinEvent hook (`EVENT_OBJECT_SHOW`) on Explorer, `WM_SETTINGCHANGE`, `WM_DISPLAYCHANGE` and `TaskbarCreated` to do it again; a check every few seconds | Needs Explorer (it's Explorer's taskbar). Tested on build 29716. The user's settings (auto-hide, `StuckRects3`) never change. Given back on stop, crash (exit handlers and a `--docks-watchdog` process), next start, `--exit` and uninstall; a marker file (`%APPDATA%\HUMA\Docks\taskbar-hidden`) says it's hidden. Not holding on a build: given back and not tried again until Windows updates |
+| Taskbar shortcuts (v0.25) | Explorer registers Win+number, Win+T and Win+B, so `RegisterHotKey` can't take them: a low-level keyboard hook (`WH_KEYBOARD_LL`, on its own thread) catches them while a dock hides the taskbar, and sends a dummy key (`0xFF`) so Win's release doesn't open Start. An empty `SendInput` lets the dock come to the front (Windows' foreground lock) | Without Explorer nobody owns them (they could be registered). Windows doesn't send the hook keys typed into elevated programs unless HUMA is elevated (or `uiAccess`, with signing) |
 
 ## What only Explorer's taskbar receives
 
@@ -53,7 +55,7 @@ not to every window list, so docks (v0.22) can't show them all. Found out for v0
 | Jump list: Recent and Frequent | Kept by Windows per app ID; read with `IApplicationDocumentLists` (`SetAppID` with the app's ID, then `GetList`), documented | **Yes, done (v0.22):** an app's dock menu lists its Recent ones (or Frequent ones). Many programs (Office, VS Code, Notepad) keep theirs in custom categories instead, which can't be read. Programs without an app ID of their own use the one Windows makes from their path (`{known folder}\…\app.exe`); the IDs programs set for all their windows are asked of Windows' (undocumented) `IApplicationResolver`, as the taskbar does |
 | Jump list: Tasks and custom categories | Written by the program (`ICustomDestinationList`) to `%APPDATA%\Microsoft\Windows\Recent\CustomDestinations`, in an undocumented format | **Not reliably:** no API reads them back; the file format is undocumented and may change |
 | Jump list: items pinned by the user | Explorer's own data (`AutomaticDestinations`, undocumented) | **No** |
-| `TaskbarButtonCreated` (programs wait for it before calling `ITaskbarList3`) | Sent by Explorer's taskbar to each new window | Not needed while Explorer runs; once HUMA is the taskbar (v0.25 / v0.31) it must send it, as ManagedShell does |
+| `TaskbarButtonCreated` (programs wait for it before calling `ITaskbarList3`) | Sent by Explorer's taskbar to each new window | Not needed while Explorer runs (also with its taskbar hidden, v0.25: it still sends it); without Explorer (v0.31) HUMA must send it, as ManagedShell does |
 
 ## How HUMA's notification area works (v0.23)
 
@@ -88,8 +90,8 @@ is (`WM_COPYDATA` 3), in two halves: its top-left corner, then its width and hei
   HUMA lets them in only when it runs as administrator, as Explorer does, so ordinary programs can
   still reach it. `TaskbarCreated` asks programs for their icons again only when Explorer's taskbar
   window is a new one. Progress and badges follow the same rules.
-- **Not handled yet:** balloons (`NIF_INFO`) are shown by Explorer as notifications while it runs;
-  HUMA shows them once it's the taskbar (v0.25).
+- **Not handled yet:** balloons (`NIF_INFO`) are shown by Explorer as notifications while it runs,
+  also with its taskbar hidden (v0.25); HUMA must show them without Explorer (v0.31 study).
 
 ## Not HUMA's, but missed without Explorer
 
