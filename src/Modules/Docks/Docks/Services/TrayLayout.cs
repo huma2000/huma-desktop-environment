@@ -21,6 +21,20 @@ internal static class TrayLayout
     }
 
     /// <summary>
+    /// The settings with <paramref name="identity"/> shown on docks at <paramref name="index"/> among
+    /// <paramref name="shown"/> (the shown icons' identities, in order; it may be among them or not):
+    /// what dragging an icon onto a dock does, from the overflow or from elsewhere on the dock.
+    /// </summary>
+    public static List<TrayIconSetting> ShowAt(List<TrayIconSetting> settings, IReadOnlyList<string> shown, string identity, int index)
+    {
+        var order = shown.Where(id => id != identity).ToList();
+        order.Insert(Math.Clamp(index, 0, order.Count), identity);
+        var moved = order.Select(id => settings.FirstOrDefault(s => s.Identity == id) ?? new TrayIconSetting { Identity = id }).ToList();
+        foreach (var setting in moved) setting.Place = TrayPlace.Shown;
+        return moved.Concat(settings.Where(s => !moved.Contains(s))).ToList();
+    }
+
+    /// <summary>
     /// The settings with <paramref name="identity"/> moved <paramref name="by"/> places among
     /// <paramref name="shown"/> (the shown icons' identities, in order); the same list if it can't move.
     /// </summary>

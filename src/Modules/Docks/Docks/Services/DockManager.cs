@@ -409,6 +409,20 @@ internal sealed class DockManager : IDisposable
         TrayChanged?.Invoke();
     }
 
+    /// <summary>An icon dragged onto a dock: shown there, at <paramref name="index"/> among the shown ones.</summary>
+    public void ShowTrayIconAt(NotificationIcon icon, int index)
+    {
+        var shown = TrayIcons(TrayPlace.Shown);
+        foreach (var each in shown) TraySetting(each);
+        TraySetting(icon);
+        Config.TrayIcons = TrayLayout.ShowAt(Config.TrayIcons, shown.Select(i => i.Identity).ToList(), icon.Identity, index);
+        Save();
+        TrayChanged?.Invoke();
+    }
+
+    /// <summary>The icon a program has in the tray now with this identity (what a drag carries).</summary>
+    public NotificationIcon? TrayIconOf(string identity) => _tray?.Icons.FirstOrDefault(i => i.Identity == identity);
+
     /// <summary>Moves a shown icon one place earlier (-1) or later (+1) among the shown ones.</summary>
     public void MoveTrayIcon(NotificationIcon icon, int by)
     {

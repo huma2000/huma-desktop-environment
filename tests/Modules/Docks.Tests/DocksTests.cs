@@ -715,6 +715,26 @@ public class TrayTests
     }
 
     [Fact]
+    public void An_icon_dragged_onto_a_dock_is_shown_where_it_was_dropped()
+    {
+        var settings = new List<TrayIconSetting>
+        {
+            new() { Identity = "a", Place = TrayPlace.Shown },
+            new() { Identity = "b", Place = TrayPlace.Shown },
+            new() { Identity = "o", Place = TrayPlace.Overflow },
+        };
+        var fromOverflow = TrayLayout.ShowAt(settings, new[] { "a", "b" }, "o", 1);
+        Assert.Equal(new[] { "a", "o", "b" }, fromOverflow.Select(s => s.Identity));
+        Assert.All(fromOverflow, s => Assert.Equal(TrayPlace.Shown, s.Place));
+
+        var along = TrayLayout.ShowAt(fromOverflow, new[] { "a", "o", "b" }, "a", 2); // moved to the end
+        Assert.Equal(new[] { "o", "b", "a" }, along.Select(s => s.Identity));
+        var unknown = TrayLayout.ShowAt(along, new[] { "o", "b", "a" }, "new", 99); // never seen before: added, last
+        Assert.Equal("new", unknown[3].Identity);
+        Assert.Equal(TrayPlace.Shown, unknown[3].Place);
+    }
+
+    [Fact]
     public void Places_are_kept()
     {
         var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));

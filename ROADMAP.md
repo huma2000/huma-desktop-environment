@@ -538,6 +538,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   corners) set in HUMA's settings → *Appearance*, shown at once in every module's windows, menus,
   flyouts, docks, gardens and widgets; presets, `.humatheme` files to share, and "make everything
   follow the theme" for gardens and docks with looks of their own
+- [x] Uninstalling leaves nothing behind (settings, registry keys, menu entries, the extension);
+  all settings can be saved to a `.humasettings` file first and loaded again later
+- [x] The docks' notification area as on Windows' taskbar: new icons wait behind the arrow, and
+  icons are dragged between the dock and the overflow to choose which are always shown
 
 ### v0.26: radial menu
 - [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,

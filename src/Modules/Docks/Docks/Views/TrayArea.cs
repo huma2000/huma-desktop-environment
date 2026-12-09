@@ -67,8 +67,50 @@ internal sealed class TrayArea : StackPanel
             if (TrayOverflow.IsOpenFor(_chevron)) TrayOverflow.CloseNow();
             else TrayOverflow.Open(_chevron, _dock.Edge, this);
         };
+        // An icon dragged onto the arrow opens the overflow, to drop it in (as on Windows' taskbar).
+        _chevron.AllowDrop = true;
+        _chevron.DragEnter += (_, e) =>
+        {
+            if (!e.Data.GetDataPresent(TrayButton.DragFormat)) return;
+            if (!TrayOverflow.IsOpenFor(_chevron)) TrayOverflow.Open(_chevron, _dock.Edge, this);
+        };
         Children.Add(_chevron);
+
+        // Icons dragged onto the dock's icons: shown there, where dropped (from the overflow, or moved along).
+        AllowDrop = true;
+        DragOver += (_, e) =>
+        {
+            if (!e.Data.GetDataPresent(TrayButton.DragFormat)) return;
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+        };
+        Drop += (_, e) =>
+        {
+            if (e.Data.GetData(TrayButton.DragFormat) is not string identity || _manager.TrayIconOf(identity) is not { } icon) return;
+            e.Handled = true;
+            _manager.ShowTrayIconAt(icon, DropIndex(e.GetPosition(_icons), icon.Identity));
+        };
         Refresh();
+    }
+
+    /// <summary>
+    /// Where a dropped icon goes among the shown ones: before the first it comes before. Icons run
+    /// down each column, then across (across each row, then down, on a dock at a side).
+    /// </summary>
+    private int DropIndex(Point at, string dragged)
+    {
+        var index = 0;
+        var columns = _icons.Orientation == Orientation.Vertical;
+        foreach (var button in _icons.Children.OfType<TrayButton>())
+        {
+            if (button.Icon.Identity == dragged) continue;
+            var r = new Rect(button.TranslatePoint(new Point(0, 0), _icons), button.RenderSize);
+            var before = columns
+                ? r.Right <= at.X || (r.Left <= at.X && r.Top + r.Height / 2 < at.Y)
+                : r.Bottom <= at.Y || (r.Top <= at.Y && r.Left + r.Width / 2 < at.X);
+            if (before) index++;
+        }
+        return index;
     }
 
     public Brush Text { get; }
@@ -104,7 +146,8 @@ internal sealed class TrayArea : StackPanel
         _shown.Clear();
         _shown.AddRange(_icons.Children.OfType<TrayButton>());
         Overflow = _manager.Tray is null ? [] : _manager.TrayIcons(TrayPlace.Overflow);
-        _chevron.Visibility = Overflow.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Always there while HUMA has the notification area: it opens the others, and takes icons dragged to it.
+        _chevron.Visibility = _manager.Tray is null ? Visibility.Collapsed : Visibility.Visible;
         if (_manager.Tray is null && _icons.Children.Count == 0)
             _icons.Children.Add(new TextBlock { Text = Loc.Get("DockTrayUnavailable"), Foreground = Text, Opacity = 0.6, Margin = new Thickness(6, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
         TrayOverflow.Refresh(this);
@@ -231,8 +274,7 @@ internal sealed class TrayOverflow : Window
     public static void Refresh(TrayArea area)
     {
         if (_open is not { } open || open._area != area) return;
-        if (area.Overflow.Count == 0) open.Close();
-        else open.Fill();
+        open.Fill();
     }
 
     private TrayOverflow(FrameworkElement anchor, DockEdge edge, TrayArea area)
@@ -255,6 +297,20 @@ internal sealed class TrayOverflow : Window
         _icons.Margin = new Thickness(6);
         _icons.Orientation = Orientation.Horizontal;
         Content = _icons;
+        // Icons dragged here leave the dock for the overflow.
+        AllowDrop = true;
+        DragOver += (_, e) =>
+        {
+            e.Effects = e.Data.GetDataPresent(TrayButton.DragFormat) ? DragDropEffects.Move : DragDropEffects.None;
+            e.Handled = true;
+        };
+        Drop += (_, e) =>
+        {
+            e.Handled = true;
+            if (e.Data.GetData(TrayButton.DragFormat) is string identity && _area.Manager.TrayIconOf(identity) is { } icon
+                && _area.Manager.PlaceOf(icon) != TrayPlace.Overflow)
+                _area.Manager.SetTrayPlace(icon, TrayPlace.Overflow);
+        };
 
         _handle = new WindowInteropHelper(this).EnsureHandle();
         var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
@@ -270,7 +326,7 @@ internal sealed class TrayOverflow : Window
         _watch.Tick += (_, _) =>
         {
             // Away for a moment (not over it, its chevron, or a menu HUMA opened from it): it goes.
-            _away = Over(_handle) || OverAnchor() || MenuOpen ? 0 : _away + 1;
+            _away = Over(_handle) || OverAnchor() || MenuOpen || Dragging ? 0 : _away + 1;
             if (_away >= 3) Close();
         };
         ContentRendered += (_, _) =>
@@ -289,11 +345,20 @@ internal sealed class TrayOverflow : Window
     /// <summary>A menu opened from the overflow (Shift+right-click) keeps it open.</summary>
     public static bool MenuOpen { get; set; }
 
+    /// <summary>An icon being dragged keeps it open (it may be on its way in, or out).</summary>
+    public static bool Dragging { get; set; }
+
     private void Fill()
     {
         var size = Math.Max(20, _area.IconSize);
         _icons.MaxWidth = Columns * (size + 6) + 1;
         TrayArea.Sync(_icons, _area.Overflow, icon => new TrayButton(icon, size, _area) { Margin = new Thickness(1) });
+        if (_area.Overflow.Count == 0)
+            _icons.Children.Add(new TextBlock
+            {
+                Text = Loc.Get("DockTrayDropHere"), Foreground = _area.Text, Opacity = 0.7, Margin = new Thickness(6, 4, 6, 4),
+                TextWrapping = TextWrapping.Wrap, MaxWidth = 220,
+            });
     }
 
     private static bool Over(IntPtr window)
@@ -355,7 +420,11 @@ internal sealed class TrayButton : Border
     private readonly double _size;
     private readonly TrayArea _area;
     private readonly DispatcherTimer _popupTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
-    private bool _popupOpen, _doubled;
+    private bool _popupOpen, _doubled, _dragged;
+    private Point? _pressedAt;
+
+    /// <summary>What an icon dragged to another place carries: its identity.</summary>
+    public const string DragFormat = "HumaTrayIcon";
 
     public NotificationIcon Icon { get; private set; }
 
@@ -394,16 +463,33 @@ internal sealed class TrayButton : Border
         MouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true; // not a drag of the dock's items
+            _dragged = false;
+            _pressedAt = e.GetPosition(this);
             _doubled = e.ClickCount == 2;
             if (_doubled) Send(TrayService.Click.Double);
+        };
+        // Dragged (as on Windows' taskbar): onto the dock among the shown icons, or into the overflow.
+        MouseMove += (_, e) =>
+        {
+            if (_pressedAt is not { } from || e.LeftButton != MouseButtonState.Pressed || _dragged) return;
+            var moved = e.GetPosition(this) - from;
+            if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            _dragged = true;
+            _pressedAt = null;
+            _popupTimer.Stop();
+            Background = Brushes.Transparent;
+            TrayOverflow.Dragging = true;
+            try { DragDrop.DoDragDrop(this, new DataObject(DragFormat, Icon.Identity), DragDropEffects.Move); }
+            finally { TrayOverflow.Dragging = false; }
         };
         MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
             _popupTimer.Stop();
-            if (_doubled)
+            _pressedAt = null;
+            if (_dragged || _doubled)
             {
-                _doubled = false;
+                _dragged = _doubled = false;
                 return;
             }
             Send(TrayService.Click.Left);

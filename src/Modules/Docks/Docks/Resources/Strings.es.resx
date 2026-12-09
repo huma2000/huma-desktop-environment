@@ -140,8 +140,9 @@
   <data name="DockSearch" xml:space="preserve"><value>Buscar</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Área de notificación</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>Más iconos</value></data>
+  <data name="DockTrayDropHere" xml:space="preserve"><value>Arrastra iconos aquí para quitarlos del dock, o de aquí al dock para mostrarlos siempre.</value></data>
   <data name="DockTrayNone" xml:space="preserve"><value>Los iconos de los programas se muestran en un dock con área de notificación: clic derecho en un dock → Añadir un botón de la barra de tareas → Área de notificación.</value></data>
-  <data name="DockTrayHint" xml:space="preserve"><value>Dónde va el icono de cada programa en los docks: en el dock, en el desbordamiento (la flecha junto a ellos) u oculto. La barra de tareas de Explorer los conserva todos. Mayús+clic derecho en un icono de un dock para lo mismo.</value></data>
+  <data name="DockTrayHint" xml:space="preserve"><value>Qué iconos de programas se muestran siempre en los docks; los demás esperan tras la flecha junto a ellos, como en la barra de tareas de Windows. Los iconos nuevos empiezan tras la flecha. En un dock, arrastra un icono desde detrás de la flecha para mostrarlo siempre, devuélvelo para ocultarlo o arrástralo para reordenar; Mayús+clic derecho en un icono hace lo mismo.</value></data>
   <data name="DockTrayUnavailable" xml:space="preserve"><value>Sin área de notificación</value></data>
   <data name="DockTrayShown" xml:space="preserve"><value>Mostrar en el dock</value></data>
   <data name="DockTrayOverflow" xml:space="preserve"><value>Dejar en el desbordamiento</value></data>

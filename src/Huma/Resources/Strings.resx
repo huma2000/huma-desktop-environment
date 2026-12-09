@@ -61,6 +61,10 @@
   <data name="HumaColorAccentText" xml:space="preserve"><value>Text on the accent</value></data>
   <data name="HumaColorAttention" xml:space="preserve"><value>Asking for attention</value></data>
   <data name="HumaColorError" xml:space="preserve"><value>Errors and warnings</value></data>
+  <data name="HumaColorProgress" xml:space="preserve"><value>Progress on dock icons</value></data>
+  <data name="HumaColorProgressPaused" xml:space="preserve"><value>Progress, paused</value></data>
+  <data name="HumaColorProgressError" xml:space="preserve"><value>Progress, failed</value></data>
+  <data name="HumaColorProgressTrack" xml:space="preserve"><value>Under the progress</value></data>
   <data name="HumaColorTipSurface" xml:space="preserve"><value>The background of docks, gardens and desktop widgets set to Automatic.</value></data>
   <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>The outline of docks and desktop widgets set to Automatic.</value></data>
   <data name="HumaColorTipMenu" xml:space="preserve"><value>Menus, widget flyouts, folder popups and window previews.</value></data>
@@ -74,6 +78,10 @@
   <data name="HumaColorTipAccent" xml:space="preserve"><value>Selected tabs, today, links and levels (unless the accent is Windows').</value></data>
   <data name="HumaColorTipAccentText" xml:space="preserve"><value>Text on the accent color.</value></data>
   <data name="HumaColorTipAttention" xml:space="preserve"><value>A window asking for attention, a nearly full drive.</value></data>
+  <data name="HumaColorTipProgress" xml:space="preserve"><value>A program's progress shown on its icon on docks, such as a download or a copy.</value></data>
+  <data name="HumaColorTipProgressPaused" xml:space="preserve"><value>That progress while the program has paused it.</value></data>
+  <data name="HumaColorTipProgressError" xml:space="preserve"><value>That progress when the program reports an error.</value></data>
+  <data name="HumaColorTipProgressTrack" xml:space="preserve"><value>The bar the progress fills (a little see-through by default).</value></data>
   <data name="HumaColorTipError" xml:space="preserve"><value>Warnings in settings, such as a shortcut that is already taken.</value></data>
   <data name="HumaThemeShareHeading" xml:space="preserve"><value>Save and share</value></data>
   <data name="HumaThemeShareHint" xml:space="preserve"><value>Save the theme to a file to keep it or give it to someone, or load one.</value></data>
@@ -83,6 +91,13 @@
   <data name="HumaThemeReset" xml:space="preserve"><value>HUMA's default</value></data>
   <data name="HumaThemeFilter" xml:space="preserve"><value>HUMA theme</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>That file isn't a HUMA theme.</value></data>
+  <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Your settings</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Save all of HUMA's settings (gardens, docks, rules, theme, backups) to one file, to keep them or take them to another PC. Uninstalling HUMA removes everything it kept, settings included, so save them first if you may come back.</value></data>
+  <data name="HumaSettingsSave" xml:space="preserve"><value>Save settings to a file…</value></data>
+  <data name="HumaSettingsLoad" xml:space="preserve"><value>Load settings from a file…</value></data>
+  <data name="HumaSettingsFilter" xml:space="preserve"><value>HUMA settings</value></data>
+  <data name="HumaSettingsNotAFile" xml:space="preserve"><value>That file isn't a HUMA settings file.</value></data>
+  <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Every current setting is replaced by the file's, and HUMA restarts. Go ahead?</value></data>
   <data name="HumaFollowHeading" xml:space="preserve"><value>Make everything follow the theme</value></data>
   <data name="HumaFollowHint" xml:space="preserve"><value>Gardens and docks can have colors, a font and corners of their own. This puts every one of them back to the theme's.</value></data>
   <data name="HumaFollowButton" xml:space="preserve"><value>Make everything follow the theme…</value></data>
