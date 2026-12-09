@@ -30,6 +30,9 @@ internal sealed class StartPanel : ScrollViewer
 
         Check("StartWindowsKey", s.WindowsKey, on => s.WindowsKey = on);
         Hint("StartWindowsKeyHint");
+        _panel.Children.Add(Row("StartHotkeyLabel", HotkeyBox()));
+        _panel.Children.Add(_hotkeyNote);
+        ShowHotkeyNote();
 
         _panel.Children.Add(Row("StartViewLabel", Choice(new[] { (Loc.Get("StartViewList"), (object)StartView.List), (Loc.Get("StartViewGrid"), StartView.Grid) }, s.View, v => s.View = (StartView)v!)));
         _panel.Children.Add(Row("StartOrderLabel", Choice(new[] { (Loc.Get("StartOrderName"), (object)StartOrder.Alphabetical), (Loc.Get("StartOrderUser"), StartOrder.UserDefined) }, s.Order, v => s.Order = (StartOrder)v!)));
@@ -38,6 +41,45 @@ internal sealed class StartPanel : ScrollViewer
 
         Check("StartKeepReady", s.KeepReady, on => s.KeepReady = on);
         Hint("StartKeepReadyHint");
+    }
+
+    private readonly TextBlock _hotkeyNote = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };
+
+    private void ShowHotkeyNote()
+    {
+        var taken = !_menu.HotkeyWorks;
+        _hotkeyNote.Text = Loc.Get(taken ? "StartHotkeyTaken" : "StartHotkeyHint");
+        _hotkeyNote.SetResourceReference(TextBlock.ForegroundProperty, taken ? "Huma.Error" : "Huma.MenuDisabled");
+    }
+
+    /// <summary>A box that takes the shortcut pressed in it; Backspace or Delete leaves none.</summary>
+    private FrameworkElement HotkeyBox()
+    {
+        var box = new TextBox { Width = 220, IsReadOnly = true, IsReadOnlyCaretVisible = false, Text = _menu.Settings.Hotkey ?? Loc.Get("StartHotkeyNone") };
+        box.GotKeyboardFocus += (_, _) => _menu.PauseHotkey(true);
+        box.LostKeyboardFocus += (_, _) =>
+        {
+            _menu.PauseHotkey(false);
+            ShowHotkeyNote();
+        };
+        box.PreviewKeyDown += (_, e) =>
+        {
+            var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
+            if (key == System.Windows.Input.Key.Tab) return; // moves on, as always
+            e.Handled = true;
+            if (key is System.Windows.Input.Key.Back or System.Windows.Input.Key.Delete && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.None)
+            {
+                _menu.Settings.Hotkey = null;
+                box.Text = Loc.Get("StartHotkeyNone");
+                _menu.Apply();
+                return;
+            }
+            if (StartHotkey.Format(System.Windows.Input.Keyboard.Modifiers, key) is not { } text || StartHotkey.Parse(text) is null) return;
+            _menu.Settings.Hotkey = text;
+            box.Text = text;
+            _menu.Apply();
+        };
+        return box;
     }
 
     private void Heading(string key) => _panel.Children.Add(new TextBlock { Text = Loc.Get(key), Style = (Style)FindResource("Heading") });

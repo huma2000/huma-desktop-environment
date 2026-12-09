@@ -48,6 +48,10 @@
   <data name="StartOpenNow" xml:space="preserve"><value>Open Start</value></data>
   <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HUMA's Start</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.</value></data>
+  <data name="StartHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="StartHotkeyNone" xml:space="preserve"><value>None</value></data>
+  <data name="StartHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open Start from anywhere; Backspace leaves none.</value></data>
+  <data name="StartHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>
   <data name="StartViewLabel" xml:space="preserve"><value>Show the apps as</value></data>
   <data name="StartOrderLabel" xml:space="preserve"><value>Order</value></data>
   <data name="StartOrderHint" xml:space="preserve"><value>In your own order, drag apps and folders in Start to arrange them; newly installed apps are added at the end.</value></data>

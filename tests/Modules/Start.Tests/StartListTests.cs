@@ -132,3 +132,32 @@ public class FileSearchTests
         Assert.Contains(@"NOT System.ItemPathDisplay LIKE 'C:\Users\O''Neil\AppData\%'", query);
     }
 }
+
+public class StartHotkeyTests
+{
+    [Theory]
+    [InlineData("Ctrl+Alt+S", 0x3u, 0x53u)]
+    [InlineData("win + shift + 1", 0xCu, 0x31u)]
+    [InlineData("Alt+F1", 0x1u, 0x70u)]
+    public void A_shortcut_reads_as_Windows_wants_it(string text, uint modifiers, uint key) =>
+        Assert.Equal((modifiers, key), StartHotkey.Parse(text));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("S")]
+    [InlineData("Shift+S")]
+    [InlineData("Ctrl+Alt")]
+    [InlineData("Ctrl+S+T")]
+    [InlineData("Ctrl+Nonsense")]
+    public void What_isnt_a_shortcut_or_would_take_a_plain_key_is_refused(string? text) => Assert.Null(StartHotkey.Parse(text));
+
+    [Fact]
+    public void Keys_pressed_are_written_as_they_are_read()
+    {
+        var text = StartHotkey.Format(System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Alt, System.Windows.Input.Key.D5);
+        Assert.Equal("Ctrl+Alt+5", text);
+        Assert.NotNull(StartHotkey.Parse(text));
+        Assert.Null(StartHotkey.Format(System.Windows.Input.ModifierKeys.Control, System.Windows.Input.Key.LeftCtrl));
+    }
+}

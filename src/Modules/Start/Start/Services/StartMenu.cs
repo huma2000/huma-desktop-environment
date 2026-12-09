@@ -18,6 +18,9 @@ internal sealed class StartMenu : IDisposable
     private readonly Dispatcher _ui;
     private StartWindow? _window;
     private LoneWinKey? _key;
+    private StartHotkey? _hotkey;
+    private string? _hotkeyText;
+    private bool _hotkeyPaused;
     private DateTime _dismissedAt;
 
     public StartMenu(StartStore store, Dispatcher ui)
@@ -36,6 +39,32 @@ internal sealed class StartMenu : IDisposable
     {
         HumaActions.Register(Command, () => Loc.Get("StartOpenCommand"), () => Toggle(HumaActions.Origin));
         FollowKey();
+        FollowHotkey();
+    }
+
+    /// <summary>Whether the shortcut set works (false: another program has it). True when none is set.</summary>
+    public bool HotkeyWorks => string.IsNullOrWhiteSpace(Settings.Hotkey) || _hotkey?.Working == true || _hotkeyPaused;
+
+    /// <summary>While a new shortcut is being pressed in the settings, the current one mustn't open Start.</summary>
+    public void PauseHotkey(bool pause)
+    {
+        _hotkeyPaused = pause;
+        FollowHotkey();
+    }
+
+    private void FollowHotkey()
+    {
+        var wanted = _hotkeyPaused ? null : Settings.Hotkey;
+        if (wanted == _hotkeyText) return;
+        _hotkey?.Dispose();
+        _hotkey = null;
+        _hotkeyText = wanted;
+        if (StartHotkey.Parse(wanted) is null) return;
+        _hotkey = new StartHotkey(wanted!, () =>
+        {
+            LoneWinKey.AllowForeground();
+            Toggle(null);
+        });
     }
 
     public void Save()
@@ -49,6 +78,7 @@ internal sealed class StartMenu : IDisposable
     {
         Save();
         FollowKey();
+        FollowHotkey();
         if (!Settings.KeepReady && _window is { IsVisible: false } kept)
         {
             kept.Close();
@@ -115,6 +145,8 @@ internal sealed class StartMenu : IDisposable
         HumaActions.Unregister("start.");
         _key?.Dispose();
         _key = null;
+        _hotkey?.Dispose();
+        _hotkey = null;
         _window?.Close();
         _window = null;
     }
