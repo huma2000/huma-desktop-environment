@@ -534,6 +534,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   is checked against every new Windows build: HUMA checks that hiding holds, and if it doesn't on a
   build (and its update), gives the taskbar back, tells the user, and tries again on the next one
 
+- [x] One theme engine for everything: a theme (colors for light and dark, accent, font and size,
+  corners) set in HUMA's settings → *Appearance*, shown at once in every module's windows, menus,
+  flyouts, docks, gardens and widgets; presets, `.humatheme` files to share, and "make everything
+  follow the theme" for gardens and docks with looks of their own
+
 ### v0.26: radial menu
 - [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,
   or a mouse gesture, using the desktop mouse hook made global; a pen button on tablets

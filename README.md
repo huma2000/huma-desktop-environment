@@ -43,7 +43,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
-| **Theme** | Tray → *Theme*: same as Windows, light or dark. Text on each garden picks the color that reads best on it. |
+| **Theme** | One theme for all of HUMA: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HUMA's settings → *Appearance*: start from a theme (HUMA, Like Windows, Graphite, Midnight, Paper), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); and all 13 colors, each with a light and a dark value (typed, with transparency, or taken from the screen). Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
 | **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. **Ctrl + mouse wheel** over the desktop or a garden changes it too (over a drawn garden, only that garden's icons). Settings → *General* also sets the **icon spacing** (across and down), Windows' own setting. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
@@ -176,7 +176,7 @@ powershell -File installer/build.ps1      # -> artifacts\HUMA-<version>-x64.msi
 
 The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
 
-HUMA's settings (`huma.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
+HUMA's settings (`huma.json`), the theme (`theme.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
 module's settings in a folder of its own there: Jardines' settings, snapshots and backups in
 `%APPDATA%\HUMA\Jardines\`.
 `Huma.exe --diag` writes a read-only report of what Jardines sees on the desktop to
@@ -209,7 +209,8 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   App.xaml(.cs)              the running HUMA: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
-  SettingsWindow.cs          the one settings window: each module's pages, then HUMA's (modules on/off)
+  SettingsWindow.cs          the one settings window: each module's pages, then Appearance and HUMA's (modules on/off)
+  AppearancePage.cs          the theme: presets, mode, accent, type, corners, every color, .humatheme files
   InstanceSignals.cs         closing for the installer, showing the settings on a second start
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
@@ -221,7 +222,8 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
   DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
-  Theme.cs                   light/dark theme, menu colors, text contrast
+  ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets
+  Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands) and running them
   ActionEditor.cs            the action editor shared by the modules
   InputDialog.cs             asking for a line of text
