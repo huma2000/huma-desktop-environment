@@ -180,6 +180,20 @@ internal sealed class DockWindow : Window
 
     // ------------------------------------------------------------ place
 
+    private bool _placeSoon;
+
+    /// <summary><see cref="Place"/> once the layout settles (however many items changed meanwhile).</summary>
+    private void PlaceSoon()
+    {
+        if (_placeSoon) return;
+        _placeSoon = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            _placeSoon = false;
+            Place();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
     /// <summary>Puts the dock on its screen and edge, as long as its items need (or its share of the edge).</summary>
     public void Place()
     {
@@ -1106,6 +1120,11 @@ internal sealed class DockWindow : Window
         {
             e.Handled = true;
             openMenu();
+        };
+        widget.SizeChanged += (_, e) =>
+        {
+            // A face that grows or shrinks once shown (a timer started, the weather arrived): the dock's length follows.
+            if (e.PreviousSize.Width > 0 && (DockLayout.IsHorizontal(_dock.Edge) ? e.WidthChanged : e.HeightChanged)) PlaceSoon();
         };
         _keyActions[widget] = new KeyActions(() =>
         {

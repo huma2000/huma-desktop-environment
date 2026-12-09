@@ -209,4 +209,22 @@ public class WidgetTests
     [InlineData(99, true, "WeatherStorm")]
     [InlineData(42, true, "WeatherCloudy")]
     public void Weather_codes_read_as_words(int code, bool day, string key) => Assert.Equal(key, WeatherService.Condition(code, day).Key);
+
+    [Fact]
+    public void What_plays_runs_on_between_what_the_app_says_and_stops_at_its_end()
+    {
+        var at = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var playing = new NowPlayingInfo("app", "t", "a", "", NowPlayingInfo.Playing, true, true, true, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(60), at, null);
+        Assert.Equal(TimeSpan.FromSeconds(15), playing.PositionNow(at.AddSeconds(5)));
+        Assert.Equal(TimeSpan.FromSeconds(60), playing.PositionNow(at.AddMinutes(5)));
+        var paused = playing with { Status = NowPlayingInfo.Paused };
+        Assert.Equal(TimeSpan.FromSeconds(10), paused.PositionNow(at.AddSeconds(5)));
+    }
+
+    [Theory]
+    [InlineData("Spotify.exe", "Spotify")]
+    [InlineData("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Microsoft.ZuneMusic")]
+    [InlineData(@"C:\Program Files\VideoLAN\VLC\vlc.exe", "vlc")]
+    public void An_apps_id_reads_as_a_name_until_the_Apps_folder_says_better(string id, string name) =>
+        Assert.Equal(name, NowPlayingWidget.Fallback(id));
 }

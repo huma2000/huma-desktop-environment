@@ -203,6 +203,11 @@
   <data name="WidgetNoRecent" xml:space="preserve"><value>No se ha abierto ningún archivo últimamente.</value></data>
   <data name="WidgetFolderEmpty" xml:space="preserve"><value>La carpeta está vacía (o ya no existe).</value></data>
   <data name="WidgetOpenFolder" xml:space="preserve"><value>Abrir la carpeta</value></data>
+  <data name="WidgetNothingPlaying" xml:space="preserve"><value>No se está reproduciendo nada.</value></data>
+  <data name="WidgetPrevious" xml:space="preserve"><value>Anterior</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="WidgetPlay" xml:space="preserve"><value>Reproducir</value></data>
+  <data name="WidgetOpenApp" xml:space="preserve"><value>Abrir {0}</value></data>
   <data name="WidgetWeatherChoose" xml:space="preserve"><value>Elegir un lugar…</value></data>
   <data name="WidgetWeatherPick" xml:space="preserve"><value>Elige un lugar para ver su tiempo</value></data>
   <data name="WidgetWeatherAbout" xml:space="preserve"><value>El tiempo viene de Open-Meteo, sin cuenta. Solo se envía el nombre que buscas y, después, la posición del lugar: nada más sobre ti ni sobre este PC.</value></data>

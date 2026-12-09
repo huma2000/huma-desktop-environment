@@ -50,6 +50,9 @@ public static class InstalledApps
     /// <summary>The app's icon, about <paramref name="pixels"/> square; null if it has none.</summary>
     public static Task<BitmapSource?> IconAsync(string id, int pixels) => OnWorker(() => Icon(AppsFolder + "\\" + id, pixels), null);
 
+    /// <summary>The app's name as the Apps folder shows it; null if there's no app by that id.</summary>
+    public static Task<string?> NameAsync(string id) => OnWorker(() => AppName(id), null);
+
     /// <summary>A shell item's icon (by its parsing name, as <see cref="ReadFolderAsync"/> gives it), about <paramref name="pixels"/> square.</summary>
     public static Task<BitmapSource?> ItemIconAsync(string path, int pixels) => OnWorker(() => Icon(path, pixels), null);
 
@@ -138,6 +141,20 @@ public static class InstalledApps
                 _worker = null;
                 return;
             }
+        }
+    }
+
+    private static string? AppName(string id)
+    {
+        var itemId = typeof(IShellItem).GUID;
+        if (SHCreateItemFromParsingName(AppsFolder + "\\" + id, IntPtr.Zero, ref itemId, out var obj) != 0 || obj is not IShellItem item) return null;
+        try
+        {
+            return Name(item, SIGDN_NORMALDISPLAY);
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(item);
         }
     }
 

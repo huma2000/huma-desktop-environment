@@ -203,6 +203,11 @@
   <data name="WidgetNoRecent" xml:space="preserve"><value>No files opened lately.</value></data>
   <data name="WidgetFolderEmpty" xml:space="preserve"><value>The folder is empty (or gone).</value></data>
   <data name="WidgetOpenFolder" xml:space="preserve"><value>Open the folder</value></data>
+  <data name="WidgetNothingPlaying" xml:space="preserve"><value>Nothing is playing.</value></data>
+  <data name="WidgetPrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Next</value></data>
+  <data name="WidgetPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="WidgetOpenApp" xml:space="preserve"><value>Open {0}</value></data>
   <data name="WidgetWeatherChoose" xml:space="preserve"><value>Choose a place…</value></data>
   <data name="WidgetWeatherPick" xml:space="preserve"><value>Choose a place to see its weather</value></data>
   <data name="WidgetWeatherAbout" xml:space="preserve"><value>The weather comes from Open-Meteo, without an account. Only the name you search for, and then the place's position, are sent: nothing else about you or this PC.</value></data>
