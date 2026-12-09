@@ -286,4 +286,26 @@ public class ConfigModelTests
         c.Normalize();
         Assert.Equal("Ctrl+Shift", c.Shortcuts.QuickHide.Modifiers);
     }
+
+    [Fact]
+    public void Only_widget_gardens_carry_widgets_and_keep_them()
+    {
+        var standard = new GardenModel { Widgets = new() { new Huma.Core.Widgets.WidgetSettings() } };
+        standard.Normalize();
+        Assert.Null(standard.Widgets);
+
+        var widgets = new GardenModel { Kind = GardenKind.Widgets };
+        widgets.Normalize();
+        Assert.NotNull(widgets.Widgets);
+        widgets.Widgets!.Add(new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Volume });
+        widgets.Widgets.Add(new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Clock, Seconds = true });
+        Assert.Null(widgets.NewItemsDays);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(widgets);
+        var back = System.Text.Json.JsonSerializer.Deserialize<GardenModel>(json)!;
+        Assert.Equal(GardenKind.Widgets, back.Kind);
+        Assert.Equal(new[] { Huma.Core.Widgets.WidgetKind.Volume, Huma.Core.Widgets.WidgetKind.Clock }, back.Widgets!.Select(w => w.Kind));
+        Assert.True(back.Widgets[1].Seconds);
+        Assert.DoesNotContain("\"Widgets\"", System.Text.Json.JsonSerializer.Serialize(standard)); // other gardens write none
+    }
 }

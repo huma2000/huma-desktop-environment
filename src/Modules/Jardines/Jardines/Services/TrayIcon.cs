@@ -155,6 +155,7 @@ public sealed class TrayIcon : IDisposable
 
         Add(menu, Loc.Get("NewGarden"), () => _manager.CreateGarden(Loc.Get("NewGarden")), shortcut: s.NewGarden);
         Add(menu, Loc.Get("NewPortal"), NewPortal);
+        Add(menu, Loc.Get("NewWidgetGarden"), () => _manager.CreateGarden(Loc.Get("NewWidgetGardenTitle"), GardenKind.Widgets));
         Add(menu, Loc.Get("SetupMenu"), () => Views.SetupWizard.Run(_manager));
         menu.Items.Add(new Separator());
 

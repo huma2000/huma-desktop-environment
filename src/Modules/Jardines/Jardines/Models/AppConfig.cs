@@ -23,6 +23,8 @@ public enum GardenKind
     Standard,
     /// <summary>Live view of a folder anywhere on disk.</summary>
     Portal,
+    /// <summary>HUMA's widgets (the clock, the sound, the processor…) in a garden's frame.</summary>
+    Widgets,
 }
 
 /// <summary>What a standard garden does when its icons don't fit.</summary>
@@ -315,6 +317,10 @@ public sealed class GardenModel
 
     public const int MaxNewItemsDays = 30;
 
+    /// <summary>Widget gardens: their widgets, in order, with their options. Null in other gardens.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<Huma.Core.Widgets.WidgetSettings>? Widgets { get; set; }
+
     /// <summary>
     /// Standard gardens: groups of desktop items, shown one at a time (a single tab shows no tab
     /// strip). Items are parsing names (full paths or ::{CLSID}) in display order. The icons stay on
@@ -384,6 +390,8 @@ public sealed class GardenModel
         ActiveTab = Math.Clamp(ActiveTab, 0, Tabs.Count - 1);
         CornerRadius = Math.Clamp(CornerRadius, 0, MaxCornerRadius);
         if (Kind != GardenKind.Standard) NewItemsDays = null; // only standard gardens hold desktop items
+        if (Kind == GardenKind.Widgets) Widgets ??= new();
+        else Widgets = null;
         if (NewItemsDays is { } days) NewItemsDays = Math.Clamp(days, 1, MaxNewItemsDays);
         Schedule?.Normalize();
         if (Schedule is { IsAlways: true }) Schedule = null;

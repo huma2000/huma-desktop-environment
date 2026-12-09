@@ -211,6 +211,9 @@ public partial class GardenWindow : Window
 
     private bool IsPortal => Model.Kind == GardenKind.Portal;
 
+    /// <summary>A garden of widgets: no desktop icons, no folder.</summary>
+    private bool IsWidgets => Model.Kind == GardenKind.Widgets;
+
     /// <summary>A standard garden that draws its icons itself (the real ones are parked).</summary>
     private bool IsDrawnStandard => Model.Kind == GardenKind.Standard && Model.IconStyle == GardenIconStyle.Drawn;
 
@@ -292,6 +295,12 @@ public partial class GardenWindow : Window
     public void SetEmptyHint(bool empty)
     {
         if (DrawsItemsNow) return; // set by RefreshItems
+        if (IsWidgets)
+        {
+            EmptyHint.Text = Loc.Get("EmptyWidgetGarden");
+            EmptyHint.Visibility = Model.Widgets is { Count: > 0 } ? Visibility.Collapsed : Visibility.Visible;
+            return;
+        }
         EmptyHint.Text = Loc.Get("EmptyGarden");
         EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -692,7 +701,104 @@ public partial class GardenWindow : Window
         TitleBar.ToolTip = TitleToolTip;
         FitTitleText();
         BuildTabStrip();
+        if (IsWidgets) ApplyWidgets();
         _manager.OnAppearanceChanged(this);
+    }
+
+    // ------------------------------------------------------------ widget gardens
+
+    private WrapPanel? _widgetPanel;
+
+    /// <summary>The widgets again: in the garden's text colour, at its widget size.</summary>
+    private void ApplyWidgets()
+    {
+        if (_widgetPanel is null)
+        {
+            _widgetPanel = new WrapPanel { Margin = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+            Body.Children.Add(_widgetPanel);
+        }
+        _widgetPanel.Children.Clear();
+        var fg = _darkText ? Color.FromRgb(0x1B, 0x1B, 0x1B) : Colors.White;
+        var text = FrozenBrush(fg);
+        var hover = FrozenBrush(Color.FromArgb(0x26, fg.R, fg.G, fg.B));
+        // Not fully clear: a layered window lets clicks on fully clear pixels through to the desktop.
+        var resting = FrozenBrush(Color.FromArgb(1, 0, 0, 0));
+        var size = Math.Clamp(Model.IconSize, 32, 96);
+        foreach (var settings in Model.Widgets ?? new())
+        {
+            var widget = Huma.Core.Widgets.Widget.Create(settings, new Huma.Core.Widgets.WidgetLook(text, hover, size, true));
+            widget.Background = resting;
+            widget.Margin = new Thickness(2);
+            widget.Tag = settings;
+            widget.SettingsChanged += () =>
+            {
+                _manager.RequestSave();
+                ApplyWidgets();
+            };
+            widget.MouseEnter += (_, _) => widget.Background = hover;
+            widget.MouseLeave += (_, _) => widget.Background = resting;
+            widget.MouseLeftButtonDown += (_, e) => e.Handled = true;
+            widget.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                widget.Open();
+            };
+            _widgetPanel.Children.Add(widget);
+        }
+        SetEmptyHint(true);
+    }
+
+    private static SolidColorBrush FrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private void ChangeWidgets(Action<List<Huma.Core.Widgets.WidgetSettings>> change)
+    {
+        Model.Widgets ??= new();
+        change(Model.Widgets);
+        _manager.RequestSave();
+        ApplyWidgets();
+    }
+
+    private static Huma.Core.Widgets.Widget? WidgetAt(object source)
+    {
+        for (var d = source as DependencyObject; d is not null; d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            if (d is Huma.Core.Widgets.Widget widget) return widget;
+        return null;
+    }
+
+    /// <summary>A widget's menu in a garden: its options, its place among the others, and removing it.</summary>
+    private void FillWidgetMenu(ContextMenu menu, Huma.Core.Widgets.Widget widget)
+    {
+        var settings = widget.Settings;
+        var list = Model.Widgets ?? new();
+        var at = list.IndexOf(settings);
+        menu.Items.Add(new MenuItem { Header = Huma.Core.Widgets.Widget.KindName(settings.Kind), IsEnabled = false });
+        widget.AddOptions(menu);
+        menu.Items.Add(new Separator());
+        var earlier = Add(menu, Loc.Get("WidgetMoveEarlier"), () => ChangeWidgets(w => { w.RemoveAt(at); w.Insert(at - 1, settings); }));
+        earlier.IsEnabled = at > 0;
+        var later = Add(menu, Loc.Get("WidgetMoveLater"), () => ChangeWidgets(w => { w.RemoveAt(at); w.Insert(at + 1, settings); }));
+        later.IsEnabled = at >= 0 && at < list.Count - 1;
+        Add(menu, Loc.Get("WidgetRemoveFromGarden"), () => ChangeWidgets(w => w.Remove(settings)));
+        menu.Items.Add(new Separator());
+        AddWidgetMenus(menu);
+    }
+
+    /// <summary>Adding widgets, and their size in this garden.</summary>
+    private void AddWidgetMenus(ItemsControl menu)
+    {
+        var add = new MenuItem { Header = Loc.Get("WidgetGardenAdd") };
+        foreach (var kind in Huma.Core.Widgets.Widget.Kinds)
+            Add(add, Huma.Core.Widgets.Widget.KindName(kind), () => ChangeWidgets(w => w.Add(new Huma.Core.Widgets.WidgetSettings { Kind = kind })));
+        menu.Items.Add(add);
+        var size = new MenuItem { Header = Loc.Get("WidgetGardenSize") };
+        foreach (var (key, value) in new[] { ("WidgetSizeSmall", 40), ("WidgetSizeMedium", 64), ("WidgetSizeLarge", 96) })
+            Add(size, Loc.Get(key), () => ChangeWidgets(_ => Model.IconSize = value), Model.IconSize == value);
+        menu.Items.Add(size);
     }
 
     private void ScheduleBlur()
@@ -2545,6 +2651,12 @@ public partial class GardenWindow : Window
         menu.Items.Clear();
         if (e.OriginalSource is DependencyObject source && IsInside(source, TabStrip)) return;
 
+        if (IsWidgets && WidgetAt(e.OriginalSource) is { } widget)
+        {
+            FillWidgetMenu(menu, widget);
+            return;
+        }
+
         if (ItemAt(e.OriginalSource) is { } item)
         {
             if (!ItemsList.SelectedItems.Contains(item)) ItemsList.SelectedItem = item;
@@ -2592,7 +2704,8 @@ public partial class GardenWindow : Window
         var paste = new MenuItem { Header = Loc.Get("PasteStyleMenu"), IsEnabled = GardenStyle.Copied is not null };
         paste.Click += (_, _) => { if (GardenStyle.Copied is { } copied) _manager.PasteStyle(Model, copied); };
         menu.Items.Add(paste);
-        if (!IsPortal)
+        if (IsWidgets) AddWidgetMenus(menu);
+        if (Model.Kind == GardenKind.Standard)
         {
             var style = new MenuItem { Header = Loc.Get("IconStyleMenu") };
             foreach (var (key, value) in GardenOptions.IconStyles)
@@ -2628,7 +2741,7 @@ public partial class GardenWindow : Window
             browsing.Items.Add(returnHome);
             menu.Items.Add(browsing);
         }
-        else
+        else if (!IsWidgets)
         {
             var overflow = new MenuItem { Header = Loc.Get("OverflowMenu"), IsEnabled = !Model.Locked && !IsDrawnStandard };
             Add(overflow, Loc.Get("OverflowGrow"), () => _manager.SetOverflow(Model, GardenOverflow.Grow),
@@ -2886,8 +2999,8 @@ public partial class GardenWindow : Window
 
     private void Delete()
     {
-        var detail = IsPortal
-            ? Loc.Get("DeleteDetailPortal")
+        var detail = IsPortal ? Loc.Get("DeleteDetailPortal")
+            : IsWidgets ? Loc.Get("DeleteDetailWidgets")
             : Loc.Get("DeleteDetailGarden");
         if (MessageBox.Show(Loc.Format("ConfirmDelete", Model.Title, detail), "Jardines",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)

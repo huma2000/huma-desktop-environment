@@ -7,6 +7,18 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="NewGarden" xml:space="preserve"><value>New garden</value></data>
   <data name="NewPortal" xml:space="preserve"><value>New folder portal…</value></data>
+  <data name="NewWidgetGarden" xml:space="preserve"><value>New widget garden</value></data>
+  <data name="NewWidgetGardenTitle" xml:space="preserve"><value>Widgets</value></data>
+  <data name="EmptyWidgetGarden" xml:space="preserve"><value>Right-click to add widgets: the clock, the sound, the network, the processor…</value></data>
+  <data name="WidgetGardenAdd" xml:space="preserve"><value>Add a widget</value></data>
+  <data name="WidgetGardenSize" xml:space="preserve"><value>Widget size</value></data>
+  <data name="WidgetSizeSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="WidgetSizeMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="WidgetSizeLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="WidgetMoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="WidgetMoveLater" xml:space="preserve"><value>Move later</value></data>
+  <data name="WidgetRemoveFromGarden" xml:space="preserve"><value>Remove from the garden</value></data>
+  <data name="DeleteDetailWidgets" xml:space="preserve"><value>Its widgets go with it.</value></data>
   <data name="ChoosePortalFolder" xml:space="preserve"><value>Choose a folder to show in a portal garden</value></data>
   <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Turn off desktop "Auto arrange icons" (needed for gardens)</value></data>
   <data name="ShowGardens" xml:space="preserve"><value>Show gardens and icons</value></data>

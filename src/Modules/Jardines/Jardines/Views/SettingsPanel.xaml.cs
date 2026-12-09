@@ -144,6 +144,7 @@ public partial class SettingsPanel : UserControl
 
         NewGardenButton.Content = Loc.Get("NewGarden");
         NewPortalButton.Content = Loc.Get("NewPortal");
+        NewWidgetGardenButton.Content = Loc.Get("NewWidgetGarden");
         L_Title.Text = Loc.Get("GardenTitleLabel");
         L_Folder.Text = Loc.Get("PortalFolder");
         OpenFolderButton.Content = Loc.Get("OpenFolder");
@@ -716,8 +717,9 @@ public partial class SettingsPanel : UserControl
         DockRollBox.IsChecked = g.RollUpWhenDocked;
         LockedBox.IsChecked = g.Locked;
 
+        // Desktop icons' rows: standard gardens only (portals show a folder, widget gardens widgets).
         foreach (var row in new FrameworkElement[] { IconStyleRow, T_IconStyleHint, OverflowRow, RulesRow, SortRow, TabsSection })
-            row.Visibility = portal ? Visibility.Collapsed : Visibility.Visible;
+            row.Visibility = g.Kind == GardenKind.Standard ? Visibility.Visible : Visibility.Collapsed;
         Fill(PageBox, Enumerable.Range(0, _manager.Config.Pages.Count).Select(i => (_manager.PageName(i), (object)i)));
         Select(PageBox, g.Page);
         var ruleCount = _manager.Config.Rules.Count(r => r.Garden == g.Id);
@@ -1209,6 +1211,9 @@ public partial class SettingsPanel : UserControl
 
     private void OnNewGarden(object sender, RoutedEventArgs e) =>
         RefreshGardenList(_manager.CreateGarden(Loc.Get("NewGarden")));
+
+    private void OnNewWidgetGarden(object sender, RoutedEventArgs e) =>
+        RefreshGardenList(_manager.CreateGarden(Loc.Get("NewWidgetGardenTitle"), GardenKind.Widgets));
 
     private void OnNewPortal(object sender, RoutedEventArgs e)
     {

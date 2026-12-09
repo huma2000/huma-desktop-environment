@@ -7,6 +7,18 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="NewGarden" xml:space="preserve"><value>Nuevo jardín</value></data>
   <data name="NewPortal" xml:space="preserve"><value>Nuevo portal de carpeta…</value></data>
+  <data name="NewWidgetGarden" xml:space="preserve"><value>Nuevo jardín de widgets</value></data>
+  <data name="NewWidgetGardenTitle" xml:space="preserve"><value>Widgets</value></data>
+  <data name="EmptyWidgetGarden" xml:space="preserve"><value>Haz clic con el botón derecho para añadir widgets: el reloj, el sonido, la red, el procesador…</value></data>
+  <data name="WidgetGardenAdd" xml:space="preserve"><value>Añadir un widget</value></data>
+  <data name="WidgetGardenSize" xml:space="preserve"><value>Tamaño de los widgets</value></data>
+  <data name="WidgetSizeSmall" xml:space="preserve"><value>Pequeño</value></data>
+  <data name="WidgetSizeMedium" xml:space="preserve"><value>Mediano</value></data>
+  <data name="WidgetSizeLarge" xml:space="preserve"><value>Grande</value></data>
+  <data name="WidgetMoveEarlier" xml:space="preserve"><value>Mover antes</value></data>
+  <data name="WidgetMoveLater" xml:space="preserve"><value>Mover después</value></data>
+  <data name="WidgetRemoveFromGarden" xml:space="preserve"><value>Quitar del jardín</value></data>
+  <data name="DeleteDetailWidgets" xml:space="preserve"><value>Sus widgets se van con él.</value></data>
   <data name="ChoosePortalFolder" xml:space="preserve"><value>Elige una carpeta para mostrarla en un jardín portal</value></data>
   <data name="FixAutoArrange" xml:space="preserve"><value>⚠ Desactivar «Organizar iconos automáticamente» del escritorio (necesario para los jardines)</value></data>
   <data name="ShowGardens" xml:space="preserve"><value>Mostrar jardines e iconos</value></data>

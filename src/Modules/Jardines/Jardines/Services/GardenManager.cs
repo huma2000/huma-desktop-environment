@@ -471,6 +471,11 @@ public sealed partial class GardenManager
         _display = DisplaySetup.Current();
         // New gardens appear on the monitor you're working on, cascaded.
         var f = AddGardenModel(title, kind, portalPath, _display.AtCursor(), slot: Config.Gardens.Count % 8);
+        if (kind == GardenKind.Widgets)
+        {
+            f.IconSize = 64; // the widgets' size: medium
+            f.Widgets = new() { new Huma.Core.Widgets.WidgetSettings { Kind = Huma.Core.Widgets.WidgetKind.Clock } };
+        }
         OpenView(f);
         _pushSoon.Add(f.Id);
         RequestSave();
