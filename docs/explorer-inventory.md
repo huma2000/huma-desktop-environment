@@ -95,7 +95,7 @@ is (`WM_COPYDATA` 3), in two halves: its top-left corner, then its width and hei
 
 ## Not HUMA's, but missed without Explorer
 
-The taskbar and Start (docks and HUMA's Start menu, v0.21 to v0.29), the notification area
+The taskbar and Start (docks and HUMA's Start menu, v0.21 to v0.26), the notification area
 (v0.23), `Win+X`, `Win+D` and the other shell shortcuts, the desktop, File Explorer windows, and
 Windows' modern Alt+Tab (the older one from `win32k` takes its place).
 

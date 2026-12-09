@@ -196,7 +196,7 @@ public sealed class DockTab
 }
 
 /// <summary>
-/// What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.29).
+/// What an item is. Start: the start button (Windows' Start for now; HUMA's own in v0.26).
 /// Search, TaskView, Widgets, ShowDesktop: the taskbar's buttons of those names. NotificationArea:
 /// programs' icons (the system tray). Widget: one of HUMA's widgets (the clock, the volume…).
 /// </summary>
