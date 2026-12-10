@@ -2,7 +2,10 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using Radial.Services;
 
 namespace Radial.Views;
@@ -15,9 +18,18 @@ namespace Radial.Views;
 internal sealed class RadialWindow : Window
 {
     private const int WM_HOTKEY = 0x0312, EscapeId = 0x5245;
+
+    /// <summary>How far past the window the backdrop is taken (pixels), so the blur doesn't fade at the window's edge.</summary>
+    private const int BackdropPad = 32;
+
     private readonly RadialController _menu;
     private readonly Face _face;
+    private readonly Canvas _behind = new() { IsHitTestVisible = false };
+    private readonly Image _backdrop = new() { Stretch = Stretch.Fill };
     private IntPtr _hwnd;
+    private double _scale = 1;
+    private NativeMethods.POINT _taken;
+    private string _shape = "";
 
     public RadialWindow(RadialController menu)
     {
@@ -32,7 +44,9 @@ internal sealed class RadialWindow : Window
         Topmost = true;
         Left = Top = -10000; // placed in pixels once it has a handle
         Width = Height = 1;
-        Content = _face = new Face(menu);
+        _face = new Face(menu);
+        _behind.Children.Add(_backdrop);
+        Content = new Grid { Children = { _behind, _face } };
         SourceInitialized += (_, _) =>
         {
             _hwnd = new WindowInteropHelper(this).Handle;
@@ -51,11 +65,88 @@ internal sealed class RadialWindow : Window
     public void ShowAt(NativeMethods.POINT center, double scale)
     {
         var radius = (int)Math.Ceiling((_menu.OuterRadius + 4) * scale);
-        if (!IsVisible) Show();
+        _scale = scale;
+        if (!IsVisible)
+        {
+            if (_menu.Settings.Blur) TakeBackdrop(center, radius);
+            Show();
+        }
         SetWindowPos(_hwnd, new IntPtr(-1), center.X - radius, center.Y - radius, radius * 2, radius * 2, 0x0010 | 0x0040); // TOPMOST; NOACTIVATE SHOWWINDOW
+        if (_backdrop.Source is not null)
+        {
+            // Where the picture was taken, from this window's corner (the same place unless moved since).
+            Canvas.SetLeft(_backdrop, (_taken.X - BackdropPad - (center.X - radius)) / scale);
+            Canvas.SetTop(_backdrop, (_taken.Y - BackdropPad - (center.Y - radius)) / scale);
+        }
+        _shape = "";
+        Shape();
     }
 
-    public void Refresh() => _face.InvalidateVisual();
+    public void Refresh()
+    {
+        _face.InvalidateVisual();
+        Shape();
+    }
+
+    /// <summary>
+    /// The blur behind the rings, drawn by HUMA: what's on the screen where the menu opens is taken
+    /// once, before it shows, blurred, and shown only inside the rings. (Windows' own blur behind a
+    /// window fills the window's whole square, whatever its shape.) A picture, so what moves behind
+    /// the menu while it's open stays as it was.
+    /// </summary>
+    private void TakeBackdrop(NativeMethods.POINT center, int radius)
+    {
+        var side = (radius + BackdropPad) * 2;
+        var (x, y) = (center.X - radius - BackdropPad, center.Y - radius - BackdropPad);
+        var screen = GetDC(IntPtr.Zero);
+        var dc = CreateCompatibleDC(screen);
+        var bitmap = CreateCompatibleBitmap(screen, side, side);
+        try
+        {
+            var old = SelectObject(dc, bitmap);
+            BitBlt(dc, 0, 0, side, side, screen, x, y, 0x00CC0020 | 0x40000000); // SRCCOPY | CAPTUREBLT: see-through windows too
+            SelectObject(dc, old);
+            var source = Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            source.Freeze();
+            _backdrop.Source = source;
+            _backdrop.Width = _backdrop.Height = side / _scale;
+            _backdrop.Effect = new BlurEffect { Radius = 18, KernelType = KernelType.Gaussian, RenderingBias = RenderingBias.Performance };
+            _taken = new NativeMethods.POINT { X = x + BackdropPad, Y = y + BackdropPad };
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Taking what's behind the radial menu failed", ex);
+            _backdrop.Source = null;
+        }
+        finally
+        {
+            DeleteObject(bitmap);
+            DeleteDC(dc);
+            ReleaseDC(IntPtr.Zero, screen);
+        }
+    }
+
+    /// <summary>The backdrop cut to the rings shown; made again only when rings open or close.</summary>
+    private void Shape()
+    {
+        if (_backdrop.Source is null) return;
+        var key = string.Join(";", _menu.Rings.Select(r => FormattableString.Invariant($"{r.Arc.Start:0.##}/{r.Arc.Sweep:0.##}/{r.Arc.Count}")));
+        if (key == _shape) return;
+        _shape = key;
+        var middle = (_menu.OuterRadius + 4) * _scale;
+        var center = new Point(Math.Ceiling(middle) / _scale, Math.Ceiling(middle) / _scale);
+        var r0 = _menu.CenterRadius;
+        var w = _menu.RingWidth;
+        var shape = new GeometryGroup { FillRule = FillRule.Nonzero };
+        shape.Children.Add(new EllipseGeometry(center, r0, r0));
+        for (var ring = 0; ring < _menu.Rings.Count; ring++)
+        {
+            var arc = _menu.Rings[ring].Arc;
+            shape.Children.Add(Face.Sector(center, r0 + ring * w, r0 + (ring + 1) * w, arc.Start, arc.Sweep * arc.Count));
+        }
+        shape.Freeze();
+        _behind.Clip = shape;
+    }
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -168,7 +259,7 @@ internal sealed class RadialWindow : Window
         }
 
         /// <summary>A ring slice from <paramref name="start"/>, <paramref name="sweep"/> degrees clockwise.</summary>
-        private static Geometry Sector(Point center, double inner, double outer, double start, double sweep)
+        internal static Geometry Sector(Point center, double inner, double outer, double start, double sweep)
         {
             if (sweep >= 359.9)
             {
@@ -213,4 +304,12 @@ internal sealed class RadialWindow : Window
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+    [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int width, int height);
+    [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr gdiObject);
+    [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, uint rop);
+    [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr dc);
+    [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr gdiObject);
 }

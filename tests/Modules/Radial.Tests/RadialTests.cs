@@ -280,3 +280,80 @@ public class RadialClickAndDesktopsTests
         Assert.Contains(WindowActions.All, a => a.Id == WindowActions.Prefix + "desktopprevious");
     }
 }
+
+/// <summary>Mouse gestures: quick, clear shapes only.</summary>
+public class GestureTests
+{
+    private static GestureRecognizer Watching(RadialGesture gesture) => new() { Watching = gesture };
+
+    /// <summary>A circle of <paramref name="radius"/> drawn in <paramref name="ms"/>, from straight up, <paramref name="turns"/> times round.</summary>
+    private static bool DrawCircle(GestureRecognizer g, double radius, int ms, double turns = 1.05, bool clockwise = true, double squash = 1)
+    {
+        var steps = 40;
+        var found = false;
+        for (var i = 0; i <= steps; i++)
+        {
+            var a = 2 * Math.PI * turns * i / steps * (clockwise ? 1 : -1);
+            found |= g.Add(500 + radius * Math.Sin(a), 500 - radius * Math.Cos(a) * squash, 10_000 + ms * i / steps);
+        }
+        return found;
+    }
+
+    [Theory]
+    [InlineData(40, 500, true)]
+    [InlineData(120, 700, false)]
+    public void A_quick_circle_either_way_round_opens_it(double radius, int ms, bool clockwise) =>
+        Assert.True(DrawCircle(Watching(RadialGesture.Circle), radius, ms, clockwise: clockwise));
+
+    [Fact]
+    public void A_slow_or_tiny_or_half_circle_or_a_flat_loop_doesnt()
+    {
+        Assert.False(DrawCircle(Watching(RadialGesture.Circle), 60, 3000));
+        Assert.False(DrawCircle(Watching(RadialGesture.Circle), 12, 400));
+        Assert.False(DrawCircle(Watching(RadialGesture.Circle), 60, 400, turns: 0.5));
+        Assert.False(DrawCircle(Watching(RadialGesture.Circle), 100, 500, squash: 0.2));
+    }
+
+    [Fact]
+    public void Ordinary_pointing_never_adds_up_to_a_gesture()
+    {
+        var circle = Watching(RadialGesture.Circle);
+        var shake = Watching(RadialGesture.Shake);
+        var found = false;
+        var t = 0L;
+        // Straight moves, a corner, back across the screen: what pointing looks like.
+        foreach (var (x, y) in new[] { (0, 0), (300, 0), (300, 200), (0, 200), (100, 50), (800, 600) })
+            for (var i = 0; i < 20; i++)
+            {
+                t += 15;
+                found |= circle.Add(x + i * 5, y + i * 3, t) | shake.Add(x + i * 5, y + i * 3, t);
+            }
+        Assert.False(found);
+    }
+
+    [Fact]
+    public void A_quick_shake_opens_it_but_a_slow_one_or_an_up_and_down_doesnt()
+    {
+        bool Shake(int strokeMs, bool vertical, int width = 80)
+        {
+            var g = Watching(RadialGesture.Shake);
+            var found = false;
+            var t = 0L;
+            for (var stroke = 0; stroke < 6; stroke++)
+                for (var i = 1; i <= 5; i++)
+                {
+                    t += strokeMs / 5;
+                    var along = (stroke % 2 == 0 ? i : 5 - i) * width / 5.0;
+                    found |= vertical ? g.Add(400, 300 + along, t) : g.Add(400 + along, 300, t);
+                }
+            return found;
+        }
+        Assert.True(Shake(90, vertical: false));
+        Assert.False(Shake(400, vertical: false));
+        Assert.False(Shake(90, vertical: true));
+        Assert.False(Shake(90, vertical: false, width: 15));
+    }
+
+    [Fact]
+    public void Nothing_is_watched_when_no_gesture_is_chosen() => Assert.False(DrawCircle(Watching(RadialGesture.None), 60, 500));
+}

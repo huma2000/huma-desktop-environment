@@ -374,6 +374,9 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    everywhere** (v0.29), which ties the modules together.
 6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
    **without Explorer at all**.
+7. **Window groups** (v0.32): windows of any programs as tabs of one window, like Stardock's
+   Groupy 2. It builds on the experimental tabs on other programs' windows (the Haiku theme) and the
+   window tracker, and is a module of its own, so it can be left off.
 
 ### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
 - [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
@@ -608,7 +611,10 @@ recommendations.
   - Its own low-level mouse hook, on its own thread. A quick click (shorter than the hold time,
     without moving) is given back to the program under the pointer, tagged so the hook lets it
     through; other injected input (pens, tablets, remote desktop) counts as any input
-  - [ ] Opening by a mouse gesture (a drawn shape): later
+  - [x] Opening by a mouse gesture, no button held: a quick circle (either way round) or a quick
+    shake. Strict on purpose: a circle has to turn a whole way round in under a second, be round
+    enough and come back near its start; a shake needs four quick level strokes, so ordinary
+    pointing never opens it
 - [x] Slices with icons and names; a center action (closes the menu unless chosen); nested rings
   for submenus, each outside its slice; when the rings run out (a setting, 1 to 4), a submenu takes
   the first ring's place and the middle goes back; flick to choose without waiting for the menu to
@@ -622,7 +628,11 @@ recommendations.
   files, folders and programs in, drag slices to move them (onto a submenu: into it), or use the
   buttons
 - [x] Looks: size, ring count, opacity, icon size, names on or off, theme colors
-  - [ ] Blur behind the rings: Windows only blurs behind whole (rectangular) windows; not done
+  - [x] Blur behind the rings (a setting, off at first), drawn by HUMA: what's on the screen there
+    is taken once as the menu opens, blurred, and shown only inside the rings (cut again only when
+    rings open or close). Windows' own blur behind a window was tried and fills the window's whole
+    square, whatever shape the window is given. Being a picture, what moves behind the open menu
+    stays still. Shows best with the opacity lowered
 - [x] **Per program:** a menu for the program whose window is in front (by program file name),
   with a fallback menu for every other program
 - [x] Recent and frequent slices (actions run from the menu, counted in its settings), a clipboard
@@ -638,7 +648,7 @@ recommendations.
 - [x] A **virtual desktops widget** (for docks, gardens and the desktop): a box per desktop, the
   wheel to go next or previous, a flyout to switch by name, make a new desktop, close the one in use
   or open Task View
-- [ ] Limitation to note: it can't send keys to programs running as administrator unless HUMA gets
+- [x] Limitation noted (stays until v1.0): it can't send keys to programs running as administrator unless HUMA gets
   `uiAccess`, which needs a signed program (v1.0). The settings page says so
 ### v0.29: the Command Palette everywhere
 - [ ] The extension (v0.18) grows to cover every module: run any action, open a dock tab, a radial
@@ -663,6 +673,28 @@ recommendations.
   display and session events (Start is covered by v0.26)
 - [ ] A decision, from what the study finds: a supported "HUMA as shell" mode, or staying beside
   Explorer
+
+### v0.32: window groups (like Stardock Groupy 2)
+A new module, *Window groups*, off until turned on: windows of different programs gathered into
+one, with a tab for each.
+- [ ] **Grouping:** drag a window by its title bar onto another's to group them (a hint shows where
+  it will go, and a key can be held to drag without grouping); drag a tab out to take it out, or
+  onto another group to move it there. A group moves, resizes, minimizes and maximizes as one; only
+  the tab in front is shown, the others hidden behind it at the same place
+- [ ] **Tabs:** on the title bar (built on the Haiku-style tabs of the theme module) or in a strip
+  above the window; the program's icon and the window's title; close, middle-click to close,
+  reorder by dragging, a menu (ungroup, close the others, rename the group)
+- [ ] **Rules:** group a program's new windows automatically (with each other, or into a chosen
+  group), programs never grouped, and a delay before a new window joins
+- [ ] **Keys:** next and previous tab (Ctrl+Win+PgUp/PgDn by default), ungroup the window in
+  front; also offered as actions (docks, radial menu, Start, the Command Palette)
+- [ ] **Saved groups:** a group remembered by its programs and opened again together (each program
+  started, its window joined when it appears); groups restored after HUMA restarts
+- [ ] **Docks and Alt+Tab:** a dock shows a group as one button with its windows listed; Windows'
+  Alt+Tab still shows each window (Windows offers no way to change it)
+- [ ] Limits to find out and note: programs that draw their own title bars (browsers, Office,
+  modern apps) and those run as administrator (until `uiAccess`, v1.0); windows that refuse to be
+  moved or resized; several screens with different scaling
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

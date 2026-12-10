@@ -27,6 +27,10 @@
   <data name="RadialHotkeyNone" xml:space="preserve"><value>None</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open the menu at the pointer; Backspace leaves none.</value></data>
   <data name="RadialHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>
+  <data name="RadialGestureLabel" xml:space="preserve"><value>Gesture</value></data>
+  <data name="RadialGestureCircle" xml:space="preserve"><value>A quick circle</value></data>
+  <data name="RadialGestureShake" xml:space="preserve"><value>A quick shake</value></data>
+  <data name="RadialGestureHint" xml:space="preserve"><value>Moving the mouse that way, no button held, opens the menu where the pointer is. It has to be quick and clear, so ordinary moves don't open it.</value></data>
   <data name="RadialAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there.</value></data>
   <data name="RadialLooksHeading" xml:space="preserve"><value>Looks</value></data>
   <data name="RadialSizeLabel" xml:space="preserve"><value>Size</value></data>
@@ -35,6 +39,8 @@
   <data name="RadialIconLabel" xml:space="preserve"><value>Icon size</value></data>
   <data name="RadialOpacityLabel" xml:space="preserve"><value>Opacity</value></data>
   <data name="RadialLabels" xml:space="preserve"><value>Show names under the icons</value></data>
+  <data name="RadialBlur" xml:space="preserve"><value>Blur what's behind the rings</value></data>
+  <data name="RadialBlurHint" xml:space="preserve"><value>What's behind is taken as the menu opens, so it stays still while the menu is open. Shows best with the opacity lowered (around 60–75%).</value></data>
   <data name="RadialMenusHeading" xml:space="preserve"><value>Menus</value></data>
   <data name="RadialMenusHint" xml:space="preserve"><value>One menu for every program, and menus of their own for particular programs: the menu shown is the one for the program whose window is in front.</value></data>
   <data name="RadialMenuLabel" xml:space="preserve"><value>Menu</value></data>

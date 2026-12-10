@@ -57,6 +57,9 @@ internal sealed class RadialMouseHook : IDisposable
     private volatile RadialClick _click;
     private volatile int _clickKeys;
 
+    // Hook thread only (set through Configure before it matters).
+    private readonly GestureRecognizer _gesture = new();
+
     // Hook thread only.
     private bool _pending;
     private POINT _start;
@@ -75,8 +78,13 @@ internal sealed class RadialMouseHook : IDisposable
     }
 
     /// <summary>The button held to open the menu and for how long; the button clicked with keys held.</summary>
-    public void Configure(RadialButton button, int holdMs, RadialClick click, string clickKeys)
+    public void Configure(RadialButton button, int holdMs, RadialClick click, string clickKeys, RadialGesture gesture)
     {
+        lock (_gesture)
+        {
+            _gesture.Watching = gesture;
+            _gesture.Reset();
+        }
         _button = button;
         _holdMs = holdMs;
         _clickKeys = KeysOf(clickKeys);
@@ -187,6 +195,13 @@ internal sealed class RadialMouseHook : IDisposable
         {
             if (_pending && !_moved && Far(info.pt)) _moved = true;
             if (_pending || _open) QueueMove(info.pt);
+            else if (_gesture.Watching != RadialGesture.None && !IsKeyDown(0x01) && !IsKeyDown(0x02) && !IsKeyDown(0x04))
+            {
+                // A gesture is only the pointer's path with no button down: a drag is never one.
+                bool found;
+                lock (_gesture) found = _gesture.Add(info.pt.X, info.pt.Y, info.time);
+                if (found) Post(() => _listener.ClickOpened(info.pt));
+            }
             return false;
         }
         if (ButtonOf(msg, info) is not { } press) return false;

@@ -158,13 +158,13 @@ choose how, so turning the module on changes nothing.
 
 | Feature | How to use it |
 |---|---|
-| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. Near a screen edge the menu moves in, pointer and all. |
+| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **mouse gesture** with no button held (a quick circle, or a quick shake; strict, so ordinary pointing never opens it), or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. Near a screen edge the menu moves in, pointer and all. |
 | **Choosing** | Keep holding, move towards a slice and let go; a quick **flick** works before the menu has even drawn. Or let go in the middle and click. Esc, a right click or a click elsewhere closes it. The menu never takes the focus, so the keys a slice presses land in the window it opened over. |
 | **Rings** | A slice with a triangle opens its own ring outside it. When the rings run out (*Rings open at once*, 1 to 4), a submenu takes the first ring's place and the middle goes back. The middle runs an action of your choice, or closes the menu. |
 | **Menus per program** | One menu for every program, and menus of their own for particular programs (by file name, such as `notepad.exe`): the one shown is for the program whose window is in front. |
 | **Editing** | Settings → *Radial menu*: drag files, folders and programs onto the tree to add them, drag slices to move them (onto a submenu: into it), or use *Add action…* (open, run, keys, any module's command), *Add submenu…*, *Add ▾* for the built-in slices, *Edit…*, *Remove*, *Up*, *Down*. The first slice is at the top, the rest go clockwise. *Import menus…* / *Export menus…* share them as `.humaradial` files. |
 | **Built-in slices** | *Recent* and *Frequent* (actions run from the menu), *Clipboard* (the last 10 texts copied: choosing one pastes it; kept in memory only, never on disk, and what password managers mark as private is skipped), *Window* (minimize, maximize, close, always on top, next screen, snap left or right, next or previous virtual desktop; also commands any action can run), *Move to desktop* (each other virtual desktop, or a new one: the window the menu opened over goes there, and you with it). |
-| **Looks** | Size, rings, icon size, opacity, names under the icons; colors from HUMA's theme. |
+| **Looks** | Size, rings, icon size, opacity, names under the icons, **blur** behind the rings (best with the opacity lowered); colors from HUMA's theme. |
 | **Limits** | Over programs running as administrator Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there (that needs a signed HUMA, v1.0). Windows only moves a program's own windows between virtual desktops, so HUMA takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
 
 Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
@@ -362,6 +362,7 @@ src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.
   Models/RadialSettings.cs   button, shortcut, looks, menus per program, slices, usage (radial.json)
   Services/RadialController.cs opening, which slice is under the pointer, rings, running the choice
   Services/RadialMouseHook.cs  the held button, everywhere: a quick click given back, clicks while open
+  Services/GestureRecognizer.cs a circle or a shake from the pointer's path (no interface)
   Services/RadialGeometry.cs where the slices are: angles and rings (no interface)
   Services/Slices.cs         a menu's slices, and what the built-in ones hold now
   Services/ClipboardRing.cs  the last texts copied, in memory only

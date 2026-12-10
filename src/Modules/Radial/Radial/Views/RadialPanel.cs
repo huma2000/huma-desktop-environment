@@ -61,6 +61,12 @@ internal sealed class RadialPanel : ScrollViewer
         clickButton.Margin = new Thickness(8, 0, 0, 0);
         _panel.Children.Add(Row("RadialClickLabel", new StackPanel { Orientation = Orientation.Horizontal, Children = { keys, new TextBlock { Text = "+", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, clickButton } }));
         Hint("RadialClickHint");
+        _panel.Children.Add(Row("RadialGestureLabel", Choice(new[]
+        {
+            (Loc.Get("RadialButtonNone"), (object)RadialGesture.None), (Loc.Get("RadialGestureCircle"), RadialGesture.Circle),
+            (Loc.Get("RadialGestureShake"), RadialGesture.Shake),
+        }, s.Gesture, v => s.Gesture = (RadialGesture)v!)));
+        Hint("RadialGestureHint");
         _panel.Children.Add(Row("RadialHotkeyLabel", HotkeyBox()));
         _panel.Children.Add(_hotkeyNote);
         ShowHotkeyNote();
@@ -73,6 +79,8 @@ internal sealed class RadialPanel : ScrollViewer
         _panel.Children.Add(Row("RadialIconLabel", Slider(s.IconSize, 16, 48, 2, "", v => s.IconSize = (int)v)));
         _panel.Children.Add(Row("RadialOpacityLabel", Slider(s.Opacity, 40, 100, 2, "%", v => s.Opacity = (int)v)));
         Check("RadialLabels", s.Labels, on => s.Labels = on);
+        Check("RadialBlur", s.Blur, on => s.Blur = on);
+        Hint("RadialBlurHint");
 
         Heading("RadialMenusHeading");
         Hint("RadialMenusHint");

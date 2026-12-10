@@ -27,6 +27,10 @@
   <data name="RadialHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Haz clic en el cuadro y pulsa las teclas (con Ctrl, Alt o Win) que abren el menú en el puntero; Retroceso no deja ninguno.</value></data>
   <data name="RadialHotkeyTaken" xml:space="preserve"><value>Otro programa ya usa este atajo: elige otro.</value></data>
+  <data name="RadialGestureLabel" xml:space="preserve"><value>Gesto</value></data>
+  <data name="RadialGestureCircle" xml:space="preserve"><value>Un círculo rápido</value></data>
+  <data name="RadialGestureShake" xml:space="preserve"><value>Una sacudida rápida</value></data>
+  <data name="RadialGestureHint" xml:space="preserve"><value>Mover el ratón así, sin pulsar ningún botón, abre el menú donde está el puntero. Tiene que ser rápido y claro, para que los movimientos normales no lo abran.</value></data>
   <data name="RadialAdminHint" xml:space="preserve"><value>Sobre programas que se ejecutan como administrador, Windows no deja que HUMA vea el ratón ni envíe teclas, así que el menú no se abre ahí.</value></data>
   <data name="RadialLooksHeading" xml:space="preserve"><value>Aspecto</value></data>
   <data name="RadialSizeLabel" xml:space="preserve"><value>Tamaño</value></data>
@@ -35,6 +39,8 @@
   <data name="RadialIconLabel" xml:space="preserve"><value>Tamaño de los iconos</value></data>
   <data name="RadialOpacityLabel" xml:space="preserve"><value>Opacidad</value></data>
   <data name="RadialLabels" xml:space="preserve"><value>Mostrar los nombres bajo los iconos</value></data>
+  <data name="RadialBlur" xml:space="preserve"><value>Desenfocar lo que hay detrás de los anillos</value></data>
+  <data name="RadialBlurHint" xml:space="preserve"><value>Lo que hay detrás se toma al abrirse el menú, así que no se mueve mientras está abierto. Se aprecia mejor bajando la opacidad (entre 60 y 75 %).</value></data>
   <data name="RadialMenusHeading" xml:space="preserve"><value>Menús</value></data>
   <data name="RadialMenusHint" xml:space="preserve"><value>Un menú para todos los programas, y menús propios para programas concretos: se muestra el del programa cuya ventana está delante.</value></data>
   <data name="RadialMenuLabel" xml:space="preserve"><value>Menú</value></data>

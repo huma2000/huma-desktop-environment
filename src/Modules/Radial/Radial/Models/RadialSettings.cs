@@ -25,6 +25,16 @@ public enum RadialClick
     X2,
 }
 
+/// <summary>A mouse gesture that opens the radial menu: the pointer moved in a shape, no button held.</summary>
+public enum RadialGesture
+{
+    None,
+    /// <summary>A quick circle, either way round.</summary>
+    Circle,
+    /// <summary>A quick shake from side to side.</summary>
+    Shake,
+}
+
 /// <summary>What a slice is.</summary>
 public enum RadialItemKind
 {
@@ -109,6 +119,12 @@ public sealed class RadialSettings
     /// <summary>The key combinations offered for clicking.</summary>
     public static readonly string[] KeyChoices = { "Ctrl", "Alt", "Shift", "Ctrl+Alt", "Ctrl+Shift", "Alt+Shift", "Win" };
 
+    /// <summary>A mouse gesture (no button held) that opens it at the pointer. None at first.</summary>
+    public RadialGesture Gesture { get; set; }
+
+    /// <summary>The rings blurred behind (what's under them shows through, frosted).</summary>
+    public bool Blur { get; set; }
+
     /// <summary>A shortcut that opens it at the pointer ("Ctrl+Alt+Space"); null: none.</summary>
     public string? Hotkey { get; set; }
 
@@ -151,6 +167,7 @@ public sealed class RadialSettings
         Opacity = Math.Clamp(Opacity, 40, 100);
         if (!Enum.IsDefined(Button)) Button = RadialButton.None;
         if (!Enum.IsDefined(ClickButton)) ClickButton = RadialClick.None;
+        if (!Enum.IsDefined(Gesture)) Gesture = RadialGesture.None;
         if (!KeyChoices.Contains(ClickKeys)) ClickKeys = "Ctrl";
         Menus ??= new();
         Uses ??= new();
