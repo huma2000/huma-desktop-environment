@@ -1246,24 +1246,24 @@ internal sealed class DockWindow : Window
         };
     }
 
-    /// <summary>The gap between an icon and its marks, in device-independent pixels.</summary>
-    private const double MarksGap = 3;
+    /// <summary>How far the marks sit out from the icon, into the item's padding (on the screen's side).</summary>
+    private const double MarksOut = 4;
 
     /// <summary>
-    /// Where marks for open windows go: a strip of their own on the screen's side of the icon, a
-    /// little apart from it so they never cover it. Kept (empty) on items with no window open, so
-    /// all icons stay in line; not there at all on docks that don't show windows.
+    /// Where marks for open windows go: on the screen's side of the icon, in the item's padding, a
+    /// pixel apart from it so they never cover it. They take no room of their own, so every icon
+    /// (and its hover square) stays centred across the dock, with or without marks.
     /// </summary>
     private StackPanel Marks(bool horizontal) => new()
     {
         Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
-        HorizontalAlignment = horizontal ? HorizontalAlignment.Center : HorizontalAlignment.Stretch,
-        VerticalAlignment = horizontal ? VerticalAlignment.Stretch : VerticalAlignment.Center,
-        Height = horizontal ? 5 : double.NaN, Width = horizontal ? double.NaN : 5,
+        HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
+        VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
+        Height = horizontal ? 3 : double.NaN, Width = horizontal ? double.NaN : 3,
         Margin = _dock.Edge switch
         {
-            DockEdge.Bottom => new Thickness(0, MarksGap, 0, 0), DockEdge.Top => new Thickness(0, 0, 0, MarksGap),
-            DockEdge.Left => new Thickness(0, 0, MarksGap, 0), _ => new Thickness(MarksGap, 0, 0, 0),
+            DockEdge.Bottom => new Thickness(0, 0, 0, -MarksOut), DockEdge.Top => new Thickness(0, -MarksOut, 0, 0),
+            DockEdge.Left => new Thickness(-MarksOut, 0, 0, 0), _ => new Thickness(0, 0, -MarksOut, 0),
         },
         Visibility = _dock.RunningWindows == DockWindows.None ? Visibility.Collapsed : Visibility.Visible,
         IsHitTestVisible = false,
@@ -1293,7 +1293,8 @@ internal sealed class DockWindow : Window
         label.FontSize = Theme.Scaled(11);
         label.MaxWidth = _dock.IconSize + 28;
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        label.Margin = new Thickness(0, 2, 0, 0);
+        // Under the icon; on a bottom dock the open-window marks are there too, so a little further down.
+        label.Margin = new Thickness(0, _dock.Edge == DockEdge.Bottom && _dock.RunningWindows != DockWindows.None ? MarksOut + 1 : 2, 0, 0);
         return new StackPanel { Children = { face, label } };
     }
 
@@ -1313,18 +1314,7 @@ internal sealed class DockWindow : Window
         view.BorderBrush = new SolidColorBrush(Theme.Tint(Theme.Color(ThemeColor.Menu), Theme.Darken1));
     }
 
-    private FrameworkElement WithMarks(FrameworkElement icon, StackPanel marks)
-    {
-        var panel = new System.Windows.Controls.DockPanel { LastChildFill = true };
-        System.Windows.Controls.DockPanel.SetDock(marks, _dock.Edge switch
-        {
-            DockEdge.Bottom => System.Windows.Controls.Dock.Bottom, DockEdge.Top => System.Windows.Controls.Dock.Top,
-            DockEdge.Left => System.Windows.Controls.Dock.Left, _ => System.Windows.Controls.Dock.Right,
-        });
-        panel.Children.Add(marks);
-        panel.Children.Add(icon);
-        return panel;
-    }
+    private FrameworkElement WithMarks(FrameworkElement icon, StackPanel marks) => new Grid { Children = { icon, marks } };
 
     /// <summary>A mark per open window (up to three); one long one for an app in front with one window.</summary>
     private void FillMarks(StackPanel marks, RunningGroup? group, bool active, bool horizontal)
@@ -1338,7 +1328,7 @@ internal sealed class DockWindow : Window
             marks.Children.Add(new Border
             {
                 Width = horizontal ? along : 3, Height = horizontal ? 3 : along, CornerRadius = new CornerRadius(1.5),
-                Margin = new Thickness(1), Background = _text,
+                Margin = horizontal ? new Thickness(1, 0, 1, 0) : new Thickness(0, 1, 0, 1), Background = _text,
             });
         }
     }
