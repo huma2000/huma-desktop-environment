@@ -87,6 +87,9 @@ internal sealed partial class FindInGardens : FallbackCommandItem
 {
     private string _query = "";
 
+    /// <summary>When Jardines last didn't answer: asking again waits for its pipe, so not on every keystroke.</summary>
+    private static long _silentSince = long.MinValue / 2;
+
     public FindInGardens()
         : base(new NoOpCommand(), Texts.Get("Title"), "Jardines.Fallback")
     {
@@ -103,7 +106,13 @@ internal sealed partial class FindInGardens : FallbackCommandItem
             return;
         }
         // Called on a worker thread for each keystroke: a quick question to Jardines, then a result or nothing.
+        if (Environment.TickCount64 - _silentSince < 5000)
+        {
+            Clear();
+            return;
+        }
         var found = Jardines.SearchAsync(query, 1, CancellationToken.None).GetAwaiter().GetResult();
+        if (found is null) _silentSince = Environment.TickCount64;
         if (_query != query) return; // typed on meanwhile
         if (found is not { Count: > 0 })
         {

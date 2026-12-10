@@ -7,6 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="RadialPageTitle" xml:space="preserve"><value>Menú radial</value></data>
   <data name="RadialOpenCommand" xml:space="preserve"><value>Abrir el menú radial</value></data>
+  <data name="RadialFindMenu" xml:space="preserve"><value>Abrir el menú radial de {0}</value></data>
   <data name="RadialHeading" xml:space="preserve"><value>Menú radial</value></data>
   <data name="RadialHint" xml:space="preserve"><value>Un anillo de acciones alrededor del puntero. Mantén pulsado el botón y muévete hacia una porción, luego suelta (también vale un gesto rápido), o suelta en el centro y haz clic. Las porciones con un triángulo abren su propio anillo. Esc o un clic en otro sitio lo cierra.</value></data>
   <data name="RadialTry" xml:space="preserve"><value>Abrirlo ahora</value></data>

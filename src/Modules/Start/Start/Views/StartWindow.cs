@@ -165,6 +165,14 @@ internal sealed class StartWindow : Window
     }
 
     /// <summary>Closes it (the menu decides whether it's let go or kept ready).</summary>
+    /// <summary>Types <paramref name="text"/> in the search box (its results show).</summary>
+    public void Type(string text)
+    {
+        _search.Text = text;
+        _search.CaretIndex = text.Length;
+        _search.Focus();
+    }
+
     public void Dismiss()
     {
         if (_closing || !IsVisible) return;
@@ -293,13 +301,18 @@ internal sealed class StartWindow : Window
         _fileDelay.Tag = (query, files);
         _fileDelay.Start();
 
-        var actions = StartList.Find(HumaActions.Commands.Where(c => !c.Id.StartsWith("start.", StringComparison.OrdinalIgnoreCase)), c => c.Title, query);
+        // HUMA's: every module's commands, the settings' sections, docks' tabs and widgets, radial
+        // menus, garden pages, virtual desktops (the same as HUMA's page in the Command Palette).
+        var actions = HumaSearch.Find(query, 40).Where(f => !f.Id.StartsWith("command:start.", StringComparison.OrdinalIgnoreCase)).Take(10).ToList();
         if (actions.Count > 0)
         {
             panel.Children.Add(Heading(Loc.Get("StartActions")));
             var list = new StackPanel();
-            foreach (var (id, title) in actions)
-                list.Children.Add(ResultRow("action", Glyph("\uE945", 20), title, () => HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = id })));
+            foreach (var found in actions)
+            {
+                var item = HumaSearchServer.ToItem(found);
+                list.Children.Add(ResultRow("action", Glyph(item.Glyph, 20), found.Title, found.Run, item.Subtitle));
+            }
             panel.Children.Add(list);
         }
         if (apps.Count == 0 && settings.Count == 0 && actions.Count == 0) panel.Children.Add(Note(Loc.Format("StartNothingFound", query)));

@@ -113,6 +113,11 @@ public sealed class JardinesModule : IHumaModule
             var key = "Hotkey" + name;
             HumaActions.Register(CommandPrefix + name, () => Loc.Get(key), Hotkeys.ActionFor(_manager, name));
         }
+        // The desktop's other pages, for HUMA's searches (Start, the Command Palette).
+        var pages = _manager;
+        HumaSearch.AddSource("jardines", () => Enumerable.Range(0, pages.Config.Pages.Count)
+            .Where(i => i != pages.Config.CurrentPage)
+            .Select(i => new HumaFind($"page:{i}", Loc.Format("JardinesFindPage", pages.PageName(i)), "", "", "page", () => pages.SetPage(i))));
         PeekTaskbarButton.Apply(_manager);
         _manager.PageChanged += () => Views.PageIndicator.Show(_manager);
 
@@ -158,6 +163,7 @@ public sealed class JardinesModule : IHumaModule
         InstanceControl.StopListening();
         Hotkeys.Shutdown();
         HumaActions.Unregister(CommandPrefix);
+        HumaSearch.RemoveSource("jardines");
         PeekTaskbarButton.Remove();
         _hook?.Dispose();
         _keys?.Dispose();

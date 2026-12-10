@@ -25,13 +25,25 @@ internal static class Texts
         ["NoResults"] = "Nothing in your gardens matches",
         ["NotRunning"] = "Jardines isn't running",
         ["StartJardines"] = "Start Jardines",
+        ["HumaTitle"] = "HUMA",
+        ["HumaSubtitle"] = "Actions, settings, docks, widgets, radial menus and desktops",
+        ["HumaPlaceholder"] = "Type to find something HUMA can do",
+        ["HumaNoResults"] = "Nothing in HUMA matches",
+        ["HumaFallback"] = "HUMA",
+        ["HumaRun"] = "Run",
+        ["HumaNotRunning"] = "HUMA isn't running",
+        ["HumaStart"] = "Start HUMA",
     };
 
     private static Dictionary<string, string>? _fromJardines;
 
     public static void Use(Dictionary<string, string>? texts)
     {
-        if (texts is { Count: > 0 }) _fromJardines = texts;
+        if (texts is not { Count: > 0 }) return;
+        // Jardines' words and HUMA's come separately (each from its own pipe): kept together.
+        var all = _fromJardines is null ? new Dictionary<string, string>() : new Dictionary<string, string>(_fromJardines);
+        foreach (var (key, text) in texts) all[key] = text;
+        _fromJardines = all;
     }
 
     public static string Get(string key) =>
@@ -42,6 +54,14 @@ internal static class Texts
     {
         if (_fromJardines is not null) return;
         var hello = await SearchProtocol.AskAsync(new SearchRequest { Op = "hello" }, TimeSpan.FromSeconds(1));
+        Use(hello?.Texts);
+    }
+
+    /// <summary>Asks HUMA for its words (for HUMA's page) once, quietly.</summary>
+    public static async Task LoadHumaAsync()
+    {
+        if (_fromJardines?.ContainsKey("HumaTitle") == true) return;
+        var hello = await Huma.Core.HumaProtocol.AskAsync(new Huma.Core.HumaRequest { Op = "hello" }, TimeSpan.FromSeconds(1));
         Use(hello?.Texts);
     }
 }

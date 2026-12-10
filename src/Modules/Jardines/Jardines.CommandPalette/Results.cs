@@ -59,13 +59,9 @@ internal static class Jardines
     /// <summary>Results for the text; null if Jardines isn't running (or didn't answer).</summary>
     public static async Task<List<SearchHit>?> SearchAsync(string text, int max, CancellationToken cancel)
     {
-        if (!Running) return null;
         var answer = await SearchProtocol.AskAsync(new SearchRequest { Op = "search", Text = text, Max = max }, TimeSpan.FromSeconds(3), cancel);
         return answer?.Ok == true ? answer.Results ?? [] : null;
     }
-
-    /// <summary>Jardines' pipe is there (asking for a pipe that isn't would wait for the whole time-out).</summary>
-    public static bool Running => File.Exists(@"\\.\pipe\" + SearchProtocol.PipeName);
 
     /// <summary>Hands Jardines something to do on screen, letting its window come to the front.</summary>
     public static void Ask(SearchRequest request)

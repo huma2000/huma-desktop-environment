@@ -16,21 +16,19 @@ namespace Jardines.Services;
 public static class PowerToys
 {
     /// <summary>The Command Palette's Windows package (installed with PowerToys).</summary>
-    public const string CommandPalettePackage = "Microsoft.CommandPalette";
+    public const string CommandPalettePackage = CommandPalette.Package;
 
     /// <summary>The Jardines extension's Windows package (see src/Modules/Jardines/Jardines.CommandPalette).</summary>
-    public const string ExtensionPackage = "Jardines.CommandPalette";
+    public const string ExtensionPackage = CommandPalette.ExtensionPackage;
 
     /// <summary>The extension's ID in its package manifest (part of the Command Palette's ID for it).</summary>
-    public const string ExtensionId = "Jardines";
+    public const string ExtensionId = CommandPalette.ExtensionId;
 
     /// <summary>The extension's search page: the command that a link opens with the typed text.</summary>
-    public const string SearchCommandId = "Jardines.Search";
+    public const string SearchCommandId = CommandPalette.GardensPage;
 
     /// <summary>The first PowerToys whose Peek takes several files on its command line (one before).</summary>
     public static readonly Version PeekTakesManyFrom = new(0, 102, 2933);
-
-    private const string PackagesKey = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
 
     // ------------------------------------------------------------ finding it
 
@@ -81,22 +79,9 @@ public static class PowerToys
     /// ("Peek", "CmdPal"…). A tool missing from the list, or a file that can't be read, counts as on:
     /// PowerToys turns its tools on by default.
     /// </summary>
-    internal static bool ToolEnabled(string? settingsJson, string tool)
-    {
-        if (string.IsNullOrWhiteSpace(settingsJson)) return true;
-        try
-        {
-            using var doc = JsonDocument.Parse(settingsJson);
-            return !(doc.RootElement.TryGetProperty("enabled", out var enabled) && enabled.ValueKind == JsonValueKind.Object
-                     && enabled.TryGetProperty(tool, out var on) && on.ValueKind == JsonValueKind.False);
-        }
-        catch (JsonException)
-        {
-            return true;
-        }
-    }
+    internal static bool ToolEnabled(string? settingsJson, string tool) => CommandPalette.ToolEnabled(settingsJson, tool);
 
-    private static bool ToolEnabled(string tool) => ToolEnabled(ReadText(Path.Combine(SettingsFolder, "settings.json")), tool);
+    private static bool ToolEnabled(string tool) => CommandPalette.ToolEnabled(tool);
 
     // ------------------------------------------------------------ Peek
 
@@ -252,32 +237,16 @@ public static class PowerToys
     // ------------------------------------------------------------ Command Palette
 
     /// <summary>The full name of a Windows package installed for this user (e.g. "Microsoft.CommandPalette_0.13…_x64__8wekyb3d8bbwe"), or null.</summary>
-    public static string? InstalledPackage(string name)
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(PackagesKey);
-            return key?.GetSubKeyNames().Where(n => n.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase)).OrderByDescending(n => n, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    public static string? InstalledPackage(string name) => CommandPalette.InstalledPackage(name);
 
     /// <summary>The package family name in a package's full name ("Name_Version_Arch_Resource_Hash" → "Name_Hash").</summary>
-    internal static string? FamilyName(string? fullName)
-    {
-        if (fullName is null) return null;
-        var parts = fullName.Split('_');
-        return parts.Length == 5 ? parts[0] + "_" + parts[4] : null;
-    }
+    internal static string? FamilyName(string? fullName) => CommandPalette.FamilyName(fullName);
 
     /// <summary>The Command Palette is installed for this user and turned on in PowerToys (if PowerToys is there).</summary>
-    public static bool CommandPaletteAvailable => InstalledPackage(CommandPalettePackage) is not null && ToolEnabled("CmdPal");
+    public static bool CommandPaletteAvailable => CommandPalette.Available;
 
     /// <summary>The Jardines extension is installed (Jardines' own package, for this user).</summary>
-    public static bool ExtensionInstalled => InstalledPackage(ExtensionPackage) is not null;
+    public static bool ExtensionInstalled => CommandPalette.ExtensionInstalled;
 
     /// <summary>The Command Palette's own shortcut (e.g. "Win+Alt+Space"), from its settings; null if unknown.</summary>
     public static string? CommandPaletteShortcut()
@@ -300,28 +269,10 @@ public static class PowerToys
     /// The link that opens the Command Palette right on the Jardines page, with <paramref name="text"/>
     /// typed in it. The palette knows an extension as "&lt;app user model ID&gt;!&lt;extension ID&gt;".
     /// </summary>
-    internal static string SearchLink(string extensionFamilyName, string? text)
-    {
-        var provider = Uri.EscapeDataString($"{extensionFamilyName}!App!{ExtensionId}");
-        var link = $"x-cmdpal://commands/{provider}/{Uri.EscapeDataString(SearchCommandId)}";
-        return string.IsNullOrEmpty(text) ? link : link + "?query=" + Uri.EscapeDataString(text);
-    }
+    internal static string SearchLink(string extensionFamilyName, string? text) => CommandPalette.Link(extensionFamilyName, SearchCommandId, text);
 
     /// <summary>Opens the Command Palette on the Jardines page. False if it or the extension isn't installed.</summary>
-    public static bool TryOpenCommandPalette(string? text)
-    {
-        if (!CommandPaletteAvailable || FamilyName(InstalledPackage(ExtensionPackage)) is not { } family) return false;
-        try
-        {
-            Launch.Open(SearchLink(family, text));
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Opening the Command Palette failed", ex);
-            return false;
-        }
-    }
+    public static bool TryOpenCommandPalette(string? text) => CommandPalette.TryOpen(SearchCommandId, text);
 
     // ------------------------------------------------------------ the Jardines extension
 

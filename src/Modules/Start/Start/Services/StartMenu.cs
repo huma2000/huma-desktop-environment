@@ -14,6 +14,9 @@ internal sealed class StartMenu : IDisposable
     /// <summary>Opens (or closes) HUMA's Start: what the docks' start buttons run.</summary>
     public const string Command = "start.Open";
 
+    /// <summary>Opens Start with a text typed in its search.</summary>
+    public const string SearchCommand = "start.search";
+
     private readonly StartStore _store;
     private readonly Dispatcher _ui;
     private StartWindow? _window;
@@ -39,6 +42,7 @@ internal sealed class StartMenu : IDisposable
     public void Start()
     {
         HumaActions.Register(Command, () => Loc.Get("StartOpenCommand"), () => Toggle(HumaActions.Origin));
+        HumaActions.Register(SearchCommand, () => Loc.Get("StartSearchCommand"), Search);
         FollowKey();
         FollowHotkey();
     }
@@ -145,6 +149,22 @@ internal sealed class StartMenu : IDisposable
         catch (Exception ex)
         {
             Log.Error("Opening the Start menu failed", ex);
+        }
+    }
+
+    /// <summary>The full Start with <paramref name="text"/> typed in its search (HUMA's "Find" without the Command Palette).</summary>
+    public void Search(string? text)
+    {
+        try
+        {
+            _leaf?.Close();
+            _window ??= new StartWindow(this);
+            _window.Present(HumaActions.Origin ?? HumaActions.FindButton?.Invoke(Command));
+            if (!string.IsNullOrEmpty(text)) _window.Type(text);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Opening the Start menu's search failed", ex);
         }
     }
 

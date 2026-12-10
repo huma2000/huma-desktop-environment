@@ -371,7 +371,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 4. **More widgets** next (v0.27): the docks, gardens and desktop already host widgets, so new
    ones are useful at once.
 5. **The radial menu** (v0.28), a small module once actions exist, and **the Command Palette
-   everywhere** (v0.29), which ties the modules together.
+   everywhere** (v0.29, done), which ties the modules together.
 6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
    **without Explorer at all**.
 7. **Window groups** (v0.32): windows of any programs as tabs of one window, like Stardock's
@@ -651,12 +651,27 @@ recommendations.
 - [x] Limitation noted (stays until v1.0): it can't send keys to programs running as administrator unless HUMA gets
   `uiAccess`, which needs a signed program (v1.0). The settings page says so
 ### v0.29: the Command Palette everywhere
-- [ ] The extension (v0.18) grows to cover every module: run any action, open a dock tab, a radial
-  menu, a widget or a settings section, switch page or virtual desktop
-- [ ] The palette as an action: a dock's start button, a radial slice or a hotkey opens it on a
-  given page or query; its results in the Start menu's search (v0.26)
-- [ ] Docks, radial menus and widgets show up in its results; without PowerToys, HUMA's own search
-  does the same, as it does for gardens now
+- [x] **HUMA's search, for every module** (`HumaSearch` in the core): modules offer what can be
+  found by typing, and Start and the Command Palette find the same things, in the same order: every
+  module's commands, each settings section, the docks' other tabs (to switch to), every widget in a
+  dock or on the desktop (its flyout opens, its tab shown first), the radial menus made for
+  particular programs (to open anywhere), the desktop's other pages, Windows' virtual desktops (go
+  to one, a new one, Task View). Titles starting with the text first, then a word starting with it,
+  then containing it, then items where every word typed is in the title, where it is, or its kind
+- [x] **The extension grows a HUMA page** next to the gardens' one, and HUMA's best match joins the
+  palette's main list as you type. It asks HUMA itself over a pipe of its own (`Huma.Search.<SID>`,
+  this user only, served by the host whatever modules are on); choosing a result runs it in HUMA,
+  which lets itself come to the front (an empty input of its own, as for moved windows), since the
+  palette had the last input. Checked live against the running HUMA, asking the pipe as the
+  extension does: finding, switching a dock's tab, opening a widget's flyout on another tab, a
+  settings section, and Start coming to the front
+- [x] **The palette as an action:** *Find in HUMA…* opens HUMA's page with a text typed (commands
+  can now take a text: *Text* in the action editor), so a dock button, a radial slice, Start or a
+  shortcut can open it on a given query; the gardens' page stays *Search gardens*. Without the
+  palette or the extension, Start's search opens with the text (*Search in HUMA's Start*)
+- [x] Start's search shows the same results, under *In HUMA*, with what each is and where
+- [ ] Open: the extension is installed from Jardines' settings (*Search and quick look*), so with
+  the Jardines module off it can't be installed from HUMA; that panel moves to HUMA's own page later
 
 ### v0.30: HUMA's own desktop
 - [ ] The desktop drawn by HUMA: wallpaper, gardens and loose items (the "Drawn by Jardines" style

@@ -72,6 +72,8 @@ public partial class App : Application
                 Log.Error($"Starting the {module.Id} module failed", ex);
             }
         }
+        // What HUMA offers to searches (Start's, the Command Palette's), whatever modules are on.
+        HostSearch.Start(Dispatcher, _started);
         // Nothing on: the settings are the only way to turn something on again.
         if (_started.Count == 0) HumaSettings.Open();
 
@@ -93,6 +95,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         InstanceSignals.StopListening();
+        HostSearch.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());
         if (_ownsMutex) _mutex?.ReleaseMutex();
         _mutex?.Dispose();

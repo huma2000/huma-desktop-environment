@@ -42,6 +42,8 @@
   <data name="DockMenuRemoveItem" xml:space="preserve"><value>Remove from the dock</value></data>
   <data name="DockMenuOpenLocation" xml:space="preserve"><value>Open file location</value></data>
   <data name="DockTabName" xml:space="preserve"><value>Tab {0}</value></data>
+  <data name="DockFindTab" xml:space="preserve"><value>Show the tab {0}</value></data>
+  <data name="DockFindOnDesktop" xml:space="preserve"><value>On the desktop</value></data>
   <data name="DockNewTab" xml:space="preserve"><value>New tab</value></data>
   <data name="DockRenameTab" xml:space="preserve"><value>Rename tab…</value></data>
   <data name="DockRenameTabPrompt" xml:space="preserve"><value>Name of the tab:</value></data>

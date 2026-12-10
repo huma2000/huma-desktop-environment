@@ -28,7 +28,7 @@ public sealed record HumaAction
     /// <summary>Open: the item. Run: the program. Keys: the keys ("Ctrl+Shift+Esc"). Command: its id.</summary>
     public string Target { get; init; } = "";
 
-    /// <summary>Run: the program's arguments.</summary>
+    /// <summary>Run: the program's arguments. Command: its text, for commands that take one (what to search for).</summary>
     public string? Arguments { get; init; }
 
     /// <summary>Run: the folder it starts in; null: the program's own.</summary>
@@ -47,7 +47,7 @@ public readonly record struct ActionOrigin(System.Windows.Rect Bounds, System.Wi
 /// <summary>Runs actions, and the commands modules offer to them.</summary>
 public static class HumaActions
 {
-    private sealed record Entry(string Id, Func<string> Title, Action Run);
+    private sealed record Entry(string Id, Func<string> Title, Action<string?> Run, bool TakesText);
 
     private static readonly List<Entry> Registered = new();
 
@@ -56,11 +56,19 @@ public static class HumaActions
     /// module when it starts, on the UI thread; the command runs there too. Registering an id again
     /// replaces it.
     /// </summary>
-    public static void Register(string id, Func<string> title, Action run)
+    public static void Register(string id, Func<string> title, Action run) => Add(new Entry(id, title, _ => run(), false));
+
+    /// <summary>A command that takes a text (an action's <see cref="HumaAction.Arguments"/>; null when none): what to search for, say.</summary>
+    public static void Register(string id, Func<string> title, Action<string?> run) => Add(new Entry(id, title, run, true));
+
+    private static void Add(Entry entry)
     {
-        Registered.RemoveAll(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-        Registered.Add(new Entry(id, title, run));
+        Registered.RemoveAll(e => e.Id.Equals(entry.Id, StringComparison.OrdinalIgnoreCase));
+        Registered.Add(entry);
     }
+
+    /// <summary>The command takes a text (see <see cref="Register(string, Func{string}, Action{string?})"/>).</summary>
+    public static bool TakesText(string id) => Find(id)?.TakesText == true;
 
     /// <summary>Takes a module's commands back (it stopped): every id starting with <paramref name="prefix"/>.</summary>
     public static void Unregister(string prefix) =>
@@ -111,7 +119,7 @@ public static class HumaActions
                     return Press(keys);
                 case HumaActionKind.Command:
                     if (Find(action.Target) is not { } command) throw new InvalidOperationException($"No command {action.Target}");
-                    command.Run();
+                    command.Run(string.IsNullOrWhiteSpace(action.Arguments) ? null : action.Arguments);
                     return true;
             }
         }

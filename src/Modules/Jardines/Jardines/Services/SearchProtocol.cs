@@ -103,7 +103,13 @@ public static class SearchProtocol
             // Identification stops whoever answers from acting as this user.
             await using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut,
                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Identification);
-            await pipe.ConnectAsync(limit.Token);
+            // Not checked beforehand with File.Exists: that opens the pipe, using up one of Jardines'
+            // waiting connections, so the question right after could find none free.
+            using (var connect = CancellationTokenSource.CreateLinkedTokenSource(limit.Token))
+            {
+                connect.CancelAfter(TimeSpan.FromMilliseconds(600));
+                await pipe.ConnectAsync(connect.Token);
+            }
             await WriteAsync(pipe, request, limit.Token);
             return await ReadAsync<SearchResponse>(pipe, limit.Token);
         }

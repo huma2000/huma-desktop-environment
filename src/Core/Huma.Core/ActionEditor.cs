@@ -75,6 +75,7 @@ public sealed class ActionEditor : Window
 
         Load(action ?? new HumaAction());
         _kind.SelectionChanged += (_, _) => ShowRows();
+        _command.SelectionChanged += (_, _) => ShowRows();
         ShowRows();
         // Opened from a dock or a menu, HUMA isn't the program in front: the editor comes forward.
         Loaded += (_, _) =>
@@ -124,7 +125,11 @@ public sealed class ActionEditor : Window
         var kind = Kind;
         _targetRow.Visibility = kind is HumaActionKind.Open or HumaActionKind.Run ? Visibility.Visible : Visibility.Collapsed;
         ((TextBlock)_targetRow.Children[0]).Text = Loc.Get(kind == HumaActionKind.Run ? "HumaActionProgram" : "HumaActionTarget");
-        _argumentsRow.Visibility = _folderRow.Visibility = kind == HumaActionKind.Run ? Visibility.Visible : Visibility.Collapsed;
+        // A command's text (what to search for), for commands that take one.
+        var text = kind == HumaActionKind.Command && (_command.SelectedItem as ComboBoxItem)?.Tag is string id && HumaActions.TakesText(id);
+        _argumentsRow.Visibility = kind == HumaActionKind.Run || text ? Visibility.Visible : Visibility.Collapsed;
+        ((TextBlock)_argumentsRow.Children[0]).Text = Loc.Get(text ? "HumaActionCommandText" : "HumaActionArguments");
+        _folderRow.Visibility = kind == HumaActionKind.Run ? Visibility.Visible : Visibility.Collapsed;
         _keysRow.Visibility = kind == HumaActionKind.Keys ? Visibility.Visible : Visibility.Collapsed;
         _commandRow.Visibility = kind == HumaActionKind.Command ? Visibility.Visible : Visibility.Collapsed;
         if (kind == HumaActionKind.Command && _command.Items.Count == 0) Problem("HumaActionNoCommands");
@@ -150,7 +155,7 @@ public sealed class ActionEditor : Window
         {
             Kind = kind,
             Target = target,
-            Arguments = kind == HumaActionKind.Run && _arguments.Text.Trim() is { Length: > 0 } args ? args : null,
+            Arguments = (kind == HumaActionKind.Run || (kind == HumaActionKind.Command && HumaActions.TakesText(target))) && _arguments.Text.Trim() is { Length: > 0 } args ? args : null,
             WorkingFolder = kind == HumaActionKind.Run && _folder.Text.Trim() is { Length: > 0 } folder ? folder : null,
             Title = _title.Text.Trim() is { Length: > 0 } title ? title : null,
         };

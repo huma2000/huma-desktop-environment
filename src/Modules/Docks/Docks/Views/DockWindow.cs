@@ -1128,6 +1128,16 @@ internal sealed class DockWindow : Window
         }
     }
 
+    /// <summary>Opens the flyout of the widget <paramref name="item"/> (on the tab shown), as a click does: from a search.</summary>
+    public void OpenWidget(DockItem item)
+    {
+        if (_keyActions.Keys.OfType<Widget>().FirstOrDefault(w => w.Settings == item.Widget) is not { } widget) return;
+        Reveal();
+        WindowPreview.CloseNow();
+        widget.Open();
+        if (WidgetFlyout.IsOpen) WatchFlyout();
+    }
+
     /// <summary>A widget's flyout is open: an autohide dock stays out until it closes and the pointer is off the dock.</summary>
     private void WatchFlyout()
     {

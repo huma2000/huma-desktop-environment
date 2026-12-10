@@ -75,6 +75,11 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     {
         WindowActions.Register();
         HumaActions.Register("radial.open", () => Loc.Get("RadialOpenCommand"), OpenAtPointer);
+        // The menus made for particular programs, each to open anywhere (the command above opens the
+        // one for the program in front).
+        HumaSearch.AddSource("radial", () => Settings.Menus.Where(m => m.Programs.Count > 0).Select(m => new HumaFind(
+            "radial:" + string.Join("|", m.Programs), Loc.Format("RadialFindMenu", m.Name.Length > 0 ? m.Name : string.Join(", ", m.Programs)),
+            string.Join(", ", m.Programs), "", "radial", () => OpenMenu(m))));
         Apply();
     }
 
@@ -151,12 +156,21 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
         Show(State.Clicking);
     }
 
-    /// <summary>What the menu holds for the window in front, centred at <paramref name="pt"/> (not shown yet).</summary>
-    private void Prepare(POINT pt)
+    /// <summary>A particular menu (not the one for the program in front) at the pointer, for clicking: from a search.</summary>
+    public void OpenMenu(RadialMenu menu)
+    {
+        if (_state != State.Closed) Close();
+        GetCursorPos(out var pt);
+        Prepare(pt, menu);
+        Show(State.Clicking);
+    }
+
+    /// <summary>What the menu holds for the window in front (or <paramref name="chosen"/>), centred at <paramref name="pt"/> (not shown yet).</summary>
+    private void Prepare(POINT pt, RadialMenu? chosen = null)
     {
         var target = GetForegroundWindow();
         WindowActions.Target = target;
-        _menu = Settings.MenuFor(target == IntPtr.Zero ? null : WindowActions.ProgramOf(target));
+        _menu = chosen ?? Settings.MenuFor(target == IntPtr.Zero ? null : WindowActions.ProgramOf(target));
         _center = pt;
         _scale = ScaleAt(pt);
         _roots.Clear();
@@ -404,6 +418,7 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
         _clipboard?.Dispose();
         _clipboard = null;
         HumaActions.Unregister("radial.");
+        HumaSearch.RemoveSource("radial");
     }
 
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]

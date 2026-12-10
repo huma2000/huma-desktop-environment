@@ -150,6 +150,7 @@
   <data name="HumaActionTarget" xml:space="preserve"><value>Archivo, carpeta o dirección</value></data>
   <data name="HumaActionProgram" xml:space="preserve"><value>Programa</value></data>
   <data name="HumaActionArguments" xml:space="preserve"><value>Argumentos</value></data>
+  <data name="HumaActionCommandText" xml:space="preserve"><value>Texto</value></data>
   <data name="HumaActionFolder" xml:space="preserve"><value>Se inicia en</value></data>
   <data name="HumaActionKeysLabel" xml:space="preserve"><value>Teclas</value></data>
   <data name="HumaActionRecord" xml:space="preserve"><value>Grabar</value></data>
@@ -227,6 +228,23 @@
   <data name="WidgetDesktopsNew" xml:space="preserve"><value>Nuevo escritorio</value></data>
   <data name="WidgetDesktopsClose" xml:space="preserve"><value>Cerrar este escritorio</value></data>
   <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
+  <data name="HumaFindCommand" xml:space="preserve"><value>Buscar en HUMA…</value></data>
+  <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Ir a {0}</value></data>
+  <data name="HumaFindKindCommand" xml:space="preserve"><value>Acción</value></data>
+  <data name="HumaFindKindSettings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="HumaFindKindDesktop" xml:space="preserve"><value>Escritorio virtual</value></data>
+  <data name="HumaFindKindDock" xml:space="preserve"><value>Dock</value></data>
+  <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
+  <data name="HumaFindKindRadial" xml:space="preserve"><value>Menú radial</value></data>
+  <data name="HumaFindKindPage" xml:space="preserve"><value>Página del escritorio</value></data>
+  <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, docks, widgets, menús radiales y escritorios</value></data>
+  <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Escribe para buscar algo que HUMA pueda hacer</value></data>
+  <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nada de HUMA coincide</value></data>
+  <data name="CmdPalHumaFallback" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaRun" xml:space="preserve"><value>Ejecutar</value></data>
+  <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA no se está ejecutando</value></data>
+  <data name="CmdPalHumaStart" xml:space="preserve"><value>Iniciar HUMA</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Haz clic para escribir una nota</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Borrar la nota</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>¿Borrar esta nota? Su texto no se puede recuperar.</value></data>

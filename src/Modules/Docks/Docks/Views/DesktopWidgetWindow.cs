@@ -56,6 +56,11 @@ internal sealed class DesktopWidgetWindow : Window
 
     public DesktopWidget Model => _model;
 
+    private Widget? _widget;
+
+    /// <summary>Opens the widget's flyout, as a click on it does (from a search).</summary>
+    public void OpenWidget() => _widget?.Open();
+
     private IntPtr WindowHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         switch (msg)
@@ -83,7 +88,7 @@ internal sealed class DesktopWidgetWindow : Window
         _plate.BorderThickness = new Thickness(1);
         var text = Frozen(DockLook.Text(null, surface, Theme.Color(ThemeColor.Text)));
         var hover = Frozen(DockLook.Luminance(surface) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
-        var widget = Widget.Create(_model.Widget, new WidgetLook(text, hover, _model.Size, true));
+        var widget = _widget = Widget.Create(_model.Widget, new WidgetLook(text, hover, _model.Size, true));
         widget.SettingsChanged += () => _manager.DesktopWidgetChanged(_model);
         widget.StateChanged += _manager.KeepWidgets;
         widget.MouseEnter += (_, _) => widget.Background = hover;

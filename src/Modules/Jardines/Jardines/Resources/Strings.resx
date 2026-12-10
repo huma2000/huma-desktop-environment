@@ -247,6 +247,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="PagesMenu" xml:space="preserve"><value>Desktop pages</value></data>
   <data name="PagesHeading" xml:space="preserve"><value>Desktop pages</value></data>
   <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="JardinesFindPage" xml:space="preserve"><value>Go to the page {0}</value></data>
   <data name="PageLabel" xml:space="preserve"><value>Desktop page</value></data>
   <data name="MoveToPageMenu" xml:space="preserve"><value>Move to page</value></data>
   <data name="NewPageMenu" xml:space="preserve"><value>New page…</value></data>

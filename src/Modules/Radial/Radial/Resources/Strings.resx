@@ -7,6 +7,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="RadialPageTitle" xml:space="preserve"><value>Radial menu</value></data>
   <data name="RadialOpenCommand" xml:space="preserve"><value>Open the radial menu</value></data>
+  <data name="RadialFindMenu" xml:space="preserve"><value>Open the radial menu for {0}</value></data>
   <data name="RadialHeading" xml:space="preserve"><value>Radial menu</value></data>
   <data name="RadialHint" xml:space="preserve"><value>A ring of actions around the mouse pointer. Hold the button and move towards a slice, then let go (a quick flick works too), or let go in the middle and click. Slices with a triangle open a ring of their own. Esc or a click elsewhere closes it.</value></data>
   <data name="RadialTry" xml:space="preserve"><value>Open it now</value></data>

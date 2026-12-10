@@ -13,6 +13,7 @@
   <data name="StartLeafApps" xml:space="preserve"><value>Aplicaciones</value></data>
   <data name="StartPageTitle" xml:space="preserve"><value>Inicio</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HUMA</value></data>
+  <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en el Inicio de HUMA</value></data>
   <data name="StartSearchHint" xml:space="preserve"><value>Buscar aplicaciones, configuración y archivos</value></data>
   <data name="StartView" xml:space="preserve"><value>Vista</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>Cómo se muestran y ordenan las aplicaciones</value></data>
@@ -24,7 +25,7 @@
   <data name="StartAll" xml:space="preserve"><value>Todas</value></data>
   <data name="StartLoading" xml:space="preserve"><value>Buscando las aplicaciones…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Aplicaciones</value></data>
-  <data name="StartActions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="StartActions" xml:space="preserve"><value>En HUMA</value></data>
   <data name="StartSettings" xml:space="preserve"><value>Configuración</value></data>
   <data name="StartFiles" xml:space="preserve"><value>Archivos</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>No se ha encontrado nada para «{0}».</value></data>

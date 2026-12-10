@@ -2,7 +2,7 @@
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (the Command Palette everywhere, a desktop without Explorer). Its modules so far are
+what's coming (HUMA's own desktop, a desktop without Explorer). Its modules so far are
 **Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer) and **Start** (a
 Start menu of the installed apps); turn any of them off in Settings → *HUMA*.
 
@@ -144,7 +144,7 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
 | **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
-| **Search** | Just type: apps first, then Windows' settings, your files (from Windows Search's index, in your own folders) and HUMA's actions. Enter opens the first result. |
+| **Search** | Just type: apps first, then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HUMA*: everything HUMA can do or show (see [Finding anything in HUMA](#finding-anything-in-huma)). Enter opens the first result. |
 | **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HUMA's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
 | **As a cascading menu** | Settings → *Start* → *Opens as*: the full Start, or a cascading menu as BeOS's Deskbar opens from its leaf (*Search…* for the full Start, *Applications* with the Start menu's folders as submenus, the settings, your account and power). *As the theme has it* (the default) is the cascading menu with the BeOS and Haiku decor. |
 | **Look and memory** | It follows HUMA's theme (Settings → *Appearance*) and has a size of its own (Settings → *Start*). It's made when it opens and let go when it closes, so it takes next to no memory while closed; *Keep Start ready while closed* opens it a little faster instead. |
@@ -168,6 +168,26 @@ choose how, so turning the module on changes nothing.
 | **Limits** | Over programs running as administrator Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there (that needs a signed HUMA, v1.0). Windows only moves a program's own windows between virtual desktops, so HUMA takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
 
 Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
+## Finding anything in HUMA
+
+Everything HUMA can do or show can be found by typing, in Start's search or in PowerToys' Command
+Palette: every module's actions (*Open the radial menu*, *Move the window to the next virtual
+desktop*…), each section of the settings, the other tabs of your docks, every widget (in a dock or
+on the desktop: choosing it opens its flyout, switching the dock to its tab first), the radial
+menus made for particular programs, the desktop's other pages, and Windows' virtual desktops (go to
+one, a new one, Task View). Several words find what has them all: *bottom clock* is the clock of
+the dock called Bottom.
+
+| Feature | How to use it |
+|---|---|
+| **In the Command Palette** | With HUMA's extension installed (Settings → *Jardines* → *Search and quick look*, the same extension as the gardens' search), the palette's main list has a **HUMA** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HUMA, which comes to the front for what it opens. |
+| **As an action** | *Find in HUMA…* (a command for dock buttons, radial slices, Start or a shortcut) opens HUMA's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HUMA's Start* does that always. |
+| **Without PowerToys** | Start's search finds the same things, under *In HUMA*. |
+
+The palette asks HUMA over a named pipe only your user can open (`Huma.Search.<SID>`); nothing is
+kept anywhere. Garden items come from Jardines over its own pipe, so they're there only while the
+Jardines module is on; HUMA's page works whichever modules are on.
+
 ## Install
 
 Download `HUMA-<version>-x64.msi` and run it. It installs for all users to
@@ -255,6 +275,7 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   AppearancePage.cs          the theme: presets, mode, accent, type, corners, every color, .humatheme files
   InstanceSignals.cs         closing for the installer, showing the settings on a second start
   SettingsTransfer.cs        all settings to and from a .humasettings file
+  HostSearch.cs              what HUMA itself offers to searches (commands, settings, desktops), "Find in HUMA…"
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
@@ -268,6 +289,9 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
+  HumaSearch.cs              what every module offers to searches, and their order (Start, the Command Palette)
+  HumaSearchServer.cs        answers HUMA's page in the Command Palette (named pipe; HumaSearchProtocol.cs, shared)
+  CommandPalette.cs          finding the Command Palette and the extension, opening the palette on a page
   ActionEditor.cs            the action editor shared by the modules
   GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the radial menu's)
   InputDialog.cs             asking for a line of text
@@ -327,8 +351,8 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
-src/Modules/Jardines/Jardines.CommandPalette/ the Jardines extension for PowerToys' Command Palette (its own
-                             program and package: search page, fallback result, commands)
+src/Modules/Jardines/Jardines.CommandPalette/ HUMA's extension for PowerToys' Command Palette (its own
+                             program and package: HUMA's page and the gardens' page, their fallback results)
 src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   DocksModule.cs             starting and stopping it, its settings page
   Models/DocksConfig.cs      docks, tabs and items (serialized to docks.json)

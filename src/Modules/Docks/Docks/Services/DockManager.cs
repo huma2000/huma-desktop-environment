@@ -44,6 +44,7 @@ internal sealed class DockManager : IDisposable
     {
         ReadVirtualDesktops();
         HumaActions.FindButton = FindButton;
+        HumaSearch.AddSource("docks", SearchEntries);
         foreach (var dock in Config.Docks) Show(dock);
         foreach (var widget in Config.DesktopWidgets) Show(widget);
         SnapshotParts.Register(SnapshotPart, () => DocksStore.ToNode(Config.DesktopWidgets), RestoreDesktopWidgets);
@@ -855,6 +856,51 @@ internal sealed class DockManager : IDisposable
         Changed(dock);
     }
 
+    // ------------------------------------------------------------ searches
+
+    /// <summary>
+    /// For HUMA's searches (Start, the Command Palette): each tab of the docks shown now (to switch
+    /// to), and each widget in them or on the desktop (to open its flyout).
+    /// </summary>
+    private IEnumerable<HumaFind> SearchEntries()
+    {
+        foreach (var dock in Config.Docks)
+        {
+            if (!_windows.ContainsKey(dock.Id) || !ShowsNow(dock)) continue;
+            var dockName = string.IsNullOrWhiteSpace(dock.Name) ? Loc.Get("DockPageTitle") : dock.Name;
+            for (var t = 0; t < dock.Tabs.Count; t++)
+            {
+                var tab = t;
+                var where = dock.Tabs.Count > 1 ? $"{dockName} › {TabName(dock, t)}" : dockName;
+                if (dock.Tabs.Count > 1 && t != dock.ActiveTab)
+                    yield return new HumaFind($"dock:{dock.Id}:tab:{t}", Loc.Format("DockFindTab", TabName(dock, t)), dockName, "", "dock",
+                        () => SwitchTab(dock, tab));
+                foreach (var item in dock.Tabs[t].Items)
+                {
+                    if (item.Kind != DockItemKind.Widget || item.Widget is null) continue;
+                    var widget = item;
+                    yield return new HumaFind($"widget:{dock.Id}:{t}:{dock.Tabs[t].Items.IndexOf(item)}", Widget.KindName(item.Widget.Kind), where, "", "widget",
+                        () => OpenWidget(dock, tab, widget));
+                }
+            }
+        }
+        foreach (var widget in Config.DesktopWidgets)
+        {
+            if (!_widgetWindows.TryGetValue(widget.Id, out var window) || !ShowsNow(widget.Pages, widget.VirtualDesktops)) continue;
+            yield return new HumaFind($"widget:desktop:{widget.Id}", Widget.KindName(widget.Widget.Kind), Loc.Get("DockFindOnDesktop"), "", "widget", window.OpenWidget);
+        }
+    }
+
+    /// <summary>A widget's flyout, its tab shown first (the dock made again for it, so after that).</summary>
+    private void OpenWidget(DockSettings dock, int tab, DockItem item)
+    {
+        SwitchTab(dock, tab);
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (_windows.TryGetValue(dock.Id, out var window)) window.OpenWidget(item);
+        });
+    }
+
     // ------------------------------------------------------------ tabs
 
     public DockSettings? Find(string id) => Config.Docks.Find(d => d.Id == id);
@@ -985,6 +1031,7 @@ internal sealed class DockManager : IDisposable
     public void Dispose()
     {
         if (HumaActions.FindButton == FindButton) HumaActions.FindButton = null;
+        HumaSearch.RemoveSource("docks");
         SnapshotParts.Unregister(SnapshotPart);
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;

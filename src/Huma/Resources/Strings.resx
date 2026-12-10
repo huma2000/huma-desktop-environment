@@ -150,6 +150,7 @@
   <data name="HumaActionTarget" xml:space="preserve"><value>File, folder or address</value></data>
   <data name="HumaActionProgram" xml:space="preserve"><value>Program</value></data>
   <data name="HumaActionArguments" xml:space="preserve"><value>Arguments</value></data>
+  <data name="HumaActionCommandText" xml:space="preserve"><value>Text</value></data>
   <data name="HumaActionFolder" xml:space="preserve"><value>Starts in</value></data>
   <data name="HumaActionKeysLabel" xml:space="preserve"><value>Keys</value></data>
   <data name="HumaActionRecord" xml:space="preserve"><value>Record</value></data>
@@ -227,6 +228,23 @@
   <data name="WidgetDesktopsNew" xml:space="preserve"><value>New desktop</value></data>
   <data name="WidgetDesktopsClose" xml:space="preserve"><value>Close this desktop</value></data>
   <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Task View</value></data>
+  <data name="HumaFindCommand" xml:space="preserve"><value>Find in HUMA…</value></data>
+  <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Go to {0}</value></data>
+  <data name="HumaFindKindCommand" xml:space="preserve"><value>Action</value></data>
+  <data name="HumaFindKindSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="HumaFindKindDesktop" xml:space="preserve"><value>Virtual desktop</value></data>
+  <data name="HumaFindKindDock" xml:space="preserve"><value>Dock</value></data>
+  <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
+  <data name="HumaFindKindRadial" xml:space="preserve"><value>Radial menu</value></data>
+  <data name="HumaFindKindPage" xml:space="preserve"><value>Desktop page</value></data>
+  <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Actions, settings, docks, widgets, radial menus and desktops</value></data>
+  <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Type to find something HUMA can do</value></data>
+  <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nothing in HUMA matches</value></data>
+  <data name="CmdPalHumaFallback" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaRun" xml:space="preserve"><value>Run</value></data>
+  <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA isn't running</value></data>
+  <data name="CmdPalHumaStart" xml:space="preserve"><value>Start HUMA</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Click to write a note</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Clear the note</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>Clear this note? Its text can't be brought back.</value></data>
