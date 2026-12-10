@@ -34,6 +34,10 @@ internal sealed class StartPanel : ScrollViewer
         _panel.Children.Add(_hotkeyNote);
         ShowHotkeyNote();
 
+        _panel.Children.Add(Row("StartStyleLabel", Choice(new[]
+        {
+            (Loc.Get("StartStyleAutomatic"), (object)StartStyle.Automatic), (Loc.Get("StartStyleFull"), StartStyle.Full), (Loc.Get("StartStyleCascading"), StartStyle.Cascading),
+        }, s.Style, v => s.Style = (StartStyle)v!)));
         _panel.Children.Add(Row("StartViewLabel", Choice(new[] { (Loc.Get("StartViewList"), (object)StartView.List), (Loc.Get("StartViewGrid"), StartView.Grid) }, s.View, v => s.View = (StartView)v!)));
         _panel.Children.Add(Row("StartOrderLabel", Choice(new[] { (Loc.Get("StartOrderName"), (object)StartOrder.Alphabetical), (Loc.Get("StartOrderUser"), StartOrder.UserDefined) }, s.Order, v => s.Order = (StartOrder)v!)));
         Hint("StartOrderHint");

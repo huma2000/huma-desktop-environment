@@ -461,7 +461,7 @@ internal sealed class DockWindow : Window
     {
         var horizontal = DockLayout.IsHorizontal(_dock.Edge);
         _items.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
-        _items.HorizontalAlignment = HorizontalAlignment.Center;
+        _items.HorizontalAlignment = LabelsBeside ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
         _items.VerticalAlignment = VerticalAlignment.Center;
         _items.Children.Clear();
         _icons.Clear();
@@ -647,21 +647,13 @@ internal sealed class DockWindow : Window
         _icons.Add(icon);
         var marks = Marks(DockLayout.IsHorizontal(_dock.Edge));
         FrameworkElement content = WithMarks(icon, marks);
-        if (_dock.ShowLabels)
-        {
-            var label = new TextBlock
-            {
-                Text = HumaActions.Describe(action), FontSize = Theme.Scaled(11), MaxWidth = _dock.IconSize + 28, TextTrimming = TextTrimming.CharacterEllipsis,
-                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0),
-            };
-            label.Foreground = _text;
-            content = new StackPanel { Children = { content, label } };
-        }
+        if (Labels) content = Labelled(content, HumaActions.Describe(action));
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
+        AsRow(view);
         _itemViews[item] = (view, marks);
         view.ToolTipOpening += (_, e) => e.Handled = _pinnedRunning.ContainsKey(item); // the preview shows instead
         view.MouseEnter += (_, _) =>
@@ -800,7 +792,7 @@ internal sealed class DockWindow : Window
         groups = _dock.CombineWindows ? rest : RunningApps.Separate(rest);
         // What the buttons show: titles only matter when they're under the icons (tooltips are read when shown).
         string Describe(RunningGroup? g) => g is null ? "-" : g.Group + ":" + string.Join(",", g.Windows.Select(w =>
-            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(w.Attention ? "a" : "")}{(_dock.ShowLabels ? w.Title : "")}"));
+            $"{w.Handle}{(w.Minimized ? "m" : "")}{(w.Handle == foreground ? "f" : "")}{(w.Attention ? "a" : "")}{(Labels ? w.Title : "")}"));
         var key = string.Join("|", pinned.Select(Describe)) + "||" + string.Join("|", groups.Select(Describe));
         if (key == _runningKey) return false;
         _runningKey = key;
@@ -869,21 +861,13 @@ internal sealed class DockWindow : Window
         FillMarks(marks, group, active, horizontal);
         var stack = WithMarks(icon, marks);
         FrameworkElement content = stack;
-        if (_dock.ShowLabels)
-        {
-            var label = new TextBlock
-            {
-                Text = group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath),
-                FontSize = Theme.Scaled(11), MaxWidth = size + 28, TextTrimming = TextTrimming.CharacterEllipsis,
-                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0), Foreground = _text,
-            };
-            content = new StackPanel { Children = { stack, label } };
-        }
+        if (Labels) content = Labelled(stack, group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath));
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon),
         };
+        AsRow(view);
         // No tooltip: the preview shows its windows' titles.
         Mark(view, active, group.Windows.Any(w => w.Attention));
         view.MouseEnter += (_, _) =>
@@ -1276,6 +1260,49 @@ internal sealed class DockWindow : Window
     };
 
     /// <summary>An icon with its marks beside it, on the screen's side.</summary>
+    /// <summary>Each item a row with its name beside its icon: asked for, and the dock upright.</summary>
+    private bool LabelsBeside => _dock.LabelsBeside && !DockLayout.IsHorizontal(_dock.Edge);
+
+    private bool Labels => _dock.ShowLabels || LabelsBeside;
+
+    /// <summary>An item's face with its name: under it, or (rows) beside it.</summary>
+    private FrameworkElement Labelled(FrameworkElement face, string text)
+    {
+        var label = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = _text };
+        if (LabelsBeside)
+        {
+            label.FontSize = Theme.FontSize;
+            label.MaxWidth = Math.Max(120, _dock.IconSize * 4);
+            label.Margin = new Thickness(7, 0, 6, 0);
+            label.VerticalAlignment = VerticalAlignment.Center;
+            var row = new System.Windows.Controls.DockPanel { LastChildFill = true };
+            row.Children.Add(face);
+            row.Children.Add(label);
+            return row;
+        }
+        label.FontSize = Theme.Scaled(11);
+        label.MaxWidth = _dock.IconSize + 28;
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.Margin = new Thickness(0, 2, 0, 0);
+        return new StackPanel { Children = { face, label } };
+    }
+
+    /// <summary>
+    /// Rows run the dock's whole width, names to the left; in the Haiku decor they're square, each
+    /// with a line under it, as the Deskbar's are.
+    /// </summary>
+    private void AsRow(Border view)
+    {
+        if (!LabelsBeside) return;
+        view.HorizontalAlignment = HorizontalAlignment.Stretch;
+        view.Padding = new Thickness(4, 2, 4, 2);
+        if (Theme.Decor != ThemeDecor.Haiku) return;
+        view.Margin = new Thickness(0);
+        view.CornerRadius = new CornerRadius(0);
+        view.BorderThickness = new Thickness(0, 0, 0, 1);
+        view.BorderBrush = new SolidColorBrush(Theme.Tint(Theme.Color(ThemeColor.Menu), Theme.Darken1));
+    }
+
     private FrameworkElement WithMarks(FrameworkElement icon, StackPanel marks)
     {
         var panel = new System.Windows.Controls.DockPanel { LastChildFill = true };

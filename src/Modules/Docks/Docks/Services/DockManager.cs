@@ -299,6 +299,33 @@ internal sealed class DockManager : IDisposable
         return dock;
     }
 
+    /// <summary>
+    /// A dock laid out as BeOS's and Haiku's Deskbar: upright at the top right, the start button
+    /// (the leaf) on top, the clock under it, then the open apps, a row each, names beside icons.
+    /// </summary>
+    public DockSettings AddDeskbar()
+    {
+        var dock = Deskbar(Loc.Get("DockDeskbarName"));
+        Config.Docks.Add(dock);
+        Save();
+        FollowWindows(); // it lists the open apps: they're followed from now on
+        Show(dock);
+        DocksChanged?.Invoke();
+        return dock;
+    }
+
+    internal static DockSettings Deskbar(string name)
+    {
+        var dock = new DockSettings
+        {
+            Name = name, Edge = DockEdge.Right, Align = DockAlign.Start, Mode = DockMode.Float, IconSize = 16, ZoomPercent = 100,
+            LabelsBeside = true, RunningWindows = DockWindows.ThisDesktop, CombineWindows = true, Corners = 0,
+        };
+        dock.Items.Add(new DockItem { Kind = DockItemKind.Start });
+        dock.Items.Add(new DockItem { Kind = DockItemKind.Widget, Widget = new WidgetSettings { Kind = WidgetKind.Clock } });
+        return dock;
+    }
+
     public void RemoveDock(DockSettings dock)
     {
         if (_windows.Remove(dock.Id, out var window)) window.Close();

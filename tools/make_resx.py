@@ -1031,6 +1031,11 @@ DOCKS = [
     ("DockColorSky", "Sky", "Cielo"),
     ("DockColorLilac", "Lilac", "Lila"),
     ("DockColorPeach", "Peach", "Melocotón"),
+    ("DockLabelsBesideRow", "", ""),
+    ("DockAddDeskbar", "Make a Deskbar", "Crear una Deskbar"),
+    ("DockAddDeskbarTip", "A dock laid out as BeOS's Deskbar: at the top right, Start on top, the clock, then the open apps, a row each", "Un dock dispuesto como la Deskbar de BeOS: arriba a la derecha, el Inicio arriba, el reloj y luego las aplicaciones abiertas, una fila cada una"),
+    ("DockDeskbarName", "Deskbar", "Deskbar"),
+    ("DockLabelsBeside", "Names beside the icons, a row each (docks at the left or right)", "Nombres junto a los iconos, una fila cada uno (docks a la izquierda o derecha)"),
     ("DockColorPick", "Pick from the screen…", "Tomar de la pantalla…"),
     ("DockColorEnter", "Enter a color…", "Escribir un color…"),
     ("DockColorEnterPrompt", "A color, written like #F4B6B6:", "Un color, escrito así: #F4B6B6"),
@@ -1107,6 +1112,12 @@ DOCKS = [
 ]
 
 START = [
+    ("StartStyleLabel", "Opens as", "Se abre como"),
+    ("StartStyleAutomatic", "As the theme has it (a cascading menu with BeOS and Haiku controls)", "Como diga el tema (un menú en cascada con controles de BeOS y Haiku)"),
+    ("StartStyleFull", "The full Start", "El Inicio completo"),
+    ("StartStyleCascading", "A cascading menu, as the Deskbar's", "Un menú en cascada, como el de la Deskbar"),
+    ("StartLeafSearch", "Search…", "Buscar…"),
+    ("StartLeafApps", "Applications", "Aplicaciones"),
     ("StartPageTitle", "Start", "Inicio"),
     ("StartOpenCommand", "Open HUMA's Start", "Abrir el Inicio de HUMA"),
     ("StartSearchHint", "Search apps, settings and files", "Buscar aplicaciones, configuración y archivos"),

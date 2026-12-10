@@ -17,6 +17,7 @@ internal sealed class StartMenu : IDisposable
     private readonly StartStore _store;
     private readonly Dispatcher _ui;
     private StartWindow? _window;
+    private StartLeafMenu? _leaf;
     private LoneWinKey? _key;
     private StartHotkey? _hotkey;
     private string? _hotkeyText;
@@ -110,8 +111,32 @@ internal sealed class StartMenu : IDisposable
             open.Dismiss();
             return;
         }
+        if (_leaf is { IsOpen: true } leaf)
+        {
+            leaf.Close();
+            return;
+        }
         // The click on a start button that just closed it (it lost the focus to that click) doesn't open it again.
         if (origin is not null && DateTime.UtcNow - _dismissedAt < TimeSpan.FromMilliseconds(400)) return;
+        if (Cascading)
+        {
+            if (_leaf is null)
+            {
+                _leaf = new StartLeafMenu(this);
+                _leaf.Closed += () => _dismissedAt = DateTime.UtcNow;
+            }
+            _leaf.Show(origin ?? HumaActions.FindButton?.Invoke(Command));
+            return;
+        }
+        ShowFull(origin);
+    }
+
+    /// <summary>Opens as a cascading menu: chosen, or (automatic) the theme's decor is BeOS and Haiku's.</summary>
+    private bool Cascading => Settings.Style == StartStyle.Cascading || (Settings.Style == StartStyle.Automatic && Theme.Decor == ThemeDecor.Haiku);
+
+    /// <summary>The full Start (also what the cascading menu's search opens).</summary>
+    public void ShowFull(ActionOrigin? origin)
+    {
         try
         {
             _window ??= new StartWindow(this);

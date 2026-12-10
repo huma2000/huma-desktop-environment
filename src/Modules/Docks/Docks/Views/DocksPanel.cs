@@ -25,7 +25,9 @@ internal sealed class DocksPanel : ScrollViewer
         panel.Children.Add(new TextBlock { Text = Loc.Get("DocksHint"), Style = (Style)FindResource("Hint") });
         var add = new Button { Content = Loc.Get("DockAdd"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
         add.Click += (_, _) => _manager.AddDock();
-        panel.Children.Add(add);
+        var deskbar = new Button { Content = Loc.Get("DockAddDeskbar"), ToolTip = Loc.Get("DockAddDeskbarTip"), Margin = new Thickness(0, 8, 0, 8) };
+        deskbar.Click += (_, _) => _manager.AddDeskbar();
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { add, deskbar } });
         var reports = new CheckBox { Content = Loc.Get("DockAppReports"), IsChecked = _manager.Config.AppReports, Margin = new Thickness(0, 4, 0, 0) };
         RoutedEventHandler reportsChanged = (_, _) => _manager.SetAppReports(reports.IsChecked == true);
         reports.Checked += reportsChanged;
@@ -247,6 +249,15 @@ internal sealed class DocksPanel : ScrollViewer
         labels.Checked += labelsChanged;
         labels.Unchecked += labelsChanged;
         section.Children.Add(Row("DockLabels", labels));
+        var beside = new CheckBox { Content = Loc.Get("DockLabelsBeside"), IsChecked = dock.LabelsBeside };
+        RoutedEventHandler besideChanged = (_, _) =>
+        {
+            dock.LabelsBeside = beside.IsChecked == true;
+            _manager.Changed(dock);
+        };
+        beside.Checked += besideChanged;
+        beside.Unchecked += besideChanged;
+        section.Children.Add(Row("DockLabelsBesideRow", beside));
 
         var running = new StackPanel();
         running.Children.Add(Combo(new (string, object?)[]

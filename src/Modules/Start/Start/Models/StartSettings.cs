@@ -18,12 +18,27 @@ public enum StartView
     Grid,
 }
 
+/// <summary>How Start opens.</summary>
+public enum StartStyle
+{
+    /// <summary>As the theme's decor has it: a cascading menu with the BeOS and Haiku decor, the full Start otherwise.</summary>
+    Automatic,
+
+    /// <summary>The full Start: apps, search, account and power.</summary>
+    Full,
+
+    /// <summary>A cascading menu, as the Deskbar's leaf menu.</summary>
+    Cascading,
+}
+
 /// <summary>The Start menu's settings (start.json).</summary>
 public sealed class StartSettings
 {
     public StartOrder Order { get; set; } = StartOrder.Alphabetical;
 
     public StartView View { get; set; } = StartView.List;
+
+    public StartStyle Style { get; set; }
 
     /// <summary>The Windows key pressed on its own opens HUMA's Start (otherwise Windows' own).</summary>
     public bool WindowsKey { get; set; } = true;

@@ -80,6 +80,11 @@
   <data name="DockColorSky" xml:space="preserve"><value>Cielo</value></data>
   <data name="DockColorLilac" xml:space="preserve"><value>Lila</value></data>
   <data name="DockColorPeach" xml:space="preserve"><value>Melocotón</value></data>
+  <data name="DockLabelsBesideRow" xml:space="preserve"><value></value></data>
+  <data name="DockAddDeskbar" xml:space="preserve"><value>Crear una Deskbar</value></data>
+  <data name="DockAddDeskbarTip" xml:space="preserve"><value>Un dock dispuesto como la Deskbar de BeOS: arriba a la derecha, el Inicio arriba, el reloj y luego las aplicaciones abiertas, una fila cada una</value></data>
+  <data name="DockDeskbarName" xml:space="preserve"><value>Deskbar</value></data>
+  <data name="DockLabelsBeside" xml:space="preserve"><value>Nombres junto a los iconos, una fila cada uno (docks a la izquierda o derecha)</value></data>
   <data name="DockColorPick" xml:space="preserve"><value>Tomar de la pantalla…</value></data>
   <data name="DockColorEnter" xml:space="preserve"><value>Escribir un color…</value></data>
   <data name="DockColorEnterPrompt" xml:space="preserve"><value>Un color, escrito así: #F4B6B6</value></data>

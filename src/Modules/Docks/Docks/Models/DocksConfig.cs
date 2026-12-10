@@ -132,6 +132,12 @@ public sealed class DockSettings
     /// <summary>Names under the icons (otherwise only in their tooltips).</summary>
     public bool ShowLabels { get; set; }
 
+    /// <summary>
+    /// On a dock at the left or right edge: each item a row, its name beside its icon (as BeOS's
+    /// Deskbar lists its apps). Names show then whether or not <see cref="ShowLabels"/> is on.
+    /// </summary>
+    public bool LabelsBeside { get; set; }
+
     /// <summary>"auto" (light or dark, as HUMA's theme) or a color ("#1E3A5F").</summary>
     public string Background { get; set; } = "auto";
 
