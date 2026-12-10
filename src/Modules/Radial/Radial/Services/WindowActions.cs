@@ -22,6 +22,8 @@ internal static class WindowActions
         (Prefix + "screen", "RadialWindowScreen", "RadialShortScreen", "", NextScreen),
         (Prefix + "left", "RadialWindowLeft", "RadialShortLeft", "", h => Snap(h, "Win+Left")),
         (Prefix + "right", "RadialWindowRight", "RadialShortRight", "", h => Snap(h, "Win+Right")),
+        (Prefix + "desktopnext", "RadialWindowDesktopNext", "RadialShortDesktopNext", "", h => ToDesktop(h, 1)),
+        (Prefix + "desktopprevious", "RadialWindowDesktopPrevious", "RadialShortDesktopPrevious", "", h => ToDesktop(h, -1)),
     };
 
     /// <summary>The window the menu opened over; null: the one in front.</summary>
@@ -51,6 +53,16 @@ internal static class WindowActions
     {
         var onTop = (GetWindowLongPtr(hwnd, -20).ToInt64() & 0x8) != 0;
         SetWindowPos(hwnd, onTop ? new IntPtr(-2) : new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // NOTOPMOST / TOPMOST; NOSIZE NOMOVE NOACTIVATE
+    }
+
+    /// <summary>To the next or previous virtual desktop (past the last: a new one), switching there with it.</summary>
+    private static void ToDesktop(IntPtr hwnd, int by)
+    {
+        var desktops = VirtualDesktops.List();
+        var here = VirtualDesktopControl.DesktopOf(hwnd) is { } id ? desktops.FindIndex(d => d.Id == id) : VirtualDesktopControl.CurrentIndex(desktops);
+        var to = Math.Max(0, here) + by;
+        if (to < 0) return;
+        _ = VirtualDesktopControl.MoveWindow(hwnd, to); // past the last: a new desktop
     }
 
     /// <summary>Windows' own snapping, as its keys would (the window must be in front).</summary>

@@ -18,6 +18,11 @@
   <data name="RadialButtonRight" xml:space="preserve"><value>Right button (also a pen's barrel button)</value></data>
   <data name="RadialButtonHint" xml:space="preserve"><value>A quick click of the button still works as always: only holding it opens the menu.</value></data>
   <data name="RadialHoldLabel" xml:space="preserve"><value>Hold for</value></data>
+  <data name="RadialClickLabel" xml:space="preserve"><value>Or click with keys held</value></data>
+  <data name="RadialClickLeft" xml:space="preserve"><value>Left click</value></data>
+  <data name="RadialClickRight" xml:space="preserve"><value>Right click</value></data>
+  <data name="RadialClickMiddle" xml:space="preserve"><value>Middle click</value></data>
+  <data name="RadialClickHint" xml:space="preserve"><value>The menu opens where you click, for clicking; the same click without those keys works as always. With Win, Windows may open Start when the key is let go.</value></data>
   <data name="RadialHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
   <data name="RadialHotkeyNone" xml:space="preserve"><value>None</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open the menu at the pointer; Backspace leaves none.</value></data>
@@ -88,4 +93,10 @@
   <data name="RadialShortScreen" xml:space="preserve"><value>Next screen</value></data>
   <data name="RadialShortLeft" xml:space="preserve"><value>Snap left</value></data>
   <data name="RadialShortRight" xml:space="preserve"><value>Snap right</value></data>
+  <data name="RadialWindowDesktopNext" xml:space="preserve"><value>Move the window to the next virtual desktop</value></data>
+  <data name="RadialWindowDesktopPrevious" xml:space="preserve"><value>Move the window to the previous virtual desktop</value></data>
+  <data name="RadialShortDesktopNext" xml:space="preserve"><value>Next desktop</value></data>
+  <data name="RadialShortDesktopPrevious" xml:space="preserve"><value>Previous desktop</value></data>
+  <data name="RadialDesktops" xml:space="preserve"><value>Move to desktop</value></data>
+  <data name="RadialDesktopNew" xml:space="preserve"><value>New desktop</value></data>
 </root>

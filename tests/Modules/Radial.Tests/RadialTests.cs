@@ -243,3 +243,40 @@ public class SliceTests
     [InlineData("a very long line of copied text that goes on", "a very long line of copied…")]
     public void Copied_texts_show_their_first_line_short(string text, string title) => Assert.Equal(title, ClipboardRing.Title(text));
 }
+
+/// <summary>Opening with keys held and a click, and the desktops slice.</summary>
+public class RadialClickAndDesktopsTests
+{
+    [Theory]
+    [InlineData("Ctrl", 1)]
+    [InlineData("Ctrl+Alt", 3)]
+    [InlineData("Alt+Shift", 6)]
+    [InlineData("Win", 8)]
+    [InlineData("", 0)]
+    public void Keys_held_for_the_click_read_as_bits(string text, int bits) => Assert.Equal(bits, RadialMouseHook.KeysOf(text));
+
+    [Fact]
+    public void The_click_is_off_at_first_and_its_keys_are_never_none()
+    {
+        var s = new RadialSettings().Normalize();
+        Assert.Equal(RadialClick.None, s.ClickButton);
+        Assert.Equal("Ctrl", new RadialSettings { ClickKeys = "" }.Normalize().ClickKeys);
+        Assert.Equal("Ctrl+Alt", new RadialSettings { ClickKeys = "Ctrl+Alt" }.Normalize().ClickKeys);
+    }
+
+    [Fact]
+    public void The_desktops_slice_always_offers_a_new_desktop_and_is_in_the_first_menu()
+    {
+        var slice = new SliceMaker(new RadialSettings(), () => null).Make(new RadialItem { Kind = RadialItemKind.Desktops });
+        Assert.True(slice.HasChildren);
+        Assert.Contains(slice.Children!(), c => c.Glyph == "" && c.Run is not null);
+        Assert.Contains(Defaults.Menu().Items, i => i.Kind == RadialItemKind.Desktops);
+    }
+
+    [Fact]
+    public void Window_actions_include_moving_between_desktops()
+    {
+        Assert.Contains(WindowActions.All, a => a.Id == WindowActions.Prefix + "desktopnext");
+        Assert.Contains(WindowActions.All, a => a.Id == WindowActions.Prefix + "desktopprevious");
+    }
+}

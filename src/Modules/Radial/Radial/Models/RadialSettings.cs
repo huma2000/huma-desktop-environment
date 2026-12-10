@@ -14,6 +14,17 @@ public enum RadialButton
     Right,
 }
 
+/// <summary>A mouse button that, clicked with keys held (<see cref="RadialSettings.ClickKeys"/>), opens the menu.</summary>
+public enum RadialClick
+{
+    None,
+    Left,
+    Right,
+    Middle,
+    X1,
+    X2,
+}
+
 /// <summary>What a slice is.</summary>
 public enum RadialItemKind
 {
@@ -29,6 +40,8 @@ public enum RadialItemKind
     Clipboard,
     /// <summary>What can be done to the window the menu opened over.</summary>
     Window,
+    /// <summary>The virtual desktops: choosing one takes the window the menu opened over there.</summary>
+    Desktops,
 }
 
 /// <summary>A slice of the menu.</summary>
@@ -87,6 +100,15 @@ public sealed class RadialSettings
     /// <summary>Held down, opens the menu. None at first: turning the module on changes nothing until chosen.</summary>
     public RadialButton Button { get; set; }
 
+    /// <summary>A mouse button that, clicked with <see cref="ClickKeys"/> held, opens it at the pointer. None at first.</summary>
+    public RadialClick ClickButton { get; set; }
+
+    /// <summary>The keys held for <see cref="ClickButton"/> ("Ctrl", "Ctrl+Alt"); never none, so plain clicks are never taken.</summary>
+    public string ClickKeys { get; set; } = "Ctrl";
+
+    /// <summary>The key combinations offered for clicking.</summary>
+    public static readonly string[] KeyChoices = { "Ctrl", "Alt", "Shift", "Ctrl+Alt", "Ctrl+Shift", "Alt+Shift", "Win" };
+
     /// <summary>A shortcut that opens it at the pointer ("Ctrl+Alt+Space"); null: none.</summary>
     public string? Hotkey { get; set; }
 
@@ -128,6 +150,8 @@ public sealed class RadialSettings
         IconSize = Math.Clamp(IconSize, 16, 48);
         Opacity = Math.Clamp(Opacity, 40, 100);
         if (!Enum.IsDefined(Button)) Button = RadialButton.None;
+        if (!Enum.IsDefined(ClickButton)) ClickButton = RadialClick.None;
+        if (!KeyChoices.Contains(ClickKeys)) ClickKeys = "Ctrl";
         Menus ??= new();
         Uses ??= new();
         foreach (var menu in Menus)
@@ -178,6 +202,7 @@ public static class Defaults
             Keys("Ctrl+V", "RadialPaste"),
             new RadialItem { Kind = RadialItemKind.Clipboard },
             new RadialItem { Kind = RadialItemKind.Window },
+            new RadialItem { Kind = RadialItemKind.Desktops },
             Keys("Ctrl+Z", "RadialUndo"),
             Keys("Ctrl+X", "RadialCut"),
             new RadialItem { Kind = RadialItemKind.Recent },

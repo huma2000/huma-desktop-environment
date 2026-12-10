@@ -18,6 +18,11 @@
   <data name="RadialButtonRight" xml:space="preserve"><value>Botón derecho (también el botón lateral de un lápiz)</value></data>
   <data name="RadialButtonHint" xml:space="preserve"><value>Un clic rápido del botón sigue funcionando como siempre: solo mantenerlo pulsado abre el menú.</value></data>
   <data name="RadialHoldLabel" xml:space="preserve"><value>Mantener durante</value></data>
+  <data name="RadialClickLabel" xml:space="preserve"><value>O hacer clic con teclas pulsadas</value></data>
+  <data name="RadialClickLeft" xml:space="preserve"><value>Clic izquierdo</value></data>
+  <data name="RadialClickRight" xml:space="preserve"><value>Clic derecho</value></data>
+  <data name="RadialClickMiddle" xml:space="preserve"><value>Clic central</value></data>
+  <data name="RadialClickHint" xml:space="preserve"><value>El menú se abre donde haces clic, para elegir con clics; el mismo clic sin esas teclas funciona como siempre. Con Win, Windows puede abrir Inicio al soltar la tecla.</value></data>
   <data name="RadialHotkeyLabel" xml:space="preserve"><value>Atajo</value></data>
   <data name="RadialHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Haz clic en el cuadro y pulsa las teclas (con Ctrl, Alt o Win) que abren el menú en el puntero; Retroceso no deja ninguno.</value></data>
@@ -88,4 +93,10 @@
   <data name="RadialShortScreen" xml:space="preserve"><value>Otra pantalla</value></data>
   <data name="RadialShortLeft" xml:space="preserve"><value>A la izquierda</value></data>
   <data name="RadialShortRight" xml:space="preserve"><value>A la derecha</value></data>
+  <data name="RadialWindowDesktopNext" xml:space="preserve"><value>Mover la ventana al escritorio virtual siguiente</value></data>
+  <data name="RadialWindowDesktopPrevious" xml:space="preserve"><value>Mover la ventana al escritorio virtual anterior</value></data>
+  <data name="RadialShortDesktopNext" xml:space="preserve"><value>Escritorio siguiente</value></data>
+  <data name="RadialShortDesktopPrevious" xml:space="preserve"><value>Escritorio anterior</value></data>
+  <data name="RadialDesktops" xml:space="preserve"><value>Mover a escritorio</value></data>
+  <data name="RadialDesktopNew" xml:space="preserve"><value>Nuevo escritorio</value></data>
 </root>

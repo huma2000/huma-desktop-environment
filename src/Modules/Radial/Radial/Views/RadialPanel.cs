@@ -51,6 +51,16 @@ internal sealed class RadialPanel : ScrollViewer
         }, s.Button, v => s.Button = (RadialButton)v!)));
         Hint("RadialButtonHint");
         _panel.Children.Add(Row("RadialHoldLabel", Slider(s.HoldMilliseconds, 80, 800, 20, "ms", v => s.HoldMilliseconds = (int)v)));
+        var keys = Choice(RadialSettings.KeyChoices.Select(k => (k, (object)k)).ToArray(), s.ClickKeys, v => s.ClickKeys = (string)v!);
+        keys.MinWidth = 120;
+        var clickButton = Choice(new[]
+        {
+            (Loc.Get("RadialButtonNone"), (object)RadialClick.None), (Loc.Get("RadialClickLeft"), RadialClick.Left), (Loc.Get("RadialClickRight"), RadialClick.Right),
+            (Loc.Get("RadialClickMiddle"), RadialClick.Middle), (Loc.Get("RadialButtonX1"), RadialClick.X1), (Loc.Get("RadialButtonX2"), RadialClick.X2),
+        }, s.ClickButton, v => s.ClickButton = (RadialClick)v!);
+        clickButton.Margin = new Thickness(8, 0, 0, 0);
+        _panel.Children.Add(Row("RadialClickLabel", new StackPanel { Orientation = Orientation.Horizontal, Children = { keys, new TextBlock { Text = "+", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, clickButton } }));
+        Hint("RadialClickHint");
         _panel.Children.Add(Row("RadialHotkeyLabel", HotkeyBox()));
         _panel.Children.Add(_hotkeyNote);
         ShowHotkeyNote();
@@ -274,7 +284,7 @@ internal sealed class RadialPanel : ScrollViewer
         foreach (var (kind, key) in new[]
                  {
                      (RadialItemKind.Recent, "RadialRecent"), (RadialItemKind.Frequent, "RadialFrequent"),
-                     (RadialItemKind.Clipboard, "RadialClipboard"), (RadialItemKind.Window, "RadialWindow"),
+                     (RadialItemKind.Clipboard, "RadialClipboard"), (RadialItemKind.Window, "RadialWindow"), (RadialItemKind.Desktops, "RadialDesktops"),
                  })
         {
             var entry = new MenuItem { Header = Loc.Get(key) };

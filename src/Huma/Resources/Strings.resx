@@ -222,6 +222,11 @@
   <data name="WidgetFiles" xml:space="preserve"><value>Files</value></data>
   <data name="WidgetWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="WidgetCalendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="WidgetDesktops" xml:space="preserve"><value>Virtual desktops</value></data>
+  <data name="WidgetDesktopsTip" xml:space="preserve"><value>{0} (of {1}). The mouse wheel goes to the next or the previous.</value></data>
+  <data name="WidgetDesktopsNew" xml:space="preserve"><value>New desktop</value></data>
+  <data name="WidgetDesktopsClose" xml:space="preserve"><value>Close this desktop</value></data>
+  <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Task View</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Click to write a note</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Clear the note</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>Clear this note? Its text can't be brought back.</value></data>

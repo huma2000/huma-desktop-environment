@@ -55,6 +55,8 @@ internal sealed class SliceMaker(RadialSettings settings, Func<ClipboardRing?> c
                     Title = item.Title ?? Loc.Get("RadialWindow"), Glyph = "",
                     Children = () => WindowActions.All.Select(a => ActionSlice(new HumaAction { Kind = HumaActionKind.Command, Target = a.Id }, Loc.Get(a.ShortKey), note: false)).ToList(),
                 };
+            case RadialItemKind.Desktops:
+                return new Slice { Title = item.Title ?? Loc.Get("RadialDesktops"), Glyph = "", Children = Desktops };
             default:
                 return item.Action is { } action
                     ? ActionSlice(action, item.Title, note: true)
@@ -80,6 +82,25 @@ internal sealed class SliceMaker(RadialSettings settings, Func<ClipboardRing?> c
             },
         }).ToList();
         return list.Count > 0 ? list : new[] { Empty() };
+    }
+
+    /// <summary>Each other desktop, and a new one: choosing takes the window the menu opened over there.</summary>
+    private static IReadOnlyList<Slice> Desktops()
+    {
+        var desktops = VirtualDesktops.List();
+        var target = WindowActions.Target;
+        var here = target != IntPtr.Zero ? VirtualDesktopControl.DesktopOf(target) : null;
+        here ??= VirtualDesktops.Current();
+        var list = new List<Slice>();
+        for (var i = 0; i < desktops.Count; i++)
+        {
+            if (desktops[i].Id == here) continue;
+            var index = i;
+            list.Add(new Slice { Title = desktops[i].Name, Glyph = "", Run = () => _ = VirtualDesktopControl.MoveWindow(WindowActions.Target, index) });
+        }
+        var count = Math.Max(1, desktops.Count);
+        list.Add(new Slice { Title = Loc.Get("RadialDesktopNew"), Glyph = "", Run = () => _ = VirtualDesktopControl.MoveWindow(WindowActions.Target, count) });
+        return list;
     }
 
     private static Slice Empty() => new() { Title = Loc.Get("RadialNothing"), Glyph = "" };

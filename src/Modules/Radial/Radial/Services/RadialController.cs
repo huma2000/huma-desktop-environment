@@ -83,14 +83,14 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     {
         Settings.Normalize();
         _store.Save(Settings);
-        if (Settings.Button != RadialButton.None)
+        if (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None)
         {
             if (_hook is null)
             {
                 _hook = new RadialMouseHook(_ui, this);
                 _hook.Install();
             }
-            _hook.Configure(Settings.Button, Settings.HoldMilliseconds);
+            _hook.Configure(Settings.Button, Settings.HoldMilliseconds, Settings.ClickButton, Settings.ClickKeys);
         }
         else
         {
@@ -106,7 +106,7 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
                 _hotkey = new GlobalHotkey(Settings.Hotkey!, OpenAtPointer, "the radial menu", 0x5244 /* RD */);
         }
         // Copied text is only followed once the menu can be opened at all.
-        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || _hotkeyText is not null);
+        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None || _hotkeyText is not null);
         if (ring && _clipboard is null) _clipboard = new ClipboardRing();
         else if (!ring && _clipboard is not null)
         {
@@ -256,6 +256,13 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
                 }
                 break;
         }
+    }
+
+    public void ClickOpened(POINT pt)
+    {
+        if (_state != State.Closed) return;
+        Prepare(pt);
+        Show(State.Clicking);
     }
 
     public void Cancelled()

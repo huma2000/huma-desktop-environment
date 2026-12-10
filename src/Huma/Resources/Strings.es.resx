@@ -222,6 +222,11 @@
   <data name="WidgetFiles" xml:space="preserve"><value>Archivos</value></data>
   <data name="WidgetWeather" xml:space="preserve"><value>Tiempo</value></data>
   <data name="WidgetCalendar" xml:space="preserve"><value>Calendario</value></data>
+  <data name="WidgetDesktops" xml:space="preserve"><value>Escritorios virtuales</value></data>
+  <data name="WidgetDesktopsTip" xml:space="preserve"><value>{0} (de {1}). La rueda del ratón pasa al siguiente o al anterior.</value></data>
+  <data name="WidgetDesktopsNew" xml:space="preserve"><value>Nuevo escritorio</value></data>
+  <data name="WidgetDesktopsClose" xml:space="preserve"><value>Cerrar este escritorio</value></data>
+  <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Haz clic para escribir una nota</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Borrar la nota</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>¿Borrar esta nota? Su texto no se puede recuperar.</value></data>

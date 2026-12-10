@@ -36,6 +36,9 @@ internal sealed class RadialMouseHook : IDisposable
         /// <summary>A plain click after all: it was given back to the program under the pointer.</summary>
         void Cancelled();
 
+        /// <summary>The button chosen for clicking was clicked with its keys held: the menu opens there, for clicking.</summary>
+        void ClickOpened(POINT pt);
+
         /// <summary>A button went down while the menu is open (<paramref name="left"/>: the left one, as the menu's click).</summary>
         void Clicked(POINT pt, bool left);
     }
@@ -51,6 +54,8 @@ internal sealed class RadialMouseHook : IDisposable
     private volatile RadialButton _button;
     private volatile int _holdMs;
     private volatile bool _open;
+    private volatile RadialClick _click;
+    private volatile int _clickKeys;
 
     // Hook thread only.
     private bool _pending;
@@ -69,12 +74,38 @@ internal sealed class RadialMouseHook : IDisposable
         _proc = HookProc;
     }
 
-    /// <summary>The button that opens the menu and how long it's held.</summary>
-    public void Configure(RadialButton button, int holdMs)
+    /// <summary>The button held to open the menu and for how long; the button clicked with keys held.</summary>
+    public void Configure(RadialButton button, int holdMs, RadialClick click, string clickKeys)
     {
         _button = button;
         _holdMs = holdMs;
+        _clickKeys = KeysOf(clickKeys);
+        _click = _clickKeys == 0 ? RadialClick.None : click; // a plain click is never taken
     }
+
+    private const int Ctrl = 1, Alt = 2, Shift = 4, Win = 8;
+
+    /// <summary>"Ctrl+Alt" as the keys' bits.</summary>
+    internal static int KeysOf(string text)
+    {
+        var keys = 0;
+        foreach (var part in text.Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            keys |= part.ToLowerInvariant() switch { "ctrl" => Ctrl, "alt" => Alt, "shift" => Shift, "win" => Win, _ => 0 };
+        return keys;
+    }
+
+    /// <summary>The keys held now, exactly.</summary>
+    private static int KeysHeld() =>
+        (IsKeyDown(0x11) ? Ctrl : 0) | (IsKeyDown(0x12) ? Alt : 0) | (IsKeyDown(0x10) ? Shift : 0) | (IsKeyDown(0x5B) || IsKeyDown(0x5C) ? Win : 0);
+
+    private static RadialClick ClickOf(RadialButton button) => button switch
+    {
+        RadialButton.None => RadialClick.Left,
+        RadialButton.Right => RadialClick.Right,
+        RadialButton.Middle => RadialClick.Middle,
+        RadialButton.X1 => RadialClick.X1,
+        _ => RadialClick.X2,
+    };
 
     /// <summary>The menu is on screen: clicks are its own.</summary>
     public bool Open
@@ -173,6 +204,12 @@ internal sealed class RadialMouseHook : IDisposable
             if (_open)
             {
                 Post(() => _listener.Clicked(info.pt, button == RadialButton.None));
+                return _swallowUp[b] = true;
+            }
+            if (_click != RadialClick.None && ClickOf(button) == _click && KeysHeld() == _clickKeys)
+            {
+                // Clicked with its keys held: the menu opens here; the click (and its release) are the menu's.
+                Post(() => _listener.ClickOpened(info.pt));
                 return _swallowUp[b] = true;
             }
             if (!trigger) return false;

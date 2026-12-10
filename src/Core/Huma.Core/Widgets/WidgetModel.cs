@@ -31,6 +31,8 @@ public enum WidgetKind
     Weather,
     /// <summary>The coming events of a calendar the user subscribes to by its address (.ics).</summary>
     Calendar,
+    /// <summary>Windows' virtual desktops: the one in use, switching, a new one.</summary>
+    Desktops,
 }
 
 /// <summary>One widget and its options, kept by whatever shows it (a dock, a garden, the desktop).</summary>

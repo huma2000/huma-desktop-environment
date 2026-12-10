@@ -72,6 +72,7 @@ public abstract class Widget : Border
         WidgetKind.Weather => new WeatherWidget(settings, look),
         WidgetKind.NowPlaying => new NowPlayingWidget(settings, look),
         WidgetKind.Calendar => new CalendarWidget(settings, look),
+        WidgetKind.Desktops => new DesktopsWidget(settings, look),
         _ => new MeterWidget(settings, look),
     };
 
@@ -82,7 +83,7 @@ public abstract class Widget : Border
     public static readonly WidgetKind[] Kinds =
         {
             WidgetKind.Clock, WidgetKind.Volume, WidgetKind.Network, WidgetKind.Battery, WidgetKind.Cpu, WidgetKind.Memory, WidgetKind.Disk,
-            WidgetKind.NowPlaying, WidgetKind.Note, WidgetKind.Timer, WidgetKind.Files, WidgetKind.Weather, WidgetKind.Calendar,
+            WidgetKind.NowPlaying, WidgetKind.Note, WidgetKind.Timer, WidgetKind.Files, WidgetKind.Weather, WidgetKind.Calendar, WidgetKind.Desktops,
         };
 
     // ------------------------------------------------------------ pieces for faces and flyouts
