@@ -403,7 +403,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   is asked to close). The solution is `Huma.sln`; the Jardines module and its Command Palette
   extension live together in `src/Modules/Jardines`. Gardens keep the name Jardines, and so do
   the module's own shell menu entries and extension
-- [ ] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
+- [x] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
   logging, watchdog, backups) and **Jardines** (everything gardens do today)
   - [x] `src/Core/Huma.Core`: text lookup across modules' strings, the log, monitors, virtual
     desktops, memory trimming, launching, start with Windows, Win32 calls
@@ -415,21 +415,24 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
     then HUMA's settings, start with Windows and exit; Jardines adds its gardens' part and its
     double-click). Gestures and the watchdogs stay in their modules: each recovers only what its
     module changed (Jardines the desktop's icons, Docks the Windows taskbar)
-- [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
+- [x] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
   - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)
   - [x] Turning modules on and off (Settings → HUMA; applied on restart, with a *Restart HUMA*
     button); a module that is off isn't loaded. Each module keeps its own settings file; HUMA's
     is `huma.json`
-- [ ] Central settings window: a navigation list with General, then one section per module, then
+- [x] Central settings window: a navigation list with General, then one section per module, then
   Shortcuts and Backups; the Gardens tabs move in as they are
   - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
     they were) and HUMA's own page; every "Settings…" in Jardines opens it on its page
-  - [ ] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
+  - [x] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
     - [x] General is HUMA's own page (modules on and off, the Command Palette, the settings file)
     - [x] Shortcuts: every module's shortcuts that work everywhere (`HumaShortcuts`: Jardines', Start's,
       the radial menu's), edited in one list; the same keys in two modules, or keys another program
       has, are pointed out there and on the module's own page
+    - [x] Backups: every setting backed up once a day when something changed (a `.humasettings` in
+      `%APPDATA%\HUMA\Backups`, the newest 10 kept), listed and loaded back on HUMA's page (how
+      things are now is backed up first); Jardines keeps its own daily copies of its config too
 - [x] Shared services in the core: the icon cache and thumbnails (from Jardines), a window tracker
   (the windows a taskbar lists, on every virtual desktop, with their app, monitor, desktop and
   minimized state, from WinEvent hooks, nothing polled) and the action model (open, run, press keys,

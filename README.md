@@ -208,6 +208,9 @@ else to install.
   its entries in Windows' right-click menus and its Command Palette extension all go. To keep your
   settings, first use HUMA's settings → *HUMA* → *Save settings to a file…* (a `.humasettings`
   file); *Load settings from a file…* brings them back after reinstalling, or on another PC.
+- **Backups:** every setting is backed up by itself once a day (when something changed) to
+  `%APPDATA%\HUMA\Backups`, keeping the newest 10. HUMA's settings → *HUMA* → *Backups* lists
+  them, loads one back (HUMA restarts; how things are now is backed up first), or makes one now.
 
 Command-line options used by the installer, also handy on their own: `Huma.exe --exit` closes
 the running HUMA the normal way, and `Huma.exe --uninstall` also removes everything HUMA keeps
@@ -273,15 +276,19 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   App.xaml(.cs)              the running HUMA: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
-  SettingsWindow.cs          the one settings window: each module's pages, then Appearance and HUMA's (modules on/off)
+  SettingsWindow.cs          the one settings window: each module's pages, then Shortcuts, Appearance and HUMA's (modules on/off, backups)
+  ShortcutsPage.cs           every module's shortcuts that work everywhere, in one list
   AppearancePage.cs          the theme: presets, mode, accent, type, corners, every color, .humatheme files
   InstanceSignals.cs         closing for the installer, showing the settings on a second start
   SettingsTransfer.cs        all settings to and from a .humasettings file
+  SettingsBackups.cs         a backup of every setting once a day, the newest 10 kept
   HostSearch.cs              what HUMA itself offers to searches (commands, settings, desktops), "Find in HUMA…"
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
   HumaSettings.cs            settings pages, and opening the settings window from any module
+  HumaShortcuts.cs           every module's shortcuts that work everywhere, and clashes between them
+  HumaTray.cs                HUMA's notification-area icon; modules add their part of its menu
   Themes/Controls.xaml       control styles in the theme's colors, for every module's windows
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log

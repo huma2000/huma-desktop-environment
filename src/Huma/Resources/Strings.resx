@@ -121,7 +121,7 @@
   <data name="HumaThemeFilter" xml:space="preserve"><value>HUMA theme</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>That file isn't a HUMA theme.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Your settings</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Save all of HUMA's settings (gardens, docks, rules, theme, backups) to one file, to keep them or take them to another PC. Uninstalling HUMA removes everything it kept, settings included, so save them first if you may come back.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Save all of HUMA's settings (gardens, docks, rules, theme, layout snapshots) to one file, to keep them or take them to another PC. Uninstalling HUMA removes everything it kept, settings included, so save them first if you may come back.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Save settings to a file…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Load settings from a file…</value></data>
   <data name="HumaSettingsFilter" xml:space="preserve"><value>HUMA settings</value></data>
@@ -239,6 +239,13 @@
   <data name="HumaShortcutsNeedsModifier" xml:space="preserve"><value>Add Ctrl, Alt or Win</value></data>
   <data name="HumaShortcutsSame" xml:space="preserve"><value>Same keys as “{0}” ({1}): only one of them works</value></data>
   <data name="HumaShortcutsTaken" xml:space="preserve"><value>Another program already has these keys</value></data>
+  <data name="HumaBackupsHeading" xml:space="preserve"><value>Backups</value></data>
+  <data name="HumaBackupsHint" xml:space="preserve"><value>Every setting is backed up by itself once a day, when something changed; the newest {0} are kept, in the Backups folder next to the settings. Loading one restarts HUMA (how things are now is backed up first). Uninstalling removes them with the settings: to keep settings beyond that, save a settings file below.</value></data>
+  <data name="HumaBackupsNone" xml:space="preserve"><value>No backups yet: the first is made a minute after HUMA starts.</value></data>
+  <data name="HumaBackupsLoad" xml:space="preserve"><value>Load this backup…</value></data>
+  <data name="HumaBackupsNow" xml:space="preserve"><value>Back up now</value></data>
+  <data name="HumaBackupsOpen" xml:space="preserve"><value>Open the folder</value></data>
+  <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>Replace every setting with the backup from {0}? HUMA restarts to load it; how things are now is backed up first.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>HUMA settings…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Exit HUMA</value></data>

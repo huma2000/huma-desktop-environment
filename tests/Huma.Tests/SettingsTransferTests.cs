@@ -2,6 +2,7 @@ using System.IO.Compression;
 
 namespace Huma.Tests;
 
+[Collection("Settings folder")]
 public class SettingsTransferTests
 {
     private static string NewFolder() => Path.Combine(Path.GetTempPath(), "huma-transfer-" + Guid.NewGuid().ToString("N"));

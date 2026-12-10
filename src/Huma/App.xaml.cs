@@ -85,6 +85,7 @@ public partial class App : Application
             foreach (var module in _started) Program.Safely(module, m => m.OnSessionEnding());
         };
         MemoryTrim.Soon(TimeSpan.FromSeconds(20)); // once start-up has settled
+        SettingsBackups.Start(); // every setting backed up once a day
     }
 
     /// <summary>Closes HUMA the normal way and starts it again.</summary>
@@ -98,6 +99,7 @@ public partial class App : Application
     {
         InstanceSignals.StopListening();
         HostSearch.Stop();
+        SettingsBackups.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());
         HumaTray.Stop();
         if (_ownsMutex) _mutex?.ReleaseMutex();

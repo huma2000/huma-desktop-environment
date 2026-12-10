@@ -121,7 +121,7 @@
   <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HUMA</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HUMA.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Tu configuración</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HUMA (jardines, docks, reglas, tema, copias de seguridad) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HUMA elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HUMA (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HUMA elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Guardar la configuración en un archivo…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Cargar la configuración de un archivo…</value></data>
   <data name="HumaSettingsFilter" xml:space="preserve"><value>Configuración de HUMA</value></data>
@@ -239,6 +239,13 @@
   <data name="HumaShortcutsNeedsModifier" xml:space="preserve"><value>Añade Ctrl, Alt o Win</value></data>
   <data name="HumaShortcutsSame" xml:space="preserve"><value>Las mismas teclas que «{0}» ({1}): solo funciona uno de los dos</value></data>
   <data name="HumaShortcutsTaken" xml:space="preserve"><value>Otro programa ya usa estas teclas</value></data>
+  <data name="HumaBackupsHeading" xml:space="preserve"><value>Copias de seguridad</value></data>
+  <data name="HumaBackupsHint" xml:space="preserve"><value>Toda la configuración se copia sola una vez al día, cuando algo cambió; se guardan las {0} más recientes, en la carpeta Backups junto a la configuración. Cargar una reinicia HUMA (antes se copia cómo está todo ahora). Al desinstalar se borran con la configuración: para conservarla, guarda un archivo de configuración más abajo.</value></data>
+  <data name="HumaBackupsNone" xml:space="preserve"><value>Aún no hay copias: la primera se hace un minuto después de iniciar HUMA.</value></data>
+  <data name="HumaBackupsLoad" xml:space="preserve"><value>Cargar esta copia…</value></data>
+  <data name="HumaBackupsNow" xml:space="preserve"><value>Copiar ahora</value></data>
+  <data name="HumaBackupsOpen" xml:space="preserve"><value>Abrir la carpeta</value></data>
+  <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>¿Reemplazar toda la configuración por la copia del {0}? HUMA se reinicia para cargarla; antes se copia cómo está todo ahora.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HUMA…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Salir de HUMA</value></data>

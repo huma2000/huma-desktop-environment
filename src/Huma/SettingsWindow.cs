@@ -125,6 +125,7 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(restartButton);
 
         AddCommandPalette(panel);
+        AddBackups(panel, restart);
 
         // All the settings in a file: uninstalling leaves nothing behind, so this is how to keep them.
         panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSettingsFileHeading"), Style = (Style)FindResource("Heading") });
@@ -182,6 +183,69 @@ internal sealed class HumaPage : ScrollViewer
         install.Click += async (_, _) => await Change(true);
         remove.Click += async (_, _) => await Change(false);
         IsVisibleChanged += (_, _) => { if (IsVisible && !busy) Show(); };
+        Show();
+    }
+
+    /// <summary>The daily backups of every setting: listed, one loaded back, one made now, their folder.</summary>
+    private void AddBackups(StackPanel panel, Action restart)
+    {
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaBackupsHeading"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Format("HumaBackupsHint", SettingsBackups.Kept), Style = (Style)FindResource("Hint") });
+        var list = new ComboBox { MinWidth = 260, Margin = new Thickness(0, 0, 8, 0) };
+        System.Windows.Automation.AutomationProperties.SetName(list, Loc.Get("HumaBackupsHeading"));
+        var load = new Button { Content = Loc.Get("HumaBackupsLoad"), Margin = new Thickness(0, 0, 8, 0) };
+        var now = new Button { Content = Loc.Get("HumaBackupsNow"), Margin = new Thickness(0, 0, 8, 0) };
+        var open = new Button { Content = Loc.Get("HumaBackupsOpen") };
+        var none = new TextBlock { Text = Loc.Get("HumaBackupsNone"), Style = (Style)FindResource("Hint") };
+        panel.Children.Add(none);
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { list, load, now, open } });
+
+        void Show()
+        {
+            var backups = SettingsBackups.List();
+            list.Items.Clear();
+            foreach (var backup in backups)
+                list.Items.Add(new ComboBoxItem { Content = SettingsBackups.When(backup).ToString("f", Loc.Culture), Tag = backup.FullName });
+            list.SelectedIndex = backups.Count > 0 ? 0 : -1;
+            list.IsEnabled = load.IsEnabled = backups.Count > 0;
+            none.Visibility = backups.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+            open.IsEnabled = System.IO.Directory.Exists(SettingsBackups.Folder);
+        }
+
+        load.Click += (_, _) =>
+        {
+            if (list.SelectedItem is not ComboBoxItem { Tag: string file }) return;
+            if (!SettingsTransfer.IsSettingsFile(file))
+            {
+                MessageBox.Show(Window.GetWindow(this)!, Loc.Get("HumaSettingsNotAFile"), Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (!ConfirmDialog.Ask(Loc.Get("HumaBackupsLoad"), Loc.Format("HumaBackupsLoadConfirm", ((ComboBoxItem)list.SelectedItem).Content))) return;
+            try
+            {
+                SettingsBackups.Now(); // how things are now, so loading the backup can be undone
+                SettingsTransfer.Stage(file);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Loading a backup failed", ex);
+                MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            restart();
+        };
+        now.Click += (_, _) =>
+        {
+            try { SettingsBackups.Now(); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Backing up the settings failed", ex);
+                MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            Show();
+        };
+        open.Click += (_, _) => Launch.Explorer($"\"{SettingsBackups.Folder}\"");
+        IsVisibleChanged += (_, _) => { if (IsVisible) Show(); };
         Show();
     }
 

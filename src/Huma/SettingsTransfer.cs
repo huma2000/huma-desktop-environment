@@ -24,11 +24,21 @@ internal static class SettingsTransfer
 
     private static string PendingPath => Path.Combine(Folder, PendingName);
 
-    /// <summary>Not kept: the log, files being written, a file waiting to be loaded, the hidden-taskbar marker.</summary>
+    /// <summary>HUMA's own backups of every setting (<see cref="SettingsBackups"/>), in the settings folder.</summary>
+    public const string BackupsFolderName = "Backups";
+
+    /// <summary>
+    /// Not kept: the log, files being written, a file waiting to be loaded, the hidden-taskbar marker,
+    /// and HUMA's backups (each is a settings file itself; kept in one, they'd grow every day).
+    /// </summary>
+    /// <summary>Whether a file in the settings folder (its path in it) goes into a settings file.</summary>
+    public static bool Kept(string relative) => !Skipped(relative);
+
     private static bool Skipped(string relative)
     {
         var name = Path.GetFileName(relative);
-        return name.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
+        return relative.Replace('\\', '/').StartsWith(BackupsFolderName + "/", StringComparison.OrdinalIgnoreCase)
+               || name.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
                || name.Equals(PendingName, StringComparison.OrdinalIgnoreCase)
                || relative.Replace('\\', '/').Equals("Docks/taskbar-hidden", StringComparison.OrdinalIgnoreCase);
@@ -125,8 +135,10 @@ internal static class SettingsTransfer
                     entry.ExtractToFile(to, overwrite: true);
                 }
             }
-            // Everything there now goes (but the log, which keeps telling what happened), then the new settings move in.
-            foreach (var dir in Directory.EnumerateDirectories(Folder)) HumaPaths.DeleteFolder(dir);
+            // Everything there now goes (but the log, which keeps telling what happened, and the backups,
+            // which may be what's being loaded), then the new settings move in.
+            foreach (var dir in Directory.EnumerateDirectories(Folder))
+                if (!Path.GetFileName(dir).Equals(BackupsFolderName, StringComparison.OrdinalIgnoreCase)) HumaPaths.DeleteFolder(dir);
             foreach (var path in Directory.EnumerateFiles(Folder))
                 if (!path.EndsWith(".log", StringComparison.OrdinalIgnoreCase) && !path.Equals(PendingPath, StringComparison.OrdinalIgnoreCase))
                     File.Delete(path);
