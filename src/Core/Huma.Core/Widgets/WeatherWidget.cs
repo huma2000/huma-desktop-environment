@@ -38,7 +38,7 @@ internal static class WeatherService
 
     private static HttpClient MakeClient()
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 1 << 20 }; // a forecast is a few kB
         http.DefaultRequestHeaders.UserAgent.ParseAdd("HUMA-Desktop");
         return http;
     }

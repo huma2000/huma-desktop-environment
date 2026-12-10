@@ -8,6 +8,40 @@ public class SettingsTransferTests
     private static string NewFolder() => Path.Combine(Path.GetTempPath(), "huma-transfer-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
+    public void A_file_that_unpacks_to_more_than_it_says_stops_at_what_it_says()
+    {
+        var file = NewFolder() + ".zip";
+        var to = file + ".out";
+        try
+        {
+            using (var zip = ZipFile.Open(file, ZipArchiveMode.Create))
+            using (var s = zip.CreateEntry("huma.json").Open())
+                s.Write(new byte[1 << 20]); // a megabyte of zeros: a few kB packed
+            // The stated size (local header at 22, central directory at 24 from its signature) made 10 bytes.
+            var bytes = File.ReadAllBytes(file);
+            BitConverter.GetBytes(10).CopyTo(bytes, 22);
+            var central = bytes.AsSpan().LastIndexOf(new byte[] { 0x50, 0x4B, 0x01, 0x02 });
+            BitConverter.GetBytes(10).CopyTo(bytes, central + 24);
+            File.WriteAllBytes(file, bytes);
+
+            using (var zip = ZipFile.OpenRead(file))
+            {
+                var entry = zip.Entries.Single();
+                Assert.Equal(10, entry.Length);
+                // What loading a settings file uses: .NET stops at the stated size, and Valid() counts those.
+                try { entry.ExtractToFile(to, overwrite: true); }
+                catch (InvalidDataException) { }
+            }
+            Assert.True(!File.Exists(to) || new FileInfo(to).Length <= 10);
+        }
+        finally
+        {
+            File.Delete(file);
+            File.Delete(to);
+        }
+    }
+
+    [Fact]
     public void Settings_saved_to_a_file_come_back_whole_and_replace_what_was_there()
     {
         var folder = NewFolder();

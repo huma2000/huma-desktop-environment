@@ -415,6 +415,9 @@ public class DocksTests
 
         var run = DockManager.OpenWith(editor, new[] { @"C:\a b.txt", @"C:\c.txt" });
         Assert.Equal((HumaActionKind.Run, @"C:\Tools\edit.exe", "--new-window \"C:\\a b.txt\" \"C:\\c.txt\""), (run.Kind, run.Target, run.Arguments));
+        // A drive's root: its backslash doubled, so it doesn't escape the closing quote.
+        Assert.Equal(@"""D:\\""", DockManager.Quote(@"D:\"));
+        Assert.Equal(@"""C:\a b""", DockManager.Quote(@"C:\a b"));
     }
 
     [Fact]

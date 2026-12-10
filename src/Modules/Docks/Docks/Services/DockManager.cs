@@ -750,11 +750,18 @@ internal sealed class DockManager : IDisposable
     public static bool OpensFiles(DockItem item) =>
         item.Action is { Kind: HumaActionKind.Open or HumaActionKind.Run } action && Programs.Contains(Path.GetExtension(action.Target));
 
+    /// <summary>
+    /// A path as one argument: in quotes, with the backslashes before the closing quote doubled (a
+    /// drive's root, C:\, would otherwise escape it and run into the next argument). Paths can't hold quotes.
+    /// </summary>
+    internal static string Quote(string path) =>
+        "\"" + path + new string('\\', path.Length - path.TrimEnd('\\').Length) + "\"";
+
     /// <summary>What opening <paramref name="files"/> with a program item runs: the program, its own arguments, then the files.</summary>
     public static HumaAction OpenWith(DockItem item, IEnumerable<string> files)
     {
         var action = item.Action!;
-        var quoted = string.Join(" ", files.Select(f => $"\"{f}\""));
+        var quoted = string.Join(" ", files.Select(Quote));
         return new HumaAction
         {
             Kind = HumaActionKind.Run, Target = action.Target, WorkingFolder = action.WorkingFolder,

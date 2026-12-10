@@ -45,7 +45,7 @@ internal static class CalendarFeed
 
     private static HttpClient MakeClient()
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = MostBytes }; // also when the size isn't said up front
         http.DefaultRequestHeaders.UserAgent.ParseAdd("HUMA-Desktop");
         return http;
     }
