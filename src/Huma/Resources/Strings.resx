@@ -49,6 +49,9 @@
   <data name="HumaDecor" xml:space="preserve"><value>Controls and menus</value></data>
   <data name="HumaDecorModern" xml:space="preserve"><value>Modern (HUMA's own)</value></data>
   <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS and Haiku</value></data>
+  <data name="HumaTitleBars" xml:space="preserve"><value>Title bars</value></data>
+  <data name="HumaTitleBarsOwn" xml:space="preserve"><value>HUMA's windows only</value></data>
+  <data name="HumaTitleBarsAll" xml:space="preserve"><value>Other apps' too (tab colors, square corners)</value></data>
   <data name="HumaBevel" xml:space="preserve"><value>Bevelled edges: panels and buttons raised, boxes sunk</value></data>
   <data name="HumaTitleTabs" xml:space="preserve"><value>Garden titles as tabs, as wide as the title</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>

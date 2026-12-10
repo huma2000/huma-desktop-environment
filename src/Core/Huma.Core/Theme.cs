@@ -117,11 +117,14 @@ public static class Theme
         if (!darkChanged && !force) return;
         UpdateResources();
         if (Application.Current is { } app && app.Dispatcher.CheckAccess())
+        {
             foreach (Window window in app.Windows)
             {
                 if (darkChanged) TitleBar(window);
                 if (window.IsLoaded) HaikuFrame.Update(window); // the decor's frame, or Windows' again
             }
+            TitleBarTint.Update(_spec.TintAppTitleBars);
+        }
         Changed?.Invoke();
     }
 

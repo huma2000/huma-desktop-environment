@@ -135,6 +135,12 @@ public sealed class ThemeSpec
     /// <summary>How controls, menus and HUMA's window frames are drawn.</summary>
     public ThemeDecor Decor { get; set; }
 
+    /// <summary>
+    /// Other apps' title bars in the tab colours too (the one in front in <see cref="ThemeColor.TitleTab"/>,
+    /// the others grey, square corners), as far as Windows lets any app's frame be coloured.
+    /// </summary>
+    public bool TintAppTitleBars { get; set; }
+
     /// <summary>Colours for the light look (#RRGGBB or #AARRGGBB); those left out are the HUMA preset's.</summary>
     public Dictionary<ThemeColor, string> Light { get; set; } = new();
 
@@ -164,7 +170,7 @@ public sealed class ThemeSpec
     public ThemeSpec Copy() => new()
     {
         Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
-        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor,
+        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor, TintAppTitleBars = TintAppTitleBars,
         Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
     };
 

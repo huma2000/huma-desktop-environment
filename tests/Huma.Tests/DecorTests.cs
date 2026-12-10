@@ -30,6 +30,19 @@ public class DecorTests
     }
 
     [Fact]
+    public void Other_apps_title_bars_take_colours_as_windows_wants_them_and_the_choice_is_kept()
+    {
+        Assert.Equal(0x0000CBFFu, TitleBarTint.ColorRef(Color.FromRgb(0xFF, 0xCB, 0x00))); // 0x00BBGGRR
+        Assert.Equal(0x00986633u, TitleBarTint.ColorRef(Color.FromRgb(0x33, 0x66, 0x98)));
+        Assert.True(new ThemeSpec { TintAppTitleBars = true }.Copy().TintAppTitleBars);
+        Assert.False(new ThemeSpec().TintAppTitleBars);
+        var (front, _, _) = TitleBarTint.Colours(active: true);
+        var (back, _, _) = TitleBarTint.Colours(active: false);
+        Assert.Equal(Theme.Color(ThemeColor.TitleTab), front);
+        Assert.NotEqual(front, back);
+    }
+
+    [Fact]
     public void Every_decor_has_every_template_the_styles_ask_for()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
