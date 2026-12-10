@@ -53,7 +53,7 @@ internal sealed class SliceMaker(RadialSettings settings, Func<ClipboardRing?> c
                 return new Slice
                 {
                     Title = item.Title ?? Loc.Get("RadialWindow"), Glyph = "",
-                    Children = () => WindowActions.All.Select(a => ActionSlice(new HumaAction { Kind = HumaActionKind.Command, Target = a.Id }, null, note: false)).ToList(),
+                    Children = () => WindowActions.All.Select(a => ActionSlice(new HumaAction { Kind = HumaActionKind.Command, Target = a.Id }, Loc.Get(a.ShortKey), note: false)).ToList(),
                 };
             default:
                 return item.Action is { } action

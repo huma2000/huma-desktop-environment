@@ -1257,6 +1257,13 @@ RADIAL = [
     ("RadialWindowScreen", "Move the window to the next screen", "Mover la ventana a la pantalla siguiente"),
     ("RadialWindowLeft", "Snap the window left", "Ajustar la ventana a la izquierda"),
     ("RadialWindowRight", "Snap the window right", "Ajustar la ventana a la derecha"),
+    ("RadialShortMinimize", "Minimize", "Minimizar"),
+    ("RadialShortZoom", "Maximize", "Maximizar"),
+    ("RadialShortClose", "Close", "Cerrar"),
+    ("RadialShortOnTop", "On top", "Encima"),
+    ("RadialShortScreen", "Next screen", "Otra pantalla"),
+    ("RadialShortLeft", "Snap left", "A la izquierda"),
+    ("RadialShortRight", "Snap right", "A la derecha"),
 ]
 
 

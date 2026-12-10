@@ -69,10 +69,14 @@ internal sealed class RadialPanel : ScrollViewer
         var add = SmallButton("RadialMenuAdd", AddMenu);
         _programs = SmallButton("RadialMenuPrograms", EditPrograms);
         _delete = SmallButton("RadialMenuDelete", DeleteMenu);
-        var menuRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { _menus, add, _programs, _delete } };
-        _panel.Children.Add(Row("RadialMenuLabel", menuRow));
+        _panel.Children.Add(Row("RadialMenuLabel", _menus));
+        add.Margin = new Thickness(0, 0, 0, 4);
+        _panel.Children.Add(new WrapPanel { Children = { add, _programs, _delete } });
         _menus.SelectionChanged += (_, _) => ShowMenu();
 
+        _tree.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
+        _tree.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+        _tree.SetResourceReference(BorderBrushProperty, "Huma.InputBorder");
         _tree.PreviewMouseLeftButtonDown += (_, e) =>
         {
             _dragStart = e.GetPosition(_tree);

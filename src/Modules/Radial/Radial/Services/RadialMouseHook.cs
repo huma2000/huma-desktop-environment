@@ -8,7 +8,7 @@ namespace Radial.Services;
 /// <summary>
 /// The low-level mouse hook for the radial menu, everywhere on the screen. Holding the chosen
 /// button opens the menu: its press is held back, and if it's let go soon and without moving it was
-/// a plain click, replayed so the program under the pointer gets it as always. While the menu is
+/// a plain click, replayed so the program under the pointer gets it as always (tagged, so the hook lets it through). While the menu is
 /// open every click is the menu's (and kept from the programs under it).
 /// Every mouse event waits for this hook, so it runs on its own thread with a bare message loop and
 /// only posts to the UI thread: a busy UI thread never slows the mouse down.
@@ -16,6 +16,9 @@ namespace Radial.Services;
 internal sealed class RadialMouseHook : IDisposable
 {
     private const uint WM_REPLAY_CLICK = 0x8000 + 2; // WM_APP + 2
+
+    /// <summary>Marks the clicks this hook gives back, so it lets them through. Other injected input (pens and tablets, remote desktop) is handled as any.</summary>
+    private static readonly IntPtr ReplayTag = new(0x48554D41); // "HUMA"
     private const int WM_MBUTTONDOWN = 0x0207, WM_MBUTTONUP = 0x0208, WM_XBUTTONDOWN = 0x020B, WM_XBUTTONUP = 0x020C;
 
     /// <summary>What the hook tells the menu (on the UI thread).</summary>
@@ -117,8 +120,9 @@ internal sealed class RadialMouseHook : IDisposable
             try
             {
                 var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
-                // Injected input (the replayed click, automation tools) goes through untouched.
-                if ((info.flags & LLMHF_INJECTED) == 0 && Handle((int)wParam, info)) return new IntPtr(1);
+                // The click given back goes through untouched. (Pen and tablet drivers inject their input too: that counts.)
+                var replayed = (info.flags & LLMHF_INJECTED) != 0 && info.dwExtraInfo == ReplayTag;
+                if (!replayed && Handle((int)wParam, info)) return new IntPtr(1);
             }
             catch (Exception ex)
             {
@@ -150,13 +154,6 @@ internal sealed class RadialMouseHook : IDisposable
     {
         if (msg == WM_MOUSEMOVE)
         {
-            if (_pending && !Held(_button))
-            {
-                // Its release was never seen (another hook took it, the screen locked): let go.
-                _pending = false;
-                Post(() => _listener.Released(info.pt));
-                return false;
-            }
             if (_pending && !_moved && Far(info.pt)) _moved = true;
             if (_pending || _open) QueueMove(info.pt);
             return false;
@@ -169,7 +166,10 @@ internal sealed class RadialMouseHook : IDisposable
         if (down)
         {
             _swallowUp[b] = false;
-            if (_pending) return _swallowUp[b] = true; // another button while holding: ignored
+            // Another button while holding: ignored. (The same one again: its release was never seen, as
+            // when the screen locked; this press starts over. Windows never saw the held-back press, so
+            // the button's state can't tell.)
+            if (_pending && !trigger) return _swallowUp[b] = true;
             if (_open)
             {
                 Post(() => _listener.Clicked(info.pt, button == RadialButton.None));
@@ -229,20 +229,6 @@ internal sealed class RadialMouseHook : IDisposable
 
     private void Post(Action action) => _ui.InvokeAsync(action, DispatcherPriority.Input);
 
-    private static bool Held(RadialButton button)
-    {
-        var swapped = GetSystemMetrics(SM_SWAPBUTTON) != 0;
-        var vk = button switch
-        {
-            RadialButton.Right => swapped ? VK_LBUTTON : VK_RBUTTON,
-            RadialButton.Middle => 0x04,
-            RadialButton.X1 => 0x05,
-            RadialButton.X2 => 0x06,
-            _ => 0,
-        };
-        return vk != 0 && IsKeyDown(vk);
-    }
-
     private static void Replay(RadialButton button)
     {
         var (down, up, data) = button switch
@@ -254,8 +240,8 @@ internal sealed class RadialMouseHook : IDisposable
         };
         var inputs = new[]
         {
-            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = down, mouseData = data } },
-            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = up, mouseData = data } },
+            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = down, mouseData = data, dwExtraInfo = ReplayTag } },
+            new INPUT { type = INPUT_MOUSE, mi = new MOUSEINPUT { dwFlags = up, mouseData = data, dwExtraInfo = ReplayTag } },
         };
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
             Log.Error($"Giving the click back failed: {Marshal.GetLastWin32Error()}");

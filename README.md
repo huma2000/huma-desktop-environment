@@ -2,8 +2,8 @@
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (a radial menu, the Command Palette everywhere, a desktop without Explorer). Its modules so far are
-**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges) and **Start** (a
+what's coming (the Command Palette everywhere, a desktop without Explorer). Its modules so far are
+**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer) and **Start** (a
 Start menu of the installed apps); turn any of them off in Settings → *HUMA*.
 
 ## Jardines
@@ -151,6 +151,23 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 
 Its settings are kept in `%APPDATA%\HUMA\Start\start.json`.
 
+## Radial menu
+
+A ring of actions around the mouse pointer (Settings → *Radial menu*). Nothing opens it until you
+choose how, so turning the module on changes nothing.
+
+| Feature | How to use it |
+|---|---|
+| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. Near a screen edge the menu moves in, pointer and all. |
+| **Choosing** | Keep holding, move towards a slice and let go; a quick **flick** works before the menu has even drawn. Or let go in the middle and click. Esc, a right click or a click elsewhere closes it. The menu never takes the focus, so the keys a slice presses land in the window it opened over. |
+| **Rings** | A slice with a triangle opens its own ring outside it. When the rings run out (*Rings open at once*, 1 to 4), a submenu takes the first ring's place and the middle goes back. The middle runs an action of your choice, or closes the menu. |
+| **Menus per program** | One menu for every program, and menus of their own for particular programs (by file name, such as `notepad.exe`): the one shown is for the program whose window is in front. |
+| **Editing** | Settings → *Radial menu*: drag files, folders and programs onto the tree to add them, drag slices to move them (onto a submenu: into it), or use *Add action…* (open, run, keys, any module's command), *Add submenu…*, *Add ▾* for the built-in slices, *Edit…*, *Remove*, *Up*, *Down*. The first slice is at the top, the rest go clockwise. *Import menus…* / *Export menus…* share them as `.humaradial` files. |
+| **Built-in slices** | *Recent* and *Frequent* (actions run from the menu), *Clipboard* (the last 10 texts copied: choosing one pastes it; kept in memory only, never on disk, and what password managers mark as private is skipped), *Window* (minimize, maximize, close, always on top, next screen, snap left or right; also commands any action can run). |
+| **Looks** | Size, rings, icon size, opacity, names under the icons; colors from HUMA's theme. |
+| **Limits** | Over programs running as administrator Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there (that needs a signed HUMA, v1.0). Moving a window to another virtual desktop isn't offered: Windows only allows it through undocumented interfaces. |
+
+Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
 ## Install
 
 Download `HUMA-<version>-x64.msi` and run it. It installs for all users to
@@ -217,6 +234,7 @@ every language always has the same keys:
 python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
 python tools/make_resx.py src/Modules/Docks/Docks/Resources docks
 python tools/make_resx.py src/Modules/Start/Start/Resources start
+python tools/make_resx.py src/Modules/Radial/Radial/Resources radial
 python tools/make_resx.py src/Huma/Resources host
 ```
 
@@ -251,6 +269,7 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
   ActionEditor.cs            the action editor shared by the modules
+  GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the radial menu's)
   InputDialog.cs             asking for a line of text
   ConfirmDialog.cs           a yes/no question that comes to the front
   Eyedropper.cs              picks a color from anywhere on screen
@@ -338,7 +357,18 @@ src/Modules/Start/Start/     the Start module: HUMA's Start menu, a library Huma
   Services/Account.cs        the user's name and account picture
   Views/StartWindow.cs       the menu itself: list or grid, folders, search, account and power
   Views/StartPanel.cs        its page in HUMA's settings window
-tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
+src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.exe loads
+  RadialModule.cs            starting and stopping it, its settings page
+  Models/RadialSettings.cs   button, shortcut, looks, menus per program, slices, usage (radial.json)
+  Services/RadialController.cs opening, which slice is under the pointer, rings, running the choice
+  Services/RadialMouseHook.cs  the held button, everywhere: a quick click given back, clicks while open
+  Services/RadialGeometry.cs where the slices are: angles and rings (no interface)
+  Services/Slices.cs         a menu's slices, and what the built-in ones hold now
+  Services/ClipboardRing.cs  the last texts copied, in memory only
+  Services/WindowActions.cs  the window slice's commands: minimize, zoom, close, on top, screen, snap
+  Services/RadialStore.cs    radial.json and .humaradial files
+  Views/RadialWindow.cs      the rings, drawn without ever taking the focus
+  Views/RadialPanel.cs       its page in HUMA's settings window: the menus as a treetests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
@@ -354,6 +384,7 @@ tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core
   PlacingAndMarkingTests.cs  v0.19: exact places, pictures, labels, schedules, desktops, new items
 tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items, look, pages, texts
 tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
+tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)

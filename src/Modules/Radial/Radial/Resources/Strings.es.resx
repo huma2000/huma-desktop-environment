@@ -81,4 +81,11 @@
   <data name="RadialWindowScreen" xml:space="preserve"><value>Mover la ventana a la pantalla siguiente</value></data>
   <data name="RadialWindowLeft" xml:space="preserve"><value>Ajustar la ventana a la izquierda</value></data>
   <data name="RadialWindowRight" xml:space="preserve"><value>Ajustar la ventana a la derecha</value></data>
+  <data name="RadialShortMinimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="RadialShortZoom" xml:space="preserve"><value>Maximizar</value></data>
+  <data name="RadialShortClose" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="RadialShortOnTop" xml:space="preserve"><value>Encima</value></data>
+  <data name="RadialShortScreen" xml:space="preserve"><value>Otra pantalla</value></data>
+  <data name="RadialShortLeft" xml:space="preserve"><value>A la izquierda</value></data>
+  <data name="RadialShortRight" xml:space="preserve"><value>A la derecha</value></data>
 </root>

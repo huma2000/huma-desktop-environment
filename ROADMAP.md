@@ -600,19 +600,39 @@ recommendations.
   widgets in gardens were in snapshots already
 
 ### v0.28: radial menu
-- [ ] Opens around the mouse pointer: hold a mouse button (middle by default), a key combination,
-  or a mouse gesture, using the desktop mouse hook made global; a pen button on tablets
-- [ ] Slices with icons and labels; a center action; nested rings for submenus; flick to choose
-  without waiting for the menu to draw
-- [ ] Never takes focus (`WS_EX_NOACTIVATE`), so keys it sends reach the window it opened over
-- [ ] Any action; edited by dragging items in, as in the docks
-- [ ] Looks: size, ring count, opacity, blur, theme colors, icon size
-- [ ] **Per program:** profiles by foreground program, with a fallback menu
-- [ ] Recent and frequent items, a clipboard ring, window actions (snap, minimize, always on top,
-  move to another screen or virtual desktop); import and export of menus
+- [x] Opens around the mouse pointer: hold a mouse button (middle, either side button, or right;
+  a pen's barrel button usually comes as the right one), or a shortcut, or the *Open the radial
+  menu* command (so a dock button or Start can open it). Nothing opens it until one is chosen, so
+  turning the module on changes nothing
+  - Its own low-level mouse hook, on its own thread. A quick click (shorter than the hold time,
+    without moving) is given back to the program under the pointer, tagged so the hook lets it
+    through; other injected input (pens, tablets, remote desktop) counts as any input
+  - [ ] Opening by a mouse gesture (a drawn shape): later
+- [x] Slices with icons and names; a center action (closes the menu unless chosen); nested rings
+  for submenus, each outside its slice; when the rings run out (a setting, 1 to 4), a submenu takes
+  the first ring's place and the middle goes back; flick to choose without waiting for the menu to
+  draw (the slice comes from the direction alone). Hold and let go on a slice, or let go in the
+  middle and click; Esc, a right click or a click elsewhere closes it. Near a screen edge it moves
+  in, pointer and all, so every slice of the first ring can be reached
+- [x] Never takes focus (`WS_EX_NOACTIVATE`, and the mouse goes through it), so keys it sends reach
+  the window it opened over: checked live, keys from flicks and clicks landed in the window under
+  it, which stayed in front
+- [x] Any action (the shared action editor); edited in Settings → *Radial menu* as a tree: drag
+  files, folders and programs in, drag slices to move them (onto a submenu: into it), or use the
+  buttons
+- [x] Looks: size, ring count, opacity, icon size, names on or off, theme colors
+  - [ ] Blur behind the rings: Windows only blurs behind whole (rectangular) windows; not done
+- [x] **Per program:** a menu for the program whose window is in front (by program file name),
+  with a fallback menu for every other program
+- [x] Recent and frequent slices (actions run from the menu, counted in its settings), a clipboard
+  ring (the last 10 texts, in memory only, skipping what password managers mark as private, and only
+  while the menu can be opened), window actions (minimize, maximize, close, always on top, next
+  screen, snap left and right; also offered to every action as commands); import and export of
+  menus (`.humaradial` files)
+  - [ ] Moving another program's window to another virtual desktop: Windows only offers it through
+    undocumented interfaces; not done
 - [ ] Limitation to note: it can't send keys to programs running as administrator unless HUMA gets
-  `uiAccess`, which needs a signed program (v1.0)
-
+  `uiAccess`, which needs a signed program (v1.0). The settings page says so
 ### v0.29: the Command Palette everywhere
 - [ ] The extension (v0.18) grows to cover every module: run any action, open a dock tab, a radial
   menu, a widget or a settings section, switch page or virtual desktop

@@ -12,16 +12,16 @@ internal static class WindowActions
 {
     public const string Prefix = "radial.window.";
 
-    /// <summary>The id, its title's key, its glyph, and what it does.</summary>
-    public static readonly (string Id, string TitleKey, string Glyph, Action<IntPtr> Run)[] All =
+    /// <summary>The id, its title's key (and its short one, for a slice), its glyph, and what it does.</summary>
+    public static readonly (string Id, string TitleKey, string ShortKey, string Glyph, Action<IntPtr> Run)[] All =
     {
-        (Prefix + "minimize", "RadialWindowMinimize", "", h => PostMessage(h, 0x0112, (IntPtr)0xF020, IntPtr.Zero)), // SC_MINIMIZE
-        (Prefix + "zoom", "RadialWindowZoom", "", h => ShowWindowAsync(h, IsZoomed(h) ? 9 : 3)),
-        (Prefix + "close", "RadialWindowClose", "", h => PostMessage(h, 0x0112, (IntPtr)0xF060, IntPtr.Zero)), // SC_CLOSE
-        (Prefix + "ontop", "RadialWindowOnTop", "", ToggleOnTop),
-        (Prefix + "screen", "RadialWindowScreen", "", NextScreen),
-        (Prefix + "left", "RadialWindowLeft", "", h => Snap(h, "Win+Left")),
-        (Prefix + "right", "RadialWindowRight", "", h => Snap(h, "Win+Right")),
+        (Prefix + "minimize", "RadialWindowMinimize", "RadialShortMinimize", "", h => PostMessage(h, 0x0112, (IntPtr)0xF020, IntPtr.Zero)), // SC_MINIMIZE
+        (Prefix + "zoom", "RadialWindowZoom", "RadialShortZoom", "", h => ShowWindowAsync(h, IsZoomed(h) ? 9 : 3)),
+        (Prefix + "close", "RadialWindowClose", "RadialShortClose", "", h => PostMessage(h, 0x0112, (IntPtr)0xF060, IntPtr.Zero)), // SC_CLOSE
+        (Prefix + "ontop", "RadialWindowOnTop", "RadialShortOnTop", "", ToggleOnTop),
+        (Prefix + "screen", "RadialWindowScreen", "RadialShortScreen", "", NextScreen),
+        (Prefix + "left", "RadialWindowLeft", "RadialShortLeft", "", h => Snap(h, "Win+Left")),
+        (Prefix + "right", "RadialWindowRight", "RadialShortRight", "", h => Snap(h, "Win+Right")),
     };
 
     /// <summary>The window the menu opened over; null: the one in front.</summary>
@@ -29,7 +29,7 @@ internal static class WindowActions
 
     public static void Register()
     {
-        foreach (var (id, key, _, run) in All)
+        foreach (var (id, key, _, _, run) in All)
             HumaActions.Register(id, () => Loc.Get(key), () =>
             {
                 var hwnd = Target != IntPtr.Zero && IsWindow(Target) ? Target : GetForegroundWindow();
