@@ -229,6 +229,9 @@
   <data name="WidgetDesktopsClose" xml:space="preserve"><value>Close this desktop</value></data>
   <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Task View</value></data>
   <data name="HumaFindCommand" xml:space="preserve"><value>Find in HUMA…</value></data>
+  <data name="HumaTraySettings" xml:space="preserve"><value>HUMA settings…</value></data>
+  <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="HumaTrayExit" xml:space="preserve"><value>Exit HUMA</value></data>
   <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Go to {0}</value></data>
   <data name="HumaFindKindCommand" xml:space="preserve"><value>Action</value></data>
   <data name="HumaFindKindSettings" xml:space="preserve"><value>Settings</value></data>

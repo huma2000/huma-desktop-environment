@@ -36,7 +36,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Exact position and size** | Settings → *Gardens* → *Position and size*: the screen, and left, top, width and height in pixels. Press Enter (or leave the box) to apply. |
 | **Gardens that show only sometimes** | Settings → *Gardens* → *When it shows*: only on some **virtual desktops** (Win+Tab), and/or only on some **days and hours** (a work garden from 9:00 to 17:00 on weekdays, say). Outside them the garden is put away like one on another page. |
 | **New on the desktop** | Right-click a garden → *New items land here* (or Settings → *Gardens*, or the setup wizard): new downloads and files go there first and stay for a week (1 to 30 days), then go where the rules send them, or back onto the desktop. One per page. |
-| **Settings window** | Tray → *Settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
+| **Settings window** | Tray → *Desktop settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). **Thumbnails** (*Appearance* → *Thumbnails*, on by default): pictures, videos and documents show what's in them, as on the desktop, at icon sizes of 48 and up. |
 | **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. With [PowerToys](https://github.com/microsoft/PowerToys) installed, **PowerToys Peek** can do the previews instead (Settings → *General* → *Search and quick look*). |
@@ -60,6 +60,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Desktop right-click menu** | *Configure Jardines* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
 | **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with Jardines' log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
+| **Tray icon** | HUMA has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Jardines is on), then *HUMA settings…*, *Start with Windows* and *Exit HUMA*. Double-click it to hide or show the gardens (with Jardines off: to open the settings). |
 
 ### How it works
 
@@ -85,7 +86,7 @@ icons; nobody can see them there.
 **Crash-safe:** no file is ever hidden or moved. If Jardines stops, your icons are normal desktop
 icons. Parked icons are always brought back into view:
 
-- when Jardines exits (tray → *Exit*);
+- when Jardines exits (tray → *Exit HUMA*);
 - by a small **watchdog** process (`Huma.exe --watchdog`) if Jardines crashes or is killed;
 - at the next start, which also brings back any icon it finds at the parking spot.
 

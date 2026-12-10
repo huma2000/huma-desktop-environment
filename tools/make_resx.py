@@ -226,6 +226,7 @@ S = [
 
     # settings window
     ("SettingsMenu", "Settings…", "Configuración…"),
+    ("TrayJardinesSettings", "Desktop settings…", "Configuración del escritorio…"),
     ("SettingsTitle", "Jardines settings", "Configuración de Jardines"),
     ("SettingsGeneral", "General", "General"),
     ("SettingsGardens", "Gardens", "Jardines"),
@@ -903,6 +904,9 @@ HOST = [
     ("WidgetDesktopsClose", "Close this desktop", "Cerrar este escritorio"),
     ("WidgetDesktopsTaskView", "Task View", "Vista de tareas"),
     ("HumaFindCommand", "Find in HUMA…", "Buscar en HUMA…"),
+    ("HumaTraySettings", "HUMA settings…", "Configuración de HUMA…"),
+    ("HumaTrayStartWithWindows", "Start with Windows", "Iniciar con Windows"),
+    ("HumaTrayExit", "Exit HUMA", "Salir de HUMA"),
     ("HumaFindGoToDesktop", "Go to {0}", "Ir a {0}"),
     ("HumaFindKindCommand", "Action", "Acción"),
     ("HumaFindKindSettings", "Settings", "Configuración"),

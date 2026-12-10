@@ -208,6 +208,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
 
 {1}</value></data>
   <data name="SettingsMenu" xml:space="preserve"><value>Settings…</value></data>
+  <data name="TrayJardinesSettings" xml:space="preserve"><value>Desktop settings…</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>Jardines settings</value></data>
   <data name="SettingsGeneral" xml:space="preserve"><value>General</value></data>
   <data name="SettingsGardens" xml:space="preserve"><value>Gardens</value></data>

@@ -410,7 +410,11 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   - [x] `src/Huma`: the program (`Huma.exe`) loads the modules, keeps one copy running, closes
     them for the installer; Jardines is a library module (`IHumaModule`). The installer closes an
     older `Jardines.exe` when upgrading, and "start with Windows" follows the new program
-  - [ ] Still in Jardines: settings, theme, hotkeys, gestures, tray, watchdog
+  - [x] Out of Jardines: the settings (one window, v0.20), the theme (v0.25), global hotkeys
+    (`GlobalHotkey`) and the tray icon (`HumaTray`: one HUMA icon whose menu has each module's part,
+    then HUMA's settings, start with Windows and exit; Jardines adds its gardens' part and its
+    double-click). Gestures and the watchdogs stay in their modules: each recovers only what its
+    module changed (Jardines the desktop's icons, Docks the Windows taskbar)
 - [ ] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
   - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)

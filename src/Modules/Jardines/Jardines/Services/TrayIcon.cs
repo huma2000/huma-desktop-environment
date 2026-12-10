@@ -1,126 +1,36 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Interop;
 using Jardines.Models;
 using Jardines.Native;
-using Drawing = System.Drawing;
 
 namespace Jardines.Services;
 
 /// <summary>
-/// The notification-area icon and its menu. Uses the Windows tray API directly and a themed WPF
-/// menu (the same look as the garden menus), so WinForms never has to be loaded just for this.
+/// Jardines' part of HUMA's tray icon menu (HumaTray, in the core): gardens, pages, snapshots,
+/// displays… and a double-click hides or shows the gardens. HUMA's own items (its settings, start
+/// with Windows, exit) follow it.
 /// </summary>
 public sealed class TrayIcon : IDisposable
 {
-    private const int WM_APP_TRAY = 0x8000 + 10; // WM_APP + 10
-    private const int WM_CONTEXTMENU = 0x007B, WM_LBUTTONDBLCLK = 0x0203;
-    private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4;
-    private const uint NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_INFO = 0x10, NIF_SHOWTIP = 0x80;
-    private const uint NOTIFYICON_VERSION_4 = 4, NIIF_INFO = 0x1;
-
+    private const string SectionId = "jardines";
     private readonly GardenManager _manager;
-    private readonly HwndSource _window;
-    private readonly IntPtr _icon;
-    private readonly uint _taskbarCreated;
-    private ContextMenu? _menu;
 
     public TrayIcon(GardenManager manager)
     {
         _manager = manager;
-        _icon = CreateIcon();
-        _taskbarCreated = NativeMethods.RegisterWindowMessage("TaskbarCreated");
-
-        // A hidden top-level window: message-only windows don't get the "TaskbarCreated" broadcast
-        // Explorer sends when it restarts, which is when the icon must be added again.
-        _window = new HwndSource(new HwndSourceParameters("Jardines tray")
-        {
-            WindowStyle = unchecked((int)NativeMethods.WS_POPUP),
-            ExtendedWindowStyle = (int)NativeMethods.WS_EX_TOOLWINDOW,
-            Width = 0,
-            Height = 0,
-        });
-        _window.AddHook(WndProc);
-        AddIcon();
+        HumaTray.AddSection(SectionId, 0, Build);
+        HumaTray.DoubleClick = _manager.ToggleQuickHide;
     }
-
-    // ------------------------------------------------------------ the icon
-
-    private void AddIcon()
-    {
-        var data = NewData(NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP);
-        if (!Shell_NotifyIcon(NIM_ADD, ref data)) Log.Error("Adding the tray icon failed (the taskbar may not be ready yet).");
-        data.uVersion = NOTIFYICON_VERSION_4; // right-click arrives as WM_CONTEXTMENU, with the click position
-        Shell_NotifyIcon(NIM_SETVERSION, ref data);
-    }
-
-    private NOTIFYICONDATA NewData(uint flags) => new()
-    {
-        cbSize = Marshal.SizeOf<NOTIFYICONDATA>(),
-        hWnd = _window.Handle,
-        uID = 1,
-        uFlags = flags,
-        uCallbackMessage = WM_APP_TRAY,
-        hIcon = _icon,
-        szTip = "Jardines",
-        szInfo = "",
-        szInfoTitle = "",
-    };
 
     /// <summary>A short notification from the tray icon.</summary>
-    public void ShowBalloon(string text)
-    {
-        var data = NewData(NIF_INFO);
-        data.szInfo = text.Length > 255 ? text[..255] : text;
-        data.szInfoTitle = "Jardines";
-        data.dwInfoFlags = NIIF_INFO;
-        Shell_NotifyIcon(NIM_MODIFY, ref data);
-    }
+    public void ShowBalloon(string text) => HumaTray.ShowBalloon(text);
 
-    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    private void Build(ItemsControl menu)
     {
-        if (msg == WM_APP_TRAY)
-        {
-            switch (lParam.ToInt32() & 0xFFFF)
-            {
-                case WM_CONTEXTMENU:
-                    ShowMenu();
-                    break;
-                case WM_LBUTTONDBLCLK:
-                    _manager.ToggleQuickHide();
-                    break;
-            }
-            handled = true;
-        }
-        else if (msg == _taskbarCreated)
-        {
-            AddIcon(); // Explorer restarted: the notification area is new and empty
-        }
-        return IntPtr.Zero;
-    }
-
-    // ------------------------------------------------------------ the menu
-
-    private void ShowMenu()
-    {
-        if (_menu is { IsOpen: true }) return;
-        _menu = Build();
-        // The menu only closes on an outside click if its window is in the foreground.
-        NativeMethods.SetForegroundWindow(_window.Handle);
-        _menu.Placement = PlacementMode.MousePoint;
-        _menu.Closed += (_, _) => _menu = null; // built again (current state) next time
-        _menu.IsOpen = true;
-    }
-
-    private ContextMenu Build()
-    {
-        var menu = new ContextMenu();
         var s = _manager.Config.Shortcuts;
 
-        Add(menu, Loc.Get("SettingsMenu"), () => Views.SettingsPanel.Open(_manager), shortcut: s.OpenSettings);
+        Add(menu, Loc.Get("TrayJardinesSettings"), () => Views.SettingsPanel.Open(_manager), shortcut: s.OpenSettings);
         Add(menu, Loc.Get("SearchMenu"), () => Views.SearchWindow.Open(_manager), shortcut: s.Search);
         Add(menu, Loc.Get(_manager.IsPeeking ? "EndPeekMenu" : "PeekMenu"), _manager.TogglePeek, shortcut: s.Peek);
 
@@ -237,12 +147,8 @@ public sealed class TrayIcon : IDisposable
             Add(language, name, () => _manager.SetLanguage(code),
                 isChecked: string.Equals(_manager.Config.Language, code, StringComparison.OrdinalIgnoreCase));
         }
-        Add(menu, Loc.Get("StartWithWindows"), () => StartupRegistration.Set(!StartupRegistration.IsEnabled), isChecked: StartupRegistration.IsEnabled);
         Add(menu, Loc.Get("OpenSettingsFolder"), () => Launch.Explorer($"\"{_manager.Store.Folder}\""));
         Add(menu, Loc.Get("DebugPackageMenu"), () => CreateDebugPackage(_manager, null));
-        menu.Items.Add(new Separator());
-        Add(menu, Loc.Get("Exit"), () => Application.Current.Shutdown());
-        return menu;
     }
 
     /// <summary>Asks, makes the debug package on the desktop, and shows it in a folder window.</summary>
@@ -284,19 +190,10 @@ public sealed class TrayIcon : IDisposable
             }
     }
 
-    private static MenuItem Sub(ItemsControl parent, string header)
-    {
-        var item = new MenuItem { Header = header };
-        parent.Items.Add(item);
-        return item;
-    }
+    private static MenuItem Sub(ItemsControl parent, string header) => HumaTray.Sub(parent, header);
 
-    private static void Add(ItemsControl parent, string header, Action action, bool isChecked = false, string? shortcut = null)
-    {
-        var item = new MenuItem { Header = header, IsChecked = isChecked, InputGestureText = shortcut ?? "" };
-        item.Click += (_, _) => action();
-        parent.Items.Add(item);
-    }
+    private static void Add(ItemsControl parent, string header, Action action, bool isChecked = false, string? shortcut = null) =>
+        HumaTray.Add(parent, header, action, isChecked, shortcut);
 
     private void Toggle(ItemsControl parent, string header, Func<bool> get, Action<bool> set) =>
         Add(parent, header, () =>
@@ -316,68 +213,9 @@ public sealed class TrayIcon : IDisposable
     private static bool Confirm(string text) =>
         MessageBox.Show(text, "Jardines", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
-    /// <summary>
-    /// The app icon, at the size the notification area uses. It's taken from the exe (where
-    /// ApplicationIcon puts it as resource 32512); the same design is drawn as a fallback.
-    /// </summary>
-    private static IntPtr CreateIcon()
-    {
-        const uint IMAGE_ICON = 1;
-        var size = NativeMethods.GetSystemMetrics(49); // SM_CXSMICON
-        var fromExe = LoadImage(NativeMethods.GetModuleHandle(null), new IntPtr(32512), IMAGE_ICON, size, size, 0);
-        if (fromExe != IntPtr.Zero) return fromExe;
-        return DrawIcon();
-    }
-
-    /// <summary>Four squares, two colors.</summary>
-    private static IntPtr DrawIcon()
-    {
-        using var bmp = new Drawing.Bitmap(32, 32);
-        using (var g = Drawing.Graphics.FromImage(bmp))
-        {
-            g.Clear(Drawing.Color.Transparent);
-            using var blue = new Drawing.SolidBrush(Drawing.Color.FromArgb(74, 144, 226));
-            using var green = new Drawing.SolidBrush(Drawing.Color.FromArgb(96, 190, 120));
-            g.FillRectangle(blue, 3, 3, 12, 12);
-            g.FillRectangle(green, 17, 3, 12, 12);
-            g.FillRectangle(green, 3, 17, 12, 12);
-            g.FillRectangle(blue, 17, 17, 12, 12);
-        }
-        return bmp.GetHicon();
-    }
-
     public void Dispose()
     {
-        var data = NewData(0);
-        Shell_NotifyIcon(NIM_DELETE, ref data);
-        if (_menu is not null) _menu.IsOpen = false;
-        _window.Dispose();
-        NativeMethods.DestroyIcon(_icon);
+        HumaTray.RemoveSection(SectionId);
+        if (HumaTray.DoubleClick == _manager.ToggleQuickHide) HumaTray.DoubleClick = null;
     }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct NOTIFYICONDATA
-    {
-        public int cbSize;
-        public IntPtr hWnd;
-        public uint uID;
-        public uint uFlags;
-        public uint uCallbackMessage;
-        public IntPtr hIcon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
-        public uint dwState;
-        public uint dwStateMask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
-        public uint uVersion; // also uTimeout
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
-        public uint dwInfoFlags;
-        public Guid guidItem;
-        public IntPtr hBalloonIcon;
-    }
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr LoadImage(IntPtr instance, IntPtr name, uint type, int cx, int cy, uint flags);
 }

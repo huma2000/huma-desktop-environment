@@ -59,6 +59,8 @@ public partial class App : Application
         HumaSettings.OpenHandler = page => SettingsWindow.Open(_started, _settings, page, Restart);
         // The installer asks HUMA to close (Huma.exe --exit / --uninstall) before replacing it.
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());
+        // HUMA's icon in the notification area, before the modules: they add their part of its menu.
+        HumaTray.Start();
         var context = new HumaContext(Dispatcher, e.Args, Shutdown);
         foreach (var module in _modules)
         {
@@ -97,6 +99,7 @@ public partial class App : Application
         InstanceSignals.StopListening();
         HostSearch.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());
+        HumaTray.Stop();
         if (_ownsMutex) _mutex?.ReleaseMutex();
         _mutex?.Dispose();
         if (_restart && Environment.ProcessPath is { } exe)
