@@ -394,8 +394,22 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 
   Most of the private memory is WPF and the .NET runtime, set aside at start and paged out by the
   trim. That's the cost every module after Jardines shares rather than adds to
-- [ ] The same measured busy (settings open, a search, a portal browsed) and on one screen, to
-  compare each new module against
+- [x] The same measured busy, to compare each new module against (2026-12-10, after v0.29: Release,
+  self-contained, every module on, two monitors, no docks; a portal of `C:\Windows` on the desktop;
+  the mean of two runs). Busy is the gardens' settings page and their search window open; "closed"
+  is 8 s after closing them, before the next trim:
+
+  | | Working set | Private | Threads / handles |
+  |---|---|---|---|
+  | 6 s after start | 196 MB | 112 MB | 35 / 2330 |
+  | Idle, after the trim at 20 s | 14 MB | 118 MB | 29 / 2310 |
+  | Busy | 145 MB | 158 MB | 33 / 2640 |
+  | Closed again | 24 MB | 142 MB | 31 / 2610 |
+  | Peak working set | 203 MB | | |
+
+  Against 0.20's 171 MB at start and 101 MB private idle, the five modules (and v0.21–v0.29's
+  features) add about 25 MB at start and 17 MB private idle; the idle working set stays small.
+  Not measured on one screen: that means changing the PC's display setup
 - [x] Rename to HUMA Desktop Environment: program, installer (`HUMA-<version>-x64.msi`, Program
   Files\HUMA), Start menu entry, settings folder (`%APPDATA%\HUMA`, copied over from
   `%APPDATA%\Jardines` on the first start, with the old one kept as a backup), "start with Windows",
@@ -440,14 +454,16 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   editor comes with the docks (v0.21), the first place that edits actions
 - [x] An inventory of what needs `explorer.exe` today ([docs/explorer-inventory.md](docs/explorer-inventory.md)),
   and a test mode that runs HUMA with Explorer stopped, to see what breaks (`tools/without-explorer.ps1`)
-- [ ] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
+- [x] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
   taskbar runs and when it doesn't (v0.23), an app bar beside the Windows taskbar, hiding the Windows
   taskbar cleanly on Windows 11, and a no-activate radial menu that still sends keys to the window
   underneath. All four are written ([tools/spikes](tools/spikes/README.md))
   - [x] A no-activate menu leaves the window in front in front (checked)
-  - [ ] Its keys reach the window underneath (run `radial` and click it)
-  - [ ] The app bar, hiding the taskbar, and the tray with and without Explorer: they change the
-    desktop while they run, so they're run by hand
+  - [x] Its keys reach the window underneath (checked with the real radial menu in v0.28: a keys
+    slice types into the window the pointer was over)
+  - [x] The app bar, hiding the taskbar, and the tray: answered by building them (docks that reserve
+    space, v0.21; the notification area beside Explorer's taskbar, v0.23; the hidden taskbar, v0.25).
+    The tray without Explorer at all is v0.31's
 
 ### v0.21: docks (done in v0.21.0)
 - [x] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
@@ -570,7 +586,8 @@ recommendations.
   *Uninstall* (and *Run as administrator*)
 - [ ] **Install:** an app Windows is still installing, marked *Install*. The Apps folder doesn't
   list apps before they're installed: this needs Windows' install queue (the Store's), which is
-  only reachable through WinRT, a large dependency for one marker; still to find a lighter way
+  only reachable through WinRT, a large dependency for one marker; still to find a lighter way.
+  Left open on purpose: it moves to v1.0, where packaging may bring WinRT in anyway
 - [x] **Two orders:**
   - **Alphabetical:** an *All* heading, then a heading per letter (`#` for names starting with a
     number or symbol, then A to Z), each followed by its apps
@@ -594,7 +611,8 @@ recommendations.
   next to nothing while closed
 - [x] Windows' Start stays one setting away (Settings → *Start*, or turning the module off), and is
   what the Windows key opens while HUMA's Start doesn't take it
-- [ ] Later, to explore: more orders and views
+- [ ] Later, to explore: more orders and views (open-ended, not part of v0.26: picked up when
+  there's a concrete one to add)
 
 ### v0.27: more widgets
 - [x] Now playing (Windows' media session: title, cover, play/pause), calendar events (from
