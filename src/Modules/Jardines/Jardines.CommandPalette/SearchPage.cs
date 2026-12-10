@@ -40,7 +40,9 @@ internal sealed partial class SearchPage : DynamicListPage
     public override void UpdateSearchText(string oldSearch, string newSearch)
     {
         if (oldSearch == newSearch) return;
-        _ = SearchAsync(newSearch);
+        // Waited for (a second at most): the palette asks for the items right after this returns,
+        // and doesn't always ask again when they change later (a link's query, say).
+        SearchAsync(newSearch).Wait(TimeSpan.FromSeconds(1));
     }
 
     private async Task SearchAsync(string text)

@@ -17,6 +17,8 @@ internal sealed partial class HumaPage : DynamicListPage
 
     private IListItem[] _items = [];
     private CancellationTokenSource? _pending;
+    /// <summary>The text last asked for by the palette; null until it asks (then the first listing isn't needed).</summary>
+    private string? _asked;
 
     public HumaPage()
     {
@@ -35,15 +37,20 @@ internal sealed partial class HumaPage : DynamicListPage
         Name = Texts.Get("HumaRun");
         Title = Texts.Get("HumaTitle");
         PlaceholderText = Texts.Get("HumaPlaceholder");
-        await SearchAsync(SearchText ?? "");
+        // Everything, unless the palette asked for a text meanwhile (a link with a query): that search
+        // is under way, and this one mustn't replace it.
+        if (_asked is null) await SearchAsync("");
     }
 
     public override IListItem[] GetItems() => _items;
 
     public override void UpdateSearchText(string oldSearch, string newSearch)
     {
-        if (oldSearch == newSearch) return;
-        _ = SearchAsync(newSearch);
+        if (oldSearch == newSearch && _asked is not null) return;
+        _asked = newSearch;
+        // Waited for (HUMA answers in a few milliseconds): the palette asks for the items right after
+        // this returns, and doesn't always ask again when they change later (a link's query, say).
+        SearchAsync(newSearch).Wait(TimeSpan.FromSeconds(1));
     }
 
     /// <summary>What matches (nothing typed: everything, so the page can be browsed).</summary>

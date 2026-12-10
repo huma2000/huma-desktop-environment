@@ -673,6 +673,11 @@ recommendations.
 - [x] The extension is HUMA's: installed or removed in Settings → *HUMA* → *PowerToys Command
   Palette* whatever modules are on (Jardines' *Search and quick look* still offers it too), shown in
   the palette as *HUMA*, and ended or removed by HUMA itself when it's updated or uninstalled
+- [x] Checked in the real palette (PowerToys 0.102, Command Palette 0.13): installed with the new
+  button, the palette opened by link on HUMA's page with *clock* typed showed only the clock widget,
+  and choosing it opened its flyout. Found there: the palette asks a page for its items right after
+  giving it the text, and not always again when they change, so both pages now wait for the answer
+  (a few milliseconds; a second at most) before taking the text
 
 ### v0.30: HUMA's own desktop
 - [ ] The desktop drawn by HUMA: wallpaper, gardens and loose items (the "Drawn by Jardines" style
