@@ -397,7 +397,11 @@ public sealed class TrayService : IDisposable
                     break;
                 case NIM_MODIFY:
                     if (icon is null) return false;
-                    _icons[key] = Update(icon, call);
+                    var changed = Update(icon, call);
+                    _icons[key] = changed;
+                    // Programs send the same icon and tip again and again (every few seconds, some of them):
+                    // nothing to draw again then.
+                    if (changed == icon) return true;
                     done = true;
                     break;
                 case NIM_DELETE:
@@ -421,7 +425,7 @@ public sealed class TrayService : IDisposable
     private static NotificationIcon Update(NotificationIcon icon, NotifyData call)
     {
         if ((call.Flags & NIF_MESSAGE) != 0) icon = icon with { CallbackMessage = call.CallbackMessage };
-        if ((call.Flags & NIF_ICON) != 0) icon = icon with { Image = Picture(call.Icon) };
+        if ((call.Flags & NIF_ICON) != 0 && Picture(call.Icon) is var picture && !SamePixels(picture, icon.Image)) icon = icon with { Image = picture };
         if ((call.Flags & NIF_TIP) != 0) icon = icon with { Tip = call.Tip };
         if ((call.Flags & NIF_STATE) != 0 && (call.StateMask & NIS_HIDDEN) != 0) icon = icon with { Hidden = (call.State & NIS_HIDDEN) != 0 };
         return icon with { ShowTip = (call.Flags & NIF_SHOWTIP) != 0 || (icon.ShowTip && (call.Flags & NIF_TIP) == 0) };
@@ -432,6 +436,19 @@ public sealed class TrayService : IDisposable
     /// on HUMA's UI thread. Tray icons are drawn small: 64 pixels is plenty at any scale.
     /// </summary>
     private static ImageSource? Picture(IntPtr icon) => IconImages.FromHandle(icon, 64);
+
+    /// <summary>Whether two of these pictures show the same pixels (a program sent its icon again).</summary>
+    private static bool SamePixels(ImageSource? a, ImageSource? b)
+    {
+        if (ReferenceEquals(a, b)) return true;
+        if (a is not BitmapSource x || b is not BitmapSource y || x.PixelWidth != y.PixelWidth || x.PixelHeight != y.PixelHeight || x.Format != y.Format) return false;
+        var stride = (x.PixelWidth * x.Format.BitsPerPixel + 7) / 8;
+        var first = new byte[stride * x.PixelHeight];
+        var second = new byte[first.Length];
+        x.CopyPixels(first, stride, 0);
+        y.CopyPixels(second, stride, 0);
+        return first.AsSpan().SequenceEqual(second);
+    }
 
     /// <summary>The window's program, asked when its icon is added (a process number alone may be reused).</summary>
     private static string? ProgramOf(IntPtr window)

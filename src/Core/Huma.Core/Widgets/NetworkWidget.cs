@@ -8,6 +8,7 @@ namespace Huma.Core.Widgets;
 internal sealed class NetworkWidget : Widget
 {
     private readonly TextBlock _glyph, _down, _up, _warning;
+    private StackPanel? _speeds;
 
     public NetworkWidget(WidgetSettings settings, WidgetLook look) : base(settings, look)
     {
@@ -26,7 +27,7 @@ internal sealed class NetworkWidget : Widget
         face.Children.Add(icon);
         if (settings.Speeds)
         {
-            var speeds = new StackPanel { Margin = look.Horizontal ? new Thickness(4, 0, 2, 0) : new Thickness(0, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var speeds = _speeds = new StackPanel { Margin = look.Horizontal ? new Thickness(4, 0, 2, 0) : new Thickness(0, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             speeds.Children.Add(_down);
             speeds.Children.Add(_up);
             face.Children.Add(speeds);
@@ -46,6 +47,13 @@ internal sealed class NetworkWidget : Widget
         _down.Text = "↓ " + SystemReadings.Speed(main?.ReceivedPerSecond ?? 0);
         _up.Text = "↑ " + SystemReadings.Speed(main?.SentPerSecond ?? 0);
         ToolTip = main is null ? Status(network) : $"{main.Name}\n{Status(network)}\n{_down.Text}   {_up.Text}";
+        if (_speeds is { } speeds)
+        {
+            // As wide as the widest speed so far: the face (and the dock around it) doesn't change size
+            // every second as the numbers do.
+            speeds.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            speeds.MinWidth = Math.Max(speeds.MinWidth, Math.Ceiling(speeds.DesiredSize.Width - speeds.Margin.Left - speeds.Margin.Right));
+        }
     }
 
     private static string Status(NetworkReading network) =>

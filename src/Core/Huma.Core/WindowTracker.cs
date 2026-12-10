@@ -66,7 +66,7 @@ public sealed class WindowTracker : IDisposable
     private readonly HashSet<IntPtr> _attention = new();
     private System.Windows.Interop.HwndSource? _shellHook;
     private int _shellHookMessage;
-    private const int HSHELL_FLASH = 0x8006, HSHELL_WINDOWDESTROYED = 2;
+    private const int HSHELL_FLASH = 0x8006, HSHELL_WINDOWDESTROYED = 2, HSHELL_REDRAW = 6;
 
     public WindowTracker()
     {
@@ -77,8 +77,11 @@ public sealed class WindowTracker : IDisposable
         Hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND);
         Hook(EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND);
         Hook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND);
-        Hook(EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE); // create, destroy, show, hide
-        Hook(EVENT_OBJECT_NAMECHANGE, EVENT_OBJECT_NAMECHANGE);
+        // Destroy, show and hide (not create: a window that becomes visible also says it's shown).
+        // Titles come from the shell's redraw notice (HookShell), sent only for windows a taskbar
+        // lists: every program's name changes (browsers' pages, editors) would otherwise each be a
+        // call into HDE's UI thread.
+        Hook(EVENT_OBJECT_DESTROY, EVENT_OBJECT_HIDE);
         Hook(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED);
         HookShell();
         Refresh();
@@ -86,8 +89,8 @@ public sealed class WindowTracker : IDisposable
     }
 
     /// <summary>
-    /// Windows tell the shell (the taskbar) when they flash for attention; HUMA listens too, with a
-    /// hidden window of its own registered for the shell's messages.
+    /// Windows tell the shell (the taskbar) when they flash for attention or change their title; HDE
+    /// listens too, with a hidden window of its own registered for the shell's messages.
     /// </summary>
     private void HookShell()
     {
@@ -116,6 +119,7 @@ public sealed class WindowTracker : IDisposable
         {
             if ((int)wParam == HSHELL_FLASH && lParam != Foreground && _attention.Add(lParam)) Update(lParam);
             else if ((int)wParam == HSHELL_WINDOWDESTROYED) _attention.Remove(lParam);
+            else if ((int)wParam == HSHELL_REDRAW) Update(lParam); // its title changed
         }
         catch (Exception ex)
         {

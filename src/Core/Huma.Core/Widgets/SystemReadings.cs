@@ -174,6 +174,51 @@ public static class SystemReadings
     private static (DateTime At, NetworkReading Value)? _network;
     private static readonly Dictionary<string, (long Received, long Sent, long Ticks)> NetworkBefore = new();
 
+    /// <summary>An adapter worth showing, as last listed: what doesn't change from one second to the next.</summary>
+    private sealed record KnownAdapter(NetworkInterface Adapter, string? Address, bool Gateway);
+
+    private static volatile List<KnownAdapter>? _adapters; // cleared from the network-change events' thread
+    private static long _adaptersAt;
+    private static bool _followingChanges;
+
+    /// <summary>
+    /// The adapters with an address, listed again only when Windows says the network changed (or after
+    /// a minute, in case it didn't): listing them with their addresses is far heavier than reading
+    /// their byte counts, which is all a second's reading needs.
+    /// </summary>
+    private static List<KnownAdapter> Adapters()
+    {
+        if (!_followingChanges)
+        {
+            _followingChanges = true;
+            try
+            {
+                NetworkChange.NetworkAddressChanged += (_, _) => _adapters = null;
+                NetworkChange.NetworkAvailabilityChanged += (_, _) => _adapters = null;
+            }
+            catch (Exception ex) when (ex is NetworkInformationException or PlatformNotSupportedException)
+            {
+                Log.Error("Network changes can't be followed; the adapters are listed again every minute", ex);
+            }
+        }
+        if (_adapters is { } known && Stopwatch.GetElapsedTime(_adaptersAt) < TimeSpan.FromMinutes(1)) return known;
+        var list = new List<KnownAdapter>();
+        foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (adapter.OperationalStatus != OperationalStatus.Up
+                || adapter.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+            // Only adapters with an address: Windows keeps many more up (Wi-Fi Direct, virtual switches' ports).
+            var properties = adapter.GetIPProperties();
+            var address = properties.UnicastAddresses.FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString();
+            var gateway = properties.GatewayAddresses.Any(g => !g.Address.Equals(System.Net.IPAddress.Any) && !g.Address.Equals(System.Net.IPAddress.IPv6Any));
+            if (address is null && !gateway) continue;
+            list.Add(new KnownAdapter(adapter, address, gateway));
+        }
+        _adapters = list;
+        _adaptersAt = Stopwatch.GetTimestamp();
+        return list;
+    }
+
     public static NetworkReading Network()
     {
         if (_network is { } known && DateTime.UtcNow - known.At < Fresh) return known.Value;
@@ -181,16 +226,15 @@ public static class SystemReadings
         var now = Stopwatch.GetTimestamp();
         try
         {
-            foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+            foreach (var (adapter, address, gateway) in Adapters())
             {
-                if (adapter.OperationalStatus != OperationalStatus.Up
-                    || adapter.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-                // Only adapters with an address: Windows keeps many more up (Wi-Fi Direct, virtual switches' ports).
-                var properties = adapter.GetIPProperties();
-                var address = properties.UnicastAddresses.FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString();
-                var gateway = properties.GatewayAddresses.Any(g => !g.Address.Equals(System.Net.IPAddress.Any) && !g.Address.Equals(System.Net.IPAddress.IPv6Any));
-                if (address is null && !gateway) continue;
-                var stats = adapter.GetIPStatistics();
+                IPInterfaceStatistics stats;
+                try { stats = adapter.GetIPStatistics(); } // read now (the adapter object only holds its index)
+                catch (NetworkInformationException)
+                {
+                    _adapters = null; // gone since it was listed
+                    continue;
+                }
                 double down = 0, up = 0;
                 if (NetworkBefore.TryGetValue(adapter.Id, out var before))
                 {

@@ -38,6 +38,7 @@ internal sealed class DockWindow : Window
     private Brush _text = Brushes.White, _hover = Brushes.Transparent;
     private IntPtr _handle;
     private AppBar? _appBar;
+    private NativeMethods.RECT? _placedAt;
     private bool _placing, _hidden = true, _fullScreenApp, _menuOpen, _shown;
     /// <summary>How much of a hidden dock shows at the edge, in device-independent pixels.</summary>
     private const int PeekPixels = 3;
@@ -154,8 +155,16 @@ internal sealed class DockWindow : Window
             case WM_MOUSEACTIVATE: // clicked: don't take the focus from the window the user works in
                 handled = true;
                 return MA_NOACTIVATE;
+            case var _ when msg == AppBar.TaskbarCreated:
+                _appBar?.Forget(); // a new Explorer: the band is asked for again
+                Dispatcher.InvokeAsync(Place);
+                break;
             case var _ when msg == AppBar.CallbackMessage:
-                if ((int)wParam == AppBar.ABN_POSCHANGED) Dispatcher.InvokeAsync(Place);
+                if ((int)wParam == AppBar.ABN_POSCHANGED)
+                {
+                    _appBar?.Invalidate();
+                    Dispatcher.InvokeAsync(Place);
+                }
                 else if ((int)wParam == AppBar.ABN_FULLSCREENAPP)
                 {
                     // A program went full screen (a game, a video): the dock steps behind it.
@@ -251,7 +260,9 @@ internal sealed class DockWindow : Window
             var onTop = _dock.Mode != DockMode.Below && !_fullScreenApp;
             Topmost = onTop;
             NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
-            _appBar?.Moved();
+            // Windows' app bar bookkeeping only needs to hear of a real move.
+            if (_placedAt is not { } was || was.Left != r.Left || was.Top != r.Top || was.Right != r.Right || was.Bottom != r.Bottom) _appBar?.Moved();
+            _placedAt = r;
             if (_trayArea is { } tray) Dispatcher.InvokeAsync(tray.Publish, System.Windows.Threading.DispatcherPriority.Loaded);
         }
         finally

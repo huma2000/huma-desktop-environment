@@ -23,7 +23,23 @@ internal sealed class AppBar : IDisposable
     /// <summary>The message Windows sends the window about its app bar.</summary>
     public static readonly uint CallbackMessage = RegisterWindowMessage("HUMA.DockAppBar");
 
+    /// <summary>Explorer's broadcast when it (re)starts: every app bar it knew is gone.</summary>
+    public static readonly uint TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
+
     public AppBar(IntPtr window) => _window = window;
+
+    /// <summary>
+    /// Explorer (re)started, or a tray (HDE's own) said so: the band is given back and the next
+    /// <see cref="Reserve"/> registers it again. Removing first matters: if the app bar is still
+    /// registered, registering it again fails.
+    /// </summary>
+    public void Forget() => Release();
+
+    /// <summary>The last band asked for and what Windows gave: asked again only when something changed.</summary>
+    private (RECT Bounds, DockEdge Edge, int Thickness, RECT Given)? _last;
+
+    /// <summary>Windows moved the app bars around (ABN_POSCHANGED): the next <see cref="Reserve"/> asks again.</summary>
+    public void Invalidate() => _last = null;
 
     /// <summary>
     /// Asks for <paramref name="thickness"/> pixels along <paramref name="edge"/> of a screen
@@ -32,6 +48,7 @@ internal sealed class AppBar : IDisposable
     /// </summary>
     public RECT? Reserve(RECT bounds, DockEdge edge, int thickness)
     {
+        if (_registered && _last is { } last && last.Edge == edge && last.Thickness == thickness && Same(last.Bounds, bounds)) return last.Given;
         var data = Data();
         if (!_registered)
         {
@@ -44,8 +61,11 @@ internal sealed class AppBar : IDisposable
         SHAppBarMessage(ABM_QUERYPOS, ref data);
         data.rc = DockLayout.Fit(data.rc, edge, thickness);
         SHAppBarMessage(ABM_SETPOS, ref data);
+        _last = (bounds, edge, thickness, data.rc);
         return data.rc;
     }
+
+    private static bool Same(RECT a, RECT b) => a.Left == b.Left && a.Top == b.Top && a.Right == b.Right && a.Bottom == b.Bottom;
 
     /// <summary>The window moved or was resized: Windows wants to know, for its app bar bookkeeping.</summary>
     public void Moved()
@@ -62,6 +82,7 @@ internal sealed class AppBar : IDisposable
         var data = Data();
         SHAppBarMessage(ABM_REMOVE, ref data);
         _registered = false;
+        _last = null;
     }
 
     public void Dispose() => Release();

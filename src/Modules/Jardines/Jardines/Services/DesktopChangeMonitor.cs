@@ -29,9 +29,14 @@ public sealed class DesktopChangeMonitor : IDisposable
 
         Detach();
         _listView = lv;
-        if (lv == IntPtr.Zero || GetWindowThreadProcessId(lv, out var pid) == 0) return;
+        if (lv == IntPtr.Zero) return;
+        var thread = GetWindowThreadProcessId(lv, out var pid);
+        if (thread == 0) return;
 
-        _hook = SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_NAMECHANGE, IntPtr.Zero, _proc, pid, 0,
+        // Only the icon list's own thread: Explorer's other threads (the taskbar, folder windows,
+        // tooltips) raise these events all the time, and each one would be a call into HDE's UI
+        // thread just to be ignored.
+        _hook = SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_NAMECHANGE, IntPtr.Zero, _proc, pid, thread,
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         if (_hook == IntPtr.Zero) Log.Error("Could not subscribe to desktop change events; falling back to polling.");
     }
