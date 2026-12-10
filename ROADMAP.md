@@ -602,7 +602,8 @@ recommendations.
 ### v0.28: radial menu
 - [x] Opens around the mouse pointer: hold a mouse button (middle, either side button, or right;
   a pen's barrel button usually comes as the right one), or a shortcut, or the *Open the radial
-  menu* command (so a dock button or Start can open it). Nothing opens it until one is chosen, so
+  menu* command (so a dock button or Start can open it), or a click with keys held (Ctrl + middle
+  click, say; plain clicks are never taken). Nothing opens it until one is chosen, so
   turning the module on changes nothing
   - Its own low-level mouse hook, on its own thread. A quick click (shorter than the hold time,
     without moving) is given back to the program under the pointer, tagged so the hook lets it
@@ -629,8 +630,14 @@ recommendations.
   while the menu can be opened), window actions (minimize, maximize, close, always on top, next
   screen, snap left and right; also offered to every action as commands); import and export of
   menus (`.humaradial` files)
-  - [ ] Moving another program's window to another virtual desktop: Windows only offers it through
-    undocumented interfaces; not done
+  - [x] Moving windows between virtual desktops: a *Move to desktop* slice (each other desktop, or
+    a new one) and next / previous desktop window actions. Windows' public interface only moves a
+    program's own windows, so another's is taken along: hidden, the desktop switched with Windows'
+    own keys, and shown again there (never left hidden), then checked with the public call. Checked
+    live: a test window went to desktop 2, in front there, and was gone from desktop 1
+- [x] A **virtual desktops widget** (for docks, gardens and the desktop): a box per desktop, the
+  wheel to go next or previous, a flyout to switch by name, make a new desktop, close the one in use
+  or open Task View
 - [ ] Limitation to note: it can't send keys to programs running as administrator unless HUMA gets
   `uiAccess`, which needs a signed program (v1.0). The settings page says so
 ### v0.29: the Command Palette everywhere

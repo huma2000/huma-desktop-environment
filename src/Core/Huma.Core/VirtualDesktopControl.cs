@@ -119,7 +119,7 @@ public static class VirtualDesktopControl
                     if (manager.MoveWindowToDesktop(hwnd, ref target) == 0)
                     {
                         await Step(index);
-                        SetForegroundWindow(hwnd);
+                        Forward(hwnd);
                         return true;
                     }
                 }
@@ -142,7 +142,7 @@ public static class VirtualDesktopControl
             else if (!await Step(index)) return false;
             ShowWindow(hwnd, 5 /* SW_SHOW */);
             hidden = false;
-            SetForegroundWindow(hwnd);
+            Forward(hwnd);
             var now = VirtualDesktops.Current();
             var landed = DesktopOf(hwnd);
             if (landed is not null && now is not null && landed != now) Log.Error("A window taken to another virtual desktop stayed where it was");
@@ -158,6 +158,17 @@ public static class VirtualDesktopControl
             if (hidden && IsWindow(hwnd)) ShowWindow(hwnd, 5); // never left hidden
             _busy = false;
         }
+    }
+
+    /// <summary>
+    /// The moved window in front. Windows only lets the program that had the last input do that, and
+    /// the menu's click never reached HUMA: an empty mouse input of its own counts.
+    /// </summary>
+    private static void Forward(IntPtr hwnd)
+    {
+        var input = new Native.NativeMethods.INPUT[1];
+        Native.NativeMethods.SendInput(1, input, Marshal.SizeOf<Native.NativeMethods.INPUT>());
+        SetForegroundWindow(hwnd);
     }
 
     private static IVirtualDesktopManager? Manager()
