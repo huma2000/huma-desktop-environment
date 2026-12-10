@@ -245,7 +245,7 @@ public sealed class HaikuFrame : Panel
     internal bool Active => _window.IsActive;
 
     /// <summary>The tab's colour: the theme's when the window is active, a light grey when not (as Haiku's).</summary>
-    internal Color TabColor => Active ? Theme.Color(ThemeColor.TitleTab) : Theme.Tint(Theme.Color(ThemeColor.Menu), Theme.Lighten1);
+    internal Color TabColor => TabColorFor(Active);
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -256,16 +256,7 @@ public sealed class HaikuFrame : Panel
         var l = m.Line;
         dc.PushGuidelineSet(new GuidelineSet());
 
-        // The tab: a gradient from nearly white down to the tab colour, framed dark, lit inside.
-        var tab = TabColor;
-        var tabRect = new Rect(0, 0, m.TabWidth, m.TabHeight);
-        dc.DrawRectangle(Theme.Gradient(Theme.Tint(tab, 0.1925), tab), null, tabRect);
-        Line(dc, Theme.Tint(frame, Theme.Darken2), 0, 0, m.TabWidth, l);                  // top
-        Line(dc, Theme.Tint(frame, Theme.Darken2), 0, 0, l, m.TabHeight);                 // left
-        Line(dc, Theme.Tint(frame, Theme.Darken3), m.TabWidth - l, 0, l, m.TabHeight);    // right
-        Line(dc, Theme.Tint(tab, Theme.Lighten2), l, l, m.TabWidth - 2 * l, l);
-        Line(dc, Theme.Tint(tab, Theme.Lighten2), l, l, l, m.TabHeight - l);
-        Line(dc, Theme.Tint(tab, 1.0735), m.TabWidth - 2 * l, l, l, m.TabHeight - l);
+        DrawTab(dc, m.TabWidth, m.TabHeight, l, TabColor);
 
         // The title, after the close box.
         var x = m.ButtonOffset + m.Button + m.TextGap;
@@ -298,6 +289,25 @@ public sealed class HaikuFrame : Panel
         }
         dc.Pop();
     }
+
+    /// <summary>
+    /// Haiku's tab (its background and edges, not its title or boxes): a gradient from nearly white
+    /// down to the tab colour, framed dark, lit inside. Also what other programs' windows wear.
+    /// </summary>
+    internal static void DrawTab(DrawingContext dc, double width, double height, double l, Color tab)
+    {
+        var frame = Theme.Color(ThemeColor.Menu);
+        dc.DrawRectangle(Theme.Gradient(Theme.Tint(tab, 0.1925), tab), null, new Rect(0, 0, width, height));
+        Line(dc, Theme.Tint(frame, Theme.Darken2), 0, 0, width, l);                  // top
+        Line(dc, Theme.Tint(frame, Theme.Darken2), 0, 0, l, height);                 // left
+        Line(dc, Theme.Tint(frame, Theme.Darken3), width - l, 0, l, height);         // right
+        Line(dc, Theme.Tint(tab, Theme.Lighten2), l, l, width - 2 * l, l);
+        Line(dc, Theme.Tint(tab, Theme.Lighten2), l, l, l, height - l);
+        Line(dc, Theme.Tint(tab, 1.0735), width - 2 * l, l, l, height - l);
+    }
+
+    /// <summary>The tab's colour for a window in front, or (light grey) one that isn't.</summary>
+    internal static Color TabColorFor(bool active) => active ? Theme.Color(ThemeColor.TitleTab) : Theme.Tint(Theme.Color(ThemeColor.Menu), Theme.Lighten1);
 
     private static void Line(DrawingContext dc, Color c, double x, double y, double w, double h)
     {

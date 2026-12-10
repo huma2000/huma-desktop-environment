@@ -52,6 +52,12 @@
   <data name="HumaTitleBars" xml:space="preserve"><value>Title bars</value></data>
   <data name="HumaTitleBarsOwn" xml:space="preserve"><value>HUMA's windows only</value></data>
   <data name="HumaTitleBarsAll" xml:space="preserve"><value>Other apps' too (tab colors, square corners)</value></data>
+  <data name="HumaTitleBarsTabs" xml:space="preserve"><value>Haiku tabs on other apps' windows (experimental)</value></data>
+  <data name="HumaTitleBarsTabsHint" xml:space="preserve"><value>Windows whose title bar Windows draws get a tab instead: drag it to move the window, double-click it to zoom. Apps that draw their own title bar, run as administrator or stay on top keep theirs. Right-click a tab to leave its app out.</value></data>
+  <data name="HumaTitleBarsTabsAgain" xml:space="preserve"><value>Tabs for the apps left out again</value></data>
+  <data name="AppTabMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="AppTabNoTab" xml:space="preserve"><value>No tab for this app</value></data>
+  <data name="AppTabNoTabFor" xml:space="preserve"><value>No tab for {0}</value></data>
   <data name="HumaBevel" xml:space="preserve"><value>Bevelled edges: panels and buttons raised, boxes sunk</value></data>
   <data name="HumaTitleTabs" xml:space="preserve"><value>Garden titles as tabs, as wide as the title</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colors</value></data>

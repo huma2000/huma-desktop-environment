@@ -51,6 +51,7 @@ public partial class App : Application
             return;
         }
 
+        TitleBarRecord.Repair(); // windows a HUMA that ended without cleaning up left without their title bars
         StartupRegistration.Refresh(); // the program may have moved, or Jardines' entry is still there
         HumaPaths.RememberExePath(); // so helpers (the Command Palette extension) can start HUMA
         InstanceSignals.CloseLegacy(); // Jardines 0.19 or older still running: it would do the same work

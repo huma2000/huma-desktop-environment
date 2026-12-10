@@ -141,6 +141,9 @@ public sealed class ThemeSpec
     /// </summary>
     public bool TintAppTitleBars { get; set; }
 
+    /// <summary>With the tint on: other apps' windows get a Haiku tab instead of their title bar (experimental, see AppTabs).</summary>
+    public bool AppTabs { get; set; }
+
     /// <summary>Colours for the light look (#RRGGBB or #AARRGGBB); those left out are the HUMA preset's.</summary>
     public Dictionary<ThemeColor, string> Light { get; set; } = new();
 
@@ -170,7 +173,7 @@ public sealed class ThemeSpec
     public ThemeSpec Copy() => new()
     {
         Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
-        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor, TintAppTitleBars = TintAppTitleBars,
+        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor, TintAppTitleBars = TintAppTitleBars, AppTabs = AppTabs,
         Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
     };
 

@@ -14,6 +14,9 @@ public static class Program
     {
         Loc.AddStrings(new ResourceManager("Huma.Resources.Strings", typeof(Program).Assembly));
 
+        // Waits for HUMA and gives other programs' windows their title bars back if it ends without doing it.
+        if (args.Contains(TitleBarRecord.WatchdogArgument)) return TitleBarRecord.RunWatchdog(args);
+
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
         // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).

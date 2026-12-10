@@ -120,8 +120,30 @@ internal sealed class AppearancePage : ScrollViewer
             new[] { (Loc.Get("HumaDecorModern"), (object)ThemeDecor.Modern), (Loc.Get("HumaDecorHaiku"), ThemeDecor.Haiku) },
             _spec.Decor, v => Change(s => s.Decor = (ThemeDecor)v!))));
         _panel.Children.Add(Row("HumaTitleBars", Choice(
-            new[] { (Loc.Get("HumaTitleBarsOwn"), (object)false), (Loc.Get("HumaTitleBarsAll"), true) },
-            _spec.TintAppTitleBars, v => Change(s => s.TintAppTitleBars = (bool)v!))));
+            new[] { (Loc.Get("HumaTitleBarsOwn"), (object)0), (Loc.Get("HumaTitleBarsAll"), 1), (Loc.Get("HumaTitleBarsTabs"), 2) },
+            !_spec.TintAppTitleBars ? 0 : _spec.AppTabs ? 2 : 1, v =>
+            {
+                Change(s =>
+                {
+                    s.TintAppTitleBars = (int)v! > 0;
+                    s.AppTabs = (int)v! == 2;
+                });
+                Later(Build); // the tabs' hint, shown or not
+            })));
+        if (_spec.TintAppTitleBars && _spec.AppTabs)
+        {
+            Hint("HumaTitleBarsTabsHint");
+            if (AppTabs.ExceptionCount > 0)
+            {
+                var again = new Button { Content = Loc.Get("HumaTitleBarsTabsAgain"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                again.Click += (_, _) =>
+                {
+                    AppTabs.ClearExceptions();
+                    Later(Build);
+                };
+                _panel.Children.Add(again);
+            }
+        }
         _panel.Children.Add(Toggle("HumaBevel", _spec.Bevel, on => Change(s => s.Bevel = on)));
         _panel.Children.Add(Toggle("HumaTitleTabs", _spec.TitleTabs, on => Change(s => s.TitleTabs = on)));
 

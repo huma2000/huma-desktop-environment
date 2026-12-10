@@ -124,6 +124,7 @@ public static class Theme
                 if (window.IsLoaded) HaikuFrame.Update(window); // the decor's frame, or Windows' again
             }
             TitleBarTint.Update(_spec.TintAppTitleBars);
+            AppTabs.Update(_spec.TintAppTitleBars && _spec.AppTabs);
         }
         Changed?.Invoke();
     }

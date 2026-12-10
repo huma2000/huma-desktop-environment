@@ -30,6 +30,9 @@ public static class TitleBarTint
 
     public static bool On { get; private set; }
 
+    /// <summary>This window's title bar is tinted now.</summary>
+    internal static bool IsTinted(IntPtr hwnd) => Tinted.Contains(hwnd);
+
     /// <summary>Turns the tint on (and repaints it in the theme's colours now) or off (everything back to Windows').</summary>
     public static void Update(bool on)
     {
@@ -69,20 +72,19 @@ public static class TitleBarTint
         Hooks.Clear();
         foreach (var hwnd in Tinted)
         {
-            if (!IsWindow(hwnd)) continue;
-            var none = DWMWA_COLOR_DEFAULT;
-            DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref none, sizeof(uint));
-            DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, ref none, sizeof(uint));
-            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref none, sizeof(uint));
-            var round = 0u; // DWMWCP_DEFAULT
-            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(uint));
+            if (IsWindow(hwnd)) TitleBarRecord.ResetColours(hwnd);
+            if (!AppTabs.HasTab(hwnd)) TitleBarRecord.Remove(hwnd);
         }
         Tinted.Clear();
     }
 
     private static void PaintAll()
     {
-        Tinted.RemoveWhere(h => !IsWindow(h));
+        foreach (var gone in Tinted.Where(h => !IsWindow(h)).ToList())
+        {
+            Tinted.Remove(gone);
+            TitleBarRecord.Remove(gone);
+        }
         _front = GetForegroundWindow();
         // Every window repainted (in the theme's colours now): the one in front tinted as such.
         EnumWindows((hwnd, _) =>
@@ -163,8 +165,8 @@ public static class TitleBarTint
         DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, ref t, sizeof(uint));
         DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref b, sizeof(uint));
         var square = 1u; // DWMWCP_DONOTROUND
+        if (Tinted.Add(hwnd)) TitleBarRecord.Add(hwnd, captionOff: false); // written down once, before HUMA could end with it tinted
         DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref square, sizeof(uint));
-        Tinted.Add(hwnd);
     }
 
     /// <summary>Another program's visible top-level window with a title bar of Windows'.</summary>

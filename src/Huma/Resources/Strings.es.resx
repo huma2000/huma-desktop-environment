@@ -52,6 +52,12 @@
   <data name="HumaTitleBars" xml:space="preserve"><value>Barras de título</value></data>
   <data name="HumaTitleBarsOwn" xml:space="preserve"><value>Solo las ventanas de HUMA</value></data>
   <data name="HumaTitleBarsAll" xml:space="preserve"><value>También las de otras apps (colores de pestaña, esquinas rectas)</value></data>
+  <data name="HumaTitleBarsTabs" xml:space="preserve"><value>Pestañas de Haiku en las ventanas de otras apps (experimental)</value></data>
+  <data name="HumaTitleBarsTabsHint" xml:space="preserve"><value>Las ventanas cuya barra de título dibuja Windows llevan una pestaña en su lugar: arrástrala para mover la ventana, haz doble clic para ampliarla. Las apps que dibujan su propia barra, se ejecutan como administrador o están siempre encima conservan la suya. Haz clic derecho en una pestaña para dejar fuera su app.</value></data>
+  <data name="HumaTitleBarsTabsAgain" xml:space="preserve"><value>Volver a poner pestañas a las apps dejadas fuera</value></data>
+  <data name="AppTabMinimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="AppTabNoTab" xml:space="preserve"><value>Sin pestaña para esta app</value></data>
+  <data name="AppTabNoTabFor" xml:space="preserve"><value>Sin pestaña para {0}</value></data>
   <data name="HumaBevel" xml:space="preserve"><value>Bordes biselados: paneles y botones en relieve, cuadros hundidos</value></data>
   <data name="HumaTitleTabs" xml:space="preserve"><value>Títulos de los jardines como pestañas, tan anchas como el título</value></data>
   <data name="HumaColorsHeading" xml:space="preserve"><value>Colores</value></data>
