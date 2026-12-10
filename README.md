@@ -60,6 +60,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Desktop right-click menu** | *Configure Jardines* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
 | **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with Jardines' log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
+| **All shortcuts in one place** | HUMA's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the radial menu's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, and keys another program already has. Mouse gestures and keys inside a module's own windows stay on that module's page. |
 | **Tray icon** | HUMA has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Jardines is on), then *HUMA settings…*, *Start with Windows* and *Exit HUMA*. Double-click it to hide or show the gardens (with Jardines off: to open the settings). |
 
 ### How it works

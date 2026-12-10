@@ -25,6 +25,7 @@
   <data name="RadialClickMiddle" xml:space="preserve"><value>Middle click</value></data>
   <data name="RadialClickHint" xml:space="preserve"><value>The menu opens where you click, for clicking; the same click without those keys works as always. With Win, Windows may open Start when the key is let go.</value></data>
   <data name="RadialHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="RadialShortcutTitle" xml:space="preserve"><value>Open the radial menu at the pointer</value></data>
   <data name="RadialHotkeyNone" xml:space="preserve"><value>None</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open the menu at the pointer; Backspace leaves none.</value></data>
   <data name="RadialHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>

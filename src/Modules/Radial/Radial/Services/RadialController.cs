@@ -21,6 +21,7 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     private readonly DispatcherTimer _hold;
     private RadialMouseHook? _hook;
     private GlobalHotkey? _hotkey;
+    private bool _hotkeyPaused;
     private string? _hotkeyText;
     private ClipboardRing? _clipboard;
     private RadialWindow? _window;
@@ -102,16 +103,18 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
             _hook?.Dispose();
             _hook = null;
         }
-        if (Settings.Hotkey != _hotkeyText)
+        // Not taken while a shortcut is being typed in the settings (it would be pressed instead).
+        var hotkey = _hotkeyPaused ? null : Settings.Hotkey;
+        if (hotkey != _hotkeyText)
         {
             _hotkey?.Dispose();
             _hotkey = null;
-            _hotkeyText = Settings.Hotkey;
-            if (GlobalHotkey.Parse(Settings.Hotkey) is not null)
-                _hotkey = new GlobalHotkey(Settings.Hotkey!, OpenAtPointer, "the radial menu", 0x5244 /* RD */);
+            _hotkeyText = hotkey;
+            if (GlobalHotkey.Parse(hotkey) is not null)
+                _hotkey = new GlobalHotkey(hotkey!, OpenAtPointer, "the radial menu", 0x5244 /* RD */);
         }
         // Copied text is only followed once the menu can be opened at all.
-        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None || Settings.Gesture != RadialGesture.None || _hotkeyText is not null);
+        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None || Settings.Gesture != RadialGesture.None || GlobalHotkey.Parse(Settings.Hotkey) is not null);
         if (ring && _clipboard is null) _clipboard = new ClipboardRing();
         else if (!ring && _clipboard is not null)
         {
@@ -123,6 +126,7 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     /// <summary>While the shortcut box in the settings has the focus, the shortcut isn't taken from it.</summary>
     public void PauseHotkey(bool pause)
     {
+        _hotkeyPaused = pause;
         if (pause)
         {
             _hotkey?.Dispose();

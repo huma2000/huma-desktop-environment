@@ -44,6 +44,7 @@ internal static class HostSearch
             catch (Exception) { continue; }
             foreach (var page in pages) yield return (page.Id, page.Title);
         }
+        yield return (ShortcutsPage.PageId, Loc.Get("HumaShortcutsTitle"));
         yield return (AppearancePage.PageId, Loc.Get("HumaAppearanceTitle"));
         yield return ("huma", Loc.Get("HumaPageTitle"));
     }

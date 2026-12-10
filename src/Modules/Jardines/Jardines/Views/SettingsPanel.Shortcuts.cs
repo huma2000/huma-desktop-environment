@@ -243,6 +243,7 @@ public partial class SettingsPanel
             box.Text = string.IsNullOrWhiteSpace(value) ? Loc.Get("HotkeyNone") : value;
             status.Text = statusFor is not null && !string.IsNullOrWhiteSpace(value) && !Hotkeys.IsRegistered(statusFor) ? Loc.Get("HotkeyInUse")
                 : statusFor is not null && DuplicateGlobal(statusFor, value) is { } other ? Loc.Format("HotkeyDuplicate", Loc.Get("Hotkey" + other))
+                : statusFor is not null && HumaShortcuts.Clash(JardinesModule.CommandPrefix + statusFor, value) is { } elsewhere ? Loc.Format("HotkeyDuplicateElsewhere", elsewhere.Title(), elsewhere.Group())
                 : "";
         }
         _shortcutRefreshers.Add(Show);

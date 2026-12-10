@@ -22,6 +22,15 @@ public sealed class RadialModule : IHumaModule
     {
         _menu = new RadialController(new RadialStore(), context.Ui);
         _menu.Start();
+        var menu = _menu;
+        HumaShortcuts.Register(new HumaShortcut("radial.open", () => Loc.Get("RadialPageTitle"), () => Loc.Get("RadialShortcutTitle"),
+            () => menu.Settings.Hotkey,
+            keys =>
+            {
+                menu.Settings.Hotkey = keys;
+                menu.Apply();
+            },
+            () => string.IsNullOrWhiteSpace(menu.Settings.Hotkey) || menu.HotkeyWorks, menu.PauseHotkey));
     }
 
     public IEnumerable<SettingsPage> SettingsPages()
@@ -32,6 +41,7 @@ public sealed class RadialModule : IHumaModule
 
     public void Stop()
     {
+        HumaShortcuts.Unregister("radial.");
         _menu?.Dispose();
         _menu = null;
     }

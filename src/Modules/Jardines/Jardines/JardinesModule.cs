@@ -106,6 +106,17 @@ public sealed class JardinesModule : IHumaModule
         {
             var key = "Hotkey" + name;
             HumaActions.Register(CommandPrefix + name, () => Loc.Get(key), Hotkeys.ActionFor(_manager, name));
+            // Also on HUMA's Shortcuts page, with every module's.
+            var manager = _manager;
+            HumaShortcuts.Register(new HumaShortcut(CommandPrefix + name, () => "Jardines", () => Loc.Get(key),
+                () => Hotkeys.Get(manager.Config.Shortcuts, name),
+                keys =>
+                {
+                    Hotkeys.Set(manager.Config.Shortcuts, name, keys ?? "");
+                    manager.RequestSave();
+                    Hotkeys.Bind();
+                },
+                () => Hotkeys.IsRegistered(name), Hotkeys.Suspend));
         }
         // The desktop's other pages, for HUMA's searches (Start, the Command Palette).
         var pages = _manager;
@@ -157,6 +168,7 @@ public sealed class JardinesModule : IHumaModule
         InstanceControl.StopListening();
         Hotkeys.Shutdown();
         HumaActions.Unregister(CommandPrefix);
+        HumaShortcuts.Unregister(CommandPrefix);
         HumaSearch.RemoveSource("jardines");
         PeekTaskbarButton.Remove();
         _hook?.Dispose();

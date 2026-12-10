@@ -48,7 +48,8 @@ public sealed class GlobalHotkey : IDisposable
 
     /// <summary>
     /// "Ctrl+Alt+S" as Windows wants it: the keys held and the key. Null if it isn't a shortcut: no
-    /// key, or no Ctrl, Alt or Win to go with it (a letter alone would be taken from every program).
+    /// key, or no Ctrl, Alt or Win to go with it (a letter alone would be taken from every program);
+    /// a function key may be alone.
     /// </summary>
     public static (uint Modifiers, uint Key)? Parse(string? text)
     {
@@ -68,7 +69,8 @@ public sealed class GlobalHotkey : IDisposable
                     break;
             }
         }
-        return key != 0 && (modifiers & (MOD_CONTROL | MOD_ALT | MOD_WIN)) != 0 ? (modifiers, key) : null;
+        const uint VK_F1 = 0x70, VK_F24 = 0x87;
+        return key != 0 && ((modifiers & (MOD_CONTROL | MOD_ALT | MOD_WIN)) != 0 || key is >= VK_F1 and <= VK_F24) ? (modifiers, key) : null;
     }
 
     private static Key? ParseKey(string text)

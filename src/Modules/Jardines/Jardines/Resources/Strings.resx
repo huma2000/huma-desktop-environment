@@ -318,6 +318,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="HotkeyNewGarden" xml:space="preserve"><value>New garden</value></data>
   <data name="HotkeyOpenSettings" xml:space="preserve"><value>Open settings</value></data>
   <data name="HotkeyDuplicate" xml:space="preserve"><value>Same as “{0}”</value></data>
+  <data name="HotkeyDuplicateElsewhere" xml:space="preserve"><value>Same as “{0}” ({1})</value></data>
   <data name="ShortcutsPeekHeading" xml:space="preserve"><value>While peeking</value></data>
   <data name="ShortcutEndPeek" xml:space="preserve"><value>End peek</value></data>
   <data name="ShortcutClickOutsideEndsPeek" xml:space="preserve"><value>Clicking outside the gardens ends peek</value></data>

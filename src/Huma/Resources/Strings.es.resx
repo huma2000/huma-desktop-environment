@@ -229,6 +229,16 @@
   <data name="WidgetDesktopsClose" xml:space="preserve"><value>Cerrar este escritorio</value></data>
   <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
   <data name="HumaFindCommand" xml:space="preserve"><value>Buscar en HUMA…</value></data>
+  <data name="HumaShortcutsTitle" xml:space="preserve"><value>Atajos de teclado</value></data>
+  <data name="HumaShortcutsHeading" xml:space="preserve"><value>Atajos que funcionan en todas partes</value></data>
+  <data name="HumaShortcutsHint" xml:space="preserve"><value>Los atajos de teclado de cada módulo que funcionan en cualquier programa. Haz clic en un cuadro y pulsa las teclas (con Ctrl, Alt o Win, o una tecla de función); Esc lo deja como estaba. Los gestos del ratón y las teclas dentro de las ventanas de un módulo están en la página de ese módulo.</value></data>
+  <data name="HumaShortcutsNone" xml:space="preserve"><value>Ningún módulo activado tiene atajos que funcionen en todas partes.</value></data>
+  <data name="HumaShortcutsClear" xml:space="preserve"><value>Quitar</value></data>
+  <data name="HumaShortcutsNoKeys" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="HumaShortcutsPress" xml:space="preserve"><value>Pulsa las teclas…</value></data>
+  <data name="HumaShortcutsNeedsModifier" xml:space="preserve"><value>Añade Ctrl, Alt o Win</value></data>
+  <data name="HumaShortcutsSame" xml:space="preserve"><value>Las mismas teclas que «{0}» ({1}): solo funciona uno de los dos</value></data>
+  <data name="HumaShortcutsTaken" xml:space="preserve"><value>Otro programa ya usa estas teclas</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HUMA…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Salir de HUMA</value></data>

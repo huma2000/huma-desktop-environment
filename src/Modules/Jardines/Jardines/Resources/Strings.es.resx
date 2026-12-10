@@ -318,6 +318,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="HotkeyNewGarden" xml:space="preserve"><value>Nuevo jardín</value></data>
   <data name="HotkeyOpenSettings" xml:space="preserve"><value>Abrir la configuración</value></data>
   <data name="HotkeyDuplicate" xml:space="preserve"><value>Igual que «{0}»</value></data>
+  <data name="HotkeyDuplicateElsewhere" xml:space="preserve"><value>Igual que «{0}» ({1})</value></data>
   <data name="ShortcutsPeekHeading" xml:space="preserve"><value>Durante el vistazo</value></data>
   <data name="ShortcutEndPeek" xml:space="preserve"><value>Terminar el vistazo</value></data>
   <data name="ShortcutClickOutsideEndsPeek" xml:space="preserve"><value>Hacer clic fuera de los jardines termina el vistazo</value></data>

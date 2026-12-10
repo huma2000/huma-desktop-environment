@@ -426,6 +426,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
     they were) and HUMA's own page; every "Settings…" in Jardines opens it on its page
   - [ ] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
+    - [x] General is HUMA's own page (modules on and off, the Command Palette, the settings file)
+    - [x] Shortcuts: every module's shortcuts that work everywhere (`HumaShortcuts`: Jardines', Start's,
+      the radial menu's), edited in one list; the same keys in two modules, or keys another program
+      has, are pointed out there and on the module's own page
 - [x] Shared services in the core: the icon cache and thumbnails (from Jardines), a window tracker
   (the windows a taskbar lists, on every virtual desktop, with their app, monitor, desktop and
   minimized state, from WinEvent hooks, nothing polled) and the action model (open, run, press keys,

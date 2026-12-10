@@ -56,6 +56,7 @@
   <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HUMA's Start</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="StartShortcutTitle" xml:space="preserve"><value>Open or close Start</value></data>
   <data name="StartHotkeyNone" xml:space="preserve"><value>None</value></data>
   <data name="StartHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open Start from anywhere; Backspace leaves none.</value></data>
   <data name="StartHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>

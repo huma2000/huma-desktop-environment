@@ -25,6 +25,7 @@
   <data name="RadialClickMiddle" xml:space="preserve"><value>Clic central</value></data>
   <data name="RadialClickHint" xml:space="preserve"><value>El menú se abre donde haces clic, para elegir con clics; el mismo clic sin esas teclas funciona como siempre. Con Win, Windows puede abrir Inicio al soltar la tecla.</value></data>
   <data name="RadialHotkeyLabel" xml:space="preserve"><value>Atajo</value></data>
+  <data name="RadialShortcutTitle" xml:space="preserve"><value>Abrir el menú radial en el puntero</value></data>
   <data name="RadialHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>
   <data name="RadialHotkeyHint" xml:space="preserve"><value>Haz clic en el cuadro y pulsa las teclas (con Ctrl, Alt o Win) que abren el menú en el puntero; Retroceso no deja ninguno.</value></data>
   <data name="RadialHotkeyTaken" xml:space="preserve"><value>Otro programa ya usa este atajo: elige otro.</value></data>

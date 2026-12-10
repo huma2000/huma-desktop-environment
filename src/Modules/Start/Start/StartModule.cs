@@ -21,6 +21,15 @@ public sealed class StartModule : IHumaModule
     {
         _menu = new StartMenu(new StartStore(), context.Ui);
         _menu.Start();
+        var menu = _menu;
+        HumaShortcuts.Register(new HumaShortcut("start.open", () => Loc.Get("StartPageTitle"), () => Loc.Get("StartShortcutTitle"),
+            () => menu.Settings.Hotkey,
+            keys =>
+            {
+                menu.Settings.Hotkey = keys;
+                menu.Apply();
+            },
+            () => menu.HotkeyWorks, menu.PauseHotkey));
     }
 
     public IEnumerable<SettingsPage> SettingsPages()
@@ -31,6 +40,7 @@ public sealed class StartModule : IHumaModule
 
     public void Stop()
     {
+        HumaShortcuts.Unregister("start.");
         _menu?.Dispose();
         _menu = null;
     }

@@ -56,6 +56,7 @@
   <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HUMA</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) siempre llegan a Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Atajo de teclado</value></data>
+  <data name="StartShortcutTitle" xml:space="preserve"><value>Abrir o cerrar Inicio</value></data>
   <data name="StartHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>
   <data name="StartHotkeyHint" xml:space="preserve"><value>Haz clic en el cuadro y pulsa las teclas (con Ctrl, Alt o Win) que abren el Inicio desde cualquier sitio; Retroceso no deja ninguno.</value></data>
   <data name="StartHotkeyTaken" xml:space="preserve"><value>Otro programa ya usa este atajo: elige otro.</value></data>

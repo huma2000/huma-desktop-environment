@@ -139,6 +139,7 @@ public class StartHotkeyTests
     [InlineData("Ctrl+Alt+S", 0x3u, 0x53u)]
     [InlineData("win + shift + 1", 0xCu, 0x31u)]
     [InlineData("Alt+F1", 0x1u, 0x70u)]
+    [InlineData("F9", 0x0u, 0x78u)]
     public void A_shortcut_reads_as_Windows_wants_it(string text, uint modifiers, uint key) =>
         Assert.Equal((modifiers, key), GlobalHotkey.Parse(text));
 
