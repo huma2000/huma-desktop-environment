@@ -19,6 +19,7 @@ internal static class ModuleCatalog
         new("jardines", "Jardines", "HumaModuleJardines"),
         new("start", "Start", "HumaModuleStart"), // before the docks: their start buttons open it
         new("docks", "Docks", "HumaModuleDocks"),
+        new("radial", "Radial", "HumaModuleRadial"), // after the docks: its window slice and commands are on offer to them as soon as they run
     };
 
     /// <summary>Loads the modules <paramref name="include"/> picks (all of them by default).</summary>

@@ -13,6 +13,7 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HUMA para aplicar el cambio.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HUMA</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
+  <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HUMA</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Como Windows</value></data>

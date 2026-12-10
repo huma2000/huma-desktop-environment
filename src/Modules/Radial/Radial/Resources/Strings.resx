@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="RadialPageTitle" xml:space="preserve"><value>Radial menu</value></data>
+  <data name="RadialOpenCommand" xml:space="preserve"><value>Open the radial menu</value></data>
+  <data name="RadialHeading" xml:space="preserve"><value>Radial menu</value></data>
+  <data name="RadialHint" xml:space="preserve"><value>A ring of actions around the mouse pointer. Hold the button and move towards a slice, then let go (a quick flick works too), or let go in the middle and click. Slices with a triangle open a ring of their own. Esc or a click elsewhere closes it.</value></data>
+  <data name="RadialTry" xml:space="preserve"><value>Open it now</value></data>
+  <data name="RadialButtonLabel" xml:space="preserve"><value>Hold this mouse button</value></data>
+  <data name="RadialButtonNone" xml:space="preserve"><value>None (only the shortcut or a command)</value></data>
+  <data name="RadialButtonMiddle" xml:space="preserve"><value>Middle button (wheel)</value></data>
+  <data name="RadialButtonX1" xml:space="preserve"><value>Side button: back</value></data>
+  <data name="RadialButtonX2" xml:space="preserve"><value>Side button: forward</value></data>
+  <data name="RadialButtonRight" xml:space="preserve"><value>Right button (also a pen's barrel button)</value></data>
+  <data name="RadialButtonHint" xml:space="preserve"><value>A quick click of the button still works as always: only holding it opens the menu.</value></data>
+  <data name="RadialHoldLabel" xml:space="preserve"><value>Hold for</value></data>
+  <data name="RadialHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="RadialHotkeyNone" xml:space="preserve"><value>None</value></data>
+  <data name="RadialHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open the menu at the pointer; Backspace leaves none.</value></data>
+  <data name="RadialHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>
+  <data name="RadialAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there.</value></data>
+  <data name="RadialLooksHeading" xml:space="preserve"><value>Looks</value></data>
+  <data name="RadialSizeLabel" xml:space="preserve"><value>Size</value></data>
+  <data name="RadialRingsLabel" xml:space="preserve"><value>Rings open at once</value></data>
+  <data name="RadialRingsHint" xml:space="preserve"><value>A submenu opens as a ring outside its slice; when the rings run out it takes the first ring's place, and the middle goes back.</value></data>
+  <data name="RadialIconLabel" xml:space="preserve"><value>Icon size</value></data>
+  <data name="RadialOpacityLabel" xml:space="preserve"><value>Opacity</value></data>
+  <data name="RadialLabels" xml:space="preserve"><value>Show names under the icons</value></data>
+  <data name="RadialMenusHeading" xml:space="preserve"><value>Menus</value></data>
+  <data name="RadialMenusHint" xml:space="preserve"><value>One menu for every program, and menus of their own for particular programs: the menu shown is the one for the program whose window is in front.</value></data>
+  <data name="RadialMenuLabel" xml:space="preserve"><value>Menu</value></data>
+  <data name="RadialMenuAll" xml:space="preserve"><value>Every program</value></data>
+  <data name="RadialMenuAdd" xml:space="preserve"><value>New menu for a program…</value></data>
+  <data name="RadialMenuPrograms" xml:space="preserve"><value>Programs…</value></data>
+  <data name="RadialProgramsPrompt" xml:space="preserve"><value>Program file names, separated by commas (notepad.exe, wordpad.exe):</value></data>
+  <data name="RadialMenuDelete" xml:space="preserve"><value>Delete menu</value></data>
+  <data name="RadialMenuDeleteConfirm" xml:space="preserve"><value>Delete the menu for {0}?</value></data>
+  <data name="RadialAddAction" xml:space="preserve"><value>Add action…</value></data>
+  <data name="RadialAddMenu" xml:space="preserve"><value>Add submenu…</value></data>
+  <data name="RadialMenuNamePrompt" xml:space="preserve"><value>The submenu's name:</value></data>
+  <data name="RadialAddBuiltIn" xml:space="preserve"><value>Add ▾</value></data>
+  <data name="RadialEdit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="RadialTitlePrompt" xml:space="preserve"><value>The name shown (empty: the usual one):</value></data>
+  <data name="RadialRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RadialUp" xml:space="preserve"><value>Up</value></data>
+  <data name="RadialDown" xml:space="preserve"><value>Down</value></data>
+  <data name="RadialDragHint" xml:space="preserve"><value>Drag files, folders or programs here to add them; drag slices to move them (onto a submenu: into it). The first slice is at the top, the rest go clockwise.</value></data>
+  <data name="RadialCenterLabel" xml:space="preserve"><value>The middle</value></data>
+  <data name="RadialCenterClose" xml:space="preserve"><value>Closes the menu</value></data>
+  <data name="RadialCenterEdit" xml:space="preserve"><value>Choose action…</value></data>
+  <data name="RadialCenterReset" xml:space="preserve"><value>Close the menu</value></data>
+  <data name="RadialMoreHeading" xml:space="preserve"><value>More</value></data>
+  <data name="RadialClipboardRing" xml:space="preserve"><value>Keep the last texts copied for the clipboard slice</value></data>
+  <data name="RadialClipboardHint" xml:space="preserve"><value>The last 10 texts, in memory only: never written to disk, gone when HUMA closes. What password managers mark as private is skipped.</value></data>
+  <data name="RadialForget" xml:space="preserve"><value>Forget recent and frequent</value></data>
+  <data name="RadialImport" xml:space="preserve"><value>Import menus…</value></data>
+  <data name="RadialExport" xml:space="preserve"><value>Export menus…</value></data>
+  <data name="RadialImportFailed" xml:space="preserve"><value>That file isn't a HUMA radial menu file.</value></data>
+  <data name="RadialFileFilter" xml:space="preserve"><value>HUMA radial menus</value></data>
+  <data name="RadialFileName" xml:space="preserve"><value>Radial menus</value></data>
+  <data name="RadialMenu" xml:space="preserve"><value>Menu</value></data>
+  <data name="RadialRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="RadialFrequent" xml:space="preserve"><value>Frequent</value></data>
+  <data name="RadialClipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="RadialClipboardOff" xml:space="preserve"><value>Clipboard ring off</value></data>
+  <data name="RadialWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="RadialNothing" xml:space="preserve"><value>Nothing yet</value></data>
+  <data name="RadialCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="RadialPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="RadialCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="RadialUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="RadialThisPc" xml:space="preserve"><value>This PC</value></data>
+  <data name="RadialWindowMinimize" xml:space="preserve"><value>Minimize the window</value></data>
+  <data name="RadialWindowZoom" xml:space="preserve"><value>Maximize or restore the window</value></data>
+  <data name="RadialWindowClose" xml:space="preserve"><value>Close the window</value></data>
+  <data name="RadialWindowOnTop" xml:space="preserve"><value>Window always on top (on/off)</value></data>
+  <data name="RadialWindowScreen" xml:space="preserve"><value>Move the window to the next screen</value></data>
+  <data name="RadialWindowLeft" xml:space="preserve"><value>Snap the window left</value></data>
+  <data name="RadialWindowRight" xml:space="preserve"><value>Snap the window right</value></data>
+</root>

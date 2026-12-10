@@ -1,0 +1,415 @@
+using System.Windows.Threading;
+using Radial.Models;
+using Radial.Views;
+using static Huma.Core.Native.NativeMethods;
+
+namespace Radial.Services;
+
+/// <summary>
+/// The radial menu at work: opened by holding a mouse button, a shortcut or a command; which slice
+/// is under the pointer, which rings are open, and running what's chosen. Two ways to choose: hold
+/// the button, move towards a slice and let go (a quick flick works before the menu has even drawn),
+/// or let go in the middle and click. Nothing here takes the focus, so the keys a slice presses go
+/// to the window the menu opened over.
+/// </summary>
+internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
+{
+    private enum State { Closed, Pending, Holding, Clicking }
+
+    private readonly RadialStore _store;
+    private readonly Dispatcher _ui;
+    private readonly DispatcherTimer _hold;
+    private RadialMouseHook? _hook;
+    private GlobalHotkey? _hotkey;
+    private string? _hotkeyText;
+    private ClipboardRing? _clipboard;
+    private RadialWindow? _window;
+    private State _state;
+    private POINT _center;
+    private double _scale = 1;
+    private RadialMenu _menu = new();
+    private SliceMaker _maker;
+
+    /// <summary>The first ring's slices, and a submenu's in its place when the rings ran out (the middle goes back).</summary>
+    private readonly List<IReadOnlyList<Slice>> _roots = new();
+
+    /// <summary>The rings open now, from the inside: their slices and where they are.</summary>
+    internal readonly List<(RadialGeometry.Arc Arc, IReadOnlyList<Slice> Slices)> Rings = new();
+
+    /// <summary>In each ring but the last, the slice whose ring is open outside it.</summary>
+    internal readonly List<int> OpenPath = new();
+
+    public RadialController(RadialStore store, Dispatcher ui)
+    {
+        _store = store;
+        _ui = ui;
+        Settings = store.Load();
+        _maker = new SliceMaker(Settings, () => _clipboard);
+        _hold = new DispatcherTimer(DispatcherPriority.Input, ui);
+        _hold.Tick += (_, _) =>
+        {
+            _hold.Stop();
+            if (_state == State.Pending) Show(State.Holding);
+        };
+    }
+
+    public RadialSettings Settings { get; private set; }
+
+    /// <summary>The slice under the pointer: (ring, index); ring -1 the middle; null nothing.</summary>
+    internal (int Ring, int Index)? Hot { get; private set; }
+
+    internal double CenterRadius => Settings.Size * 0.16;
+    internal double RingWidth => Settings.Size / 2.0 - CenterRadius;
+    internal double OuterRadius => CenterRadius + RingWidth * Settings.Rings;
+
+    /// <summary>The middle goes back to the ring before (a submenu shown in the first ring's place).</summary>
+    internal bool CenterGoesBack => _roots.Count > 1;
+
+    internal HumaAction? CenterAction => _menu.Center;
+
+    public bool IsOpen => _state is State.Holding or State.Clicking;
+
+    public bool HotkeyWorks => _hotkey?.Working ?? true;
+
+    public void Start()
+    {
+        WindowActions.Register();
+        HumaActions.Register("radial.open", () => Loc.Get("RadialOpenCommand"), OpenAtPointer);
+        Apply();
+    }
+
+    /// <summary>The settings as they are now: the button, the shortcut, the clipboard ring; saved.</summary>
+    public void Apply()
+    {
+        Settings.Normalize();
+        _store.Save(Settings);
+        if (Settings.Button != RadialButton.None)
+        {
+            if (_hook is null)
+            {
+                _hook = new RadialMouseHook(_ui, this);
+                _hook.Install();
+            }
+            _hook.Configure(Settings.Button, Settings.HoldMilliseconds);
+        }
+        else
+        {
+            _hook?.Dispose();
+            _hook = null;
+        }
+        if (Settings.Hotkey != _hotkeyText)
+        {
+            _hotkey?.Dispose();
+            _hotkey = null;
+            _hotkeyText = Settings.Hotkey;
+            if (GlobalHotkey.Parse(Settings.Hotkey) is not null)
+                _hotkey = new GlobalHotkey(Settings.Hotkey!, OpenAtPointer, "the radial menu", 0x5244 /* RD */);
+        }
+        // Copied text is only followed once the menu can be opened at all.
+        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || _hotkeyText is not null);
+        if (ring && _clipboard is null) _clipboard = new ClipboardRing();
+        else if (!ring && _clipboard is not null)
+        {
+            _clipboard.Dispose();
+            _clipboard = null;
+        }
+    }
+
+    /// <summary>While the shortcut box in the settings has the focus, the shortcut isn't taken from it.</summary>
+    public void PauseHotkey(bool pause)
+    {
+        if (pause)
+        {
+            _hotkey?.Dispose();
+            _hotkey = null;
+            _hotkeyText = null;
+        }
+        else Apply();
+    }
+
+    /// <summary>New settings (imported, or reset): used and saved.</summary>
+    public void Replace(RadialSettings settings)
+    {
+        Close();
+        Settings = settings.Normalize();
+        _maker = new SliceMaker(Settings, () => _clipboard);
+        Apply();
+    }
+
+    // ------------------------------------------------------------ opening
+
+    /// <summary>The shortcut or a command: open at the pointer, for clicking (or closed, if it was open).</summary>
+    public void OpenAtPointer()
+    {
+        if (_state != State.Closed)
+        {
+            Close();
+            return;
+        }
+        GetCursorPos(out var pt);
+        Prepare(pt);
+        Show(State.Clicking);
+    }
+
+    /// <summary>What the menu holds for the window in front, centred at <paramref name="pt"/> (not shown yet).</summary>
+    private void Prepare(POINT pt)
+    {
+        var target = GetForegroundWindow();
+        WindowActions.Target = target;
+        _menu = Settings.MenuFor(target == IntPtr.Zero ? null : WindowActions.ProgramOf(target));
+        _center = pt;
+        _scale = ScaleAt(pt);
+        _roots.Clear();
+        _roots.Add(_maker.Make(_menu.Items));
+        ResetRings();
+    }
+
+    private void ResetRings()
+    {
+        Rings.Clear();
+        OpenPath.Clear();
+        Hot = null;
+        var first = _roots[^1];
+        Rings.Add((RadialGeometry.FirstRing(first.Count), first));
+    }
+
+    private void Show(State state)
+    {
+        _state = state;
+        _hold.Stop();
+        if (state == State.Holding || _window is null || !_window.IsVisible)
+        {
+            KeepOnScreen();
+            _window ??= new RadialWindow(this);
+            _window.ShowAt(_center, _scale);
+        }
+        if (_hook is not null) _hook.Open = true;
+        _window.Refresh();
+    }
+
+    /// <summary>Near a screen's edge, the menu moves in (and the pointer with it) so its first ring can be reached all round.</summary>
+    private void KeepOnScreen()
+    {
+        var monitor = MonitorFromPoint(_center, 2);
+        var info = new ScreenInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<ScreenInfo>() };
+        if (!GetScreenInfo(monitor, ref info)) return;
+        var reach = (int)Math.Ceiling((CenterRadius + RingWidth) * _scale);
+        var screen = info.Monitor;
+        var x = Math.Clamp(_center.X, screen.Left + reach, Math.Max(screen.Left + reach, screen.Right - reach));
+        var y = Math.Clamp(_center.Y, screen.Top + reach, Math.Max(screen.Top + reach, screen.Bottom - reach));
+        if (x == _center.X && y == _center.Y) return;
+        _center = new POINT { X = x, Y = y };
+        PutCursor(x, y);
+    }
+
+    public void Close()
+    {
+        _hold.Stop();
+        _state = State.Closed;
+        if (_hook is not null) _hook.Open = false;
+        _window?.Close();
+        _window = null; // made again when next opened: nothing kept while closed
+        _roots.Clear();
+        Rings.Clear();
+        OpenPath.Clear();
+        Hot = null;
+    }
+
+    // ------------------------------------------------------------ the mouse
+
+    public void Pressed(POINT pt)
+    {
+        if (_state != State.Closed) return;
+        Prepare(pt);
+        _state = State.Pending;
+        _hold.Interval = TimeSpan.FromMilliseconds(Settings.HoldMilliseconds);
+        _hold.Start();
+    }
+
+    public void Moved(POINT pt)
+    {
+        if (_state == State.Pending)
+        {
+            if (Math.Abs(pt.X - _center.X) <= 2 * GetSystemMetrics(SM_CXDRAG) && Math.Abs(pt.Y - _center.Y) <= 2 * GetSystemMetrics(SM_CYDRAG)) return;
+            Show(State.Holding);
+        }
+        if (_state is State.Holding or State.Clicking) Hover(pt);
+    }
+
+    public void Released(POINT pt)
+    {
+        switch (_state)
+        {
+            case State.Pending:
+                // A flick: chosen by its direction, before the menu has drawn.
+                Hover(pt);
+                if (Hot is { Ring: >= 0 } flicked) Choose(flicked.Ring, flicked.Index);
+                else Show(State.Clicking);
+                break;
+            case State.Holding:
+                Hover(pt);
+                if (Hot is { Ring: >= 0 } hot) Choose(hot.Ring, hot.Index);
+                else
+                {
+                    _state = State.Clicking; // let go in the middle: it stays open for clicking
+                    _window?.Refresh();
+                }
+                break;
+        }
+    }
+
+    public void Cancelled()
+    {
+        if (_state != State.Pending) return;
+        _hold.Stop();
+        _state = State.Closed;
+        _roots.Clear();
+        Rings.Clear();
+    }
+
+    public void Clicked(POINT pt, bool left)
+    {
+        if (!IsOpen) return;
+        if (!left)
+        {
+            Close();
+            return;
+        }
+        Hover(pt);
+        switch (Hot)
+        {
+            case { Ring: -1 }:
+                Center();
+                break;
+            case { } hot:
+                Choose(hot.Ring, hot.Index);
+                break;
+            default:
+                if (Distance(pt) > OuterRadius) Close(); // a click away from the menu
+                break;
+        }
+    }
+
+    /// <summary>Esc: back out of a submenu, or close.</summary>
+    public void Escape()
+    {
+        if (CenterGoesBack) Back();
+        else Close();
+    }
+
+    private double Distance(POINT pt)
+    {
+        var dx = (pt.X - _center.X) / _scale;
+        var dy = (pt.Y - _center.Y) / _scale;
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    /// <summary>Which slice is under <paramref name="pt"/>; a submenu's ring opens as its slice is reached.</summary>
+    private void Hover(POINT pt)
+    {
+        var dx = (pt.X - _center.X) / _scale;
+        var dy = (pt.Y - _center.Y) / _scale;
+        var ring = RadialGeometry.RingAt(Math.Sqrt(dx * dx + dy * dy), CenterRadius, RingWidth, Rings.Count);
+        var before = Hot;
+        if (ring < 0) Hot = (-1, 0);
+        else if (Rings[ring].Arc.IndexAt(RadialGeometry.Angle(dx, dy)) is { } index)
+        {
+            Hot = (ring, index);
+            OpenRing(ring, index);
+        }
+        else Hot = null; // where a submenu's ring has no slice: what's open stays open
+        if (before != Hot) _window?.Refresh();
+    }
+
+    /// <summary>The rings outside <paramref name="ring"/> closed, and the slice's own opened if it has one (and there's room).</summary>
+    private void OpenRing(int ring, int index)
+    {
+        if (OpenPath.Count > ring && OpenPath[ring] == index) return;
+        while (Rings.Count > ring + 1) Rings.RemoveAt(Rings.Count - 1);
+        while (OpenPath.Count > ring) OpenPath.RemoveAt(OpenPath.Count - 1);
+        var slice = Rings[ring].Slices[index];
+        if (slice.Children is not { } children || ring + 1 >= Settings.Rings) return;
+        var slices = children();
+        OpenPath.Add(index);
+        Rings.Add((RadialGeometry.ChildRing(Rings[ring].Arc, index, slices.Count), slices));
+    }
+
+    private void Choose(int ring, int index)
+    {
+        var slice = Rings[ring].Slices[index];
+        if (slice.Children is { } children)
+        {
+            if (ring + 1 >= Settings.Rings)
+            {
+                // No more rings: the submenu takes the first ring's place, the middle goes back.
+                _roots.Add(children());
+                ResetRings();
+            }
+            Show(State.Clicking);
+            return;
+        }
+        Close();
+        if (slice.Run is not { } run) return;
+        // Once the menu is gone, and the window it opened over still in front.
+        _ui.InvokeAsync(() =>
+        {
+            if (slice.Used is { } used)
+            {
+                Settings.Used(used, DateTime.Now);
+                _store.Save(Settings);
+            }
+            run();
+        }, DispatcherPriority.Background);
+    }
+
+    private void Center()
+    {
+        if (CenterGoesBack)
+        {
+            Back();
+            return;
+        }
+        var action = _menu.Center;
+        Close();
+        if (action is not null) _ui.InvokeAsync(() => HumaActions.Run(action), DispatcherPriority.Background);
+    }
+
+    private void Back()
+    {
+        _roots.RemoveAt(_roots.Count - 1);
+        ResetRings();
+        _window?.Refresh();
+    }
+
+    private static double ScaleAt(POINT pt)
+    {
+        var monitor = MonitorFromPoint(pt, 2);
+        return GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 && dpi > 0 ? dpi / 96.0 : 1;
+    }
+
+    public void Dispose()
+    {
+        Close();
+        _hook?.Dispose();
+        _hook = null;
+        _hotkey?.Dispose();
+        _hotkey = null;
+        _clipboard?.Dispose();
+        _clipboard = null;
+        HumaActions.Unregister("radial.");
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct ScreenRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct ScreenInfo
+    {
+        public int Size;
+        public ScreenRect Monitor, Work;
+        public uint Flags;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] private static extern bool GetScreenInfo(IntPtr monitor, ref ScreenInfo info);
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetCursorPos")] private static extern bool PutCursor(int x, int y);
+}

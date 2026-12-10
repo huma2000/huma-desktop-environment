@@ -19,7 +19,7 @@ internal sealed class StartMenu : IDisposable
     private StartWindow? _window;
     private StartLeafMenu? _leaf;
     private LoneWinKey? _key;
-    private StartHotkey? _hotkey;
+    private GlobalHotkey? _hotkey;
     private string? _hotkeyText;
     private bool _hotkeyPaused;
     private DateTime _dismissedAt;
@@ -60,12 +60,12 @@ internal sealed class StartMenu : IDisposable
         _hotkey?.Dispose();
         _hotkey = null;
         _hotkeyText = wanted;
-        if (StartHotkey.Parse(wanted) is null) return;
-        _hotkey = new StartHotkey(wanted!, () =>
+        if (GlobalHotkey.Parse(wanted) is null) return;
+        _hotkey = new GlobalHotkey(wanted!, () =>
         {
             LoneWinKey.AllowForeground();
             Toggle(null);
-        });
+        }, "Start", 0x5354 /* ST */);
     }
 
     public void Save()

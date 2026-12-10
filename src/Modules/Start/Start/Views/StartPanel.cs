@@ -78,7 +78,7 @@ internal sealed class StartPanel : ScrollViewer
                 _menu.Apply();
                 return;
             }
-            if (StartHotkey.Format(System.Windows.Input.Keyboard.Modifiers, key) is not { } text || StartHotkey.Parse(text) is null) return;
+            if (GlobalHotkey.Format(System.Windows.Input.Keyboard.Modifiers, key) is not { } text || GlobalHotkey.Parse(text) is null) return;
             _menu.Settings.Hotkey = text;
             box.Text = text;
             _menu.Apply();

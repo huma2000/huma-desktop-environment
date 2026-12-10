@@ -2,31 +2,34 @@ using System.Runtime.InteropServices;
 using System.Windows.Input;
 using System.Windows.Interop;
 
-namespace Start.Services;
+namespace Huma.Core;
 
 /// <summary>
-/// A keyboard shortcut that opens Start from anywhere ("Ctrl+Alt+S"), registered with Windows. One
+/// A keyboard shortcut that works from anywhere ("Ctrl+Alt+S"), registered with Windows. One
 /// that another program already uses can't be registered: <see cref="Working"/> says so.
 /// </summary>
-internal sealed class StartHotkey : IDisposable
+public sealed class GlobalHotkey : IDisposable
 {
-    private const int WM_HOTKEY = 0x0312, Id = 0x5354; // "ST"
+    private const int WM_HOTKEY = 0x0312;
     private const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_WIN = 0x8, MOD_NOREPEAT = 0x4000;
 
     private readonly HwndSource _window;
     private readonly Action _pressed;
+    private readonly int _id;
 
-    /// <summary>Registers <paramref name="text"/>; check <see cref="Working"/>.</summary>
-    public StartHotkey(string text, Action pressed)
+    /// <summary>Registers <paramref name="text"/> for <paramref name="what"/> (its name in the log); check <see cref="Working"/>.</summary>
+    /// <param name="id">Different for each shortcut HUMA registers at once.</param>
+    public GlobalHotkey(string text, Action pressed, string what, int id)
     {
         _pressed = pressed;
+        _id = id;
         // A message-only window: never shown, only told of the shortcut.
-        _window = new HwndSource(new HwndSourceParameters("HUMA Start hotkey") { ParentWindow = new IntPtr(-3), WindowStyle = 0 });
+        _window = new HwndSource(new HwndSourceParameters("HUMA hotkey: " + what) { ParentWindow = new IntPtr(-3), WindowStyle = 0 });
         _window.AddHook(Hook);
         if (Parse(text) is { } keys)
         {
-            Working = RegisterHotKey(_window.Handle, Id, keys.Modifiers | MOD_NOREPEAT, keys.Key);
-            if (!Working) Log.Error($"The shortcut {text} for Start is taken by another program");
+            Working = RegisterHotKey(_window.Handle, _id, keys.Modifiers | MOD_NOREPEAT, keys.Key);
+            if (!Working) Log.Error($"The shortcut {text} for {what} is taken by another program");
         }
     }
 
@@ -35,7 +38,7 @@ internal sealed class StartHotkey : IDisposable
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_HOTKEY && wParam.ToInt32() == Id)
+        if (msg == WM_HOTKEY && wParam.ToInt32() == _id)
         {
             handled = true;
             _pressed();
@@ -90,7 +93,7 @@ internal sealed class StartHotkey : IDisposable
 
     public void Dispose()
     {
-        UnregisterHotKey(_window.Handle, Id);
+        UnregisterHotKey(_window.Handle, _id);
         _window.Dispose();
     }
 
