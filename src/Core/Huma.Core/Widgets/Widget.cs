@@ -133,7 +133,15 @@ public abstract class Widget : Border
         return (outer, inner);
     }
 
-    protected static void Fill((Border Track, Border Fill) bar, double share) => bar.Fill.Width = bar.Track.Width * Math.Clamp(share, 0, 1);
+    /// <summary>
+    /// Fills <paramref name="share"/> of the bar, in whole pixels: a change too small to see doesn't
+    /// redraw the window around it.
+    /// </summary>
+    protected static void Fill((Border Track, Border Fill) bar, double share)
+    {
+        var scale = PresentationSource.FromVisual(bar.Track) is { CompositionTarget: { } target } ? target.TransformToDevice.M11 : 1;
+        bar.Fill.Width = Math.Round(bar.Track.Width * Math.Clamp(share, 0, 1) * scale) / scale;
+    }
 
     /// <summary>The empty part of a bar or graph: the theme's hint colour, faint.</summary>
     protected static Brush FlyoutTrack => Track(0x40);

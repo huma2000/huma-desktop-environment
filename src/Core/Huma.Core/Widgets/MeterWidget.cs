@@ -29,6 +29,9 @@ internal sealed class MeterWidget : Widget
         SetFace(new StackPanel { Margin = new Thickness(2, 0, 2, 0), Children = { label, _value, _bar.Track } });
     }
 
+    /// <summary>The CPU reading kept from the last tick, to show with this one's.</summary>
+    private double? _cpuHeld;
+
     private string DriveName => (Settings.Drive ?? SystemReadings.SystemDrive).TrimEnd('\\');
 
     private static Brush Dim(Brush text)
@@ -44,7 +47,20 @@ internal sealed class MeterWidget : Widget
         switch (Settings.Kind)
         {
             case WidgetKind.Cpu:
+                // Read every second (the details' graph keeps the minute), shown every other one as the
+                // two seconds' average: each change redraws the dock, and a number that changes every
+                // second costs more than all the dock's other work at rest.
                 var cpu = SystemReadings.Cpu();
+                if (_cpuHeld is not { } held)
+                {
+                    _cpuHeld = cpu;
+                    if (_value.Text.Length > 0) break;
+                }
+                else
+                {
+                    _cpuHeld = null;
+                    cpu = (held + cpu) / 2;
+                }
                 Show(cpu, Loc.Get("WidgetCpu") + ": " + SystemReadings.Percent(cpu));
                 break;
             case WidgetKind.Memory:

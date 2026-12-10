@@ -714,6 +714,11 @@ recommendations.
 - [ ] Explorer's desktop icons turned off while HDE's desktop runs, and back when it stops
 - [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
   while this matures
+- [ ] The real-icon mode's check of the desktop every 4 seconds (from the v0.26 optimization pass:
+  about 0.7% of a core with Jardines alone, mostly calls into Explorer for each icon's place) made
+  cheaper: icons asked about only after Explorer reports a change (its desktop list already tells
+  HDE when items come, go or are renamed), with a slow check kept only as a safety net. Needs live
+  testing with real desktop icons on a test account
 
 ### v0.31: without Explorer (study)
 - [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
