@@ -44,7 +44,7 @@ public class ThemeTests
         Assert.Equal((0.0, 16.0, 7.0), (odd.Corners.Small, odd.Corners.Menu, odd.Corners.Surface));
         Assert.False(odd.Dark.ContainsKey(ThemeColor.Menu));
         Assert.Equal("#AABBCC", odd.Dark[ThemeColor.Text]);
-        Assert.Equal("HUMA", odd.Name);
+        Assert.Equal("HDE", odd.Name);
     }
 
     [Fact]
@@ -52,12 +52,12 @@ public class ThemeTests
     {
         File.Delete(ThemeSpec.FilePath);
         Assert.False(ThemeSpec.Saved);
-        Assert.Equal("HUMA", ThemeSpec.Load().Name);
+        Assert.Equal("HDE", ThemeSpec.Load().Name);
         new ThemeSpec { Name = "Kept", FontSize = 15 }.Save();
         Assert.True(ThemeSpec.Saved);
         Assert.Equal(("Kept", 15.0), (ThemeSpec.Load().Name, ThemeSpec.Load().FontSize));
         File.WriteAllText(ThemeSpec.FilePath, "garbage");
-        Assert.Equal("HUMA", ThemeSpec.Load().Name);
+        Assert.Equal("HDE", ThemeSpec.Load().Name);
         File.Delete(ThemeSpec.FilePath);
     }
 

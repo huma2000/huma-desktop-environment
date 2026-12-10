@@ -331,7 +331,7 @@ Explorer may be explored later. This is a first outline to agree on scope and or
 commitment. Versions stay 0.x until all of it is done, so v1.0 moves to the end of this plan.
 
 Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial launchers
-(RadialDeck, Radial Menu, Splat). HUMA makes its own design, names and look; it doesn't copy theirs.
+(RadialDeck, Radial Menu, Splat). HDE makes its own design, names and look; it doesn't copy theirs.
 
 ### Principles
 - **Memory first:** each module has a memory budget, measured in every release (working set and
@@ -355,7 +355,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   taskbar, Start, the desktop's icons, the tray). Windows' shell libraries (`shell32`: icons, file
   menus, file operations, thumbnails) work without it and stay in use. Every new module works the
   same whether `explorer.exe` runs or not, and each release says what still needs it. While
-  Explorer runs, whatever of it HUMA hides always comes back when HUMA closes or crashes (the
+  Explorer runs, whatever of it HDE hides always comes back when HDE closes or crashes (the
   watchdog already does this for icons)
 
 ### Order, and why
@@ -364,15 +364,15 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    (clock, volume, network, battery): together they cover everything the Windows taskbar does, so
    it can be hidden (v0.25). That is the biggest step away from Explorer, and the dock builds the
    action model and window tracker the later modules use.
-3. **HUMA's own Start menu** next (v0.26): with the taskbar replaced, Windows' Start is the part of
+3. **HDE's own Start menu** next (v0.26): with the taskbar replaced, Windows' Start is the part of
    Explorer people still open all day, and the docks' start button opens it until then. It uses
-   HUMA's own search; the Command Palette's results join later. It comes before the study of
+   HDE's own search; the Command Palette's results join later. It comes before the study of
    running without Explorer, because Windows' Start needs Explorer.
 4. **More widgets** next (v0.27): the docks, gardens and desktop already host widgets, so new
    ones are useful at once.
 5. **The radial menu** (v0.28), a small module once actions exist, and **the Command Palette
    everywhere** (v0.29, done), which ties the modules together.
-6. **HUMA's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
+6. **HDE's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
    **without Explorer at all**.
 7. **Window groups** (v0.32): windows of any programs as tabs of one window, like Stardock's
    Groupy 2. It builds on the experimental tabs on other programs' windows (the Haiku theme) and the
@@ -380,7 +380,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 
 ### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
 - [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
-  0.19 and HUMA 0.20 measure the same, so the split into a host and modules costs nothing:
+  0.19 and HDE 0.20 measure the same, so the split into a host and modules costs nothing:
 
   | | 0.19 Jardines.exe | 0.20 Huma.exe |
   |---|---|---|
@@ -425,27 +425,27 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
     them for the installer; Jardines is a library module (`IHumaModule`). The installer closes an
     older `Jardines.exe` when upgrading, and "start with Windows" follows the new program
   - [x] Out of Jardines: the settings (one window, v0.20), the theme (v0.25), global hotkeys
-    (`GlobalHotkey`) and the tray icon (`HumaTray`: one HUMA icon whose menu has each module's part,
-    then HUMA's settings, start with Windows and exit; Jardines adds its gardens' part and its
+    (`GlobalHotkey`) and the tray icon (`HumaTray`: one HDE icon whose menu has each module's part,
+    then HDE's settings, start with Windows and exit; Jardines adds its gardens' part and its
     double-click). Gestures and the watchdogs stay in their modules: each recovers only what its
     module changed (Jardines the desktop's icons, Docks the Windows taskbar)
 - [x] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
   - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)
-  - [x] Turning modules on and off (Settings → HUMA; applied on restart, with a *Restart HUMA*
-    button); a module that is off isn't loaded. Each module keeps its own settings file; HUMA's
+  - [x] Turning modules on and off (Settings → HDE; applied on restart, with a *Restart HDE*
+    button); a module that is off isn't loaded. Each module keeps its own settings file; HDE's
     is `huma.json`
 - [x] Central settings window: a navigation list with General, then one section per module, then
   Shortcuts and Backups; the Gardens tabs move in as they are
   - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
-    they were) and HUMA's own page; every "Settings…" in Jardines opens it on its page
-  - [x] General, Shortcuts and Backups as HUMA-wide pages (once a second module needs them)
-    - [x] General is HUMA's own page (modules on and off, the Command Palette, the settings file)
+    they were) and HDE's own page; every "Settings…" in Jardines opens it on its page
+  - [x] General, Shortcuts and Backups as HDE-wide pages (once a second module needs them)
+    - [x] General is HDE's own page (modules on and off, the Command Palette, the settings file)
     - [x] Shortcuts: every module's shortcuts that work everywhere (`HumaShortcuts`: Jardines', Start's,
       the radial menu's), edited in one list; the same keys in two modules, or keys another program
       has, are pointed out there and on the module's own page
     - [x] Backups: every setting backed up once a day when something changed (a `.humasettings` in
-      `%APPDATA%\HUMA\Backups`, the newest 10 kept), listed and loaded back on HUMA's page (how
+      `%APPDATA%\HUMA\Backups`, the newest 10 kept), listed and loaded back on HDE's page (how
       things are now is backed up first); Jardines keeps its own daily copies of its config too
 - [x] Shared services in the core: the icon cache and thumbnails (from Jardines), a window tracker
   (the windows a taskbar lists, on every virtual desktop, with their app, monitor, desktop and
@@ -453,7 +453,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   or a module's command; Jardines offers its seven shortcut actions as commands). The action
   editor comes with the docks (v0.21), the first place that edits actions
 - [x] An inventory of what needs `explorer.exe` today ([docs/explorer-inventory.md](docs/explorer-inventory.md)),
-  and a test mode that runs HUMA with Explorer stopped, to see what breaks (`tools/without-explorer.ps1`)
+  and a test mode that runs HDE with Explorer stopped, to see what breaks (`tools/without-explorer.ps1`)
 - [x] **Spikes**, to find out early what Windows allows: receiving tray icons while Explorer's
   taskbar runs and when it doesn't (v0.23), an app bar beside the Windows taskbar, hiding the Windows
   taskbar cleanly on Windows 11, and a no-activate radial menu that still sends keys to the window
@@ -494,7 +494,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   docks move to the page before it. A dock whose pages or desktops are gone still shows; with the
   gardens module off there are no pages and every dock shows. A dock that's put away gives back the
   space it reserved
-- [x] A start button that opens Windows' Start for now (HUMA's own Start menu comes in v0.26): an
+- [x] A start button that opens Windows' Start for now (HDE's own Start menu comes in v0.26): an
   item of its own (right-click a dock → *Add a start button*), pressing the Windows key
 
 ### v0.22: docks as taskbars (done in v0.22.0)
@@ -507,7 +507,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   (matched by the app ID a shortcut or store app gives them, else by program file) and clicking it
   brings them forward instead of starting another; its windows aren't shown twice; drag an open app
   onto the dock (or right-click → *Pin to the dock*) to pin it
-- [x] Live window previews with DWM thumbnails (drawn by Windows, no copies in HUMA's memory), shown
+- [x] Live window previews with DWM thumbnails (drawn by Windows, no copies in HDE's memory), shown
   while the pointer rests on an app: click one to bring it forward, close it with its ✕ or a
   middle-click; a window menu (restore, move, minimize, maximize, close); middle-click an app or a
   pinned item for a new window; windows flashing for attention (from the shell hook) turn their app
@@ -520,7 +520,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   edge squeezes its items; the taskbar's Search, Task view, Widgets and Show desktop buttons
 - [x] App IDs as the taskbar resolves them (also those programs set for all their windows at once)
 - [x] Progress bars, badges and jump lists are sent to the taskbar through Explorer's interfaces;
-  find out which can be received by HUMA instead (as the tray can, v0.23), and list in the docs what
+  find out which can be received by HDE instead (as the tray can, v0.23), and list in the docs what
   can't (docs/explorer-inventory.md: flashing is received now; progress and badges only by taking
   Explorer's place for them, with v0.23; jump lists' Recent and Frequent can be read; tasks, custom
   categories, pinned items and thumbnail buttons can't)
@@ -529,9 +529,9 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
   right and double clicks, menus and balloon notifications forwarded to the app the same way
   Explorer does (balloons: Explorer shows them as notifications while it runs, also with its taskbar
-  hidden, v0.25; HUMA without Explorer, v0.31)
-- [x] Works in both cases: **without Explorer's taskbar** HUMA is the tray (the window apps look
-  for); **beside it** HUMA receives every message and passes it on to Explorer so both stay in step.
+  hidden, v0.25; HDE without Explorer, v0.31)
+- [x] Works in both cases: **without Explorer's taskbar** HDE is the tray (the window apps look
+  for); **beside it** HDE receives every message and passes it on to Explorer so both stay in step.
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
   already do this (ManagedShell, behind RetroBar and Cairo) are worth studying; check their
   licenses before reusing any code
@@ -541,8 +541,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Jump lists' Recent and Frequent items in an app's menu on a dock (`IApplicationDocumentLists`;
   done early, with v0.22)
 - [x] Hide, pin and order icons; an overflow menu
-- [x] Runs in its own process if the spike shows it can take HUMA down with it: a thread of its own
-  is enough (programs never wait on HUMA's screen work; if HUMA stops, programs find Explorer's
+- [x] Runs in its own process if the spike shows it can take HDE down with it: a thread of its own
+  is enough (programs never wait on HDE's screen work; if HDE stops, programs find Explorer's
   tray, which kept every icon)
 - [x] Programs asking where their icon is (`Shell_NotifyIconGetRect`) get its place on the dock
 
@@ -561,14 +561,14 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   back on exit, crash (watchdog) or uninstall. The user's taskbar settings stay as they are: the
   taskbar's window is hidden and the screen's work area widened without telling Explorer (which
   would take the band back), and done again when Explorer recomputes it or restarts
-- [x] Win+number, Win+T and Win+B go to HUMA's docks, where Windows allows it (not in programs run
+- [x] Win+number, Win+T and Win+B go to HDE's docks, where Windows allows it (not in programs run
   as administrator); the Windows key still opens Windows' Start (until v0.26)
 - [x] Each Windows 11 update can change the taskbar, so this stays an option, off by default, and
-  is checked against every new Windows build: HUMA checks that hiding holds, and if it doesn't on a
+  is checked against every new Windows build: HDE checks that hiding holds, and if it doesn't on a
   build (and its update), gives the taskbar back, tells the user, and tries again on the next one
 
 - [x] One theme engine for everything: a theme (colors for light and dark, accent, font and size,
-  corners) set in HUMA's settings → *Appearance*, shown at once in every module's windows, menus,
+  corners) set in HDE's settings → *Appearance*, shown at once in every module's windows, menus,
   flyouts, docks, gardens and widgets; presets, `.humatheme` files to share, and "make everything
   follow the theme" for gardens and docks with looks of their own
 - [x] Uninstalling leaves nothing behind (settings, registry keys, menu entries, the extension);
@@ -598,19 +598,19 @@ recommendations.
   - **Grid:** icons in rows that fill the width, with the name under each (two lines at most, then
     cut short with "…") and *New* under it
 - [x] **Search** as you type: apps first, then settings (Windows' own list of settings by task),
-  files (Windows Search's index, the user's own folders) and HUMA's actions (HUMA's own search; the
+  files (Windows Search's index, the user's own folders) and HDE's actions (HDE's own search; the
   Command Palette's results join in v0.29)
 - [x] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
   (never forced: Windows' own screen asks when something is unsaved), the user's picture and name,
-  and shortcuts to Windows settings, the file manager and HUMA's settings
+  and shortcuts to Windows settings, the file manager and HDE's settings
 - [x] Opens from the **Windows key** (a press on its own; Win+key shortcuts still reach Windows),
   a dock's start button or a shortcut (and a radial slice, v0.28); it appears next to the button
   that opened it, on any screen edge
-- [x] Size, look and theme like the docks (HUMA's theme, its own size setting)
+- [x] Size, look and theme like the docks (HDE's theme, its own size setting)
 - [x] Built when opened and released when it closes (or kept ready, a setting), so it costs
   next to nothing while closed
 - [x] Windows' Start stays one setting away (Settings → *Start*, or turning the module off), and is
-  what the Windows key opens while HUMA's Start doesn't take it
+  what the Windows key opens while HDE's Start doesn't take it
 - [ ] Later, to explore: more orders and views (open-ended, not part of v0.26: picked up when
   there's a concrete one to add)
 
@@ -657,7 +657,7 @@ recommendations.
   files, folders and programs in, drag slices to move them (onto a submenu: into it), or use the
   buttons
 - [x] Looks: size, ring count, opacity, icon size, names on or off, theme colors
-  - [x] Blur behind the rings (a setting, off at first), drawn by HUMA: what's on the screen there
+  - [x] Blur behind the rings (a setting, off at first), drawn by HDE: what's on the screen there
     is taken once as the menu opens, blurred, and shown only inside the rings (cut again only when
     rings open or close). Windows' own blur behind a window was tried and fills the window's whole
     square, whatever shape the window is given. Being a picture, what moves behind the open menu
@@ -677,51 +677,51 @@ recommendations.
 - [x] A **virtual desktops widget** (for docks, gardens and the desktop): a box per desktop, the
   wheel to go next or previous, a flyout to switch by name, make a new desktop, close the one in use
   or open Task View
-- [x] Limitation noted (stays until v1.0): it can't send keys to programs running as administrator unless HUMA gets
+- [x] Limitation noted (stays until v1.0): it can't send keys to programs running as administrator unless HDE gets
   `uiAccess`, which needs a signed program (v1.0). The settings page says so
 ### v0.29: the Command Palette everywhere
-- [x] **HUMA's search, for every module** (`HumaSearch` in the core): modules offer what can be
+- [x] **HDE's search, for every module** (`HumaSearch` in the core): modules offer what can be
   found by typing, and Start and the Command Palette find the same things, in the same order: every
   module's commands, each settings section, the docks' other tabs (to switch to), every widget in a
   dock or on the desktop (its flyout opens, its tab shown first), the radial menus made for
   particular programs (to open anywhere), the desktop's other pages, Windows' virtual desktops (go
   to one, a new one, Task View). Titles starting with the text first, then a word starting with it,
   then containing it, then items where every word typed is in the title, where it is, or its kind
-- [x] **The extension grows a HUMA page** next to the gardens' one, and HUMA's best match joins the
-  palette's main list as you type. It asks HUMA itself over a pipe of its own (`Huma.Search.<SID>`,
-  this user only, served by the host whatever modules are on); choosing a result runs it in HUMA,
+- [x] **The extension grows a HDE page** next to the gardens' one, and HDE's best match joins the
+  palette's main list as you type. It asks HDE itself over a pipe of its own (`Huma.Search.<SID>`,
+  this user only, served by the host whatever modules are on); choosing a result runs it in HDE,
   which lets itself come to the front (an empty input of its own, as for moved windows), since the
-  palette had the last input. Checked live against the running HUMA, asking the pipe as the
+  palette had the last input. Checked live against the running HDE, asking the pipe as the
   extension does: finding, switching a dock's tab, opening a widget's flyout on another tab, a
   settings section, and Start coming to the front
-- [x] **The palette as an action:** *Find in HUMA…* opens HUMA's page with a text typed (commands
+- [x] **The palette as an action:** *Find in HDE…* opens HDE's page with a text typed (commands
   can now take a text: *Text* in the action editor), so a dock button, a radial slice, Start or a
   shortcut can open it on a given query; the gardens' page stays *Search gardens*. Without the
-  palette or the extension, Start's search opens with the text (*Search in HUMA's Start*)
-- [x] Start's search shows the same results, under *In HUMA*, with what each is and where
-- [x] The extension is HUMA's: installed or removed in Settings → *HUMA* → *PowerToys Command
+  palette or the extension, Start's search opens with the text (*Search in HDE's Start*)
+- [x] Start's search shows the same results, under *In HDE*, with what each is and where
+- [x] The extension is HDE's: installed or removed in Settings → *HDE* → *PowerToys Command
   Palette* whatever modules are on (Jardines' *Search and quick look* still offers it too), shown in
-  the palette as *HUMA*, and ended or removed by HUMA itself when it's updated or uninstalled
+  the palette as *HDE*, and ended or removed by HDE itself when it's updated or uninstalled
 - [x] Checked in the real palette (PowerToys 0.102, Command Palette 0.13): installed with the new
-  button, the palette opened by link on HUMA's page with *clock* typed showed only the clock widget,
+  button, the palette opened by link on HDE's page with *clock* typed showed only the clock widget,
   and choosing it opened its flyout. Found there: the palette asks a page for its items right after
   giving it the text, and not always again when they change, so both pages now wait for the answer
   (a few milliseconds; a second at most) before taking the text
 
-### v0.30: HUMA's own desktop
-- [ ] The desktop drawn by HUMA: wallpaper, gardens and loose items (the "Drawn by Jardines" style
+### v0.30: HDE's own desktop
+- [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style
   for everything), so nothing moves or parks Explorer's desktop icons any more
-- [ ] Explorer's desktop icons turned off while HUMA's desktop runs, and back when it stops
+- [ ] Explorer's desktop icons turned off while HDE's desktop runs, and back when it stops
 - [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
   while this matures
 
 ### v0.31: without Explorer (study)
 - [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
   `explorer.exe` started only as a file manager when a folder is opened
-- [ ] What Windows provides only through Explorer, and what HUMA would need instead: virtual desktops
+- [ ] What Windows provides only through Explorer, and what HDE would need instead: virtual desktops
   (Explorer manages them), Win+X, Win+key shortcuts, the quick settings and notification panes,
   display and session events (Start is covered by v0.26)
-- [ ] A decision, from what the study finds: a supported "HUMA as shell" mode, or staying beside
+- [ ] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
   Explorer
 
 ### v0.32: window groups (like Stardock Groupy 2)
@@ -739,7 +739,7 @@ one, with a tab for each.
 - [ ] **Keys:** next and previous tab (Ctrl+Win+PgUp/PgDn by default), ungroup the window in
   front; also offered as actions (docks, radial menu, Start, the Command Palette)
 - [ ] **Saved groups:** a group remembered by its programs and opened again together (each program
-  started, its window joined when it appears); groups restored after HUMA restarts
+  started, its window joined when it appears); groups restored after HDE restarts
 - [ ] **Docks and Alt+Tab:** a dock shows a group as one button with its windows listed; Windows'
   Alt+Tab still shows each window (Windows offers no way to change it)
 - [ ] Limits to find out and note: programs that draw their own title bars (browsers, Office,

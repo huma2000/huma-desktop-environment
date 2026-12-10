@@ -1,10 +1,10 @@
-# HUMA Desktop Environment
+# HUMA Desktop Environment (HDE)
 
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
-what's coming (HUMA's own desktop, a desktop without Explorer). Its modules so far are
+what's coming (HDE's own desktop, a desktop without Explorer). Its modules so far are
 **Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer) and **Start** (a
-Start menu of the installed apps); turn any of them off in Settings → *HUMA*.
+Start menu of the installed apps); turn any of them off in Settings → *HDE*.
 
 ## Jardines
 
@@ -26,7 +26,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
 | **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. **Browse inside it**: double-click a folder to open it right in the portal (the title shows where you are; Back and Up in the title bar, or the mouse's Back button), and each folder remembers its own view, icon size and column widths. The **search button** in the title bar filters what the portal shows as you type (Enter opens the first match, Esc clears it). Right-click → *Browsing* to open folders in File Explorer instead, or to go back to the portal's folder when the mouse leaves. |
-| **Widget gardens** | Tray → *New widget garden* (or Settings → *Gardens*): a garden of HUMA's widgets (see *Widgets* below) instead of icons, with the garden's look, title, pages and moving. Right-click it to add widgets and choose their size; right-click a widget for its options, to move it among the others or to remove it. |
+| **Widget gardens** | Tray → *New widget garden* (or Settings → *Gardens*): a garden of HDE's widgets (see *Widgets* below) instead of icons, with the garden's look, title, pages and moving. Right-click it to add widgets and choose their size; right-click a widget for its options, to move it among the others or to remove it. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons (or click it: Settings → *Shortcuts* → *Clicking a rolled-up garden's title opens it for a look*). Works for standard gardens and portals. Right-click → *Roll up when docked to a screen edge*: a garden snapped against the edge of the screen stays rolled up and opens while the mouse is over it. |
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. The scrollbar only shows while the mouse is over the garden (Settings → *General* to keep it always visible). |
 | **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
@@ -43,7 +43,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
-| **Theme** | One theme for all of HUMA: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HUMA's settings → *Appearance*: start from a theme (HUMA, Like Windows, Graphite, Midnight, Paper, BeOS style), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); how **controls and menus** are drawn: *Modern* (HUMA's own) or *BeOS and Haiku* (raised gradient buttons, sunk boxes with a cross, block slider thumbs, scroll bars with arrow buttons, square grey menus with etched separators; HUMA's own windows trade Windows' title bar for Haiku's yellow tab, as wide as the title, with its close and zoom boxes, in a bevelled frame); **title bars** of HUMA's windows only, or of other apps too (the window in front in the tab color, the others grey, square corners, through the colors Windows lets any app's frame take; back to Windows' own when turned off or HUMA ends), or **Haiku tabs on other apps' windows** (experimental: windows whose title bar Windows draws trade it for a Haiku tab on their top left; drag it to move the window, its boxes or a double-click close and zoom it, right-click for *Minimize* and *No tab for this app*; a zoomed window has its own title bar back while it fills the screen; apps that draw their own title bar, run as administrator or stay on top keep theirs. Nothing is put into the other app: a watchdog process gives every window its title bar back if HUMA ends without doing it, even when it's killed); bevelled edges (panels and buttons raised, boxes sunk) and garden titles as tabs; and all 22 colors (including the progress programs show on dock icons), each with a light and a dark value: any color, from a color picker (hue, saturation and brightness, opacity, a hex code, from the screen, recent colors and the theme's own), or typed. Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
+| **Theme** | One theme for all of HDE: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HDE's settings → *Appearance*: start from a theme (HDE, Like Windows, Graphite, Midnight, Paper, BeOS style), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); how **controls and menus** are drawn: *Modern* (HDE's own) or *BeOS and Haiku* (raised gradient buttons, sunk boxes with a cross, block slider thumbs, scroll bars with arrow buttons, square grey menus with etched separators; HDE's own windows trade Windows' title bar for Haiku's yellow tab, as wide as the title, with its close and zoom boxes, in a bevelled frame); **title bars** of HDE's windows only, or of other apps too (the window in front in the tab color, the others grey, square corners, through the colors Windows lets any app's frame take; back to Windows' own when turned off or HDE ends), or **Haiku tabs on other apps' windows** (experimental: windows whose title bar Windows draws trade it for a Haiku tab on their top left; drag it to move the window, its boxes or a double-click close and zoom it, right-click for *Minimize* and *No tab for this app*; a zoomed window has its own title bar back while it fills the screen; apps that draw their own title bar, run as administrator or stay on top keep theirs. Nothing is put into the other app: a watchdog process gives every window its title bar back if HDE ends without doing it, even when it's killed); bevelled edges (panels and buttons raised, boxes sunk) and garden titles as tabs; and all 22 colors (including the progress programs show on dock icons), each with a light and a dark value: any color, from a color picker (hue, saturation and brightness, opacity, a hex code, from the screen, recent colors and the theme's own), or typed. Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
 | **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. **Ctrl + mouse wheel** over the desktop or a garden changes it too (over a drawn garden, only that garden's icons). Settings → *General* also sets the **icon spacing** (across and down), Windows' own setting. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
@@ -60,8 +60,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Desktop right-click menu** | *Configure Jardines* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
 | **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with Jardines' log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
-| **All shortcuts in one place** | HUMA's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the radial menu's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, and keys another program already has. Mouse gestures and keys inside a module's own windows stay on that module's page. |
-| **Tray icon** | HUMA has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Jardines is on), then *HUMA settings…*, *Start with Windows* and *Exit HUMA*. Double-click it to hide or show the gardens (with Jardines off: to open the settings). |
+| **All shortcuts in one place** | HDE's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the radial menu's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, and keys another program already has. Mouse gestures and keys inside a module's own windows stay on that module's page. |
+| **Tray icon** | HDE has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Jardines is on), then *HDE settings…*, *Start with Windows* and *Exit HDE*. Double-click it to hide or show the gardens (with Jardines off: to open the settings). |
 
 ### How it works
 
@@ -87,7 +87,7 @@ icons; nobody can see them there.
 **Crash-safe:** no file is ever hidden or moved. If Jardines stops, your icons are normal desktop
 icons. Parked icons are always brought back into view:
 
-- when Jardines exits (tray → *Exit HUMA*);
+- when Jardines exits (tray → *Exit HDE*);
 - by a small **watchdog** process (`Huma.exe --watchdog`) if Jardines crashes or is killed;
 - at the next start, which also brings back any icon it finds at the parking spot.
 
@@ -119,17 +119,17 @@ Bars of programs, files, folders and actions on any edge of any screen (Settings
 
 | Feature | How to use it |
 |---|---|
-| **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HUMA module, made in the action editor), a separator, a start button (it opens HUMA's Start, or Windows' while the Start module is off) or the taskbar's *Search*, *Task view*, *Widgets* and *Show desktop* buttons. Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. A dock longer than its edge shrinks its items to fit. |
+| **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HDE module, made in the action editor), a separator, a start button (it opens HDE's Start, or Windows' while the Start module is off) or the taskbar's *Search*, *Task view*, *Widgets* and *Show desktop* buttons. Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. A dock longer than its edge shrinks its items to fit. |
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs along its side away from the screen's edge. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
-| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both; one button per app, or one per window. As on the taskbar: Shift+click starts another window, Ctrl+Shift+click runs as administrator, Shift+right-click restores, minimizes or closes all of an app's windows, and something dragged onto an app's button brings its window forward to drop it there. An app's menu starts with its recent files, when it keeps them where Windows can read them. Settings → *Show programs' progress and badges* draws downloads' and copies' progress and apps' badges on their buttons (HUMA receives them in Explorer's place and passes them on to its taskbar). |
+| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both; one button per app, or one per window. As on the taskbar: Shift+click starts another window, Ctrl+Shift+click runs as administrator, Shift+right-click restores, minimizes or closes all of an app's windows, and something dragged onto an app's button brings its window forward to drop it there. An app's menu starts with its recent files, when it keeps them where Windows can read them. Settings → *Show programs' progress and badges* draws downloads' and copies' progress and apps' badges on their buttons (HDE receives them in Explorer's place and passes them on to its taskbar). |
 | **Notification area** | Right-click a dock → *Add a taskbar button* → *Notification area*: programs' tray icons on the dock, in rows, with the rest behind an arrow (the overflow). Click, double-click, right-click and hover as on the taskbar (programs show their own menus and popups). As on Windows' taskbar, new icons start behind the arrow and you choose which are always shown: drag an icon from behind the arrow onto the dock (dragging onto the arrow opens it), drag it back to hide it, or along the dock to reorder. Shift+right-click an icon does the same and can hide it from docks altogether; Settings → *Docks* → *Notification area* lists them all. Explorer's taskbar keeps every icon too. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
-| **Instead of the taskbar** | Settings → *Docks* → a dock → *Windows taskbar* → *Hide it on this dock's screen* (off by default): while the dock shows, Windows' taskbar on that screen is hidden and its space goes to windows. Your taskbar settings don't change (not even auto-hide), and the taskbar comes back when HUMA stops, even if it's stopped abruptly or crashes. Meanwhile the taskbar's shortcuts go to the dock: **Win+1…Win+0** open or bring forward its apps (Shift: another window), **Win+T** puts the keyboard on its buttons (arrows, Enter, the menu key; Esc gives it back) and **Win+B** on its notification area. The Windows key alone opens HUMA's Start (see *Start* below), and in programs run as administrator the shortcuts stay Windows'. Windows updates can change the taskbar: HUMA checks that hiding holds, and if it doesn't on a Windows build, it gives the taskbar back, says so, and tries again after the next update. |
+| **Instead of the taskbar** | Settings → *Docks* → a dock → *Windows taskbar* → *Hide it on this dock's screen* (off by default): while the dock shows, Windows' taskbar on that screen is hidden and its space goes to windows. Your taskbar settings don't change (not even auto-hide), and the taskbar comes back when HDE stops, even if it's stopped abruptly or crashes. Meanwhile the taskbar's shortcuts go to the dock: **Win+1…Win+0** open or bring forward its apps (Shift: another window), **Win+T** puts the keyboard on its buttons (arrows, Enter, the menu key; Esc gives it back) and **Win+B** on its notification area. The Windows key alone opens HDE's Start (see *Start* below), and in programs run as administrator the shortcuts stay Windows'. Windows updates can change the taskbar: HDE checks that hiding holds, and if it doesn't on a Windows build, it gives the taskbar back, says so, and tries again after the next update. |
 | **Look** | Position on the edge, length, icon size, zoom under the pointer, labels (under the icons, or beside them, a row each, on a dock at the left or right), opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette or any color from the color picker (which also takes one from the screen or as typed). *Automatic* follows light and dark; text stays readable on any color. |
 | **A Deskbar** | Settings → *Docks* → *Make a Deskbar*: a dock laid out as BeOS's Deskbar, upright at the top right: Start on top (with the BeOS and Haiku decor it opens as a cascading menu), the clock, then the open apps, a row each with its name. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
-| **Widgets** | Right-click a dock → *Add a widget*: the **clock** (seconds, the date, other time zones; click it for the month and the other places' times), **volume** (the wheel over it turns it up or down; click it for the device sound goes to, its level and each app's level), **network** (the connection, the speeds if you like; click it for each adapter's use), **battery**, **processor** (click it for the last minute), **memory** and **disk** (active time, and each drive's space), **now playing** (what an app plays, with its picture; back, pause and skip), a **note** (click it to write), a **timer and stopwatch** (it rings and lights up when the time's up, and keeps running while HUMA is closed), **files** (a folder's newest files, or the ones opened lately), the **weather**, the **calendar** and **virtual desktops** (a box per desktop, the one in use filled; the wheel over it goes to the next or the previous; click it to switch by name, make a new desktop, close the one in use, or open Task View). Right-click a widget for its options. They update once a second only while they're shown, not at all while a game or video runs full screen, and once a minute in battery saver. |
+| **Widgets** | Right-click a dock → *Add a widget*: the **clock** (seconds, the date, other time zones; click it for the month and the other places' times), **volume** (the wheel over it turns it up or down; click it for the device sound goes to, its level and each app's level), **network** (the connection, the speeds if you like; click it for each adapter's use), **battery**, **processor** (click it for the last minute), **memory** and **disk** (active time, and each drive's space), **now playing** (what an app plays, with its picture; back, pause and skip), a **note** (click it to write), a **timer and stopwatch** (it rings and lights up when the time's up, and keeps running while HDE is closed), **files** (a folder's newest files, or the ones opened lately), the **weather**, the **calendar** and **virtual desktops** (a box per desktop, the one in use filled; the wheel over it goes to the next or the previous; click it to switch by name, make a new desktop, close the one in use, or open Task View). Right-click a widget for its options. They update once a second only while they're shown, not at all while a game or video runs full screen, and once a minute in battery saver. |
 | **Weather and calendar** | Both are opt-in: they send or read nothing until you set them up. The **weather** asks for a place by name (click it, or right-click → *Choose a place…*); it comes from [Open-Meteo](https://open-meteo.com/), which needs no account, and only the name you search for and then the place's position (rounded to about a kilometre) are sent, every half hour at most. The **calendar** shows the date; give it a calendar's iCal (.ics) address or file (right-click → *Show a calendar's events…*: Google Calendar's secret address, Outlook's published ICS link, iCloud's public calendar) and it lists the next two weeks, repeating events included. The address is read every half hour and sent nowhere. Windows' own calendar needs a packaged app, so it comes with v1.0. |
 | **Widgets on the desktop** | Settings → *Docks* → *Widgets on the desktop* → *Add a widget*: a widget on its own, below windows. Drag it to move it (it keeps its place when the resolution changes); right-click it for its options, its size, more widgets next to it and where it shows (some desktop pages, some virtual desktops). Layout snapshots (Settings → *Gardens*) keep the desktop widgets too, and restoring one puts them back. Widgets also go in gardens (*New widget garden*). |
 
@@ -137,7 +137,7 @@ Docks are kept in `%APPDATA%\HUMA\Docks\docks.json`.
 
 ## Start
 
-HUMA's own Start menu: the installed apps and nothing else (no pinned or recently used apps, no
+HDE's own Start menu: the installed apps and nothing else (no pinned or recently used apps, no
 recommendations), a search, and the account and power buttons (Settings → *Start*).
 
 | Feature | How to use it |
@@ -146,10 +146,10 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
 | **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
-| **Search** | Just type: apps first, then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HUMA*: everything HUMA can do or show (see [Finding anything in HUMA](#finding-anything-in-huma)). Enter opens the first result. |
-| **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HUMA's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
+| **Search** | Just type: apps first, then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HDE*: everything HDE can do or show (see [Finding anything in HDE](#finding-anything-in-huma)). Enter opens the first result. |
+| **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HDE's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
 | **As a cascading menu** | Settings → *Start* → *Opens as*: the full Start, or a cascading menu as BeOS's Deskbar opens from its leaf (*Search…* for the full Start, *Applications* with the Start menu's folders as submenus, the settings, your account and power). *As the theme has it* (the default) is the cascading menu with the BeOS and Haiku decor. |
-| **Look and memory** | It follows HUMA's theme (Settings → *Appearance*) and has a size of its own (Settings → *Start*). It's made when it opens and let go when it closes, so it takes next to no memory while closed; *Keep Start ready while closed* opens it a little faster instead. |
+| **Look and memory** | It follows HDE's theme (Settings → *Appearance*) and has a size of its own (Settings → *Start*). It's made when it opens and let go when it closes, so it takes next to no memory while closed; *Keep Start ready while closed* opens it a little faster instead. |
 
 Its settings are kept in `%APPDATA%\HUMA\Start\start.json`.
 
@@ -166,13 +166,13 @@ choose how, so turning the module on changes nothing.
 | **Menus per program** | One menu for every program, and menus of their own for particular programs (by file name, such as `notepad.exe`): the one shown is for the program whose window is in front. |
 | **Editing** | Settings → *Radial menu*: drag files, folders and programs onto the tree to add them, drag slices to move them (onto a submenu: into it), or use *Add action…* (open, run, keys, any module's command), *Add submenu…*, *Add ▾* for the built-in slices, *Edit…*, *Remove*, *Up*, *Down*. The first slice is at the top, the rest go clockwise. *Import menus…* / *Export menus…* share them as `.humaradial` files. |
 | **Built-in slices** | *Recent* and *Frequent* (actions run from the menu), *Clipboard* (the last 10 texts copied: choosing one pastes it; kept in memory only, never on disk, and what password managers mark as private is skipped), *Window* (minimize, maximize, close, always on top, next screen, snap left or right, next or previous virtual desktop; also commands any action can run), *Move to desktop* (each other virtual desktop, or a new one: the window the menu opened over goes there, and you with it). |
-| **Looks** | Size, rings, icon size, opacity, names under the icons, **blur** behind the rings (best with the opacity lowered); colors from HUMA's theme. |
-| **Limits** | Over programs running as administrator Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there (that needs a signed HUMA, v1.0). Windows only moves a program's own windows between virtual desktops, so HUMA takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
+| **Looks** | Size, rings, icon size, opacity, names under the icons, **blur** behind the rings (best with the opacity lowered); colors from HDE's theme. |
+| **Limits** | Over programs running as administrator Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there (that needs a signed HDE, v1.0). Windows only moves a program's own windows between virtual desktops, so HDE takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
 
 Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
-## Finding anything in HUMA
+## Finding anything in HDE
 
-Everything HUMA can do or show can be found by typing, in Start's search or in PowerToys' Command
+Everything HDE can do or show can be found by typing, in Start's search or in PowerToys' Command
 Palette: every module's actions (*Open the radial menu*, *Move the window to the next virtual
 desktop*…), each section of the settings, the other tabs of your docks, every widget (in a dock or
 on the desktop: choosing it opens its flyout, switching the dock to its tab first), the radial
@@ -182,40 +182,40 @@ the dock called Bottom.
 
 | Feature | How to use it |
 |---|---|
-| **In the Command Palette** | With HUMA's extension installed (Settings → *HUMA* → *PowerToys Command Palette*, whatever modules are on; the same extension has the gardens' search), the palette's main list has a **HUMA** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HUMA, which comes to the front for what it opens. |
-| **As an action** | *Find in HUMA…* (a command for dock buttons, radial slices, Start or a shortcut) opens HUMA's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HUMA's Start* does that always. |
-| **Without PowerToys** | Start's search finds the same things, under *In HUMA*. |
+| **In the Command Palette** | With HDE's extension installed (Settings → *HDE* → *PowerToys Command Palette*, whatever modules are on; the same extension has the gardens' search), the palette's main list has a **HDE** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HDE, which comes to the front for what it opens. |
+| **As an action** | *Find in HDE…* (a command for dock buttons, radial slices, Start or a shortcut) opens HDE's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HDE's Start* does that always. |
+| **Without PowerToys** | Start's search finds the same things, under *In HDE*. |
 
-The palette asks HUMA over a named pipe only your user can open (`Huma.Search.<SID>`); nothing is
+The palette asks HDE over a named pipe only your user can open (`Huma.Search.<SID>`); nothing is
 kept anywhere. Garden items come from Jardines over its own pipe, so they're there only while the
-Jardines module is on; HUMA's page works whichever modules are on.
+Jardines module is on; HDE's page works whichever modules are on.
 
 ## Install
 
 Download `HUMA-<version>-x64.msi` and run it. It installs for all users to
-`C:\Program Files\HUMA` (Windows asks for permission once), adds HUMA to the Start menu
+`C:\Program Files\HUMA` (Windows asks for permission once), adds HDE to the Start menu
 and offers to start it right away. It needs 64-bit Windows 10 or 11; .NET is included, nothing
 else to install.
 
-- **Upgrade:** run the installer of a newer version. It closes HUMA (bringing any hidden icons
+- **Upgrade:** run the installer of a newer version. It closes HDE (bringing any hidden icons
   back first) and replaces it in place; your gardens and settings stay. Upgrading from Jardines
-  0.19 or older removes Jardines and its folder in Program Files; HUMA copies the settings from
+  0.19 or older removes Jardines and its folder in Program Files; HDE copies the settings from
   `%APPDATA%\Jardines` on its first start and leaves that folder as it was, as a backup.
-- **Uninstall:** Settings → Apps → HUMA Desktop Environment → Uninstall. HUMA is closed the normal way first,
+- **Uninstall:** Settings → Apps → HUMA Desktop Environment → Uninstall. HDE is closed the normal way first,
   so icons hidden in rolled-up gardens, tabs or other pages come back to your desktop, and its
-  then **nothing of HUMA is left**: its settings, backups and log (`%APPDATA%\HUMA`, and
+  then **nothing of HDE is left**: its settings, backups and log (`%APPDATA%\HUMA`, and
   `%APPDATA%\Jardines` from Jardines 0.19), its registry keys, its "Start with Windows" entry,
   its entries in Windows' right-click menus and its Command Palette extension all go. To keep your
-  settings, first use HUMA's settings → *HUMA* → *Save settings to a file…* (a `.humasettings`
+  settings, first use HDE's settings → *HDE* → *Save settings to a file…* (a `.humasettings`
   file); *Load settings from a file…* brings them back after reinstalling, or on another PC.
 - **Backups:** every setting is backed up by itself once a day (when something changed) to
-  `%APPDATA%\HUMA\Backups`, keeping the newest 10. HUMA's settings → *HUMA* → *Backups* lists
-  them, loads one back (HUMA restarts; how things are now is backed up first), or makes one now.
+  `%APPDATA%\HUMA\Backups`, keeping the newest 10. HDE's settings → *HDE* → *Backups* lists
+  them, loads one back (HDE restarts; how things are now is backed up first), or makes one now.
 
 Command-line options used by the installer, also handy on their own: `Huma.exe --exit` closes
-the running HUMA the normal way, and `Huma.exe --uninstall` also removes everything HUMA keeps
-for this user (as above). `Huma.exe --setup` opens Jardines' setup wizard (starting HUMA if
-it isn't running), and starting HUMA while it runs opens its settings.
+the running HDE the normal way, and `Huma.exe --uninstall` also removes everything HDE keeps
+for this user (as above). `Huma.exe --setup` opens Jardines' setup wizard (starting HDE if
+it isn't running), and starting HDE while it runs opens its settings.
 
 ## Build and run
 
@@ -241,7 +241,7 @@ powershell -File installer/build.ps1      # -> artifacts\HUMA-<version>-x64.msi
 
 The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
 
-HUMA's settings (`huma.json`), the theme (`theme.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
+HDE's settings (`huma.json`), the theme (`theme.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
 module's settings in a folder of its own there: Jardines' settings, snapshots and backups in
 `%APPDATA%\HUMA\Jardines\`.
 `Huma.exe --diag` writes a read-only report of what Jardines sees on the desktop to
@@ -273,22 +273,22 @@ to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLangu
 src/Huma/                  the program (Huma.exe): starts the modules that are on, one copy per
                            session, closes them the normal way
   Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall) without WPF
-  App.xaml(.cs)              the running HUMA: theme resources, single instance, modules' lifetime
+  App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
-  SettingsWindow.cs          the one settings window: each module's pages, then Shortcuts, Appearance and HUMA's (modules on/off, backups)
+  SettingsWindow.cs          the one settings window: each module's pages, then Shortcuts, Appearance and HDE's (modules on/off, backups)
   ShortcutsPage.cs           every module's shortcuts that work everywhere, in one list
   AppearancePage.cs          the theme: presets, mode, accent, type, corners, every color, .humatheme files
   InstanceSignals.cs         closing for the installer, showing the settings on a second start
   SettingsTransfer.cs        all settings to and from a .humasettings file
   SettingsBackups.cs         a backup of every setting once a day, the newest 10 kept
-  HostSearch.cs              what HUMA itself offers to searches (commands, settings, desktops), "Find in HUMA…"
+  HostSearch.cs              what HDE itself offers to searches (commands, settings, desktops), "Find in HDE…"
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
-src/Core/Huma.Core/        HUMA's core, shared by every module (it references none of them)
+src/Core/Huma.Core/        HDE's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
   HumaSettings.cs            settings pages, and opening the settings window from any module
   HumaShortcuts.cs           every module's shortcuts that work everywhere, and clashes between them
-  HumaTray.cs                HUMA's notification-area icon; modules add their part of its menu
+  HumaTray.cs                HDE's notification-area icon; modules add their part of its menu
   Themes/Controls.xaml       control styles in the theme's colors, for every module's windows
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log
@@ -299,7 +299,7 @@ src/Core/Huma.Core/        HUMA's core, shared by every module (it references no
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
   HumaSearch.cs              what every module offers to searches, and their order (Start, the Command Palette)
-  HumaSearchServer.cs        answers HUMA's page in the Command Palette (named pipe; HumaSearchProtocol.cs, shared)
+  HumaSearchServer.cs        answers HDE's page in the Command Palette (named pipe; HumaSearchProtocol.cs, shared)
   CommandPalette.cs          finding the Command Palette and the extension, opening the palette on a page
   ActionEditor.cs            the action editor shared by the modules
   GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the radial menu's)
@@ -354,14 +354,14 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
                              real icons), icon rectangles read from Explorer, thumbnails,
                              preview handlers (PreviewHandlerHost.cs)
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
-  Views/SettingsPanel.xaml   its page in HUMA's settings window (General, Shortcuts, Gardens, Rules)
+  Views/SettingsPanel.xaml   its page in HDE's settings window (General, Shortcuts, Gardens, Rules)
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
-src/Modules/Jardines/Jardines.CommandPalette/ HUMA's extension for PowerToys' Command Palette (its own
-                             program and package: HUMA's page and the gardens' page, their fallback results)
+src/Modules/Jardines/Jardines.CommandPalette/ HDE's extension for PowerToys' Command Palette (its own
+                             program and package: HDE's page and the gardens' page, their fallback results)
 src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   DocksModule.cs             starting and stopping it, its settings page
   Models/DocksConfig.cs      docks, tabs and items (serialized to docks.json)
@@ -378,8 +378,8 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Views/DeleteTabDialog.cs   deleting a tab: its items go with it, move, or it stays
   Views/WindowPreview.cs     previews of an app's open windows, and a window's own menu
   Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
-  Views/DocksPanel.cs        its page in HUMA's settings window
-src/Modules/Start/Start/     the Start module: HUMA's Start menu, a library Huma.exe loads
+  Views/DocksPanel.cs        its page in HDE's settings window
+src/Modules/Start/Start/     the Start module: HDE's Start menu, a library Huma.exe loads
   StartModule.cs             starting and stopping it, its settings page
   Models/StartSettings.cs    order, view, keys, size, the user's order and new apps (start.json)
   Services/StartMenu.cs      opening and closing it: the command, the Windows key, the shortcut
@@ -389,7 +389,7 @@ src/Modules/Start/Start/     the Start module: HUMA's Start menu, a library Huma
   Services/Power.cs          lock, sign out, switch user, sleep, hibernate, restart, shut down
   Services/Account.cs        the user's name and account picture
   Views/StartWindow.cs       the menu itself: list or grid, folders, search, account and power
-  Views/StartPanel.cs        its page in HUMA's settings window
+  Views/StartPanel.cs        its page in HDE's settings window
 src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.exe loads
   RadialModule.cs            starting and stopping it, its settings page
   Models/RadialSettings.cs   button, shortcut, looks, menus per program, slices, usage (radial.json)
@@ -402,7 +402,7 @@ src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.
   Services/WindowActions.cs  the window slice's commands: minimize, zoom, close, on top, screen, snap
   Services/RadialStore.cs    radial.json and .humaradial files
   Views/RadialWindow.cs      the rings, drawn without ever taking the focus
-  Views/RadialPanel.cs       its page in HUMA's settings window: the menus as a treetests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
+  Views/RadialPanel.cs       its page in HDE's settings window: the menus as a treetests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
@@ -421,8 +421,8 @@ tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, ne
 tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
-tools/without-explorer.ps1   runs HUMA with Explorer stopped (docs/explorer-inventory.md)
-docs/explorer-inventory.md   what HUMA needs Explorer for, and what replaces it
+tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)
+docs/explorer-inventory.md   what HDE needs Explorer for, and what replaces it
 tools/spikes/                small experiments: what Windows allows docks, the tray, menus
 installer/                   Windows Installer package (WiX): Package.wxs, build.ps1
 ```

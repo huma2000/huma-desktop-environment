@@ -104,7 +104,7 @@ public sealed class ThemeSpec
     };
 
     /// <summary>Shown in the settings and in shared files.</summary>
-    public string Name { get; set; } = "HUMA";
+    public string Name { get; set; } = "HDE";
 
     /// <summary>Light, dark, or as Windows' apps are.</summary>
     public AppTheme Mode { get; set; } = AppTheme.Auto;
@@ -180,7 +180,7 @@ public sealed class ThemeSpec
     /// <summary>Kept within what still works: a readable size, corners from square to very round, real colours only.</summary>
     public ThemeSpec Normalize()
     {
-        Name = string.IsNullOrWhiteSpace(Name) ? "HUMA" : Name.Trim()[..Math.Min(60, Name.Trim().Length)];
+        Name = string.IsNullOrWhiteSpace(Name) ? "HDE" : Name.Trim()[..Math.Min(60, Name.Trim().Length)];
         Font = string.IsNullOrWhiteSpace(Font) ? "Segoe UI" : Font.Trim();
         FontSize = double.IsFinite(FontSize) ? Math.Clamp(FontSize, 9, 20) : 12;
         Corners ??= new ThemeCorners();
@@ -249,7 +249,7 @@ public sealed class ThemeSpec
     }
 }
 
-/// <summary>Themes to start from. "HUMA" is the default; the others only change what makes them different.</summary>
+/// <summary>Themes to start from. "HDE" is the default; the others only change what makes them different.</summary>
 public static class ThemePresets
 {
     public static readonly IReadOnlyDictionary<ThemeColor, string> HumaDark = new Dictionary<ThemeColor, string>

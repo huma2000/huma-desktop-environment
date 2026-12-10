@@ -12,8 +12,8 @@
   <data name="StartLeafSearch" xml:space="preserve"><value>Buscar…</value></data>
   <data name="StartLeafApps" xml:space="preserve"><value>Aplicaciones</value></data>
   <data name="StartPageTitle" xml:space="preserve"><value>Inicio</value></data>
-  <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HUMA</value></data>
-  <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en el Inicio de HUMA</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HDE</value></data>
+  <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en el Inicio de HDE</value></data>
   <data name="StartSearchHint" xml:space="preserve"><value>Buscar aplicaciones, configuración y archivos</value></data>
   <data name="StartView" xml:space="preserve"><value>Vista</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>Cómo se muestran y ordenan las aplicaciones</value></data>
@@ -25,7 +25,7 @@
   <data name="StartAll" xml:space="preserve"><value>Todas</value></data>
   <data name="StartLoading" xml:space="preserve"><value>Buscando las aplicaciones…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Aplicaciones</value></data>
-  <data name="StartActions" xml:space="preserve"><value>En HUMA</value></data>
+  <data name="StartActions" xml:space="preserve"><value>En HDE</value></data>
   <data name="StartSettings" xml:space="preserve"><value>Configuración</value></data>
   <data name="StartFiles" xml:space="preserve"><value>Archivos</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>No se ha encontrado nada para «{0}».</value></data>
@@ -49,11 +49,11 @@
   <data name="StartRestart" xml:space="preserve"><value>Reiniciar</value></data>
   <data name="StartWindowsSettings" xml:space="preserve"><value>Configuración de Windows</value></data>
   <data name="StartFileManager" xml:space="preserve"><value>Administrador de archivos</value></data>
-  <data name="StartHumaSettings" xml:space="preserve"><value>Configuración de HUMA</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>Configuración de HDE</value></data>
   <data name="StartHeading" xml:space="preserve"><value>Menú Inicio</value></data>
-  <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HUMA: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón.</value></data>
+  <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HDE: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón.</value></data>
   <data name="StartOpenNow" xml:space="preserve"><value>Abrir el Inicio</value></data>
-  <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HUMA</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HDE</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) siempre llegan a Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Atajo de teclado</value></data>
   <data name="StartShortcutTitle" xml:space="preserve"><value>Abrir o cerrar Inicio</value></data>

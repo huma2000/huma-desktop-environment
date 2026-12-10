@@ -253,7 +253,7 @@ internal sealed class HumaPage : ScrollViewer
 
     private void SaveSettings()
     {
-        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = Filter, FileName = "HUMA " + DateTime.Today.ToString("yyyy-MM-dd") + SettingsTransfer.Extension };
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = Filter, FileName = "HDE " + DateTime.Today.ToString("yyyy-MM-dd") + SettingsTransfer.Extension };
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         try { SettingsTransfer.Export(dialog.FileName); }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)

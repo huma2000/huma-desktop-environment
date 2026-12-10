@@ -108,13 +108,13 @@
   <data name="DockCloseWindow" xml:space="preserve"><value>Close window</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Close all windows</value></data>
   <data name="DockAppReports" xml:space="preserve"><value>Show programs' progress and badges on docks' open windows</value></data>
-  <data name="DockAppReportsHint" xml:space="preserve"><value>HUMA receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HUMA is stopped abruptly, those programs show them on the taskbar again once restarted.</value></data>
+  <data name="DockAppReportsHint" xml:space="preserve"><value>HDE receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HDE is stopped abruptly, those programs show them on the taskbar again once restarted.</value></data>
   <data name="DockRecent" xml:space="preserve"><value>Recent</value></data>
   <data name="DockCombine" xml:space="preserve"><value>One button per app (otherwise one per window)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Windows taskbar</value></data>
-  <data name="DockTaskbarFailed" xml:space="preserve"><value>On this Windows build ({0}), HUMA couldn't keep the taskbar hidden, so it's showing again. HUMA tries again after the next Windows update.</value></data>
+  <data name="DockTaskbarFailed" xml:space="preserve"><value>On this Windows build ({0}), HDE couldn't keep the taskbar hidden, so it's showing again. HDE tries again after the next Windows update.</value></data>
   <data name="DockHideTaskbar" xml:space="preserve"><value>Hide it on this dock's screen while the dock shows</value></data>
-  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HUMA stops, even if it stops abruptly. Windows updates can change the taskbar: if hiding it stops working, turn this off.</value></data>
+  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HDE stops, even if it stops abruptly. Windows updates can change the taskbar: if hiding it stops working, turn this off.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restore all windows</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimize all windows</value></data>
   <data name="DockPin" xml:space="preserve"><value>Pin to the dock</value></data>

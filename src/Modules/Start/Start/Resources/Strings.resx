@@ -12,8 +12,8 @@
   <data name="StartLeafSearch" xml:space="preserve"><value>Search…</value></data>
   <data name="StartLeafApps" xml:space="preserve"><value>Applications</value></data>
   <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
-  <data name="StartOpenCommand" xml:space="preserve"><value>Open HUMA's Start</value></data>
-  <data name="StartSearchCommand" xml:space="preserve"><value>Search in HUMA's Start</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Open HDE's Start</value></data>
+  <data name="StartSearchCommand" xml:space="preserve"><value>Search in HDE's Start</value></data>
   <data name="StartSearchHint" xml:space="preserve"><value>Search apps, settings and files</value></data>
   <data name="StartView" xml:space="preserve"><value>View</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>How the apps are shown and ordered</value></data>
@@ -25,7 +25,7 @@
   <data name="StartAll" xml:space="preserve"><value>All</value></data>
   <data name="StartLoading" xml:space="preserve"><value>Looking for the apps…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Apps</value></data>
-  <data name="StartActions" xml:space="preserve"><value>In HUMA</value></data>
+  <data name="StartActions" xml:space="preserve"><value>In HDE</value></data>
   <data name="StartSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="StartFiles" xml:space="preserve"><value>Files</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
@@ -49,11 +49,11 @@
   <data name="StartRestart" xml:space="preserve"><value>Restart</value></data>
   <data name="StartWindowsSettings" xml:space="preserve"><value>Windows settings</value></data>
   <data name="StartFileManager" xml:space="preserve"><value>File manager</value></data>
-  <data name="StartHumaSettings" xml:space="preserve"><value>HUMA settings</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>HDE settings</value></data>
   <data name="StartHeading" xml:space="preserve"><value>Start menu</value></data>
-  <data name="StartHint" xml:space="preserve"><value>HUMA's own Start: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.</value></data>
+  <data name="StartHint" xml:space="preserve"><value>HDE's own Start: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.</value></data>
   <data name="StartOpenNow" xml:space="preserve"><value>Open Start</value></data>
-  <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HUMA's Start</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HDE's Start</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
   <data name="StartShortcutTitle" xml:space="preserve"><value>Open or close Start</value></data>

@@ -6,16 +6,16 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="HumaSettingsTitle" xml:space="preserve"><value>Configuración de HUMA Desktop Environment</value></data>
-  <data name="HumaPageTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="HumaPageTitle" xml:space="preserve"><value>HDE</value></data>
   <data name="HumaModulesHeading" xml:space="preserve"><value>Módulos</value></data>
-  <data name="HumaModulesHint" xml:space="preserve"><value>Activa o desactiva las partes de HUMA que uses. Un módulo desactivado no se carga, así que no ocupa memoria. Los cambios se aplican cuando HUMA se reinicia.</value></data>
+  <data name="HumaModulesHint" xml:space="preserve"><value>Activa o desactiva las partes de HDE que uses. Un módulo desactivado no se carga, así que no ocupa memoria. Los cambios se aplican cuando HDE se reinicia.</value></data>
   <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: jardines y portales de carpetas en el escritorio</value></data>
-  <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HUMA para aplicar el cambio.</value></data>
-  <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HUMA</value></data>
+  <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HDE para aplicar el cambio.</value></data>
+  <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
-  <data name="ThemePresetHuma" xml:space="preserve"><value>HUMA</value></data>
+  <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Como Windows</value></data>
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Grafito</value></data>
   <data name="ThemePresetMidnight" xml:space="preserve"><value>Medianoche</value></data>
@@ -23,7 +23,7 @@
   <data name="ThemePresetBeOS" xml:space="preserve"><value>Estilo BeOS</value></data>
   <data name="HumaAppearanceTitle" xml:space="preserve"><value>Apariencia</value></data>
   <data name="HumaThemeHeading" xml:space="preserve"><value>Tema</value></data>
-  <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HUMA: jardines, docks, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
+  <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HDE: jardines, docks, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
   <data name="HumaThemePreset" xml:space="preserve"><value>Partir de</value></data>
   <data name="HumaThemePresetPick" xml:space="preserve"><value>Elige un tema…</value></data>
   <data name="HumaThemeName" xml:space="preserve"><value>Nombre</value></data>
@@ -48,10 +48,10 @@
   <data name="HaikuClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="HaikuZoom" xml:space="preserve"><value>Ampliar</value></data>
   <data name="HumaDecor" xml:space="preserve"><value>Controles y menús</value></data>
-  <data name="HumaDecorModern" xml:space="preserve"><value>Modernos (los de HUMA)</value></data>
+  <data name="HumaDecorModern" xml:space="preserve"><value>Modernos (los de HDE)</value></data>
   <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS y Haiku</value></data>
   <data name="HumaTitleBars" xml:space="preserve"><value>Barras de título</value></data>
-  <data name="HumaTitleBarsOwn" xml:space="preserve"><value>Solo las ventanas de HUMA</value></data>
+  <data name="HumaTitleBarsOwn" xml:space="preserve"><value>Solo las ventanas de HDE</value></data>
   <data name="HumaTitleBarsAll" xml:space="preserve"><value>También las de otras apps (colores de pestaña, esquinas rectas)</value></data>
   <data name="HumaTitleBarsTabs" xml:space="preserve"><value>Pestañas de Haiku en las ventanas de otras apps (experimental)</value></data>
   <data name="HumaTitleBarsTabsHint" xml:space="preserve"><value>Las ventanas cuya barra de título dibuja Windows llevan una pestaña en su lugar: arrástrala para mover la ventana, haz doble clic para ampliarla. Las apps que dibujan su propia barra, se ejecutan como administrador o están siempre encima conservan la suya. Haz clic derecho en una pestaña para dejar fuera su app.</value></data>
@@ -117,16 +117,16 @@
   <data name="HumaThemeImport" xml:space="preserve"><value>Cargar un tema…</value></data>
   <data name="HumaThemeExport" xml:space="preserve"><value>Guardar el tema…</value></data>
   <data name="HumaThemeUndo" xml:space="preserve"><value>Volver a como estaba</value></data>
-  <data name="HumaThemeReset" xml:space="preserve"><value>El predeterminado de HUMA</value></data>
-  <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HUMA</value></data>
-  <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HUMA.</value></data>
+  <data name="HumaThemeReset" xml:space="preserve"><value>El predeterminado de HDE</value></data>
+  <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HDE</value></data>
+  <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HDE.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Tu configuración</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HUMA (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HUMA elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HDE (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HDE elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Guardar la configuración en un archivo…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Cargar la configuración de un archivo…</value></data>
-  <data name="HumaSettingsFilter" xml:space="preserve"><value>Configuración de HUMA</value></data>
-  <data name="HumaSettingsNotAFile" xml:space="preserve"><value>Ese archivo no es de configuración de HUMA.</value></data>
-  <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Toda la configuración actual se sustituye por la del archivo y HUMA se reinicia. ¿Continuar?</value></data>
+  <data name="HumaSettingsFilter" xml:space="preserve"><value>Configuración de HDE</value></data>
+  <data name="HumaSettingsNotAFile" xml:space="preserve"><value>Ese archivo no es de configuración de HDE.</value></data>
+  <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Toda la configuración actual se sustituye por la del archivo y HDE se reinicia. ¿Continuar?</value></data>
   <data name="HumaFollowHeading" xml:space="preserve"><value>Que todo siga el tema</value></data>
   <data name="HumaFollowHint" xml:space="preserve"><value>Los jardines y docks pueden tener colores, fuente y esquinas propios. Esto los devuelve todos a los del tema.</value></data>
   <data name="HumaFollowButton" xml:space="preserve"><value>Que todo siga el tema…</value></data>
@@ -146,7 +146,7 @@
   <data name="HumaActionOpen" xml:space="preserve"><value>Abrir un archivo, una carpeta o una dirección web</value></data>
   <data name="HumaActionRun" xml:space="preserve"><value>Ejecutar un programa</value></data>
   <data name="HumaActionKeys" xml:space="preserve"><value>Pulsar teclas</value></data>
-  <data name="HumaActionCommand" xml:space="preserve"><value>Un comando de un módulo de HUMA</value></data>
+  <data name="HumaActionCommand" xml:space="preserve"><value>Un comando de un módulo de HDE</value></data>
   <data name="HumaActionTarget" xml:space="preserve"><value>Archivo, carpeta o dirección</value></data>
   <data name="HumaActionProgram" xml:space="preserve"><value>Programa</value></data>
   <data name="HumaActionArguments" xml:space="preserve"><value>Argumentos</value></data>
@@ -162,7 +162,7 @@
   <data name="HumaActionInvalid" xml:space="preserve"><value>Completa lo que necesita la acción (las teclas se escriben así: Ctrl+Shift+Esc).</value></data>
   <data name="HumaActionNoCommands" xml:space="preserve"><value>Ahora mismo ningún módulo ofrece comandos.</value></data>
   <data name="HumaVirtualDesktopNumber" xml:space="preserve"><value>Escritorio {0}</value></data>
-  <data name="HumaNoModules" xml:space="preserve"><value>No hay ningún módulo activado. Activa uno aquí y reinicia HUMA.</value></data>
+  <data name="HumaNoModules" xml:space="preserve"><value>No hay ningún módulo activado. Activa uno aquí y reinicia HDE.</value></data>
   <data name="WidgetClock" xml:space="preserve"><value>Reloj</value></data>
   <data name="WidgetVolume" xml:space="preserve"><value>Volumen</value></data>
   <data name="WidgetNetwork" xml:space="preserve"><value>Red</value></data>
@@ -228,7 +228,7 @@
   <data name="WidgetDesktopsNew" xml:space="preserve"><value>Nuevo escritorio</value></data>
   <data name="WidgetDesktopsClose" xml:space="preserve"><value>Cerrar este escritorio</value></data>
   <data name="WidgetDesktopsTaskView" xml:space="preserve"><value>Vista de tareas</value></data>
-  <data name="HumaFindCommand" xml:space="preserve"><value>Buscar en HUMA…</value></data>
+  <data name="HumaFindCommand" xml:space="preserve"><value>Buscar en HDE…</value></data>
   <data name="HumaShortcutsTitle" xml:space="preserve"><value>Atajos de teclado</value></data>
   <data name="HumaShortcutsHeading" xml:space="preserve"><value>Atajos que funcionan en todas partes</value></data>
   <data name="HumaShortcutsHint" xml:space="preserve"><value>Los atajos de teclado de cada módulo que funcionan en cualquier programa. Haz clic en un cuadro y pulsa las teclas (con Ctrl, Alt o Win, o una tecla de función); Esc lo deja como estaba. Los gestos del ratón y las teclas dentro de las ventanas de un módulo están en la página de ese módulo.</value></data>
@@ -240,15 +240,15 @@
   <data name="HumaShortcutsSame" xml:space="preserve"><value>Las mismas teclas que «{0}» ({1}): solo funciona uno de los dos</value></data>
   <data name="HumaShortcutsTaken" xml:space="preserve"><value>Otro programa ya usa estas teclas</value></data>
   <data name="HumaBackupsHeading" xml:space="preserve"><value>Copias de seguridad</value></data>
-  <data name="HumaBackupsHint" xml:space="preserve"><value>Toda la configuración se copia sola una vez al día, cuando algo cambió; se guardan las {0} más recientes, en la carpeta Backups junto a la configuración. Cargar una reinicia HUMA (antes se copia cómo está todo ahora). Al desinstalar se borran con la configuración: para conservarla, guarda un archivo de configuración más abajo.</value></data>
-  <data name="HumaBackupsNone" xml:space="preserve"><value>Aún no hay copias: la primera se hace un minuto después de iniciar HUMA.</value></data>
+  <data name="HumaBackupsHint" xml:space="preserve"><value>Toda la configuración se copia sola una vez al día, cuando algo cambió; se guardan las {0} más recientes, en la carpeta Backups junto a la configuración. Cargar una reinicia HDE (antes se copia cómo está todo ahora). Al desinstalar se borran con la configuración: para conservarla, guarda un archivo de configuración más abajo.</value></data>
+  <data name="HumaBackupsNone" xml:space="preserve"><value>Aún no hay copias: la primera se hace un minuto después de iniciar HDE.</value></data>
   <data name="HumaBackupsLoad" xml:space="preserve"><value>Cargar esta copia…</value></data>
   <data name="HumaBackupsNow" xml:space="preserve"><value>Copiar ahora</value></data>
   <data name="HumaBackupsOpen" xml:space="preserve"><value>Abrir la carpeta</value></data>
-  <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>¿Reemplazar toda la configuración por la copia del {0}? HUMA se reinicia para cargarla; antes se copia cómo está todo ahora.</value></data>
-  <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HUMA…</value></data>
+  <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>¿Reemplazar toda la configuración por la copia del {0}? HDE se reinicia para cargarla; antes se copia cómo está todo ahora.</value></data>
+  <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HDE…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
-  <data name="HumaTrayExit" xml:space="preserve"><value>Salir de HUMA</value></data>
+  <data name="HumaTrayExit" xml:space="preserve"><value>Salir de HDE</value></data>
   <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Ir a {0}</value></data>
   <data name="HumaFindKindCommand" xml:space="preserve"><value>Acción</value></data>
   <data name="HumaFindKindSettings" xml:space="preserve"><value>Configuración</value></data>
@@ -257,21 +257,21 @@
   <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
   <data name="HumaFindKindRadial" xml:space="preserve"><value>Menú radial</value></data>
   <data name="HumaFindKindPage" xml:space="preserve"><value>Página del escritorio</value></data>
-  <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA Desktop Environment</value></data>
   <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, docks, widgets, menús radiales y escritorios</value></data>
-  <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Escribe para buscar algo que HUMA pueda hacer</value></data>
-  <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nada de HUMA coincide</value></data>
-  <data name="CmdPalHumaFallback" xml:space="preserve"><value>HUMA</value></data>
+  <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Escribe para buscar algo que HDE pueda hacer</value></data>
+  <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nada de HDE coincide</value></data>
+  <data name="CmdPalHumaFallback" xml:space="preserve"><value>HDE</value></data>
   <data name="CmdPalHumaRun" xml:space="preserve"><value>Ejecutar</value></data>
-  <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA no se está ejecutando</value></data>
-  <data name="CmdPalHumaStart" xml:space="preserve"><value>Iniciar HUMA</value></data>
+  <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA Desktop Environment no se está ejecutando</value></data>
+  <data name="CmdPalHumaStart" xml:space="preserve"><value>Iniciar HUMA Desktop Environment</value></data>
   <data name="HumaPaletteHeading" xml:space="preserve"><value>Paleta de comandos de PowerToys</value></data>
-  <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HUMA añade una página de HUMA (todo lo que HUMA puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
-  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HUMA añade a la Paleta de comandos una página de HUMA (todo lo que HUMA puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
-  <data name="HumaPaletteInstalled" xml:space="preserve"><value>La extensión de HUMA está instalada: la Paleta de comandos tiene la página de HUMA y la de los jardines, y sus mejores resultados mientras escribes.</value></data>
-  <data name="HumaPaletteNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HUMA.</value></data>
+  <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HDE añade una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HDE añade a la Paleta de comandos una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteInstalled" xml:space="preserve"><value>La extensión de HDE está instalada: la Paleta de comandos tiene la página de HDE y la de los jardines, y sus mejores resultados mientras escribes.</value></data>
+  <data name="HumaPaletteNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HDE.</value></data>
   <data name="HumaPaletteNeedsDevMode" xml:space="preserve"><value>Esta versión de la extensión aún no está firmada: Windows solo la instala con el modo de desarrollador activado (Configuración → Sistema → Para programadores).</value></data>
-  <data name="HumaPaletteInstall" xml:space="preserve"><value>Instalar la extensión de HUMA</value></data>
+  <data name="HumaPaletteInstall" xml:space="preserve"><value>Instalar la extensión de HDE</value></data>
   <data name="HumaPaletteRemove" xml:space="preserve"><value>Quitar la extensión</value></data>
   <data name="HumaPaletteWorking" xml:space="preserve"><value>Un momento…</value></data>
   <data name="HumaPaletteInstallFailed" xml:space="preserve"><value>No se ha podido instalar la extensión: {0}</value></data>
@@ -299,7 +299,7 @@
   <data name="WidgetPlay" xml:space="preserve"><value>Reproducir</value></data>
   <data name="WidgetOpenApp" xml:space="preserve"><value>Abrir {0}</value></data>
   <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Mostrar los eventos de un calendario…</value></data>
-  <data name="WidgetCalendarAsk" xml:space="preserve"><value>La dirección del calendario en formato iCal (.ics), o la ruta de un archivo .ics. En Google Calendar es la dirección secreta de la configuración del calendario; en Outlook, publica el calendario y copia su vínculo ICS. HUMA la lee cada media hora y no la envía a ningún sitio.</value></data>
+  <data name="WidgetCalendarAsk" xml:space="preserve"><value>La dirección del calendario en formato iCal (.ics), o la ruta de un archivo .ics. En Google Calendar es la dirección secreta de la configuración del calendario; en Outlook, publica el calendario y copia su vínculo ICS. HDE la lee cada media hora y no la envía a ningún sitio.</value></data>
   <data name="WidgetCalendarBad" xml:space="preserve"><value>Eso no es una dirección web (https o webcal) ni un archivo .ics que exista.</value></data>
   <data name="WidgetCalendarForget" xml:space="preserve"><value>Dejar de mostrar los eventos</value></data>
   <data name="WidgetCalendarNone" xml:space="preserve"><value>Nada en las próximas dos semanas.</value></data>

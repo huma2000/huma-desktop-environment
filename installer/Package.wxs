@@ -46,7 +46,7 @@
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
         <Shortcut Id="StartMenuShortcut"
-                  Name="HUMA"
+                  Name="HUMA Desktop Environment"
                   Description="HUMA Desktop Environment: gardens for your desktop icons, and more"
                   Target="[#HumaExe]"
                   WorkingDirectory="INSTALLFOLDER" />
@@ -93,7 +93,7 @@
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
     <!-- "Launch HUMA" on the finish page (ticked), started as the user, not elevated. -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch HUMA" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch HUMA Desktop Environment" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#HumaExe]" />
     <CustomAction Id="LaunchHuma" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />

@@ -25,14 +25,14 @@ internal static class Texts
         ["NoResults"] = "Nothing in your gardens matches",
         ["NotRunning"] = "Jardines isn't running",
         ["StartJardines"] = "Start Jardines",
-        ["HumaTitle"] = "HUMA",
+        ["HumaTitle"] = "HUMA Desktop Environment",
         ["HumaSubtitle"] = "Actions, settings, docks, widgets, radial menus and desktops",
-        ["HumaPlaceholder"] = "Type to find something HUMA can do",
-        ["HumaNoResults"] = "Nothing in HUMA matches",
-        ["HumaFallback"] = "HUMA",
+        ["HumaPlaceholder"] = "Type to find something HDE can do",
+        ["HumaNoResults"] = "Nothing in HDE matches",
+        ["HumaFallback"] = "HDE",
         ["HumaRun"] = "Run",
-        ["HumaNotRunning"] = "HUMA isn't running",
-        ["HumaStart"] = "Start HUMA",
+        ["HumaNotRunning"] = "HUMA Desktop Environment isn't running",
+        ["HumaStart"] = "Start HUMA Desktop Environment",
     };
 
     private static Dictionary<string, string>? _fromJardines;

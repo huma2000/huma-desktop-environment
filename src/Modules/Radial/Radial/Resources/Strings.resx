@@ -33,7 +33,7 @@
   <data name="RadialGestureCircle" xml:space="preserve"><value>A quick circle</value></data>
   <data name="RadialGestureShake" xml:space="preserve"><value>A quick shake</value></data>
   <data name="RadialGestureHint" xml:space="preserve"><value>Moving the mouse that way, no button held, opens the menu where the pointer is. It has to be quick and clear, so ordinary moves don't open it.</value></data>
-  <data name="RadialAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HUMA see the mouse or send keys, so the menu doesn't open there.</value></data>
+  <data name="RadialAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there.</value></data>
   <data name="RadialLooksHeading" xml:space="preserve"><value>Looks</value></data>
   <data name="RadialSizeLabel" xml:space="preserve"><value>Size</value></data>
   <data name="RadialRingsLabel" xml:space="preserve"><value>Rings open at once</value></data>
@@ -68,12 +68,12 @@
   <data name="RadialCenterReset" xml:space="preserve"><value>Close the menu</value></data>
   <data name="RadialMoreHeading" xml:space="preserve"><value>More</value></data>
   <data name="RadialClipboardRing" xml:space="preserve"><value>Keep the last texts copied for the clipboard slice</value></data>
-  <data name="RadialClipboardHint" xml:space="preserve"><value>The last 10 texts, in memory only: never written to disk, gone when HUMA closes. What password managers mark as private is skipped.</value></data>
+  <data name="RadialClipboardHint" xml:space="preserve"><value>The last 10 texts, in memory only: never written to disk, gone when HDE closes. What password managers mark as private is skipped.</value></data>
   <data name="RadialForget" xml:space="preserve"><value>Forget recent and frequent</value></data>
   <data name="RadialImport" xml:space="preserve"><value>Import menus…</value></data>
   <data name="RadialExport" xml:space="preserve"><value>Export menus…</value></data>
-  <data name="RadialImportFailed" xml:space="preserve"><value>That file isn't a HUMA radial menu file.</value></data>
-  <data name="RadialFileFilter" xml:space="preserve"><value>HUMA radial menus</value></data>
+  <data name="RadialImportFailed" xml:space="preserve"><value>That file isn't an HDE radial menu file.</value></data>
+  <data name="RadialFileFilter" xml:space="preserve"><value>HDE radial menus</value></data>
   <data name="RadialFileName" xml:space="preserve"><value>Radial menus</value></data>
   <data name="RadialMenu" xml:space="preserve"><value>Menu</value></data>
   <data name="RadialRecent" xml:space="preserve"><value>Recent</value></data>

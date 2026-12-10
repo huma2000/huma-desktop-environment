@@ -136,7 +136,7 @@ public static class HumaTray
             uFlags = flags,
             uCallbackMessage = WM_APP_TRAY,
             hIcon = _icon,
-            szTip = "HUMA",
+            szTip = "HUMA Desktop Environment",
             szInfo = "",
             szInfoTitle = "",
         };
@@ -145,7 +145,7 @@ public static class HumaTray
         {
             var data = NewData(NIF_INFO);
             data.szInfo = text.Length > 255 ? text[..255] : text;
-            data.szInfoTitle = "HUMA";
+            data.szInfoTitle = "HUMA Desktop Environment";
             data.dwInfoFlags = NIIF_INFO;
             Shell_NotifyIcon(NIM_MODIFY, ref data);
         }

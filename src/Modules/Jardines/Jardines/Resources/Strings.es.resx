@@ -503,11 +503,11 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="PtSearchJardines" xml:space="preserve"><value>La búsqueda de Jardines</value></data>
   <data name="PtSearchPalette" xml:space="preserve"><value>La Paleta de comandos de PowerToys</value></data>
   <data name="PtPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys.</value></data>
-  <data name="PtExtensionMissing" xml:space="preserve"><value>Para buscar en tus jardines, la Paleta de comandos necesita la extensión de HUMA.</value></data>
-  <data name="PtExtensionInstalled" xml:space="preserve"><value>La extensión de HUMA está instalada. Con la Paleta de comandos elegida, el atajo de búsqueda la abre en tus jardines.</value></data>
-  <data name="PtExtensionNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HUMA.</value></data>
+  <data name="PtExtensionMissing" xml:space="preserve"><value>Para buscar en tus jardines, la Paleta de comandos necesita la extensión de HDE.</value></data>
+  <data name="PtExtensionInstalled" xml:space="preserve"><value>La extensión de HDE está instalada. Con la Paleta de comandos elegida, el atajo de búsqueda la abre en tus jardines.</value></data>
+  <data name="PtExtensionNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HDE.</value></data>
   <data name="PtExtensionNeedsDevMode" xml:space="preserve"><value>Esta versión de la extensión aún no está firmada: Windows solo la instala con el modo de desarrollador activado (Configuración → Sistema → Para programadores).</value></data>
-  <data name="PtInstallExtension" xml:space="preserve"><value>Instalar la extensión de HUMA</value></data>
+  <data name="PtInstallExtension" xml:space="preserve"><value>Instalar la extensión de HDE</value></data>
   <data name="PtRemoveExtension" xml:space="preserve"><value>Quitar la extensión</value></data>
   <data name="PtWorking" xml:space="preserve"><value>Un momento…</value></data>
   <data name="PtExtensionFailed" xml:space="preserve"><value>No se ha podido instalar la extensión: {0}</value></data>

@@ -289,7 +289,7 @@ internal sealed class AppearancePage : ScrollViewer
         var dialog = new SaveFileDialog
         {
             Filter = Loc.Get("HumaThemeFilter") + " (*.humatheme)|*.humatheme",
-            FileName = (FileNames.IsValidName(_spec.Name) ? _spec.Name : "HUMA") + ".humatheme",
+            FileName = (FileNames.IsValidName(_spec.Name) ? _spec.Name : "HDE") + ".humatheme",
         };
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         try { File.WriteAllText(dialog.FileName, Theme.Spec.ToJson()); }
