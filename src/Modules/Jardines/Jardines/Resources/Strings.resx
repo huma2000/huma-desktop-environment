@@ -501,11 +501,11 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="PtSearchJardines" xml:space="preserve"><value>Jardines search</value></data>
   <data name="PtSearchPalette" xml:space="preserve"><value>PowerToys Command Palette</value></data>
   <data name="PtPaletteMissing" xml:space="preserve"><value>The Command Palette isn't installed, or it's turned off in PowerToys.</value></data>
-  <data name="PtExtensionMissing" xml:space="preserve"><value>To search your gardens, the Command Palette needs the Jardines extension.</value></data>
-  <data name="PtExtensionInstalled" xml:space="preserve"><value>The Jardines extension is installed. With the Command Palette chosen, the search shortcut opens it on your gardens.</value></data>
-  <data name="PtExtensionNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of Jardines.</value></data>
+  <data name="PtExtensionMissing" xml:space="preserve"><value>To search your gardens, the Command Palette needs HUMA's extension.</value></data>
+  <data name="PtExtensionInstalled" xml:space="preserve"><value>HUMA's extension is installed. With the Command Palette chosen, the search shortcut opens it on your gardens.</value></data>
+  <data name="PtExtensionNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of HUMA.</value></data>
   <data name="PtExtensionNeedsDevMode" xml:space="preserve"><value>This version of the extension isn't signed yet: Windows only installs it with developer mode on (Settings → System → For developers).</value></data>
-  <data name="PtInstallExtension" xml:space="preserve"><value>Install the Jardines extension</value></data>
+  <data name="PtInstallExtension" xml:space="preserve"><value>Install HUMA's extension</value></data>
   <data name="PtRemoveExtension" xml:space="preserve"><value>Remove the extension</value></data>
   <data name="PtWorking" xml:space="preserve"><value>Working…</value></data>
   <data name="PtExtensionFailed" xml:space="preserve"><value>Installing the extension failed: {0}</value></data>

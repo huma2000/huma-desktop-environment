@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
@@ -120,6 +121,135 @@ public static class CommandPalette
         {
             Log.Error("Opening the Command Palette failed", ex);
             return false;
+        }
+    }
+
+    // ------------------------------------------------------------ installing the extension
+
+    /// <summary>The extension's files, shipped next to Huma.exe (its manifest is AppxManifest.xml).</summary>
+    public static string ExtensionFolder => Path.Combine(AppContext.BaseDirectory, "CommandPalette");
+
+    /// <summary>A signed package of the extension, if one ships with HUMA (preferred over the loose files).</summary>
+    public static string SignedExtensionPackage => Path.Combine(ExtensionFolder, "Jardines.CommandPalette.msix");
+
+    /// <summary>The extension ships with this copy of HUMA.</summary>
+    public static bool ExtensionShipped =>
+        File.Exists(SignedExtensionPackage) || File.Exists(Path.Combine(ExtensionFolder, "AppxManifest.xml"));
+
+    /// <summary>
+    /// Windows' developer mode is on: unsigned packages can be registered from their files. Needed
+    /// for the extension until it ships signed.
+    /// </summary>
+    public static bool DeveloperMode
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock");
+                return key?.GetValue("AllowDevelopmentWithoutDevLicense") is int on && on != 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+
+    /// <summary>The extension can be installed here: it ships with HUMA, signed or (with developer mode) as files.</summary>
+    public static bool CanInstallExtension => File.Exists(SignedExtensionPackage) || (ExtensionShipped && DeveloperMode);
+
+    /// <summary>
+    /// Installs the extension for this user (no admin): the signed package if there is one, otherwise
+    /// its files are registered (developer mode). Runs Windows PowerShell's Appx commands, which wait
+    /// for Windows to finish; the result is the error text, or null when it worked.
+    /// </summary>
+    public static Task<string?> InstallExtensionAsync() =>
+        File.Exists(SignedExtensionPackage)
+            ? RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
+            : RunPowerShellAsync("Add-AppxPackage -Register $env:JARDINES_PACKAGE -ForceApplicationShutdown", Path.Combine(ExtensionFolder, "AppxManifest.xml"));
+
+    /// <summary>Removes the extension for this user. The result is the error text, or null when it worked.</summary>
+    public static Task<string?> RemoveExtensionAsync() =>
+        RunPowerShellAsync("Get-AppxPackage -Name $env:JARDINES_PACKAGE | Remove-AppxPackage", ExtensionPackage);
+
+    /// <summary>
+    /// Runs a fixed PowerShell command; <paramref name="package"/> reaches it as $env:JARDINES_PACKAGE,
+    /// never inside the command's text (PowerShell also takes ‘ ’ as quotes, so a folder name with a
+    /// typographic apostrophe could otherwise end the string and run the rest as code).
+    /// </summary>
+    private static async Task<string?> RunPowerShellAsync(string command, string package)
+    {
+        try
+        {
+            var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
+            var start = new ProcessStartInfo(exe)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+            };
+            start.Environment["JARDINES_PACKAGE"] = package;
+            foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "$ErrorActionPreference='Stop'; " + command })
+                start.ArgumentList.Add(a);
+            using var process = Process.Start(start)!;
+            var error = process.StandardError.ReadToEndAsync();
+            await process.StandardOutput.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            var text = (await error).Trim();
+            if (process.ExitCode == 0) return null;
+            Log.Error($"PowerShell failed ({process.ExitCode}): {command}\n{text}");
+            return string.IsNullOrEmpty(text) ? $"exit code {process.ExitCode}" : FirstLines(text);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"PowerShell failed: {command}", ex);
+            return ex.Message;
+        }
+    }
+
+    private static string FirstLines(string text) => string.Join("\n", text.Split('\n').Take(4)).Trim();
+
+    /// <summary>On uninstall: removes the extension, if installed.</summary>
+    public static void RemoveForUninstall()
+    {
+        try
+        {
+            if (ExtensionInstalled && RemoveExtensionAsync().Wait(TimeSpan.FromSeconds(60)) is false)
+                Log.Error("Removing the Command Palette extension took too long");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Removing the Command Palette extension failed", ex);
+        }
+        StopExtension();
+    }
+
+    /// <summary>
+    /// Ends the extension if the palette is running it from this copy's folder, so the installer can
+    /// replace or remove its files. The palette starts it again the next time it is needed.
+    /// </summary>
+    public static void StopExtension()
+    {
+        var folder = Path.GetFullPath(ExtensionFolder).TrimEnd('\\') + "\\";
+        foreach (var process in Process.GetProcessesByName(ExtensionPackage))
+        {
+            using (process)
+            {
+                try
+                {
+                    if (process.MainModule?.FileName is { } file && file.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        process.Kill();
+                        process.WaitForExit(5000);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Stopping the Command Palette extension failed", ex);
+                }
+            }
         }
     }
 }

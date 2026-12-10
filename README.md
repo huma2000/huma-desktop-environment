@@ -180,7 +180,7 @@ the dock called Bottom.
 
 | Feature | How to use it |
 |---|---|
-| **In the Command Palette** | With HUMA's extension installed (Settings → *Jardines* → *Search and quick look*, the same extension as the gardens' search), the palette's main list has a **HUMA** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HUMA, which comes to the front for what it opens. |
+| **In the Command Palette** | With HUMA's extension installed (Settings → *HUMA* → *PowerToys Command Palette*, whatever modules are on; the same extension has the gardens' search), the palette's main list has a **HUMA** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HUMA, which comes to the front for what it opens. |
 | **As an action** | *Find in HUMA…* (a command for dock buttons, radial slices, Start or a shortcut) opens HUMA's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HUMA's Start* does that always. |
 | **Without PowerToys** | Start's search finds the same things, under *In HUMA*. |
 

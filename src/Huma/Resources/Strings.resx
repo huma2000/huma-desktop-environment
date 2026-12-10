@@ -245,6 +245,17 @@
   <data name="CmdPalHumaRun" xml:space="preserve"><value>Run</value></data>
   <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA isn't running</value></data>
   <data name="CmdPalHumaStart" xml:space="preserve"><value>Start HUMA</value></data>
+  <data name="HumaPaletteHeading" xml:space="preserve"><value>PowerToys Command Palette</value></data>
+  <data name="HumaPaletteMissing" xml:space="preserve"><value>The Command Palette isn't installed, or it's turned off in PowerToys. With it, HUMA's extension adds a HUMA page (everything HUMA can do: actions, settings, docks, widgets, desktops) and a page to search your gardens.</value></data>
+  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>HUMA's extension adds a HUMA page to the Command Palette (everything HUMA can do: actions, settings, docks, widgets, desktops) and a page to search your gardens.</value></data>
+  <data name="HumaPaletteInstalled" xml:space="preserve"><value>HUMA's extension is installed: the Command Palette has the HUMA page and the gardens' page, and their best matches as you type.</value></data>
+  <data name="HumaPaletteNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of HUMA.</value></data>
+  <data name="HumaPaletteNeedsDevMode" xml:space="preserve"><value>This version of the extension isn't signed yet: Windows only installs it with developer mode on (Settings → System → For developers).</value></data>
+  <data name="HumaPaletteInstall" xml:space="preserve"><value>Install HUMA's extension</value></data>
+  <data name="HumaPaletteRemove" xml:space="preserve"><value>Remove the extension</value></data>
+  <data name="HumaPaletteWorking" xml:space="preserve"><value>Working…</value></data>
+  <data name="HumaPaletteInstallFailed" xml:space="preserve"><value>Installing the extension failed: {0}</value></data>
+  <data name="HumaPaletteRemoveFailed" xml:space="preserve"><value>Removing the extension failed: {0}</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Click to write a note</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Clear the note</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>Clear this note? Its text can't be brought back.</value></data>

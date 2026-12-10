@@ -245,6 +245,17 @@
   <data name="CmdPalHumaRun" xml:space="preserve"><value>Ejecutar</value></data>
   <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA no se está ejecutando</value></data>
   <data name="CmdPalHumaStart" xml:space="preserve"><value>Iniciar HUMA</value></data>
+  <data name="HumaPaletteHeading" xml:space="preserve"><value>Paleta de comandos de PowerToys</value></data>
+  <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HUMA añade una página de HUMA (todo lo que HUMA puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HUMA añade a la Paleta de comandos una página de HUMA (todo lo que HUMA puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteInstalled" xml:space="preserve"><value>La extensión de HUMA está instalada: la Paleta de comandos tiene la página de HUMA y la de los jardines, y sus mejores resultados mientras escribes.</value></data>
+  <data name="HumaPaletteNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HUMA.</value></data>
+  <data name="HumaPaletteNeedsDevMode" xml:space="preserve"><value>Esta versión de la extensión aún no está firmada: Windows solo la instala con el modo de desarrollador activado (Configuración → Sistema → Para programadores).</value></data>
+  <data name="HumaPaletteInstall" xml:space="preserve"><value>Instalar la extensión de HUMA</value></data>
+  <data name="HumaPaletteRemove" xml:space="preserve"><value>Quitar la extensión</value></data>
+  <data name="HumaPaletteWorking" xml:space="preserve"><value>Un momento…</value></data>
+  <data name="HumaPaletteInstallFailed" xml:space="preserve"><value>No se ha podido instalar la extensión: {0}</value></data>
+  <data name="HumaPaletteRemoveFailed" xml:space="preserve"><value>No se ha podido quitar la extensión: {0}</value></data>
   <data name="WidgetNoteEmpty" xml:space="preserve"><value>Haz clic para escribir una nota</value></data>
   <data name="WidgetNoteClear" xml:space="preserve"><value>Borrar la nota</value></data>
   <data name="WidgetNoteClearAsk" xml:space="preserve"><value>¿Borrar esta nota? Su texto no se puede recuperar.</value></data>

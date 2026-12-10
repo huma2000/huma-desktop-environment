@@ -123,6 +123,8 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(note);
         panel.Children.Add(restartButton);
 
+        AddCommandPalette(panel);
+
         // All the settings in a file: uninstalling leaves nothing behind, so this is how to keep them.
         panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSettingsFileHeading"), Style = (Style)FindResource("Heading") });
         panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSettingsFileHint"), Style = (Style)FindResource("Hint") });
@@ -131,6 +133,55 @@ internal sealed class HumaPage : ScrollViewer
         var load = new Button { Content = Loc.Get("HumaSettingsLoad") };
         load.Click += (_, _) => LoadSettings(restart);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { save, load } });
+    }
+
+    /// <summary>
+    /// PowerToys' Command Palette: HUMA's extension (HUMA's page and the gardens' page), installed or
+    /// removed here whatever modules are on. Read again whenever the page is shown.
+    /// </summary>
+    private void AddCommandPalette(StackPanel panel)
+    {
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaPaletteHeading"), Style = (Style)FindResource("Heading") });
+        var state = new TextBlock { Style = (Style)FindResource("Hint") };
+        var install = new Button { Content = Loc.Get("HumaPaletteInstall"), Margin = new Thickness(0, 0, 8, 0) };
+        var remove = new Button { Content = Loc.Get("HumaPaletteRemove") };
+        string? outcome = null; // the last install's or removal's result, until the next one
+        var busy = false;
+        panel.Children.Add(state);
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { install, remove } });
+
+        void Show()
+        {
+            var palette = CommandPalette.Available;
+            var installed = CommandPalette.ExtensionInstalled;
+            var text = !palette ? Loc.Get("HumaPaletteMissing")
+                : installed ? Loc.Get("HumaPaletteInstalled")
+                : !CommandPalette.ExtensionShipped ? Loc.Get("HumaPaletteNotShipped")
+                : !CommandPalette.CanInstallExtension ? Loc.Get("HumaPaletteNeedsDevMode")
+                : Loc.Get("HumaPaletteNotInstalled");
+            state.Text = outcome is null ? text : outcome + "\n" + text;
+            install.Visibility = palette && !installed ? Visibility.Visible : Visibility.Collapsed;
+            install.IsEnabled = !busy && CommandPalette.CanInstallExtension;
+            remove.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+            remove.IsEnabled = !busy;
+        }
+
+        async Task Change(bool add)
+        {
+            busy = true;
+            outcome = null;
+            state.Text = Loc.Get("HumaPaletteWorking");
+            install.IsEnabled = remove.IsEnabled = false;
+            var error = add ? await CommandPalette.InstallExtensionAsync() : await CommandPalette.RemoveExtensionAsync();
+            busy = false;
+            if (error is not null) outcome = Loc.Format(add ? "HumaPaletteInstallFailed" : "HumaPaletteRemoveFailed", error);
+            Show();
+        }
+
+        install.Click += async (_, _) => await Change(true);
+        remove.Click += async (_, _) => await Change(false);
+        IsVisibleChanged += (_, _) => { if (IsVisible && !busy) Show(); };
+        Show();
     }
 
     private string Filter => Loc.Get("HumaSettingsFilter") + " (*" + SettingsTransfer.Extension + ")|*" + SettingsTransfer.Extension;

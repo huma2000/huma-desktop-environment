@@ -670,8 +670,9 @@ recommendations.
   shortcut can open it on a given query; the gardens' page stays *Search gardens*. Without the
   palette or the extension, Start's search opens with the text (*Search in HUMA's Start*)
 - [x] Start's search shows the same results, under *In HUMA*, with what each is and where
-- [ ] Open: the extension is installed from Jardines' settings (*Search and quick look*), so with
-  the Jardines module off it can't be installed from HUMA; that panel moves to HUMA's own page later
+- [x] The extension is HUMA's: installed or removed in Settings → *HUMA* → *PowerToys Command
+  Palette* whatever modules are on (Jardines' *Search and quick look* still offers it too), shown in
+  the palette as *HUMA*, and ended or removed by HUMA itself when it's updated or uninstalled
 
 ### v0.30: HUMA's own desktop
 - [ ] The desktop drawn by HUMA: wallpaper, gardens and loose items (the "Drawn by Jardines" style

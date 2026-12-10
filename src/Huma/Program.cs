@@ -31,6 +31,9 @@ public static class Program
             }
             foreach (var module in ModuleCatalog.Load())
                 Safely(module, m => { if (uninstall) m.Uninstall(); else m.AfterExit(); });
+            // HUMA's Command Palette extension: ended so its files can be replaced, or removed.
+            if (uninstall) CommandPalette.RemoveForUninstall();
+            else CommandPalette.StopExtension();
             if (uninstall)
             {
                 InstanceSignals.EndHelpers(); // a helper still running could write its folder back

@@ -33,13 +33,7 @@ public sealed class JardinesModule : IHumaModule
         return 0;
     }
 
-    public void AfterExit() => PowerToys.StopExtension();
-
-    public void Uninstall()
-    {
-        ShellMenuEntries.Remove();
-        PowerToys.RemoveForUninstall();
-    }
+    public void Uninstall() => ShellMenuEntries.Remove();
 
     /// <summary>
     /// Started again while running: a label or a rule from Windows' menu, or the setup wizard.

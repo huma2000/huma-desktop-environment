@@ -16,7 +16,7 @@ public sealed partial class JardinesCommands : CommandProvider
     public JardinesCommands()
     {
         Id = "Jardines";
-        DisplayName = "Jardines";
+        DisplayName = "HUMA";
         Icon = Texts.AppIcon;
         var page = new SearchPage();
         var huma = new HumaPage();
