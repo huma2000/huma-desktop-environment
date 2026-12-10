@@ -44,6 +44,8 @@
   <data name="HumaCornerGarden" xml:space="preserve"><value>Gardens</value></data>
   <data name="HumaEdgesHeading" xml:space="preserve"><value>Controls, edges and titles</value></data>
   <data name="HumaEdgesHint" xml:space="preserve"><value>For menus, buttons and boxes, and for the docks, desktop widgets and gardens set to Automatic.</value></data>
+  <data name="HaikuClose" xml:space="preserve"><value>Close</value></data>
+  <data name="HaikuZoom" xml:space="preserve"><value>Zoom</value></data>
   <data name="HumaDecor" xml:space="preserve"><value>Controls and menus</value></data>
   <data name="HumaDecorModern" xml:space="preserve"><value>Modern (HUMA's own)</value></data>
   <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS and Haiku</value></data>

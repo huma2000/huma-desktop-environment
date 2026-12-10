@@ -668,6 +668,35 @@ public partial class GardenWindow : Window
             ? Theme.Edge()
             : new SolidColorBrush(_darkText ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
 
+    private HaikuBox? _tabBox;
+
+    /// <summary>The close box on a Haiku tab, before the title (or the garden's tabs).</summary>
+    private void ShowTabBox(bool show)
+    {
+        if (TitleTab.Child is not Grid grid) return;
+        if (show && _tabBox is null)
+        {
+            if (grid.ColumnDefinitions.Count == 0)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            }
+            Grid.SetColumn(TabStrip, 1);
+            Grid.SetColumn(TitleStack, 1);
+            _tabBox = new HaikuBox(zoom: false, () => Theme.Color(ThemeColor.TitleTab), ToggleRoll, Loc.Get("RollUp"))
+            {
+                Width = 13, Height = 13, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
+            };
+            grid.Children.Add(_tabBox);
+        }
+        else if (!show && _tabBox is not null)
+        {
+            grid.Children.Remove(_tabBox);
+            _tabBox = null;
+        }
+        _tabBox?.InvalidateVisual();
+    }
+
     /// <summary>Puts the title on its tab, or back on the band across the garden.</summary>
     private void ApplyTitleTab(Color surface, double opacity)
     {
@@ -686,6 +715,17 @@ public partial class GardenWindow : Window
             TitleTab.CornerRadius = new CornerRadius(Math.Min(r, 6), Math.Min(r, 6), 0, 0);
             TitleTab.Padding = new Thickness(10, 0, 10, 0);
             TitleContent.Margin = new Thickness(0);
+            if (Theme.Decor == ThemeDecor.Haiku)
+            {
+                // Haiku's tab: a gradient from nearly white, framed dark, square, with its close box,
+                // which rolls the garden up (a garden isn't closed).
+                var tab = Theme.Color(ThemeColor.TitleTab);
+                var frame = Theme.Color(ThemeColor.Menu);
+                TitleTab.Background = Theme.Gradient(Theme.Tint(tab, 0.1925), tab);
+                TitleTab.BorderBrush = Theme.Split(Theme.Tint(frame, Theme.Darken2), Theme.Tint(frame, Theme.Darken3));
+                TitleTab.CornerRadius = new CornerRadius(0);
+                TitleTab.Padding = new Thickness(5, 0, 10, 0);
+            }
         }
         else
         {
@@ -699,6 +739,7 @@ public partial class GardenWindow : Window
             TitleTab.Padding = new Thickness(0);
             TitleContent.Margin = new Thickness(10, 0, 10, 0);
         }
+        ShowTabBox(TitleTabbed && Theme.Decor == ThemeDecor.Haiku);
     }
 
     /// <summary>

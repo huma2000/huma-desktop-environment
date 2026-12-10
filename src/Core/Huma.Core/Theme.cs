@@ -64,6 +64,7 @@ public static class Theme
             {
                 var window = (Window)sender;
                 TitleBar(window);
+                HaikuFrame.Update(window);
                 if (window.ReadLocalValue(Control.FontFamilyProperty) == DependencyProperty.UnsetValue)
                     window.SetResourceReference(Control.FontFamilyProperty, "Huma.FontFamily");
             }));
@@ -115,8 +116,12 @@ public static class Theme
         IsDark = dark;
         if (!darkChanged && !force) return;
         UpdateResources();
-        if (darkChanged && Application.Current is { } app)
-            foreach (Window window in app.Windows) TitleBar(window);
+        if (Application.Current is { } app && app.Dispatcher.CheckAccess())
+            foreach (Window window in app.Windows)
+            {
+                if (darkChanged) TitleBar(window);
+                if (window.IsLoaded) HaikuFrame.Update(window); // the decor's frame, or Windows' again
+            }
         Changed?.Invoke();
     }
 

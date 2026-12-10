@@ -715,6 +715,8 @@ HOST = [
     ("HumaCornerGarden", "Gardens", "Jardines"),
     ("HumaEdgesHeading", "Controls, edges and titles", "Controles, bordes y títulos"),
     ("HumaEdgesHint", "For menus, buttons and boxes, and for the docks, desktop widgets and gardens set to Automatic.", "Para menús, botones y cuadros, y para los docks, widgets del escritorio y jardines en Automático."),
+    ("HaikuClose", "Close", "Cerrar"),
+    ("HaikuZoom", "Zoom", "Ampliar"),
     ("HumaDecor", "Controls and menus", "Controles y menús"),
     ("HumaDecorModern", "Modern (HUMA's own)", "Modernos (los de HUMA)"),
     ("HumaDecorHaiku", "BeOS and Haiku", "BeOS y Haiku"),
