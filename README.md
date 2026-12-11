@@ -236,6 +236,14 @@ else to install.
   new version is announced once from HDE's tray icon; the settings show what's new and install it
   when you ask: the installer is downloaded (checked against GitHub's SHA-256 when it gives one)
   and started, and then works as an upgrade by hand does.
+- **HDE as the shell (experimental):** HDE's settings → *HDE* → *HDE as this account's shell*
+  makes Windows start HDE instead of Explorer at your next sign-in (this account only; it asks
+  first). HDE then starts your startup programs, shows programs' balloons, keeps the docks'
+  space clear and takes Win+D, Win+E, Win+R and Win+I; opening a folder still opens Explorer's
+  window. Without Explorer there are no virtual desktops, notification center, quick settings or
+  Windows notifications (see [docs/explorer-inventory.md](docs/explorer-inventory.md#hde-as-the-shell-v032)).
+  Try it in a test account first. To get Explorer back: switch it off and sign out, or press
+  Ctrl+Alt+Delete → Task Manager → *Run new task* → `explorer.exe`. Uninstalling HDE switches it off.
 - **Backups:** every setting is backed up by itself once a day (when something changed) to
   `%APPDATA%\HUMA\Backups`, keeping the newest 10. HDE's settings → *HDE* → *Backups* lists
   them, loads one back (HDE restarts; how things are now is backed up first), or makes one now.
@@ -301,7 +309,7 @@ to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLangu
 ```
 src/Huma/                  the program (Huma.exe): starts the modules that are on, one copy per
                            session, closes them the normal way
-  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall) without WPF
+  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --admin-helper) without WPF
   App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
@@ -312,6 +320,7 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   SettingsTransfer.cs        all settings to and from a .humasettings file
   SettingsBackups.cs         a backup of every setting once a day, the newest 10 kept
   HostSearch.cs              what HDE itself offers to searches (commands, settings, desktops), "Find in HDE…"
+  ShellMode.cs               HDE as this account's shell (--shell): sign-in duties, TaskbarButtonCreated, Win+D/E/R/I
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HDE's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
@@ -339,6 +348,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/WindowApps.cs        a window's app (AppUserModelID), name and icon; activating, minimizing, closing
   Shell/WindowThumbnail.cs   live window pictures drawn by Windows (DWM thumbnails)
   Shell/InstalledApps.cs     the installed apps (Windows' Apps folder), their Start menu folders and icons; shell folders
+  Shell/StartupPrograms.cs   the Run keys' and Startup folders' programs, started once per sign-in as the shell
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -400,6 +410,7 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Services/DockManager.cs    the docks' windows and every change to them
   Services/DockLayout.cs     where a dock goes on its screen and edge
   Services/AppBar.cs         reserving an edge, as the taskbar does
+  Services/WorkAreas.cs      without Explorer: the screens' work areas set by the docks themselves
   Services/TaskbarHider.cs   hiding Windows' taskbar where a dock takes over, and always giving it back
   Services/WinKeys.cs        the taskbar's shortcuts (Win+number, Win+T, Win+B) for the docks
   Services/DockLook.cs       colors and zoom
@@ -409,6 +420,7 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Views/FolderPopup.cs       folders shown as a stack or a grid
   Views/DeleteTabDialog.cs   deleting a tab: its items go with it, move, or it stays
   Views/WindowPreview.cs     previews of an app's open windows, and a window's own menu
+  Views/BalloonToast.cs      programs' balloon notifications, shown when there's no Explorer to show them
   Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
   Views/DocksPanel.cs        its page in HDE's settings window
 src/Modules/Start/Start/     the Start module: HDE's Start menu, a library Huma.exe loads

@@ -406,6 +406,7 @@ internal sealed class DockManager : IDisposable
                 }
                 _tray.IconRect = key => _trayRects.TryGetValue(key, out var r) ? r : null;
                 _tray.Changed += () => TrayChanged?.Invoke();
+                _tray.Balloon += Views.BalloonToast.Show; // only without Explorer, which shows them itself
             }
             catch (Exception ex)
             {

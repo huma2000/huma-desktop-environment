@@ -827,12 +827,31 @@ one, with a tab for each.
 
 ### v0.32: without Explorer (study)
 - [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
-  `explorer.exe` started only as a file manager when a folder is opened
-- [ ] What Windows provides only through Explorer, and what HDE would need instead: virtual desktops
+  `explorer.exe` started only as a file manager when a folder is opened. **Built, not yet tried
+  live:** HDE's settings → *HDE* → *HDE as this account's shell (experimental)* writes the value
+  (`"…\Huma.exe" --shell`, asked first; switching off or uninstalling deletes it, only if it's
+  HDE's). Started as the shell, HDE does Explorer's sign-in duties (`ShellMode.cs`): sets the
+  shell-ready events, starts the `Run`/`RunOnce` keys' and Startup folders' programs once per
+  sign-in, less those Task Manager turned off (`StartupPrograms.cs`), sends `TaskbarButtonCreated`
+  to new windows, takes progress and badges on its own tray window, shows programs' balloons
+  (`BalloonToast.cs`), sets the work area for docks itself (`WorkAreas.cs`: `SHAppBarMessage`
+  reaches HDE's tray window, which keeps no app bars), and registers Win+D, Win+E, Win+R and Win+I
+  - checked: unit tests (Run-key commands split, Task Manager's switch, the shell value, docks'
+    bands, balloons read from `Shell_NotifyIcon`). Still to do, by the user (it needs a sign-in):
+    a local test account with HDE, the setting on, sign out and in; then check the startup
+    programs, a folder opening as a window only, a dock's notification area with a balloon,
+    maximized windows beside a reserving dock, the shortcuts, and getting Explorer back
+    (docs/explorer-inventory.md → *Trying it*)
+- [x] What Windows provides only through Explorer, and what HDE would need instead: virtual desktops
   (Explorer manages them), Win+X, Win+key shortcuts, the quick settings and notification panes,
-  display and session events (Start is covered by v0.26)
-- [ ] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
-  Explorer
+  display and session events (Start is covered by v0.26). In docs/explorer-inventory.md → *HDE as
+  the shell*: Win+X (v0.33) and the Win+key shortcuts are HDE's; display and session events come
+  from Windows itself; virtual desktops, the notification center, quick settings, toasts and
+  other programs' app bars have no supported replacement and are missing in this mode
+- [x] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
+  Explorer. **Decided: HDE stays beside Explorer by default**; running as the shell is an
+  experimental opt-in per account, for those who accept the gaps above. Revisited if Windows
+  lets other shells host what Explorer keeps to itself
 
 ### v0.33: what similar programs have (from the feature check of 2026-12-11)
 HDE compared with Fences 6, Start11 v3, Groupy 2, Winstep Nexus, Open-Shell, StartAllBack, Kando

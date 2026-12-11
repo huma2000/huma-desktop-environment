@@ -19,6 +19,8 @@ internal sealed class AppBar : IDisposable
 
     private readonly IntPtr _window;
     private bool _registered;
+    /// <summary>Kept by <see cref="WorkAreas"/>, not by Explorer (there was none when it was reserved).</summary>
+    private bool _ownArea;
 
     /// <summary>The message Windows sends the window about its app bar.</summary>
     public static readonly uint CallbackMessage = RegisterWindowMessage("HUMA.DockAppBar");
@@ -49,6 +51,14 @@ internal sealed class AppBar : IDisposable
     public RECT? Reserve(RECT bounds, DockEdge edge, int thickness)
     {
         if (_registered && _last is { } last && last.Edge == edge && last.Thickness == thickness && Same(last.Bounds, bounds)) return last.Given;
+        if (_ownArea || Huma.Core.Native.TrayService.ExplorerTray() == IntPtr.Zero)
+        {
+            // No Explorer to keep app bars (HDE as the shell): the docks keep the work area themselves.
+            _ownArea = _registered = true;
+            var band = WorkAreas.Reserve(_window, bounds, edge, thickness);
+            _last = (bounds, edge, thickness, band);
+            return band;
+        }
         var data = Data();
         if (!_registered)
         {
@@ -70,7 +80,7 @@ internal sealed class AppBar : IDisposable
     /// <summary>The window moved or was resized: Windows wants to know, for its app bar bookkeeping.</summary>
     public void Moved()
     {
-        if (!_registered) return;
+        if (!_registered || _ownArea) return;
         var data = Data();
         SHAppBarMessage(ABM_WINDOWPOSCHANGED, ref data);
     }
@@ -79,9 +89,13 @@ internal sealed class AppBar : IDisposable
     public void Release()
     {
         if (!_registered) return;
-        var data = Data();
-        SHAppBarMessage(ABM_REMOVE, ref data);
-        _registered = false;
+        if (_ownArea) WorkAreas.Release(_window);
+        else
+        {
+            var data = Data();
+            SHAppBarMessage(ABM_REMOVE, ref data);
+        }
+        _registered = _ownArea = false;
         _last = null;
     }
 

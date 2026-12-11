@@ -31,6 +31,9 @@ public static class Program
             {
                 try { StartupRegistration.Set(false); }
                 catch (Exception ex) { Log.Error("Removing the start-with-Windows entry failed", ex); }
+                // HDE as this account's shell: Explorer's place given back, or the next sign-in would find no shell.
+                try { ShellMode.Set(false); }
+                catch (Exception ex) { Log.Error("Giving the shell back to Explorer failed", ex); }
             }
             foreach (var module in ModuleCatalog.Load())
                 Safely(module, m => { if (uninstall) m.Uninstall(); else m.AfterExit(); });

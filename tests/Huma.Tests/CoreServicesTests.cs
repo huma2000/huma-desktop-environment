@@ -228,6 +228,22 @@ public class CoreServicesTests
     }
 
     [Fact]
+    public void Balloons_are_read_with_their_title_text_and_flags()
+    {
+        var data = NotifyCall(1, 0x1234, 3, 0x10 /* NIF_INFO */, "tip", 4);
+        System.Text.Encoding.Unicode.GetBytes("Backup finished").CopyTo(data, 8 + 288);
+        System.Text.Encoding.Unicode.GetBytes("Sync").CopyTo(data, 8 + 804);
+        BitConverter.GetBytes(1u).CopyTo(data, 8 + 932); // NIIF_INFO
+        var call = Huma.Core.Native.TrayService.ReadNotify(data)!;
+        Assert.Equal(("Backup finished", "Sync", 1u), (call.Info, call.InfoTitle, call.InfoFlags));
+        Assert.Equal(4u, call.Version); // the balloon's fields leave the version where it was
+        Assert.Equal("tip", call.Tip);
+
+        var plain = Huma.Core.Native.TrayService.ReadNotify(NotifyCall(1, 0x1234, 3, 0x2, "tip"))!;
+        Assert.Equal(("", ""), (plain.Info, plain.InfoTitle));
+    }
+
+    [Fact]
     public void Icon_place_questions_are_read_and_clicks_packed_per_version()
     {
         var question = new byte[40];

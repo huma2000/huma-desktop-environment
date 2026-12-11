@@ -57,7 +57,7 @@ public sealed class TrayService : IDisposable
     private const uint WM_COPYDATA = 0x4A, WM_COMMAND = 0x111, WM_ACTIVATEAPP = 0x1C, WM_TIMER = 0x113, WM_CLOSE = 0x10,
         WM_DESTROY = 0x2, WM_USER = 0x400, WM_WINDOWPOSCHANGING = 0x46;
     private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETFOCUS = 3, NIM_SETVERSION = 4;
-    private const uint NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_STATE = 0x8, NIF_GUID = 0x20, NIF_SHOWTIP = 0x80;
+    private const uint NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_STATE = 0x8, NIF_INFO = 0x10, NIF_GUID = 0x20, NIF_SHOWTIP = 0x80;
     private const uint NIS_HIDDEN = 0x1;
     private const uint SMTO_ABORTIFHUNG = 0x2;
     private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40, SWP_HIDEWINDOW = 0x80;
@@ -84,6 +84,9 @@ public sealed class TrayService : IDisposable
 
     /// <summary>Icons were added, changed or removed (raised on the UI thread, once per burst).</summary>
     public event Action? Changed;
+
+    /// <summary>A program's balloon (its icon, title, text) while no Explorer shows it (raised on the UI thread).</summary>
+    public event Action<NotificationIcon, string, string>? Balloon;
 
     /// <summary>
     /// Where HUMA shows an icon now, in screen pixels, if it does: programs ask (to place their
@@ -304,9 +307,18 @@ public sealed class TrayService : IDisposable
                 // Only what a call holds is read: the size comes from the sender.
                 var bytes = new byte[Math.Min(data.cbData, MostData)];
                 Marshal.Copy(data.lpData, bytes, 0, bytes.Length);
-                var mine = ReadNotify(bytes) is { } notify && Apply(notify);
+                var call = ReadNotify(bytes);
+                var mine = call is not null && Apply(call);
                 // Explorer's taskbar keeps every icon too. Either keeping it is success for the program.
                 var explorers = Forward(WM_COPYDATA, wParam, lParam);
+                // A balloon: Explorer shows it while it runs; without Explorer (HDE as the shell) HDE does.
+                if (mine && call is { Message: NIM_ADD or NIM_MODIFY, Info.Length: > 0 } && (call.Flags & NIF_INFO) != 0 && _explorer == IntPtr.Zero
+                    && FindKey(call.Window, call.Id, (call.Flags & NIF_GUID) != 0 ? call.Guid : Guid.Empty) is { } key)
+                {
+                    NotificationIcon? icon;
+                    lock (_lock) _icons.TryGetValue(key, out icon);
+                    if (icon is not null) _ui.BeginInvoke(() => Balloon?.Invoke(icon, call.InfoTitle, call.Info));
+                }
                 return mine || explorers != IntPtr.Zero ? (IntPtr)1 : IntPtr.Zero;
             }
             case 3 when data.cbData >= 32 && data.lpData != IntPtr.Zero && IconRect is { } where:
@@ -329,7 +341,7 @@ public sealed class TrayService : IDisposable
 
     /// <summary>One Shell_NotifyIcon call as it arrives.</summary>
     public sealed record NotifyData(uint Message, IntPtr Window, uint Id, uint Flags, uint CallbackMessage, IntPtr Icon,
-        string Tip, uint State, uint StateMask, uint Version, Guid Guid);
+        string Tip, uint State, uint StateMask, uint Version, Guid Guid, string Info = "", string InfoTitle = "", uint InfoFlags = 0);
 
     /// <summary>A Shell_NotifyIcon call (the data of WM_COPYDATA 1); null if it isn't one.</summary>
     public static NotifyData? ReadNotify(byte[] data)
@@ -341,7 +353,8 @@ public sealed class TrayService : IDisposable
         return new NotifyData(
             Message: U(data, 4), Window: (IntPtr)(int)U(data, n + 4), Id: U(data, n + 8), Flags: U(data, n + 12),
             CallbackMessage: U(data, n + 16), Icon: (IntPtr)(int)U(data, n + 20), Tip: Text(data, n + 24, 128),
-            State: U(data, n + 280), StateMask: U(data, n + 284), Version: U(data, n + 800), Guid: guid);
+            State: U(data, n + 280), StateMask: U(data, n + 284), Version: U(data, n + 800), Guid: guid,
+            Info: Text(data, n + 288, 256), InfoTitle: Text(data, n + 804, 64), InfoFlags: U(data, n + 932));
     }
 
     private static uint U(byte[] data, int at) => at >= 0 && at + 4 <= data.Length ? BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(at)) : 0;
@@ -497,9 +510,10 @@ public sealed class TrayService : IDisposable
     private const uint WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_LBUTTONDBLCLK = 0x203,
         WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205, WM_MBUTTONDOWN = 0x207, WM_MBUTTONUP = 0x208, WM_CONTEXTMENU = 0x7B;
     private const uint NIN_SELECT = WM_USER, NIN_POPUPOPEN = WM_USER + 6, NIN_POPUPCLOSE = WM_USER + 7;
+    private const uint NIN_BALLOONSHOW = WM_USER + 2, NIN_BALLOONHIDE = WM_USER + 3, NIN_BALLOONTIMEOUT = WM_USER + 4, NIN_BALLOONUSERCLICK = WM_USER + 5;
 
-    /// <summary>What happened to an icon on screen.</summary>
-    public enum Click { Left, Right, Middle, Double, Hover, PopupOpen, PopupClose }
+    /// <summary>What happened to an icon on screen (or to its balloon).</summary>
+    public enum Click { Left, Right, Middle, Double, Hover, PopupOpen, PopupClose, BalloonShown, BalloonClicked, BalloonTimedOut, BalloonClosed }
 
     /// <summary>
     /// Tells the program its icon was clicked (at <paramref name="x"/>, <paramref name="y"/>, screen
@@ -509,7 +523,7 @@ public sealed class TrayService : IDisposable
     {
         if (icon.CallbackMessage == 0 || !IsWindow(icon.Window)) return;
         GetWindowThreadProcessId(icon.Window, out var pid);
-        if (click is Click.Left or Click.Right or Click.Middle or Click.Double) AllowSetForegroundWindow(pid);
+        if (click is Click.Left or Click.Right or Click.Middle or Click.Double or Click.BalloonClicked) AllowSetForegroundWindow(pid);
         var messages = click switch
         {
             Click.Left => icon.Version >= 3 ? new[] { WM_LBUTTONDOWN, WM_LBUTTONUP, NIN_SELECT } : new[] { WM_LBUTTONDOWN, WM_LBUTTONUP },
@@ -518,6 +532,10 @@ public sealed class TrayService : IDisposable
             Click.Double => new[] { WM_LBUTTONDBLCLK, WM_LBUTTONUP },
             Click.Hover => new[] { WM_MOUSEMOVE },
             Click.PopupOpen => icon.Version >= 4 ? new[] { NIN_POPUPOPEN } : Array.Empty<uint>(),
+            Click.BalloonShown => new[] { NIN_BALLOONSHOW },
+            Click.BalloonClicked => new[] { NIN_BALLOONUSERCLICK },
+            Click.BalloonTimedOut => new[] { NIN_BALLOONTIMEOUT },
+            Click.BalloonClosed => new[] { NIN_BALLOONHIDE },
             _ => icon.Version >= 4 ? new[] { NIN_POPUPCLOSE } : Array.Empty<uint>(),
         };
         foreach (var message in messages)

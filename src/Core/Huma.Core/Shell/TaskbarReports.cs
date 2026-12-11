@@ -87,7 +87,19 @@ public sealed class TaskbarReports : IDisposable
     {
         if (_window is null) return;
         _tray = TrayService.ExplorerTray(); // not HUMA's own window of that class
-        if (_tray == IntPtr.Zero) return; // no Explorer taskbar: nobody to pass messages on to, nothing to take
+        if (_tray == IntPtr.Zero)
+        {
+            // No Explorer (HDE as the shell, v0.32): HDE's own tray window is the taskbar programs
+            // find, so the property goes there and the reports stop here. Its window starts after
+            // this one, and says so with TaskbarCreated, which brings this back.
+            var own = FindWindow("Shell_TrayWnd", null);
+            if (own == IntPtr.Zero || !Ours(own)) return;
+            _tray = own;
+            _explorer = IntPtr.Zero;
+            if (GetProp(_tray, Property) != _window.Handle && !SetProp(_tray, Property, _window.Handle))
+                Log.Error("Windows didn't let HUMA receive programs' progress and badges");
+            return;
+        }
         var current = GetProp(_tray, Property);
         if (current == _window.Handle) return;
         // A window gone (HUMA stopped abruptly before) isn't Explorer's: its own is found instead.
@@ -136,7 +148,9 @@ public sealed class TaskbarReports : IDisposable
                 _retake.Tick += (_, _) =>
                 {
                     _retake.Stop();
-                    if (_tray != IntPtr.Zero && IsWindow(_tray) && TrayService.ExplorerTray() == _tray && Receiving) return; // still HUMA's
+                    // Still HUMA's: on Explorer's taskbar, or on HUMA's own while there's no Explorer.
+                    var explorer = TrayService.ExplorerTray();
+                    if (Receiving && IsWindow(_tray) && (Ours(_tray) ? explorer == IntPtr.Zero : explorer == _tray)) return;
                     _explorer = IntPtr.Zero;
                     Take();
                 };
@@ -226,6 +240,7 @@ public sealed class TaskbarReports : IDisposable
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetProp(IntPtr h, string name);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetProp(IntPtr h, string name, IntPtr value);
     [DllImport("user32.dll")] private static extern bool ChangeWindowMessageFilterEx(IntPtr h, uint msg, uint action, IntPtr info);
 }

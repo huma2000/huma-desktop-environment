@@ -125,6 +125,7 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(restartButton);
 
         AddUpdates(panel, settings);
+        AddShellMode(panel);
         AddCommandPalette(panel);
         AddBackups(panel, restart);
 
@@ -136,6 +137,41 @@ internal sealed class HumaPage : ScrollViewer
         var load = new Button { Content = Loc.Get("HumaSettingsLoad") };
         load.Click += (_, _) => LoadSettings(restart);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { save, load } });
+    }
+
+    /// <summary>
+    /// HDE in Explorer's place at sign-in (experimental): the switch, behind a warning that says
+    /// what's missing without Explorer and how to get it back. Takes effect at the next sign-in.
+    /// </summary>
+    private void AddShellMode(StackPanel panel)
+    {
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaShellHeading"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaShellHint"), Style = (Style)FindResource("Hint") });
+        var box = new CheckBox { Content = Loc.Get("HumaShellOn"), IsChecked = ShellMode.IsSet, Margin = new Thickness(0, 4, 0, 4) };
+        var state = new TextBlock { Style = (Style)FindResource("Hint") };
+        void Show() => state.Text = ShellMode.Active ? Loc.Get("HumaShellActive") : ShellMode.IsSet ? Loc.Get("HumaShellNext") : "";
+        box.Click += (_, _) =>
+        {
+            var on = box.IsChecked == true;
+            if (on && !ConfirmDialog.Ask(Loc.Get("HumaShellHeading"), Loc.Get("HumaShellConfirm")))
+            {
+                box.IsChecked = false;
+                return;
+            }
+            try
+            {
+                ShellMode.Set(on);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
+            {
+                Log.Error("Changing this account's shell failed", ex);
+            }
+            box.IsChecked = ShellMode.IsSet;
+            Show();
+        };
+        panel.Children.Add(box);
+        panel.Children.Add(state);
+        Show();
     }
 
     /// <summary>
