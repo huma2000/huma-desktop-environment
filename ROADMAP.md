@@ -715,24 +715,39 @@ follow it as v0.31 and v0.32.
 
 A new module, *Window groups*, off until turned on: windows of different programs gathered into
 one, with a tab for each.
-- [ ] **Grouping:** drag a window by its title bar onto another's to group them (a hint shows where
-  it will go, and a key can be held to drag without grouping); drag a tab out to take it out, or
-  onto another group to move it there. A group moves, resizes, minimizes and maximizes as one; only
-  the tab in front is shown, the others hidden behind it at the same place
-- [ ] **Tabs:** on the title bar (built on the Haiku-style tabs of the theme module) or in a strip
-  above the window; the program's icon and the window's title; close, middle-click to close,
-  reorder by dragging, a menu (ungroup, close the others, rename the group)
-- [ ] **Rules:** group a program's new windows automatically (with each other, or into a chosen
-  group), programs never grouped, and a delay before a new window joins
-- [ ] **Keys:** next and previous tab (Ctrl+Win+PgUp/PgDn by default), ungroup the window in
-  front; also offered as actions (docks, radial menu, Start, the Command Palette)
-- [ ] **Saved groups:** a group remembered by its programs and opened again together (each program
-  started, its window joined when it appears); groups restored after HDE restarts
-- [ ] **Docks and Alt+Tab:** a dock shows a group as one button with its windows listed; Windows'
-  Alt+Tab still shows each window (Windows offers no way to change it)
+- [x] **Grouping:** drag a window by its title bar onto another's to group them (a hint shows where
+  it will go, and a key can be held to drag without grouping; Shift at first); drag a tab out to
+  take it out, or onto another group to move it there. A group moves, resizes, minimizes and
+  maximizes as one; only the tab in front is shown, the others behind it at the same place and size
+  (nothing is hidden from Windows, so if HDE ends every window is simply there)
+- [x] **Tabs:** in a strip above the window (over the title bar when there's no room above, as for a
+  maximized window) or on the title bar, leaving the window's own buttons clear; the program's icon
+  and the window's title; close (×), middle-click to close, reorder by dragging, a menu (take out,
+  close the others, ungroup all, rename, save, never group this program). HDE's own tab look, in
+  the theme's colours, rather than the Haiku tabs (those are for the Haiku theme's decor)
+- [x] **Rules:** group a program's new windows automatically (with each other, or into a chosen
+  group, made when its second window appears), programs never grouped, and a delay before a new
+  window joins
+- [x] **Keys:** next and previous tab (Ctrl+Win+PgDn/PgUp by default), take the window in front out
+  of its group; on HDE's Shortcuts page, and offered as commands (docks, radial menu, Start, the
+  Command Palette), with *Open a saved window group* taking the group's name
+- [x] **Saved groups:** a group remembered by its programs and opened again together (each program
+  started, its window joined when it appears); groups open when HDE ends (even unexpectedly) are
+  grouped again when it starts, if their windows are still there
+- [x] **Docks and Alt+Tab:** a dock shows a group as one button (the tab in front's icon and title,
+  or the group's name) with its windows listed in their tabs' order, and clicking it goes round
+  them; Windows' Alt+Tab still shows each window (Windows offers no way to change it), and bringing
+  a hidden tab's window forward with it makes that tab the one in front
+- [x] Checked live with test windows (a rule grouping them; the tabs, switching, moving, minimizing
+  and restoring together, the next-tab command, closing, a dock's single button, the group back
+  after HDE was ended and started again)
+- [ ] Still to check live, by hand or with the mouse while nobody is using the PC: grouping by
+  dragging a window onto another (and the hint, and the key held to not group), dragging tabs along
+  the strip and off it, and opening a saved group of real programs
 - [ ] Limits to find out and note: programs that draw their own title bars (browsers, Office,
-  modern apps) and those run as administrator (until `uiAccess`, v1.0); windows that refuse to be
-  moved or resized; several screens with different scaling
+  modern apps: groupable, but tabs on the title bar may cover what they draw there) and those run as
+  administrator (left out until `uiAccess`, v1.0); windows that refuse to be moved or resized;
+  several screens with different scaling (the strip follows the scale of the window in front)
 
 ### v0.31: HDE's own desktop
 - [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style
