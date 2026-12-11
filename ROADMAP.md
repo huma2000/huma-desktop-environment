@@ -372,11 +372,12 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    ones are useful at once.
 5. **The radial menu** (v0.28), a small module once actions exist, and **the Command Palette
    everywhere** (v0.29, done), which ties the modules together.
-6. **HDE's own desktop**, so gardens no longer move Explorer's icons, and then a study of running
-   **without Explorer at all**.
-7. **Window groups** (v0.32): windows of any programs as tabs of one window, like Stardock's
+6. **Window groups** (v0.30): windows of any programs as tabs of one window, like Stardock's
    Groupy 2. It builds on the experimental tabs on other programs' windows (the Haiku theme) and the
-   window tracker, and is a module of its own, so it can be left off.
+   window tracker, and is a module of its own, so it can be left off. Moved ahead of the desktop
+   and the study below.
+7. **HDE's own desktop** (v0.31), so gardens no longer move Explorer's icons, and then a study of
+   running **without Explorer at all** (v0.32).
 
 ### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
 - [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
@@ -463,7 +464,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
     slice types into the window the pointer was over)
   - [x] The app bar, hiding the taskbar, and the tray: answered by building them (docks that reserve
     space, v0.21; the notification area beside Explorer's taskbar, v0.23; the hidden taskbar, v0.25).
-    The tray without Explorer at all is v0.31's
+    The tray without Explorer at all is v0.32's
 
 ### v0.21: docks (done in v0.21.0)
 - [x] Any number of docks, each on any edge of any screen, using the whole edge or only part of it
@@ -529,7 +530,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
 - [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
   right and double clicks, menus and balloon notifications forwarded to the app the same way
   Explorer does (balloons: Explorer shows them as notifications while it runs, also with its taskbar
-  hidden, v0.25; HDE without Explorer, v0.31)
+  hidden, v0.25; HDE without Explorer, v0.32)
 - [x] Works in both cases: **without Explorer's taskbar** HDE is the tray (the window apps look
   for); **beside it** HDE receives every message and passes it on to Explorer so both stay in step.
   The `TaskbarCreated` broadcast makes running apps add their icons again. Open-source projects that
@@ -708,28 +709,10 @@ recommendations.
   giving it the text, and not always again when they change, so both pages now wait for the answer
   (a few milliseconds; a second at most) before taking the text
 
-### v0.30: HDE's own desktop
-- [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style
-  for everything), so nothing moves or parks Explorer's desktop icons any more
-- [ ] Explorer's desktop icons turned off while HDE's desktop runs, and back when it stops
-- [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
-  while this matures
-- [ ] The real-icon mode's check of the desktop every 4 seconds (from the v0.26 optimization pass:
-  about 0.7% of a core with Jardines alone, mostly calls into Explorer for each icon's place) made
-  cheaper: icons asked about only after Explorer reports a change (its desktop list already tells
-  HDE when items come, go or are renamed), with a slow check kept only as a safety net. Needs live
-  testing with real desktop icons on a test account
+### v0.30: window groups (like Stardock Groupy 2)
+Moved ahead of HDE's own desktop and the study of running without Explorer (2026-12-11), which
+follow it as v0.31 and v0.32.
 
-### v0.31: without Explorer (study)
-- [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
-  `explorer.exe` started only as a file manager when a folder is opened
-- [ ] What Windows provides only through Explorer, and what HDE would need instead: virtual desktops
-  (Explorer manages them), Win+X, Win+key shortcuts, the quick settings and notification panes,
-  display and session events (Start is covered by v0.26)
-- [ ] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
-  Explorer
-
-### v0.32: window groups (like Stardock Groupy 2)
 A new module, *Window groups*, off until turned on: windows of different programs gathered into
 one, with a tab for each.
 - [ ] **Grouping:** drag a window by its title bar onto another's to group them (a hint shows where
@@ -750,6 +733,27 @@ one, with a tab for each.
 - [ ] Limits to find out and note: programs that draw their own title bars (browsers, Office,
   modern apps) and those run as administrator (until `uiAccess`, v1.0); windows that refuse to be
   moved or resized; several screens with different scaling
+
+### v0.31: HDE's own desktop
+- [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style
+  for everything), so nothing moves or parks Explorer's desktop icons any more
+- [ ] Explorer's desktop icons turned off while HDE's desktop runs, and back when it stops
+- [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
+  while this matures
+- [ ] The real-icon mode's check of the desktop every 4 seconds (from the v0.26 optimization pass:
+  about 0.7% of a core with Jardines alone, mostly calls into Explorer for each icon's place) made
+  cheaper: icons asked about only after Explorer reports a change (its desktop list already tells
+  HDE when items come, go or are renamed), with a slow check kept only as a safety net. Needs live
+  testing with real desktop icons on a test account
+
+### v0.32: without Explorer (study)
+- [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with
+  `explorer.exe` started only as a file manager when a folder is opened
+- [ ] What Windows provides only through Explorer, and what HDE would need instead: virtual desktops
+  (Explorer manages them), Win+X, Win+key shortcuts, the quick settings and notification panes,
+  display and session events (Start is covered by v0.26)
+- [ ] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
+  Explorer
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
