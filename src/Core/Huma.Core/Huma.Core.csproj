@@ -27,6 +27,7 @@
     <InternalsVisibleTo Include="Docks.Tests" />
     <InternalsVisibleTo Include="Start.Tests" />
     <InternalsVisibleTo Include="Radial.Tests" />
+    <InternalsVisibleTo Include="Groups.Tests" />
   </ItemGroup>
 
 </Project>

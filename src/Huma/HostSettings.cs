@@ -11,12 +11,12 @@ internal sealed class HostSettings
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    /// <summary>Module id → on. A module missing here is on (new modules start on).</summary>
+    /// <summary>Module id → on. A module missing here is on (new modules start on), unless it's one that starts off.</summary>
     public Dictionary<string, bool> Modules { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.json");
 
-    public bool IsOn(string id) => !Modules.TryGetValue(id, out var on) || on;
+    public bool IsOn(string id) => Modules.TryGetValue(id, out var on) ? on : !ModuleCatalog.OffAtFirst(id);
 
     public static HostSettings Load()
     {

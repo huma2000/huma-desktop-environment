@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="GroupsPageTitle" xml:space="preserve"><value>Grupos de ventanas</value></data>
+  <data name="GroupsTabsName" xml:space="preserve"><value>Pestañas del grupo de ventanas</value></data>
+  <data name="GroupsHeading" xml:space="preserve"><value>Grupos de ventanas</value></data>
+  <data name="GroupsHint" xml:space="preserve"><value>Ventanas de distintos programas reunidas en una, con una pestaña para cada una. Arrastra una ventana por su barra de título sobre la de otra para agruparlas; una marca muestra dónde irá. Haz clic en una pestaña para traer su ventana al frente, arrastra las pestañas para reordenarlas o saca una de las pestañas para separar su ventana (y suéltala sobre otra ventana o grupo). El botón central o la × de una pestaña cierra su ventana; haz clic derecho en una pestaña para ver más. Las ventanas de las otras pestañas esperan justo detrás de la del frente, así que Alt+Tab y la barra de tareas siguen mostrando cada una.</value></data>
+  <data name="GroupsByDragging" xml:space="preserve"><value>Agrupar ventanas soltando una sobre la barra de título de otra</value></data>
+  <data name="GroupsHoldLabel" xml:space="preserve"><value>Mantener para mover sin agrupar</value></data>
+  <data name="GroupsHoldNone" xml:space="preserve"><value>Ninguna tecla</value></data>
+  <data name="GroupsTabsLabel" xml:space="preserve"><value>Pestañas</value></data>
+  <data name="GroupsTabsAbove" xml:space="preserve"><value>Encima de la ventana</value></data>
+  <data name="GroupsTabsTitleBar" xml:space="preserve"><value>En la barra de título</value></data>
+  <data name="GroupsTabsHint" xml:space="preserve"><value>Encima de la ventana, pasan a su barra de título cuando no hay sitio encima (una ventana maximizada, por ejemplo). En la barra de título, dejan libres los botones de la ventana.</value></data>
+  <data name="GroupsKeysHint" xml:space="preserve"><value>Atajos: la pestaña siguiente y la anterior (al principio Ctrl+Win+Av Pág y Re Pág) y sacar la ventana del frente de su grupo; cámbialos en la página Atajos de HDE. También son comandos para los docks, el menú radial, el Inicio y la Command Palette.</value></data>
+  <data name="GroupsLimitsHint" xml:space="preserve"><value>No se agrupan: ventanas de programas ejecutados como administrador, cuadros de diálogo, ventanas de herramientas y ventanas siempre encima. Los programas que dibujan su propia barra de título (navegadores, Office, muchas aplicaciones modernas) se pueden agrupar, pero las pestañas en la barra de título pueden tapar parte de lo que dibujan ahí.</value></data>
+  <data name="GroupsRulesHeading" xml:space="preserve"><value>Reglas</value></data>
+  <data name="GroupsRulesHint" xml:space="preserve"><value>Las ventanas nuevas de un programa se agrupan solas: con las demás ventanas del programa, o en un grupo con el nombre que elijas (se crea cuando aparece su segunda ventana).</value></data>
+  <data name="GroupsRuleProgram" xml:space="preserve"><value>Programa (notepad.exe)</value></data>
+  <data name="GroupsRuleGroup" xml:space="preserve"><value>Nombre del grupo</value></data>
+  <data name="GroupsRuleTogether" xml:space="preserve"><value>Con sus otras ventanas</value></data>
+  <data name="GroupsRuleInto" xml:space="preserve"><value>En el grupo llamado</value></data>
+  <data name="GroupsRuleTogetherShown" xml:space="preserve"><value>con sus otras ventanas</value></data>
+  <data name="GroupsRuleIntoShown" xml:space="preserve"><value>en «{0}»</value></data>
+  <data name="GroupsRuleAdd" xml:space="preserve"><value>Añadir regla</value></data>
+  <data name="GroupsRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="GroupsNone" xml:space="preserve"><value>Ninguna</value></data>
+  <data name="GroupsDelayLabel" xml:space="preserve"><value>Esperar antes de agrupar una ventana nueva</value></data>
+  <data name="GroupsDelayHint" xml:space="preserve"><value>Algunos programas mueven o cambian de tamaño sus ventanas nuevas justo después de mostrarlas.</value></data>
+  <data name="GroupsNeverHeading" xml:space="preserve"><value>Nunca agrupados</value></data>
+  <data name="GroupsNeverHint" xml:space="preserve"><value>Programas cuyas ventanas nunca se agrupan, ni arrastrando ni por una regla.</value></data>
+  <data name="GroupsNeverAdd" xml:space="preserve"><value>Añadir</value></data>
+  <data name="GroupsSavedHeading" xml:space="preserve"><value>Grupos guardados</value></data>
+  <data name="GroupsSavedHint" xml:space="preserve"><value>Guarda un grupo desde el menú de sus pestañas: se recuerda por sus programas, y al abrirlo se inicia cada uno y sus ventanas se agrupan según aparecen. Los grupos abiertos cuando HDE se cierra se vuelven a agrupar al iniciarse, si sus ventanas siguen ahí.</value></data>
+  <data name="GroupsSavedNone" xml:space="preserve"><value>No hay grupos guardados</value></data>
+  <data name="GroupsSavedOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="GroupsCloseTab" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="GroupsCloseNamed" xml:space="preserve"><value>Cerrar {0}</value></data>
+  <data name="GroupsUngroupTab" xml:space="preserve"><value>Sacar del grupo</value></data>
+  <data name="GroupsCloseOthers" xml:space="preserve"><value>Cerrar las otras pestañas</value></data>
+  <data name="GroupsUngroupAll" xml:space="preserve"><value>Desagrupar todo</value></data>
+  <data name="GroupsRename" xml:space="preserve"><value>Cambiar el nombre del grupo…</value></data>
+  <data name="GroupsRenameTitle" xml:space="preserve"><value>Cambiar el nombre del grupo</value></data>
+  <data name="GroupsRenameMessage" xml:space="preserve"><value>El nombre del grupo (se muestra en los docks; vacío para ninguno):</value></data>
+  <data name="GroupsSave" xml:space="preserve"><value>Guardar el grupo…</value></data>
+  <data name="GroupsSaveTitle" xml:space="preserve"><value>Guardar el grupo</value></data>
+  <data name="GroupsSaveMessage" xml:space="preserve"><value>Se recuerda por sus programas, para abrirlo de nuevo junto. Nombre:</value></data>
+  <data name="GroupsDefaultName" xml:space="preserve"><value>Grupo</value></data>
+  <data name="GroupsNever" xml:space="preserve"><value>No agrupar nunca {0}</value></data>
+  <data name="GroupsNeverThis" xml:space="preserve"><value>No agrupar nunca este programa</value></data>
+  <data name="GroupsNextCommand" xml:space="preserve"><value>Pestaña siguiente del grupo de ventanas</value></data>
+  <data name="GroupsPreviousCommand" xml:space="preserve"><value>Pestaña anterior del grupo de ventanas</value></data>
+  <data name="GroupsUngroupCommand" xml:space="preserve"><value>Sacar la ventana de su grupo</value></data>
+  <data name="GroupsOpenCommand" xml:space="preserve"><value>Abrir un grupo de ventanas guardado</value></data>
+</root>

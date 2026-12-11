@@ -14,6 +14,10 @@ public class HostTests
             var fresh = HostSettings.Load(); // no file yet
             Assert.True(fresh.IsOn("jardines"));
             Assert.True(fresh.IsOn("a-module-added-later"));
+            Assert.False(fresh.IsOn("groups")); // window groups: off until turned on
+            fresh.Modules["groups"] = true;
+            Assert.True(fresh.IsOn("groups"));
+            fresh.Modules.Remove("groups");
 
             fresh.Modules["Jardines"] = false; // ids are matched in any case
             fresh.Save();

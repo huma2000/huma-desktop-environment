@@ -14,6 +14,7 @@
   <data name="HumaRestart" xml:space="preserve"><value>Restart HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
   <data name="HumaModuleRadial" xml:space="preserve"><value>Radial menu: a ring of actions around the mouse pointer</value></data>
+  <data name="HumaModuleGroups" xml:space="preserve"><value>Window groups: windows of different programs as tabs of one window</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Start: a menu of the installed apps, with search, power and account</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Like Windows</value></data>

@@ -688,6 +688,7 @@ HOST = [
     ("HumaRestart", "Restart HDE", "Reiniciar HDE"),
     ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
     ("HumaModuleRadial", "Radial menu: a ring of actions around the mouse pointer", "Menú radial: un anillo de acciones alrededor del puntero"),
+    ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),
     ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
     ("ThemePresetWindows", "Like Windows", "Como Windows"),
@@ -1346,6 +1347,60 @@ RADIAL = [
     ("RadialDesktopNew", "New desktop", "Nuevo escritorio"),
 ]
 
+GROUPS = [
+    ("GroupsPageTitle", "Window groups", "Grupos de ventanas"),
+    ("GroupsTabsName", "Window group tabs", "Pestañas del grupo de ventanas"),
+    ("GroupsHeading", "Window groups", "Grupos de ventanas"),
+    ("GroupsHint", "Windows of different programs gathered into one, with a tab for each. Drag a window by its title bar onto another's to group them; a hint shows where it will go. Click a tab to bring its window to the front, drag tabs to reorder them, or pull one off the tabs to take its window out (and drop it on another window or group). The middle button or a tab's × closes its window; right-click a tab for more. The other tabs' windows wait right behind the one in front, so Alt+Tab and the taskbar still show each of them.", "Ventanas de distintos programas reunidas en una, con una pestaña para cada una. Arrastra una ventana por su barra de título sobre la de otra para agruparlas; una marca muestra dónde irá. Haz clic en una pestaña para traer su ventana al frente, arrastra las pestañas para reordenarlas o saca una de las pestañas para separar su ventana (y suéltala sobre otra ventana o grupo). El botón central o la × de una pestaña cierra su ventana; haz clic derecho en una pestaña para ver más. Las ventanas de las otras pestañas esperan justo detrás de la del frente, así que Alt+Tab y la barra de tareas siguen mostrando cada una."),
+    ("GroupsByDragging", "Group windows by dropping one on another's title bar", "Agrupar ventanas soltando una sobre la barra de título de otra"),
+    ("GroupsHoldLabel", "Hold to move without grouping", "Mantener para mover sin agrupar"),
+    ("GroupsHoldNone", "No key", "Ninguna tecla"),
+    ("GroupsTabsLabel", "Tabs", "Pestañas"),
+    ("GroupsTabsAbove", "Above the window", "Encima de la ventana"),
+    ("GroupsTabsTitleBar", "On the title bar", "En la barra de título"),
+    ("GroupsTabsHint", "Above the window, they go over its title bar when there's no room above it (a maximized window, say). On the title bar, they leave the window's own buttons clear.", "Encima de la ventana, pasan a su barra de título cuando no hay sitio encima (una ventana maximizada, por ejemplo). En la barra de título, dejan libres los botones de la ventana."),
+    ("GroupsKeysHint", "Shortcuts: the next and previous tab (Ctrl+Win+Page Down and Page Up at first) and taking the window in front out of its group; change them on HDE's Shortcuts page. They're also commands for the docks, the radial menu, Start and the Command Palette.", "Atajos: la pestaña siguiente y la anterior (al principio Ctrl+Win+Av Pág y Re Pág) y sacar la ventana del frente de su grupo; cámbialos en la página Atajos de HDE. También son comandos para los docks, el menú radial, el Inicio y la Command Palette."),
+    ("GroupsLimitsHint", "Not grouped: windows of programs run as administrator, dialogs, tool windows and windows that stay on top. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there.", "No se agrupan: ventanas de programas ejecutados como administrador, cuadros de diálogo, ventanas de herramientas y ventanas siempre encima. Los programas que dibujan su propia barra de título (navegadores, Office, muchas aplicaciones modernas) se pueden agrupar, pero las pestañas en la barra de título pueden tapar parte de lo que dibujan ahí."),
+    ("GroupsRulesHeading", "Rules", "Reglas"),
+    ("GroupsRulesHint", "A program's new windows grouped by themselves: with the program's other windows, or into a group of a name you choose (made when its second window appears).", "Las ventanas nuevas de un programa se agrupan solas: con las demás ventanas del programa, o en un grupo con el nombre que elijas (se crea cuando aparece su segunda ventana)."),
+    ("GroupsRuleProgram", "Program (notepad.exe)", "Programa (notepad.exe)"),
+    ("GroupsRuleGroup", "Group name", "Nombre del grupo"),
+    ("GroupsRuleTogether", "With its other windows", "Con sus otras ventanas"),
+    ("GroupsRuleInto", "Into the group named", "En el grupo llamado"),
+    ("GroupsRuleTogetherShown", "with its other windows", "con sus otras ventanas"),
+    ("GroupsRuleIntoShown", "into “{0}”", "en «{0}»"),
+    ("GroupsRuleAdd", "Add rule", "Añadir regla"),
+    ("GroupsRemove", "Remove", "Quitar"),
+    ("GroupsNone", "None", "Ninguna"),
+    ("GroupsDelayLabel", "Wait before grouping a new window", "Esperar antes de agrupar una ventana nueva"),
+    ("GroupsDelayHint", "Some programs move or resize their new windows just after showing them.", "Algunos programas mueven o cambian de tamaño sus ventanas nuevas justo después de mostrarlas."),
+    ("GroupsNeverHeading", "Never grouped", "Nunca agrupados"),
+    ("GroupsNeverHint", "Programs whose windows are never grouped, by dragging or by a rule.", "Programas cuyas ventanas nunca se agrupan, ni arrastrando ni por una regla."),
+    ("GroupsNeverAdd", "Add", "Añadir"),
+    ("GroupsSavedHeading", "Saved groups", "Grupos guardados"),
+    ("GroupsSavedHint", "Save a group from its tabs' menu: it's remembered by its programs, and opening it starts each of them and groups their windows as they appear. Groups open when HDE closes are grouped again when it starts, if their windows are still there.", "Guarda un grupo desde el menú de sus pestañas: se recuerda por sus programas, y al abrirlo se inicia cada uno y sus ventanas se agrupan según aparecen. Los grupos abiertos cuando HDE se cierra se vuelven a agrupar al iniciarse, si sus ventanas siguen ahí."),
+    ("GroupsSavedNone", "No saved groups", "No hay grupos guardados"),
+    ("GroupsSavedOpen", "Open", "Abrir"),
+    ("GroupsCloseTab", "Close", "Cerrar"),
+    ("GroupsCloseNamed", "Close {0}", "Cerrar {0}"),
+    ("GroupsUngroupTab", "Take out of the group", "Sacar del grupo"),
+    ("GroupsCloseOthers", "Close the other tabs", "Cerrar las otras pestañas"),
+    ("GroupsUngroupAll", "Ungroup all", "Desagrupar todo"),
+    ("GroupsRename", "Rename the group…", "Cambiar el nombre del grupo…"),
+    ("GroupsRenameTitle", "Rename the group", "Cambiar el nombre del grupo"),
+    ("GroupsRenameMessage", "The group's name (shown in the docks; empty for none):", "El nombre del grupo (se muestra en los docks; vacío para ninguno):"),
+    ("GroupsSave", "Save the group…", "Guardar el grupo…"),
+    ("GroupsSaveTitle", "Save the group", "Guardar el grupo"),
+    ("GroupsSaveMessage", "Remembered by its programs, to open again together. Name:", "Se recuerda por sus programas, para abrirlo de nuevo junto. Nombre:"),
+    ("GroupsDefaultName", "Group", "Grupo"),
+    ("GroupsNever", "Never group {0}", "No agrupar nunca {0}"),
+    ("GroupsNeverThis", "Never group this program", "No agrupar nunca este programa"),
+    ("GroupsNextCommand", "Next tab of the window group", "Pestaña siguiente del grupo de ventanas"),
+    ("GroupsPreviousCommand", "Previous tab of the window group", "Pestaña anterior del grupo de ventanas"),
+    ("GroupsUngroupCommand", "Take the window out of its group", "Sacar la ventana de su grupo"),
+    ("GroupsOpenCommand", "Open a saved window group", "Abrir un grupo de ventanas guardado"),
+]
+
 
 def write(path, col, table):
     keys = [s[0] for s in table]
@@ -1358,7 +1413,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")
