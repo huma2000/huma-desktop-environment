@@ -9,7 +9,7 @@ internal static class Win
 {
     public const long WS_CAPTION = 0x00C00000, WS_THICKFRAME = 0x00040000, WS_CHILD = 0x40000000;
     public const long WS_EX_TOOLWINDOW = 0x80, WS_EX_TOPMOST = 0x8, WS_EX_NOACTIVATE = 0x08000000, WS_EX_TRANSPARENT = 0x20, WS_EX_LAYERED = 0x80000;
-    public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40, SWP_NOOWNERZORDER = 0x200;
+    public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40, SWP_NOOWNERZORDER = 0x200, SWP_ASYNCWINDOWPOS = 0x4000;
     public const int SW_SHOWNOACTIVATE = 4, SW_MAXIMIZE = 3, SW_SHOWMINNOACTIVE = 7, SW_RESTORE = 9;
 
     /// <summary>Not programs' windows, or not ones to group.</summary>
@@ -36,14 +36,42 @@ internal static class Win
         if (Cloaked(hwnd) || SkippedClasses.Contains(ClassOf(hwnd))) return false;
         var title = TitleOf(hwnd);
         if (title.Length == 0 || (OnlyTitles is { Length: > 0 } only && !title.StartsWith(only, StringComparison.Ordinal))) return false;
-        var frame = Frame(hwnd);
-        var dpi = Math.Max(96, GetDpiForWindow(hwnd));
-        if (frame.Right - frame.Left < 160 * dpi / 96 || frame.Bottom - frame.Top < 100 * dpi / 96) return false;
+        if (!IsIconic(hwnd)) // a minimized window's size says nothing
+        {
+            var frame = Frame(hwnd);
+            var dpi = Math.Max(96, GetDpiForWindow(hwnd));
+            if (frame.Right - frame.Left < 160 * dpi / 96 || frame.Bottom - frame.Top < 100 * dpi / 96) return false;
+        }
         return !Elevated(pid);
+    }
+
+    /// <summary>
+    /// Could be a program's main window, from what costs nothing to ask (no process opened): for
+    /// sorting out the many windows shown every moment (menus, tooltips) before <see cref="Groupable"/>.
+    /// </summary>
+    public static bool MaybeMain(IntPtr hwnd)
+    {
+        if (!IsWindowVisible(hwnd) || GetAncestor(hwnd, 2 /* GA_ROOT */) != hwnd || GetWindow(hwnd, 4 /* GW_OWNER */) != IntPtr.Zero) return false;
+        var style = GetWindowLongPtr(hwnd, -16).ToInt64();
+        var ex = GetWindowLongPtr(hwnd, -20).ToInt64();
+        return (style & WS_CHILD) == 0 && (style & (WS_CAPTION | WS_THICKFRAME)) != 0 && (ex & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) == 0;
     }
 
     /// <summary>The process runs as administrator (or HDE can't tell): its windows can't be moved from here.</summary>
     public static bool Elevated(uint pid)
+    {
+        lock (ElevatedKnown)
+        {
+            if (ElevatedKnown.TryGetValue(pid, out var known)) return known;
+            if (ElevatedKnown.Count > 256) ElevatedKnown.Clear(); // process ids are used again in time
+            return ElevatedKnown[pid] = AskElevated(pid);
+        }
+    }
+
+    /// <summary>What <see cref="Elevated"/> found, by process (asked once: it opens the process and its token).</summary>
+    private static readonly Dictionary<uint, bool> ElevatedKnown = new();
+
+    private static bool AskElevated(uint pid)
     {
         var process = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
         if (process == IntPtr.Zero) return true;
@@ -150,8 +178,9 @@ internal static class Win
     public static void Cover(IntPtr hwnd, Rect target, IntPtr after)
     {
         var to = GroupLogic.Cover(target.Tuple, WindowRect(hwnd).Tuple, Frame(hwnd).Tuple);
+        // Asynchronous: a program that's busy (or hung) never holds HDE up.
         SetWindowPos(hwnd, after, to.Left, to.Top, to.Width, to.Height,
-            SWP_NOACTIVATE | SWP_NOOWNERZORDER | (after == IntPtr.Zero ? SWP_NOZORDER : 0));
+            SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS | (after == IntPtr.Zero ? SWP_NOZORDER : 0));
     }
 
     /// <summary>Starts moving the window with the mouse, as if its title bar were held (the button is down).</summary>

@@ -13,6 +13,7 @@ namespace Groups.Views;
 internal sealed class DropHint : Window
 {
     private bool _closing;
+    private Win.Rect _shownAt;
 
     public DropHint()
     {
@@ -39,7 +40,8 @@ internal sealed class DropHint : Window
 
     public void ShowAt(Win.Rect band)
     {
-        if (_closing) return;
+        if (_closing || (IsVisible && band.SameAs(_shownAt))) return;
+        _shownAt = band;
         if (!IsVisible) Show();
         Win.SetWindowPos(Handle, new IntPtr(-1) /* HWND_TOPMOST */, band.Left, band.Top, band.Width, band.Height, Win.SWP_NOACTIVATE | Win.SWP_SHOWWINDOW);
     }

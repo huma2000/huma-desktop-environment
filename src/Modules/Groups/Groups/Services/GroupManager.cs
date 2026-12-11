@@ -44,8 +44,15 @@ internal sealed class GroupManager : IDisposable
 
     // Rules and saved groups being opened.
     private readonly Dictionary<string, IntPtr> _waiting = new(StringComparer.CurrentCultureIgnoreCase);
-    private readonly Dictionary<string, (string Group, DateTime Until)> _opening = new(StringComparer.OrdinalIgnoreCase);
-    private bool _saveSoon;
+    /// <summary>Programs of saved groups being opened: the group, until when, and how many of its windows are still to come.</summary>
+    private readonly Dictionary<string, (string Group, DateTime Until, int Left)> _opening = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _shownTimer;
+    private readonly Dictionary<IntPtr, long> _shown = new();
+    private IntPtr _lastForeground;
+    private bool _dragWasZoomed;
+    private readonly Dictionary<IntPtr, bool> _dragGroupable = new();
+    private readonly Dictionary<WindowGroup, int> _retries = new();
 
     public GroupManager(GroupsStore store, Dispatcher ui)
     {
@@ -55,6 +62,15 @@ internal sealed class GroupManager : IDisposable
         _proc = OnEvent;
         _dragTimer = new DispatcherTimer(DispatcherPriority.Input, ui) { Interval = TimeSpan.FromMilliseconds(40) };
         _dragTimer.Tick += (_, _) => FollowDrag();
+        // Written a moment after the last change (switching tabs quickly writes once).
+        _saveTimer = new DispatcherTimer(DispatcherPriority.Background, ui) { Interval = TimeSpan.FromSeconds(2) };
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            SaveLive();
+        };
+        _shownTimer = new DispatcherTimer(DispatcherPriority.Background, ui) { Interval = TimeSpan.FromMilliseconds(100) };
+        _shownTimer.Tick += (_, _) => ConsiderShown();
     }
 
     public GroupsSettings Settings { get; private set; }
@@ -85,6 +101,9 @@ internal sealed class GroupManager : IDisposable
         WindowGroupInfo.Lookup = hwnd => _of.TryGetValue(hwnd, out var g)
             ? new WindowGroupView(g.Id.ToString("N"), g.Name, g.Members.ToList(), g.Front)
             : null;
+        HumaSearch.AddSource("groups", () => Settings.Saved.Select(s => new HumaFind(
+            "groups:" + s.Name, Loc.Format("GroupsFindOpen", s.Name),
+            string.Join(", ", s.Members.Select(m => Path.GetFileNameWithoutExtension(m.Program))), "", "groups", () => Open(s.Name))));
         Restore();
         FollowNewWindows();
     }
@@ -94,6 +113,9 @@ internal sealed class GroupManager : IDisposable
         if (!_started) return;
         _started = false;
         _dragTimer.Stop();
+        _saveTimer.Stop();
+        _shownTimer.Stop();
+        _shown.Clear();
         _hint?.CloseQuietly();
         _hint = null;
         SaveLive(); // grouped again if HDE starts again while the windows are there
@@ -112,6 +134,7 @@ internal sealed class GroupManager : IDisposable
         _of.Clear();
         WindowGroupInfo.Lookup = null;
         WindowGroupInfo.RaiseChanged();
+        HumaSearch.RemoveSource("groups");
     }
 
     /// <summary>The settings changed (on their page): saved, and the tabs and rules follow them.</summary>
@@ -199,7 +222,7 @@ internal sealed class GroupManager : IDisposable
         {
             var r = Win.WindowRect(hwnd);
             var step = (int)Math.Round(32 * Win.Scale(hwnd));
-            Win.SetWindowPos(hwnd, IntPtr.Zero, r.Left + step, r.Top + step, 0, 0, Win.SWP_NOSIZE | Win.SWP_NOACTIVATE | Win.SWP_NOZORDER | 0x4000 /* ASYNCWINDOWPOS */);
+            Win.SetWindowPos(hwnd, IntPtr.Zero, r.Left + step, r.Top + step, 0, 0, Win.SWP_NOSIZE | Win.SWP_NOACTIVATE | Win.SWP_NOZORDER | Win.SWP_ASYNCWINDOWPOS);
         }
         if (g.Members.Count < 2)
         {
@@ -223,6 +246,7 @@ internal sealed class GroupManager : IDisposable
         g.Strip?.CloseQuietly();
         g.Strip = null;
         _groups.Remove(g);
+        _retries.Remove(g);
         GroupsChanged();
     }
 
@@ -326,15 +350,18 @@ internal sealed class GroupManager : IDisposable
         var until = DateTime.UtcNow + OpeningTime;
         foreach (var m in saved.Members)
         {
-            _opening[m.Program] = (saved.Name, until);
             try
             {
-                using var _ = Process.Start(new ProcessStartInfo(m.Program) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(m.Program) ?? "" });
+                // As Windows names the program of a window (to know its window when it shows).
+                var program = Path.GetFullPath(Environment.ExpandEnvironmentVariables(m.Program));
+                using var _ = Process.Start(new ProcessStartInfo(program) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(program) ?? "" });
+                // A program in the group twice (two of its windows) has two windows to wait for.
+                var left = _opening.TryGetValue(program, out var already) && already.Group == saved.Name ? already.Left + 1 : 1;
+                _opening[program] = (saved.Name, until, left);
             }
             catch (Exception ex)
             {
                 Log.Error("A program of a saved window group couldn't be started", ex);
-                _opening.Remove(m.Program);
             }
         }
         FollowNewWindows();
@@ -360,17 +387,27 @@ internal sealed class GroupManager : IDisposable
         }
     }
 
+    /// <summary>
+    /// A window was shown (any window: menus and tooltips too, so the check here is cheap). One that
+    /// could be a program's main window waits the delay, then <see cref="Consider"/> decides.
+    /// </summary>
     private void Shown(IntPtr hwnd)
     {
-        if (_of.ContainsKey(hwnd)) return;
-        var timer = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromMilliseconds(Math.Max(1, Settings.JoinDelayMilliseconds)) };
-        timer.Tick += (_, _) =>
+        if (_of.ContainsKey(hwnd) || !Win.MaybeMain(hwnd)) return;
+        _shown[hwnd] = Environment.TickCount64 + Settings.JoinDelayMilliseconds;
+        if (!_shownTimer.IsEnabled) _shownTimer.Start();
+    }
+
+    private void ConsiderShown()
+    {
+        var now = Environment.TickCount64;
+        foreach (var (hwnd, due) in _shown.Where(s => s.Value <= now).ToList())
         {
-            timer.Stop();
+            _shown.Remove(hwnd);
             try { Consider(hwnd); }
             catch (Exception ex) { Log.Error("A new window couldn't be grouped by its rule", ex); }
-        };
-        timer.Start();
+        }
+        if (_shown.Count == 0) _shownTimer.Stop();
     }
 
     /// <summary>A new window, grouped if a rule or an opening saved group says so.</summary>
@@ -384,7 +421,8 @@ internal sealed class GroupManager : IDisposable
         {
             // The program's window: joined (or the first, waiting for the next); its later windows are its own.
             JoinNamed(hwnd, opening.Group);
-            _opening.Remove(program);
+            if (opening.Left > 1) _opening[program] = opening with { Left = opening.Left - 1 };
+            else _opening.Remove(program);
             FollowNewWindows();
             return;
         }
@@ -401,7 +439,14 @@ internal sealed class GroupManager : IDisposable
             JoinGroup(hwnd, same, same.Members.Count);
             return;
         }
-        var other = Win.TopLevel().FirstOrDefault(w => w != hwnd && !_of.ContainsKey(w) && Win.Groupable(w) && string.Equals(Win.ExeOf(w), exe, StringComparison.OrdinalIgnoreCase));
+        var exes = new Dictionary<int, string?>();
+        string? ExeOfProcess(IntPtr w)
+        {
+            var pid = Win.ProcessOf(w);
+            return exes.TryGetValue(pid, out var known) ? known : exes[pid] = Win.ExeOf(w);
+        }
+        var other = Win.TopLevel().FirstOrDefault(w => w != hwnd && !_of.ContainsKey(w) && Win.MaybeMain(w)
+            && string.Equals(ExeOfProcess(w), exe, StringComparison.OrdinalIgnoreCase) && Win.Groupable(w));
         if (other != IntPtr.Zero) Join(hwnd, other);
     }
 
@@ -433,8 +478,14 @@ internal sealed class GroupManager : IDisposable
             switch (type)
             {
                 case EVENT_SYSTEM_FOREGROUND:
-                    foreach (var g in _groups) g.Strip?.Refresh(); // which strip belongs to the window in front
-                    if (_of.TryGetValue(hwnd, out var fg) && fg.Front != hwnd && !Quiet(fg)) SwitchTo(fg, hwnd, activate: false);
+                    // Only the strips whose window was or is in front look different.
+                    if (_of.TryGetValue(_lastForeground, out var was)) was.Strip?.Refresh();
+                    _lastForeground = hwnd;
+                    if (_of.TryGetValue(hwnd, out var fg))
+                    {
+                        if (fg.Front != hwnd && !Quiet(fg)) SwitchTo(fg, hwnd, activate: false);
+                        else if (fg != was) fg.Strip?.Refresh();
+                    }
                     break;
                 case EVENT_SYSTEM_MOVESIZESTART:
                     MoveStarted(hwnd);
@@ -470,8 +521,7 @@ internal sealed class GroupManager : IDisposable
                     }, DispatcherPriority.ApplicationIdle);
                     break;
                 case EVENT_OBJECT_NAMECHANGE when _of.TryGetValue(hwnd, out var ng):
-                    ng.Strip?.Refresh();
-                    GroupsChanged();
+                    ng.Strip?.Refresh(); // the docks read titles themselves; nothing to save
                     break;
                 case EVENT_OBJECT_LOCATIONCHANGE when _of.TryGetValue(hwnd, out var lg) && lg.Front == hwnd:
                     lg.Strip?.Place();
@@ -532,7 +582,14 @@ internal sealed class GroupManager : IDisposable
                 }
                 Win.Cover(m, frame, front);
             }
-            if (again) SyncSoon(g, 200);
+            // A window that won't come out of maximized (or minimized) is tried a few times, not for ever.
+            var tries = again ? _retries.GetValueOrDefault(g) + 1 : 0;
+            if (tries is > 0 and <= 5)
+            {
+                _retries[g] = tries;
+                SyncSoon(g, 200);
+            }
+            else _retries.Remove(g);
         }
         g.Strip?.Place();
     }
@@ -550,6 +607,8 @@ internal sealed class GroupManager : IDisposable
         if (!Settings.GroupByDragging || !Win.Groupable(hwnd) || GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never)) return;
         _dragged = hwnd;
         _dragStart = Win.Frame(hwnd);
+        _dragWasZoomed = Win.IsZoomed(hwnd);
+        _dragGroupable.Clear();
         _target = null;
         _dragTimer.Start();
     }
@@ -588,6 +647,12 @@ internal sealed class GroupManager : IDisposable
             return;
         }
         var now = Win.Frame(_dragged);
+        if (_dragWasZoomed && !Win.IsZoomed(_dragged))
+        {
+            // A maximized window dragged by its title bar comes out of maximized first: its new size is the one it's moved at.
+            _dragWasZoomed = false;
+            _dragStart = now;
+        }
         if (Math.Abs(now.Width - _dragStart.Width) > 2 || Math.Abs(now.Height - _dragStart.Height) > 2)
         {
             // Resized, not moved: nothing to group.
@@ -624,11 +689,18 @@ internal sealed class GroupManager : IDisposable
             if (!frame.Contains(x, y) || Win.Cloaked(top)) continue;
             // The first window under the pointer decides: what's behind it can't be seen.
             var grouped = _of.TryGetValue(top, out var g) && g.Front == top;
-            if (!grouped && (!Win.Groupable(top) || GroupLogic.IsNever(Win.ExeOf(top), Settings.Never))) return null;
+            if (!grouped && !GroupableTarget(top)) return null;
             var band = new Win.Rect(frame.Left, frame.Top, frame.Right, Math.Min(frame.Bottom, frame.Top + Win.CaptionHeight(top)));
             return band.Contains(x, y) ? (top, band) : null;
         }
         return null;
+    }
+
+    /// <summary>Whether a window may be dropped on, asked once per drag (the pointer passes over the same windows again and again).</summary>
+    private bool GroupableTarget(IntPtr hwnd)
+    {
+        if (_dragGroupable.TryGetValue(hwnd, out var known)) return known;
+        return _dragGroupable[hwnd] = Win.Groupable(hwnd) && !GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never);
     }
 
     // ------------------------------------------------------------ the programs followed closely
@@ -668,6 +740,16 @@ internal sealed class GroupManager : IDisposable
 
     // ------------------------------------------------------------ strips and saving
 
+    /// <summary>A group's strip was destroyed with the window that owned it: made again for the window in front now.</summary>
+    public void StripLost(WindowGroup g)
+    {
+        g.Strip = null;
+        _ui.BeginInvoke(() =>
+        {
+            if (_started && _groups.Contains(g) && g.Strip is null) Show(g);
+        }, DispatcherPriority.Background);
+    }
+
     private void Show(WindowGroup g)
     {
         try
@@ -687,13 +769,8 @@ internal sealed class GroupManager : IDisposable
     {
         Changed?.Invoke();
         WindowGroupInfo.RaiseChanged();
-        if (_saveSoon) return;
-        _saveSoon = true;
-        _ui.BeginInvoke(() =>
-        {
-            _saveSoon = false;
-            SaveLive();
-        }, DispatcherPriority.ApplicationIdle);
+        _saveTimer.Stop();
+        _saveTimer.Start();
     }
 
     /// <summary>The groups as they are now, written down (grouped again after a restart, even an unexpected one).</summary>

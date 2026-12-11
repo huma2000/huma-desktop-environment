@@ -56,4 +56,6 @@
   <data name="GroupsPreviousCommand" xml:space="preserve"><value>Pestaña anterior del grupo de ventanas</value></data>
   <data name="GroupsUngroupCommand" xml:space="preserve"><value>Sacar la ventana de su grupo</value></data>
   <data name="GroupsOpenCommand" xml:space="preserve"><value>Abrir un grupo de ventanas guardado</value></data>
+  <data name="GroupsFindOpen" xml:space="preserve"><value>Abrir el grupo de ventanas {0}</value></data>
+  <data name="HumaFindKindGroups" xml:space="preserve"><value>Grupo de ventanas</value></data>
 </root>

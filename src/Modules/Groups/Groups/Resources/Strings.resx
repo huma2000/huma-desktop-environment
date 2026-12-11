@@ -56,4 +56,6 @@
   <data name="GroupsPreviousCommand" xml:space="preserve"><value>Previous tab of the window group</value></data>
   <data name="GroupsUngroupCommand" xml:space="preserve"><value>Take the window out of its group</value></data>
   <data name="GroupsOpenCommand" xml:space="preserve"><value>Open a saved window group</value></data>
+  <data name="GroupsFindOpen" xml:space="preserve"><value>Open the window group {0}</value></data>
+  <data name="HumaFindKindGroups" xml:space="preserve"><value>Window group</value></data>
 </root>

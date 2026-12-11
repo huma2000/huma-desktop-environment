@@ -107,6 +107,6 @@ public static class HumaSearch
     public static readonly IReadOnlyDictionary<string, string> KindGlyphs = new Dictionary<string, string>
     {
         ["command"] = "", ["settings"] = "", ["desktop"] = "", ["dock"] = "",
-        ["widget"] = "", ["radial"] = "", ["page"] = "",
+        ["widget"] = "", ["radial"] = "", ["page"] = "", ["groups"] = "\uE8A9",
     };
 }

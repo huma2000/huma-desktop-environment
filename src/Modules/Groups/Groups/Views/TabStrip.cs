@@ -45,7 +45,14 @@ internal sealed class TabStrip : Window
         Content = _row;
         AutomationProperties.SetName(this, Loc.Get("GroupsTabsName"));
         SourceInitialized += (_, _) => Win.MakeTool(Handle);
-        Closed += (_, _) => _closing = true;
+        Closed += (_, _) =>
+        {
+            // Windows destroys a window's owned windows with it: the window in front closed, the
+            // group (if two are left) needs its strip made again.
+            var lost = !_closing;
+            _closing = true;
+            if (lost) _manager.StripLost(_group);
+        };
         Theme.Changed += OnTheme;
         Closed += (_, _) => Theme.Changed -= OnTheme;
         new WindowInteropHelper(this).EnsureHandle();
@@ -193,6 +200,8 @@ internal sealed class TabStrip : Window
         private bool _front;
         private Point? _down;
         private bool _dragging;
+        /// <summary>The window whose tab is being dragged: as tabs move, this element may show another one.</summary>
+        private IntPtr _dragged;
 
         public Tab(TabStrip strip)
         {
@@ -249,6 +258,7 @@ internal sealed class TabStrip : Window
             if (e.Handled) return;
             _down = e.GetPosition(_strip);
             _dragging = false;
+            _dragged = _hwnd;
             CaptureMouse();
             e.Handled = true;
         }
@@ -268,13 +278,13 @@ internal sealed class TabStrip : Window
                 _down = null;
                 _dragging = false;
                 ReleaseMouseCapture();
-                var hwnd = _hwnd;
+                var hwnd = _dragged;
                 _strip._manager.Remove(hwnd, aside: false);
                 Win.StartMove(hwnd);
                 return;
             }
             var members = _strip._group.Members;
-            var from = members.IndexOf(_hwnd);
+            var from = members.IndexOf(_dragged);
             var to = GroupLogic.TabAt(at.X, _strip._tabWidth, members.Count);
             if (from >= 0 && to >= 0 && from != to) _strip._manager.MoveTab(_strip._group, from, to);
         }

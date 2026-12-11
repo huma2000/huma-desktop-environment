@@ -1400,6 +1400,8 @@ GROUPS = [
     ("GroupsPreviousCommand", "Previous tab of the window group", "Pestaña anterior del grupo de ventanas"),
     ("GroupsUngroupCommand", "Take the window out of its group", "Sacar la ventana de su grupo"),
     ("GroupsOpenCommand", "Open a saved window group", "Abrir un grupo de ventanas guardado"),
+    ("GroupsFindOpen", "Open the window group {0}", "Abrir el grupo de ventanas {0}"),
+    ("HumaFindKindGroups", "Window group", "Grupo de ventanas"),
 ]
 
 
