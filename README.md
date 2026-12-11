@@ -145,6 +145,7 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | Feature | How to use it |
 |---|---|
 | **Opening it** | The **Windows key** on its own (Win+key shortcuts still reach Windows; Settings → *Start* gives the key back to Windows' Start), a dock's **start button** (it opens beside the button, on any screen edge), or a **shortcut** of your own (Settings → *Start* → *Shortcut*). Esc, a click elsewhere or the same key or button closes it. |
+| **Win+X** | HDE's own Win+X menu: Windows' entries (installed apps, power options, Event Viewer, System, Device Manager, network connections, disk and computer management, Terminal and Terminal as administrator, Task Manager, Settings, File Explorer, Search, Run, shut down or sign out, Desktop) with the same letters, drawn as HDE's menus are. Win+X opens it, and so does a right-click on a dock's start button (Shift+right-click: the button's own menu). Settings → *Start* gives Win+X back to Windows. |
 | **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
 | **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
@@ -415,7 +416,8 @@ src/Modules/Start/Start/     the Start module: HDE's Start menu, a library Huma.
   Models/StartSettings.cs    order, view, keys, size, the user's order and new apps (start.json)
   Services/StartMenu.cs      opening and closing it: the command, the Windows key, the shortcut
   Services/StartList.cs      headings, the user's order, new apps, search ranking (no interface)
-  Services/LoneWinKey.cs     the Windows key pressed on its own, without Windows' Start opening
+  Services/LoneWinKey.cs     the Windows key pressed on its own, without Windows' Start opening; Win+X
+  Services/QuickLinks.cs     the Win+X menu's entries (Views/QuickLinkMenu.cs draws it)
   Services/FileSearch.cs     files from Windows Search's index
   Services/Power.cs          lock, sign out, switch user, sleep, hibernate, restart, shut down
   Services/Account.cs        the user's name and account picture

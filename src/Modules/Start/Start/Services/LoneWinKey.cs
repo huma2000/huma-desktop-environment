@@ -7,8 +7,9 @@ namespace Start.Services;
 /// The Windows key pressed and let go on its own, for HUMA's Start. Windows opens its own Start
 /// when the key goes up with nothing pressed meanwhile; just before that, this sends a key that
 /// does nothing (as the docks' taskbar shortcuts do), so Windows takes it for a shortcut and
-/// doesn't. Win+key shortcuts aren't touched: any other key pressed while Windows' is down makes
-/// it a shortcut, which goes on to Windows as always. No key is kept or written anywhere.
+/// doesn't. Win+key shortcuts aren't touched (any other key pressed while Windows' is down makes
+/// it a shortcut, which goes on to Windows as always), except Win+X while HUMA's Win+X menu is on:
+/// that one is kept from Windows and opens HUMA's. No key is kept or written anywhere.
 /// <para>
 /// A low-level keyboard hook on its own thread, so a busy HUMA never slows the keyboard down; the
 /// press is handed to the UI thread. Windows doesn't show it keys typed into programs run as
@@ -60,18 +61,31 @@ internal sealed class LoneWinKey : IDisposable
         _hook = IntPtr.Zero;
     }
 
+    /// <summary>The Windows key alone opens HUMA's Start (otherwise it's left to Windows).</summary>
+    public volatile bool Lone = true;
+
+    /// <summary>Win+X opens HUMA's Win+X menu (otherwise Windows' own).</summary>
+    public volatile bool WinX;
+
+    /// <summary>On the UI thread: Win+X pressed.</summary>
+    public Action? WinXPressed { get; init; }
+
+    /// <summary>X went down with Win: its release is kept from Windows too.</summary>
+    private bool _xCaught;
+
     private IntPtr OnKey(int code, IntPtr message, IntPtr data)
     {
         if (code >= 0)
         {
             var vk = (uint)Marshal.ReadInt32(data);
             var msg = (int)message;
-            if (vk != VK_DUMMY) Follow(vk, msg is WM_KEYDOWN or WM_SYSKEYDOWN, msg is WM_KEYUP or WM_SYSKEYUP);
+            if (vk != VK_DUMMY && Follow(vk, msg is WM_KEYDOWN or WM_SYSKEYDOWN, msg is WM_KEYUP or WM_SYSKEYUP)) return 1;
         }
         return CallNextHookEx(IntPtr.Zero, code, message, data);
     }
 
-    private void Follow(uint vk, bool down, bool up)
+    /// <summary>True: the key is kept from everyone else (Win+X, when HUMA's menu takes it).</summary>
+    private bool Follow(uint vk, bool down, bool up)
     {
         var win = vk is VK_LWIN or VK_RWIN;
         if (down)
@@ -80,15 +94,34 @@ internal sealed class LoneWinKey : IDisposable
             {
                 // Held down, the key repeats: still alone. The other Windows key while one is down: not alone.
                 if (!_alone && !OtherWinDown(vk)) _alone = true;
+                return false;
             }
-            else _alone = false; // a shortcut (Win+E…) or a key on its own
-            return;
+            _alone = false; // a shortcut (Win+E…) or a key on its own
+            if (vk != 'X' || !WinX || WinXPressed is null || !WinDown() || Down(VK_CONTROL) || Down(VK_MENU) || Down(VK_SHIFT)) return false;
+            if (_xCaught) return true; // held down, repeating: once is enough
+            _xCaught = true;
+            Dummy(); // Windows takes the Win key's release for a shortcut's, not for "open Start"
+            _ui.BeginInvoke(WinXPressed);
+            return true;
         }
-        if (!up || !win || !_alone) return;
+        if (up && vk == 'X' && _xCaught)
+        {
+            _xCaught = false;
+            return true;
+        }
+        if (!up || !win || !_alone) return false;
         _alone = false;
+        if (!Lone) return false;
         Dummy(); // before the key's release goes on: Windows takes it for a shortcut
         _ui.BeginInvoke(_pressed);
+        return false;
     }
+
+    private const int VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
+
+    private static bool Down(int vk) => (GetAsyncKeyState((uint)vk) & 0x8000) != 0;
+
+    private static bool WinDown() => Down(VK_LWIN) || Down(VK_RWIN);
 
     private static bool OtherWinDown(uint vk) => (GetAsyncKeyState(vk == VK_LWIN ? (uint)VK_RWIN : VK_LWIN) & 0x8000) != 0;
 

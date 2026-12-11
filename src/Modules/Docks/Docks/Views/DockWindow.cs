@@ -741,6 +741,12 @@ internal sealed class DockWindow : Window
         view.MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
+            // The start button: HUMA's Win+X menu, as a right-click on Windows' Start opens Windows' (Shift: the item's own menu).
+            if (item.Kind == DockItemKind.Start && Modifiers() != ClickWith.Shift && HumaActions.Offers(DockManager.QuickLinksCommand) && ScreenRect(view) is { } start)
+            {
+                HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = DockManager.QuickLinksCommand }, new ActionOrigin(start, Side));
+                return;
+            }
             OpenMenu(Modifiers() == ClickWith.Shift && _pinnedRunning.TryGetValue(item, out var running)
                 ? WindowsMenu(running) : ItemMenu(item));
         };

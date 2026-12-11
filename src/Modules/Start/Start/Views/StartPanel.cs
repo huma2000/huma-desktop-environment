@@ -30,6 +30,8 @@ internal sealed class StartPanel : ScrollViewer
 
         Check("StartWindowsKey", s.WindowsKey, on => s.WindowsKey = on);
         Hint("StartWindowsKeyHint");
+        Check("StartWinXMenu", s.WinXMenu, on => s.WinXMenu = on);
+        Hint("StartWinXMenuHint");
         _panel.Children.Add(Row("StartHotkeyLabel", HotkeyBox()));
         _panel.Children.Add(_hotkeyNote);
         ShowHotkeyNote();

@@ -32,7 +32,10 @@ internal sealed class StartMenu : IDisposable
         _store = store;
         _ui = ui;
         Settings = store.Load();
+        _quickLinks = new QuickLinkMenu(this);
     }
+
+    private readonly QuickLinkMenu _quickLinks;
 
     public StartSettings Settings { get; }
 
@@ -91,21 +94,42 @@ internal sealed class StartMenu : IDisposable
         }
     }
 
-    /// <summary>The Windows key opens HUMA's Start while the setting says so; otherwise it's Windows' again.</summary>
+    /// <summary>
+    /// The Windows key opens HUMA's Start, and Win+X its Win+X menu, while the settings say so;
+    /// otherwise they're Windows' again (the hook goes when neither is wanted).
+    /// </summary>
     private void FollowKey()
     {
-        if (Settings.WindowsKey && _key is null)
+        var wanted = Settings.WindowsKey || Settings.WinXMenu;
+        if (wanted && _key is null)
             _key = new LoneWinKey(_ui, () =>
             {
                 LoneWinKey.AllowForeground();
                 Toggle(null);
-            });
-        else if (!Settings.WindowsKey && _key is not null)
+            })
+            {
+                WinXPressed = () =>
+                {
+                    LoneWinKey.AllowForeground();
+                    _quickLinks.Toggle(HumaActions.FindButton?.Invoke(Command));
+                },
+            };
+        else if (!wanted && _key is not null)
         {
             _key.Dispose();
             _key = null;
         }
+        if (_key is not null)
+        {
+            _key.Lone = Settings.WindowsKey;
+            _key.WinX = Settings.WinXMenu;
+        }
+        if (Settings.WinXMenu) HumaActions.Register(QuickLinksCommand, () => Loc.Get("StartQuickLinksCommand"), () => _quickLinks.Toggle(HumaActions.Origin));
+        else HumaActions.Unregister(QuickLinksCommand);
     }
+
+    /// <summary>Opens HUMA's Win+X menu: what a right-click on a dock's start button runs, while it's on.</summary>
+    public const string QuickLinksCommand = "start.quicklinks";
 
     /// <summary>Opens it (next to <paramref name="origin"/>, or a dock's start button if there's one), or closes it if it's open.</summary>
     public void Toggle(ActionOrigin? origin)
@@ -194,5 +218,6 @@ internal sealed class StartMenu : IDisposable
         _hotkey = null;
         _window?.Close();
         _window = null;
+        _quickLinks.Close();
     }
 }

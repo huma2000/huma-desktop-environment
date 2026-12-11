@@ -43,6 +43,9 @@ public sealed class StartSettings
     /// <summary>The Windows key pressed on its own opens HUMA's Start (otherwise Windows' own).</summary>
     public bool WindowsKey { get; set; } = true;
 
+    /// <summary>Win+X (and a right-click on a dock's start button) opens HUMA's Win+X menu (otherwise Windows' own).</summary>
+    public bool WinXMenu { get; set; } = true;
+
     /// <summary>A shortcut that opens it as well ("Ctrl+Alt+S"); null: none.</summary>
     public string? Hotkey { get; set; }
 

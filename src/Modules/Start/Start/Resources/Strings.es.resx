@@ -14,6 +14,29 @@
   <data name="StartPageTitle" xml:space="preserve"><value>Inicio</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HDE</value></data>
   <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en el Inicio de HDE</value></data>
+  <data name="StartQuickLinksCommand" xml:space="preserve"><value>Abrir el menú Win+X de HDE</value></data>
+  <data name="StartQlApps" xml:space="preserve"><value>A_plicaciones instaladas</value></data>
+  <data name="StartQlPower" xml:space="preserve"><value>_Opciones de energía</value></data>
+  <data name="StartQlEvents" xml:space="preserve"><value>_Visor de eventos</value></data>
+  <data name="StartQlSystem" xml:space="preserve"><value>_Sistema</value></data>
+  <data name="StartQlDevices" xml:space="preserve"><value>Administrador de _dispositivos</value></data>
+  <data name="StartQlNetwork" xml:space="preserve"><value>Cone_xiones de red</value></data>
+  <data name="StartQlDisks" xml:space="preserve"><value>Ad_ministración de discos</value></data>
+  <data name="StartQlComputer" xml:space="preserve"><value>Administración de e_quipos</value></data>
+  <data name="StartQlTerminal" xml:space="preserve"><value>Term_inal</value></data>
+  <data name="StartQlTerminalAdmin" xml:space="preserve"><value>Terminal (_administrador)</value></data>
+  <data name="StartQlTasks" xml:space="preserve"><value>Administrador de ta_reas</value></data>
+  <data name="StartQlSettings" xml:space="preserve"><value>Co_nfiguración</value></data>
+  <data name="StartQlFiles" xml:space="preserve"><value>_Explorador de archivos</value></data>
+  <data name="StartQlSearch" xml:space="preserve"><value>_Buscar</value></data>
+  <data name="StartQlRun" xml:space="preserve"><value>E_jecutar</value></data>
+  <data name="StartQlShutDownMenu" xml:space="preserve"><value>Apa_gar o cerrar sesión</value></data>
+  <data name="StartQlDesktop" xml:space="preserve"><value>Es_critorio</value></data>
+  <data name="StartQlSignOut" xml:space="preserve"><value>_Cerrar sesión</value></data>
+  <data name="StartQlSleep" xml:space="preserve"><value>_Suspender</value></data>
+  <data name="StartQlHibernate" xml:space="preserve"><value>_Hibernar</value></data>
+  <data name="StartQlShutDown" xml:space="preserve"><value>_Apagar</value></data>
+  <data name="StartQlRestart" xml:space="preserve"><value>_Reiniciar</value></data>
   <data name="StartSearchHint" xml:space="preserve"><value>Buscar aplicaciones, configuración y archivos</value></data>
   <data name="StartView" xml:space="preserve"><value>Vista</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>Cómo se muestran y ordenan las aplicaciones</value></data>
@@ -57,7 +80,9 @@
   <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HDE: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón.</value></data>
   <data name="StartOpenNow" xml:space="preserve"><value>Abrir el Inicio</value></data>
   <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HDE</value></data>
-  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) siempre llegan a Windows.</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) llegan a Windows, también Win+X salvo que el siguiente ajuste esté activado.</value></data>
+  <data name="StartWinXMenu" xml:space="preserve"><value>Win+X abre el menú Win+X de HDE</value></data>
+  <data name="StartWinXMenuHint" xml:space="preserve"><value>Las mismas entradas que el de Windows (aplicaciones instaladas, Administrador de dispositivos, Terminal, Administrador de tareas, apagar…), con el aspecto de los menús de HDE; también lo abre un clic derecho en el botón de inicio de un dock (Mayús+clic derecho: el menú del botón). Desactivado: el de Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Atajo de teclado</value></data>
   <data name="StartShortcutTitle" xml:space="preserve"><value>Abrir o cerrar Inicio</value></data>
   <data name="StartHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>

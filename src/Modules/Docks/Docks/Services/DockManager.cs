@@ -774,6 +774,9 @@ internal sealed class DockManager : IDisposable
     /// <summary>HUMA's Start menu's command (offered while its module is on).</summary>
     internal const string StartCommand = "start.Open";
 
+    /// <summary>HUMA's Win+X menu's command (offered while Start's module is on and its setting is).</summary>
+    internal const string QuickLinksCommand = "start.quicklinks";
+
     /// <summary>What the start button does: opens HUMA's Start if it's on, Windows' otherwise.</summary>
     public static HumaAction StartAction() => HumaActions.Offers(StartCommand)
         ? new() { Kind = HumaActionKind.Command, Target = StartCommand, Title = Loc.Get("DockStart") }

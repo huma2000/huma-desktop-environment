@@ -14,6 +14,29 @@
   <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Open HDE's Start</value></data>
   <data name="StartSearchCommand" xml:space="preserve"><value>Search in HDE's Start</value></data>
+  <data name="StartQuickLinksCommand" xml:space="preserve"><value>Open HDE's Win+X menu</value></data>
+  <data name="StartQlApps" xml:space="preserve"><value>Installed a_pps</value></data>
+  <data name="StartQlPower" xml:space="preserve"><value>P_ower Options</value></data>
+  <data name="StartQlEvents" xml:space="preserve"><value>E_vent Viewer</value></data>
+  <data name="StartQlSystem" xml:space="preserve"><value>S_ystem</value></data>
+  <data name="StartQlDevices" xml:space="preserve"><value>Device _Manager</value></data>
+  <data name="StartQlNetwork" xml:space="preserve"><value>Net_work Connections</value></data>
+  <data name="StartQlDisks" xml:space="preserve"><value>Dis_k Management</value></data>
+  <data name="StartQlComputer" xml:space="preserve"><value>Computer Mana_gement</value></data>
+  <data name="StartQlTerminal" xml:space="preserve"><value>Term_inal</value></data>
+  <data name="StartQlTerminalAdmin" xml:space="preserve"><value>Terminal (_Admin)</value></data>
+  <data name="StartQlTasks" xml:space="preserve"><value>_Task Manager</value></data>
+  <data name="StartQlSettings" xml:space="preserve"><value>Setti_ngs</value></data>
+  <data name="StartQlFiles" xml:space="preserve"><value>File _Explorer</value></data>
+  <data name="StartQlSearch" xml:space="preserve"><value>_Search</value></data>
+  <data name="StartQlRun" xml:space="preserve"><value>_Run</value></data>
+  <data name="StartQlShutDownMenu" xml:space="preserve"><value>Sh_ut down or sign out</value></data>
+  <data name="StartQlDesktop" xml:space="preserve"><value>_Desktop</value></data>
+  <data name="StartQlSignOut" xml:space="preserve"><value>S_ign out</value></data>
+  <data name="StartQlSleep" xml:space="preserve"><value>_Sleep</value></data>
+  <data name="StartQlHibernate" xml:space="preserve"><value>_Hibernate</value></data>
+  <data name="StartQlShutDown" xml:space="preserve"><value>Sh_ut down</value></data>
+  <data name="StartQlRestart" xml:space="preserve"><value>_Restart</value></data>
   <data name="StartSearchHint" xml:space="preserve"><value>Search apps, settings and files</value></data>
   <data name="StartView" xml:space="preserve"><value>View</value></data>
   <data name="StartViewTip" xml:space="preserve"><value>How the apps are shown and ordered</value></data>
@@ -57,7 +80,9 @@
   <data name="StartHint" xml:space="preserve"><value>HDE's own Start: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.</value></data>
   <data name="StartOpenNow" xml:space="preserve"><value>Open Start</value></data>
   <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens HDE's Start</value></data>
-  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) always reach Windows.</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) reach Windows, Win+X too unless the next setting is on.</value></data>
+  <data name="StartWinXMenu" xml:space="preserve"><value>Win+X opens HDE's Win+X menu</value></data>
+  <data name="StartWinXMenuHint" xml:space="preserve"><value>The same entries as Windows' (installed apps, Device Manager, Terminal, Task Manager, shutting down…), drawn as HDE's menus are; a right-click on a dock's start button opens it too (Shift+right-click: the button's own menu). Off: Windows' own.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
   <data name="StartShortcutTitle" xml:space="preserve"><value>Open or close Start</value></data>
   <data name="StartHotkeyNone" xml:space="preserve"><value>None</value></data>

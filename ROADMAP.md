@@ -875,10 +875,15 @@ and Flow Launcher: what they have that people would miss, most important first.
     once a day). Not yet live: the project is private with no GitHub releases, so GitHub answers
     404 (shown as "no releases are published yet"); a release must be published, and the repository
     public, before HDE can find one
-- [ ] **A Win+X menu of HDE's own** (Start11, StartAllBack and Open-Shell replace it): the same
+- [x] **A Win+X menu of HDE's own** (Start11, StartAllBack and Open-Shell replace it): the same
   entries (apps and features, power options, device manager, terminal, task manager, settings,
   file manager, shut down or sign out…), themed like HDE's menus, on Win+X and a right-click on
   the docks' start button. Needed if v0.32 decides for HDE as the shell; useful before that too
+  (Start's module: `QuickLinks.cs` and `QuickLinkMenu.cs`, Windows 11's entries in its order with
+  the same letters, Mobility Center left out; Win+X caught by Start's Windows-key hook only while
+  the setting is on; Shift+right-click keeps the start button's own menu)
+  - checked: unit tests (the entries, a letter of its own for each in English and Spanish, the
+    terminal found). Not yet live: Win+X and the right-click (they need the PC to myself)
 - [ ] **The radial menu with a pen, touch or a gamepad**, as Kando does: pen and touch open it
   with a press and hold (or the pen's barrel button) and choose by dragging towards a slice; a
   gamepad opens it with a chosen button and chooses with a stick (XInput), the trigger or A to
