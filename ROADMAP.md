@@ -378,6 +378,9 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    and the study below.
 7. **HDE's own desktop** (v0.31), so gardens no longer move Explorer's icons, and then a study of
    running **without Explorer at all** (v0.32).
+8. **What similar programs have** (v0.33, from a feature check against them): HDE's desktop by
+   keyboard and box selection first, then jump-list tasks, windows run as administrator, updates,
+   a Win+X menu, and the radial menu with a pen, touch or gamepad.
 
 ### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
 - [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
@@ -830,6 +833,37 @@ one, with a tab for each.
 - [ ] A decision, from what the study finds: a supported "HDE as shell" mode, or staying beside
   Explorer
 
+### v0.33: what similar programs have (from the feature check of 2026-12-11)
+HDE compared with Fences 6, Start11 v3, Groupy 2, Winstep Nexus, Open-Shell, StartAllBack, Kando
+and Flow Launcher: what they have that people would miss, most important first.
+- [ ] **HDE's own desktop by keyboard, and box selection** (Explorer's desktop has them; Fences
+  keeps them, as it uses the real icons): arrow keys and typing a name's first letters to move
+  the selection, Ctrl+A, Enter, Delete (to the Recycle Bin; Shift+Delete asks), F2 to rename,
+  Ctrl+C / X / V, Ctrl+Z, Shift+F10 / the menu key for Windows' menu; a rectangle dragged on empty
+  desktop selects the items it touches (Ctrl adds). The layer takes the keyboard only while one of
+  its items is selected, and gives it back on a click elsewhere. Also for screen readers: each
+  item named (UI Automation), the selection announced
+- [ ] **Jump-list tasks on docks**: what programs put in their taskbar menu besides recent and
+  frequent files (a browser's "New private window", a player's "Play/Pause", pinned items, custom
+  categories). Windows doesn't hand them to another program (v0.22); they may be read from the
+  files where Windows keeps each program's list
+  (`%APPDATA%\Microsoft\Windows\Recent\CustomDestinations\*.customDestinations-ms`, serialized
+  shell links, keyed by the program's AppUserModelID), and run as the shell links they are
+- [ ] **Windows run as administrator** in window groups and Haiku title tabs, as Groupy 2 does:
+  through `uiAccess` once HDE is signed (v1.0), or a small helper started as administrator only
+  when such a window is grouped (asked first, each time)
+- [ ] **Updates**: HDE checks for a new version (a release on GitHub, at most once a day, off with
+  a setting), says what's new, and installs it on request (the installer, then HDE started again,
+  settings kept). No data sent besides the request itself
+- [ ] **A Win+X menu of HDE's own** (Start11, StartAllBack and Open-Shell replace it): the same
+  entries (apps and features, power options, device manager, terminal, task manager, settings,
+  file manager, shut down or sign out…), themed like HDE's menus, on Win+X and a right-click on
+  the docks' start button. Needed if v0.32 decides for HDE as the shell; useful before that too
+- [ ] **The radial menu with a pen, touch or a gamepad**, as Kando does: pen and touch open it
+  with a press and hold (or the pen's barrel button) and choose by dragging towards a slice; a
+  gamepad opens it with a chosen button and chooses with a stick (XInput), the trigger or A to
+  select, B to go back
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
@@ -844,7 +878,8 @@ one, with a tab for each.
 ### Not planned
 - Fences for Business (central deployment, locked layouts, license management) and touch "flick"
   gestures
-- From other organizers: wallpapers, AI chat and taskbar themes (iTop Easy Desktop), a
+- From other organizers: a wallpaper gallery to download from (HDE's desktop has pages' own
+  wallpapers, v0.31, from your pictures), AI chat and taskbar themes (iTop Easy Desktop), a
   whole-disk index and timeline (Deskora), a drag basket summoned by shaking the mouse (Tokri), and
   password-locked boxes (they would need real file encryption to be honest about privacy)
 
