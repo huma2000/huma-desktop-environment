@@ -366,6 +366,7 @@ internal sealed class DockManager : IDisposable
             _tracker.Changed += OnWindowChanged;
             _tracker.Removed += OnWindowChanged;
             _tracker.ForegroundChanged += OnForegroundChanged;
+            WindowGroupInfo.Changed += RunningChanged; // a window group's windows are one button
             _running.Activated(_tracker.Foreground);
             RunningChanged(); // the windows open already
         }
@@ -1047,6 +1048,7 @@ internal sealed class DockManager : IDisposable
         DesktopPages.Deleted -= OnPageDeleted;
         _desktopsWatcher?.Dispose();
         _desktopsWatcher = null;
+        WindowGroupInfo.Changed -= RunningChanged;
         _tracker?.Dispose();
         _tracker = null;
         _reports?.Dispose();

@@ -547,6 +547,35 @@ public class RunningWindowsTests
     }
 
     [Fact]
+    public void A_window_group_is_one_button_whatever_its_apps_with_its_tab_in_front_first()
+    {
+        var apps = new RunningApps();
+        var a1 = Win(1, "A"); var b = Win(2, "B"); var c = Win(3, "C"); var a2 = Win(4, "A");
+        // Windows 2, 3 and 4 are grouped (tabs in that order), with 3 in front.
+        var view = new WindowGroupView("g1", "Work", new[] { (IntPtr)2, (IntPtr)3, (IntPtr)4 }, (IntPtr)3);
+        WindowGroupInfo.Lookup = h => h is 2 or 3 or 4 ? view : null;
+        try
+        {
+            var groups = apps.Groups(new[] { a1, b, c, a2 }, _ => true);
+            Assert.Equal(2, groups.Count);
+            Assert.Equal(new[] { a1 }, groups[0].Windows); // A's other window isn't in the group
+            Assert.Equal(WindowGroupInfo.KeyPrefix + "g1", groups[1].Group);
+            Assert.Equal(new[] { c, b, a2 }, groups[1].Windows);
+            Assert.Equal("Work", groups[1].WindowGroup?.Name);
+            // Not combining apps' windows still leaves a window group as one button.
+            Assert.Equal(2, RunningApps.Separate(groups).Count);
+            // A pinned app doesn't take a window out of its group.
+            var (pinned, rest) = RunningApps.Split(groups, new AppKey?[] { new(AppId: "B", Program: null) });
+            Assert.Null(pinned[0]);
+            Assert.Equal(2, rest.Count);
+        }
+        finally
+        {
+            WindowGroupInfo.Lookup = null;
+        }
+    }
+
+    [Fact]
     public void Not_combined_each_window_gets_its_own_button_in_the_same_order()
     {
         var apps = new RunningApps();

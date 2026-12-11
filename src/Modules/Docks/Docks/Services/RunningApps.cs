@@ -2,10 +2,11 @@ using Docks.Models;
 
 namespace Docks.Services;
 
-/// <summary>An app's open windows, as one button on a dock.</summary>
-/// <param name="Group">What its windows have in common: their app ID, or else their program.</param>
-/// <param name="Windows">Its windows, oldest first.</param>
-internal sealed record RunningGroup(string Group, IReadOnlyList<TrackedWindow> Windows)
+/// <summary>An app's open windows, as one button on a dock (or a window group's, whatever their apps).</summary>
+/// <param name="Group">What its windows have in common: their app ID, or else their program (or their window group).</param>
+/// <param name="Windows">Its windows, oldest first (a window group's: the one in front, then the others in their tabs' order).</param>
+/// <param name="WindowGroup">The window group they make; null for an app's windows.</param>
+internal sealed record RunningGroup(string Group, IReadOnlyList<TrackedWindow> Windows, WindowGroupView? WindowGroup = null)
 {
     public TrackedWindow First => Windows[0];
 }
@@ -50,15 +51,36 @@ internal sealed class RunningApps
         }
         foreach (var w in windows) if (!_opened.ContainsKey(w.Handle)) _opened[w.Handle] = ++_clock;
 
-        var groups = windows.Select(w => w.Group).ToHashSet();
+        // A window group's windows are one button, whatever their apps.
+        var inGroup = new Dictionary<IntPtr, WindowGroupView>();
+        foreach (var w in windows)
+            if (WindowGroupInfo.Of(w.Handle) is { } view) inGroup[w.Handle] = view;
+        string KeyOf(TrackedWindow w) => inGroup.TryGetValue(w.Handle, out var view) ? WindowGroupInfo.KeyPrefix + view.Key : w.Group;
+
+        var groups = windows.Select(KeyOf).ToHashSet();
         _order.RemoveAll(g => !groups.Contains(g));
         foreach (var w in windows.OrderBy(w => _opened[w.Handle]))
-            if (!_order.Contains(w.Group)) _order.Add(w.Group);
+            if (!_order.Contains(KeyOf(w))) _order.Add(KeyOf(w));
 
         return _order
-            .Select(g => new RunningGroup(g, windows.Where(w => w.Group == g && shows(w)).OrderBy(w => _opened[w.Handle]).ToList()))
+            .Select(g =>
+            {
+                var members = windows.Where(w => KeyOf(w) == g && shows(w));
+                if (!g.StartsWith(WindowGroupInfo.KeyPrefix, StringComparison.Ordinal))
+                    return new RunningGroup(g, members.OrderBy(w => _opened[w.Handle]).ToList());
+                var view = inGroup.Values.First(v => WindowGroupInfo.KeyPrefix + v.Key == g);
+                var ordered = members.OrderBy(w => w.Handle == view.Front ? -1 : Index(view.Members, w.Handle)).ToList();
+                return new RunningGroup(g, ordered, view);
+            })
             .Where(g => g.Windows.Count > 0)
             .ToList();
+    }
+
+    private static int Index(IReadOnlyList<IntPtr> list, IntPtr item)
+    {
+        for (var i = 0; i < list.Count; i++)
+            if (list[i] == item) return i;
+        return int.MaxValue;
     }
 
     /// <summary>
@@ -74,7 +96,7 @@ internal sealed class RunningApps
 
     /// <summary>Each window on a button of its own, in the same order (apps' windows not combined).</summary>
     public static IReadOnlyList<RunningGroup> Separate(IReadOnlyList<RunningGroup> groups) =>
-        groups.SelectMany(g => g.Windows.Count == 1 ? new[] { g }
+        groups.SelectMany(g => g.Windows.Count == 1 || g.WindowGroup is not null ? new[] { g }
             : g.Windows.Select(w => new RunningGroup($"{g.Group}#{w.Handle}", new[] { w }))).ToList();
 
     /// <summary>
@@ -89,7 +111,7 @@ internal sealed class RunningApps
         foreach (var key in pinned)
         {
             var windows = key is null ? new List<TrackedWindow>()
-                : groups.SelectMany(g => g.Windows).Where(w => !taken.Contains(w.Handle) && key.Matches(w)).ToList();
+                : groups.Where(g => g.WindowGroup is null).SelectMany(g => g.Windows).Where(w => !taken.Contains(w.Handle) && key.Matches(w)).ToList();
             foreach (var w in windows) taken.Add(w.Handle);
             mine.Add(windows.Count == 0 ? null : new RunningGroup(windows[0].Group, windows));
         }

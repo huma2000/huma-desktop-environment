@@ -160,4 +160,5 @@
   <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
   <data name="DockShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
   <data name="DockEmptyHint" xml:space="preserve"><value>Add a program or file, or drop them here</value></data>
+  <data name="DockWindowGroup" xml:space="preserve"><value>Window group</value></data>
 </root>

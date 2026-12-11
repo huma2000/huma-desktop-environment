@@ -82,6 +82,9 @@ internal sealed class GroupManager : IDisposable
             if (hook == IntPtr.Zero) Log.Error($"Window groups can't follow windows (events {from:X}-{to:X})");
             else _hooks.Add(hook);
         }
+        WindowGroupInfo.Lookup = hwnd => _of.TryGetValue(hwnd, out var g)
+            ? new WindowGroupView(g.Id.ToString("N"), g.Name, g.Members.ToList(), g.Front)
+            : null;
         Restore();
         FollowNewWindows();
     }
@@ -107,6 +110,8 @@ internal sealed class GroupManager : IDisposable
         foreach (var g in _groups) g.Strip?.CloseQuietly();
         _groups.Clear();
         _of.Clear();
+        WindowGroupInfo.Lookup = null;
+        WindowGroupInfo.RaiseChanged();
     }
 
     /// <summary>The settings changed (on their page): saved, and the tabs and rules follow them.</summary>
@@ -681,6 +686,7 @@ internal sealed class GroupManager : IDisposable
     private void GroupsChanged()
     {
         Changed?.Invoke();
+        WindowGroupInfo.RaiseChanged();
         if (_saveSoon) return;
         _saveSoon = true;
         _ui.BeginInvoke(() =>

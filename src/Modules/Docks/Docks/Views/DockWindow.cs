@@ -872,7 +872,8 @@ internal sealed class DockWindow : Window
         FillMarks(marks, group, active, horizontal);
         var stack = WithMarks(icon, marks);
         FrameworkElement content = stack;
-        if (Labels) content = Labelled(stack, group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath));
+        if (Labels) content = Labelled(stack, group.WindowGroup is { } windowGroup ? windowGroup.Name ?? first.Title
+            : group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath));
         var view = new Border
         {
             Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
@@ -947,10 +948,14 @@ internal sealed class DockWindow : Window
     private ContextMenu RunningMenu(RunningGroup group)
     {
         var menu = new ContextMenu { PlacementTarget = this };
-        AddRecent(menu, WindowApps.TaskbarAppId(group.First.Handle) ?? group.First.AppId, group.First.ProgramPath);
-        menu.Items.Add(new MenuItem { Header = WindowApps.Name(group.First.AppId, group.First.ProgramPath), IsEnabled = false });
+        if (group.WindowGroup is null) AddRecent(menu, WindowApps.TaskbarAppId(group.First.Handle) ?? group.First.AppId, group.First.ProgramPath);
+        menu.Items.Add(new MenuItem
+        {
+            Header = group.WindowGroup is { } windowGroup ? windowGroup.Name ?? Loc.Get("DockWindowGroup") : WindowApps.Name(group.First.AppId, group.First.ProgramPath),
+            IsEnabled = false,
+        });
         AddWindows(menu, group);
-        Add(menu, "DockPin", () => _manager.Pin(_dock, group));
+        if (group.WindowGroup is null) Add(menu, "DockPin", () => _manager.Pin(_dock, group)); // a window group isn't one app
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;

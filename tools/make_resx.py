@@ -1176,6 +1176,7 @@ DOCKS = [
     ("DockWidgets", "Widgets", "Widgets"),
     ("DockShowDesktop", "Show desktop", "Mostrar el escritorio"),
     ("DockEmptyHint", "Add a program or file, or drop them here", "Añade un programa o archivo, o suéltalos aquí"),
+    ("DockWindowGroup", "Window group", "Grupo de ventanas"),
 ]
 
 START = [
