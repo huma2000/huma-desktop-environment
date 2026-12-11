@@ -5,10 +5,10 @@ namespace Huma.Core.Native;
 
 /// <summary>
 /// The files an app opened lately, as its jump list on the taskbar shows them. Windows keeps them
-/// per app (by its app ID); only the Recent and Frequent lists can be read this way: an app's own
-/// categories and tasks can't.
+/// per app (by its app ID); only the Recent and Frequent lists can be read this way. An app's own
+/// categories and tasks are read from its file instead (JumpLists.Custom.cs).
 /// </summary>
-public static class JumpLists
+public static partial class JumpLists
 {
     /// <summary>A file in an app's list: its name as Explorer shows it, and where it is.</summary>
     public sealed record Entry(string Name, string Path);

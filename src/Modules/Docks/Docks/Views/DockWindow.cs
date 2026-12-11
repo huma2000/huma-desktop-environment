@@ -971,15 +971,45 @@ internal sealed class DockWindow : Window
     private static void AddRecent(ContextMenu menu, string? appId, string? program)
     {
         var recent = JumpLists.Recent(appId, program, RecentCount);
-        if (recent.Count == 0) return;
-        menu.Items.Add(new MenuItem { Header = Loc.Get("DockRecent"), IsEnabled = false });
-        foreach (var entry in recent)
+        if (recent.Count > 0)
         {
-            var open = new MenuItem { Header = entry.Name.Replace("_", "__"), ToolTip = entry.Path };
-            open.Click += (_, _) => DockManager.OpenRecent(entry.Path, appId, program);
-            menu.Items.Add(open);
+            menu.Items.Add(new MenuItem { Header = Loc.Get("DockRecent"), IsEnabled = false });
+            foreach (var entry in recent)
+            {
+                var open = new MenuItem { Header = entry.Name.Replace("_", "__"), ToolTip = entry.Path };
+                open.Click += (_, _) => DockManager.OpenRecent(entry.Path, appId, program);
+                menu.Items.Add(open);
+            }
+            menu.Items.Add(new System.Windows.Controls.Separator());
         }
-        menu.Items.Add(new System.Windows.Controls.Separator());
+        AddJumpList(menu, appId, program);
+    }
+
+    /// <summary>
+    /// The app's own jump-list categories ("Pinned", "Most visited") and its tasks ("New window"),
+    /// as the taskbar shows them; nothing if it has none.
+    /// </summary>
+    private static void AddJumpList(ContextMenu menu, string? appId, string? program)
+    {
+        foreach (var category in JumpLists.Custom(appId, program))
+        {
+            menu.Items.Add(new MenuItem { Header = (category.Name ?? Loc.Get("DockTasks")).Replace("_", "__"), IsEnabled = false });
+            var shown = 0;
+            foreach (var task in category.Items)
+            {
+                if (task.Separator)
+                {
+                    if (category.Name is null && shown > 0) menu.Items.Add(new System.Windows.Controls.Separator());
+                    continue;
+                }
+                if (category.Name is not null && shown == RecentCount) break;
+                var run = new MenuItem { Header = task.Title.Replace("_", "__"), ToolTip = task.Path is null ? null : $"{task.Path} {task.Arguments}".Trim() };
+                run.Click += (_, _) => JumpLists.Run(task);
+                menu.Items.Add(run);
+                shown++;
+            }
+            if (menu.Items[^1] is not System.Windows.Controls.Separator) menu.Items.Add(new System.Windows.Controls.Separator());
+        }
     }
 
     /// <summary>

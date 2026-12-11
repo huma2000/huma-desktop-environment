@@ -1139,6 +1139,7 @@ DOCKS = [
     ("DockAppReports", "Show programs' progress and badges on docks' open windows", "Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los docks"),
     ("DockAppReportsHint", "HDE receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HDE is stopped abruptly, those programs show them on the taskbar again once restarted.", "HDE recibe lo que los programas cuentan a la barra de tareas y se lo pasa. Lo muestran los programas iniciados tras activarlo; si HDE se detiene de golpe, esos programas vuelven a mostrarlo en la barra de tareas al reiniciarlos."),
     ("DockRecent", "Recent", "Recientes"),
+    ("DockTasks", "Tasks", "Tareas"),
     ("DockCombine", "One button per app (otherwise one per window)", "Un botón por aplicación (si no, uno por ventana)"),
     ("DockTaskbar", "Windows taskbar", "Barra de tareas de Windows"),
     ("DockTaskbarFailed", "On this Windows build ({0}), HDE couldn't keep the taskbar hidden, so it's showing again. HDE tries again after the next Windows update.", "En esta compilación de Windows ({0}), HDE no ha podido mantener oculta la barra de tareas, así que vuelve a mostrarse. HDE lo intentará de nuevo tras la próxima actualización de Windows."),

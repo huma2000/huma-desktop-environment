@@ -527,7 +527,8 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   find out which can be received by HDE instead (as the tray can, v0.23), and list in the docs what
   can't (docs/explorer-inventory.md: flashing is received now; progress and badges only by taking
   Explorer's place for them, with v0.23; jump lists' Recent and Frequent can be read; tasks, custom
-  categories, pinned items and thumbnail buttons can't)
+  categories, pinned items and thumbnail buttons can't; tasks and custom categories are read
+  from their files since v0.33)
 
 ### v0.23: the notification area (done in v0.23.0)
 - [x] Notification-area icons in a dock (or a small dock of their own), with their tooltips, left,
@@ -851,12 +852,16 @@ and Flow Launcher: what they have that people would miss, most important first.
   - checked: unit tests for the keys and for reading the Recycle Bin's records; recycling a file
     and bringing it back, live. Not yet live: the keys and the rectangle on the real desktop (they
     need the PC to myself), Narrator
-- [ ] **Jump-list tasks on docks**: what programs put in their taskbar menu besides recent and
+- [x] **Jump-list tasks on docks**: what programs put in their taskbar menu besides recent and
   frequent files (a browser's "New private window", a player's "Play/Pause", pinned items, custom
-  categories). Windows doesn't hand them to another program (v0.22); they may be read from the
-  files where Windows keeps each program's list
-  (`%APPDATA%\Microsoft\Windows\Recent\CustomDestinations\*.customDestinations-ms`, serialized
-  shell links, keyed by the program's AppUserModelID), and run as the shell links they are
+  categories), after the recent files in an app's menu on a dock. Windows doesn't hand them to
+  another program (v0.22); they're read from the files where Windows keeps each program's list
+  (`%APPDATA%\Microsoft\Windows\Recent\CustomDestinations\<hash>.customDestinations-ms`, shell
+  links each saved as `IPersistStream` saves it; the file named by a CRC-64 of the program's
+  AppUserModelID in capitals), and run as the shell links they are (`JumpLists.Custom.cs`)
+  - checked: unit tests (the hash against Explorer's file; a made-up file with a category, tasks
+    and Recent between them; broken files); every list on this PC read (tasks and separators; none
+    had a named category). Not yet live: clicking a task from a dock
 - [ ] **Windows run as administrator** in window groups and Haiku title tabs, as Groupy 2 does:
   through `uiAccess` once HDE is signed (v1.0), or a small helper started as administrator only
   when such a window is grouped (asked first, each time)
