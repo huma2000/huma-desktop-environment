@@ -17,6 +17,9 @@ public static class Program
         // Waits for HUMA and gives other programs' windows their title bars back if it ends without doing it.
         if (args.Contains(TitleBarRecord.WatchdogArgument)) return TitleBarRecord.RunWatchdog(args);
 
+        // Run as administrator, when the user agreed: moves and restyles windows run as administrator for HUMA.
+        if (args.Contains(AdminWindows.HelperArgument)) return AdminWindows.RunHelper(args);
+
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
         // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).

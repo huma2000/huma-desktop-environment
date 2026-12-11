@@ -862,9 +862,21 @@ and Flow Launcher: what they have that people would miss, most important first.
   - checked: unit tests (the hash against Explorer's file; a made-up file with a category, tasks
     and Recent between them; broken files); every list on this PC read (tasks and separators; none
     had a named category). Not yet live: clicking a task from a dock
-- [ ] **Windows run as administrator** in window groups and Haiku title tabs, as Groupy 2 does:
+- [x] **Windows run as administrator** in window groups and Haiku title tabs, as Groupy 2 does:
   through `uiAccess` once HDE is signed (v1.0), or a small helper started as administrator only
-  when such a window is grouped (asked first, each time)
+  when such a window is grouped (asked first, each time). Done with the helper (`AdminWindows.cs`,
+  `Huma.exe --admin-helper`): asked when a drag would group a window run as administrator (and
+  from the Appearance page for Haiku tabs, which never ask by themselves), then Windows' prompt;
+  it lasts until HDE closes. It does only what groups and tabs need (move and size, never on top of
+  everything; show, minimize, maximize, restore; caption off and on; start moving; close), only to
+  top-level windows of programs run as administrator. HDE makes the pipe (this user and
+  administrators only, one connection) and checks the helper is the process it started; the
+  helper checks the pipe's other end is the HDE that started it (the same program); when HDE
+  ends the helper puts back every caption it took off. Automatic grouping (by program) takes such
+  windows only while the helper already runs; the title bar tint doesn't reach them
+  - checked: unit tests (what the helper agrees to and refuses, dry run; captions remembered; the
+    pipe handshake in-process: the right HDE obeyed, another refused, the helper ending with HDE).
+    Not yet live: it needs Windows' administrator prompt answered, and a window run as administrator
 - [x] **Updates**: HDE checks for a new version (a release on GitHub, at most once a day, off with
   a setting), says what's new, and installs it on request (the installer, then HDE started again,
   settings kept). No data sent besides the request itself (`Updates.cs`: GitHub's latest release,

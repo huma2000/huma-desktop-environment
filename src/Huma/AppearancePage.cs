@@ -143,6 +143,17 @@ internal sealed class AppearancePage : ScrollViewer
                 };
                 _panel.Children.Add(again);
             }
+            // Windows run as administrator get tabs only through HDE's helper, started here (asked first).
+            if (!AdminWindows.Running)
+            {
+                var admin = new Button { Content = Loc.Get("HumaAdminStart"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                admin.Click += async (_, _) =>
+                {
+                    if (await AdminWindows.StartAsync(AdminAsk.Ask)) Later(Build);
+                };
+                _panel.Children.Add(admin);
+            }
+            else Hint("HumaAdminRunning");
         }
         _panel.Children.Add(Toggle("HumaBevel", _spec.Bevel, on => Change(s => s.Bevel = on)));
         _panel.Children.Add(Toggle("HumaTitleTabs", _spec.TitleTabs, on => Change(s => s.TitleTabs = on)));

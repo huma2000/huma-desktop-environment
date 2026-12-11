@@ -74,6 +74,8 @@ public static class AppTabs
         On = true;
         _except = Exceptions.Load();
         _proc = OnEvent;
+        AdminWindows.Started -= Retry;
+        AdminWindows.Started += Retry;
         foreach (var (from, to) in new[]
                  {
                      (EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND), (EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND),
@@ -169,6 +171,18 @@ public static class AppTabs
     {
         var hwnd = tab.Hwnd;
         TitleBarRecord.Add(hwnd, captionOff: true);
+        if (AdminWindows.Handles(hwnd))
+        {
+            // Run as administrator: HDE's helper takes it off, in a moment (the style still has it till then).
+            if (!AdminWindows.SetCaption(hwnd, on: false))
+            {
+                Forget(hwnd);
+                return false;
+            }
+            tab.CaptionOff = true;
+            tab.Settling = DateTime.UtcNow.AddSeconds(1);
+            return true;
+        }
         var style = GetWindowLongPtr(hwnd, -16).ToInt64();
         SetWindowLongPtr(hwnd, -16, new IntPtr(style & ~WS_CAPTION));
         if ((GetWindowLongPtr(hwnd, -16).ToInt64() & WS_CAPTION) != 0)
@@ -288,7 +302,7 @@ public static class AppTabs
         }
         var zoomed = IsZoomed(hwnd);
         var captionOn = (GetWindowLongPtr(hwnd, -16).ToInt64() & WS_CAPTION) == WS_CAPTION;
-        if (tab.CaptionOff && captionOn && !zoomed)
+        if (tab.CaptionOff && captionOn && !zoomed && DateTime.UtcNow >= tab.Settling)
         {
             // The program put its caption back itself: it wants it, so it keeps it.
             tab.CaptionOff = false;
@@ -330,18 +344,38 @@ public static class AppTabs
 
     // ------------------------------------------------------------ what the tab does to its window
 
+    // A window run as administrator: through HDE's helper for those (Windows lets nothing else do it).
+
     internal static void Move(IntPtr hwnd)
     {
         SetForegroundWindow(hwnd);
         ReleaseCapture();
-        PostMessage(hwnd, 0x0112 /* WM_SYSCOMMAND */, new IntPtr(0xF012) /* SC_MOVE | HTCAPTION */, IntPtr.Zero);
+        if (AdminWindows.Handles(hwnd)) AdminWindows.StartMove(hwnd);
+        else PostMessage(hwnd, 0x0112 /* WM_SYSCOMMAND */, new IntPtr(0xF012) /* SC_MOVE | HTCAPTION */, IntPtr.Zero);
     }
 
-    internal static void Close(IntPtr hwnd) => PostMessage(hwnd, 0x0010 /* WM_CLOSE: SC_CLOSE needs a caption */, IntPtr.Zero, IntPtr.Zero);
+    internal static void Close(IntPtr hwnd)
+    {
+        if (AdminWindows.Handles(hwnd)) AdminWindows.Close(hwnd, viaMenu: false);
+        else PostMessage(hwnd, 0x0010 /* WM_CLOSE: SC_CLOSE needs a caption */, IntPtr.Zero, IntPtr.Zero);
+    }
 
-    internal static void Zoom(IntPtr hwnd) => ShowWindowAsync(hwnd, IsZoomed(hwnd) ? 9 /* SW_RESTORE */ : 3 /* SW_MAXIMIZE */);
+    internal static void Zoom(IntPtr hwnd) => Show(hwnd, IsZoomed(hwnd) ? 9 /* SW_RESTORE */ : 3 /* SW_MAXIMIZE */);
 
-    internal static void Minimize(IntPtr hwnd) => ShowWindowAsync(hwnd, 6 /* SW_MINIMIZE */);
+    internal static void Minimize(IntPtr hwnd) => Show(hwnd, 6 /* SW_MINIMIZE */);
+
+    private static void Show(IntPtr hwnd, int command)
+    {
+        if (AdminWindows.Handles(hwnd)) AdminWindows.ShowWindow(hwnd, command);
+        else ShowWindowAsync(hwnd, command);
+    }
+
+    /// <summary>HDE's helper for windows run as administrator started: those left alone get their tabs now.</summary>
+    private static void Retry()
+    {
+        Refused.Clear();
+        if (On) Update(true);
+    }
 
     internal static bool InFront(IntPtr hwnd) => GetForegroundWindow() == hwnd;
 
@@ -375,6 +409,9 @@ public static class AppTabs
     {
         public IntPtr Hwnd { get; } = hwnd;
         public bool CaptionOff { get; set; }
+
+        /// <summary>Until then the caption may still show as on: the helper for windows run as administrator is taking it off.</summary>
+        public DateTime Settling { get; set; }
         public AppTab? Window { get; set; }
     }
 

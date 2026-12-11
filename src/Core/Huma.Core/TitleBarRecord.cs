@@ -132,6 +132,7 @@ public static class TitleBarRecord
     /// <summary>Gives a window its caption back and makes Windows lay it out again.</summary>
     public static void ShowCaption(IntPtr hwnd)
     {
+        if (AdminWindows.Handles(hwnd) && AdminWindows.SetCaption(hwnd, on: true)) return; // run as administrator: the helper does it
         var style = GetWindowLongPtr(hwnd, -16).ToInt64();
         if ((style & WS_CAPTION) != WS_CAPTION) SetWindowLongPtr(hwnd, -16, new IntPtr(WithCaption(style)));
         SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020); // NOSIZE NOMOVE NOZORDER NOACTIVATE FRAMECHANGED

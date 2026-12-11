@@ -103,6 +103,7 @@ public partial class App : Application
         SettingsBackups.Stop();
         Updates.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());
+        AdminWindows.Stop(); // after the modules (they put title bars back through it); it puts back any left, and ends
         HumaTray.Stop();
         if (_ownsMutex) _mutex?.ReleaseMutex();
         _mutex?.Dispose();

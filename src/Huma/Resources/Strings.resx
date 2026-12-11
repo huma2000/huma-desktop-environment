@@ -247,6 +247,10 @@
   <data name="HumaBackupsNow" xml:space="preserve"><value>Back up now</value></data>
   <data name="HumaBackupsOpen" xml:space="preserve"><value>Open the folder</value></data>
   <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>Replace every setting with the backup from {0}? HDE restarts to load it; how things are now is backed up first.</value></data>
+  <data name="HumaAdminTitle" xml:space="preserve"><value>Windows run as administrator</value></data>
+  <data name="HumaAdminConfirm" xml:space="preserve"><value>Windows lets only a program run as administrator move or change windows run as administrator. To group them or give them tabs, HDE starts a small helper as administrator, for this session: it only moves, sizes, shows, minimizes or closes those windows and takes their title bar off or puts it back, only when HDE asks, and ends with HDE (title bars back). Windows will ask for permission next. Start it?</value></data>
+  <data name="HumaAdminStart" xml:space="preserve"><value>Tabs for windows run as administrator too…</value></data>
+  <data name="HumaAdminRunning" xml:space="preserve"><value>Windows run as administrator get tabs too, until HDE closes (its helper runs as administrator).</value></data>
   <data name="HumaUpdatesHeading" xml:space="preserve"><value>Updates</value></data>
   <data name="HumaUpdatesDaily" xml:space="preserve"><value>Look for a new version once a day (only GitHub is asked; nothing about you is sent)</value></data>
   <data name="HumaUpdatesCheck" xml:space="preserve"><value>Look now</value></data>

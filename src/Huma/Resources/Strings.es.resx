@@ -247,6 +247,10 @@
   <data name="HumaBackupsNow" xml:space="preserve"><value>Copiar ahora</value></data>
   <data name="HumaBackupsOpen" xml:space="preserve"><value>Abrir la carpeta</value></data>
   <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>¿Reemplazar toda la configuración por la copia del {0}? HDE se reinicia para cargarla; antes se copia cómo está todo ahora.</value></data>
+  <data name="HumaAdminTitle" xml:space="preserve"><value>Ventanas ejecutadas como administrador</value></data>
+  <data name="HumaAdminConfirm" xml:space="preserve"><value>Windows solo deja que un programa ejecutado como administrador mueva o cambie ventanas ejecutadas como administrador. Para agruparlas o darles pestañas, HDE inicia un pequeño ayudante como administrador, para esta sesión: solo mueve, cambia de tamaño, muestra, minimiza o cierra esas ventanas y les quita o devuelve la barra de título, solo cuando HDE se lo pide, y termina con HDE (con las barras de título devueltas). A continuación Windows pedirá permiso. ¿Iniciarlo?</value></data>
+  <data name="HumaAdminStart" xml:space="preserve"><value>Pestañas también para ventanas ejecutadas como administrador…</value></data>
+  <data name="HumaAdminRunning" xml:space="preserve"><value>Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador).</value></data>
   <data name="HumaUpdatesHeading" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="HumaUpdatesDaily" xml:space="preserve"><value>Buscar una versión nueva una vez al día (solo se consulta GitHub; no se envía nada sobre ti)</value></data>
   <data name="HumaUpdatesCheck" xml:space="preserve"><value>Buscar ahora</value></data>

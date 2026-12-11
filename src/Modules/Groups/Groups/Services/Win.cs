@@ -22,8 +22,11 @@ internal static class Win
     /// <summary>For live tests: only windows whose title starts with this are grouped, so nobody else's windows change.</summary>
     internal static readonly string? OnlyTitles = Environment.GetEnvironmentVariable("HUMA_TEST_GROUPS_ONLY");
 
-    /// <summary>A program's window that can be in a group: shown, resizable, not HDE's, not run as administrator.</summary>
-    public static bool Groupable(IntPtr hwnd)
+    /// <summary>
+    /// A program's window that can be in a group: shown, resizable, not HDE's; run as administrator
+    /// only while HDE's helper for those runs (or, <paramref name="orAsk"/>, if it may be asked for).
+    /// </summary>
+    public static bool Groupable(IntPtr hwnd, bool orAsk = false)
     {
         if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd) || GetAncestor(hwnd, 2 /* GA_ROOT */) != hwnd) return false;
         GetWindowThreadProcessId(hwnd, out var pid);
@@ -42,7 +45,7 @@ internal static class Win
             var dpi = Math.Max(96, GetDpiForWindow(hwnd));
             if (frame.Right - frame.Left < 160 * dpi / 96 || frame.Bottom - frame.Top < 100 * dpi / 96) return false;
         }
-        return !Elevated(pid);
+        return orAsk || !Elevated(pid) || AdminWindows.Running;
     }
 
     /// <summary>
@@ -183,15 +186,28 @@ internal static class Win
             SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS | (after == IntPtr.Zero ? SWP_NOZORDER : 0));
     }
 
+    /// <summary>Moves or sizes a window; one run as administrator through HDE's helper for those.</summary>
+    public static bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags) =>
+        AdminWindows.Handles(hwnd) ? AdminWindows.SetWindowPos(hwnd, after, x, y, cx, cy, flags) : SetWindowPosNative(hwnd, after, x, y, cx, cy, flags);
+
+    /// <summary>Shows, minimizes, maximizes or restores a window; one run as administrator through the helper.</summary>
+    public static bool ShowWindowAsync(IntPtr hwnd, int command) =>
+        AdminWindows.Handles(hwnd) ? AdminWindows.ShowWindow(hwnd, command) : ShowWindowAsyncNative(hwnd, command);
+
     /// <summary>Starts moving the window with the mouse, as if its title bar were held (the button is down).</summary>
     public static void StartMove(IntPtr hwnd)
     {
         SetForegroundWindow(hwnd);
         ReleaseCapture();
-        PostMessage(hwnd, 0x0112 /* WM_SYSCOMMAND */, new IntPtr(0xF012) /* SC_MOVE | HTCAPTION */, IntPtr.Zero);
+        if (AdminWindows.Handles(hwnd)) AdminWindows.StartMove(hwnd);
+        else PostMessage(hwnd, 0x0112 /* WM_SYSCOMMAND */, new IntPtr(0xF012) /* SC_MOVE | HTCAPTION */, IntPtr.Zero);
     }
 
-    public static void Close(IntPtr hwnd) => PostMessage(hwnd, 0x0112, new IntPtr(0xF060) /* SC_CLOSE */, IntPtr.Zero);
+    public static void Close(IntPtr hwnd)
+    {
+        if (AdminWindows.Handles(hwnd)) AdminWindows.Close(hwnd, viaMenu: true);
+        else PostMessage(hwnd, 0x0112, new IntPtr(0xF060) /* SC_CLOSE */, IntPtr.Zero);
+    }
 
     public static void Activate(IntPtr hwnd)
     {
@@ -269,8 +285,8 @@ internal static class Win
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr hwnd);
-    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hwnd, int command);
-    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll", EntryPoint = "ShowWindowAsync")] private static extern bool ShowWindowAsyncNative(IntPtr hwnd, int command);
+    [DllImport("user32.dll", EntryPoint = "SetWindowPos")] private static extern bool SetWindowPosNative(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc proc, IntPtr lParam);

@@ -647,7 +647,7 @@ internal sealed class GroupManager : IDisposable
             if (g.Front == hwnd) _frontMoving = g;
             return;
         }
-        if (!Settings.GroupByDragging || !Win.Groupable(hwnd) || GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never)) return;
+        if (!Settings.GroupByDragging || !Win.Groupable(hwnd, orAsk: true) || GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never)) return;
         _dragged = hwnd;
         _dragStart = Win.Frame(hwnd);
         _dragWasZoomed = Win.IsZoomed(hwnd);
@@ -669,7 +669,18 @@ internal sealed class GroupManager : IDisposable
         _dragged = IntPtr.Zero;
         _target = null;
         _hint?.Hide();
-        if (target is { } t) Join(hwnd, t.Window);
+        if (target is { } t) JoinAskingForAdmin(hwnd, t.Window);
+    }
+
+    /// <summary>
+    /// Joins a dragged window to another; if either runs as administrator, only once HDE's helper
+    /// for those runs (the user is asked, then Windows asks).
+    /// </summary>
+    private async void JoinAskingForAdmin(IntPtr hwnd, IntPtr target)
+    {
+        var admin = Win.Elevated((uint)Win.ProcessOf(hwnd)) || (!_of.ContainsKey(target) && Win.Elevated((uint)Win.ProcessOf(target)));
+        if (admin && !await AdminWindows.StartAsync(AdminAsk.Ask)) return;
+        if (Win.IsWindow(hwnd) && Win.IsWindow(target)) Join(hwnd, target);
     }
 
     private bool HoldingKey() => Settings.HoldToNotGroup switch
@@ -743,7 +754,7 @@ internal sealed class GroupManager : IDisposable
     private bool GroupableTarget(IntPtr hwnd)
     {
         if (_dragGroupable.TryGetValue(hwnd, out var known)) return known;
-        return _dragGroupable[hwnd] = Win.Groupable(hwnd) && !GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never);
+        return _dragGroupable[hwnd] = Win.Groupable(hwnd, orAsk: true) && !GroupLogic.IsNever(Win.ExeOf(hwnd), Settings.Never);
     }
 
     // ------------------------------------------------------------ the programs followed closely
