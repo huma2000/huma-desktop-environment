@@ -33,6 +33,13 @@
   <data name="RadialGestureCircle" xml:space="preserve"><value>Un círculo rápido</value></data>
   <data name="RadialGestureShake" xml:space="preserve"><value>Una sacudida rápida</value></data>
   <data name="RadialGestureHint" xml:space="preserve"><value>Mover el ratón así, sin pulsar ningún botón, abre el menú donde está el puntero. Tiene que ser rápido y claro, para que los movimientos normales no lo abran.</value></data>
+  <data name="RadialPenTouch" xml:space="preserve"><value>Lápiz y táctil: mantener pulsado abre el menú</value></data>
+  <data name="RadialPenTouchHint" xml:space="preserve"><value>Mantener quieto un dedo o el lápiz (o tocar con el botón del lápiz) abre el menú ahí, en lugar del menú contextual del programa; toca una porción para elegirla. Los programas reciben entonces ese clic derecho solo desde el ratón.</value></data>
+  <data name="RadialPadLabel" xml:space="preserve"><value>Botón del mando</value></data>
+  <data name="RadialPadView" xml:space="preserve"><value>Vista (Atrás)</value></data>
+  <data name="RadialPadLeftStick" xml:space="preserve"><value>Stick izquierdo pulsado</value></data>
+  <data name="RadialPadRightStick" xml:space="preserve"><value>Stick derecho pulsado</value></data>
+  <data name="RadialPadHint" xml:space="preserve"><value>Un mando tipo Xbox abre el menú sobre la ventana de delante (el mismo botón lo cierra): cualquiera de los sticks apunta a una porción, A la elige (o entra en el anillo de un submenú), B vuelve atrás.</value></data>
   <data name="RadialAdminHint" xml:space="preserve"><value>Sobre programas que se ejecutan como administrador, Windows no deja que HDE vea el ratón ni envíe teclas, así que el menú no se abre ahí.</value></data>
   <data name="RadialLooksHeading" xml:space="preserve"><value>Aspecto</value></data>
   <data name="RadialSizeLabel" xml:space="preserve"><value>Tamaño</value></data>

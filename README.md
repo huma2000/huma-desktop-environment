@@ -163,7 +163,7 @@ choose how, so turning the module on changes nothing.
 
 | Feature | How to use it |
 |---|---|
-| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **mouse gesture** with no button held (a quick circle, or a quick shake; strict, so ordinary pointing never opens it), or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. Near a screen edge the menu moves in, pointer and all. |
+| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **mouse gesture** with no button held (a quick circle, or a quick shake; strict, so ordinary pointing never opens it), or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. With a **pen or touch** (a setting, off at first): a press and hold, or a tap with the pen's button, opens it there instead of the program's right-click menu, and a tap chooses. With a **game controller** (Xbox-style, a button of your choice: View, a stick pressed in, or Y): it opens over the window in front, either stick points, A chooses or enters a submenu's ring, B goes back. Near a screen edge the menu moves in, pointer and all. |
 | **Choosing** | Keep holding, move towards a slice and let go; a quick **flick** works before the menu has even drawn. Or let go in the middle and click. Esc, a right click or a click elsewhere closes it. The menu never takes the focus, so the keys a slice presses land in the window it opened over. |
 | **Rings** | A slice with a triangle opens its own ring outside it. When the rings run out (*Rings open at once*, 1 to 4), a submenu takes the first ring's place and the middle goes back. The middle runs an action of your choice, or closes the menu. |
 | **Menus per program** | One menu for every program, and menus of their own for particular programs (by file name, such as `notepad.exe`): the one shown is for the program whose window is in front. |
@@ -429,6 +429,7 @@ src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.
   Services/RadialController.cs opening, which slice is under the pointer, rings, running the choice
   Services/RadialMouseHook.cs  the held button, everywhere: a quick click given back, clicks while open
   Services/GestureRecognizer.cs a circle or a shake from the pointer's path (no interface)
+  Services/Gamepad.cs        game controllers (XInput, polled): the opening button, the sticks, A and B
   Services/RadialGeometry.cs where the slices are: angles and rings (no interface)
   Services/Slices.cs         a menu's slices, and what the built-in ones hold now
   Services/ClipboardRing.cs  the last texts copied, in memory only

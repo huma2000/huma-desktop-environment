@@ -884,10 +884,19 @@ and Flow Launcher: what they have that people would miss, most important first.
   the setting is on; Shift+right-click keeps the start button's own menu)
   - checked: unit tests (the entries, a letter of its own for each in English and Spanish, the
     terminal found). Not yet live: Win+X and the right-click (they need the PC to myself)
-- [ ] **The radial menu with a pen, touch or a gamepad**, as Kando does: pen and touch open it
+- [x] **The radial menu with a pen, touch or a gamepad**, as Kando does: pen and touch open it
   with a press and hold (or the pen's barrel button) and choose by dragging towards a slice; a
   gamepad opens it with a chosen button and chooses with a stick (XInput), the trigger or A to
-  select, B to go back
+  select, B to go back. Pen and touch: Windows turns a press and hold (and the pen's button) into
+  a right-click marked as a pen's or a finger's (`0xFF5157xx`); with the setting on, the radial
+  hook takes that right-click and opens the menu there, and a tap chooses (dragging while holding
+  would take every drag from touch programs, so it isn't done). Controller: `Gamepad.cs` polls
+  XInput (50 ms closed, 16 ms open, empty slots every 2 s); the menu opens over the window in
+  front; either stick points into the ring entered, A chooses or enters a submenu's ring, B backs
+  out. Both off at first
+  - checked: unit tests (pen and touch told from the mouse, button presses, the sticks' dead zone
+    and directions, the settings). XInput loads on this PC; not yet live: no controller, pen or
+    touch screen here
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

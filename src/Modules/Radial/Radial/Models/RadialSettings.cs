@@ -35,6 +35,19 @@ public enum RadialGesture
     Shake,
 }
 
+/// <summary>A game controller's button that opens the radial menu (an Xbox-style controller, through XInput).</summary>
+public enum RadialPadButton
+{
+    None,
+    /// <summary>View (Back), the small button left of the middle.</summary>
+    View,
+    /// <summary>The left stick pressed in.</summary>
+    LeftStick,
+    /// <summary>The right stick pressed in.</summary>
+    RightStick,
+    Y,
+}
+
 /// <summary>What a slice is.</summary>
 public enum RadialItemKind
 {
@@ -122,6 +135,19 @@ public sealed class RadialSettings
     /// <summary>A mouse gesture (no button held) that opens it at the pointer. None at first.</summary>
     public RadialGesture Gesture { get; set; }
 
+    /// <summary>
+    /// Pen and touch: a press and hold (or a tap with the pen's button), which Windows turns into a
+    /// right-click, opens the menu there instead; a tap then chooses. Off at first (it takes that
+    /// right-click from every program).
+    /// </summary>
+    public bool PenTouch { get; set; }
+
+    /// <summary>A game controller's button that opens the menu; a stick then points, A chooses, B goes back. None at first.</summary>
+    public RadialPadButton Gamepad { get; set; }
+
+    /// <summary>Something besides the shortcut opens the menu, so the mouse hook is needed.</summary>
+    internal bool NeedsHook => Button != RadialButton.None || ClickButton != RadialClick.None || Gesture != RadialGesture.None || PenTouch;
+
     /// <summary>The rings blurred behind (what's under them shows through, frosted).</summary>
     public bool Blur { get; set; }
 
@@ -168,6 +194,7 @@ public sealed class RadialSettings
         if (!Enum.IsDefined(Button)) Button = RadialButton.None;
         if (!Enum.IsDefined(ClickButton)) ClickButton = RadialClick.None;
         if (!Enum.IsDefined(Gesture)) Gesture = RadialGesture.None;
+        if (!Enum.IsDefined(Gamepad)) Gamepad = RadialPadButton.None;
         if (!KeyChoices.Contains(ClickKeys)) ClickKeys = "Ctrl";
         Menus ??= new();
         Uses ??= new();

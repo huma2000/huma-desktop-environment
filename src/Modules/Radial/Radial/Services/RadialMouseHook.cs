@@ -56,6 +56,14 @@ internal sealed class RadialMouseHook : IDisposable
     private volatile bool _open;
     private volatile RadialClick _click;
     private volatile int _clickKeys;
+    private volatile bool _penTouch;
+
+    /// <summary>
+    /// Whether a mouse message was made by Windows from a pen or a touch (its extra information
+    /// carries Windows' signature, 0xFF5157xx), as a press and hold or the pen's button becomes a
+    /// right-click.
+    /// </summary>
+    internal static bool FromPenOrTouch(IntPtr extra) => (unchecked((uint)extra.ToInt64()) & 0xFFFFFF00) == 0xFF515700;
 
     // Hook thread only (set through Configure before it matters).
     private readonly GestureRecognizer _gesture = new();
@@ -78,8 +86,9 @@ internal sealed class RadialMouseHook : IDisposable
     }
 
     /// <summary>The button held to open the menu and for how long; the button clicked with keys held.</summary>
-    public void Configure(RadialButton button, int holdMs, RadialClick click, string clickKeys, RadialGesture gesture)
+    public void Configure(RadialButton button, int holdMs, RadialClick click, string clickKeys, RadialGesture gesture, bool penTouch = false)
     {
+        _penTouch = penTouch;
         lock (_gesture)
         {
             _gesture.Watching = gesture;
@@ -219,6 +228,12 @@ internal sealed class RadialMouseHook : IDisposable
             if (_open)
             {
                 Post(() => _listener.Clicked(info.pt, button == RadialButton.None));
+                return _swallowUp[b] = true;
+            }
+            if (_penTouch && button == RadialButton.Right && FromPenOrTouch(info.dwExtraInfo))
+            {
+                // A pen's or a finger's press and hold (or the pen's button): the menu opens there, for tapping.
+                Post(() => _listener.ClickOpened(info.pt));
                 return _swallowUp[b] = true;
             }
             if (_click != RadialClick.None && ClickOf(button) == _click && KeysHeld() == _clickKeys)

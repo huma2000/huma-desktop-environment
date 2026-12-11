@@ -12,7 +12,7 @@ namespace Radial.Services;
 /// or let go in the middle and click. Nothing here takes the focus, so the keys a slice presses go
 /// to the window the menu opened over.
 /// </summary>
-internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
+internal sealed class RadialController : RadialMouseHook.IListener, Gamepad.IListener, IDisposable
 {
     private enum State { Closed, Pending, Holding, Clicking }
 
@@ -24,6 +24,9 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     private bool _hotkeyPaused;
     private string? _hotkeyText;
     private ClipboardRing? _clipboard;
+    private Gamepad? _pad;
+    /// <summary>With a game controller: the ring its stick points into (0: the first).</summary>
+    private int _padRing;
     private RadialWindow? _window;
     private State _state;
     private POINT _center;
@@ -89,14 +92,14 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
     {
         Settings.Normalize();
         _store.Save(Settings);
-        if (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None || Settings.Gesture != RadialGesture.None)
+        if (Settings.NeedsHook)
         {
             if (_hook is null)
             {
                 _hook = new RadialMouseHook(_ui, this);
                 _hook.Install();
             }
-            _hook.Configure(Settings.Button, Settings.HoldMilliseconds, Settings.ClickButton, Settings.ClickKeys, Settings.Gesture);
+            _hook.Configure(Settings.Button, Settings.HoldMilliseconds, Settings.ClickButton, Settings.ClickKeys, Settings.Gesture, Settings.PenTouch);
         }
         else
         {
@@ -114,7 +117,13 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
                 _hotkey = new GlobalHotkey(hotkey!, OpenAtPointer, "the radial menu", 0x5244 /* RD */);
         }
         // Copied text is only followed once the menu can be opened at all.
-        var ring = Settings.ClipboardRing && (Settings.Button != RadialButton.None || Settings.ClickButton != RadialClick.None || Settings.Gesture != RadialGesture.None || GlobalHotkey.Parse(Settings.Hotkey) is not null);
+        if (Settings.Gamepad != RadialPadButton.None) (_pad ??= new Gamepad(_ui, this)).Opener = Settings.Gamepad;
+        else
+        {
+            _pad?.Dispose();
+            _pad = null;
+        }
+        var ring = Settings.ClipboardRing && (Settings.NeedsHook || Settings.Gamepad != RadialPadButton.None || GlobalHotkey.Parse(Settings.Hotkey) is not null);
         if (ring && _clipboard is null) _clipboard = new ClipboardRing();
         else if (!ring && _clipboard is not null)
         {
@@ -406,6 +415,84 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
         _window?.Refresh();
     }
 
+    // ------------------------------------------------------------ a game controller
+
+    /// <summary>The controller's button: open over the middle of the window in front (a game's, say), or close.</summary>
+    public void PadToggle()
+    {
+        if (_state != State.Closed)
+        {
+            Close();
+            return;
+        }
+        var front = GetForegroundWindow();
+        POINT pt;
+        if (front != IntPtr.Zero && GetWindowRect(front, out var r) && r.Right > r.Left && r.Bottom > r.Top)
+            pt = new POINT { X = (r.Left + r.Right) / 2, Y = (r.Top + r.Bottom) / 2 };
+        else GetCursorPos(out pt);
+        Prepare(pt);
+        _padRing = 0;
+        Show(State.Clicking);
+    }
+
+    /// <summary>A stick points: the slice that way in the ring it's in; let go, the middle.</summary>
+    public void PadAim((double X, double Y)? direction)
+    {
+        if (!IsOpen) return;
+        _padRing = Math.Min(_padRing, Rings.Count - 1);
+        if (direction is not { } d)
+        {
+            if (Hot != (-1, 0) && _padRing == 0)
+            {
+                Hot = (-1, 0);
+                _window?.Refresh();
+            }
+            return;
+        }
+        var radius = CenterRadius + RingWidth * (_padRing + 0.5);
+        Hover(new POINT { X = _center.X + (int)Math.Round(d.X * radius * _scale), Y = _center.Y + (int)Math.Round(d.Y * radius * _scale) });
+    }
+
+    /// <summary>A: a submenu's ring is entered (its slices pointed at next); anything else runs; the middle as a click on it.</summary>
+    public void PadSelect()
+    {
+        if (!IsOpen) return;
+        switch (Hot)
+        {
+            case { Ring: -1 }:
+                Center();
+                _padRing = 0;
+                break;
+            case { } hot when Rings[hot.Ring].Slices[hot.Index].Children is not null && hot.Ring + 1 < Settings.Rings:
+                OpenRing(hot.Ring, hot.Index);
+                _padRing = hot.Ring + 1;
+                Hot = null;
+                _window?.Refresh();
+                break;
+            case { } hot:
+                var roots = _roots.Count;
+                Choose(hot.Ring, hot.Index);
+                if (_roots.Count != roots) _padRing = 0; // a submenu in the first ring's place
+                break;
+        }
+    }
+
+    /// <summary>B: out of the ring entered last, out of a submenu, or closed.</summary>
+    public void PadBack()
+    {
+        if (!IsOpen) return;
+        if (_padRing > 0)
+        {
+            _padRing--;
+            while (Rings.Count > _padRing + 1) Rings.RemoveAt(Rings.Count - 1);
+            while (OpenPath.Count > _padRing) OpenPath.RemoveAt(OpenPath.Count - 1);
+            Hot = null;
+            _window?.Refresh();
+            return;
+        }
+        Escape();
+    }
+
     private static double ScaleAt(POINT pt)
     {
         var monitor = MonitorFromPoint(pt, 2);
@@ -419,6 +506,8 @@ internal sealed class RadialController : RadialMouseHook.IListener, IDisposable
         _hook = null;
         _hotkey?.Dispose();
         _hotkey = null;
+        _pad?.Dispose();
+        _pad = null;
         _clipboard?.Dispose();
         _clipboard = null;
         HumaActions.Unregister("radial.");

@@ -33,6 +33,13 @@
   <data name="RadialGestureCircle" xml:space="preserve"><value>A quick circle</value></data>
   <data name="RadialGestureShake" xml:space="preserve"><value>A quick shake</value></data>
   <data name="RadialGestureHint" xml:space="preserve"><value>Moving the mouse that way, no button held, opens the menu where the pointer is. It has to be quick and clear, so ordinary moves don't open it.</value></data>
+  <data name="RadialPenTouch" xml:space="preserve"><value>Pen and touch: press and hold opens the menu</value></data>
+  <data name="RadialPenTouchHint" xml:space="preserve"><value>Holding a finger or the pen still (or tapping with the pen's button) opens the menu there, instead of the program's right-click menu; tap a slice to choose. Programs then get that right-click only from the mouse.</value></data>
+  <data name="RadialPadLabel" xml:space="preserve"><value>Game controller button</value></data>
+  <data name="RadialPadView" xml:space="preserve"><value>View (Back)</value></data>
+  <data name="RadialPadLeftStick" xml:space="preserve"><value>Left stick pressed</value></data>
+  <data name="RadialPadRightStick" xml:space="preserve"><value>Right stick pressed</value></data>
+  <data name="RadialPadHint" xml:space="preserve"><value>An Xbox-style controller opens the menu over the window in front (the same button closes it): either stick points at a slice, A chooses (or enters a submenu's ring), B goes back.</value></data>
   <data name="RadialAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there.</value></data>
   <data name="RadialLooksHeading" xml:space="preserve"><value>Looks</value></data>
   <data name="RadialSizeLabel" xml:space="preserve"><value>Size</value></data>

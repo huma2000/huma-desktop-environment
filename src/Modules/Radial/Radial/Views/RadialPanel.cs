@@ -67,6 +67,15 @@ internal sealed class RadialPanel : ScrollViewer
             (Loc.Get("RadialGestureShake"), RadialGesture.Shake),
         }, s.Gesture, v => s.Gesture = (RadialGesture)v!)));
         Hint("RadialGestureHint");
+        Check("RadialPenTouch", s.PenTouch, on => s.PenTouch = on);
+        Hint("RadialPenTouchHint");
+        _panel.Children.Add(Row("RadialPadLabel", Choice(new[]
+        {
+            (Loc.Get("RadialButtonNone"), (object)RadialPadButton.None), (Loc.Get("RadialPadView"), RadialPadButton.View),
+            (Loc.Get("RadialPadLeftStick"), RadialPadButton.LeftStick), (Loc.Get("RadialPadRightStick"), RadialPadButton.RightStick),
+            ("Y", RadialPadButton.Y),
+        }, s.Gamepad, v => s.Gamepad = (RadialPadButton)v!)));
+        Hint("RadialPadHint");
         _panel.Children.Add(Row("RadialHotkeyLabel", HotkeyBox()));
         _panel.Children.Add(_hotkeyNote);
         ShowHotkeyNote();
