@@ -230,6 +230,11 @@ else to install.
   its entries in Windows' right-click menus and its Command Palette extension all go. To keep your
   settings, first use HDE's settings → *HDE* → *Save settings to a file…* (a `.humasettings`
   file); *Load settings from a file…* brings them back after reinstalling, or on another PC.
+- **Updates:** HDE looks for a new release on GitHub once a day (HDE's settings → *HDE* →
+  *Updates* turns it off, or looks now; only GitHub is asked and nothing about you is sent). A
+  new version is announced once from HDE's tray icon; the settings show what's new and install it
+  when you ask: the installer is downloaded (checked against GitHub's SHA-256 when it gives one)
+  and started, and then works as an upgrade by hand does.
 - **Backups:** every setting is backed up by itself once a day (when something changed) to
   `%APPDATA%\HUMA\Backups`, keeping the newest 10. HDE's settings → *HDE* → *Backups* lists
   them, loads one back (HDE restarts; how things are now is backed up first), or makes one now.

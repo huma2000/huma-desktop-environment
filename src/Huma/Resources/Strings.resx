@@ -247,6 +247,25 @@
   <data name="HumaBackupsNow" xml:space="preserve"><value>Back up now</value></data>
   <data name="HumaBackupsOpen" xml:space="preserve"><value>Open the folder</value></data>
   <data name="HumaBackupsLoadConfirm" xml:space="preserve"><value>Replace every setting with the backup from {0}? HDE restarts to load it; how things are now is backed up first.</value></data>
+  <data name="HumaUpdatesHeading" xml:space="preserve"><value>Updates</value></data>
+  <data name="HumaUpdatesDaily" xml:space="preserve"><value>Look for a new version once a day (only GitHub is asked; nothing about you is sent)</value></data>
+  <data name="HumaUpdatesCheck" xml:space="preserve"><value>Look now</value></data>
+  <data name="HumaUpdatesLooking" xml:space="preserve"><value>Looking for a new version…</value></data>
+  <data name="HumaUpdatesNever" xml:space="preserve"><value>This is HDE {0}. No new version looked for yet.</value></data>
+  <data name="HumaUpdatesNewest" xml:space="preserve"><value>This is HDE {0}, the newest (looked {1}).</value></data>
+  <data name="HumaUpdatesNone" xml:space="preserve"><value>This is HDE {0}. No releases are published yet.</value></data>
+  <data name="HumaUpdatesFailed" xml:space="preserve"><value>Looking for a new version failed: {0}</value></data>
+  <data name="HumaUpdateAvailable" xml:space="preserve"><value>HDE {0} is out (this is {1}). What's new:</value></data>
+  <data name="HumaUpdateNotes" xml:space="preserve"><value>What's new</value></data>
+  <data name="HumaUpdateInstall" xml:space="preserve"><value>Install it…</value></data>
+  <data name="HumaUpdatePage" xml:space="preserve"><value>See its page</value></data>
+  <data name="HumaUpdateConfirm" xml:space="preserve"><value>Download HDE {0} and start its installer? Windows asks for permission; the installer closes HDE, replaces it and offers to start it again. Your settings stay.</value></data>
+  <data name="HumaUpdateDownloading" xml:space="preserve"><value>Downloading… {0}%</value></data>
+  <data name="HumaUpdateStarted" xml:space="preserve"><value>The installer started.</value></data>
+  <data name="HumaUpdateFailed" xml:space="preserve"><value>Installing failed: {0}</value></data>
+  <data name="HumaUpdateNoInstaller" xml:space="preserve"><value>This release has no installer for this PC; see its page.</value></data>
+  <data name="HumaUpdateBadDownload" xml:space="preserve"><value>The download doesn't match the release's file; nothing was installed.</value></data>
+  <data name="HumaUpdateBalloon" xml:space="preserve"><value>HDE {0} is out. Click to see what's new.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>HDE settings…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Exit HDE</value></data>

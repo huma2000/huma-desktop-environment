@@ -124,6 +124,7 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(note);
         panel.Children.Add(restartButton);
 
+        AddUpdates(panel, settings);
         AddCommandPalette(panel);
         AddBackups(panel, restart);
 
@@ -135,6 +136,85 @@ internal sealed class HumaPage : ScrollViewer
         var load = new Button { Content = Loc.Get("HumaSettingsLoad") };
         load.Click += (_, _) => LoadSettings(restart);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { save, load } });
+    }
+
+    /// <summary>
+    /// New versions: looking once a day (on or off), looking now, and the newest one's notes with
+    /// buttons to install it or see its page. Installing only ever starts from here.
+    /// </summary>
+    private void AddUpdates(StackPanel panel, HostSettings settings)
+    {
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaUpdatesHeading"), Style = (Style)FindResource("Heading") });
+        var daily = new CheckBox { Content = Loc.Get("HumaUpdatesDaily"), IsChecked = settings.CheckForUpdates, Margin = new Thickness(0, 4, 0, 4) };
+        daily.Click += (_, _) =>
+        {
+            settings.CheckForUpdates = daily.IsChecked == true;
+            settings.Save();
+        };
+        panel.Children.Add(daily);
+        var state = new TextBlock { Style = (Style)FindResource("Hint") };
+        panel.Children.Add(state);
+        var notes = new TextBox
+        {
+            IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 180, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 4, 0, 4), Visibility = Visibility.Collapsed,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(notes, Loc.Get("HumaUpdateNotes"));
+        panel.Children.Add(notes);
+        var check = new Button { Content = Loc.Get("HumaUpdatesCheck"), Margin = new Thickness(0, 0, 8, 0) };
+        var install = new Button { Content = Loc.Get("HumaUpdateInstall"), Margin = new Thickness(0, 0, 8, 0) };
+        var page = new Button { Content = Loc.Get("HumaUpdatePage") };
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { check, install, page } });
+        var busy = false;
+        string? outcome = null;
+
+        void Show()
+        {
+            var found = Updates.Available;
+            var text = found is not null ? Loc.Format("HumaUpdateAvailable", found.Version, Updates.Current)
+                : Updates.LastError is not null ? Loc.Format("HumaUpdatesFailed", Updates.LastError)
+                : Updates.NoReleases ? Loc.Format("HumaUpdatesNone", Updates.Current)
+                : settings.LastUpdateCheck is { } last ? Loc.Format("HumaUpdatesNewest", Updates.Current, last.ToLocalTime().ToString("g", Loc.Culture))
+                : Loc.Format("HumaUpdatesNever", Updates.Current);
+            state.Text = outcome is null ? text : outcome + "\n" + text;
+            notes.Text = found?.Notes ?? "";
+            notes.Visibility = string.IsNullOrEmpty(notes.Text) ? Visibility.Collapsed : Visibility.Visible;
+            install.Visibility = page.Visibility = found is not null ? Visibility.Visible : Visibility.Collapsed;
+            install.IsEnabled = !busy && found?.Installer is not null;
+            check.IsEnabled = !busy;
+        }
+
+        check.Click += async (_, _) =>
+        {
+            busy = true;
+            outcome = null;
+            state.Text = Loc.Get("HumaUpdatesLooking");
+            check.IsEnabled = install.IsEnabled = false;
+            await Updates.CheckAsync(announce: false);
+            busy = false;
+            Show();
+        };
+        install.Click += async (_, _) =>
+        {
+            if (Updates.Available is not { } release) return;
+            if (!ConfirmDialog.Ask(Loc.Get("HumaUpdateInstall"), Loc.Format("HumaUpdateConfirm", release.Version))) return;
+            busy = true;
+            outcome = null;
+            check.IsEnabled = install.IsEnabled = false;
+            var error = await Updates.InstallAsync(release, new Progress<double>(p => state.Text = Loc.Format("HumaUpdateDownloading", (int)(p * 100))));
+            busy = false;
+            outcome = error is null ? Loc.Get("HumaUpdateStarted") : Loc.Format("HumaUpdateFailed", error);
+            Show();
+        };
+        page.Click += (_, _) =>
+        {
+            if (Updates.Available is { } release) Launch.Open(release.Page);
+        };
+        void OnChanged() => Dispatcher.BeginInvoke(() => { if (!busy) Show(); });
+        Updates.Changed += OnChanged;
+        Unloaded += (_, _) => Updates.Changed -= OnChanged;
+        Loaded += (_, _) => { Updates.Changed -= OnChanged; Updates.Changed += OnChanged; };
+        Show();
     }
 
     /// <summary>

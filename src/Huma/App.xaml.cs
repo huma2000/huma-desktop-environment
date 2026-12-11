@@ -86,6 +86,7 @@ public partial class App : Application
         };
         MemoryTrim.Soon(TimeSpan.FromSeconds(20)); // once start-up has settled
         SettingsBackups.Start(); // every setting backed up once a day
+        Updates.Start(Dispatcher, _settings); // a new version looked for once a day (off in the settings)
     }
 
     /// <summary>Closes HUMA the normal way and starts it again.</summary>
@@ -100,6 +101,7 @@ public partial class App : Application
         InstanceSignals.StopListening();
         HostSearch.Stop();
         SettingsBackups.Stop();
+        Updates.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());
         HumaTray.Stop();
         if (_ownsMutex) _mutex?.ReleaseMutex();

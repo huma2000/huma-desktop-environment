@@ -865,9 +865,16 @@ and Flow Launcher: what they have that people would miss, most important first.
 - [ ] **Windows run as administrator** in window groups and Haiku title tabs, as Groupy 2 does:
   through `uiAccess` once HDE is signed (v1.0), or a small helper started as administrator only
   when such a window is grouped (asked first, each time)
-- [ ] **Updates**: HDE checks for a new version (a release on GitHub, at most once a day, off with
+- [x] **Updates**: HDE checks for a new version (a release on GitHub, at most once a day, off with
   a setting), says what's new, and installs it on request (the installer, then HDE started again,
-  settings kept). No data sent besides the request itself
+  settings kept). No data sent besides the request itself (`Updates.cs`: GitHub's latest release,
+  drafts and pre-releases left out; the `-x64.msi` taken only from the project's own release URLs
+  and checked against GitHub's SHA-256 digest; announced once from the tray icon, a click opening
+  the settings; HDE's page → *Updates*)
+  - checked: unit tests (tags, a release's answer, drafts and installers from elsewhere left out,
+    once a day). Not yet live: the project is private with no GitHub releases, so GitHub answers
+    404 (shown as "no releases are published yet"); a release must be published, and the repository
+    public, before HDE can find one
 - [ ] **A Win+X menu of HDE's own** (Start11, StartAllBack and Open-Shell replace it): the same
   entries (apps and features, power options, device manager, terminal, task manager, settings,
   file manager, shut down or sign out…), themed like HDE's menus, on Win+X and a right-click on

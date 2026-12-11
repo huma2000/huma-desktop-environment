@@ -14,6 +14,15 @@ internal sealed class HostSettings
     /// <summary>Module id → on. A module missing here is on (new modules start on), unless it's one that starts off.</summary>
     public Dictionary<string, bool> Modules { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Look for a new version of HDE once a day (Updates).</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>When it was last looked for (UTC).</summary>
+    public DateTime? LastUpdateCheck { get; set; }
+
+    /// <summary>The newest version already announced from the tray icon, so it's announced once.</summary>
+    public string? AnnouncedVersion { get; set; }
+
     public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.json");
 
     public bool IsOn(string id) => Modules.TryGetValue(id, out var on) ? on : !ModuleCatalog.OffAtFirst(id);

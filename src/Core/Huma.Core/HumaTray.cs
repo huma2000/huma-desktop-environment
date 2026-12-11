@@ -52,8 +52,14 @@ public static class HumaTray
         DoubleClick = null;
     }
 
-    /// <summary>A short notification from the icon.</summary>
-    public static void ShowBalloon(string text) => _icon?.ShowBalloon(text);
+    /// <summary>A short notification from the icon; <paramref name="onClick"/>: what clicking it does.</summary>
+    public static void ShowBalloon(string text, Action? onClick = null)
+    {
+        _balloonClick = onClick;
+        _icon?.ShowBalloon(text);
+    }
+
+    private static Action? _balloonClick;
 
     /// <summary>A menu entry (the menus' usual look), with its shortcut shown on the right.</summary>
     public static MenuItem Add(ItemsControl parent, string header, Action action, bool isChecked = false, string? shortcut = null)
@@ -93,7 +99,7 @@ public static class HumaTray
     private sealed class Icon : IDisposable
     {
         private const int WM_APP_TRAY = 0x8000 + 10; // WM_APP + 10
-        private const int WM_CONTEXTMENU = 0x007B, WM_LBUTTONDBLCLK = 0x0203;
+        private const int WM_CONTEXTMENU = 0x007B, WM_LBUTTONDBLCLK = 0x0203, NIN_BALLOONTIMEOUT = 0x0404, NIN_BALLOONUSERCLICK = 0x0405;
         private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4;
         private const uint NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_INFO = 0x10, NIF_SHOWTIP = 0x80;
         private const uint NOTIFYICON_VERSION_4 = 4, NIIF_INFO = 0x1;
@@ -162,6 +168,14 @@ public static class HumaTray
                     case WM_LBUTTONDBLCLK:
                         if (DoubleClick is { } action) action();
                         else HumaSettings.Open();
+                        break;
+                    case NIN_BALLOONUSERCLICK:
+                        var click = _balloonClick;
+                        _balloonClick = null;
+                        click?.Invoke();
+                        break;
+                    case NIN_BALLOONTIMEOUT:
+                        _balloonClick = null;
                         break;
                 }
                 handled = true;
