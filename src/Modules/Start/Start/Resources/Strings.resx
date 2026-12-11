@@ -28,6 +28,9 @@
   <data name="StartActions" xml:space="preserve"><value>In HDE</value></data>
   <data name="StartSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="StartFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="StartPalette" xml:space="preserve"><value>Command Palette</value></data>
+  <data name="StartPaletteExtensions" xml:space="preserve"><value>Search the Command Palette's extensions too</value></data>
+  <data name="StartPaletteExtensionsHint" xml:space="preserve"><value>Their commands (PowerToys' and any other installed) show in the results. What you type is passed to them, as in the palette itself; those turned off in the palette's settings are left out.</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
   <data name="StartNew" xml:space="preserve"><value>New</value></data>
   <data name="StartFolderApps" xml:space="preserve"><value>{0} apps</value></data>

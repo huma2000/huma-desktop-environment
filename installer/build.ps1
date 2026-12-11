@@ -33,6 +33,13 @@ dotnet publish $extension -c Release -r win-x64 -p:PublishAot=true -p:SelfContai
 if ($LASTEXITCODE -ne 0) { throw 'Publishing the Command Palette extension failed (Native AOT needs the "Desktop development with C++" tools)' }
 Get-ChildItem (Join-Path $publish 'CommandPalette') -Filter *.pdb | Remove-Item
 
+# 1c. The palette bridge (Start's search asks it for the Command Palette's extensions' commands),
+#     in PaletteBridge\, native too.
+$bridge = Join-Path $root 'src\Huma.PaletteBridge\Huma.PaletteBridge.csproj'
+dotnet publish $bridge -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o (Join-Path $publish 'PaletteBridge') -p:DebugType=none -p:DebugSymbols=false
+if ($LASTEXITCODE -ne 0) { throw 'Publishing the palette bridge failed' }
+Get-ChildItem (Join-Path $publish 'PaletteBridge') -Filter *.pdb | Remove-Item
+
 # 2. License page: plain text into a minimal RTF (escaping \ { }).
 $license = Get-Content (Join-Path $root 'LICENSE') -Raw
 $escaped = $license.Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -replace "`r?`n", "\par`r`n"

@@ -28,6 +28,9 @@
   <data name="StartActions" xml:space="preserve"><value>En HDE</value></data>
   <data name="StartSettings" xml:space="preserve"><value>Configuración</value></data>
   <data name="StartFiles" xml:space="preserve"><value>Archivos</value></data>
+  <data name="StartPalette" xml:space="preserve"><value>Paleta de comandos</value></data>
+  <data name="StartPaletteExtensions" xml:space="preserve"><value>Buscar también en las extensiones de la paleta de comandos</value></data>
+  <data name="StartPaletteExtensionsHint" xml:space="preserve"><value>Sus comandos (los de PowerToys y cualquier otra instalada) aparecen en los resultados. Lo que escribe se les pasa, como en la propia paleta; las desactivadas en la configuración de la paleta se omiten.</value></data>
   <data name="StartNothingFound" xml:space="preserve"><value>No se ha encontrado nada para «{0}».</value></data>
   <data name="StartNew" xml:space="preserve"><value>Nueva</value></data>
   <data name="StartFolderApps" xml:space="preserve"><value>{0} aplicaciones</value></data>

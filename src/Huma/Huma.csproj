@@ -74,4 +74,23 @@
           SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
   </Target>
 
+  <!--
+    The palette bridge (src/Huma.PaletteBridge): Start's search asks it for the Command Palette's
+    extensions' commands. Next to Huma.exe, in PaletteBridge\. Built with the extension, and left
+    out with it (NoCommandPaletteExtension); the installer's build publishes it there itself.
+  -->
+  <Target Name="BuildPaletteBridge" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true' and '$(NoCommandPaletteExtension)' != 'true'">
+    <MSBuild Projects="..\Huma.PaletteBridge\Huma.PaletteBridge.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="PaletteBridgeProgram" />
+    </MSBuild>
+    <PropertyGroup>
+      <PaletteBridgeOutput>@(PaletteBridgeProgram->'%(RootDir)%(Directory)')</PaletteBridgeOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <PaletteBridgeFiles Include="$(PaletteBridgeOutput)**" Exclude="$(PaletteBridgeOutput)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PaletteBridgeFiles)" DestinationFiles="@(PaletteBridgeFiles->'$(OutDir)PaletteBridge\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
+  </Target>
+
 </Project>

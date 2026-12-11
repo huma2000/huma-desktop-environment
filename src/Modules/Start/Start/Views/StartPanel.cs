@@ -45,6 +45,11 @@ internal sealed class StartPanel : ScrollViewer
 
         Check("StartKeepReady", s.KeepReady, on => s.KeepReady = on);
         Hint("StartKeepReadyHint");
+        if (PaletteExtensions.Available)
+        {
+            Check("StartPaletteExtensions", s.PaletteExtensions, on => s.PaletteExtensions = on);
+            Hint("StartPaletteExtensionsHint");
+        }
     }
 
     private readonly TextBlock _hotkeyNote = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) };

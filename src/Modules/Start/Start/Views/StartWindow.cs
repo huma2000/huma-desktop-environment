@@ -32,6 +32,8 @@ internal sealed class StartWindow : Window
     private IReadOnlyList<InstalledApp> _apps = Array.Empty<InstalledApp>();
     /// <summary>What a search looks through: the apps, with their programs' file names, and the programs found outside the Apps folder.</summary>
     private IReadOnlyList<InstalledApp> _searchable = Array.Empty<InstalledApp>();
+    /// <summary>The Command Palette's extensions' commands (through HUMA's palette bridge), when the setting has them searched.</summary>
+    private IReadOnlyList<BridgeItem> _palette = Array.Empty<BridgeItem>();
     /// <summary>The folder open in place; null: the top level.</summary>
     private string? _folder;
     /// <summary>What's shown at the top level, in order (headings included).</summary>
@@ -167,6 +169,7 @@ internal sealed class StartWindow : Window
         var searchable = await InstalledApps.SearchableAsync(apps);
         var more = searchable.Count != _searchable.Count;
         _searchable = searchable;
+        _paletteLoading = null; // asked again at the next search (kept a minute by HUMA)
         if (more && _search.Text.Trim().Length > 0) Fill();
     }
 
@@ -321,13 +324,85 @@ internal sealed class StartWindow : Window
             }
             panel.Children.Add(list);
         }
-        if (apps.Count == 0 && settings.Count == 0 && actions.Count == 0) panel.Children.Add(Note(Loc.Format("StartNothingFound", query)));
+        // The Command Palette's extensions': their commands now, what their fallbacks offer once typing pauses.
+        // Asked the first time something is typed, not when Start opens: that starts their programs.
+        if (_menu.Settings.PaletteExtensions && _paletteLoading is null && PaletteExtensions.Available) _paletteLoading = LoadPalette();
+        var palette = new StackPanel();
+        var commands = _menu.Settings.PaletteExtensions
+            ? StartList.Find(_palette, i => i.Title, query, i => i.Subtitle).Take(6).ToList()
+            : new List<BridgeItem>();
+        if (commands.Count > 0)
+        {
+            palette.Children.Add(Heading(Loc.Get("StartPalette")));
+            foreach (var item in commands) palette.Children.Add(PaletteRow(item, query));
+        }
+        panel.Children.Add(palette);
+        _paletteResults = (query, palette, commands.Select(c => c.Title).ToHashSet(StringComparer.CurrentCultureIgnoreCase));
+        if (apps.Count == 0 && settings.Count == 0 && actions.Count == 0 && commands.Count == 0) panel.Children.Add(_nothingFound = Note(Loc.Format("StartNothingFound", query)));
+    }
+
+    /// <summary>"Nothing found" as shown, taken away when results come in later.</summary>
+    private FrameworkElement? _nothingFound;
+
+    private void RemoveNothingFound()
+    {
+        if (_nothingFound?.Parent is Panel parent) parent.Children.Remove(_nothingFound);
+        _nothingFound = null;
+    }
+
+    private Task? _paletteLoading;
+
+    private async Task LoadPalette()
+    {
+        var palette = await PaletteExtensions.ListAsync(Theme.IsDark);
+        var changed = palette.Count != _palette.Count;
+        _palette = palette;
+        if (changed && _search.Text.Trim().Length > 0) Fill();
+    }
+
+    /// <summary>Where the extensions' fallback results go for the search shown: its text, its list, and the titles already in it.</summary>
+    private (string Query, StackPanel List, HashSet<string> Shown)? _paletteResults;
+
+    /// <summary>What the extensions' fallback commands offer for the text, added under their commands (if it's still the search shown).</summary>
+    private async Task AddPaletteFallbacks(string query)
+    {
+        if (!_menu.Settings.PaletteExtensions || !PaletteExtensions.Available) return;
+        var found = await PaletteExtensions.FallbacksAsync(query, Theme.IsDark);
+        if (_paletteResults is not { } shown || shown.Query != query || _search.Text.Trim() != query) return;
+        var added = false;
+        foreach (var item in found.Where(f => shown.Shown.Add(f.Title)).Take(6))
+        {
+            if (shown.List.Children.Count == 0) shown.List.Children.Add(Heading(Loc.Get("StartPalette")));
+            shown.List.Children.Add(PaletteRow(item, query));
+            added = true;
+        }
+        if (added) RemoveNothingFound();
+    }
+
+    /// <summary>An extension's command: its icon, title, and the extension (and what it says of itself); a click runs it.</summary>
+    private Button PaletteRow(BridgeItem item, string query)
+    {
+        FrameworkElement icon = item.Glyph is { Length: > 0 } glyph ? Glyph(glyph, 20) : new Image { Width = 20, Height = 20, VerticalAlignment = VerticalAlignment.Center };
+        if (icon is Image image && item.IconPath is { } path)
+        {
+            try
+            {
+                var extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
+                image.Source = extension is ".exe" or ".dll"
+                    ? ShellInfo.Icon(ShellInfo.Describe(path).IconIndex, 20, VisualTreeHelper.GetDpi(this).DpiScaleX)
+                    : new System.Windows.Media.Imaging.BitmapImage(new Uri(path));
+            }
+            catch (Exception) { /* no icon: the space stays */ }
+        }
+        var detail = item.Subtitle.Length > 0 && item.Subtitle != item.Title ? item.Extension + " · " + item.Subtitle : item.Extension;
+        return ResultRow("palette", icon, item.Title, () => _ = PaletteExtensions.RunAsync(item, query), detail);
     }
 
     private async void OnFileDelay(object? sender, EventArgs e)
     {
         _fileDelay.Stop();
         if (_fileDelay.Tag is not (string query, StackPanel files)) return;
+        _ = AddPaletteFallbacks(query);
         var cancel = new CancellationTokenSource();
         _fileSearch = cancel;
         IReadOnlyList<FileSearch.Found> found;

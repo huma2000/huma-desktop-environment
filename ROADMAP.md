@@ -608,6 +608,17 @@ recommendations.
   (only when nothing matches better), the most opened first. The same matching in HDE's own search.
   The Command Palette's own app list can't be asked from outside (it's inside the palette, and
   nothing of it is kept on disk)
+- [x] **The Command Palette's extensions' results** in Start's search (2026-12-11), through a
+  bridge of HDE's (src/Huma.PaletteBridge, in PaletteBridge\ next to Huma.exe): a program of its
+  own, started at the first search and ended with HDE or after five idle minutes, that finds the
+  extensions as the palette does and starts them through COM, so one that hangs or crashes never
+  touches HDE. Their commands and those on the lists they open (not galleries, nor lists of more
+  than 150), and their fallback commands for the text typed (once typing pauses); a command runs
+  in the extension, a page opens in the palette (`x-cmdpal://`). HDE's own extension and what's
+  turned off in the palette's settings are left out; Settings → *Start* turns it off. Checked live
+  with PowerToys', Virtual Desktops' and Segoe Icons' extensions. Not yet: pictures sent as data
+  for icons (an icon file or glyph is used), and the palette's built-in providers (calculator,
+  web search: inside the palette, not extensions)
 - [x] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
   (never forced: Windows' own screen asks when something is unsaved), the user's picture and name,
   and shortcuts to Windows settings, the file manager and HDE's settings

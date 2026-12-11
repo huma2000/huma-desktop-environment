@@ -46,6 +46,13 @@ public sealed class StartSettings
     /// <summary>A shortcut that opens it as well ("Ctrl+Alt+S"); null: none.</summary>
     public string? Hotkey { get; set; }
 
+    /// <summary>
+    /// Its search also shows the Command Palette's extensions' commands (PowerToys', and any
+    /// installed), asked through HUMA's palette bridge; what's typed is passed to their fallback
+    /// commands, as the palette itself does.
+    /// </summary>
+    public bool PaletteExtensions { get; set; } = true;
+
     /// <summary>Kept ready while closed (opens faster, takes some memory) instead of made each time.</summary>
     public bool KeepReady { get; set; }
 
