@@ -90,7 +90,7 @@ public sealed partial class GardenManager
     /// <summary>When no garden shows a picture any more, the loaded pictures are let go.</summary>
     private void UpdatePictureUsage()
     {
-        var inUse = Config.Gardens.Any(g => g.Picture is not null);
+        var inUse = Config.Gardens.Any(g => g.Picture is not null) || Config.PageWallpapers.Any(p => p is not null);
         if (_pictureInUse && !inUse)
         {
             _backdrops.ReleasePictures();

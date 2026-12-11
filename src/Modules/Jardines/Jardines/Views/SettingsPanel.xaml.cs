@@ -227,6 +227,10 @@ public partial class SettingsPanel : UserControl
         RenamePageButton.Content = Loc.Get("RenameButton");
         DeletePageButton.Content = Loc.Get("DeleteButton");
         T_PagesHint.Text = Loc.Get("PagesHint");
+        L_PageWallpaper.Text = Loc.Get("PageWallpaper");
+        PageWallpaperButton.Content = Loc.Get("PictureChoose");
+        PageWallpaperClearButton.Content = Loc.Get("PageWallpaperWindows");
+        T_PageWallpaperHint.Text = Loc.Get("PageWallpaperHint");
 
         H_Actions.Text = Loc.Get("SettingsActions");
         SearchButton.Content = Loc.Get("SearchMenu");
@@ -501,6 +505,52 @@ public partial class SettingsPanel : UserControl
         }
         PageList.SelectedIndex = Math.Clamp(selected < 0 ? _manager.Config.CurrentPage : selected, 0, PageList.Items.Count - 1);
         DeletePageButton.IsEnabled = _manager.Config.Pages.Count > 1;
+        var was = _loading;
+        _loading = true;
+        Fill(WallpaperFitBox, new[] { ("PictureFill", PictureFit.Fill), ("PictureFitWhole", PictureFit.Fit), ("PictureTile", PictureFit.Tile), ("PictureCenter", PictureFit.Center) }
+            .Select(f => (Loc.Get(f.Item1), (object)f.Item2)));
+        Select(WallpaperFitBox, _manager.Config.WallpaperFit);
+        _loading = was;
+        PageList.SelectionChanged -= OnPageSelected;
+        PageList.SelectionChanged += OnPageSelected;
+        UpdatePageWallpaperButtons();
+    }
+
+    private void OnPageSelected(object sender, SelectionChangedEventArgs e) => UpdatePageWallpaperButtons();
+
+    private void UpdatePageWallpaperButtons()
+    {
+        var page = SelectedPage;
+        var walls = _manager.Config.PageWallpapers;
+        PageWallpaperClearButton.IsEnabled = page >= 0 && page < walls.Count && walls[page] is not null;
+    }
+
+    private void OnPageWallpaper(object sender, RoutedEventArgs e)
+    {
+        var page = SelectedPage;
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Loc.Get("PictureChooseTitle"),
+            Filter = $"{Loc.Get("ImageFiles")}|{string.Join(";", GardenPictures.Extensions.Select(x => "*" + x))}",
+        };
+        if (dlg.ShowDialog(OwnerWindow) != true) return;
+        try
+        {
+            _manager.SetPageWallpaper(page, dlg.FileName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Using {dlg.FileName} as a page's wallpaper failed", ex);
+            MessageBox.Show(OwnerWindow!, Loc.Format("PictureFailed", System.IO.Path.GetFileName(dlg.FileName)), "Jardines", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        UpdatePageWallpaperButtons();
+    }
+
+    private void OnPageWallpaperClear(object sender, RoutedEventArgs e)
+    {
+        _manager.SetPageWallpaper(SelectedPage, null);
+        UpdatePageWallpaperButtons();
     }
 
     private int SelectedPage => PageList.SelectedItem is ListBoxItem { Tag: int i } ? i : _manager.Config.CurrentPage;
@@ -568,6 +618,7 @@ public partial class SettingsPanel : UserControl
             ShellMenuEntries.Apply(c.ShellMenuEntries);
         }
         if (DesktopLookBox.SelectedItem is ComboBoxItem { Tag: DesktopLook look } && look != c.Desktop) _manager.SetDesktopLook(look);
+        if (WallpaperFitBox.SelectedItem is ComboBoxItem { Tag: PictureFit wallFit }) _manager.SetWallpaperFit(wallFit);
         if (DesktopIconSizeBox.SelectedItem is ComboBoxItem { Tag: int size } && size != _manager.DesktopIconSize) _manager.SetDesktopIconSize(size);
 
         c.PushIconsAside = PushAsideBox.IsChecked == true;

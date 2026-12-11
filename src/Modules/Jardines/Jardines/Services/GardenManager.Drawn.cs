@@ -1,3 +1,4 @@
+using System.IO;
 using Jardines.Models;
 using Jardines.Native;
 using Jardines.Views;
@@ -56,6 +57,7 @@ public sealed partial class GardenManager
             foreach (var v in _views.Values) _pushSoon.Add(v.Window.Model.Id);
         }
         foreach (var f in Config.Gardens.Where(g => g.Kind == GardenKind.Standard)) ApplyGardenSettings(f);
+        UpdateWallpaper();
         RequestPoll();
         SaveNow();
     }
@@ -99,11 +101,15 @@ public sealed partial class GardenManager
         var changed = false;
 
         var anchors = new Dictionary<string, POINT>(Names);
+        var fromExplorer = new Dictionary<string, POINT>(Names);
         if (!_drawnStarted)
         {
             // Taking over from Explorer: each item where it was (its cell, or the nearest free one).
             foreach (var i in loose.Where(i => !Config.LooseSpots.ContainsKey(i.Name) && !IconParking.IsParked(i.Position, snap.Spacing)))
+            {
                 anchors[i.Name] = new POINT(i.Position.X + snap.Origin.X + snap.Spacing.X / 2, i.Position.Y + snap.Origin.Y + snap.Spacing.Y / 2);
+                fromExplorer[i.Name] = i.Position;
+            }
             _drawnStarted = true;
         }
         else if (_lastDesktopDrop is { } drop && DateTime.UtcNow <= drop.Until && _looseBefore is { } before)
@@ -124,6 +130,8 @@ public sealed partial class GardenManager
         foreach (var (name, spot) in spots)
         {
             if (Config.LooseSpots.ContainsKey(name) && !anchors.ContainsKey(name)) continue;
+            // Taken over from Explorer and not moved since: it goes back to exactly where it was.
+            if (fromExplorer.TryGetValue(name, out var was) && !_rescueAnchors.ContainsKey(name)) spot.Explorer = new[] { was.X, was.Y };
             Config.LooseSpots[name] = spot;
             _rescueAnchors.Remove(name);
             changed = true;
@@ -224,6 +232,57 @@ public sealed partial class GardenManager
         ShowExplorerIcons();
     }
 
+    // ---------------------------------------------------------------- pages' own wallpapers
+
+    /// <summary>HDE's wallpaper on each screen (by device), under the gardens' backdrops.</summary>
+    private readonly Dictionary<string, Backdrop> _wallpapers = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The page's own wallpaper (full path), if HDE draws the desktop and the page has one.</summary>
+    private string? PageWallpaperNow =>
+        Config.DesktopDrawn && Config.CurrentPage >= 0 && Config.CurrentPage < Config.PageWallpapers.Count
+            ? GardenPictures.FullPath(Config.PageWallpapers[Config.CurrentPage], _store.Folder) is { } full && File.Exists(full) ? full : null
+            : null;
+
+    /// <summary>
+    /// Draws the current page's wallpaper over Windows' (or takes it away), and has blurred and Mica
+    /// gardens show it too. Called when the page, the screens, the picture or the desktop mode change.
+    /// </summary>
+    private void UpdateWallpaper()
+    {
+        var picture = _shuttingDown ? null : PageWallpaperNow;
+        var screens = picture is null ? new List<MonitorInfo>() : _display.Monitors.ToList();
+        foreach (var gone in _wallpapers.Keys.Where(k => !screens.Any(m => string.Equals(m.Device, k, StringComparison.OrdinalIgnoreCase))).ToList())
+        {
+            _wallpapers[gone].Destroy();
+            _wallpapers.Remove(gone);
+        }
+        foreach (var m in screens)
+        {
+            if (!_wallpapers.TryGetValue(m.Device, out var b)) _wallpapers[m.Device] = b = _backdrops.Create();
+            b.Update(new BackdropState(m.Bounds, System.Drawing.Color.Black, 255, 0, Visible: true, Picture: picture, Fit: Config.WallpaperFit, Bottom: true));
+        }
+        if (WallpaperBlur.SetOverride(picture, Config.WallpaperFit)) OnWallpaperChanged();
+        UpdatePictureUsage();
+    }
+
+    /// <summary>A page's own wallpaper on HDE's desktop (null: Windows' wallpaper). Throws if the file isn't a picture.</summary>
+    public void SetPageWallpaper(int page, string? source)
+    {
+        if (page < 0 || page >= Config.Pages.Count) return;
+        while (Config.PageWallpapers.Count < Config.Pages.Count) Config.PageWallpapers.Add(null);
+        Config.PageWallpapers[page] = source is null ? null : GardenPictures.Import(source, _store.Folder);
+        UpdateWallpaper();
+        SaveNow();
+    }
+
+    public void SetWallpaperFit(PictureFit fit)
+    {
+        if (Config.WallpaperFit == fit) return;
+        Config.WallpaperFit = fit;
+        UpdateWallpaper();
+        RequestSave();
+    }
+
     /// <summary>Whether a window is part of HDE's desktop (the loose items' layer).</summary>
     internal bool IsLooseLayer(IntPtr hwnd) => _loose?.IsLayer(GetAncestor(hwnd, GA_ROOT)) == true;
 
@@ -241,8 +300,11 @@ public sealed partial class GardenManager
             if (grouped.Contains(icon.Name) || !config.LooseSpots.TryGetValue(icon.Name, out var spot)) continue;
             if (display.Monitors.FirstOrDefault(m => string.Equals(m.Device, spot.Monitor, StringComparison.OrdinalIgnoreCase)) is not { } monitor) continue;
             var cell = LooseGrid.Cell(new LooseScreen(monitor.Device, monitor.Work, monitor.IsPrimary), snap.Spacing, spot.Col, spot.Row);
-            moves.Add((icon.Pidl, new POINT(cell.Left - snap.Origin.X, cell.Top - snap.Origin.Y)));
+            // Exactly where Explorer had it, if it hasn't been moved on HDE's desktop since.
+            var at = spot.Explorer is [var x, var y] ? new POINT(x, y) : new POINT(cell.Left - snap.Origin.X, cell.Top - snap.Origin.Y);
             parked?.Remove(icon.Name);
+            if (icon.Position.X == at.X && icon.Position.Y == at.Y) continue;
+            moves.Add((icon.Pidl, at));
         }
         icons.Position(moves);
     }

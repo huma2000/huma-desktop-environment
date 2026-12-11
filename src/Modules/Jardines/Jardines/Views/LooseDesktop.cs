@@ -159,6 +159,9 @@ internal sealed class LooseDesktop
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), "Jardines"); }
     }
 
+    /// <summary>The drag going on ended on a folder of the desktop, which took the items.</summary>
+    private bool _droppedInFolder;
+
     private void Drag(Layer from)
     {
         var paths = _selected.ToList();
@@ -167,6 +170,7 @@ internal sealed class LooseDesktop
         var data = new DataObject();
         data.SetData(DragFormat, string.Join("\n", paths));
         if (files.Length > 0) data.SetData(DataFormats.FileDrop, files);
+        _droppedInFolder = false;
         try
         {
             DragDrop.DoDragDrop(from, data, files.Length > 0
@@ -180,7 +184,7 @@ internal sealed class LooseDesktop
 
         // Dropped on the desktop (or on an item of it): they move there. A garden that took them,
         // or a folder they were moved into, has them already: those are no longer loose.
-        if (GetCursorPos(out var at) && WindowFromPoint(at) is var h && (DesktopShell.IsDesktopWindow(h) || IsLayer(GetAncestor(h, GA_ROOT))))
+        if (!_droppedInFolder && GetCursorPos(out var at) && WindowFromPoint(at) is var h && (DesktopShell.IsDesktopWindow(h) || IsLayer(GetAncestor(h, GA_ROOT))))
         {
             var still = paths.Where(p => _items.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase))).ToList();
             if (still.Count > 0) _manager.MoveLoose(still, at);
@@ -468,12 +472,35 @@ internal sealed class LooseDesktop
             _pressed = null;
         }
 
-        // Dropped on an item: files from elsewhere are moved (or copied) onto the desktop, and appear there.
+        private const string RecycleBin = "::{645FF040-5081-101B-9F08-00AA002F954E}";
+
+        /// <summary>The folder (or Recycle Bin) item under the mouse, if the files can go into it.</summary>
+        private static string? IntoItem(DragEventArgs e, string[]? files)
+        {
+            var d = e.OriginalSource as DependencyObject;
+            while (d is not null and not Border { Tag: string })
+                d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+            if (d is not Border { Tag: string target } || files is not { Length: > 0 }) return null;
+            if (files.Any(f => string.Equals(f, target, StringComparison.OrdinalIgnoreCase))) return null; // onto itself
+            if (string.Equals(target, RecycleBin, StringComparison.OrdinalIgnoreCase)) return target;
+            return Directory.Exists(target) ? target : null;
+        }
+
+        private DragDropEffects IntoEffect(string target, string[] files, DragDropEffects allowed) =>
+            target == RecycleBin
+                ? (allowed & DragDropEffects.Move) != 0 ? DragDropEffects.Move : DragDropEffects.None
+                : PortalDrop.Choose(files, target, Gestures.HeldAll(_owner._manager.Config.Shortcuts.DropCopyModifiers),
+                    Gestures.HeldAll(_owner._manager.Config.Shortcuts.DropMoveModifiers), allowed);
+
+        // Dropped on an item: on a folder (or the Recycle Bin) the files go into it; on anything else,
+        // files from elsewhere are moved (or copied) onto the desktop, and appear there.
         private void OnDragOver(object sender, DragEventArgs e)
         {
             e.Effects = DragDropEffects.None;
-            if (e.Data.GetDataPresent(DragFormat)) e.Effects = DragDropEffects.Move; // one of ours: it moves (see Drag)
-            else if (PortalDrop.FilesIn(e.Data) is { } files)
+            var dropped = PortalDrop.FilesIn(e.Data);
+            if (IntoItem(e, dropped) is { } into) e.Effects = IntoEffect(into, dropped!, e.AllowedEffects);
+            else if (e.Data.GetDataPresent(DragFormat)) e.Effects = DragDropEffects.Move; // one of ours: it moves (see Drag)
+            else if (dropped is { } files)
             {
                 var outside = files.Where(f => !OnDesktop(f)).ToArray();
                 e.Effects = outside.Length == 0
@@ -487,6 +514,19 @@ internal sealed class LooseDesktop
         private void OnDrop(object sender, DragEventArgs e)
         {
             e.Handled = true;
+            if (IntoItem(e, PortalDrop.FilesIn(e.Data)) is { } into)
+            {
+                var all = PortalDrop.FilesIn(e.Data)!;
+                var how = IntoEffect(into, all, e.AllowedEffects);
+                if (how != DragDropEffects.None)
+                {
+                    if (e.Data.GetDataPresent(DragFormat)) _owner._droppedInFolder = true;
+                    if (into == RecycleBin) Recycle(all);
+                    else PortalDrop.Run(all, into, how);
+                }
+                e.Effects = how == DragDropEffects.Move ? DragDropEffects.None : how;
+                return;
+            }
             if (e.Data.GetDataPresent(DragFormat) || PortalDrop.FilesIn(e.Data) is not { } files)
             {
                 e.Effects = DragDropEffects.None;
@@ -507,6 +547,27 @@ internal sealed class LooseDesktop
             }
             // We did the move ourselves: reporting "move" could make the source delete the originals.
             e.Effects = effect == DragDropEffects.Move ? DragDropEffects.None : effect;
+        }
+
+        /// <summary>Into the Recycle Bin, as Explorer does on a drop there (errors shown, no question asked).</summary>
+        private static void Recycle(string[] files)
+        {
+            foreach (var f in files)
+            {
+                try
+                {
+                    if (Directory.Exists(f))
+                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(f, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.DoNothing);
+                    else if (File.Exists(f))
+                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(f, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.DoNothing);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Moving a file to the Recycle Bin failed", ex);
+                }
+            }
         }
 
         private static bool OnDesktop(string path) =>

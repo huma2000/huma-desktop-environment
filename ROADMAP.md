@@ -787,7 +787,12 @@ one, with a tab for each.
   standard garden draws its items (the "Drawn" style, whatever its own style, which is kept for
   Explorer's icons), and the loose items are drawn by a see-through layer over each screen's work
   area, on a grid of Explorer's cell size (`LooseGrid`, `LooseDesktop`). Nothing moves or parks
-  Explorer's icons. Windows still draws the wallpaper
+  Explorer's icons
+  - the wallpaper: each page can have its own (Settings → General → Pages → *Wallpaper of the
+    selected page*, filled, fitted, tiled or centered), drawn by HDE on every screen between
+    Windows' wallpaper and the gardens' backdrops; blurred and Mica gardens show it too. A page
+    without one shows Windows' wallpaper, untouched
+  - a drop on a folder item puts the files in it, a drop on the Recycle Bin recycles them
   - loose items keep their cells (`LooseSpots` in config.json, per screen); taking over from
     Explorer, each item starts where its icon was; new ones fill the main screen column by column
     from the top left; one dropped on the desktop takes the free cell nearest the drop (files
@@ -799,17 +804,22 @@ one, with a tab for each.
 - [x] Explorer's desktop icons turned off while HDE's desktop runs (the desktop view's
   `FWF_NOICONS`, else View → Show desktop icons) and back when it stops: when HDE closes, at
   sign-out, on a switch to Explorer's icons, and after a crash (the watchdog, through
-  `ExplorerIconsOffForHde`). Explorer's icons are first put in the cells HDE showed them in, so the
-  desktop looks the same. An Explorer restart is noticed and the icons turned off again
+  `ExplorerIconsOffForHde`). Explorer's icons are first put back where they were (exactly, for
+  items not moved meanwhile; else in the cell HDE showed them in), so the desktop looks the same.
+  An Explorer restart is noticed and the icons turned off again
 - [x] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
   while this matures
 - [x] The real-icon mode's check of the desktop every 4 seconds made a safety net: every 30 seconds
   while Explorer's desktop list reports changes as events (v0.26's `DesktopChangeMonitor`, which
   already asked for a look on each change), and every 4 seconds only if it can't be subscribed to
-- [ ] Checked live with real desktop icons (on a test account, or with the user's OK: it switches
-  this PC's desktop icons off): that `FWF_NOICONS` hides the icons and isn't kept by Explorer,
-  dragging between the layer, gardens and folders, several screens with different scaling, and the
-  watchdog bringing the icons back after HDE is ended
+- [x] Checked live on this PC's real desktop (180 icons, two screens; 2026-12-11, with the user's
+  OK): `FWF_NOICONS` hides Explorer's icons (its icon list window is hidden) and nothing of it is
+  saved (the desktop's `FFlags` unchanged); HDE drew all 180 items in 180 cells, around the
+  default garden; closing HDE brought every icon back exactly where it was (0 moved); with HDE
+  killed, the watchdog brought them back within a second (0 moved); a page wallpaper sits on both
+  screens between Windows' wallpaper and Explorer's desktop view
+- [ ] Still to check live with the mouse (not while the PC is in use): dragging between the layer,
+  gardens, folder items and other screens; screens with different scaling (this PC's are both 100%)
 
 ### v0.32: without Explorer (study)
 - [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with

@@ -145,6 +145,30 @@ public class LooseGridTests
     }
 
     [Fact]
+    public void Page_wallpapers_follow_the_pages_and_are_kept_from_clean_up()
+    {
+        var config = new AppConfig { Pages = { "", "Work", "Play" }, PageWallpapers = { "pictures/a.png" } };
+        config.Normalize();
+        Assert.Equal(new string?[] { "pictures/a.png", null, null }, config.PageWallpapers);
+        Assert.Contains("a.png", GardenPictures.UsedBy(config));
+
+        config.Pages.RemoveAt(2);
+        config.Normalize();
+        Assert.Equal(2, config.PageWallpapers.Count);
+    }
+
+    [Fact]
+    public void Explorers_own_place_is_saved_with_the_cell()
+    {
+        using var temp = new TempFolder();
+        var store = new ConfigStore(temp.Path);
+        var config = new AppConfig();
+        config.LooseSpots["x"] = new LooseSpot { Monitor = "m", Col = 1, Row = 2, Explorer = new[] { 37, 205 } };
+        store.Save(config);
+        Assert.Equal(new[] { 37, 205 }, store.Load().LooseSpots["x"].Explorer);
+    }
+
+    [Fact]
     public void Standard_gardens_draw_their_items_while_HDE_draws_the_desktop()
     {
         var g = new GardenModel { Kind = GardenKind.Standard, IconStyle = GardenIconStyle.Desktop };

@@ -15,7 +15,7 @@ public readonly record struct BackdropLabel(RECT Cell, Drawing.Color Color);
 /// <see cref="Picture"/> (a full path) replaces the blur; <see cref="Labels"/> are painted over it all.
 /// </summary>
 public readonly record struct BackdropState(RECT Rect, Drawing.Color Color, byte Alpha, int Radius, bool Visible, bool Blur = false, bool Mica = false, double Fade = 1,
-    string? Picture = null, Models.PictureFit Fit = Models.PictureFit.Fill, BackdropLabel[]? Labels = null)
+    string? Picture = null, Models.PictureFit Fit = Models.PictureFit.Fill, BackdropLabel[]? Labels = null, bool Bottom = false)
 {
     /// <summary>The labels relative to the garden (moving the garden moves its icons too: nothing to repaint).</summary>
     public string LabelsKey
@@ -139,7 +139,8 @@ internal sealed class BackdropWindow
 
         var pos = new POINT(s.Rect.Left, s.Rect.Top);
         ScreenToClient(_parent, ref pos);
-        SetWindowPos(_hwnd, _insertAfter, pos.X, pos.Y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        SetWindowPos(_hwnd, s.Bottom ? BottomOfLayer() : _insertAfter, pos.X, pos.Y, w, h,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW | (s.Bottom && BottomOfLayer() == _hwnd ? SWP_NOZORDER : 0));
 
         // A blurred backdrop shows the wallpaper behind it, so it changes with its position. A picture
         // takes the blur's place. (Pictures never change under the same name: they're named by content.)
@@ -242,6 +243,21 @@ internal sealed class BackdropWindow
         DeleteDC(_bufferDc);
         _bufferDc = _bufferBitmap = _bufferOld = _bufferBits = IntPtr.Zero;
         _bufferW = _bufferH = 0;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint cmd);
+
+    /// <summary>
+    /// Where a backdrop goes to be under every garden's: just above the wallpaper's window (HDE's
+    /// own wallpaper, <see cref="BackdropState.Bottom"/>). Itself if it's already there.
+    /// </summary>
+    private IntPtr BottomOfLayer()
+    {
+        if (_insertAfter == HWND_TOP) return HWND_BOTTOM; // older Windows: the layer is the wallpaper's own window
+        var wallpaper = FindWindowEx(_parent, IntPtr.Zero, "WorkerW", null);
+        if (wallpaper == IntPtr.Zero) return HWND_BOTTOM;
+        var above = GetWindow(wallpaper, 3 /* GW_HWNDPREV */);
+        return above == IntPtr.Zero ? _insertAfter : above;
     }
 
     public void Destroy()

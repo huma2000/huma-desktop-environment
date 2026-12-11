@@ -72,7 +72,8 @@ public static class GardenPictures
 
     /// <summary>The pictures some settings use (file names in the pictures folder).</summary>
     public static IEnumerable<string> UsedBy(AppConfig? config) =>
-        config?.Gardens.Select(g => g.Picture).OfType<string>().Select(Path.GetFileName).OfType<string>() ?? Enumerable.Empty<string>();
+        config?.Gardens.Select(g => g.Picture).Concat(config.PageWallpapers ?? new())
+            .OfType<string>().Select(Path.GetFileName).OfType<string>() ?? Enumerable.Empty<string>();
 
     /// <summary>
     /// Deletes kept pictures nothing uses any more: not the settings, nor any layout snapshot or

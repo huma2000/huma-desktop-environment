@@ -207,7 +207,8 @@ public sealed partial class GardenManager
         StartWhenWatching();
         StartNewItems();
         PublishPages();
-        _pictureInUse = Config.Gardens.Any(g => g.Picture is not null);
+        UpdateWallpaper();
+        _pictureInUse = Config.Gardens.Any(g => g.Picture is not null) || Config.PageWallpapers.Any(p => p is not null);
         var usedPictures = GardenPictures.UsedBy(Config).ToList();
         var started = DateTime.UtcNow;
         Task.Run(() =>
@@ -320,6 +321,7 @@ public sealed partial class GardenManager
         _display = DisplaySetup.Current();
         WallpaperBlur.Invalidate(); // monitors moved or resized: the wallpaper is laid out differently
         foreach (var v in _views.Values) PlaceWindow(v.Window);
+        UpdateWallpaper();
         _layoutAll = true; // icon coordinates shift with the monitors
         RequestPoll();
         RequestSave();
@@ -1796,6 +1798,7 @@ public sealed partial class GardenManager
         PublishGardenRects();
         PageChanged?.Invoke();
         PublishPages();
+        UpdateWallpaper();
         RequestSave();
     }
 
@@ -1816,6 +1819,7 @@ public sealed partial class GardenManager
     public int AddPage(string name)
     {
         Config.Pages.Add(name);
+        Config.PageWallpapers.Add(null);
         PublishPages();
         RequestSave();
         return Config.Pages.Count - 1;
@@ -1841,6 +1845,7 @@ public sealed partial class GardenManager
             else if (g.Page > page) g.Page--;
         }
         Config.Pages.RemoveAt(page);
+        if (page < Config.PageWallpapers.Count) Config.PageWallpapers.RemoveAt(page);
         DesktopPages.PageDeleted(page);
         var current = Config.CurrentPage;
         if (current >= page && current > 0) current--;
@@ -2369,6 +2374,7 @@ public sealed partial class GardenManager
         _layoutAll = true;
         foreach (var f in Config.Gardens) OpenView(f);
         if (wasDrawn != Config.DesktopDrawn) ApplyDesktopLook(wasDrawn);
+        UpdateWallpaper();
         if (everything)
         {
             // The app-wide preferences that something applies, not just reads when needed.
@@ -2504,6 +2510,7 @@ public sealed partial class GardenManager
             v.Backdrop.Destroy();
             v.Window.Close();
         }
+        UpdateWallpaper(); // shutting down: HDE's wallpaper goes
         _backdrops.Dispose();
         _loose?.HideAll();
         Looks.Shutdown();

@@ -121,6 +121,13 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock x:Name="T_PagesHint" Style="{StaticResource Hint}" />
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_PageWallpaper" Style="{StaticResource Label}" />
+                        <Button x:Name="PageWallpaperButton" Click="OnPageWallpaper" />
+                        <Button x:Name="PageWallpaperClearButton" Click="OnPageWallpaperClear" Margin="8,0,0,0" />
+                        <ComboBox x:Name="WallpaperFitBox" SelectionChanged="OnGeneralChanged" Margin="8,0,0,0" MinWidth="110" />
+                    </DockPanel>
+                    <TextBlock x:Name="T_PageWallpaperHint" Style="{StaticResource Hint}" />
 
                     <TextBlock x:Name="H_Actions" Style="{StaticResource Heading}" />
                     <WrapPanel>

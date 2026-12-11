@@ -69,6 +69,11 @@ public sealed class LooseSpot
     public string Monitor { get; set; } = "";
     public int Col { get; set; }
     public int Row { get; set; }
+    /// <summary>
+    /// Where Explorer had the icon (its desktop view's x, y) when HDE took the desktop over, for as
+    /// long as it stays in that cell: giving the desktop back puts it exactly there again. Null once moved.
+    /// </summary>
+    public int[]? Explorer { get; set; }
 }
 
 /// <summary>How a standard garden shows its icons.</summary>
@@ -733,6 +738,13 @@ public sealed class AppConfig
     /// <summary>Desktop page names (at least one). Each garden lives on one page.</summary>
     public List<string> Pages { get; set; } = new();
     public int CurrentPage { get; set; }
+    /// <summary>
+    /// Each page's own wallpaper on HDE's desktop (a kept picture's name, as for gardens), by page;
+    /// null: Windows' wallpaper. Only HDE's own desktop draws them.
+    /// </summary>
+    public List<string?> PageWallpapers { get; set; } = new();
+    /// <summary>How the pages' wallpapers cover each screen.</summary>
+    public PictureFit WallpaperFit { get; set; } = PictureFit.Fill;
     /// <summary>The mouse wheel (or a touchpad swipe) over empty desktop space switches pages.</summary>
     public bool WheelSwitchesPages { get; set; } = true;
 
@@ -743,6 +755,9 @@ public sealed class AppConfig
         Desktop ??= DesktopLook.ExplorerIcons;
         LooseSpots = LooseSpots is null ? new(StringComparer.OrdinalIgnoreCase) : new(LooseSpots.Where(p => p.Value is not null), StringComparer.OrdinalIgnoreCase);
         CurrentPage = Math.Clamp(CurrentPage, 0, Pages.Count - 1);
+        PageWallpapers ??= new();
+        while (PageWallpapers.Count < Pages.Count) PageWallpapers.Add(null);
+        if (PageWallpapers.Count > Pages.Count) PageWallpapers.RemoveRange(Pages.Count, PageWallpapers.Count - Pages.Count);
         Shortcuts ??= new ShortcutSettings();
         Shortcuts.QuickHide ??= new MouseGestureSetting();
         Shortcuts.DrawGarden ??= new MouseGestureSetting { Button = MouseButtonChoice.Right };

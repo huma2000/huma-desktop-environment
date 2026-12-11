@@ -53,6 +53,29 @@ public sealed class WallpaperBlur : IDisposable
     /// <summary>The wallpaper or monitors changed: every instance rebuilds before painting again.</summary>
     public static void Invalidate() => Interlocked.Increment(ref _version);
 
+    private static volatile Tuple<string, Models.PictureFit>? _override;
+
+    /// <summary>
+    /// HDE's own desktop shows a page's own picture instead of Windows' wallpaper: the copies are made
+    /// from it (null: Windows' wallpaper again). True if that changed anything.
+    /// </summary>
+    public static bool SetOverride(string? path, Models.PictureFit fit)
+    {
+        var now = _override;
+        if (path is null ? now is null : now is not null && string.Equals(now.Item1, path, StringComparison.OrdinalIgnoreCase) && now.Item2 == fit) return false;
+        _override = path is null ? null : Tuple.Create(path, fit);
+        Invalidate();
+        return true;
+    }
+
+    private static WallpaperPosition PositionOf(Models.PictureFit fit) => fit switch
+    {
+        Models.PictureFit.Fit => WallpaperPosition.Fit,
+        Models.PictureFit.Tile => WallpaperPosition.Tile,
+        Models.PictureFit.Center => WallpaperPosition.Center,
+        _ => WallpaperPosition.Fill,
+    };
+
     /// <summary>
     /// Paints the blurred wallpaper behind <paramref name="screenRect"/> (screen pixels) into
     /// <paramref name="g"/> at (0,0). Returns false if the wallpaper can't be read.
@@ -221,6 +244,13 @@ public sealed class WallpaperBlur : IDisposable
             }
             Marshal.ReleaseComObject(wallpaper);
             if (monitors.Count == 0) return;
+            if (_override is { } own)
+            {
+                // A page's own wallpaper, on every screen, on black.
+                monitors = monitors.Select(m => (m.Rect, own.Item1)).ToList();
+                position = PositionOf(own.Item2);
+                background = Drawing.Color.Black;
+            }
 
             // "Span" stretches one picture across the bounding box of all monitors.
             var span = new RECT

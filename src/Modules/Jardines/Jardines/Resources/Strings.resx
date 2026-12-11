@@ -27,6 +27,9 @@
   <data name="DesktopLook" xml:space="preserve"><value>The desktop's items</value></data>
   <data name="DesktopLookHde" xml:space="preserve"><value>Drawn by HDE</value></data>
   <data name="DesktopLookExplorer" xml:space="preserve"><value>Explorer's own icons</value></data>
+  <data name="PageWallpaper" xml:space="preserve"><value>Wallpaper of the selected page</value></data>
+  <data name="PageWallpaperWindows" xml:space="preserve"><value>Windows' wallpaper</value></data>
+  <data name="PageWallpaperHint" xml:space="preserve"><value>On HDE's own desktop each page can have its own wallpaper, on every screen; blurred and Mica gardens show it too. With Explorer's own icons, Windows' wallpaper is used.</value></data>
   <data name="DesktopLookHint" xml:space="preserve"><value>Drawn by HDE: Explorer's icons are switched off and HDE draws every item, in the gardens and outside them. Nothing is moved off screen, so pages switch at once. Explorer's own icons: the gardens move Explorer's icons into place.</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
