@@ -589,9 +589,52 @@ internal sealed class GroupManager : IDisposable
                 _retries[g] = tries;
                 SyncSoon(g, 200);
             }
-            else _retries.Remove(g);
+            else
+            {
+                _retries.Remove(g);
+                if (!again) FitSoon(g);
+            }
         }
         g.Strip?.Place();
+    }
+
+    private readonly HashSet<WindowGroup> _fitSoon = new();
+
+    /// <summary>Checks, once the tabs have been moved, that none sticks out from behind the one in front.</summary>
+    private void FitSoon(WindowGroup g)
+    {
+        if (!_fitSoon.Add(g)) return;
+        var timer = new DispatcherTimer(DispatcherPriority.Background, _ui) { Interval = TimeSpan.FromMilliseconds(300) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            _fitSoon.Remove(g);
+            Fit(g);
+        };
+        timer.Start();
+    }
+
+    /// <summary>
+    /// A tab that can't be made as small as the group (its program won't go smaller) would stick out
+    /// from behind the one in front: the one in front grows to it instead, as a window with tabs
+    /// is never smaller than its biggest tab's smallest size. Tried once for each size, so a window
+    /// in front that can't grow either is left as it is.
+    /// </summary>
+    private void Fit(WindowGroup g)
+    {
+        if (!_groups.Contains(g) || _frontMoving == g || Win.IsIconic(g.Front) || Win.IsZoomed(g.Front)) return;
+        var front = Win.Frame(g.Front);
+        var need = GroupLogic.Fit(front.Tuple, g.Members
+            .Where(m => m != g.Front && Win.IsWindow(m) && !Win.IsIconic(m) && !Win.IsZoomed(m))
+            .Select(m => Win.Frame(m).Tuple));
+        if (need is not { } size)
+        {
+            g.Grown = null;
+            return;
+        }
+        if (g.Grown == size) return;
+        g.Grown = size;
+        Win.Cover(g.Front, new Win.Rect(front.Left, front.Top, front.Left + size.Width, front.Top + size.Height), IntPtr.Zero);
     }
 
     // ------------------------------------------------------------ dragging a window onto another

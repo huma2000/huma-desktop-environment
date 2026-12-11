@@ -44,11 +44,17 @@ public static class HumaShortcuts
         get { lock (List) return List.ToList(); }
     }
 
-    /// <summary>Another shortcut (not <paramref name="id"/>) with the same keys as <paramref name="keys"/>, if any.</summary>
+    /// <summary>
+    /// Another shortcut (not <paramref name="id"/>) with the same keys as <paramref name="keys"/>, if
+    /// any: another of HUMA's first, then one of PowerToys' (its group "PowerToys", its title the module).
+    /// </summary>
     public static HumaShortcut? Clash(string id, string? keys)
     {
         if (Normalize(keys) is not { } wanted) return null;
-        return All.FirstOrDefault(s => s.Id != id && Normalize(s.Get()) == wanted);
+        if (All.FirstOrDefault(s => s.Id != id && Normalize(s.Get()) == wanted) is { } ours) return ours;
+        return PowerToysShortcuts.Clash(keys) is { } module
+            ? new HumaShortcut("powertoys:" + module, () => "PowerToys", () => module, () => keys, _ => { }, () => true, _ => { })
+            : null;
     }
 
     /// <summary>Lets go of every module's shortcuts (while one is typed in), or takes them back.</summary>

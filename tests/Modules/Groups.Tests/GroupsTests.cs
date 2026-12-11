@@ -69,6 +69,19 @@ public class GroupsTests
     }
 
     [Fact]
+    public void The_window_in_front_grows_only_when_a_tab_cannot_be_as_small()
+    {
+        var front = (100, 100, 586, 443); // 486x343
+        // All the same size, or a pixel off (rounding): nothing to do.
+        Assert.Null(GroupLogic.Fit(front, new[] { (100, 100, 587, 444) }));
+        // Smaller ones (they can't grow) are hidden behind it anyway.
+        Assert.Null(GroupLogic.Fit(front, new[] { (100, 100, 400, 300) }));
+        // One that won't go below 686x493: the biggest each way.
+        Assert.Equal((686, 493), GroupLogic.Fit(front, new[] { (100, 100, 786, 593), (100, 100, 500, 300) }));
+        Assert.Equal((486, 500), GroupLogic.Fit(front, new[] { (100, 100, 586, 600) }));
+    }
+
+    [Fact]
     public void Groups_from_before_a_restart_keep_the_windows_still_there()
     {
         var live = new LiveGroup

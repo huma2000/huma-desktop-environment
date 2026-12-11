@@ -12,6 +12,8 @@ internal sealed class WindowGroup
     /// <summary>Until then, window events about its members are HDE's own doing (minimizing them together, say).</summary>
     public long QuietUntil { get; set; }
     public Views.TabStrip? Strip { get; set; }
+    /// <summary>The size the window in front was last made to grow to (so it's tried once, not for ever); null when all fit.</summary>
+    public (int Width, int Height)? Grown { get; set; }
 }
 
 /// <summary>The decisions about groups that don't need any windows (so they can be tested).</summary>
@@ -101,6 +103,26 @@ internal static class GroupLogic
         if (!names.Contains(wanted)) return wanted;
         for (var i = 2; ; i++)
             if (!names.Contains($"{wanted} {i}")) return $"{wanted} {i}";
+    }
+
+    /// <summary>
+    /// The size the window in front needs so that no tab sticks out from behind it, when one of
+    /// them can't be made as small as it (a program's own smallest size): the biggest of their
+    /// frames, each way. Null when they all fit (a few pixels either way are rounding).
+    /// </summary>
+    public static (int Width, int Height)? Fit(
+        (int Left, int Top, int Right, int Bottom) front,
+        IEnumerable<(int Left, int Top, int Right, int Bottom)> others)
+    {
+        const int slack = 2;
+        int width = front.Right - front.Left, height = front.Bottom - front.Top;
+        int needW = width, needH = height;
+        foreach (var o in others)
+        {
+            needW = Math.Max(needW, o.Right - o.Left);
+            needH = Math.Max(needH, o.Bottom - o.Top);
+        }
+        return needW > width + slack || needH > height + slack ? (needW, needH) : null;
     }
 
     /// <summary>

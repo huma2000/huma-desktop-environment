@@ -741,13 +741,27 @@ one, with a tab for each.
 - [x] Checked live with test windows (a rule grouping them; the tabs, switching, moving, minimizing
   and restoring together, the next-tab command, closing, a dock's single button, the group back
   after HDE was ended and started again)
-- [ ] Still to check live, by hand or with the mouse while nobody is using the PC: grouping by
-  dragging a window onto another (and the hint, and the key held to not group), dragging tabs along
-  the strip and off it, and opening a saved group of real programs
-- [ ] Limits to find out and note: programs that draw their own title bars (browsers, Office,
-  modern apps: groupable, but tabs on the title bar may cover what they draw there) and those run as
-  administrator (left out until `uiAccess`, v1.0); windows that refuse to be moved or resized;
-  several screens with different scaling (the strip follows the scale of the window in front)
+- [x] Checked live with the mouse (2026-12-11): a window dragged by its title bar onto another's
+  groups them (and doesn't with Shift held), dropped on a group's tabs it joins, the group keeps
+  its tabs when the window in front closes, tabs reorder by dragging along the strip and a tab
+  pulled off the strip takes its window out with the mouse; a saved group with the same program
+  twice opened from HDE's search, both windows grouped
+- [x] Limits found and dealt with or noted (checked live with test windows):
+  - a window that can't be made as small as the group (a program's smallest size) would stick out
+    from behind the tab in front: the window in front grows to it instead, once (a window with
+    tabs is never smaller than its biggest tab's smallest size). If the one in front can't grow
+    either (a largest size of its own), the bigger tab is left showing behind it
+  - a window that can't be made as big as the group stays smaller, hidden behind the tab in front
+  - moved to another screen, the group and its strip follow; screens with different scaling
+    weren't checked (this PC's two screens are both at 100%): the strip takes the scale of the
+    window in front
+  - programs that draw their own title bars (browsers, Office, modern apps) can be grouped; with
+    the tabs *above* (the default) nothing of theirs is covered, but on the title bar, or when
+    maximized (no room above), the strip covers the left of their title bar (browsers' own tabs)
+  - programs run as administrator are left out (HDE can't move them) until `uiAccess`, v1.0
+- PowerToys: FancyZones' Shift held while dragging (to snap to zones) also keeps the window out of
+  any group, which is what's wanted there; its Win+PgUp/PgDn (between windows of one zone) are not
+  HDE's Ctrl+Win+PgUp/PgDn (between tabs). HDE's Shortcuts page warns about PowerToys' shortcuts
 
 ### v0.31: HDE's own desktop
 - [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style

@@ -16,5 +16,8 @@ internal static class TestSetup
         Log.LogPath = Path.Combine(folder, "huma-tests.log");
         ThemeSpec.FilePath = Path.Combine(folder, "theme.json");
         HumaPaths.LegacyFolder = Path.Combine(folder, "legacy-jardines");
+        // Never the user's own PowerToys settings.
+        PowerToysShortcuts.Folder = Path.Combine(folder, "powertoys");
+        PowerToysShortcuts.Packages = Path.Combine(folder, "packages");
     }
 }
