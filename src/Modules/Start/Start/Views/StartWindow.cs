@@ -30,6 +30,8 @@ internal sealed class StartWindow : Window
     private readonly ScrollViewer _scroller;
     private readonly Dictionary<string, ImageSource?> _icons = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<InstalledApp> _apps = Array.Empty<InstalledApp>();
+    /// <summary>What a search looks through: the apps, with their programs' file names, and the programs found outside the Apps folder.</summary>
+    private IReadOnlyList<InstalledApp> _searchable = Array.Empty<InstalledApp>();
     /// <summary>The folder open in place; null: the top level.</summary>
     private string? _folder;
     /// <summary>What's shown at the top level, in order (headings included).</summary>
@@ -162,6 +164,10 @@ internal sealed class StartWindow : Window
         _apps = apps;
         if (changed) _menu.Save();
         if (!same || changed) Fill();
+        var searchable = await InstalledApps.SearchableAsync(apps);
+        var more = searchable.Count != _searchable.Count;
+        _searchable = searchable;
+        if (more && _search.Text.Trim().Length > 0) Fill();
     }
 
     /// <summary>Closes it (the menu decides whether it's let go or kept ready).</summary>
@@ -265,7 +271,7 @@ internal sealed class StartWindow : Window
     private void FillResults(Panel panel, bool grid)
     {
         var query = _search.Text.Trim();
-        var apps = StartList.Find(_apps, query);
+        var apps = StartList.Find(_searchable.Count >= _apps.Count ? _searchable : _apps, query, _menu.Settings.Launches);
         var newApps = _menu.Settings.NewApps;
         if (apps.Count > 0)
         {
@@ -546,7 +552,9 @@ internal sealed class StartWindow : Window
     private void Open(InstalledApp app, bool elevated)
     {
         Dismiss();
-        if (StartList.Opened(_menu.Settings, app.Id)) _menu.Save();
+        StartList.Opened(_menu.Settings, app.Id);
+        StartList.Launched(_menu.Settings, app.Id);
+        _menu.Save();
         if (elevated) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Open, Target = app.Shortcut ?? app.OpenPath }, elevated: true);
         else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Open, Target = app.OpenPath });
     }
@@ -555,8 +563,8 @@ internal sealed class StartWindow : Window
     {
         var menu = new ContextMenu();
         Add(menu, Loc.Get("StartOpen"), () => Open(app, elevated: false));
-        if (!app.Packaged && app.Shortcut is not null) Add(menu, Loc.Get("StartRunAsAdmin"), () => Open(app, elevated: true));
-        if (app.Shortcut is { } shortcut)
+        if (!app.Packaged && (app.Shortcut ?? app.Program) is not null) Add(menu, Loc.Get("StartRunAsAdmin"), () => Open(app, elevated: true));
+        if ((app.Shortcut ?? app.Program) is { } shortcut)
             Add(menu, Loc.Get("StartFileLocation"), () =>
             {
                 Dismiss();

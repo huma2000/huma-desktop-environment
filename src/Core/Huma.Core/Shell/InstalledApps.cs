@@ -14,13 +14,16 @@ namespace Huma.Core.Native;
 /// <param name="Name">Its name, as Start shows it.</param>
 /// <param name="Folder">The Start menu folder its shortcut is in; null: at the top.</param>
 /// <param name="Shortcut">Its shortcut in the Start menu's folders; null: none (packaged apps, mostly).</param>
-public sealed record InstalledApp(string Id, string Name, string? Folder, string? Shortcut)
+/// <param name="Program">For a program found elsewhere than the Apps folder (see <see cref="InstalledApps.ReadMoreAsync"/>):
+/// what opens it, its .exe or a desktop shortcut; then <paramref name="Id"/> is the same.</param>
+/// <param name="FileName">Its program's file name without ".exe", when known ("winword"): searches find it by that too.</param>
+public sealed record InstalledApp(string Id, string Name, string? Folder, string? Shortcut, string? Program = null, string? FileName = null)
 {
     /// <summary>A packaged (Store) app: its ID names a package ("Publisher.App_hash!App").</summary>
-    public bool Packaged => Id.Contains('!');
+    public bool Packaged => Program is null && Id.Contains('!');
 
     /// <summary>What opens it.</summary>
-    public string OpenPath => InstalledApps.AppsFolder + "\\" + Id;
+    public string OpenPath => Program ?? InstalledApps.AppsFolder + "\\" + Id;
 }
 
 /// <summary>
@@ -29,7 +32,7 @@ public sealed record InstalledApp(string Id, string Name, string? Folder, string
 /// shortcuts are in, and their icons. The shell's objects want a single-threaded apartment: all of
 /// it runs on one worker thread of its own, which ends once it has had nothing to do for a while.
 /// </summary>
-public static class InstalledApps
+public static partial class InstalledApps
 {
     public const string AppsFolder = "shell:AppsFolder";
 
@@ -48,7 +51,8 @@ public static class InstalledApps
     public static Task<IReadOnlyList<InstalledApp>> ReadAsync() => OnWorker<IReadOnlyList<InstalledApp>>(Read, Array.Empty<InstalledApp>());
 
     /// <summary>The app's icon, about <paramref name="pixels"/> square; null if it has none.</summary>
-    public static Task<BitmapSource?> IconAsync(string id, int pixels) => OnWorker(() => Icon(AppsFolder + "\\" + id, pixels), null);
+    public static Task<BitmapSource?> IconAsync(string id, int pixels) =>
+        OnWorker(() => Icon(Path.IsPathFullyQualified(id) ? id : AppsFolder + "\\" + id, pixels), null);
 
     /// <summary>The app's name as the Apps folder shows it; null if there's no app by that id.</summary>
     public static Task<string?> NameAsync(string id) => OnWorker(() => AppName(id), null);

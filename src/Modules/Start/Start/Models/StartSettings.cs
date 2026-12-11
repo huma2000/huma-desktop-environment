@@ -60,4 +60,7 @@ public sealed class StartSettings
 
     /// <summary>Apps installed since, marked New until opened (or moved).</summary>
     public List<string> NewApps { get; set; } = new();
+
+    /// <summary>How often each app was opened from Start (by ID): searches put the most opened first.</summary>
+    public Dictionary<string, int> Launches { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }

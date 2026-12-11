@@ -601,6 +601,13 @@ recommendations.
 - [x] **Search** as you type: apps first, then settings (Windows' own list of settings by task),
   files (Windows Search's index, the user's own folders) and HDE's actions (HDE's own search; the
   Command Palette's results join in v0.29)
+- [x] **Every program found** (2026-12-11): besides the Apps folder, the programs Windows lists as
+  installed, its App Paths and the desktop's shortcuts (as the Command Palette's *All Apps* finds
+  them), only programs with windows of their own, not installers, helpers or console tools; found
+  by name or program file ("winword"), by initials, with letters left out or one letter wrong
+  (only when nothing matches better), the most opened first. The same matching in HDE's own search.
+  The Command Palette's own app list can't be asked from outside (it's inside the palette, and
+  nothing of it is kept on disk)
 - [x] **Power and account:** lock, sign out, switch user, sleep, hibernate, restart and shut down
   (never forced: Windows' own screen asks when something is unsaved), the user's picture and name,
   and shortcuts to Windows settings, the file manager and HDE's settings

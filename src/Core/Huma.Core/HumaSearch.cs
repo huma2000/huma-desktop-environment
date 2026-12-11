@@ -73,17 +73,22 @@ public static class HumaSearch
     /// <summary>
     /// The items matching <paramref name="query"/>: titles starting with it first, then a word of the
     /// title starting with it, then titles containing it, then those where every word typed is found
-    /// in the title or the subtitle ("dock clock" finds the clock widget of a dock). In the order
-    /// given within each.
+    /// in the title or the subtitle ("dock clock" finds the clock widget of a dock), then titles
+    /// matching less closely (<see cref="TextMatch"/>: initials, letters in order, and one letter
+    /// off only when nothing matches better). In the order given within each.
     /// </summary>
     public static List<HumaFind> Rank(IEnumerable<HumaFind> items, string query, int max)
     {
         var q = query.Trim();
         if (q.Length == 0) return items.Take(max).ToList();
         var words = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return items
+        var found = items
             .Select((item, order) => (Item: item, Order: order, Score: Score(item, q, words)))
             .Where(m => m.Score >= 0)
+            .ToList();
+        const int typo = TextMatch.Typo + 1;
+        if (found.Any(m => m.Score < typo)) found.RemoveAll(m => m.Score >= typo);
+        return found
             .OrderBy(m => m.Score).ThenBy(m => m.Order)
             .Take(max)
             .Select(m => m.Item)
@@ -92,11 +97,11 @@ public static class HumaSearch
 
     private static int Score(HumaFind item, string query, string[] words)
     {
-        var i = item.Title.IndexOf(query, StringComparison.CurrentCultureIgnoreCase);
-        if (i == 0) return 0;
-        if (i > 0) return char.IsLetterOrDigit(item.Title[i - 1]) ? 2 : 1;
+        var score = TextMatch.Score(item.Title, query);
+        if (score is >= TextMatch.Start and <= TextMatch.Inside) return score;
         var text = item.Title + " " + item.Subtitle + " " + KindName(item.Kind);
-        return words.All(w => text.Contains(w, StringComparison.CurrentCultureIgnoreCase)) ? 3 : -1;
+        if (words.All(w => text.Contains(w, StringComparison.CurrentCultureIgnoreCase))) return 3;
+        return score == TextMatch.None ? -1 : score + 1;
     }
 
     /// <summary>A kind's name, shown beside results ("Settings", "Widget").</summary>

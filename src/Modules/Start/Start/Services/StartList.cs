@@ -116,6 +116,19 @@ internal static class StartList
     public static bool Opened(StartSettings settings, string id) =>
         settings.NewApps.RemoveAll(n => n.Equals(id, StringComparison.OrdinalIgnoreCase)) > 0;
 
+    /// <summary>The most apps whose openings are counted (the least opened are forgotten first).</summary>
+    public const int CountedApps = 200;
+
+    /// <summary>An app opened from Start: counted, so searches put it before others that match as well.</summary>
+    public static void Launched(StartSettings settings, string id)
+    {
+        settings.Launches ??= new(StringComparer.OrdinalIgnoreCase);
+        settings.Launches.TryGetValue(id, out var count);
+        settings.Launches[id] = count + 1;
+        if (settings.Launches.Count > CountedApps)
+            settings.Launches.Remove(settings.Launches.OrderBy(p => p.Value).First(p => !p.Key.Equals(id, StringComparison.OrdinalIgnoreCase)).Key);
+    }
+
     /// <summary>
     /// Drags <paramref name="key"/> to <paramref name="index"/> among <paramref name="shown"/> (the
     /// user-defined order as shown, headings aside): that becomes the saved order, and what was
@@ -138,34 +151,38 @@ internal static class StartList
     }
 
     /// <summary>
-    /// The apps whose names match <paramref name="query"/>: those starting with it first, then
-    /// those with a word starting with it, then those with it anywhere, then those whose words'
-    /// initials start with it ("vsc": Visual Studio Code). Case and accents don't matter.
+    /// The apps matching <paramref name="query"/>, by their names or their programs' file names
+    /// ("winword"), as <see cref="TextMatch"/> scores them: better matches first, a name's before a
+    /// file name's, then the apps opened most often (<paramref name="launches"/>), then by name.
     /// </summary>
-    public static List<InstalledApp> Find(IEnumerable<InstalledApp> apps, string query) => Find(apps, a => a.Name, query);
+    public static List<InstalledApp> Find(IEnumerable<InstalledApp> apps, string query, IReadOnlyDictionary<string, int>? launches = null) =>
+        Find(apps, a => a.Name, query, a => a.FileName, launches is null ? null : a => launches.GetValueOrDefault(a.Id));
 
-    /// <summary>Anything with a name, matched and ordered as <see cref="Find(IEnumerable{InstalledApp}, string)"/> does apps.</summary>
-    public static List<T> Find<T>(IEnumerable<T> items, Func<T, string> name, string query)
+    /// <summary>
+    /// Anything with a name, matched and ordered as <see cref="Find(IEnumerable{InstalledApp}, string, IReadOnlyDictionary{string, int}?)"/>
+    /// does apps. Matches only one letter off show only when nothing matches better.
+    /// </summary>
+    public static List<T> Find<T>(IEnumerable<T> items, Func<T, string> name, string query, Func<T, string?>? also = null, Func<T, int>? uses = null)
     {
         query = query.Trim();
         if (query.Length == 0) return new List<T>();
-        return items
-            .Select(i => (Item: i, Score: Score(name(i), query)))
+        var found = items
+            .Select(i => (Item: i, Score: Score(name(i), also?.Invoke(i), query)))
             .Where(m => m.Score >= 0)
-            .OrderBy(m => m.Score).ThenBy(m => name(m.Item), Names)
+            .ToList();
+        if (found.Any(m => m.Score < TextMatch.Typo * 2)) found.RemoveAll(m => m.Score >= TextMatch.Typo * 2);
+        return found
+            .OrderBy(m => m.Score).ThenByDescending(m => uses?.Invoke(m.Item) ?? 0).ThenBy(m => name(m.Item), Names)
             .Select(m => m.Item)
             .ToList();
     }
 
-    private static int Score(string name, string query)
+    /// <summary>The name's match counts double (lower is better); the file name's comes just after it.</summary>
+    private static int Score(string name, string? also, string query)
     {
-        var compare = CultureInfo.CurrentCulture.CompareInfo;
-        const CompareOptions loose = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
-        if (compare.IsPrefix(name, query, loose)) return 0;
-        var words = name.Split(new[] { ' ', '-', '_', '.', '(', ')', '&', '+' }, StringSplitOptions.RemoveEmptyEntries);
-        if (words.Any(w => compare.IsPrefix(w, query, loose))) return 1;
-        if (compare.IndexOf(name, query, loose) >= 0) return 2;
-        var initials = string.Concat(words.Select(w => w[0]));
-        return query.Length > 1 && compare.IsPrefix(initials, query, loose) ? 3 : -1;
+        var byName = TextMatch.Score(name, query);
+        var byFile = also is null ? TextMatch.None : TextMatch.Score(also, query);
+        if (byName == TextMatch.None) return byFile == TextMatch.None ? -1 : byFile * 2 + 1;
+        return byFile == TextMatch.None ? byName * 2 : Math.Min(byName * 2, byFile * 2 + 1);
     }
 }

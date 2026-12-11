@@ -93,6 +93,41 @@ public class StartListTests
     }
 
     [Fact]
+    public void Search_finds_programs_by_file_name_typos_and_most_opened_first()
+    {
+        var word = new InstalledApp("Microsoft.Office.WINWORD.EXE.15", "Word", null, null, FileName: "WINWORD");
+        var apps = new[] { word, App("Google Chrome"), App("Chromium"), App("Code Writer"), App("Core Temp") };
+        // By its program's file name, after any name that matches as well.
+        Assert.Equal(new[] { "Word" }, StartList.Find(apps, "winword").Select(a => a.Name));
+        // A letter swapped: found, as nothing matches better.
+        Assert.Equal(new[] { "Google Chrome" }, StartList.Find(apps, "chorme").Select(a => a.Name));
+        // "code" matches Code Writer: Core Temp (one letter off) isn't shown with it.
+        Assert.Equal(new[] { "Code Writer" }, StartList.Find(apps, "code").Select(a => a.Name));
+        // Matching as well, the one opened more often comes first; otherwise by name.
+        var two = new[] { App("Google Earth"), App("Google Chrome") };
+        Assert.Equal(new[] { "Google Chrome", "Google Earth" }, StartList.Find(two, "google").Select(a => a.Name));
+        var settings = new StartSettings();
+        StartList.Launched(settings, "google earth");
+        Assert.Equal(new[] { "Google Earth", "Google Chrome" }, StartList.Find(two, "google", settings.Launches).Select(a => a.Name));
+        StartList.Launched(settings, "google chrome");
+        StartList.Launched(settings, "google chrome");
+        Assert.Equal(new[] { "Google Chrome", "Google Earth" }, StartList.Find(two, "google", settings.Launches).Select(a => a.Name));
+        // A better match still comes first, however often the other was opened.
+        Assert.Equal(new[] { "Chromium", "Google Chrome" }, StartList.Find(apps, "chrom", settings.Launches).Select(a => a.Name));
+    }
+
+    [Fact]
+    public void Only_so_many_apps_have_their_openings_counted()
+    {
+        var settings = new StartSettings();
+        StartList.Launched(settings, "often");
+        StartList.Launched(settings, "often");
+        for (var i = 0; i < StartList.CountedApps + 20; i++) StartList.Launched(settings, "app" + i);
+        Assert.Equal(StartList.CountedApps, settings.Launches.Count);
+        Assert.Equal(2, settings.Launches["often"]); // the least opened went first
+    }
+
+    [Fact]
     public void Settings_survive_a_save_and_a_damaged_file_gives_the_defaults()
     {
         var folder = Path.Combine(Path.GetTempPath(), "huma-start-" + Guid.NewGuid().ToString("N"));
