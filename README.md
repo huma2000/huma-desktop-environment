@@ -3,8 +3,9 @@
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
 what's coming (HDE's own desktop, a desktop without Explorer). Its modules so far are
-**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer) and **Start** (a
-Start menu of the installed apps); turn any of them off in Settings → *HDE*.
+**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer), **Start** (a
+Start menu of the installed apps) and **Window groups** (windows of different programs as tabs of
+one window; off until turned on); turn any of them on or off in Settings → *HDE*.
 
 ## Jardines
 
@@ -170,6 +171,26 @@ choose how, so turning the module on changes nothing.
 | **Limits** | Over programs running as administrator Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there (that needs a signed HDE, v1.0). Windows only moves a program's own windows between virtual desktops, so HDE takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
 
 Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
+
+## Window groups
+
+Windows of different programs gathered into one, with a tab for each (Settings → *HDE* → turn on
+*Window groups*; its page is Settings → *Window groups*). Once on, windows are grouped only when you
+group them, or by a rule you make.
+
+| Feature | How to use it |
+|---|---|
+| **Grouping** | Drag a window by its title bar onto another's: a hint shows where it will go, and letting go groups them. Hold Shift (or the key you choose) to move a window without grouping. |
+| **Tabs** | Above the window (over its title bar when there's no room above, as for a maximized window), or on the title bar. Click a tab to bring its window to the front; drag tabs to reorder them; pull one off the tabs to take its window out, and drop it on another window or group to move it there. The middle button or a tab's × closes its window; right-click a tab to take it out, close the others, ungroup all, rename or save the group, or never group that program. |
+| **As one window** | A group moves, resizes, minimizes and restores as one. The other tabs' windows wait right behind the one in front, at the same place and size: Alt+Tab and the taskbar still list each window, bringing one forward makes its tab the one in front, and if HDE ends every window is simply there. |
+| **Rules** | A program's new windows grouped by themselves: with the program's other windows, or into a group of a name you choose. Programs can be marked never to be grouped, and new windows wait a moment before joining (some programs move theirs first). |
+| **Keys and commands** | Next and previous tab (Ctrl+Win+Page Down / Page Up at first) and taking the window in front out of its group, on HDE's *Shortcuts* page; also commands for docks, the radial menu, Start and the Command Palette, with *Open a saved window group*. |
+| **Saved groups** | *Save the group…* on a tab's menu remembers it by its programs; opening it starts each program and groups their windows as they appear. Groups open when HDE ends are grouped again when it starts, if their windows are still there. |
+| **On the docks** | A dock showing open windows has one button for a group (the tab in front's icon and title, or the group's name), with its windows in its menu; clicking it goes round them. |
+| **Limits** | Windows of programs run as administrator, dialogs, tool windows and windows that stay on top aren't grouped. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there. |
+
+Its settings are kept in `%APPDATA%\HUMA\Groups\groups.json`.
+
 ## Finding anything in HDE
 
 Everything HDE can do or show can be found by typing, in Start's search or in PowerToys' Command
@@ -260,6 +281,7 @@ python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
 python tools/make_resx.py src/Modules/Docks/Docks/Resources docks
 python tools/make_resx.py src/Modules/Start/Start/Resources start
 python tools/make_resx.py src/Modules/Radial/Radial/Resources radial
+python tools/make_resx.py src/Modules/Groups/Groups/Resources groups
 python tools/make_resx.py src/Huma/Resources host
 ```
 
@@ -402,7 +424,17 @@ src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.
   Services/WindowActions.cs  the window slice's commands: minimize, zoom, close, on top, screen, snap
   Services/RadialStore.cs    radial.json and .humaradial files
   Views/RadialWindow.cs      the rings, drawn without ever taking the focus
-  Views/RadialPanel.cs       its page in HDE's settings window: the menus as a treetests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
+  Views/RadialPanel.cs       its page in HDE's settings window: the menus as a tree
+src/Modules/Groups/Groups/   the Groups module: window groups, a library Huma.exe loads (off at first)
+  GroupsModule.cs            starting and stopping it, its commands and shortcuts, its settings page
+  Models/GroupsSettings.cs   dragging, tabs, rules, never grouped, keys, saved and open groups (groups.json)
+  Services/GroupManager.cs   the groups: following windows, the tabs behind the one in front, dragging, rules
+  Services/GroupLogic.cs     the decisions that need no windows: tabs' order and widths, rules, restoring
+  Services/Win.cs            which windows can be grouped, their frames, moving them
+  Views/TabStrip.cs          a group's tabs, on the window in front, never taking the focus
+  Views/DropHint.cs          where a dragged window would go
+  Views/GroupsPanel.cs       its page in HDE's settings window
+tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
@@ -419,6 +451,7 @@ tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core
 tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items, look, pages, texts
 tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
 tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
+tests/Modules/Groups.Tests/ unit tests of window groups: tabs, rules, covering a window, restoring, settings
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)
