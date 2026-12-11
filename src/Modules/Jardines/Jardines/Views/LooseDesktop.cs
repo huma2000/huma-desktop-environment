@@ -19,7 +19,7 @@ namespace Jardines.Views;
 /// selected with a click (Ctrl adds), opened with a double click, has Windows' own menu on a right
 /// click, and can be dragged into a garden, into a folder, or to another spot on the desktop.
 /// </summary>
-internal sealed class LooseDesktop
+internal sealed partial class LooseDesktop
 {
     /// <summary>One item and its cell (screen pixels) on a monitor.</summary>
     public sealed record Item(string Path, MonitorInfo Monitor, RECT Cell);
@@ -51,6 +51,7 @@ internal sealed class LooseDesktop
         _items = items;
         _iconSize = iconSize;
         _selected.RemoveAll(p => !items.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase)));
+        _hasSelection = _selected.Count > 0;
         DescribeMissing(items.Select(i => i.Path));
 
         var byMonitor = items.GroupBy(i => i.Monitor.Device, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
@@ -76,6 +77,7 @@ internal sealed class LooseDesktop
     {
         foreach (var l in _layers.Values) l.Hide();
         _selected.Clear();
+        _hasSelection = false;
     }
 
     public void ClearSelection()
@@ -87,7 +89,9 @@ internal sealed class LooseDesktop
 
     private void Redraw()
     {
+        _hasSelection = _selected.Count > 0;
         foreach (var l in _layers.Values) l.UpdateSelection();
+        AnnounceSelection();
     }
 
     private void DescribeMissing(IEnumerable<string> paths)
@@ -126,6 +130,7 @@ internal sealed class LooseDesktop
     private void Click(string path, bool add)
     {
         _manager.OnLooseItemClicked();
+        GiveKeysToDesktop();
         var at = _selected.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
         if (add)
         {
@@ -191,11 +196,13 @@ internal sealed class LooseDesktop
         }
     }
 
-    private void Menu(Layer on, string path)
+    private void Menu(Layer on, string path, POINT? where = null)
     {
         if (!_selected.Contains(path, StringComparer.OrdinalIgnoreCase)) SelectOnly(path);
         var paths = _selected.ToList();
-        GetCursorPos(out var at);
+        POINT at;
+        if (where is { } w) at = w;
+        else GetCursorPos(out at);
         var extras = new List<ShellContextMenu.Extra>
         {
             new(Loc.Get("QuickLookMenu"), () => QuickLook(path)),
@@ -203,7 +210,7 @@ internal sealed class LooseDesktop
         on.ShellMenu = new ShellContextMenu();
         try
         {
-            if (!on.ShellMenu.Show(on.Hwnd, paths, at, GardenWindow.RenameMember, extras,
+            if (!on.ShellMenu.Show(on.Hwnd, paths, at, p => Rename(p), extras,
                     Gestures.HeldAll(_manager.Config.Shortcuts.ExtendedMenuModifiers)))
                 Open(path); // Windows couldn't build its menu: nothing better to offer than opening it
         }
@@ -218,8 +225,7 @@ internal sealed class LooseDesktop
     {
         path ??= _selected.FirstOrDefault();
         if (path is null) return;
-        var order = _items.OrderBy(i => i.Monitor.IsPrimary ? 0 : 1).ThenBy(i => i.Monitor.Bounds.Left)
-            .ThenBy(i => i.Cell.Top).ThenBy(i => i.Cell.Left).ToList();
+        var order = Ordered();
         var index = Math.Max(0, order.FindIndex(i => string.Equals(i.Path, path, StringComparison.OrdinalIgnoreCase)));
         var cell = order.Count > 0 ? order[index].Cell : default;
         QuickLookWindow.Show(_manager, order.Count > 0 ? order.Select(i => i.Path).ToList() : new List<string> { path }, index,
@@ -350,7 +356,7 @@ internal sealed class LooseDesktop
 
         private Border NewCell(string path)
         {
-            var cell = new Border { Background = Clear, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Tag = path, AllowDrop = true };
+            var cell = new ItemCell(_owner, path) { Background = Clear, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Tag = path, AllowDrop = true };
             var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
             stack.Children.Add(new Image { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 2) });
             stack.Children.Add(new TextBlock
@@ -407,6 +413,7 @@ internal sealed class LooseDesktop
             if (_owner._looks.TryGetValue(item.Path, out var look))
             {
                 label.Text = look.Name;
+                System.Windows.Automation.AutomationProperties.SetName(cell, look.Name);
                 if (look.IconIndex >= 0 && (image.Tag as (int, int, double)?) != (look.IconIndex, _owner._iconSize, s))
                 {
                     image.Source = ShellInfo.Icon(look.IconIndex, _owner._iconSize, s);
@@ -423,6 +430,55 @@ internal sealed class LooseDesktop
         public void UpdateSelection()
         {
             foreach (var cell in _cells.Values) Paint(cell);
+        }
+
+        /// <summary>The cell showing an item, if it's on this screen.</summary>
+        public Border? CellOf(string path) => _cells.GetValueOrDefault(path);
+
+        public MonitorInfo Monitor => _monitor;
+
+        private System.Windows.Shapes.Rectangle? _box;
+
+        /// <summary>The selection rectangle being dragged (screen pixels), or none.</summary>
+        public void ShowBox(RECT? r)
+        {
+            if (r is not { } box)
+            {
+                if (_box is not null) _box.Visibility = Visibility.Collapsed;
+                return;
+            }
+            _box ??= NewBox();
+            var w = _monitor.Work;
+            var s = Scale;
+            var left = Math.Max(box.Left, w.Left);
+            var top = Math.Max(box.Top, w.Top);
+            var right = Math.Min(box.Right, w.Right);
+            var bottom = Math.Min(box.Bottom, w.Bottom);
+            if (right <= left || bottom <= top)
+            {
+                _box.Visibility = Visibility.Collapsed;
+                return;
+            }
+            Canvas.SetLeft(_box, (left - w.Left) / s);
+            Canvas.SetTop(_box, (top - w.Top) / s);
+            _box.Width = (right - left) / s;
+            _box.Height = (bottom - top) / s;
+            _box.Visibility = Visibility.Visible;
+        }
+
+        private System.Windows.Shapes.Rectangle NewBox()
+        {
+            var accent = SystemParameters.WindowGlassColor;
+            var box = new System.Windows.Shapes.Rectangle
+            {
+                Fill = new SolidColorBrush(Color.FromArgb(0x40, accent.R, accent.G, accent.B)),
+                Stroke = new SolidColorBrush(Color.FromArgb(0xC0, accent.R, accent.G, accent.B)),
+                StrokeThickness = 1,
+                IsHitTestVisible = false,
+            };
+            Panel.SetZIndex(box, 1000);
+            _canvas.Children.Add(box);
+            return box;
         }
 
         private void Paint(Border cell)
@@ -521,8 +577,12 @@ internal sealed class LooseDesktop
                 if (how != DragDropEffects.None)
                 {
                     if (e.Data.GetDataPresent(DragFormat)) _owner._droppedInFolder = true;
-                    if (into == RecycleBin) Recycle(all);
-                    else PortalDrop.Run(all, into, how);
+                    if (into == RecycleBin) _owner.Remember(new Undo.Recycled(Services.RecycleBin.Recycle(all)));
+                    else
+                    {
+                        PortalDrop.Run(all, into, how);
+                        if (how == DragDropEffects.Move) _owner.Remember(new Undo.Moved(all.Select(f => (f, Path.Combine(into, Path.GetFileName(f)))).ToList()));
+                    }
                 }
                 e.Effects = how == DragDropEffects.Move ? DragDropEffects.None : how;
                 return;
@@ -547,27 +607,6 @@ internal sealed class LooseDesktop
             }
             // We did the move ourselves: reporting "move" could make the source delete the originals.
             e.Effects = effect == DragDropEffects.Move ? DragDropEffects.None : effect;
-        }
-
-        /// <summary>Into the Recycle Bin, as Explorer does on a drop there (errors shown, no question asked).</summary>
-        private static void Recycle(string[] files)
-        {
-            foreach (var f in files)
-            {
-                try
-                {
-                    if (Directory.Exists(f))
-                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(f, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.DoNothing);
-                    else if (File.Exists(f))
-                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(f, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.DoNothing);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error("Moving a file to the Recycle Bin failed", ex);
-                }
-            }
         }
 
         private static bool OnDesktop(string path) =>

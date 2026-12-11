@@ -156,6 +156,7 @@ public sealed class DesktopMouseHook : IDisposable
             case WM_MOUSEMOVE:
                 if (_draw != DrawState.None && !ButtonStillDown(_drawButton)) AbandonDrawing();
                 if (_draw is DrawState.Pending or DrawState.Drawing) HandleDrawMove(info.pt);
+                if (_box != BoxState.None) MoveBox(info.pt);
                 return false;
             case WM_MOUSEWHEEL:
                 return HandleWheel(info, horizontal: false);
@@ -177,8 +178,10 @@ public sealed class DesktopMouseHook : IDisposable
             if (button == MouseButtonChoice.Left) TrackIconDoubleClick(info);
             var swallow = HandleDrawDown(button, info.pt) || HandleQuickHide(button, info);
             _swallowUp[b] = swallow;
+            if (!swallow && button == MouseButtonChoice.Left) StartBox(info.pt);
             return swallow;
         }
+        if (button == MouseButtonChoice.Left && _box != BoxState.None) EndBox(info.pt);
 
         // Releasing a button over the desktop may have dropped icons (left drag, or right drag + "Move here").
         if (button is MouseButtonChoice.Left or MouseButtonChoice.Right && DesktopShell.IsDesktopAt(info.pt))
@@ -187,6 +190,70 @@ public sealed class DesktopMouseHook : IDisposable
         var swallowUp = _swallowUp[b];
         _swallowUp[b] = false;
         return swallowUp;
+    }
+
+    // ---------------------------------------------------------------- box selection (HDE's own desktop)
+
+    private enum BoxState { None, Pending, Active }
+
+    // Hook thread only.
+    private BoxState _box;
+    private POINT _boxStart;
+    private bool _boxAdd;
+
+    // Shared with the UI thread: the latest box, posted once at a time.
+    private readonly object _boxLock = new();
+    private (POINT From, POINT To, bool Add, bool Done)? _boxNext;
+    private bool _boxScheduled;
+
+    /// <summary>A left press on empty desktop while HDE draws it may start a selection rectangle. The press goes on to the desktop.</summary>
+    private void StartBox(POINT pt)
+    {
+        _box = BoxState.None;
+        if (_manager.LooseDesktopNow is null || !IsEmptyDesktop(pt)) return;
+        _box = BoxState.Pending;
+        _boxStart = pt;
+        _boxAdd = Gestures.Held() == Gestures.Mods.Ctrl;
+    }
+
+    private void MoveBox(POINT pt)
+    {
+        if (!ButtonStillDown(MouseButtonChoice.Left))
+        {
+            EndBox(pt);
+            return;
+        }
+        if (_box == BoxState.Pending &&
+            (Math.Abs(pt.X - _boxStart.X) >= GetSystemMetrics(SM_CXDRAG) || Math.Abs(pt.Y - _boxStart.Y) >= GetSystemMetrics(SM_CYDRAG)))
+            _box = BoxState.Active;
+        if (_box == BoxState.Active) PostBox(pt, done: false);
+    }
+
+    private void EndBox(POINT pt)
+    {
+        if (_box == BoxState.Active) PostBox(pt, done: true);
+        _box = BoxState.None;
+    }
+
+    private void PostBox(POINT to, bool done)
+    {
+        lock (_boxLock)
+        {
+            _boxNext = (_boxStart, to, _boxAdd, done);
+            if (_boxScheduled) return;
+            _boxScheduled = true;
+        }
+        _ui.InvokeAsync(() =>
+        {
+            (POINT From, POINT To, bool Add, bool Done)? next;
+            lock (_boxLock)
+            {
+                next = _boxNext;
+                _boxNext = null;
+                _boxScheduled = false;
+            }
+            if (next is { } b) _manager.BoxSelect(b.From, b.To, b.Add, b.Done);
+        }, DispatcherPriority.Input);
     }
 
     /// <summary>Empty desktop space: the desktop itself, no icon and no garden under the point.</summary>

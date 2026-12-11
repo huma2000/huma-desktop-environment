@@ -214,6 +214,12 @@ public sealed partial class GardenManager
     /// <summary>Files just put on the desktop by a drop on HDE's desktop: they appear where they were dropped.</summary>
     internal void ExpectDropped(POINT at) => _lastDesktopDrop = (at, DateTime.UtcNow.AddSeconds(5));
 
+    /// <summary>HDE's desktop, while it shows its items (read by the key and mouse hooks' threads).</summary>
+    internal LooseDesktop? LooseDesktopNow => Config.DesktopDrawn && !_hidingAllIcons ? _loose : null;
+
+    /// <summary>A rectangle dragged on empty desktop (from the mouse hook): it selects HDE's desktop items it touches.</summary>
+    internal void BoxSelect(POINT from, POINT to, bool add, bool done) => LooseDesktopNow?.Box(from, to, add, done);
+
     /// <summary>An item on HDE's desktop was clicked: quick look and keys go by that selection now.</summary>
     internal void OnLooseItemClicked() => _itemClickedIn = null;
 

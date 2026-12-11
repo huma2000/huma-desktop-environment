@@ -112,6 +112,19 @@ public sealed class DesktopKeyHook : IDisposable
             return true;
         }
 
+        // HDE's own desktop: its items by keyboard (Explorer's hidden icons must not get these keys).
+        if (onDesktop && _manager.LooseDesktopNow is { } loose)
+        {
+            var held = Gestures.Held();
+            var typed = (held & (Gestures.Mods.Ctrl | Gestures.Mods.Alt | Gestures.Mods.Win)) == 0 ? CharOf(key, foreground) : null;
+            if (LooseDesktop.Takes(key.vkCode, held, loose.HasSelection, typed, shortcuts.TypeToSearch))
+            {
+                var vk = key.vkCode;
+                _ui.InvokeAsync(() => loose.Key(vk, held, typed));
+                return true;
+            }
+        }
+
         if (onDesktop && shortcuts.TypeToSearch && (Gestures.Held() & (Gestures.Mods.Ctrl | Gestures.Mods.Alt | Gestures.Mods.Win)) == 0
             && CharOf(key, foreground) is { } c && char.IsLetterOrDigit(c))
         {

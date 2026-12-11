@@ -3089,27 +3089,32 @@ public partial class GardenWindow : Window
     }
 
     /// <summary>Renames a desktop item shown in a drawn garden (the garden follows the new name).</summary>
-    internal static void RenameMember(string path)
+    internal static void RenameMember(string path) => RenameItem(path);
+
+    /// <summary>Asks for a new name and renames the item; its new path, or null if it wasn't renamed.</summary>
+    internal static string? RenameItem(string path)
     {
-        if (path.StartsWith("::", StringComparison.Ordinal)) return;
+        if (path.StartsWith("::", StringComparison.Ordinal)) return null;
         var name = InputDialog.Prompt(Loc.Get("RenameItemTitle"), Loc.Get("RenameItemLabel"), Path.GetFileName(path))?.Trim();
-        if (string.IsNullOrEmpty(name) || name == Path.GetFileName(path)) return;
+        if (string.IsNullOrEmpty(name) || name == Path.GetFileName(path)) return null;
         // Only ever a new name in the same folder: no separators ("..\x" would move the file elsewhere),
         // no characters Windows doesn't allow, and not "." or "..".
         if (!FileNames.IsValidName(name))
         {
             MessageBox.Show(Loc.Format("InvalidName", name), "Jardines");
-            return;
+            return null;
         }
         var target = Path.Combine(Path.GetDirectoryName(path)!, name);
         try
         {
             if (Directory.Exists(path)) Directory.Move(path, target);
             else File.Move(path, target);
+            return target;
         }
         catch (Exception ex)
         {
             MessageBox.Show(Loc.Format("CouldNotRename", Path.GetFileName(path), ex.Message), "Jardines");
+            return null;
         }
     }
 

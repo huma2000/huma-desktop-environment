@@ -836,13 +836,21 @@ one, with a tab for each.
 ### v0.33: what similar programs have (from the feature check of 2026-12-11)
 HDE compared with Fences 6, Start11 v3, Groupy 2, Winstep Nexus, Open-Shell, StartAllBack, Kando
 and Flow Launcher: what they have that people would miss, most important first.
-- [ ] **HDE's own desktop by keyboard, and box selection** (Explorer's desktop has them; Fences
-  keeps them, as it uses the real icons): arrow keys and typing a name's first letters to move
-  the selection, Ctrl+A, Enter, Delete (to the Recycle Bin; Shift+Delete asks), F2 to rename,
-  Ctrl+C / X / V, Ctrl+Z, Shift+F10 / the menu key for Windows' menu; a rectangle dragged on empty
-  desktop selects the items it touches (Ctrl adds). The layer takes the keyboard only while one of
-  its items is selected, and gives it back on a click elsewhere. Also for screen readers: each
-  item named (UI Automation), the selection announced
+- [x] **HDE's own desktop by keyboard, and box selection** (Explorer's desktop has them; Fences
+  keeps them, as it uses the real icons): arrow keys (to the nearest item that way, across screens)
+  and Home/End, Shift adding; typing a name's first letters (the same letter again goes on to the
+  next); Ctrl+A, Enter, Delete (to the Recycle Bin; Shift+Delete asks), F2 to rename, Ctrl+C / X / V
+  (marked for Explorer as copy or cut, so either can paste the other's), Ctrl+Z (renames, moves,
+  pastes and deletes made here: a deleted item comes back from the Recycle Bin, found by where it
+  was), Shift+F10 / the menu key for Windows' menu, Esc; a rectangle dragged on empty desktop
+  selects the items it touches (Ctrl adds), drawn across screens. The keys come through the desktop
+  key hook while the desktop is in front (a click on an item puts it in front, as a click on
+  Explorer's icons does), so Explorer's hidden icons never get them; others (Ctrl+Shift+N, F5) still
+  go to Explorer. For screen readers each item is a named, selectable list item, and the selection
+  is announced (`LooseDesktop.Keys.cs`, `RecycleBin.cs`)
+  - checked: unit tests for the keys and for reading the Recycle Bin's records; recycling a file
+    and bringing it back, live. Not yet live: the keys and the rectangle on the real desktop (they
+    need the PC to myself), Narrator
 - [ ] **Jump-list tasks on docks**: what programs put in their taskbar menu besides recent and
   frequent files (a browser's "New private window", a player's "Play/Pause", pinned items, custom
   categories). Windows doesn't hand them to another program (v0.22); they may be read from the

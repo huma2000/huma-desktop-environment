@@ -27,6 +27,8 @@
   <data name="DesktopLook" xml:space="preserve"><value>The desktop's items</value></data>
   <data name="DesktopLookHde" xml:space="preserve"><value>Drawn by HDE</value></data>
   <data name="DesktopLookExplorer" xml:space="preserve"><value>Explorer's own icons</value></data>
+  <data name="DeleteForeverOne" xml:space="preserve"><value>Delete "{0}" for good? It won't go to the Recycle Bin.</value></data>
+  <data name="DeleteForeverMany" xml:space="preserve"><value>Delete these {0} items for good? They won't go to the Recycle Bin.</value></data>
   <data name="PageWallpaper" xml:space="preserve"><value>Wallpaper of the selected page</value></data>
   <data name="PageWallpaperWindows" xml:space="preserve"><value>Windows' wallpaper</value></data>
   <data name="PageWallpaperHint" xml:space="preserve"><value>On HDE's own desktop each page can have its own wallpaper, on every screen; blurred and Mica gardens show it too. With Explorer's own icons, Windows' wallpaper is used.</value></data>

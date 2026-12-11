@@ -27,6 +27,8 @@
   <data name="DesktopLook" xml:space="preserve"><value>Los elementos del escritorio</value></data>
   <data name="DesktopLookHde" xml:space="preserve"><value>Dibujados por HDE</value></data>
   <data name="DesktopLookExplorer" xml:space="preserve"><value>Los iconos del Explorador</value></data>
+  <data name="DeleteForeverOne" xml:space="preserve"><value>¿Eliminar «{0}» definitivamente? No irá a la Papelera de reciclaje.</value></data>
+  <data name="DeleteForeverMany" xml:space="preserve"><value>¿Eliminar estos {0} elementos definitivamente? No irán a la Papelera de reciclaje.</value></data>
   <data name="PageWallpaper" xml:space="preserve"><value>Fondo de la página elegida</value></data>
   <data name="PageWallpaperWindows" xml:space="preserve"><value>El fondo de Windows</value></data>
   <data name="PageWallpaperHint" xml:space="preserve"><value>En el escritorio propio de HDE cada página puede tener su propio fondo, en todas las pantallas; los jardines desenfocados y con Mica también lo muestran. Con los iconos del Explorador se usa el fondo de Windows.</value></data>
