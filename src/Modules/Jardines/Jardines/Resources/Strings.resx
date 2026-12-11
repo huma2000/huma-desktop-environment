@@ -24,6 +24,10 @@
   <data name="ShowGardens" xml:space="preserve"><value>Show gardens and icons</value></data>
   <data name="HideGardens" xml:space="preserve"><value>Hide gardens and icons</value></data>
   <data name="PushIconsAside" xml:space="preserve"><value>Move icons out of a garden's way</value></data>
+  <data name="DesktopLook" xml:space="preserve"><value>The desktop's items</value></data>
+  <data name="DesktopLookHde" xml:space="preserve"><value>Drawn by HDE</value></data>
+  <data name="DesktopLookExplorer" xml:space="preserve"><value>Explorer's own icons</value></data>
+  <data name="DesktopLookHint" xml:space="preserve"><value>Drawn by HDE: Explorer's icons are switched off and HDE draws every item, in the gardens and outside them. Nothing is moved off screen, so pages switch at once. Explorer's own icons: the gardens move Explorer's icons into place.</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
   <data name="Snapshots" xml:space="preserve"><value>Layout snapshots</value></data>

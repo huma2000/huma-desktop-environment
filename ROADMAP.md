@@ -782,16 +782,34 @@ one, with a tab for each.
   HDE's Ctrl+Win+PgUp/PgDn (between tabs). HDE's Shortcuts page warns about PowerToys' shortcuts
 
 ### v0.31: HDE's own desktop
-- [ ] The desktop drawn by HDE: wallpaper, gardens and loose items (the "Drawn by Jardines" style
-  for everything), so nothing moves or parks Explorer's desktop icons any more
-- [ ] Explorer's desktop icons turned off while HDE's desktop runs, and back when it stops
-- [ ] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
+- [x] The desktop drawn by HDE (Settings → General → Desktop → "The desktop's items": *Drawn by
+  HDE*, the default for new settings; settings from before keep *Explorer's own icons*): every
+  standard garden draws its items (the "Drawn" style, whatever its own style, which is kept for
+  Explorer's icons), and the loose items are drawn by a see-through layer over each screen's work
+  area, on a grid of Explorer's cell size (`LooseGrid`, `LooseDesktop`). Nothing moves or parks
+  Explorer's icons. Windows still draws the wallpaper
+  - loose items keep their cells (`LooseSpots` in config.json, per screen); taking over from
+    Explorer, each item starts where its icon was; new ones fill the main screen column by column
+    from the top left; one dropped on the desktop takes the free cell nearest the drop (files
+    dropped from elsewhere too); a garden over an item moves it aside only while it's there; a
+    screen that's gone sends its items to the main one, and they go back when it returns
+  - click selects (Ctrl adds), double click opens, right click gives Windows' own menu (and a quick
+    look), and dragging takes items into a garden, a folder, a program, or elsewhere on the desktop.
+    Quick-hide and its exceptions, and Space's quick look, work on these items as on Explorer's
+- [x] Explorer's desktop icons turned off while HDE's desktop runs (the desktop view's
+  `FWF_NOICONS`, else View → Show desktop icons) and back when it stops: when HDE closes, at
+  sign-out, on a switch to Explorer's icons, and after a crash (the watchdog, through
+  `ExplorerIconsOffForHde`). Explorer's icons are first put in the cells HDE showed them in, so the
+  desktop looks the same. An Explorer restart is noticed and the icons turned off again
+- [x] Desktop pages switch instantly (nothing to park); the old real-icon mode stays as an option
   while this matures
-- [ ] The real-icon mode's check of the desktop every 4 seconds (from the v0.26 optimization pass:
-  about 0.7% of a core with Jardines alone, mostly calls into Explorer for each icon's place) made
-  cheaper: icons asked about only after Explorer reports a change (its desktop list already tells
-  HDE when items come, go or are renamed), with a slow check kept only as a safety net. Needs live
-  testing with real desktop icons on a test account
+- [x] The real-icon mode's check of the desktop every 4 seconds made a safety net: every 30 seconds
+  while Explorer's desktop list reports changes as events (v0.26's `DesktopChangeMonitor`, which
+  already asked for a look on each change), and every 4 seconds only if it can't be subscribed to
+- [ ] Checked live with real desktop icons (on a test account, or with the user's OK: it switches
+  this PC's desktop icons off): that `FWF_NOICONS` hides the icons and isn't kept by Explorer,
+  dragging between the layer, gardens and folders, several screens with different scaling, and the
+  watchdog bringing the icons back after HDE is ended
 
 ### v0.32: without Explorer (study)
 - [ ] Run as the user's shell (the per-user `Winlogon\Shell` value) in a test account, with

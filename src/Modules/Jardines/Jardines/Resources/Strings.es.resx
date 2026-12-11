@@ -24,6 +24,10 @@
   <data name="ShowGardens" xml:space="preserve"><value>Mostrar jardines e iconos</value></data>
   <data name="HideGardens" xml:space="preserve"><value>Ocultar jardines e iconos</value></data>
   <data name="PushIconsAside" xml:space="preserve"><value>Apartar los iconos del camino de un jardín</value></data>
+  <data name="DesktopLook" xml:space="preserve"><value>Los elementos del escritorio</value></data>
+  <data name="DesktopLookHde" xml:space="preserve"><value>Dibujados por HDE</value></data>
+  <data name="DesktopLookExplorer" xml:space="preserve"><value>Los iconos del Explorador</value></data>
+  <data name="DesktopLookHint" xml:space="preserve"><value>Dibujados por HDE: los iconos del Explorador se apagan y HDE dibuja todos los elementos, dentro y fuera de los jardines. Nada se aparta de la pantalla, así que las páginas cambian al instante. Iconos del Explorador: los jardines colocan los iconos del Explorador.</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Aplicar ahora las reglas de orden</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Se han ordenado {0} elemento(s) en jardines.</value></data>
   <data name="Snapshots" xml:space="preserve"><value>Instantáneas de la disposición</value></data>

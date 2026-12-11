@@ -41,6 +41,9 @@ public sealed class DesktopChangeMonitor : IDisposable
         if (_hook == IntPtr.Zero) Log.Error("Could not subscribe to desktop change events; falling back to polling.");
     }
 
+    /// <summary>Changes arrive as events (so polling is only a safety net).</summary>
+    public bool IsAttached => _hook != IntPtr.Zero;
+
     private void OnEvent(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
     {
         if (hwnd == _listView && hwnd != IntPtr.Zero) _changed();

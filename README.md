@@ -25,7 +25,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
 | **Take icons out** | Drag them out of the garden onto the desktop. |
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
-| **Real icons** | Icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
+| **HDE's own desktop** | Settings → *General* → *Desktop* → *The desktop's items*. **Drawn by HDE** (the default for new settings): Explorer's desktop icons are switched off and HDE draws every item, in the gardens (each in the *Drawn* style) and outside them, on a grid of Explorer's cell size. Nothing is moved off screen, so pages switch at once. Click selects (Ctrl adds), double-click opens, right-click gives the normal Windows menu, and items drag into gardens, folders and programs, or anywhere on the desktop (they take the nearest free cell). Items keep their places; a garden moved over one moves it aside only while it's there. When HDE closes (or Windows signs out, or HDE crashes: the watchdog) Explorer's icons come back, in the places HDE showed them. **Explorer's own icons** (settings from before v0.31 keep it): the gardens move your real icons into place, as below. |
+| **Real icons** | With *Explorer's own icons*, icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. **Browse inside it**: double-click a folder to open it right in the portal (the title shows where you are; Back and Up in the title bar, or the mouse's Back button), and each folder remembers its own view, icon size and column widths. The **search button** in the title bar filters what the portal shows as you type (Enter opens the first match, Esc clears it). Right-click → *Browsing* to open folders in File Explorer instead, or to go back to the portal's folder when the mouse leaves. |
 | **Widget gardens** | Tray → *New widget garden* (or Settings → *Gardens*): a garden of HDE's widgets (see *Widgets* below) instead of icons, with the garden's look, title, pages and moving. Right-click it to add widgets and choose their size; right-click a widget for its options, to move it among the others or to remove it. |
 | **Roll up** | Double-click a garden's title (or right-click → *Roll up*) to fold it to its title bar; hover over the title to peek at its icons (or click it: Settings → *Shortcuts* → *Clicking a rolled-up garden's title opens it for a look*). Works for standard gardens and portals. Right-click → *Roll up when docked to a screen edge*: a garden snapped against the edge of the screen stays rolled up and opens while the mouse is over it. |
@@ -342,7 +343,9 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Resources/Strings*.resx    interface text (English, Spanish)
   Services/
     GardenManager.cs         gardens, icon membership + arrangement, rules, snapshots
-    GardenManager.*.cs       its parts for labels and pictures, when gardens show, new items
+    GardenManager.*.cs       its parts for labels and pictures, when gardens show, new items,
+                             HDE's own desktop (Drawn)
+    LooseGrid.cs             HDE's own desktop: which cell each loose item goes in
     ItemLabels.cs            label colors, names, reading them from the command line
     GardenPictures.cs        garden pictures: keeping copies, cleaning up, loading, painting
     DesktopIcons.cs          reads/moves real desktop icons (IFolderView)
@@ -356,7 +359,7 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
     PortalDrop.cs            copy/move files dropped onto a portal
     PortalBrowsing.cs        browsing inside a portal: folder tree, Up, per-folder views, search
     IconParking.cs           parking hidden icons off screen + bringing them back
-    Watchdog.cs              brings parked/hidden icons back if Jardines dies
+    Watchdog.cs              brings parked/hidden icons (and Explorer's, under HDE's desktop) back if Jardines dies
     WallpaperBlur.cs         copies of the wallpaper: frosted blur, Mica, sharp, main color
     LooksController.cs       icon tint, fade and privacy: what to change, revealing on hover
     IconLooks.cs             tinting icon pixels, the wallpaper's main color
@@ -377,6 +380,7 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
                              preview handlers (PreviewHandlerHost.cs)
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
   Views/SettingsPanel.xaml   its page in HDE's settings window (General, Shortcuts, Gardens, Rules)
+  Views/LooseDesktop.cs      HDE's own desktop: the loose items, drawn on a layer over each screen
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers

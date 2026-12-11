@@ -3,6 +3,7 @@ using Jardines.Models;
 namespace Jardines.Tests;
 
 /// <summary>The config model: defaults, tabs, and what <c>Normalize</c> fixes or moves.</summary>
+[Collection("DesktopLook")] // LooseGridTests switches GardenModel.DesktopDrawnByHde for a moment
 public class ConfigModelTests
 {
     // ------------------------------------------------------------ defaults

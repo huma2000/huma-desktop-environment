@@ -51,6 +51,26 @@ public enum TabStyle
     Menu,
 }
 
+/// <summary>Who draws the desktop's items.</summary>
+public enum DesktopLook
+{
+    /// <summary>Explorer's own desktop icons, which gardens arrange (moving and parking them).</summary>
+    ExplorerIcons,
+    /// <summary>
+    /// HDE draws everything: gardens draw their items, and loose items are drawn on a layer of
+    /// HDE's own; Explorer's icons are switched off and never moved.
+    /// </summary>
+    DrawnByHde,
+}
+
+/// <summary>A loose item's cell on HDE's own desktop: its screen and its column and row there.</summary>
+public sealed class LooseSpot
+{
+    public string Monitor { get; set; } = "";
+    public int Col { get; set; }
+    public int Row { get; set; }
+}
+
 /// <summary>How a standard garden shows its icons.</summary>
 public enum GardenIconStyle
 {
@@ -263,7 +283,17 @@ public sealed class GardenModel
 
     /// <summary>The garden draws its items itself: portals, and standard gardens in the "Drawn" style.</summary>
     [JsonIgnore]
-    public bool DrawsItems => Kind == GardenKind.Portal || IconStyle == GardenIconStyle.Drawn;
+    public bool DrawsItems => Kind == GardenKind.Portal || EffectiveIconStyle == GardenIconStyle.Drawn;
+
+    /// <summary>
+    /// HDE draws the whole desktop (<see cref="DesktopLook.DrawnByHde"/>): every standard garden draws
+    /// its items, whatever its own <see cref="IconStyle"/>. Set by the garden manager.
+    /// </summary>
+    [JsonIgnore] internal static bool DesktopDrawnByHde { get; set; }
+
+    /// <summary>How it shows its icons now: its own style, or drawn while HDE draws the desktop.</summary>
+    [JsonIgnore] public GardenIconStyle EffectiveIconStyle =>
+        Kind == GardenKind.Standard && DesktopDrawnByHde ? GardenIconStyle.Drawn : IconStyle;
 
     // View options for gardens that draw their items (see DrawsItems).
     /// <summary>Icons, list or details.</summary>
@@ -654,6 +684,24 @@ public sealed class AppConfig
     public int GridSize { get; set; } = 16;
 
     /// <summary>
+    /// Who draws the desktop. Null in settings from before v0.31, which keep Explorer's icons; new
+    /// settings start with HDE's own desktop.
+    /// </summary>
+    public DesktopLook? Desktop { get; set; }
+
+    /// <summary>HDE draws the desktop (see <see cref="Desktop"/>).</summary>
+    [JsonIgnore] public bool DesktopDrawn => Desktop == DesktopLook.DrawnByHde;
+
+    /// <summary>The cells of the loose items on HDE's own desktop, by item (its parsing name).</summary>
+    public Dictionary<string, LooseSpot> LooseSpots { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// True while HDE's own desktop has Explorer's icons switched off, so a crash can't leave them
+    /// off: the watchdog or the next start switches them back on (an Explorer restart does too).
+    /// </summary>
+    public bool ExplorerIconsOffForHde { get; set; }
+
+    /// <summary>
     /// True while quick-hide has the desktop icons switched off, so a crash can't leave them hidden:
     /// the next start switches them back on.
     /// </summary>
@@ -692,6 +740,8 @@ public sealed class AppConfig
     public void Normalize()
     {
         if (Pages.Count == 0) Pages.Add("");
+        Desktop ??= DesktopLook.ExplorerIcons;
+        LooseSpots = LooseSpots is null ? new(StringComparer.OrdinalIgnoreCase) : new(LooseSpots.Where(p => p.Value is not null), StringComparer.OrdinalIgnoreCase);
         CurrentPage = Math.Clamp(CurrentPage, 0, Pages.Count - 1);
         Shortcuts ??= new ShortcutSettings();
         Shortcuts.QuickHide ??= new MouseGestureSetting();

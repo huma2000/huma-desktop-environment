@@ -37,7 +37,7 @@ public sealed class ConfigStore
     /// </summary>
     public AppConfig Load()
     {
-        if (!File.Exists(ConfigPath)) return new AppConfig();
+        if (!File.Exists(ConfigPath)) return new AppConfig { Desktop = DesktopLook.DrawnByHde }; // new settings: HDE's own desktop
         if (LoadFrom(ConfigPath) is { } config) return config;
 
         try

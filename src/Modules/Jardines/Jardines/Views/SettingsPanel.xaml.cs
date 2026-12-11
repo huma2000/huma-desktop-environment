@@ -147,6 +147,8 @@ public partial class SettingsPanel : UserControl
         ShellMenuBox.Content = Loc.Get("ShellMenuEntries");
         T_ShellMenuHint.Text = Loc.Get("ShellMenuEntriesHint");
         H_Desktop.Text = Loc.Get("SettingsDesktop");
+        L_DesktopLook.Text = Loc.Get("DesktopLook");
+        T_DesktopLookHint.Text = Loc.Get("DesktopLookHint");
         L_DesktopIconSize.Text = Loc.Get("DesktopIconSize");
         T_DesktopIconSizeHint.Text = Loc.Get("DesktopIconSizeHint");
         PushAsideBox.Content = Loc.Get("PushIconsAside");
@@ -311,6 +313,9 @@ public partial class SettingsPanel : UserControl
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled;
         ShellMenuBox.IsChecked = c.ShellMenuEntries;
 
+        Fill(DesktopLookBox, new[] { ("DesktopLookHde", DesktopLook.DrawnByHde), ("DesktopLookExplorer", DesktopLook.ExplorerIcons) }
+            .Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
+        Select(DesktopLookBox, c.Desktop ?? DesktopLook.ExplorerIcons);
 
         Fill(DesktopIconSizeBox, new[] { ("IconSmall", 32), ("IconMedium", 48), ("IconLarge", 96) }.Select(t => (Loc.Get(t.Item1), (object)t.Item2)));
         Select(DesktopIconSizeBox, _manager.DesktopIconSize);
@@ -562,6 +567,7 @@ public partial class SettingsPanel : UserControl
             c.ShellMenuEntries = ShellMenuBox.IsChecked == true;
             ShellMenuEntries.Apply(c.ShellMenuEntries);
         }
+        if (DesktopLookBox.SelectedItem is ComboBoxItem { Tag: DesktopLook look } && look != c.Desktop) _manager.SetDesktopLook(look);
         if (DesktopIconSizeBox.SelectedItem is ComboBoxItem { Tag: int size } && size != _manager.DesktopIconSize) _manager.SetDesktopIconSize(size);
 
         c.PushIconsAside = PushAsideBox.IsChecked == true;

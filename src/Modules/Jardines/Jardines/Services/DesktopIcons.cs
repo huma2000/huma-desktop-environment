@@ -142,6 +142,48 @@ public sealed class DesktopIcons
     public void DisableArrangeFlags() =>
         View?.SetCurrentFolderFlags(FWF_AUTOARRANGE | FWF_SNAPTOGRID, 0);
 
+    private const uint FWF_NOICONS = 0x1000;
+
+    /// <summary>
+    /// Explorer draws the desktop's icons (false: it doesn't, while HDE draws them itself). Only for
+    /// as long as Explorer runs: unlike View → Show desktop icons, nothing is saved, so an Explorer
+    /// restart brings them back by itself. The items are still there (and still listed) either way.
+    /// </summary>
+    public bool SetExplorerDraws(bool draws)
+    {
+        if (View is not { } view) return false;
+        var hr = view.SetCurrentFolderFlags(FWF_NOICONS, draws ? 0 : FWF_NOICONS);
+        if (hr != 0)
+        {
+            Log.Error($"Switching Explorer's desktop icons {(draws ? "on" : "off")} failed: 0x{hr:X8}");
+            Reset(); // Explorer may have restarted: reconnect next time
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>Whether Explorer draws the desktop's icons now; null if it can't be told.</summary>
+    public bool? ExplorerDraws() =>
+        View is { } view && view.GetCurrentFolderFlags(out var flags) == 0 ? (flags & FWF_NOICONS) == 0 : null;
+
+    /// <summary>
+    /// Explorer stops drawing the desktop's icons, for HDE's own desktop: through the folder view,
+    /// else the way View → Show desktop icons does it. False if neither worked.
+    /// </summary>
+    public bool HideForHde()
+    {
+        if (SetExplorerDraws(false) && ExplorerDraws() == false) return true;
+        DesktopShell.SetIconsVisible(false);
+        return !DesktopShell.AreIconsVisible();
+    }
+
+    /// <summary>Explorer draws the desktop's icons again (both ways of switching them off undone).</summary>
+    public void ShowAfterHde()
+    {
+        SetExplorerDraws(true);
+        if (!DesktopShell.AreIconsVisible()) DesktopShell.SetIconsVisible(true);
+    }
+
     private static string? NameOf(IntPtr pidl)
     {
         // A desktop child ID is also an absolute ID, since the desktop is the namespace root.

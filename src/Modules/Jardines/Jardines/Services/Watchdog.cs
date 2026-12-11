@@ -66,7 +66,7 @@ internal static class Watchdog
             if (JardinesIsRunning()) return; // started again: it cleans up itself
 
             var config = store.Load();
-            if (!config.IconsParkedByJardines && !config.IconsHiddenByJardines) return; // stopped cleanly
+            if (!config.IconsParkedByJardines && !config.IconsHiddenByJardines && !config.ExplorerIconsOffForHde) return; // stopped cleanly
             try
             {
                 // Checked again right before saving: a Jardines started meanwhile owns the config now.
@@ -123,6 +123,20 @@ internal static class Watchdog
     /// <returns>false if Explorer's desktop isn't available yet, or icons are still off screen (try again later).</returns>
     private static bool Recover(AppConfig config)
     {
+        if (config.ExplorerIconsOffForHde)
+        {
+            // HDE drew the desktop: Explorer's icons go where it showed them, and are drawn again.
+            var icons = new DesktopIcons();
+            using (var snap = icons.Snapshot())
+            {
+                if (snap is null) return false;
+                if (config.DesktopDrawn) GardenManager.PlaceLooseIcons(icons, snap, config, DisplaySetup.Current());
+            }
+            icons.ShowAfterHde();
+            if (icons.ExplorerDraws() == false) return false;
+            config.ExplorerIconsOffForHde = false;
+        }
+
         if (config.IconsHiddenByJardines)
         {
             if (DesktopShell.FindDefView() == IntPtr.Zero) return false;

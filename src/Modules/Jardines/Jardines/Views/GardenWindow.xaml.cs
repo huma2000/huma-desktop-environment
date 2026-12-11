@@ -215,7 +215,7 @@ public partial class GardenWindow : Window
     private bool IsWidgets => Model.Kind == GardenKind.Widgets;
 
     /// <summary>A standard garden that draws its icons itself (the real ones are parked).</summary>
-    private bool IsDrawnStandard => Model.Kind == GardenKind.Standard && Model.IconStyle == GardenIconStyle.Drawn;
+    private bool IsDrawnStandard => Model.Kind == GardenKind.Standard && Model.EffectiveIconStyle == GardenIconStyle.Drawn;
 
     /// <summary>The garden draws its items right now: portals, drawn gardens, and every garden while peeking.</summary>
     private bool DrawsItemsNow => Model.DrawsItems || _peeking;
@@ -2753,7 +2753,7 @@ public partial class GardenWindow : Window
 
         // Icons of a drawn garden dragged onto the desktop leave the garden and appear where they
         // were dropped. (Dropped on another garden, that garden has already taken them.)
-        if (IsDrawnStandard && GetCursorPos(out var at) && DesktopShell.IsDesktopAt(at))
+        if (IsDrawnStandard && GetCursorPos(out var at) && (DesktopShell.IsDesktopAt(at) || _manager.IsLooseLayer(WindowFromPoint(at))))
         {
             var stillHere = paths.Where(p => Model.Items.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
             if (stillHere.Count > 0) _manager.ReleaseItems(Model, stillHere, at);
@@ -3089,7 +3089,7 @@ public partial class GardenWindow : Window
     }
 
     /// <summary>Renames a desktop item shown in a drawn garden (the garden follows the new name).</summary>
-    private void RenameMember(string path)
+    internal static void RenameMember(string path)
     {
         if (path.StartsWith("::", StringComparison.Ordinal)) return;
         var name = InputDialog.Prompt(Loc.Get("RenameItemTitle"), Loc.Get("RenameItemLabel"), Path.GetFileName(path))?.Trim();

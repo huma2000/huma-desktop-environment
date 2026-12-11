@@ -34,6 +34,11 @@
 
                     <TextBlock x:Name="H_Desktop" Style="{StaticResource Heading}" Text="Desktop" />
                     <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="L_DesktopLook" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="DesktopLookBox" SelectionChanged="OnGeneralChanged" />
+                    </DockPanel>
+                    <TextBlock x:Name="T_DesktopLookHint" Style="{StaticResource Hint}" />
+                    <DockPanel Style="{StaticResource Row}">
                         <TextBlock x:Name="L_DesktopIconSize" Style="{StaticResource Label}" Text="Desktop icon size" />
                         <ComboBox x:Name="DesktopIconSizeBox" SelectionChanged="OnGeneralChanged" />
                     </DockPanel>

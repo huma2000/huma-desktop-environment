@@ -186,6 +186,11 @@ public sealed partial class GardenManager
         Config.RestartAfterSessionEnd = false;
         PruneMissingMembers();
 
+        // HDE draws the desktop, or Explorer's icons are back on if it did before (and stopped without saying).
+        GardenModel.DesktopDrawnByHde = Config.DesktopDrawn;
+        if (Config.DesktopDrawn) HideExplorerIcons();
+        else ShowExplorerIcons();
+
         _display = DisplaySetup.Current();
         if (Config.Gardens.Count == 0 && createDefaultGarden)
             AddGardenModel(Loc.Get("NewGarden"), GardenKind.Standard, null, _display.Primary, slot: 0);
@@ -746,6 +751,11 @@ public sealed partial class GardenManager
         GardenItemSelected = false;
         QuickLookArmed = false;
         _userMovesUntil = DateTime.UtcNow.AddSeconds(3);
+        if (Config.DesktopDrawn)
+        {
+            _loose?.ClearSelection(); // a click on the desktop itself
+            if (GetCursorPos(out var at)) ExpectDropped(at); // files dropped there appear there
+        }
         RequestPoll();
         _followUpTimer.Stop();
         _followUpTimer.Start();
@@ -782,8 +792,16 @@ public sealed partial class GardenManager
         var snap = _icons.Snapshot();
         if (snap is null) return;
         _changes.EnsureAttached(snap.ListView); // re-subscribes after an Explorer restart
+        // With desktop events coming in, the timer is only a safety net: a slow one.
+        var every = _changes.IsAttached ? TimeSpan.FromSeconds(30) : TimeSpan.FromSeconds(4);
+        if (_pollTimer.Interval != every) _pollTimer.Interval = every;
         _snapshot?.Dispose();
         _snapshot = snap;
+        if (Config.DesktopDrawn)
+        {
+            PollDrawn(snap);
+            return;
+        }
         _hitTest = _hitTest.WithIcons(snap.Icons.Select(i => IconParking.Cell(snap, i.Position)).ToArray());
 
         // Explorer rearranged everything itself (icon size changed: View menu or Ctrl+wheel). Put every
@@ -818,7 +836,7 @@ public sealed partial class GardenManager
                 if (!OnScreenNow(w.Model) || GardensHidden) rolledUp.Add(w.Model); // on another page, put away for now, or quick-hidden: park its icons
                 continue;
             }
-            if (w.IsCollapsedView || w.Model.IconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
+            if (w.IsCollapsedView || w.Model.EffectiveIconStyle == GardenIconStyle.Drawn) rolledUp.Add(w.Model);
             else if (TryGetGrid(w, snap, out var g)) grids[w.Model] = g;
         }
         var shown = grids.Keys.Concat(rolledUp).ToList();
@@ -1081,7 +1099,7 @@ public sealed partial class GardenManager
     private void LiveLayout()
     {
         if (_interacting is not { } w || _snapshot is null || w.Model.Kind != GardenKind.Standard || w.IsCollapsedView ||
-            w.Model.IconStyle == GardenIconStyle.Drawn) return;
+            w.Model.EffectiveIconStyle == GardenIconStyle.Drawn) return;
         if (TryGetGrid(w, _snapshot, out var g)) Layout(w.Model, g, _snapshot, force: true);
     }
 
@@ -1587,6 +1605,11 @@ public sealed partial class GardenManager
             QuickLookWindow.Show(this, shown.Paths, shown.Index, window.CenterPx);
             return;
         }
+        if (Config.DesktopDrawn)
+        {
+            _loose?.QuickLook();
+            return;
+        }
         if (_icons.SelectedNames().FirstOrDefault() is not { } selected) return;
         using var snap = _icons.Snapshot();
         if (snap is null) return;
@@ -2030,7 +2053,8 @@ public sealed partial class GardenManager
         var exceptions = QuickHideExceptions.Any(Config.QuickHideExceptions);
         _hidingAllIcons = hidden && !Config.QuickHideKeepsLooseIcons && !exceptions;
         _hidingLoose = hidden && !Config.QuickHideKeepsLooseIcons && exceptions;
-        Config.IconsHiddenByJardines = _hidingAllIcons; // so a crash while hidden is undone on next start
+        // HDE's own desktop hides its own items; Explorer's are off already.
+        Config.IconsHiddenByJardines = _hidingAllIcons && !Config.DesktopDrawn; // so a crash while hidden is undone on next start
         _layoutAll = true; // the gardens' icons leave (or come back)
         if (hidden && IsPeeking) SetPeek(false);
         foreach (var v in _views.Values)
@@ -2039,7 +2063,8 @@ public sealed partial class GardenManager
             else v.Window.Hide();
             UpdateBackdrop(v);
         }
-        DesktopShell.SetIconsVisible(!_hidingAllIcons);
+        if (Config.DesktopDrawn) ShowLoose();
+        else DesktopShell.SetIconsVisible(!_hidingAllIcons);
         PublishGardenRects();
         Looks.Refresh();
         RequestPoll();
@@ -2323,14 +2348,19 @@ public sealed partial class GardenManager
         if (IsPeeking) SetPeek(false);
         // A snapshot keeps the app-wide preferences as they are now: it's about the gardens. Everything is set
         // before the new config is used: the mouse-hook thread reads it at any moment.
+        var wasDrawn = Config.DesktopDrawn;
+        cfg.ExplorerIconsOffForHde = Config.ExplorerIconsOffForHde; // what Explorer shows now, not what the file says
         var prepared = Prepare(cfg);
         if (!everything)
         {
+            prepared.Desktop = Config.Desktop;
             prepared.Shortcuts = Config.Shortcuts;
             prepared.Theme = Config.Theme;
             prepared.WheelSwitchesPages = Config.WheelSwitchesPages;
         }
         Config = prepared;
+        GardenModel.DesktopDrawnByHde = Config.DesktopDrawn;
+        _drawnStarted = Config.DesktopDrawn && wasDrawn && Config.LooseSpots.Count > 0; // the restored places, not Explorer's
         if (everything) Loc.SetLanguage(Config.Language); // before the gardens are made
 
         if (GardensHidden) SetGardensHidden(false);
@@ -2338,6 +2368,7 @@ public sealed partial class GardenManager
         _parked.Clear(); // icons the new layout doesn't park are rescued as orphans
         _layoutAll = true;
         foreach (var f in Config.Gardens) OpenView(f);
+        if (wasDrawn != Config.DesktopDrawn) ApplyDesktopLook(wasDrawn);
         if (everything)
         {
             // The app-wide preferences that something applies, not just reads when needed.
@@ -2395,6 +2426,9 @@ public sealed partial class GardenManager
         // Only a real sign-out or shutdown: an installer closing Jardines (Restart Manager sends the
         // same message) must not get it started again afterwards.
         Config.RestartAfterSessionEnd = GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
+        // Explorer may save its desktop as it is now: with its icons on, where HDE showed them.
+        try { GiveDesktopBack(); }
+        catch (Exception ex) { Log.Error("Giving the desktop back to Explorer at sign-out failed", ex); }
         SaveNow();
     }
 
@@ -2457,8 +2491,10 @@ public sealed partial class GardenManager
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 
-        if (GardensHidden) DesktopShell.SetIconsVisible(true);
+        if (GardensHidden && !Config.DesktopDrawn) DesktopShell.SetIconsVisible(true);
         Config.IconsHiddenByJardines = false;
+        try { GiveDesktopBack(); }
+        catch (Exception ex) { Log.Error("Giving the desktop back to Explorer failed", ex); } // the watchdog will retry
         try { UnparkAll(); }
         catch (Exception ex) { Log.Error("Bringing parked icons back failed", ex); } // the watchdog will retry
         SaveNow();
@@ -2469,6 +2505,7 @@ public sealed partial class GardenManager
             v.Window.Close();
         }
         _backdrops.Dispose();
+        _loose?.HideAll();
         Looks.Shutdown();
         _snapshot?.Dispose();
         _icons.Reset();
