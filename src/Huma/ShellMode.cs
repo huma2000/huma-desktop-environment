@@ -67,6 +67,7 @@ internal static class ShellMode
         {
             ShellServices.Start();
             WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
+            TaskSwitcher.Start(ui); // Alt+Tab with live pictures (Windows' own falls back to the old one)
             HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
         Greet();
@@ -76,6 +77,7 @@ internal static class ShellMode
     public static void Stop()
     {
         WindowsNotifications.Stop();
+        TaskSwitcher.Stop();
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();
         if (_hook != IntPtr.Zero) UnhookWinEvent(_hook);
@@ -149,6 +151,7 @@ internal static class ShellMode
         Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
         Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
         Key("Win+A", QuickSettings.Toggle, 0x5341);
+        Key("Win+Tab", TaskSwitcher.Overview, 0x5354);
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
     }

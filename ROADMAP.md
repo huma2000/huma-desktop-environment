@@ -987,7 +987,13 @@ Most missed first; most work only when HDE is the shell.
   - checked: unit tests (brightness levels, the network list); read-only on this PC: brightness
     read through DDC/CI (67 ms), the Wi-Fi adapter found and Windows refusing the list without
     location access (5). Not yet live: the panel on screen, setting brightness
-- [ ] HDE's Alt+Tab and Win+Tab, with live previews
+- [x] HDE's Alt+Tab and Win+Tab, with live previews (`TaskSwitcher.cs`, as the shell with no
+  Explorer): Windows' order of windows (the most recent first), filtered like a taskbar (cloaked
+  windows left out), each with its icon, title and DWM picture. Alt+Tab: Tab or the arrows move,
+  Shift back, letting go of Alt brings the window forward (a dummy key first, so the window in
+  front doesn't open its menu bar), Esc gives up. Win+Tab: the same, staying open until a click,
+  Enter or Esc. The keys through a low-level hook on its own thread
+  - checked: unit tests (the first choice, going round). Not yet live: needs Explorer gone
 - [ ] HDE's own virtual desktops (windows hidden and shown per desktop), joined with desktop pages
 - [ ] AutoPlay and ejecting drives; wallpaper slideshow; pinned jump-list items
 
