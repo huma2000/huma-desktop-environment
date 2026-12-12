@@ -932,10 +932,14 @@ and Flow Launcher: what they have that people would miss, most important first.
 ### v0.34: what's missing without Explorer
 How each feature lost without Explorer comes back: [docs/without-explorer-plan.md](docs/without-explorer-plan.md).
 Most missed first; most work only when HDE is the shell.
-- [ ] Volume, media and brightness keys, with HDE's own on-screen display (the shell hook's
-  `HSHELL_APPCOMMAND`, Core Audio, the system media controls)
-- [ ] The remaining Win+key shortcuts: Win+number/T/B, Win+P, Win+Shift+S, Win+A/N; Win+arrows
-  if Windows' snapping turns out to be Explorer's
+- [x] Volume and media keys, with HDE's own overlay (`MediaKeys.cs`, `KeyOverlay.cs`: the shell
+  hook's `HSHELL_APPCOMMAND`, answered only while there's no Explorer taskbar; volume in Windows'
+  2% steps, a volume key unmutes; play/pause, next, previous, stop to what plays now, the overlay
+  showing it). Brightness's overlay still to do (the keys themselves work: the firmware changes it)
+  - checked: unit tests (reading the command, the steps). Not yet live: needs Explorer gone
+- [ ] The remaining Win+key shortcuts: done: Win+number/T/B (any shown dock takes them without
+  Explorer), Win+P, Win+Shift+S. To do: Win+A/N (with their panels); Win+arrows if Windows'
+  snapping turns out to be Explorer's
 - [ ] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
 - [ ] Spike: Explorer's shell service objects (volume, battery, safely remove, Bluetooth,
   security icons) started in HDE when it's the shell

@@ -70,7 +70,9 @@ internal sealed class DockManager : IDisposable
             .Where(d => !failedHere && d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
             .Select(d => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device)
             .ToList();
-        if (screens.Count == 0)
+        // Without Explorer (HDE as the shell) nobody owns the taskbar's shortcuts: any shown dock takes them.
+        var noTaskbar = TrayService.ExplorerTray() == IntPtr.Zero && Config.Docks.Any(d => _windows.ContainsKey(d.Id) && ShowsNow(d));
+        if (screens.Count == 0 && !noTaskbar)
         {
             _winKeys?.Dispose();
             _winKeys = null;

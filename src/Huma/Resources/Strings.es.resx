@@ -251,6 +251,10 @@
   <data name="HumaAdminConfirm" xml:space="preserve"><value>Windows solo deja que un programa ejecutado como administrador mueva o cambie ventanas ejecutadas como administrador. Para agruparlas o darles pestañas, HDE inicia un pequeño ayudante como administrador, para esta sesión: solo mueve, cambia de tamaño, muestra, minimiza o cierra esas ventanas y les quita o devuelve la barra de título, solo cuando HDE se lo pide, y termina con HDE (con las barras de título devueltas). A continuación Windows pedirá permiso. ¿Iniciarlo?</value></data>
   <data name="HumaAdminStart" xml:space="preserve"><value>Pestañas también para ventanas ejecutadas como administrador…</value></data>
   <data name="HumaAdminRunning" xml:space="preserve"><value>Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador).</value></data>
+  <data name="HumaOsdVolume" xml:space="preserve"><value>Volumen {0}%</value></data>
+  <data name="HumaOsdMuted" xml:space="preserve"><value>Silenciado</value></data>
+  <data name="HumaOsdPlaying" xml:space="preserve"><value>Reproduciendo</value></data>
+  <data name="HumaOsdPaused" xml:space="preserve"><value>En pausa</value></data>
   <data name="HumaShellHeading" xml:space="preserve"><value>HDE como shell de esta cuenta (experimental)</value></data>
   <data name="HumaShellHint" xml:space="preserve"><value>Windows inicia HDE al iniciar sesión en lugar del Explorador; el Explorador sigue abriendo carpetas. Sin el Explorador no hay escritorios virtuales, centro de notificaciones, configuración rápida ni notificaciones de Windows, y las barras de otros programas no se respetan. Pruébalo antes en una cuenta de prueba.</value></data>
   <data name="HumaShellOn" xml:space="preserve"><value>_Iniciar HDE en lugar del Explorador al iniciar sesión</value></data>

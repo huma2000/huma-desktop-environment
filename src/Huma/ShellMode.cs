@@ -12,7 +12,8 @@ namespace Huma;
 /// as the shell, HDE does what Explorer does at sign-in and while it runs, and Windows does not do
 /// itself: tells Windows the shell is ready, starts the startup programs once per sign-in, sends
 /// new windows the taskbar's greeting (programs wait for it before showing progress on their button),
-/// and takes the Windows-key shortcuts nobody owns without Explorer (Win+D, Win+E, Win+R, Win+I).
+/// and takes the Windows-key shortcuts nobody owns without Explorer (Win+D, Win+E, Win+R, Win+I,
+/// Win+P, Win+Shift+S; the docks take Win+number, Win+T and Win+B).
 /// </summary>
 internal static class ShellMode
 {
@@ -131,6 +132,8 @@ internal static class ShellMode
         Key("Win+D", ShowDesktop.Toggle, 0x5344);
         Key("Win+E", () => Launch.Explorer(""), 0x5345);
         Key("Win+I", () => Launch.Open("ms-settings:"), 0x5349);
+        Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")), 0x5350);
+        Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
     }

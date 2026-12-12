@@ -251,6 +251,10 @@
   <data name="HumaAdminConfirm" xml:space="preserve"><value>Windows lets only a program run as administrator move or change windows run as administrator. To group them or give them tabs, HDE starts a small helper as administrator, for this session: it only moves, sizes, shows, minimizes or closes those windows and takes their title bar off or puts it back, only when HDE asks, and ends with HDE (title bars back). Windows will ask for permission next. Start it?</value></data>
   <data name="HumaAdminStart" xml:space="preserve"><value>Tabs for windows run as administrator too…</value></data>
   <data name="HumaAdminRunning" xml:space="preserve"><value>Windows run as administrator get tabs too, until HDE closes (its helper runs as administrator).</value></data>
+  <data name="HumaOsdVolume" xml:space="preserve"><value>Volume {0}%</value></data>
+  <data name="HumaOsdMuted" xml:space="preserve"><value>Muted</value></data>
+  <data name="HumaOsdPlaying" xml:space="preserve"><value>Playing</value></data>
+  <data name="HumaOsdPaused" xml:space="preserve"><value>Paused</value></data>
   <data name="HumaShellHeading" xml:space="preserve"><value>HDE as this account's shell (experimental)</value></data>
   <data name="HumaShellHint" xml:space="preserve"><value>Windows starts HDE at sign-in instead of Explorer; Explorer still opens folders. Without Explorer there are no virtual desktops, notification center, quick settings or Windows notifications, and other programs' taskbar bars aren't kept clear. Try it in a test account first.</value></data>
   <data name="HumaShellOn" xml:space="preserve"><value>_Start HDE instead of Explorer when I sign in</value></data>
