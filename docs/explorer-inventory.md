@@ -129,7 +129,8 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | The desktop | HDE's own (v0.31) |
 
 **What's missing without Explorer** (Windows hosts these in Explorer's process, with no public
-way for another shell to provide them):
+way for another shell to provide them; how HDE can give each back is in
+[without-explorer-plan.md](without-explorer-plan.md)):
 
 - Virtual desktops: the API (`IVirtualDesktopManager`) answers only while Explorer runs; Win+Ctrl+arrows
   and Task view do nothing. HDE treats every window as on one desktop.

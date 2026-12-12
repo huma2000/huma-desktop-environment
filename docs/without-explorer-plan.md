@@ -1,0 +1,182 @@
+# Everything Explorer gave, without Explorer
+
+v0.32 made HDE able to run as the shell. Some features then go missing, because Windows hosts
+them inside `explorer.exe` (see [explorer-inventory.md](explorer-inventory.md#hde-as-the-shell-v032)).
+This is how HDE can give each one back. Findings are from 2026-12-12, on build 29716.
+
+Ratings:
+- **Effort:** S (days), M (a week or two), L (more).
+- **Footing:** *documented* (a public API), *undocumented* (works, but may change),
+  *to check* (unknown until tried in the test account).
+
+## Checked so far
+
+- **Windows' notifications can be read by an unpackaged program.** On this PC,
+  `UserNotificationListener.GetAccessStatus()` answered *Allowed*, and `GetNotificationsAsync`
+  listed them. Only the count was read.
+- **New notifications can't be followed live without package identity.** Subscribing to
+  `NotificationChanged` fails with `0x80070490`. Until HDE has identity, it has to poll; a sparse
+  package needs signing (v1.0).
+- **The system tray icons are Explorer's shell service objects.** The list is
+  `HKLM\…\Explorer\ShellServiceObjects`. On this PC it includes:
+  - volume: `SndVolSSO.dll`
+  - power and battery: `pwsso.dll`
+  - *Safely remove hardware*: `stobject.dll`
+  - Bluetooth: `bthprops.cpl`
+  - Windows Security: `hcproviders.dll`
+  - Sync Center, offline files, and others
+
+  Explorer creates each one and tells it to start (`IOleCommandTarget::Exec` with
+  `CGID_ShellServiceObject`). The icons are ordinary `Shell_NotifyIcon` calls.
+- **Volume keys and toasts stop working without Explorer.** Other shells' users report it
+  (LaunchBox as the shell, Toastify under a custom shell, kiosks). Explorer is what answers both.
+
+## Plan, most missed first
+
+### 1. Other programs' app bars (M, documented)
+`SHAppBarMessage` sends `WM_COPYDATA` (`dwData` 0) to the first `Shell_TrayWnd`. Without
+Explorer, that window is HDE's tray window.
+
+- **What arrives:** the message, an `APPBARDATA` with 32-bit handles, a shared-memory handle and
+  the sender's process ID. Answers to `ABM_QUERYPOS`, `ABM_SETPOS` and `ABM_GETTASKBARPOS` go back
+  through that shared memory (`SHLockShared`). ManagedShell does the same.
+- **What HDE adds:**
+  - an app bar server in `TrayService`, handling `ABM_NEW`, `REMOVE`, `QUERYPOS`, `SETPOS`,
+    `GETSTATE`, `GETTASKBARPOS`, `ACTIVATE`, `WINDOWPOSCHANGED` and `GET`/`SETAUTOHIDEBAR(EX)`;
+  - each bar's band in `WorkAreas`, beside the docks';
+  - `ABN_POSCHANGED`, `ABN_STATECHANGE` and `ABN_FULLSCREENAPP` sent to the bars;
+  - for `ABM_GETTASKBARPOS`, the main dock's rectangle.
+
+### 2. Volume, media and brightness keys (S–M, documented)
+- **How the keys arrive:** a key no window handles becomes `WM_APPCOMMAND`, which
+  `DefWindowProc` passes to the shell hook as `HSHELL_APPCOMMAND` (12). HDE's `WindowTracker`
+  already has a shell hook window; it only needs to answer.
+- **Volume** (up, down, mute; microphone mute): through Core Audio, which the widgets already use.
+- **Media** (play/pause, next, previous, stop): through
+  `GlobalSystemMediaTransportControlsSessionManager`, which works unpackaged.
+- **On-screen display:** HDE's own volume and media display, with the playing track and its
+  buttons.
+- **Brightness:** the keys change it in firmware, so only the display is missing. HDE watches
+  `WmiMonitorBrightnessEvent` and shows its own.
+- **Only without Explorer:** while Explorer runs, it answers these keys itself.
+
+### 3. The system tray icons (S spike, then S; undocumented)
+- **The idea:** start Explorer's shell service objects in HDE's process when it is the shell.
+  Their icons land in HDE's notification area: volume, battery, *Safely remove hardware*,
+  Bluetooth, Windows Security.
+- **The spike:** try them one at a time in the test account, never beside Explorer, where they
+  would add second copies to Explorer's tray. Some may expect Explorer's internals. Those are
+  left out and covered by HDE's own widgets instead.
+- **Network:** the network icon is Explorer's own, not a service object. HDE's network widget
+  covers it, and item 5 adds the Wi-Fi list.
+
+### 4. Notifications and the notification center (L; documented with one undocumented part)
+- **Reading:** `UserNotificationListener` (checked above). Poll every second or two, and also
+  look again when `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db-wal` changes.
+  With identity (v1.0, a sparse package), use the `NotificationChanged` event instead.
+- **Showing:**
+  - HDE's own toasts: app name and icon, title, text, image;
+  - a notification center listing them, with *Do not disturb* (HDE's own, since HDE is the one
+    showing them);
+  - clearing a notification uses `RemoveNotification`, which removes it from Windows' list too.
+- **Clicking:** the listener gives the content but not the launch arguments. Those are in the
+  toast's XML in `wpndatabase.db` (undocumented, SQLite, read-only).
+  - Desktop programs are activated as Windows does it: `INotificationActivationCallback` on the
+    program's `ToastActivatorCLSID`, read from its Start shortcut, with the arguments and any
+    text typed.
+  - Packaged apps: protocol activation, or `IApplicationActivationManager`.
+  - Without arguments: start the app by its AppUserModelID.
+- **To check:**
+  - that Windows still accepts and stores toasts when no shell is showing them;
+  - Windows' own toasts (low battery, updates), which should arrive the same way.
+
+### 5. Quick settings (M–L, piece by piece)
+One panel opened from a dock button and Win+A. Each control can ship on its own:
+
+| Control | How | Footing |
+|---|---|---|
+| Volume, output device, microphone | Core Audio, `IPolicyConfig` (the widgets have them) | done |
+| Wi-Fi on/off, networks, connect | `Windows.Devices.WiFi` / Native Wifi (`WlanScan`, `WlanConnect`); names need location consent on Windows 11 | documented |
+| Bluetooth on/off | `Windows.Devices.Radios` | documented |
+| Airplane mode | each radio off through `Radios`; the single switch is undocumented (`IRadioManager`) | partly |
+| Brightness | WMI `WmiMonitorBrightnessMethods` (built-in screens), DDC/CI `SetMonitorBrightness` (external ones) | documented |
+| Night light | its state in the CloudStore registry blob | undocumented |
+| Energy saver | powrprof's overlay scheme | undocumented |
+| Mobile hotspot | `NetworkOperatorTetheringManager` | documented |
+| Project (Win+P) | `DisplaySwitch.exe` | documented |
+| Cast | `ProjectionManager` / Miracast; else Settings' page | to check |
+| Accessibility | Magnifier, Narrator, on-screen keyboard started; contrast through `SystemParametersInfo` | documented |
+| Keyboard layout | `ActivateKeyboardLayout`; Win+Space ownership to check | documented |
+
+### 6. Alt+Tab and Win+Tab (M, documented)
+- **Without Explorer**, the old `win32k` Alt+Tab is used, and Task view is gone.
+- **Alt+Tab:** HDE's own switcher of live DWM thumbnails, like the docks' previews, on the
+  existing low-level keyboard hook.
+- **Win+Tab:** an overview of every window, plus the desktops from item 8.
+- **Only as the shell**, unless asked for: an option to use it beside Explorer too.
+
+### 7. The remaining Win+key shortcuts (S each)
+Nobody owns these without Explorer, so HDE registers them:
+
+| Keys | What HDE does |
+|---|---|
+| Win+number, Win+T, Win+B | the docks |
+| Win+P | `DisplaySwitch.exe` |
+| Win+Shift+S | `ms-screenclip:` |
+| Win+A, Win+N | quick settings, notifications |
+| Win+Ctrl+D / F4 / arrows | HDE's desktops |
+| Win+Up/Down/Left/Right | snapping with the radial menu's window actions, if Windows' own snapping is Explorer's (to check) |
+| Win+V (clipboard history), Win+. (emoji), Win+H (voice typing) | the text-input host may answer them without Explorer (to check); if not, there's no supported way to open them |
+
+### 8. Virtual desktops (L, documented calls, own design)
+- **Why HDE's own:** Windows' virtual desktops live in Explorer, so without it there are none.
+- **How:** desktops of HDE's own, as VirtuaWin and Dexpot did. Each window belongs to one
+  desktop. Switching hides the other desktops' windows (`ShowWindow` without activating) and
+  shows the new one's, keeping their order and focus.
+- **The rest of HDE:** gardens and docks already follow pages; desktops become the same idea.
+- **Limits:**
+  - windows run as administrator need the v0.33 helper;
+  - some programs dislike being hidden (games, overlays): an exceptions list;
+  - pinned windows show on all desktops.
+- **Only as the shell:** beside Explorer, Windows' own desktops stay.
+
+### 9. AutoPlay and safely removing drives (M, documented)
+- **AutoPlay:** HDE watches `WM_DEVICECHANGE` for new volumes and offers the AutoPlay handlers
+  Windows lists for that kind of media, or opens the drive. Settings → AutoPlay's choices are
+  respected.
+- **Eject:** if `stobject` (item 3) doesn't load, a dock button lists removable drives and ejects
+  with `CM_Request_Device_Eject`.
+
+### 10. Wallpaper slideshow and Spotlight (S–M)
+- **Without Explorer**, the desktop window still draws one wallpaper; Explorer runs the slideshow
+  and Spotlight.
+- **HDE** already draws a wallpaper per page, and can take turns through a folder. Spotlight's
+  pictures are a documented feed (to check), so they can be shown as a slideshow source.
+
+### 11. Thumbnail toolbar buttons (spike S, can run now)
+HDE already receives `ITaskbarList3` messages beside Explorer (progress and badges). The spike:
+log what arrives when a program adds thumbnail buttons, which v0.22 thought unreadable. If the
+data can be reached, previews get the buttons. If not, it stays a documented gap.
+
+### 12. Pinned and frequent jump-list items (M, undocumented)
+`AutomaticDestinations` files are OLE compound files with a `DestList` stream (documented by
+forensics tools). Reading them gives the pins Explorer keeps. This is useful beside Explorer too.
+
+### 13. Smaller things to check in the test account
+- Touch keyboard (`TabTip`), pen menu, emoji panel.
+- Windows' Settings and store apps starting (they shouldn't need Explorer).
+- Windows' own Snap layouts flyout, which belongs to Explorer (HDE's radial menu has snapping).
+- Widgets board (Win+W): Explorer's; HDE's widgets stand in.
+- The Copilot key: starts its app.
+
+## Not planned
+- **Windows' own flyouts and panes** (Explorer's quick settings, notification center, Start,
+  Search, widgets board): they can't be started without Explorer. HDE draws its own instead (above).
+- **Windows' virtual desktops** without Explorer: HDE's own replace them (item 8).
+
+## Order
+1. Items 2, 7 and 1 first: small, documented, and what's missed every minute.
+2. The item 3 and 11 spikes alongside.
+3. Then 4 (notifications), 5 (quick settings) and 6 (Alt+Tab).
+4. Then 8 (desktops).
+5. Items 9, 10 and 12 when convenient.

@@ -929,6 +929,26 @@ and Flow Launcher: what they have that people would miss, most important first.
     and directions, the settings). XInput loads on this PC; not yet live: no controller, pen or
     touch screen here
 
+### v0.34: what's missing without Explorer
+How each feature lost without Explorer comes back: [docs/without-explorer-plan.md](docs/without-explorer-plan.md).
+Most missed first; most work only when HDE is the shell.
+- [ ] Volume, media and brightness keys, with HDE's own on-screen display (the shell hook's
+  `HSHELL_APPCOMMAND`, Core Audio, the system media controls)
+- [ ] The remaining Win+key shortcuts: Win+number/T/B, Win+P, Win+Shift+S, Win+A/N; Win+arrows
+  if Windows' snapping turns out to be Explorer's
+- [ ] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
+- [ ] Spike: Explorer's shell service objects (volume, battery, safely remove, Bluetooth,
+  security icons) started in HDE when it's the shell
+- [ ] Spike: what arrives when a program adds thumbnail toolbar buttons
+- [ ] Notifications: Windows' toasts read with `UserNotificationListener` (works unpackaged,
+  checked; polled until HDE has package identity), shown by HDE, a notification center, clicks
+  activating the program
+- [ ] Quick settings: Wi-Fi, Bluetooth, brightness, night light, energy saver, hotspot, project,
+  accessibility, keyboard layout, beside the audio controls the widgets have
+- [ ] HDE's Alt+Tab and Win+Tab, with live previews
+- [ ] HDE's own virtual desktops (windows hidden and shown per desktop), joined with desktop pages
+- [ ] AutoPlay and ejecting drives; wallpaper slideshow; pinned jump-list items
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
