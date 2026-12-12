@@ -19,7 +19,7 @@ internal sealed class AppBar : IDisposable
 
     private readonly IntPtr _window;
     private bool _registered;
-    /// <summary>Kept by <see cref="WorkAreas"/>, not by Explorer (there was none when it was reserved).</summary>
+    /// <summary>Kept by HDE's <c>WorkAreas</c>, not by Explorer (there was none when it was reserved).</summary>
     private bool _ownArea;
 
     /// <summary>The message Windows sends the window about its app bar.</summary>
@@ -55,7 +55,7 @@ internal sealed class AppBar : IDisposable
         {
             // No Explorer to keep app bars (HDE as the shell): the docks keep the work area themselves.
             _ownArea = _registered = true;
-            var band = WorkAreas.Reserve(_window, bounds, edge, thickness);
+            var band = Huma.Core.Native.WorkAreas.Reserve(_window, CallbackMessage, bounds, Abe(edge), thickness);
             _last = (bounds, edge, thickness, band);
             return band;
         }
@@ -66,7 +66,7 @@ internal sealed class AppBar : IDisposable
             if (SHAppBarMessage(ABM_NEW, ref data) == UIntPtr.Zero) return null;
             _registered = true;
         }
-        data.uEdge = edge switch { DockEdge.Left => 0u, DockEdge.Top => 1u, DockEdge.Right => 2u, _ => 3u };
+        data.uEdge = (uint)Abe(edge);
         data.rc = DockLayout.Band(bounds, edge, thickness);
         SHAppBarMessage(ABM_QUERYPOS, ref data);
         data.rc = DockLayout.Fit(data.rc, edge, thickness);
@@ -74,6 +74,8 @@ internal sealed class AppBar : IDisposable
         _last = (bounds, edge, thickness, data.rc);
         return data.rc;
     }
+
+    private static int Abe(DockEdge edge) => edge switch { DockEdge.Left => 0, DockEdge.Top => 1, DockEdge.Right => 2, _ => 3 };
 
     private static bool Same(RECT a, RECT b) => a.Left == b.Left && a.Top == b.Top && a.Right == b.Right && a.Bottom == b.Bottom;
 
@@ -89,7 +91,7 @@ internal sealed class AppBar : IDisposable
     public void Release()
     {
         if (!_registered) return;
-        if (_ownArea) WorkAreas.Release(_window);
+        if (_ownArea) Huma.Core.Native.WorkAreas.Release(_window);
         else
         {
             var data = Data();

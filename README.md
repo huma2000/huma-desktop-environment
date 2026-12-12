@@ -349,6 +349,9 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/WindowThumbnail.cs   live window pictures drawn by Windows (DWM thumbnails)
   Shell/InstalledApps.cs     the installed apps (Windows' Apps folder), their Start menu folders and icons; shell folders
   Shell/StartupPrograms.cs   the Run keys' and Startup folders' programs, started once per sign-in as the shell
+  Shell/WorkAreas.cs         without Explorer: bands kept clear for docks and other programs' app bars
+  Shell/TrayService.AppBars.cs without Explorer: other programs' app bars, answered as Explorer would
+  Shell/MediaKeys.cs         without Explorer: volume and media keys (KeyOverlay.cs shows them)
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -410,7 +413,6 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Services/DockManager.cs    the docks' windows and every change to them
   Services/DockLayout.cs     where a dock goes on its screen and edge
   Services/AppBar.cs         reserving an edge, as the taskbar does
-  Services/WorkAreas.cs      without Explorer: the screens' work areas set by the docks themselves
   Services/TaskbarHider.cs   hiding Windows' taskbar where a dock takes over, and always giving it back
   Services/WinKeys.cs        the taskbar's shortcuts (Win+number, Win+T, Win+B) for the docks
   Services/DockLook.cs       colors and zoom

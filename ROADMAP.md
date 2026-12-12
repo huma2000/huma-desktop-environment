@@ -940,7 +940,13 @@ Most missed first; most work only when HDE is the shell.
 - [ ] The remaining Win+key shortcuts: done: Win+number/T/B (any shown dock takes them without
   Explorer), Win+P, Win+Shift+S. To do: Win+A/N (with their panels); Win+arrows if Windows'
   snapping turns out to be Explorer's
-- [ ] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
+- [x] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
+  (`TrayService.AppBars.cs`; the work areas moved to the core, `WorkAreas.cs`, shared by docks and
+  programs). Register, remove, where a bar may go and setting it (answered in the program's shared
+  memory), the taskbar's place (the first band on the main screen), auto-hide bars per edge and
+  screen; bars told when their band moves and when a program goes full screen; bars of programs
+  that ended let go. Only a program's own windows; at most 32 bars
+  - checked: unit tests (the message as shell32 sends it, the bands). Not yet live: needs Explorer gone
 - [ ] Spike: Explorer's shell service objects (volume, battery, safely remove, Bluetooth,
   security icons) started in HDE when it's the shell
 - [ ] Spike: what arrives when a program adds thumbnail toolbar buttons

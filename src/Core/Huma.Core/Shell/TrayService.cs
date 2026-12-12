@@ -51,7 +51,7 @@ public sealed record NotificationIcon
 /// moments on screen never keep them waiting.
 /// </para>
 /// </summary>
-public sealed class TrayService : IDisposable
+public sealed partial class TrayService : IDisposable
 {
     private const string TrayClass = "Shell_TrayWnd", NotifyClass = "TrayNotifyWnd";
     private const uint WM_COPYDATA = 0x4A, WM_COMMAND = 0x111, WM_ACTIVATEAPP = 0x1C, WM_TIMER = 0x113, WM_CLOSE = 0x10,
@@ -164,6 +164,7 @@ public sealed class TrayService : IDisposable
             KeepInFront();
             SetTimer(_window, (IntPtr)TopTimer, 100, IntPtr.Zero);
             SetTimer(_window, (IntPtr)CheckTimer, 3000, IntPtr.Zero);
+            WatchForeground();
             _ready.Set();
             AskForIcons();
             while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
@@ -179,6 +180,7 @@ public sealed class TrayService : IDisposable
         }
         finally
         {
+            StopWatchingForeground();
             _ready.Set();
             var instance = Marshal.GetHINSTANCE(typeof(TrayService).Module);
             UnregisterClass(NotifyClass, instance);
@@ -234,6 +236,7 @@ public sealed class TrayService : IDisposable
                             break;
                         case CheckTimer:
                             DropClosed();
+                            FollowAppBars();
                             break;
                         case AgainTimer:
                             KillTimer(hwnd, (IntPtr)AgainTimer);
@@ -329,6 +332,15 @@ public sealed class TrayService : IDisposable
                 if (ReadIdentifier(bytes) is { } asked && FindKey(asked.Window, asked.Id, asked.Guid) is { } key && where(key) is { } r)
                     return asked.Message == 1 ? MakeLong(r.Left, r.Top) : MakeLong(r.Width, r.Height);
                 return Forward(WM_COPYDATA, wParam, lParam);
+            }
+            case 0 when data.cbData >= 52 && data.lpData != IntPtr.Zero:
+            {
+                // SHAppBarMessage: Explorer's while it runs; without it (HDE as the shell) HDE keeps the app bars.
+                if (_explorer == IntPtr.Zero || !IsWindow(_explorer)) _explorer = ExplorerTray();
+                if (_explorer != IntPtr.Zero) return Forward(WM_COPYDATA, wParam, lParam);
+                var bytes = new byte[Math.Min(data.cbData, 64)];
+                Marshal.Copy(data.lpData, bytes, 0, bytes.Length);
+                return AppBar(bytes);
             }
             default:
                 return Forward(WM_COPYDATA, wParam, lParam);

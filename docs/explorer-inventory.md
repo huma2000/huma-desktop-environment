@@ -122,7 +122,7 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | `TaskbarButtonCreated` | Sent once to each new window a taskbar would show (programs wait for it before reporting progress) |
 | Progress and badges (`TaskbandHWND`) | The property is put on HDE's own tray window, so docks still show them (with Settings → Docks → *Show programs' progress and badges*) |
 | The tray window and balloons | HDE's notification area is the only `Shell_TrayWnd`; balloons are shown by HDE (`BalloonToast.cs`) |
-| Work area for docks | `SHAppBarMessage` goes to the first `Shell_TrayWnd`, which is HDE's and doesn't keep app bars. Docks set each screen's work area themselves instead (`WorkAreas.cs`, `SPI_SETWORKAREA`), band by band in the order the docks asked, each at most half of what's left |
+| App bars (docks' and other programs') | `SHAppBarMessage` goes to the first `Shell_TrayWnd`, which is HDE's. Docks reserve directly; other programs' bars are answered by HDE's tray window (v0.34, `TrayService.AppBars.cs`). Each screen's work area is set by HDE (`WorkAreas.cs`, `SPI_SETWORKAREA`), band by band in the order they asked, each at most half of what's left; bars are told when their band moves or a program goes full screen |
 | Win+D, Win+E, Win+R, Win+I | Registered by HDE (nobody owns them without Explorer): show the desktop and back, a file manager window, HDE's Start search (which runs what's typed), Windows' Settings |
 | Win+X | HDE's own menu (Start module, v0.33) |
 | Start | HDE's Start menu (v0.26); Windows' Start needs Explorer |
@@ -137,7 +137,6 @@ way for another shell to provide them; how HDE can give each back is in
 - The notification center, quick settings (Wi-Fi, volume, brightness flyouts; Win+A, Win+N) and
   Windows' toast notifications: programs' toasts aren't shown at all. HDE's widgets cover volume,
   network and battery readings, and its notification area covers the older balloons.
-- Other programs' app bars (`SHAppBarMessage`): unanswered, so their bands aren't kept clear.
 - Thumbnail toolbar buttons and custom previews (they weren't readable beside Explorer either).
 - Windows' modern Alt+Tab (the older `win32k` one is used), Snap layouts' flyout, the
   Win+number shortcuts' Explorer handling (docks catch them only while hiding Explorer's taskbar:
