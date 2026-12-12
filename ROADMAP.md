@@ -938,8 +938,8 @@ Most missed first; most work only when HDE is the shell.
   showing it). Brightness's overlay still to do (the keys themselves work: the firmware changes it)
   - checked: unit tests (reading the command, the steps). Not yet live: needs Explorer gone
 - [ ] The remaining Win+key shortcuts: done: Win+number/T/B (any shown dock takes them without
-  Explorer), Win+P, Win+Shift+S. To do: Win+A/N (with their panels); Win+arrows if Windows'
-  snapping turns out to be Explorer's
+  Explorer), Win+P, Win+Shift+S, Win+A (quick settings), Win+N (notifications). To do: Win+arrows
+  if Windows' snapping turns out to be Explorer's
 - [x] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
   (`TrayService.AppBars.cs`; the work areas moved to the core, `WorkAreas.cs`, shared by docks and
   programs). Register, remove, where a bar may go and setting it (answered in the program's shared
@@ -975,8 +975,18 @@ Most missed first; most work only when HDE is the shell.
     which ones pop up); read-only on this PC: the listener's access through the hand-made ABI,
     the database read (counts only). Not yet live: needs Explorer gone, and a check that Windows
     still stores notifications with no shell showing them
-- [ ] Quick settings: Wi-Fi, Bluetooth, brightness, night light, energy saver, hotspot, project,
-  accessibility, keyboard layout, beside the audio controls the widgets have
+- [x] Quick settings (`QuickSettings.cs`; Win+A as the shell, and the `huma.quicksettings` command
+  for docks, the radial menu and shortcuts, also beside Explorer): volume, mute and the sound
+  output; brightness (`Brightness.cs`: built-in screens through the display driver, external ones
+  through DDC/CI, set a moment after the slider stops); Wi-Fi networks, connecting to saved ones and
+  disconnecting (`WiFi.cs`, Native Wifi; Windows lists networks to desktop programs only with
+  location access, and then the panel says so and opens Location settings); the battery; buttons
+  for Bluetooth, project, night light, energy saver, accessibility, Settings and the notification
+  center. Still Windows' Settings: Bluetooth's and airplane mode's switches, night light, energy
+  saver, hotspot, keyboard layout
+  - checked: unit tests (brightness levels, the network list); read-only on this PC: brightness
+    read through DDC/CI (67 ms), the Wi-Fi adapter found and Windows refusing the list without
+    location access (5). Not yet live: the panel on screen, setting brightness
 - [ ] HDE's Alt+Tab and Win+Tab, with live previews
 - [ ] HDE's own virtual desktops (windows hidden and shown per desktop), joined with desktop pages
 - [ ] AutoPlay and ejecting drives; wallpaper slideshow; pinned jump-list items

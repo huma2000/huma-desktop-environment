@@ -52,8 +52,13 @@ internal static class ShellMode
     private static uint _buttonCreated;
 
     /// <summary>Started as the shell: Explorer's sign-in duties, done once the modules run.</summary>
+    /// <summary>HDE's commands for its own panels: for docks, the radial menu, shortcuts and searches.</summary>
+    public const string QuickSettingsCommand = "huma.quicksettings", NotificationsCommand = "huma.notifications";
+
     public static void Start(string[] args, Dispatcher ui)
     {
+        // Quick settings help beside Explorer too (brightness of external screens, the sound output).
+        HumaActions.Register(QuickSettingsCommand, () => Loc.Get("HumaQsTitle"), QuickSettings.Toggle);
         Active = args.Contains(Argument);
         if (!Active) return;
         SignalReady();
@@ -62,6 +67,7 @@ internal static class ShellMode
         {
             ShellServices.Start();
             WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
+            HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
         Greet();
         TakeKeys();
@@ -142,6 +148,7 @@ internal static class ShellMode
         Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")), 0x5350);
         Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
         Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
+        Key("Win+A", QuickSettings.Toggle, 0x5341);
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
     }

@@ -124,6 +124,7 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | The tray window and balloons | HDE's notification area is the only `Shell_TrayWnd`; balloons are shown by HDE (`BalloonToast.cs`) |
 | The system's tray icons | Volume, battery, *Safely remove hardware*, Bluetooth and Windows Security started by HDE in a helper process (v0.34, `ShellServices.cs`) |
 | Volume and media keys | Answered from the shell hook, with HDE's overlay (v0.34, `MediaKeys.cs`) |
+| Quick settings (Win+A) | HDE's panel: volume, output, brightness, Wi-Fi, battery, links to Settings (v0.34, `QuickSettings.cs`) |
 | Notifications and the notification center | Read from Windows' database, shown as HDE's pop-ups and in its center (Win+N); clicks activate the program (v0.34, `WindowsNotifications.cs`) |
 | App bars (docks' and other programs') | `SHAppBarMessage` goes to the first `Shell_TrayWnd`, which is HDE's. Docks reserve directly; other programs' bars are answered by HDE's tray window (v0.34, `TrayService.AppBars.cs`). Each screen's work area is set by HDE (`WorkAreas.cs`, `SPI_SETWORKAREA`), band by band in the order they asked, each at most half of what's left; bars are told when their band moves or a program goes full screen |
 | Win+D, Win+E, Win+R, Win+I | Registered by HDE (nobody owns them without Explorer): show the desktop and back, a file manager window, HDE's Start search (which runs what's typed), Windows' Settings |
@@ -137,8 +138,9 @@ way for another shell to provide them; how HDE can give each back is in
 
 - Virtual desktops: the API (`IVirtualDesktopManager`) answers only while Explorer runs; Win+Ctrl+arrows
   and Task view do nothing. HDE treats every window as on one desktop.
-- Quick settings (Wi-Fi, brightness and the other switches; Win+A). HDE's widgets cover volume,
-  network and battery readings. (Notifications and their center are HDE's since v0.34.)
+- Switches with no public API: airplane mode as one switch, night light, energy saver (HDE's quick
+  settings open Settings for them). Notifications, their center and quick settings are HDE's
+  since v0.34.
 - Custom previews and clips (`DwmSetIconicThumbnail`); thumbnail buttons are read since v0.34.
 - Windows' modern Alt+Tab (the older `win32k` one is used), Snap layouts' flyout, the
   Win+number shortcuts' Explorer handling (docks catch them only while hiding Explorer's taskbar:

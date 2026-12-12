@@ -353,6 +353,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/WorkAreas.cs         without Explorer: bands kept clear for docks and other programs' app bars
   Shell/TrayService.AppBars.cs without Explorer: other programs' app bars, answered as Explorer would
   Shell/MediaKeys.cs         without Explorer: volume and media keys (KeyOverlay.cs shows them)
+  Shell/QuickSettings.cs     quick settings: volume, output, brightness (Brightness.cs), Wi-Fi (WiFi.cs), battery, links
   Shell/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
                              them, ToastActivation.cs answers clicks, NotificationViews.cs: pop-ups and the center)
   MemoryTrim.cs              giving memory back while idle
