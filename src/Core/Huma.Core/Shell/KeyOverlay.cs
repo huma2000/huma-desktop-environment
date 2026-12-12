@@ -32,6 +32,10 @@ public sealed class KeyOverlay : Window
         Get().Show(playing ? "" : "", name, artist.Length > 0 ? artist : null, null, name);
     }
 
+    /// <summary>HDE's desktop shown (switching without Explorer): its number, and how many there are.</summary>
+    public static void ShowDesktop(int index, int count) =>
+        Get().Show("\uE7C4", Loc.Format("HumaOsdDesktop", index + 1), null, null, Loc.Format("HumaOsdDesktopOf", index + 1, count));
+
     private static KeyOverlay Get() => _shown ??= new KeyOverlay();
 
     private KeyOverlay()

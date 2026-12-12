@@ -139,6 +139,8 @@ Nobody owns these without Explorer, so HDE registers them:
   - some programs dislike being hidden (games, overlays): an exceptions list;
   - pinned windows show on all desktops.
 - **Only as the shell:** beside Explorer, Windows' own desktops stay.
+- **Done (v0.34):** `HdeDesktops.cs`, with Win+Ctrl+D, F4, Left/Right and Shift+Left/Right. Not yet:
+  the exceptions list, gardens following them, a pin command.
 
 ### 9. AutoPlay and safely removing drives (M, documented)
 - **AutoPlay:** HDE watches `WM_DEVICECHANGE` for new volumes and offers the AutoPlay handlers

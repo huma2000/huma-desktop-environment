@@ -968,6 +968,8 @@ HOST = [
     ("HumaNoteClose", "Close", "Cerrar"),
     ("HumaOsdVolume", "Volume {0}%", "Volumen {0}%"),
     ("HumaOsdMuted", "Muted", "Silenciado"),
+    ("HumaOsdDesktop", "Desktop {0}", "Escritorio {0}"),
+    ("HumaOsdDesktopOf", "Desktop {0} of {1}", "Escritorio {0} de {1}"),
     ("HumaOsdPlaying", "Playing", "Reproduciendo"),
     ("HumaOsdPaused", "Paused", "En pausa"),
     ("HumaShellHeading", "HDE as this account's shell (experimental)", "HDE como shell de esta cuenta (experimental)"),

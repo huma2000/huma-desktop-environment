@@ -279,6 +279,8 @@
   <data name="HumaNoteClose" xml:space="preserve"><value>Close</value></data>
   <data name="HumaOsdVolume" xml:space="preserve"><value>Volume {0}%</value></data>
   <data name="HumaOsdMuted" xml:space="preserve"><value>Muted</value></data>
+  <data name="HumaOsdDesktop" xml:space="preserve"><value>Desktop {0}</value></data>
+  <data name="HumaOsdDesktopOf" xml:space="preserve"><value>Desktop {0} of {1}</value></data>
   <data name="HumaOsdPlaying" xml:space="preserve"><value>Playing</value></data>
   <data name="HumaOsdPaused" xml:space="preserve"><value>Paused</value></data>
   <data name="HumaShellHeading" xml:space="preserve"><value>HDE as this account's shell (experimental)</value></data>

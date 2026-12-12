@@ -1,0 +1,222 @@
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace Huma.Core.Native;
+
+/// <summary>
+/// HDE's own virtual desktops (v0.34), for when there's no Explorer: Windows' virtual desktops live in
+/// Explorer, so without it there are none. As VirtuaWin and Dexpot did, switching hides the
+/// windows of the desktop left and shows those of the desktop chosen, in their state and order,
+/// with the one last used in front.
+/// <para>
+/// A window belongs to the desktop it was on when that desktop was left; a window's dialogs go
+/// with it. Pinned windows show on every desktop. HDE's own windows, and tool windows that belong
+/// to no program window, stay everywhere. Windows run as administrator can't be hidden by HDE
+/// (they stay on every desktop).
+/// </para>
+/// <para>
+/// Hidden windows always come back: when HDE stops or ends, and, if it was killed, at its next
+/// start (their handles are kept in a volatile registry key, gone at sign-out with the windows).
+/// </para>
+/// </summary>
+public static class HdeDesktops
+{
+    private const string RecordKey = @"Software\HUMA HiddenWindows"; // its own volatile key: under Software\HUMA it could make that one volatile
+    private const int MostDesktops = 9;
+
+    private static readonly Dictionary<int, List<IntPtr>> Hidden = new();
+    private static readonly Dictionary<int, IntPtr> Focus = new();
+    private static readonly HashSet<IntPtr> Pinned = new();
+    private static bool _started;
+
+    /// <summary>How many desktops there are (at least one).</summary>
+    public static int Count { get; private set; } = 1;
+
+    /// <summary>The desktop shown, from 0.</summary>
+    public static int Current { get; private set; }
+
+    /// <summary>A desktop was added, closed or switched to.</summary>
+    public static event Action? Changed;
+
+    public static void Start()
+    {
+        if (_started) return;
+        _started = true;
+        ShowRecorded(); // windows a killed HDE left hidden
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => ShowEverything();
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => ShowEverything();
+    }
+
+    public static void Stop()
+    {
+        if (!_started) return;
+        ShowEverything();
+        _started = false;
+    }
+
+    /// <summary>Shows desktop <paramref name="index"/>: this one's windows hidden, that one's shown.</summary>
+    public static void SwitchTo(int index)
+    {
+        if (!_started || index == Current || index < 0 || index >= Count) return;
+        var leaving = Leaving();
+        Focus[Current] = NativeMethods.GetForegroundWindow();
+        foreach (var hwnd in leaving) ShowWindowAsync(hwnd, 0 /* SW_HIDE */);
+        // Those that wouldn't hide (run as administrator) stay on every desktop.
+        Hidden[Current] = leaving.Where(h => !IsWindowVisible(h)).ToList();
+        Current = index;
+        Arrive(index);
+        Record();
+        Changed?.Invoke();
+    }
+
+    /// <summary>One along (Win+Ctrl+Left/Right); not past the first or last.</summary>
+    public static void Step(int step) => SwitchTo(Math.Clamp(Current + step, 0, Count - 1));
+
+    /// <summary>A new desktop, switched to (Win+Ctrl+D).</summary>
+    public static void Add()
+    {
+        if (!_started || Count >= MostDesktops) return;
+        Count++;
+        SwitchTo(Count - 1);
+    }
+
+    /// <summary>The desktop shown closed (Win+Ctrl+F4): its windows join the one before (or after), which is shown.</summary>
+    public static void CloseCurrent()
+    {
+        if (!_started || Count <= 1) return;
+        var closing = Current;
+        var into = closing > 0 ? closing - 1 : 1;
+        // The neighbour's windows come out; the closing desktop's stay where they are, now on it.
+        Arrive(into);
+        var renumbered = new Dictionary<int, List<IntPtr>>();
+        foreach (var (desktop, windows) in Hidden)
+            if (desktop != closing && desktop != into) renumbered[desktop > closing ? desktop - 1 : desktop] = windows;
+        Hidden.Clear();
+        foreach (var (desktop, windows) in renumbered) Hidden[desktop] = windows;
+        Focus.Clear();
+        Count--;
+        Current = into > closing ? into - 1 : into;
+        Record();
+        Changed?.Invoke();
+    }
+
+    /// <summary>The window in front moved to the desktop before or after (Win+Ctrl+Shift+Left/Right), which is then shown.</summary>
+    public static void MoveForeground(int step)
+    {
+        var target = Current + step;
+        var hwnd = NativeMethods.GetForegroundWindow();
+        if (!_started || target < 0 || target >= Count || !Belongs(hwnd)) return;
+        var group = WithDialogs(hwnd);
+        foreach (var window in group) ShowWindowAsync(window, 0);
+        if (!Hidden.TryGetValue(target, out var there)) Hidden[target] = there = new List<IntPtr>();
+        there.InsertRange(0, group.Where(h => !IsWindowVisible(h)));
+        Focus[target] = hwnd;
+        SwitchTo(target);
+    }
+
+    /// <summary>The window shows on every desktop, or no longer does.</summary>
+    public static void TogglePin(IntPtr hwnd)
+    {
+        if (!Pinned.Add(hwnd)) Pinned.Remove(hwnd);
+    }
+
+    public static bool IsPinned(IntPtr hwnd) => Pinned.Contains(hwnd);
+
+    /// <summary>The windows to hide when this desktop is left: program windows and their dialogs, top first, not pinned, not HDE's.</summary>
+    private static List<IntPtr> Leaving()
+    {
+        var found = new List<IntPtr>();
+        EnumWindows((hwnd, _) =>
+        {
+            if (IsWindowVisible(hwnd) && Belongs(GetAncestor(hwnd, 3 /* GA_ROOTOWNER */)) && !Pinned.Contains(GetAncestor(hwnd, 3))) found.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    /// <summary>A program's window that changes desktops: one a taskbar would show, not HDE's own.</summary>
+    private static bool Belongs(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !TaskSwitcher.IsSwitchable(hwnd)) return false;
+        GetWindowThreadProcessId(hwnd, out var pid);
+        return pid != Environment.ProcessId;
+    }
+
+    /// <summary>The window and the visible windows it owns (its dialogs).</summary>
+    private static List<IntPtr> WithDialogs(IntPtr owner)
+    {
+        var found = new List<IntPtr>();
+        EnumWindows((hwnd, _) =>
+        {
+            if (IsWindowVisible(hwnd) && GetAncestor(hwnd, 3) == owner) found.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        if (!found.Contains(owner)) found.Add(owner);
+        return found;
+    }
+
+    /// <summary>A desktop's windows shown again, bottom first so their order comes back, the last used in front.</summary>
+    private static void Arrive(int index)
+    {
+        if (Hidden.Remove(index, out var windows))
+            foreach (var hwnd in Enumerable.Reverse(windows).Where(IsWindow)) ShowWindowAsync(hwnd, 8 /* SW_SHOWNA: as it was, not activated */);
+        if (Focus.TryGetValue(index, out var focus) && IsWindow(focus) && IsWindowVisible(focus)) WindowApps.Activate(focus);
+    }
+
+    /// <summary>Every hidden window shown (HDE stopping, ending, or a desktop setting turned off).</summary>
+    public static void ShowEverything()
+    {
+        foreach (var windows in Hidden.Values)
+            foreach (var hwnd in Enumerable.Reverse(windows).Where(IsWindow)) ShowWindowAsync(hwnd, 8);
+        Hidden.Clear();
+        Count = 1;
+        Current = 0;
+        Record();
+    }
+
+    /// <summary>The hidden windows' handles kept in a volatile key, for the next HDE if this one is killed.</summary>
+    private static void Record()
+    {
+        try
+        {
+            Registry.CurrentUser.DeleteSubKey(RecordKey, throwOnMissingSubKey: false);
+            var all = Hidden.Values.SelectMany(w => w).ToList();
+            if (all.Count == 0) return;
+            using var key = Registry.CurrentUser.CreateSubKey(RecordKey, true, RegistryOptions.Volatile);
+            key?.SetValue("Windows", string.Join(",", all.Select(h => ((long)h).ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
+        {
+            Log.Error("Keeping the list of hidden windows failed", ex);
+        }
+    }
+
+    private static void ShowRecorded()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RecordKey);
+            if (key?.GetValue("Windows") is string list)
+                foreach (var hwnd in Parse(list).Where(h => IsWindow(h) && !IsWindowVisible(h))) ShowWindowAsync(hwnd, 8);
+            Registry.CurrentUser.DeleteSubKey(RecordKey, throwOnMissingSubKey: false);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
+        {
+            Log.Error("Showing windows hidden before failed", ex);
+        }
+    }
+
+    /// <summary>The handles in the record (numbers, comma-separated); what isn't one is skipped.</summary>
+    public static List<IntPtr> Parse(string list) => list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(s => long.TryParse(s, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? (IntPtr?)n : null)
+        .Where(h => h is { } v && v != IntPtr.Zero).Select(h => h!.Value).ToList();
+
+    private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+}

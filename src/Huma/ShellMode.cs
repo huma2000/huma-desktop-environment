@@ -48,6 +48,7 @@ internal static class ShellMode
     private static readonly List<GlobalHotkey> Keys = new();
     private static WinEventProc? _proc;
     private static IntPtr _hook;
+    private static bool _desktops;
     private static readonly HashSet<IntPtr> Greeted = new();
     private static uint _buttonCreated;
 
@@ -68,6 +69,8 @@ internal static class ShellMode
             ShellServices.Start();
             WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
             TaskSwitcher.Start(ui); // Alt+Tab with live pictures (Windows' own falls back to the old one)
+            HdeDesktops.Start(); // Windows' virtual desktops are Explorer's
+            _desktops = true;
             HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
         Greet();
@@ -78,6 +81,8 @@ internal static class ShellMode
     {
         WindowsNotifications.Stop();
         TaskSwitcher.Stop();
+        HdeDesktops.Stop(); // every hidden window shown again
+        _desktops = false;
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();
         if (_hook != IntPtr.Zero) UnhookWinEvent(_hook);
@@ -152,6 +157,20 @@ internal static class ShellMode
         Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
         Key("Win+A", QuickSettings.Toggle, 0x5341);
         Key("Win+Tab", TaskSwitcher.Overview, 0x5354);
+        if (_desktops)
+        {
+            void Desktops(string keys, Action change, int id) => Key(keys, () =>
+            {
+                change();
+                KeyOverlay.ShowDesktop(HdeDesktops.Current, HdeDesktops.Count);
+            }, id);
+            Desktops("Win+Ctrl+D", HdeDesktops.Add, 0x5360);
+            Desktops("Win+Ctrl+F4", HdeDesktops.CloseCurrent, 0x5361);
+            Desktops("Win+Ctrl+Left", () => HdeDesktops.Step(-1), 0x5362);
+            Desktops("Win+Ctrl+Right", () => HdeDesktops.Step(1), 0x5363);
+            Desktops("Win+Ctrl+Shift+Left", () => HdeDesktops.MoveForeground(-1), 0x5364);
+            Desktops("Win+Ctrl+Shift+Right", () => HdeDesktops.MoveForeground(1), 0x5365);
+        }
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
     }

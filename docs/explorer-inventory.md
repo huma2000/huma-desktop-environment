@@ -125,6 +125,7 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | The system's tray icons | Volume, battery, *Safely remove hardware*, Bluetooth and Windows Security started by HDE in a helper process (v0.34, `ShellServices.cs`) |
 | Volume and media keys | Answered from the shell hook, with HDE's overlay (v0.34, `MediaKeys.cs`) |
 | Alt+Tab and Win+Tab | HDE's switcher with live pictures (v0.34, `TaskSwitcher.cs`) |
+| Virtual desktops (Win+Ctrl+D, F4, arrows) | HDE's own: windows hidden and shown per desktop (v0.34, `HdeDesktops.cs`) |
 | Quick settings (Win+A) | HDE's panel: volume, output, brightness, Wi-Fi, battery, links to Settings (v0.34, `QuickSettings.cs`) |
 | Notifications and the notification center | Read from Windows' database, shown as HDE's pop-ups and in its center (Win+N); clicks activate the program (v0.34, `WindowsNotifications.cs`) |
 | App bars (docks' and other programs') | `SHAppBarMessage` goes to the first `Shell_TrayWnd`, which is HDE's. Docks reserve directly; other programs' bars are answered by HDE's tray window (v0.34, `TrayService.AppBars.cs`). Each screen's work area is set by HDE (`WorkAreas.cs`, `SPI_SETWORKAREA`), band by band in the order they asked, each at most half of what's left; bars are told when their band moves or a program goes full screen |
@@ -137,8 +138,8 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 way for another shell to provide them; how HDE can give each back is in
 [without-explorer-plan.md](without-explorer-plan.md)):
 
-- Virtual desktops: the API (`IVirtualDesktopManager`) answers only while Explorer runs; Win+Ctrl+arrows
-  and Task view do nothing. HDE treats every window as on one desktop.
+- Windows' virtual desktops: the API (`IVirtualDesktopManager`) answers only while Explorer runs.
+  HDE's own desktops replace them since v0.34, but gardens and widgets don't follow them yet.
 - Switches with no public API: airplane mode as one switch, night light, energy saver (HDE's quick
   settings open Settings for them). Notifications, their center and quick settings are HDE's
   since v0.34.

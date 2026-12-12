@@ -994,7 +994,17 @@ Most missed first; most work only when HDE is the shell.
   front doesn't open its menu bar), Esc gives up. Win+Tab: the same, staying open until a click,
   Enter or Esc. The keys through a low-level hook on its own thread
   - checked: unit tests (the first choice, going round). Not yet live: needs Explorer gone
-- [ ] HDE's own virtual desktops (windows hidden and shown per desktop), joined with desktop pages
+- [x] HDE's own virtual desktops (`HdeDesktops.cs`, as the shell with no Explorer): up to 9;
+  switching hides the windows of the desktop left (with their dialogs) and shows those of the one
+  chosen, bottom first so their order comes back, the last used in front. Win+Ctrl+D adds one,
+  Win+Ctrl+F4 closes it (its windows join the one before), Win+Ctrl+Left/Right switch,
+  Win+Ctrl+Shift+Left/Right take the window in front along; an overlay shows "Desktop N". HDE's
+  own windows and pinned ones stay on every desktop; windows run as administrator can't be hidden
+  and stay too. Hidden windows always come back: when HDE stops or ends, and after a crash at its
+  next start (their handles kept in a volatile registry key)
+  - checked: unit tests (reading the record, nothing moving before it starts). Not yet live: needs
+    Explorer gone
+- [ ] Joining HDE's desktops with desktop pages and the gardens' *where it shows*; a pin command
 - [ ] AutoPlay and ejecting drives; wallpaper slideshow; pinned jump-list items
 
 ### v1.0: release

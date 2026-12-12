@@ -190,14 +190,14 @@ public static class TaskSwitcher
         var found = new List<IntPtr>();
         EnumWindows((hwnd, _) =>
         {
-            if (Switchable(hwnd)) found.Add(hwnd);
+            if (IsSwitchable(hwnd)) found.Add(hwnd);
             return found.Count < 40;
         }, IntPtr.Zero);
         return found;
     }
 
     /// <summary>A window the taskbar would show: shown, not cloaked (other virtual desktops, suspended apps), top-level, not a tool window, with a title.</summary>
-    private static bool Switchable(IntPtr hwnd)
+    internal static bool IsSwitchable(IntPtr hwnd)
     {
         if (!IsWindowVisible(hwnd) || GetAncestor(hwnd, 2) != hwnd || GetWindowTextLength(hwnd) == 0) return false;
         var ex = GetWindowLongPtr(hwnd, -20).ToInt64();
@@ -251,14 +251,14 @@ public static class TaskSwitcher
                 var icon = WindowApps.Icon(hwnd, null, null, 16, 1.0);
                 var title = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
                 if (icon is not null) title.Children.Add(new Image { Source = icon, Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0) });
-                title.Children.Add(new TextBlock { Text = Title(hwnd), Foreground = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+                title.Children.Add(new TextBlock { Text = TitleOf(hwnd), Foreground = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
                 var tile = new Border
                 {
                     Width = TileWidth - 8, Margin = new Thickness(4), Padding = new Thickness(4), BorderThickness = new Thickness(2),
                     BorderBrush = Brushes.Transparent, CornerRadius = new CornerRadius(Theme.Corners.Small + 2), Background = Brushes.Transparent,
                     Child = new StackPanel { Children = { title, picture } },
                 };
-                System.Windows.Automation.AutomationProperties.SetName(tile, Title(hwnd));
+                System.Windows.Automation.AutomationProperties.SetName(tile, TitleOf(hwnd));
                 var index = _tiles.Count;
                 tile.MouseLeftButtonUp += (_, e) =>
                 {
@@ -337,7 +337,7 @@ public static class TaskSwitcher
             }
         }
 
-        private static string Title(IntPtr hwnd)
+        private static string TitleOf(IntPtr hwnd)
         {
             var length = GetWindowTextLength(hwnd);
             var text = new System.Text.StringBuilder(length + 1);

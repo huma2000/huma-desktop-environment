@@ -240,8 +240,8 @@ else to install.
   makes Windows start HDE instead of Explorer at your next sign-in (this account only; it asks
   first). HDE then starts your startup programs, shows programs' balloons, keeps the docks'
   space clear and takes Win+D, Win+E, Win+R and Win+I; opening a folder still opens Explorer's
-  window. Without Explorer there are no virtual desktops, notification center, quick settings or
-  Windows notifications (see [docs/explorer-inventory.md](docs/explorer-inventory.md#hde-as-the-shell-v032)).
+  window. Without Explorer HDE gives back Alt+Tab, virtual desktops, the notification center, quick
+  settings and the volume and media keys with its own (see [docs/explorer-inventory.md](docs/explorer-inventory.md#hde-as-the-shell-v032)).
   Try it in a test account first. To get Explorer back: switch it off and sign out, or press
   Ctrl+Alt+Delete → Task Manager → *Run new task* → `explorer.exe`. Uninstalling HDE switches it off.
 - **Backups:** every setting is backed up by itself once a day (when something changed) to
@@ -355,6 +355,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/MediaKeys.cs         without Explorer: volume and media keys (KeyOverlay.cs shows them)
   Shell/QuickSettings.cs     quick settings: volume, output, brightness (Brightness.cs), Wi-Fi (WiFi.cs), battery, links
   Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures
+  Shell/HdeDesktops.cs       without Explorer: HDE's own virtual desktops (windows hidden per desktop)
   Shell/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
                              them, ToastActivation.cs answers clicks, NotificationViews.cs: pop-ups and the center)
   MemoryTrim.cs              giving memory back while idle
