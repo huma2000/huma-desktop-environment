@@ -230,6 +230,11 @@ internal sealed class WindowPreview : Window
             var body = new DockPanel { Width = Math.Max(box.Width, 150) };
             DockPanel.SetDock(header, Dock.Top);
             body.Children.Add(header);
+            if (ButtonsFor(window.Handle, text, hover) is { } buttons)
+            {
+                DockPanel.SetDock(buttons, Dock.Bottom);
+                body.Children.Add(buttons);
+            }
             body.Children.Add(box);
             var tile = new Border { Padding = new Thickness(8), Margin = new Thickness(2), CornerRadius = new CornerRadius(Theme.Corners.Small + 2), Background = Brushes.Transparent, Child = body };
             System.Windows.Automation.AutomationProperties.SetName(tile, title.Text);
@@ -274,6 +279,49 @@ internal sealed class WindowPreview : Window
             _tiles.Children.Add(tile);
             _thumbnails.Add(entry);
         }
+    }
+
+    /// <summary>
+    /// The buttons the program put under its window's preview (a player's previous, play, next), as
+    /// Explorer's taskbar shows them; a click tells the program. Null if it has none.
+    /// </summary>
+    private StackPanel? ButtonsFor(IntPtr window, Brush text, Brush hover)
+    {
+        if (TaskbarReports.Current?.Buttons(window) is not { Count: > 0 } buttons) return null;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
+        foreach (var button in buttons)
+        {
+            var face = new Border
+            {
+                Width = 32, Height = 28, Margin = new Thickness(2, 0, 2, 0), CornerRadius = new CornerRadius(Theme.Corners.Small),
+                Background = Brushes.Transparent, BorderThickness = new Thickness(button.NoBackground ? 0 : 1),
+                BorderBrush = button.NoBackground ? null : new SolidColorBrush(Color.FromArgb(0x40, 0x80, 0x80, 0x80)),
+                Opacity = button.Disabled ? 0.4 : 1,
+                Child = button.Icon is { } icon
+                    ? new Image { Source = icon, Width = 16, Height = 16 }
+                    : new TextBlock { Text = button.Tip.Length > 0 ? button.Tip[..1] : "•", Foreground = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            };
+            if (button.Tip.Length > 0)
+            {
+                face.ToolTip = button.Tip;
+                System.Windows.Automation.AutomationProperties.SetName(face, button.Tip);
+            }
+            if (!button.Disabled && !button.NonInteractive)
+            {
+                face.MouseEnter += (_, _) => face.Background = hover;
+                face.MouseLeave += (_, _) => face.Background = Brushes.Transparent;
+                face.MouseLeftButtonDown += (_, e) => e.Handled = true;
+                face.MouseLeftButtonUp += (_, e) =>
+                {
+                    e.Handled = true;
+                    TaskbarReports.Click(window, button.Id);
+                    if (button.DismissOnClick) Close();
+                };
+            }
+            else face.MouseLeftButtonUp += (_, e) => e.Handled = true;
+            row.Children.Add(face);
+        }
+        return row;
     }
 
     /// <summary>A window's proportions: its size, or for a minimized one the size it has when restored.</summary>

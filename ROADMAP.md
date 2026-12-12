@@ -949,7 +949,14 @@ Most missed first; most work only when HDE is the shell.
   - checked: unit tests (the message as shell32 sends it, the bands). Not yet live: needs Explorer gone
 - [ ] Spike: Explorer's shell service objects (volume, battery, safely remove, Bluetooth,
   security icons) started in HDE when it's the shell
-- [ ] Spike: what arrives when a program adds thumbnail toolbar buttons
+- [x] Spike: what arrives when a program adds thumbnail toolbar buttons. **They can be read:**
+  `WM_USER+76`/`+77` carry a shared-memory handle (the count, then 540-byte `THUMBBUTTON`s with
+  32-bit icon handles). Docks' previews show them and click them as Explorer does; Explorer gets
+  a copy of its own, which fixes its buttons failing while docks showed progress (the handle
+  passed on was valid only in HDE's process). Beside Explorer too, with *Show programs' progress
+  and badges*
+  - checked: the spike, across processes; unit tests (reading, refusing blocks that lie,
+    updates by mask). Not yet live: a real player's buttons on a dock
 - [ ] Notifications: Windows' toasts read with `UserNotificationListener` (works unpackaged,
   checked; polled until HDE has package identity), shown by HDE, a notification center, clicks
   activating the program

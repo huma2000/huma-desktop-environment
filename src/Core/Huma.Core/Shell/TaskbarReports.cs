@@ -13,6 +13,16 @@ public enum TaskbarProgressState { None = 0, Indeterminate = 1, Normal = 2, Erro
 /// <summary>A window's progress: how it looks and how far it is (0 to 1).</summary>
 public sealed record TaskbarProgress(TaskbarProgressState State, double Value);
 
+/// <summary>A button a program puts under its window's preview (ITaskbarList3::ThumbBarAddButtons): its number, icon, tip and THBF_* flags.</summary>
+public sealed record TaskbarThumbButton(uint Id, ImageSource? Icon, string Tip, uint Flags)
+{
+    public bool Disabled => (Flags & 0x1) != 0;
+    public bool DismissOnClick => (Flags & 0x2) != 0;
+    public bool NoBackground => (Flags & 0x4) != 0;
+    public bool Hidden => (Flags & 0x8) != 0;
+    public bool NonInteractive => (Flags & 0x10) != 0;
+}
+
 /// <summary>
 /// What programs tell the taskbar about their windows: progress (a download, a copy) and badges
 /// (the small icon over a button). Programs send it to the window Explorer names in its taskbar's
@@ -28,6 +38,9 @@ public sealed class TaskbarReports : IDisposable
 {
     private const int WM_USER = 0x400;
     private const int SetProgressValue = WM_USER + 64, SetProgressState = WM_USER + 65, SetOverlayIcon = WM_USER + 79;
+    private const int ThumbBarAddButtons = WM_USER + 76, ThumbBarUpdateButtons = WM_USER + 77;
+    /// <summary>Windows allows seven buttons; each is THUMBBUTTON with a 32-bit icon handle: mask, id, bitmap, icon, a 260-character tip, flags.</summary>
+    public const int MostButtons = 7, ButtonSize = 16 + 520 + 4;
     /// <summary>The messages ITaskbarList sends (WM_USER+50 to +99): all passed on to Explorer.</summary>
     private const int FirstMessage = WM_USER + 50, LastMessage = WM_USER + 99;
     private const string Property = "TaskbandHWND";
@@ -39,10 +52,14 @@ public sealed class TaskbarReports : IDisposable
     private readonly uint _taskbarCreated;
     private readonly Dictionary<IntPtr, TaskbarProgress> _progress = new();
     private readonly Dictionary<IntPtr, ImageSource> _badges = new();
+    private readonly Dictionary<IntPtr, List<TaskbarThumbButton>> _buttons = new();
     private System.Windows.Threading.DispatcherTimer? _retake;
     private long _lastError = -60_000;
 
-    /// <summary>A window's progress or badge changed (raised on the UI thread).</summary>
+    /// <summary>The one running (docks start it when asked to show programs' progress); null otherwise.</summary>
+    public static TaskbarReports? Current => _current;
+
+    /// <summary>A window's progress, badge or preview buttons changed (raised on the UI thread).</summary>
     public event Action<IntPtr>? Changed;
 
     public TaskbarReports()
@@ -81,6 +98,59 @@ public sealed class TaskbarReports : IDisposable
 
     /// <summary>The window's badge; null if it has none.</summary>
     public ImageSource? Badge(IntPtr window) => _badges.GetValueOrDefault(window);
+
+    /// <summary>The buttons the window's program put under its preview (hidden ones left out); empty if none.</summary>
+    public IReadOnlyList<TaskbarThumbButton> Buttons(IntPtr window) =>
+        _buttons.TryGetValue(window, out var buttons) ? buttons.Where(b => !b.Hidden).ToList() : [];
+
+    /// <summary>A preview button clicked: the program is told as Explorer tells it (WM_COMMAND with THBN_CLICKED and the button's number).</summary>
+    public static void Click(IntPtr window, uint id)
+    {
+        GetWindowThreadProcessId(window, out var pid);
+        AllowSetForegroundWindow(pid);
+        PostMessage(window, 0x111 /* WM_COMMAND */, (IntPtr)((0x1800 << 16) | (int)(id & 0xFFFF)), IntPtr.Zero);
+    }
+
+    /// <summary>One raw THUMBBUTTON (32-bit icon handle) as programs send it.</summary>
+    public readonly record struct RawButton(uint Mask, uint Id, uint Bitmap, IntPtr Icon, string Tip, uint Flags);
+
+    /// <summary>The buttons in a ThumbBarAddButtons/UpdateButtons block: their count, then each THUMBBUTTON. At most seven; null if it isn't one.</summary>
+    public static List<RawButton>? ReadButtons(byte[] data)
+    {
+        if (data.Length < 4) return null;
+        var count = BitConverter.ToInt32(data, 0);
+        if (count is < 0 or > MostButtons || data.Length < 4 + count * ButtonSize) return null;
+        var buttons = new List<RawButton>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var at = 4 + i * ButtonSize;
+            var tip = System.Text.Encoding.Unicode.GetString(data, at + 16, 520);
+            var end = tip.IndexOf('\0');
+            buttons.Add(new RawButton(BitConverter.ToUInt32(data, at), BitConverter.ToUInt32(data, at + 4), BitConverter.ToUInt32(data, at + 8),
+                (IntPtr)BitConverter.ToInt32(data, at + 12), end >= 0 ? tip[..end] : tip, BitConverter.ToUInt32(data, at + 16 + 520)));
+        }
+        return buttons;
+    }
+
+    /// <summary>What the buttons become: added ones replace the list; updated ones change only what their mask names (THB_ICON 2, THB_TOOLTIP 4, THB_FLAGS 8).</summary>
+    public static List<TaskbarThumbButton> Merge(IReadOnlyList<TaskbarThumbButton> before, IReadOnlyList<RawButton> raw, bool adding, Func<IntPtr, ImageSource?> icon)
+    {
+        if (adding) return raw.Select(b => new TaskbarThumbButton(b.Id, (b.Mask & 2) != 0 && b.Icon != IntPtr.Zero ? icon(b.Icon) : null, (b.Mask & 4) != 0 ? b.Tip : "", (b.Mask & 8) != 0 ? b.Flags : 0)).ToList();
+        var now = before.ToList();
+        foreach (var b in raw)
+        {
+            var i = now.FindIndex(x => x.Id == b.Id);
+            if (i < 0) continue;
+            var x = now[i];
+            now[i] = x with
+            {
+                Icon = (b.Mask & 2) != 0 ? (b.Icon != IntPtr.Zero ? icon(b.Icon) : null) : x.Icon,
+                Tip = (b.Mask & 4) != 0 ? b.Tip : x.Tip,
+                Flags = (b.Mask & 8) != 0 ? b.Flags : x.Flags,
+            };
+        }
+        return now;
+    }
 
     /// <summary>Puts HUMA's window in the taskbar's property, remembering Explorer's to pass messages on to.</summary>
     private void Take()
@@ -160,6 +230,18 @@ public sealed class TaskbarReports : IDisposable
         }
         if (msg < FirstMessage || msg > LastMessage) return IntPtr.Zero;
         handled = true;
+        if (msg is ThumbBarAddButtons or ThumbBarUpdateButtons)
+        {
+            try
+            {
+                return ThumbButtons(msg, wParam, lParam);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Reading a program's preview buttons failed", ex);
+                return IntPtr.Zero;
+            }
+        }
         try
         {
             Read(msg, wParam, lParam);
@@ -182,6 +264,48 @@ public sealed class TaskbarReports : IDisposable
         }
         PostMessage(_explorer, msg, wParam, lParam);
         return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// The buttons arrive in shared memory, whose handle Windows put in HUMA's process. They're
+    /// read, kept, and passed on to Explorer in a copy of its own (the handle HUMA got means nothing
+    /// in Explorer's process). HUMA, which received the handle, frees it.
+    /// </summary>
+    private IntPtr ThumbButtons(int msg, IntPtr window, IntPtr shared)
+    {
+        GetWindowThreadProcessId(window, out var pid);
+        byte[]? bytes = null;
+        var view = SHLockShared(shared, pid);
+        if (view != IntPtr.Zero)
+        {
+            try
+            {
+                // No more than the block holds, whatever its count says.
+                var size = VirtualQuery(view, out var info, (UIntPtr)Marshal.SizeOf<MEMORY_BASIC_INFORMATION>()) != UIntPtr.Zero
+                    ? (long)info.RegionSize - (long)view + (long)info.BaseAddress : 0;
+                bytes = new byte[(int)Math.Clamp(size, 0, 4 + MostButtons * ButtonSize)];
+                Marshal.Copy(view, bytes, 0, bytes.Length);
+            }
+            finally
+            {
+                SHUnlockShared(view);
+            }
+        }
+        if (bytes is not null && IsWindow(window) && ReadButtons(bytes) is { } raw)
+        {
+            _buttons[window] = Merge(_buttons.GetValueOrDefault(window) ?? [], raw, msg == ThumbBarAddButtons, icon => IconImages.FromHandle(icon, 32));
+            Forget();
+            Changed?.Invoke(window);
+        }
+        var result = IntPtr.Zero;
+        if (bytes is not null && _explorer != IntPtr.Zero && IsWindow(_explorer))
+        {
+            GetWindowThreadProcessId(_explorer, out var explorerPid);
+            var copy = SHAllocShared(bytes, (uint)bytes.Length, explorerPid);
+            if (copy != IntPtr.Zero) SendMessageTimeout(_explorer, (uint)msg, window, copy, SMTO_ABORTIFHUNG, 1000, out result);
+        }
+        SHFreeShared(shared, (uint)Environment.ProcessId);
+        return result;
     }
 
     private void Read(int msg, IntPtr wParam, IntPtr lParam)
@@ -223,7 +347,8 @@ public sealed class TaskbarReports : IDisposable
     /// <summary>Drops what closed windows left.</summary>
     private void Forget()
     {
-        if (_progress.Count + _badges.Count < 32) return;
+        if (_progress.Count + _badges.Count + _buttons.Count < 32) return;
+        foreach (var gone in _buttons.Keys.Where(w => !IsWindow(w)).ToList()) _buttons.Remove(gone);
         foreach (var gone in _progress.Keys.Where(w => !IsWindow(w)).ToList()) _progress.Remove(gone);
         foreach (var gone in _badges.Keys.Where(w => !IsWindow(w)).ToList()) _badges.Remove(gone);
     }
@@ -240,6 +365,21 @@ public sealed class TaskbarReports : IDisposable
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetProp(IntPtr h, string name);
+    [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(uint pid);
+    [DllImport("shlwapi.dll", EntryPoint = "#7")] private static extern IntPtr SHAllocShared(byte[] data, uint size, uint processId);
+    [DllImport("shlwapi.dll", EntryPoint = "#8")] private static extern IntPtr SHLockShared(IntPtr shared, uint processId);
+    [DllImport("shlwapi.dll", EntryPoint = "#9")] private static extern bool SHUnlockShared(IntPtr view);
+    [DllImport("shlwapi.dll", EntryPoint = "#10")] private static extern bool SHFreeShared(IntPtr shared, uint processId);
+    [DllImport("kernel32.dll")] private static extern UIntPtr VirtualQuery(IntPtr address, out MEMORY_BASIC_INFORMATION info, UIntPtr size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MEMORY_BASIC_INFORMATION
+    {
+        public IntPtr BaseAddress, AllocationBase;
+        public uint AllocationProtect;
+        public IntPtr RegionSize;
+        public uint State, Protect, Type;
+    }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetProp(IntPtr h, string name, IntPtr value);
     [DllImport("user32.dll")] private static extern bool ChangeWindowMessageFilterEx(IntPtr h, uint msg, uint action, IntPtr info);

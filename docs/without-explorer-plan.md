@@ -153,7 +153,7 @@ Nobody owns these without Explorer, so HDE registers them:
 - **HDE** already draws a wallpaper per page, and can take turns through a folder. Spotlight's
   pictures are a documented feed (to check), so they can be shown as a slideshow source.
 
-### 11. Thumbnail toolbar buttons (spike S, can run now)
+### 11. Thumbnail toolbar buttons (done in v0.34: readable, see the inventory)
 HDE already receives `ITaskbarList3` messages beside Explorer (progress and badges). The spike:
 log what arrives when a program adds thumbnail buttons, which v0.22 thought unreadable. If the
 data can be reached, previews get the buttons. If not, it stays a documented gap.
