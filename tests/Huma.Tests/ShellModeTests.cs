@@ -27,6 +27,17 @@ public class ShellModeTests
     [InlineData(new byte[0], true)]
     public void Task_managers_startup_switch_is_read(byte[] state, bool enabled) => Assert.Equal(enabled, StartupPrograms.Enabled(state));
 
+    [Theory]
+    [InlineData("%SystemRoot%\\System32\\SndVolSSO.dll", true)]
+    [InlineData("C:\\Windows\\System32\\stobject.dll", true)]
+    [InlineData("\"C:\\Windows\\System32\\bthprops.cpl\"", true)]
+    [InlineData("C:\\Windows\\System32\\PWSSO.DLL", true)]
+    [InlineData("C:\\Windows\\System32\\shell32.dll", false)] // Explorer's own: not started
+    [InlineData("C:\\Windows\\System32\\Windows.CloudStore.dll", false)]
+    [InlineData(null, false)]
+    public void Only_the_components_that_make_tray_icons_are_started(string? server, bool allowed) =>
+        Assert.Equal(allowed, ShellServices.IsAllowed(server));
+
     [Fact]
     public void The_shell_value_is_hde_quoted_with_its_argument() =>
         Assert.Equal("\"C:\\Program Files\\HUMA\\Huma.exe\" --shell", ShellMode.Command("C:\\Program Files\\HUMA\\Huma.exe"));

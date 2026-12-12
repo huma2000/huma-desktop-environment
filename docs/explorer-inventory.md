@@ -122,6 +122,8 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | `TaskbarButtonCreated` | Sent once to each new window a taskbar would show (programs wait for it before reporting progress) |
 | Progress and badges (`TaskbandHWND`) | The property is put on HDE's own tray window, so docks still show them (with Settings → Docks → *Show programs' progress and badges*) |
 | The tray window and balloons | HDE's notification area is the only `Shell_TrayWnd`; balloons are shown by HDE (`BalloonToast.cs`) |
+| The system's tray icons | Volume, battery, *Safely remove hardware*, Bluetooth and Windows Security started by HDE in a helper process (v0.34, `ShellServices.cs`) |
+| Volume and media keys | Answered from the shell hook, with HDE's overlay (v0.34, `MediaKeys.cs`) |
 | App bars (docks' and other programs') | `SHAppBarMessage` goes to the first `Shell_TrayWnd`, which is HDE's. Docks reserve directly; other programs' bars are answered by HDE's tray window (v0.34, `TrayService.AppBars.cs`). Each screen's work area is set by HDE (`WorkAreas.cs`, `SPI_SETWORKAREA`), band by band in the order they asked, each at most half of what's left; bars are told when their band moves or a program goes full screen |
 | Win+D, Win+E, Win+R, Win+I | Registered by HDE (nobody owns them without Explorer): show the desktop and back, a file manager window, HDE's Start search (which runs what's typed), Windows' Settings |
 | Win+X | HDE's own menu (Start module, v0.33) |

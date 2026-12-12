@@ -20,6 +20,9 @@ public static class Program
         // Run as administrator, when the user agreed: moves and restyles windows run as administrator for HUMA.
         if (args.Contains(AdminWindows.HelperArgument)) return AdminWindows.RunHelper(args);
 
+        // HDE as the shell: the system's own tray icons (volume, battery…), in a process of their own.
+        if (args.Contains(ShellServices.Argument)) return ShellServices.Run(args);
+
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
         // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).

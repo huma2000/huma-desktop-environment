@@ -10,7 +10,8 @@ namespace Huma;
 /// <c>Huma.exe --shell</c> at sign-in instead of <c>explorer.exe</c> (the per-user
 /// <c>Winlogon\Shell</c> value). Explorer then still opens folders, as a file manager only. Started
 /// as the shell, HDE does what Explorer does at sign-in and while it runs, and Windows does not do
-/// itself: tells Windows the shell is ready, starts the startup programs once per sign-in, sends
+/// itself: tells Windows the shell is ready, starts the startup programs once per sign-in, starts
+/// the system's tray icons (<see cref="ShellServices"/>), sends
 /// new windows the taskbar's greeting (programs wait for it before showing progress on their button),
 /// and takes the Windows-key shortcuts nobody owns without Explorer (Win+D, Win+E, Win+R, Win+I,
 /// Win+P, Win+Shift+S; the docks take Win+number, Win+T and Win+B).
@@ -57,6 +58,7 @@ internal static class ShellMode
         if (!Active) return;
         SignalReady();
         StartupPrograms.StartOncePerSession();
+        if (TrayService.ExplorerTray() == IntPtr.Zero) ShellServices.Start();
         Greet();
         TakeKeys();
     }

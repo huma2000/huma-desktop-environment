@@ -947,8 +947,12 @@ Most missed first; most work only when HDE is the shell.
   screen; bars told when their band moves and when a program goes full screen; bars of programs
   that ended let go. Only a program's own windows; at most 32 bars
   - checked: unit tests (the message as shell32 sends it, the bands). Not yet live: needs Explorer gone
-- [ ] Spike: Explorer's shell service objects (volume, battery, safely remove, Bluetooth,
-  security icons) started in HDE when it's the shell
+- [x] Explorer's shell service objects (volume, battery, safely remove, Bluetooth, security
+  icons) started when HDE is the shell (`ShellServices.cs`): in a process of their own
+  (`Huma.exe --shell-services <pid>`, ending with HDE), only the five known to make tray icons,
+  only without Explorer (`IOleCommandTarget::Exec`, `CGID_ShellServiceObject`, open and close)
+  - checked: unit tests (which are started); with Explorer running the helper ends at once,
+    starting nothing. Not yet live: needs the test account (some may expect Explorer)
 - [x] Spike: what arrives when a program adds thumbnail toolbar buttons. **They can be read:**
   `WM_USER+76`/`+77` carry the program's shared-memory handle (the count, then 540-byte
   `THUMBBUTTON`s with 32-bit icon handles), borrowed with `SHLockShared` and the program's process

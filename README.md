@@ -309,7 +309,7 @@ to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLangu
 ```
 src/Huma/                  the program (Huma.exe): starts the modules that are on, one copy per
                            session, closes them the normal way
-  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --admin-helper) without WPF
+  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --admin-helper, --shell-services) without WPF
   App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
@@ -320,7 +320,8 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   SettingsTransfer.cs        all settings to and from a .humasettings file
   SettingsBackups.cs         a backup of every setting once a day, the newest 10 kept
   HostSearch.cs              what HDE itself offers to searches (commands, settings, desktops), "Find in HDE…"
-  ShellMode.cs               HDE as this account's shell (--shell): sign-in duties, TaskbarButtonCreated, Win+D/E/R/I
+  ShellMode.cs               HDE as this account's shell (--shell): sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P
+  ShellServices.cs           as the shell: the system's tray icons (volume, battery…), in a process of their own
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HDE's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
