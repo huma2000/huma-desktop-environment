@@ -267,9 +267,10 @@ public sealed class TaskbarReports : IDisposable
     }
 
     /// <summary>
-    /// The buttons arrive in shared memory, whose handle Windows put in HUMA's process. They're
-    /// read, kept, and passed on to Explorer in a copy of its own (the handle HUMA got means nothing
-    /// in Explorer's process). HUMA, which received the handle, frees it.
+    /// The buttons arrive in shared memory: the handle is the program's, valid in its process, and
+    /// <c>SHLockShared</c> with its process ID borrows it for the moment. The program frees it once
+    /// the message returns, so the message goes on to Explorer unchanged, and Explorer reads it the
+    /// same way. Nothing here closes it.
     /// </summary>
     private IntPtr ThumbButtons(int msg, IntPtr window, IntPtr shared)
     {
@@ -298,13 +299,7 @@ public sealed class TaskbarReports : IDisposable
             Changed?.Invoke(window);
         }
         var result = IntPtr.Zero;
-        if (bytes is not null && _explorer != IntPtr.Zero && IsWindow(_explorer))
-        {
-            GetWindowThreadProcessId(_explorer, out var explorerPid);
-            var copy = SHAllocShared(bytes, (uint)bytes.Length, explorerPid);
-            if (copy != IntPtr.Zero) SendMessageTimeout(_explorer, (uint)msg, window, copy, SMTO_ABORTIFHUNG, 1000, out result);
-        }
-        SHFreeShared(shared, (uint)Environment.ProcessId);
+        if (_explorer != IntPtr.Zero && IsWindow(_explorer)) SendMessageTimeout(_explorer, (uint)msg, window, shared, SMTO_ABORTIFHUNG, 1000, out result);
         return result;
     }
 
@@ -366,10 +361,8 @@ public sealed class TaskbarReports : IDisposable
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetProp(IntPtr h, string name);
     [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(uint pid);
-    [DllImport("shlwapi.dll", EntryPoint = "#7")] private static extern IntPtr SHAllocShared(byte[] data, uint size, uint processId);
     [DllImport("shlwapi.dll", EntryPoint = "#8")] private static extern IntPtr SHLockShared(IntPtr shared, uint processId);
     [DllImport("shlwapi.dll", EntryPoint = "#9")] private static extern bool SHUnlockShared(IntPtr view);
-    [DllImport("shlwapi.dll", EntryPoint = "#10")] private static extern bool SHFreeShared(IntPtr shared, uint processId);
     [DllImport("kernel32.dll")] private static extern UIntPtr VirtualQuery(IntPtr address, out MEMORY_BASIC_INFORMATION info, UIntPtr size);
 
     [StructLayout(LayoutKind.Sequential)]
