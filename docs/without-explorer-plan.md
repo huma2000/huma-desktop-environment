@@ -70,7 +70,7 @@ Explorer, that window is HDE's tray window.
 - **Network:** the network icon is Explorer's own, not a service object. HDE's network widget
   covers it, and item 5 adds the Wi-Fi list.
 
-### 4. Notifications and the notification center (L; documented with one undocumented part)
+### 4. Notifications and the notification center (done in v0.34, reading Windows' database)
 - **Reading:** `UserNotificationListener` (checked above). Poll every second or two, and also
   look again when `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db-wal` changes.
   With identity (v1.0, a sparse package), use the `NotificationChanged` event instead.

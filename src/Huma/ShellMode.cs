@@ -58,13 +58,18 @@ internal static class ShellMode
         if (!Active) return;
         SignalReady();
         StartupPrograms.StartOncePerSession();
-        if (TrayService.ExplorerTray() == IntPtr.Zero) ShellServices.Start();
+        if (TrayService.ExplorerTray() == IntPtr.Zero)
+        {
+            ShellServices.Start();
+            WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
+        }
         Greet();
         TakeKeys();
     }
 
     public static void Stop()
     {
+        WindowsNotifications.Stop();
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();
         if (_hook != IntPtr.Zero) UnhookWinEvent(_hook);
@@ -136,6 +141,7 @@ internal static class ShellMode
         Key("Win+I", () => Launch.Open("ms-settings:"), 0x5349);
         Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")), 0x5350);
         Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
+        Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
     }

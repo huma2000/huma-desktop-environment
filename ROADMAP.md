@@ -960,9 +960,21 @@ Most missed first; most work only when HDE is the shell.
   goes on to Explorer unchanged. Beside Explorer too, with *Show programs' progress and badges*
   - checked: two spikes, across processes (the second: the handle isn't the receiver's); unit tests (reading, refusing blocks that lie,
     updates by mask). Not yet live: a real player's buttons on a dock
-- [ ] Notifications: Windows' toasts read with `UserNotificationListener` (works unpackaged,
-  checked; polled until HDE has package identity), shown by HDE, a notification center, clicks
-  activating the program
+- [x] Notifications without Explorer: Windows' toasts read from Windows' own database
+  (`ToastStore.cs`: `wpndatabase.db`, read-only through Windows' `winsqlite3.dll`; its IDs are the
+  listener's, checked), watched for changes; new ones pop up in the bottom right corner (three at
+  most, seven seconds, reminders and calls stay), and all are in HDE's notification center (Win+N:
+  newest first, Clear all, Do not disturb). Texts, local pictures (web ones aren't fetched), text
+  boxes, choices and buttons. A click tells the program as Windows does (`ToastActivation.cs`):
+  protocol links opened; desktop programs through their notification activator
+  (`INotificationActivationCallback`, found under `AppUserModelId` in the registry or in their
+  Start menu shortcut) with the arguments and what was typed; packaged apps through Windows'
+  activation manager; else the app started. Closed, clicked or cleared ones leave Windows' list too
+  (`NotificationListener.cs`, the listener's ABI by hand)
+  - checked: unit tests (toast XML, old templates, local pictures only, how a click is delivered,
+    which ones pop up); read-only on this PC: the listener's access through the hand-made ABI,
+    the database read (counts only). Not yet live: needs Explorer gone, and a check that Windows
+    still stores notifications with no shell showing them
 - [ ] Quick settings: Wi-Fi, Bluetooth, brightness, night light, energy saver, hotspot, project,
   accessibility, keyboard layout, beside the audio controls the widgets have
 - [ ] HDE's Alt+Tab and Win+Tab, with live previews
