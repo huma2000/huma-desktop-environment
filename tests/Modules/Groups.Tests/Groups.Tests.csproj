@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Modules\Groups\Groups\Groups.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Groups\Groups.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Modules\Docks\Docks\Docks.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Docks\Docks.csproj" />
   </ItemGroup>
 
   <ItemGroup>

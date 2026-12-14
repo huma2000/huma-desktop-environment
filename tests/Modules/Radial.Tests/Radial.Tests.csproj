@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Modules\Radial\Radial\Radial.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Radial\Radial.csproj" />
   </ItemGroup>
 
   <ItemGroup>

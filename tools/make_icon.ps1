@@ -1,10 +1,10 @@
 # Draws the Jardines icon (four rounded squares, two greens and two blues, like little garden
 # beds) at the standard Windows icon sizes and packs them into src/Huma/Assets/huma.ico.
-# Also draws the logos of the Command Palette extension's package (src/Modules/Jardines/Jardines.CommandPalette/Assets).
+# Also draws the logos of the Command Palette extension's package (src/Huma.CommandPalette/Assets).
 #   powershell -File tools/make_icon.ps1
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\src\Huma\Assets\huma.ico'),
-    [string]$Logos = (Join-Path $PSScriptRoot '..\src\Modules\Jardines\Jardines.CommandPalette\Assets')
+    [string]$Logos = (Join-Path $PSScriptRoot '..\src\Huma.CommandPalette\Assets')
 )
 
 Add-Type -AssemblyName System.Drawing

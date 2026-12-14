@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Huma.Core;
 
-// Shared with the Command Palette extension (src/Modules/Jardines/Jardines.CommandPalette links this
+// Shared with the Command Palette extension (src/Huma.CommandPalette links this
 // file, so nothing here may need WPF): how it asks the running HUMA what it offers (commands,
 // settings, docks, widgets, desktops…) and runs one. One request and one answer per connection,
 // each a line of JSON, over a named pipe only this user can open. Garden items have their own pipe

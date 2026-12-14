@@ -1,9 +1,9 @@
 """Generates Strings.resx (English, neutral) and Strings.es.resx (Spanish).
 
-    python tools/make_resx.py src/Modules/Jardines/Jardines/Resources          the Jardines module (table S)
+    python tools/make_resx.py src/Modules/Jardines/Resources          the Jardines module (table S)
     python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
-    python tools/make_resx.py src/Modules/Docks/Docks/Resources docks the Docks module (table DOCKS)
-    python tools/make_resx.py src/Modules/Start/Start/Resources start the Start module (table START)
+    python tools/make_resx.py src/Modules/Docks/Resources docks the Docks module (table DOCKS)
+    python tools/make_resx.py src/Modules/Start/Resources start the Start module (table START)
 """
 import sys
 from xml.sax.saxutils import escape

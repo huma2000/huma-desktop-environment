@@ -1,17 +1,17 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jardines", "src\Modules\Jardines\Jardines\Jardines.csproj", "{E06C0723-EFC3-4F91-BB81-77ACD6905BBA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jardines", "src\Modules\Jardines\Jardines.csproj", "{E06C0723-EFC3-4F91-BB81-77ACD6905BBA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jardines.Tests", "tests\Modules\Jardines.Tests\Jardines.Tests.csproj", "{D2F4463E-BB85-45A5-A8A8-CDE0AC9820F2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jardines.CommandPalette", "src\Modules\Jardines\Jardines.CommandPalette\Jardines.CommandPalette.csproj", "{4392F7FB-7C91-4DC6-BEB9-32457E9DF0DD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Huma.CommandPalette", "src\Huma.CommandPalette\Huma.CommandPalette.csproj", "{4392F7FB-7C91-4DC6-BEB9-32457E9DF0DD}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{8D626EA8-CB54-BC41-363A-217881BEBA6E}"
 EndProject
@@ -25,7 +25,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{EC44
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docks", "Docks", "{0F4AD9C8-2234-4434-44D3-9E07D3614775}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Docks", "src\Modules\Docks\Docks\Docks.csproj", "{FBA13884-55F5-42A8-9408-CD67DFE30A32}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Docks", "src\Modules\Docks\Docks.csproj", "{FBA13884-55F5-42A8-9408-CD67DFE30A32}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{D7DC9B74-6BC4-2470-2038-1E57C2DCB73B}"
 EndProject
@@ -35,19 +35,19 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Jardines", "Jardines", "{28
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Start", "Start", "{0DDFEE7A-7BCD-3041-7B42-1A6119DEFF0B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start", "src\Modules\Start\Start\Start.csproj", "{124C0E53-99CA-4626-A830-E95B2FA44B59}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start", "src\Modules\Start\Start.csproj", "{124C0E53-99CA-4626-A830-E95B2FA44B59}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start.Tests", "tests\Modules\Start.Tests\Start.Tests.csproj", "{CCEC7ABF-A943-4383-A32C-73DF70838787}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Radial", "Radial", "{BEB03FBF-EE44-35A0-C3A7-921F7CFDA423}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radial", "src\Modules\Radial\Radial\Radial.csproj", "{25E75C7B-0BDE-4E77-9025-29DC2FBA2ECE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radial", "src\Modules\Radial\Radial.csproj", "{25E75C7B-0BDE-4E77-9025-29DC2FBA2ECE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radial.Tests", "tests\Modules\Radial.Tests\Radial.Tests.csproj", "{A29AE670-5879-42B5-BAEB-3B7B44AD9BE0}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Groups", "Groups", "{6748F503-65D5-095E-4E33-D7B2E296A1F2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Groups", "src\Modules\Groups\Groups\Groups.csproj", "{D4D12E0D-5D1D-433C-BDFE-406044E664C0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Groups", "src\Modules\Groups\Groups.csproj", "{D4D12E0D-5D1D-433C-BDFE-406044E664C0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Groups.Tests", "tests\Modules\Groups.Tests\Groups.Tests.csproj", "{C61811C8-2D9D-4D50-BD56-CA2346CBBD9F}"
 EndProject

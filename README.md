@@ -279,7 +279,7 @@ dotnet run --project src/Huma
 dotnet test          # unit tests: rule engine, config model, config files, shortcut text
 ```
 
-`dotnet build` also builds the Command Palette extension (`src/Modules/Jardines/Jardines.CommandPalette`) into
+`dotnet build` also builds the Command Palette extension (`src/Huma.CommandPalette`) into
 `CommandPalette\` next to Huma.exe, where Settings installs it from. Until the extension is
 signed, installing it needs Windows' developer mode (Settings → System → For developers).
 
@@ -303,16 +303,16 @@ icons parked (it parks one icon for a moment and puts it back exactly where it w
 ## Translations
 
 Each module keeps its own interface text; the Jardines module's is in
-`src/Modules/Jardines/Jardines/Resources/Strings.resx` (English) and
+`src/Modules/Jardines/Resources/Strings.resx` (English) and
 `Strings.es.resx` (Spanish). Each is generated from a table in `tools/make_resx.py`, so
 every language always has the same keys:
 
 ```powershell
-python tools/make_resx.py src/Modules/Jardines/Jardines/Resources
-python tools/make_resx.py src/Modules/Docks/Docks/Resources docks
-python tools/make_resx.py src/Modules/Start/Start/Resources start
-python tools/make_resx.py src/Modules/Radial/Radial/Resources radial
-python tools/make_resx.py src/Modules/Groups/Groups/Resources groups
+python tools/make_resx.py src/Modules/Jardines/Resources
+python tools/make_resx.py src/Modules/Docks/Resources docks
+python tools/make_resx.py src/Modules/Start/Resources start
+python tools/make_resx.py src/Modules/Radial/Resources radial
+python tools/make_resx.py src/Modules/Groups/Resources groups
 python tools/make_resx.py src/Huma/Resources host
 ```
 
@@ -384,7 +384,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
   Native/NativeMethods.cs    Win32 calls and structures every module uses
-src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loads
+src/Modules/Jardines/        the Jardines module (gardens): a library Huma.exe loads
   JardinesModule.cs          starting and stopping it, its command-line options
   Models/AppConfig.cs        gardens + settings (serialized to config.json)
   Resources/Strings*.resx    interface text (English, Spanish)
@@ -433,9 +433,7 @@ src/Modules/Jardines/      the Jardines module (gardens): a library Huma.exe loa
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
-src/Modules/Jardines/Jardines.CommandPalette/ HDE's extension for PowerToys' Command Palette (its own
-                             program and package: HDE's page and the gardens' page, their fallback results)
-src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
+src/Modules/Docks/           the Docks module: a library Huma.exe loads
   DocksModule.cs             starting and stopping it, its settings page
   Models/DocksConfig.cs      docks, tabs and items (serialized to docks.json)
   Services/DockManager.cs    the docks' windows and every change to them
@@ -453,7 +451,7 @@ src/Modules/Docks/Docks/     the Docks module: a library Huma.exe loads
   Views/BalloonToast.cs      programs' balloon notifications, shown when there's no Explorer to show them
   Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
   Views/DocksPanel.cs        its page in HDE's settings window
-src/Modules/Start/Start/     the Start module: HDE's Start menu, a library Huma.exe loads
+src/Modules/Start/           the Start module: HDE's Start menu, a library Huma.exe loads
   StartModule.cs             starting and stopping it, its settings page
   Models/StartSettings.cs    order, view, keys, size, the user's order and new apps (start.json)
   Services/StartMenu.cs      opening and closing it: the command, the Windows key, the shortcut
@@ -465,7 +463,7 @@ src/Modules/Start/Start/     the Start module: HDE's Start menu, a library Huma.
   Services/Account.cs        the user's name and account picture
   Views/StartWindow.cs       the menu itself: list or grid, folders, search, account and power
   Views/StartPanel.cs        its page in HDE's settings window
-src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.exe loads
+src/Modules/Radial/          the Radial module: the radial menu, a library Huma.exe loads
   RadialModule.cs            starting and stopping it, its settings page
   Models/RadialSettings.cs   button, shortcut, looks, menus per program, slices, usage (radial.json)
   Services/RadialController.cs opening, which slice is under the pointer, rings, running the choice
@@ -479,7 +477,7 @@ src/Modules/Radial/Radial/   the Radial module: the radial menu, a library Huma.
   Services/RadialStore.cs    radial.json and .humaradial files
   Views/RadialWindow.cs      the rings, drawn without ever taking the focus
   Views/RadialPanel.cs       its page in HDE's settings window: the menus as a tree
-src/Modules/Groups/Groups/   the Groups module: window groups, a library Huma.exe loads (off at first)
+src/Modules/Groups/          the Groups module: window groups, a library Huma.exe loads (off at first)
   GroupsModule.cs            starting and stopping it, its commands and shortcuts, its settings page
   Models/GroupsSettings.cs   dragging, tabs, rules, never grouped, keys, saved and open groups (groups.json)
   Services/GroupManager.cs   the groups: following windows, the tabs behind the one in front, dragging, rules
@@ -488,6 +486,9 @@ src/Modules/Groups/Groups/   the Groups module: window groups, a library Huma.ex
   Views/TabStrip.cs          a group's tabs, on the window in front, never taking the focus
   Views/DropHint.cs          where a dragged window would go
   Views/GroupsPanel.cs       its page in HDE's settings window
+src/Huma.CommandPalette/     HDE's extension for PowerToys' Command Palette (its own
+                             program and package: HDE's page and the gardens' page, their fallback results;
+                             the package keeps its name, Jardines.CommandPalette, so installs carry on)
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
 tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files

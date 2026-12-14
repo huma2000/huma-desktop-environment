@@ -5,28 +5,28 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <AssemblyName>Jardines</AssemblyName>
-    <RootNamespace>Jardines</RootNamespace>
+    <AssemblyName>Start</AssemblyName>
+    <RootNamespace>Start</RootNamespace>
     <Version>0.35.0</Version>
-    <Product>Jardines</Product>
-    <Description>HUMA Desktop Environment's Jardines module: desktop icons organized into gardens.</Description>
+    <Product>Start</Product>
+    <Description>HUMA Desktop Environment's Start module: a menu of the installed apps, search, power and account.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
-    <!-- Only ship the satellite resources for languages Jardines is translated into. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>
 
-  <!-- The unit tests can reach internal helpers (e.g. preparing a loaded config). -->
   <ItemGroup>
-    <InternalsVisibleTo Include="Jardines.Tests" />
+    <InternalsVisibleTo Include="Start.Tests" />
   </ItemGroup>
 
   <!-- HUMA's core: shared by every module. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
     <Using Include="Huma.Core" />
     <Using Include="Huma.Core.Native" />
   </ItemGroup>
-
+  <ItemGroup>
+    <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
+  </ItemGroup>
 
 </Project>

@@ -24,7 +24,7 @@ public class QuickLinksTests
     [InlineData("Strings.es.resx")]
     public void Every_entry_has_a_letter_of_its_own(string file)
     {
-        var strings = XDocument.Load(Path.Combine(Root(), @"src\Modules\Start\Start\Resources", file)).Root!
+        var strings = XDocument.Load(Path.Combine(Root(), @"src\Modules\Start\Resources", file)).Root!
             .Elements("data").ToDictionary(d => (string)d.Attribute("name")!, d => (string)d.Element("value")!);
         void Check(IEnumerable<QuickLink> level)
         {

@@ -5,25 +5,28 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <AssemblyName>Radial</AssemblyName>
-    <RootNamespace>Radial</RootNamespace>
+    <AssemblyName>Jardines</AssemblyName>
+    <RootNamespace>Jardines</RootNamespace>
     <Version>0.35.0</Version>
-    <Product>Radial</Product>
-    <Description>HUMA Desktop Environment's radial menu: a ring of actions around the mouse pointer.</Description>
+    <Product>Jardines</Product>
+    <Description>HUMA Desktop Environment's Jardines module: desktop icons organized into gardens.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
+    <!-- Only ship the satellite resources for languages Jardines is translated into. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- The unit tests can reach internal helpers (e.g. preparing a loaded config). -->
   <ItemGroup>
-    <InternalsVisibleTo Include="Radial.Tests" />
+    <InternalsVisibleTo Include="Jardines.Tests" />
   </ItemGroup>
 
   <!-- HUMA's core: shared by every module. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
     <Using Include="Huma.Core" />
     <Using Include="Huma.Core.Native" />
   </ItemGroup>
+
 
 </Project>

@@ -18,7 +18,7 @@ public static class PowerToys
     /// <summary>The Command Palette's Windows package (installed with PowerToys).</summary>
     public const string CommandPalettePackage = CommandPalette.Package;
 
-    /// <summary>The Jardines extension's Windows package (see src/Modules/Jardines/Jardines.CommandPalette).</summary>
+    /// <summary>The Jardines extension's Windows package (see src/Huma.CommandPalette).</summary>
     public const string ExtensionPackage = CommandPalette.ExtensionPackage;
 
     /// <summary>The extension's ID in its package manifest (part of the Command Palette's ID for it).</summary>
