@@ -25,10 +25,30 @@ public static class ToastActivation
     public static Way WayFor(string appId, string arguments, string activationType, bool hasActivator)
     {
         if (activationType == "system") return arguments is "dismiss" ? Way.Dismiss : Way.Nothing; // snooze and dismiss belong to Windows
-        if (activationType == "protocol") return Uri.TryCreate(arguments, UriKind.Absolute, out _) ? Way.Protocol : Way.Start;
+        // Any app can send notifications (sandboxed ones too): an address is opened only if it can't
+        // start a program, as Windows' own notifications refuse files. Otherwise the app is opened.
+        if (activationType == "protocol") return SafeAddress(arguments) ? Way.Protocol : Way.Start;
         if (hasActivator) return Way.Activator;
         if (IsPackaged(appId)) return Way.Package;
         return activationType == "background" ? Way.Nothing : Way.Start;
+    }
+
+    /// <summary>Addresses that start programs or reach other computers' files when opened.</summary>
+    private static readonly HashSet<string> RefusedSchemes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "file", "shell", "search", "search-ms", "ms-msdt", "ms-officecmd", "ms-appinstaller", "javascript", "vbscript", "res", "its", "mk", "ms-its", "hcp",
+    };
+
+    /// <summary>
+    /// A notification's address that may be opened when clicked: a web address or an app's own
+    /// protocol, never a file, a path, a network share or one of the addresses that run commands.
+    /// </summary>
+    public static bool SafeAddress(string address)
+    {
+        if (string.IsNullOrWhiteSpace(address) || address.StartsWith(@"\\", StringComparison.Ordinal) || address.StartsWith("//", StringComparison.Ordinal)) return false;
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.IsFile || uri.IsUnc) return false;
+        // "C:\x" parses as a file address; a one-letter scheme is a drive anyway.
+        return uri.Scheme.Length > 1 && !RefusedSchemes.Contains(uri.Scheme);
     }
 
     /// <summary>A packaged app's ID: its family name, "!", its app's name.</summary>

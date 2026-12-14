@@ -81,13 +81,20 @@ public static class ToastStore
         return found;
     }
 
+    /// <summary>XML read with DTDs refused: a notification's never needs one, and entities could make it huge.</summary>
+    private static XElement Load(string xml)
+    {
+        using var reader = System.Xml.XmlReader.Create(new StringReader(xml), new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+        return XElement.Load(reader);
+    }
+
     /// <summary>A notification's XML (ToastGeneric, or the older ToastText/ToastImageAndText templates); null if it isn't one.</summary>
     public static WindowsToast? Parse(long id, string appId, string xml, DateTime arrived)
     {
         XElement toast;
         try
         {
-            toast = XElement.Parse(xml.TrimStart('﻿'));
+            toast = Load(xml.TrimStart('﻿'));
         }
         catch (System.Xml.XmlException)
         {
@@ -121,13 +128,23 @@ public static class ToastStore
             buttons, inputs);
     }
 
-    /// <summary>A picture on this PC only (file paths and file: links); web and app-package addresses aren't fetched.</summary>
+    /// <summary>
+    /// A picture on this PC only (file paths and file: links); web and app-package addresses aren't
+    /// fetched. Network paths are refused before anything touches them: even asking whether such a
+    /// file exists would send this user's sign-in to that computer. Device paths (\\?\, \\.\) too.
+    /// </summary>
     public static string? LocalFile(string? source)
     {
         if (string.IsNullOrWhiteSpace(source)) return null;
+        string path;
         if (Uri.TryCreate(source, UriKind.Absolute, out var uri))
-            return uri.IsFile && File.Exists(uri.LocalPath) ? uri.LocalPath : null;
-        return Path.IsPathFullyQualified(source) && File.Exists(source) ? source : null;
+        {
+            if (!uri.IsFile || uri.IsUnc) return null;
+            path = uri.LocalPath;
+        }
+        else path = source;
+        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(path)) return null;
+        return File.Exists(path) ? path : null;
     }
 
     [DllImport("winsqlite3.dll", CharSet = CharSet.Ansi)] private static extern int sqlite3_open_v2(string file, out IntPtr db, int flags, IntPtr vfs);

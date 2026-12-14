@@ -330,6 +330,7 @@ public static class PowerToysWorkspaces
     /// <summary>Opens a workspace with PowerToys' launcher, as its own shortcuts do.</summary>
     public static void Open(string id)
     {
+        if (!Guid.TryParse(id, out _)) return; // only an ID goes on the launcher's command line
         var local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"PowerToys\PowerToys.WorkspacesLauncher.exe");
         var machine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"PowerToys\PowerToys.WorkspacesLauncher.exe");
         var launcher = File.Exists(local) ? local : machine;

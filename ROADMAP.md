@@ -1086,6 +1086,27 @@ Most missed first; most work only when HDE is the shell.
   and opened with its own launcher (`PowerToys.WorkspacesLauncher.exe {id} 1`)
   - checked: unit tests (reading the file). None made on this PC, so none opened yet
 
+- [x] Third security pass (what came since the second: v0.32 to v0.35), on what other programs can
+  put in front of HDE:
+  - fixed: a notification's *protocol* click opened any address, so an app (a sandboxed one too)
+    could make a click start a program (`file:`, a path) or run a command (`ms-msdt:`,
+    `search-ms:`…). Now only addresses that can't do that are opened; the app is opened otherwise
+  - fixed: a notification's picture could be on another computer (`\\server\share`), and just
+    asking whether it exists would send this user's sign-in (NTLM) to it. Network and device paths
+    are refused before anything touches them
+  - fixed: notification XML read with DTDs refused (entities could make it huge)
+  - hardened: only an ID goes on PowerToys' launcher's command line
+  - looked at and fine: the admin helper (its pipe only for this user and administrators, each end
+    checking the other's process and program, five commands, only for windows of programs run as
+    administrator, never topmost); Wi-Fi (saved profiles only, names at most 32 bytes); thumbnail
+    buttons (read no further than the block's size or its memory); the hidden windows' record
+    (sandboxed programs can't write it); jump lists and app sets (started as Explorer would, from
+    this user's own files); the log (no notification text or window titles)
+  - kept, as Explorer does: app bars' messages name their process themselves (Windows' own
+    protocol), so a program could have HDE answer into another program's shared memory of the same
+    user. Only as the shell, with no Explorer
+  - checked: unit tests for each fix
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
