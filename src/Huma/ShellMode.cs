@@ -71,6 +71,7 @@ internal static class ShellMode
             TaskSwitcher.Start(ui); // Alt+Tab with live pictures (Windows' own falls back to the old one)
             HdeDesktops.Start(); // Windows' virtual desktops are Explorer's
             Drives.Start(ui); // AutoPlay is Explorer's
+            WallpaperSlideshow.Start(); // so is changing the wallpaper
             _desktops = true;
             HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
@@ -84,6 +85,7 @@ internal static class ShellMode
         TaskSwitcher.Stop();
         HdeDesktops.Stop(); // every hidden window shown again
         Drives.Stop();
+        WallpaperSlideshow.Stop();
         _desktops = false;
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();

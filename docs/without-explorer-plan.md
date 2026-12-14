@@ -157,6 +157,9 @@ Nobody owns these without Explorer, so HDE registers them:
   and Spotlight.
 - **HDE** already draws a wallpaper per page, and can take turns through a folder. Spotlight's
   pictures are a documented feed (to check), so they can be shown as a slideshow source.
+- **Done (v0.34):** Windows' own slideshow setting is followed (`WallpaperSlideshow.cs`). HDE's
+  per-page wallpapers are one picture each, so "taking turns through a folder" above was wrong.
+  Spotlight is still to do.
 
 ### 11. Thumbnail toolbar buttons (done in v0.34: readable, see the inventory)
 HDE already receives `ITaskbarList3` messages beside Explorer (progress and badges). The spike:

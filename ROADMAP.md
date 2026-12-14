@@ -1013,7 +1013,13 @@ Most missed first; most work only when HDE is the shell.
   program is still using it
   - checked: unit tests (the letters, the AutoPlay choice); the device lookup read-only on this
     PC's disks. Not yet live: plugging a drive in with Explorer gone
-- [ ] Wallpaper slideshow; pinned jump-list items
+- [x] Windows' wallpaper slideshow (`WallpaperSlideshow.cs`, as the shell with no Explorer): when
+  Settings → Background is *Slideshow*, HDE changes the picture at Windows' interval, in order or
+  shuffled, from the folder in `slideshow.ini` (a path or an item ID list) and the folders in it;
+  for this session only, so the setting stays a slideshow. Not Spotlight, nor pausing on battery
+  - checked: unit tests (the order, shuffling, the interval, reading `slideshow.ini`). Not yet
+    live: no slideshow is set on this PC, and it needs Explorer gone
+- [ ] Pinned jump-list items
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
