@@ -280,6 +280,14 @@
   <data name="HumaOsdVolume" xml:space="preserve"><value>Volumen {0}%</value></data>
   <data name="HumaOsdMuted" xml:space="preserve"><value>Silenciado</value></data>
   <data name="HumaOsdDesktop" xml:space="preserve"><value>Escritorio {0}</value></data>
+  <data name="HumaDriveConnected" xml:space="preserve"><value>{0} conectado</value></data>
+  <data name="HumaDriveOpen" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="HumaDriveEject" xml:space="preserve"><value>Expulsar</value></data>
+  <data name="HumaDriveEjected" xml:space="preserve"><value>Ya se puede quitar {0} de forma segura</value></data>
+  <data name="HumaDriveBusy" xml:space="preserve"><value>{0} está en uso: cierra los programas que lo usan y vuelve a intentarlo</value></data>
+  <data name="HumaDriveEjectFailed" xml:space="preserve"><value>No se pudo expulsar {0}</value></data>
+  <data name="HumaDriveUsb" xml:space="preserve"><value>Unidad USB</value></data>
+  <data name="HumaDriveDisc" xml:space="preserve"><value>Disco</value></data>
   <data name="HumaOsdDesktopOf" xml:space="preserve"><value>Escritorio {0} de {1}</value></data>
   <data name="HumaOsdPlaying" xml:space="preserve"><value>Reproduciendo</value></data>
   <data name="HumaOsdPaused" xml:space="preserve"><value>En pausa</value></data>

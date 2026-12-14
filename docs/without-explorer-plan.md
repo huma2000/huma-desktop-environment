@@ -148,6 +148,9 @@ Nobody owns these without Explorer, so HDE registers them:
   respected.
 - **Eject:** if `stobject` (item 3) doesn't load, a dock button lists removable drives and ejects
   with `CM_Request_Device_Eject`.
+- **Done (v0.34):** `Drives.cs`: the pop-up offers *Open folder* and *Eject* (ejecting from the
+  pop-up, not a dock button). Other programs' AutoPlay handlers aren't offered: they're COM
+  handlers Explorer runs; HDE asks instead.
 
 ### 10. Wallpaper slideshow and Spotlight (S–M)
 - **Without Explorer**, the desktop window still draws one wallpaper; Explorer runs the slideshow

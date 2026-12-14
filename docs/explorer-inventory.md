@@ -125,6 +125,7 @@ starts `explorer.exe`; because it isn't the shell then, Windows runs it as a fil
 | The system's tray icons | Volume, battery, *Safely remove hardware*, Bluetooth and Windows Security started by HDE in a helper process (v0.34, `ShellServices.cs`) |
 | Volume and media keys | Answered from the shell hook, with HDE's overlay (v0.34, `MediaKeys.cs`) |
 | Alt+Tab and Win+Tab | HDE's switcher with live pictures (v0.34, `TaskSwitcher.cs`) |
+| AutoPlay and ejecting drives | HDE's pop-up following the AutoPlay setting, with *Open folder* and *Eject* (v0.34, `Drives.cs`) |
 | Virtual desktops (Win+Ctrl+D, F4, arrows) | HDE's own: windows hidden and shown per desktop (v0.34, `HdeDesktops.cs`) |
 | Quick settings (Win+A) | HDE's panel: volume, output, brightness, Wi-Fi, battery, links to Settings (v0.34, `QuickSettings.cs`) |
 | Notifications and the notification center | Read from Windows' database, shown as HDE's pop-ups and in its center (Win+N); clicks activate the program (v0.34, `WindowsNotifications.cs`) |

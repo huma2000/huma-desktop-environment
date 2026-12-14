@@ -70,6 +70,7 @@ internal static class ShellMode
             WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
             TaskSwitcher.Start(ui); // Alt+Tab with live pictures (Windows' own falls back to the old one)
             HdeDesktops.Start(); // Windows' virtual desktops are Explorer's
+            Drives.Start(ui); // AutoPlay is Explorer's
             _desktops = true;
             HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
@@ -82,6 +83,7 @@ internal static class ShellMode
         WindowsNotifications.Stop();
         TaskSwitcher.Stop();
         HdeDesktops.Stop(); // every hidden window shown again
+        Drives.Stop();
         _desktops = false;
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();

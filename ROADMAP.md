@@ -1005,7 +1005,15 @@ Most missed first; most work only when HDE is the shell.
   - checked: unit tests (reading the record, nothing moving before it starts). Not yet live: needs
     Explorer gone
 - [ ] Joining HDE's desktops with desktop pages and the gardens' *where it shows*; a pin command
-- [ ] AutoPlay and ejecting drives; wallpaper slideshow; pinned jump-list items
+- [x] AutoPlay and ejecting drives (`Drives.cs`, as the shell with no Explorer): new volumes from
+  Windows' broadcast (USB drives, discs, USB hard disks; not partitions or network drives); the
+  AutoPlay setting for removable drives is followed (open the folder, nothing, or ask; other
+  programs' handlers need Explorer, so HDE asks). The pop-up offers *Open folder* and *Eject*;
+  ejecting asks Windows to eject the drive's device (`CM_Request_Device_Eject`), and says when a
+  program is still using it
+  - checked: unit tests (the letters, the AutoPlay choice); the device lookup read-only on this
+    PC's disks. Not yet live: plugging a drive in with Explorer gone
+- [ ] Wallpaper slideshow; pinned jump-list items
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
