@@ -22,6 +22,7 @@ internal static class ModuleCatalog
         new("desktops", "Desktops", "HumaModuleDesktops"), // before the docks: its app sets are actions they show
         new("docks", "Docks", "HumaModuleDocks"),
         new("radial", "Radial", "HumaModuleRadial"), // after the docks: its window slice and commands are on offer to them as soon as they run
+        new("quicksettings", "QuickSettings", "HumaModuleQuickSettings"),
         new("groups", "Groups", "HumaModuleGroups", OffAtFirst: true), // it changes how other programs' windows behave: only when asked
     };
 

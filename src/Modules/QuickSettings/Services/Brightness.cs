@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace Huma.Core.Native;
+namespace QuickSettings.Services;
 
 /// <summary>
 /// Screen brightness for HDE's quick settings (v0.34), without Explorer's flyout:

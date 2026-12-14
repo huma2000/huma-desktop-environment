@@ -137,6 +137,14 @@ public static class HumaActions
     /// <summary>Whether a module offers the command now (its module is on and started).</summary>
     public static bool Offers(string id) => Find(id) is not null;
 
+    /// <summary>Runs a command with no text, if its module offers it now; false if not.</summary>
+    public static bool RunCommand(string id)
+    {
+        if (Find(id) is not { } command) return false;
+        command.Run(null);
+        return true;
+    }
+
     /// <summary>
     /// While a command runs: the button that ran it (a dock's), so what it opens can appear next to it. Null: run by a key, or from nowhere in particular.
     /// </summary>

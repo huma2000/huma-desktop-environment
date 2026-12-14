@@ -54,12 +54,10 @@ internal static class ShellMode
 
     /// <summary>Started as the shell: Explorer's sign-in duties, done once the modules run.</summary>
     /// <summary>HDE's commands for its own panels: for docks, the radial menu, shortcuts and searches.</summary>
-    public const string QuickSettingsCommand = "huma.quicksettings", NotificationsCommand = "huma.notifications", PinCommand = "huma.desktops.pin";
+    public const string NotificationsCommand = ShellPanels.NotificationsCommand, PinCommand = ShellPanels.PinCommand;
 
     public static void Start(string[] args, Dispatcher ui)
     {
-        // Quick settings help beside Explorer too (brightness of external screens, the sound output).
-        HumaActions.Register(QuickSettingsCommand, () => Loc.Get("HumaQsTitle"), QuickSettings.Toggle);
         Active = args.Contains(Argument);
         if (!Active) return;
         SignalReady();
@@ -162,7 +160,7 @@ internal static class ShellMode
         Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")), 0x5350);
         Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
         Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
-        Key("Win+A", QuickSettings.Toggle, 0x5341);
+        Key("Win+A", () => HumaActions.RunCommand(ShellPanels.QuickSettingsCommand), 0x5341); // the QuickSettings module's, if on
         Key("Win+Tab", TaskSwitcher.Overview, 0x5354);
         if (_desktops)
         {

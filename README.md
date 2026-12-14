@@ -372,7 +372,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/WorkAreas.cs         without Explorer: bands kept clear for docks and other programs' app bars
   Shell/TrayService.AppBars.cs without Explorer: other programs' app bars, answered as Explorer would
   Shell/MediaKeys.cs         without Explorer: volume and media keys (KeyOverlay.cs shows them)
-  Shell/QuickSettings.cs     quick settings: volume, output, brightness (Brightness.cs), Wi-Fi (WiFi.cs), battery, links
+  Shell/ShellPanels.cs       the commands that open other modules' panels (quick settings, notifications)
   Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures
   Shell/HdeDesktops.cs       without Explorer: HDE's own virtual desktops (windows hidden per desktop)
   Shell/Drives.cs            without Explorer: AutoPlay for new drives, and ejecting them
@@ -493,6 +493,11 @@ src/Modules/Desktops/        the Desktops module: desktop names, apps on desktop
   Services/AppSets.cs        sets of apps opened together in their places; PowerToys Workspaces as actions
   Services/OpenWindows.cs    the open windows: app, frame, state, screen
   Views/DesktopsPage.cs      its page in HDE's settings window
+src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, output, brightness, Wi-Fi, battery
+  QuickSettingsModule.cs     starting and stopping it: its command (Win+A as the shell)
+  Views/QuickSettingsPanel.cs the panel
+  Services/Brightness.cs     screens' brightness (WMI)
+  Services/WiFi.cs           Wi-Fi networks, connecting to saved ones (WLAN API)
 src/Huma.CommandPalette/     HDE's extension for PowerToys' Command Palette (its own
                              program and package: HDE's page and the gardens' page, their fallback results;
                              the package keeps its name, Jardines.CommandPalette, so installs carry on)

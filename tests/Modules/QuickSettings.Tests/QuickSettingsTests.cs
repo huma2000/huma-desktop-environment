@@ -1,6 +1,6 @@
-using Huma.Core.Native;
+using QuickSettings.Services;
 
-namespace Huma.Tests;
+namespace QuickSettings.Tests;
 
 /// <summary>v0.34: HDE's quick settings: brightness levels and the Wi-Fi list.</summary>
 public class QuickSettingsTests

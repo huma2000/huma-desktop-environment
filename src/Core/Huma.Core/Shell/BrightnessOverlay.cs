@@ -43,7 +43,7 @@ public static class BrightnessOverlay
         // POWERBROADCAST_SETTING: the setting's GUID, the data's length, then the level (0–100).
         if (new Guid(Bytes(lParam, 16)) != CurrentBrightness || Marshal.ReadInt32(lParam, 16) < 4) return IntPtr.Zero;
         var level = Marshal.ReadInt32(lParam, 20);
-        if (ShouldShow(_last, level, QuickSettings.IsOpen)) KeyOverlay.ShowBrightness(level);
+        if (ShouldShow(_last, level, ShellPanels.QuickSettingsOpen)) KeyOverlay.ShowBrightness(level);
         _last = level;
         return IntPtr.Zero;
     }

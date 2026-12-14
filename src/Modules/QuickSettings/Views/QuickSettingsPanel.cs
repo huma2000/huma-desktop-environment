@@ -8,7 +8,9 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Huma.Core.Widgets;
 
-namespace Huma.Core.Native;
+using QuickSettings.Services;
+
+namespace QuickSettings.Views;
 
 /// <summary>
 /// HDE's quick settings (v0.34), Explorer's Win+A panel when it isn't there:
@@ -20,9 +22,9 @@ namespace Huma.Core.Native;
 ///   Windows' Settings there.
 /// In the main screen's bottom right corner; closes when something else is clicked, or with Esc.
 /// </summary>
-public sealed class QuickSettings : Window
+public sealed class QuickSettingsPanel : Window
 {
-    private static QuickSettings? _open;
+    private static QuickSettingsPanel? _open;
     private readonly DispatcherTimer _brightnessLater = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private int _brightnessWanted = -1;
 
@@ -35,14 +37,15 @@ public sealed class QuickSettings : Window
             open.Close();
             return;
         }
-        _open = new QuickSettings();
+        _open = new QuickSettingsPanel();
+        ShellPanels.QuickSettingsOpen = true;
         _open.Show();
         _open.Activate();
     }
 
     public static void CloseNow() => _open?.Close();
 
-    private QuickSettings()
+    private QuickSettingsPanel()
     {
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -50,15 +53,15 @@ public sealed class QuickSettings : Window
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
         Topmost = true;
-        Title = Loc.Get("HumaQsTitle");
+        Title = Loc.Get("QsTitle");
         Width = 380;
         SizeToContent = SizeToContent.Height;
 
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = Loc.Get("HumaQsTitle"), FontSize = Theme.Scaled(16), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
+        stack.Children.Add(new TextBlock { Text = Loc.Get("QsTitle"), FontSize = Theme.Scaled(16), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
         AddVolume(stack);
-        var brightness = Section(stack, Loc.Get("HumaQsBrightness"));
-        var wifi = Section(stack, Loc.Get("HumaQsWiFi"));
+        var brightness = Section(stack, Loc.Get("QsBrightness"));
+        var wifi = Section(stack, Loc.Get("QsWiFi"));
         var battery = new TextBlock { Opacity = 0.75, Margin = new Thickness(0, 4, 0, 8), Visibility = Visibility.Collapsed };
         stack.Children.Add(battery);
         AddButtons(stack);
@@ -85,7 +88,7 @@ public sealed class QuickSettings : Window
         SizeChanged += (_, _) => Place();
         Deactivated += (_, _) => Close();
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
-        Closed += (_, _) => { if (_open == this) _open = null; };
+        Closed += (_, _) => { if (_open == this) { _open = null; ShellPanels.QuickSettingsOpen = false; } };
     }
 
     private void Place()
@@ -106,11 +109,11 @@ public sealed class QuickSettings : Window
     private void AddVolume(StackPanel stack)
     {
         if (Audio.Master() is not { } master) return;
-        var section = Section(stack, Loc.Get("HumaQsVolume"));
-        var mute = new ToggleButton { Content = Glyph(master.Muted ? "" : ""), IsChecked = master.Muted, Width = 34, Margin = new Thickness(0, 0, 8, 0), ToolTip = Loc.Get("HumaQsMute") };
-        System.Windows.Automation.AutomationProperties.SetName(mute, Loc.Get("HumaQsMute"));
+        var section = Section(stack, Loc.Get("QsVolume"));
+        var mute = new ToggleButton { Content = Glyph(master.Muted ? "" : ""), IsChecked = master.Muted, Width = 34, Margin = new Thickness(0, 0, 8, 0), ToolTip = Loc.Get("QsMute") };
+        System.Windows.Automation.AutomationProperties.SetName(mute, Loc.Get("QsMute"));
         var slider = new Slider { Minimum = 0, Maximum = 100, Value = Math.Round(master.Level * 100), VerticalAlignment = VerticalAlignment.Center, IsMoveToPointEnabled = true, SmallChange = 2, LargeChange = 10 };
-        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("HumaQsVolume"));
+        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("QsVolume"));
         var number = new TextBlock { Width = 34, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Text = ((int)slider.Value).ToString(Loc.Culture) };
         slider.ValueChanged += (_, e) =>
         {
@@ -134,7 +137,7 @@ public sealed class QuickSettings : Window
         if (devices.Count > 1)
         {
             var pick = new ComboBox { Margin = new Thickness(0, 6, 0, 0) };
-            System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("HumaQsOutput"));
+            System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("QsOutput"));
             foreach (var device in devices) pick.Items.Add(device.Name);
             pick.SelectedIndex = devices.ToList().FindIndex(d => d.IsDefault);
             pick.SelectionChanged += (_, _) => { if (pick.SelectedIndex >= 0) Audio.SetDefault(devices[pick.SelectedIndex].Id); };
@@ -145,7 +148,7 @@ public sealed class QuickSettings : Window
     private void FillBrightness(StackPanel section, int level)
     {
         var slider = new Slider { Minimum = 0, Maximum = 100, Value = level, IsMoveToPointEnabled = true, SmallChange = 5, LargeChange = 10 };
-        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("HumaQsBrightness"));
+        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("QsBrightness"));
         var number = new TextBlock { Width = 34, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Text = level.ToString(Loc.Culture) };
         slider.ValueChanged += (_, e) =>
         {
@@ -172,14 +175,14 @@ public sealed class QuickSettings : Window
         if (networks.Count == 0)
         {
             var hidden = WiFi.LastError == 5;
-            section.Children.Add(new TextBlock { Text = Loc.Get(hidden ? "HumaQsWiFiLocation" : "HumaQsNoNetworks"), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
-            if (hidden) section.Children.Add(LinkButton(Loc.Get("HumaQsLocationSettings"), () => Launch.Open("ms-settings:privacy-location")));
+            section.Children.Add(new TextBlock { Text = Loc.Get(hidden ? "QsWiFiLocation" : "QsNoNetworks"), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
+            if (hidden) section.Children.Add(LinkButton(Loc.Get("QsLocationSettings"), () => Launch.Open("ms-settings:privacy-location")));
         }
         foreach (var network in networks.Take(8))
         {
             var bars = network.Signal >= 75 ? "" : network.Signal >= 50 ? "" : network.Signal >= 25 ? "" : "";
             var name = network.Name.Length > 0 ? network.Name : network.Profile;
-            var label = new TextBlock { Text = network.Connected ? $"{name}  ·  {Loc.Get("HumaQsConnected")}" : name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var label = new TextBlock { Text = network.Connected ? $"{name}  ·  {Loc.Get("QsConnected")}" : name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
             var icon = Glyph(bars);
             icon.Margin = new Thickness(0, 0, 10, 0);
@@ -187,7 +190,7 @@ public sealed class QuickSettings : Window
             row.Children.Add(icon);
             if (network.Connected || network.Saved)
             {
-                var act = new Button { Content = Loc.Get(network.Connected ? "HumaQsDisconnect" : "HumaQsConnect"), Padding = new Thickness(8, 2, 8, 2) };
+                var act = new Button { Content = Loc.Get(network.Connected ? "QsDisconnect" : "QsConnect"), Padding = new Thickness(8, 2, 8, 2) };
                 act.Click += (_, _) =>
                 {
                     act.IsEnabled = false;
@@ -200,13 +203,13 @@ public sealed class QuickSettings : Window
             row.Children.Add(label);
             section.Children.Add(row);
         }
-        section.Children.Add(LinkButton(Loc.Get("HumaQsWiFiSettings"), () => Launch.Open("ms-settings:network-wifi")));
+        section.Children.Add(LinkButton(Loc.Get("QsWiFiSettings"), () => Launch.Open("ms-settings:network-wifi")));
     }
 
     private static void ShowBattery(TextBlock line)
     {
         if (!GetSystemPowerStatus(out var power) || power.BatteryFlag == 128 /* no battery */ || power.BatteryLifePercent > 100) return;
-        line.Text = Loc.Format(power.ACLineStatus == 1 ? "HumaQsCharging" : "HumaQsBattery", power.BatteryLifePercent);
+        line.Text = Loc.Format(power.ACLineStatus == 1 ? "QsCharging" : "QsBattery", power.BatteryLifePercent);
         line.Visibility = Visibility.Visible;
     }
 
@@ -225,13 +228,13 @@ public sealed class QuickSettings : Window
             };
             grid.Children.Add(button);
         }
-        Tile("", "HumaQsBluetooth", () => Launch.Open("ms-settings:bluetooth"));
-        Tile("", "HumaQsProject", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")));
-        Tile("", "HumaQsNightLight", () => Launch.Open("ms-settings:nightlight"));
-        Tile("", "HumaQsEnergy", () => Launch.Open("ms-settings:batterysaver"));
-        Tile("", "HumaQsAccessibility", () => Launch.Open("ms-settings:easeofaccess"));
-        Tile("", "HumaQsSettings", () => Launch.Open("ms-settings:"));
-        if (WindowsNotifications.Running) Tile("", "HumaNoteCenter", NotificationCenter.Toggle);
+        Tile("", "QsBluetooth", () => Launch.Open("ms-settings:bluetooth"));
+        Tile("", "QsProject", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")));
+        Tile("", "QsNightLight", () => Launch.Open("ms-settings:nightlight"));
+        Tile("", "QsEnergy", () => Launch.Open("ms-settings:batterysaver"));
+        Tile("", "QsAccessibility", () => Launch.Open("ms-settings:easeofaccess"));
+        Tile("", "QsSettings", () => Launch.Open("ms-settings:"));
+        if (HumaActions.Offers(ShellPanels.NotificationsCommand)) Tile("", "HumaNoteCenter", () => HumaActions.RunCommand(ShellPanels.NotificationsCommand)); // the shell module's, as the shell
         stack.Children.Add(grid);
     }
 

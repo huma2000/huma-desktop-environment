@@ -15,6 +15,7 @@
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez</value></data>
+  <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
   <data name="HumaModuleGroups" xml:space="preserve"><value>Grupos de ventanas: ventanas de distintos programas como pestañas de una sola</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
@@ -252,27 +253,6 @@
   <data name="HumaAdminConfirm" xml:space="preserve"><value>Windows solo deja que un programa ejecutado como administrador mueva o cambie ventanas ejecutadas como administrador. Para agruparlas o darles pestañas, HDE inicia un pequeño ayudante como administrador, para esta sesión: solo mueve, cambia de tamaño, muestra, minimiza o cierra esas ventanas y les quita o devuelve la barra de título, solo cuando HDE se lo pide, y termina con HDE (con las barras de título devueltas). A continuación Windows pedirá permiso. ¿Iniciarlo?</value></data>
   <data name="HumaAdminStart" xml:space="preserve"><value>Pestañas también para ventanas ejecutadas como administrador…</value></data>
   <data name="HumaAdminRunning" xml:space="preserve"><value>Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador).</value></data>
-  <data name="HumaQsTitle" xml:space="preserve"><value>Configuración rápida</value></data>
-  <data name="HumaQsVolume" xml:space="preserve"><value>Volumen</value></data>
-  <data name="HumaQsMute" xml:space="preserve"><value>Silenciar</value></data>
-  <data name="HumaQsOutput" xml:space="preserve"><value>Salida de sonido</value></data>
-  <data name="HumaQsBrightness" xml:space="preserve"><value>Brillo</value></data>
-  <data name="HumaQsWiFi" xml:space="preserve"><value>Wi-Fi</value></data>
-  <data name="HumaQsWiFiSettings" xml:space="preserve"><value>Configuración de Wi-Fi…</value></data>
-  <data name="HumaQsWiFiLocation" xml:space="preserve"><value>Windows muestra las redes Wi-Fi a los programas solo con acceso a la ubicación para aplicaciones de escritorio.</value></data>
-  <data name="HumaQsLocationSettings" xml:space="preserve"><value>Configuración de ubicación…</value></data>
-  <data name="HumaQsNoNetworks" xml:space="preserve"><value>No se encontraron redes.</value></data>
-  <data name="HumaQsConnected" xml:space="preserve"><value>Conectado</value></data>
-  <data name="HumaQsConnect" xml:space="preserve"><value>Conectar</value></data>
-  <data name="HumaQsDisconnect" xml:space="preserve"><value>Desconectar</value></data>
-  <data name="HumaQsBattery" xml:space="preserve"><value>Batería {0}%</value></data>
-  <data name="HumaQsCharging" xml:space="preserve"><value>Batería {0}%, cargando</value></data>
-  <data name="HumaQsBluetooth" xml:space="preserve"><value>Bluetooth</value></data>
-  <data name="HumaQsProject" xml:space="preserve"><value>Proyectar</value></data>
-  <data name="HumaQsNightLight" xml:space="preserve"><value>Luz nocturna</value></data>
-  <data name="HumaQsEnergy" xml:space="preserve"><value>Ahorro de energía</value></data>
-  <data name="HumaQsAccessibility" xml:space="preserve"><value>Accesibilidad</value></data>
-  <data name="HumaQsSettings" xml:space="preserve"><value>Toda la configuración</value></data>
   <data name="HumaNoteCenter" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="HumaNoteClearAll" xml:space="preserve"><value>Borrar todo</value></data>
   <data name="HumaNoteDnd" xml:space="preserve"><value>No molestar (sin ventanas emergentes)</value></data>

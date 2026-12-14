@@ -702,6 +702,7 @@ HOST = [
     ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
     ("HumaModuleRadial", "Radial menu: a ring of actions around the mouse pointer", "Menú radial: un anillo de acciones alrededor del puntero"),
     ("HumaModuleDesktops", "Desktops and app sets: desktop names, apps that open on a desktop, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez"),
+    ("HumaModuleQuickSettings", "Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)", "Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)"),
     ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),
     ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
@@ -941,27 +942,6 @@ HOST = [
     ("HumaAdminConfirm", "Windows lets only a program run as administrator move or change windows run as administrator. To group them or give them tabs, HDE starts a small helper as administrator, for this session: it only moves, sizes, shows, minimizes or closes those windows and takes their title bar off or puts it back, only when HDE asks, and ends with HDE (title bars back). Windows will ask for permission next. Start it?", "Windows solo deja que un programa ejecutado como administrador mueva o cambie ventanas ejecutadas como administrador. Para agruparlas o darles pestañas, HDE inicia un pequeño ayudante como administrador, para esta sesión: solo mueve, cambia de tamaño, muestra, minimiza o cierra esas ventanas y les quita o devuelve la barra de título, solo cuando HDE se lo pide, y termina con HDE (con las barras de título devueltas). A continuación Windows pedirá permiso. ¿Iniciarlo?"),
     ("HumaAdminStart", "Tabs for windows run as administrator too…", "Pestañas también para ventanas ejecutadas como administrador…"),
     ("HumaAdminRunning", "Windows run as administrator get tabs too, until HDE closes (its helper runs as administrator).", "Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador)."),
-    ("HumaQsTitle", "Quick settings", "Configuración rápida"),
-    ("HumaQsVolume", "Volume", "Volumen"),
-    ("HumaQsMute", "Mute", "Silenciar"),
-    ("HumaQsOutput", "Sound output", "Salida de sonido"),
-    ("HumaQsBrightness", "Brightness", "Brillo"),
-    ("HumaQsWiFi", "Wi-Fi", "Wi-Fi"),
-    ("HumaQsWiFiSettings", "Wi-Fi settings…", "Configuración de Wi-Fi…"),
-    ("HumaQsWiFiLocation", "Windows lists Wi-Fi networks to programs only with location access for desktop apps.", "Windows muestra las redes Wi-Fi a los programas solo con acceso a la ubicación para aplicaciones de escritorio."),
-    ("HumaQsLocationSettings", "Location settings…", "Configuración de ubicación…"),
-    ("HumaQsNoNetworks", "No networks found.", "No se encontraron redes."),
-    ("HumaQsConnected", "Connected", "Conectado"),
-    ("HumaQsConnect", "Connect", "Conectar"),
-    ("HumaQsDisconnect", "Disconnect", "Desconectar"),
-    ("HumaQsBattery", "Battery {0}%", "Batería {0}%"),
-    ("HumaQsCharging", "Battery {0}%, charging", "Batería {0}%, cargando"),
-    ("HumaQsBluetooth", "Bluetooth", "Bluetooth"),
-    ("HumaQsProject", "Project", "Proyectar"),
-    ("HumaQsNightLight", "Night light", "Luz nocturna"),
-    ("HumaQsEnergy", "Energy saver", "Ahorro de energía"),
-    ("HumaQsAccessibility", "Accessibility", "Accesibilidad"),
-    ("HumaQsSettings", "All settings", "Toda la configuración"),
     ("HumaNoteCenter", "Notifications", "Notificaciones"),
     ("HumaNoteClearAll", "Clear all", "Borrar todo"),
     ("HumaNoteDnd", "Do not disturb (no pop-ups)", "No molestar (sin ventanas emergentes)"),
@@ -1563,6 +1543,29 @@ DESKTOPS = [
     ("DesktopsPowerToysHint", "Made in PowerToys. They're offered as actions for docks, the radial menu and Start (\"PowerToys: …\"), opened by PowerToys.", "Creadas en PowerToys. Se ofrecen como acciones para docks, el menú radial e Inicio (\"PowerToys: …\"), y las abre PowerToys."),
     ("DesktopsPowerToysWorkspace", "PowerToys: {0}", "PowerToys: {0}"),
 ]
+QUICKSETTINGS = [
+    ("QsTitle", "Quick settings", "Configuración rápida"),
+    ("QsVolume", "Volume", "Volumen"),
+    ("QsMute", "Mute", "Silenciar"),
+    ("QsOutput", "Sound output", "Salida de sonido"),
+    ("QsBrightness", "Brightness", "Brillo"),
+    ("QsWiFi", "Wi-Fi", "Wi-Fi"),
+    ("QsWiFiSettings", "Wi-Fi settings…", "Configuración de Wi-Fi…"),
+    ("QsWiFiLocation", "Windows lists Wi-Fi networks to programs only with location access for desktop apps.", "Windows muestra las redes Wi-Fi a los programas solo con acceso a la ubicación para aplicaciones de escritorio."),
+    ("QsLocationSettings", "Location settings…", "Configuración de ubicación…"),
+    ("QsNoNetworks", "No networks found.", "No se encontraron redes."),
+    ("QsConnected", "Connected", "Conectado"),
+    ("QsConnect", "Connect", "Conectar"),
+    ("QsDisconnect", "Disconnect", "Desconectar"),
+    ("QsBattery", "Battery {0}%", "Batería {0}%"),
+    ("QsCharging", "Battery {0}%, charging", "Batería {0}%, cargando"),
+    ("QsBluetooth", "Bluetooth", "Bluetooth"),
+    ("QsProject", "Project", "Proyectar"),
+    ("QsNightLight", "Night light", "Luz nocturna"),
+    ("QsEnergy", "Energy saver", "Ahorro de energía"),
+    ("QsAccessibility", "Accessibility", "Accesibilidad"),
+    ("QsSettings", "All settings", "Toda la configuración"),
+]
 
 
 def write(path, col, table):
@@ -1576,7 +1579,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

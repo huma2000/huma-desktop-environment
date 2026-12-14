@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="QsTitle" xml:space="preserve"><value>Configuración rápida</value></data>
+  <data name="QsVolume" xml:space="preserve"><value>Volumen</value></data>
+  <data name="QsMute" xml:space="preserve"><value>Silenciar</value></data>
+  <data name="QsOutput" xml:space="preserve"><value>Salida de sonido</value></data>
+  <data name="QsBrightness" xml:space="preserve"><value>Brillo</value></data>
+  <data name="QsWiFi" xml:space="preserve"><value>Wi-Fi</value></data>
+  <data name="QsWiFiSettings" xml:space="preserve"><value>Configuración de Wi-Fi…</value></data>
+  <data name="QsWiFiLocation" xml:space="preserve"><value>Windows muestra las redes Wi-Fi a los programas solo con acceso a la ubicación para aplicaciones de escritorio.</value></data>
+  <data name="QsLocationSettings" xml:space="preserve"><value>Configuración de ubicación…</value></data>
+  <data name="QsNoNetworks" xml:space="preserve"><value>No se encontraron redes.</value></data>
+  <data name="QsConnected" xml:space="preserve"><value>Conectado</value></data>
+  <data name="QsConnect" xml:space="preserve"><value>Conectar</value></data>
+  <data name="QsDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="QsBattery" xml:space="preserve"><value>Batería {0}%</value></data>
+  <data name="QsCharging" xml:space="preserve"><value>Batería {0}%, cargando</value></data>
+  <data name="QsBluetooth" xml:space="preserve"><value>Bluetooth</value></data>
+  <data name="QsProject" xml:space="preserve"><value>Proyectar</value></data>
+  <data name="QsNightLight" xml:space="preserve"><value>Luz nocturna</value></data>
+  <data name="QsEnergy" xml:space="preserve"><value>Ahorro de energía</value></data>
+  <data name="QsAccessibility" xml:space="preserve"><value>Accesibilidad</value></data>
+  <data name="QsSettings" xml:space="preserve"><value>Toda la configuración</value></data>
+</root>

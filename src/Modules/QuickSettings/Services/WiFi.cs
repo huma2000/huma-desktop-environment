@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Huma.Core.Native;
+namespace QuickSettings.Services;
 
 /// <summary>A Wi-Fi network in reach: its name, signal (0 to 100), whether it's secured, connected, and saved (a profile to connect with).</summary>
 public sealed record WiFiNetwork(string Name, string Profile, int Signal, bool Secured, bool Connected, bool Saved);
