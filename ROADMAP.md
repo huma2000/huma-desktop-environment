@@ -1056,6 +1056,35 @@ Most missed first; most work only when HDE is the shell.
   - checked: unit tests (both `DestList` layouts, a cut-off stream); read-only on this PC, every
     pinned item read with its title. Not done: pinning from HDE (it would write Explorer's file)
 
+### v0.35: desktops and app sets
+- [x] Desktops named (Home, Work…): beside Explorer through Explorer's internal interface
+  (`ExplorerDesktops.cs`: the Windows 11 24H2 layout, which this Windows also answers to, used only
+  after a read-only check against Explorer's registry: the count, the IDs in order and the
+  desktop in use), so Task view shows the names; as the shell, HDE's own desktops' names, kept
+  in `desktops.json`. Settings → *Desktops and app sets*
+  - checked: the read-only calls against the registry on this PC; renaming not tried live (it
+    would rename this PC's desktops)
+- [x] Moving any window to a desktop without switching there, beside Explorer (the same
+  interface; the public way, which switches, when it doesn't match). Also used by the radial
+  menu's *Move to desktop* instead of hiding and showing the window
+  - checked live on a test window of HDE's: to the other desktop and back, the desktop in view
+    unchanged, Windows' public call agreeing where it is
+- [x] Apps that always open on a desktop (`AppDesktopRules.cs`): each new window of the app is
+  sent to its desktop as it appears (a few tries while Explorer makes its view), without switching
+  - checked live: a test program's new window went to the other desktop, the one in view unchanged
+- [x] App sets (`AppSets.cs`): the open windows saved as a set (app, frame, maximized or minimized,
+  screen and its work area, desktop); opening switches to the set's desktop, moves apps already open
+  into place (optional), starts the others and places their windows as they appear (30 s at most),
+  on the same screen in proportion if it changed, or the main one. Each set is an action and can
+  have keys (HDE's *Shortcuts* page); saving the open windows is a command too
+  - checked: unit tests (finding desktops by ID or name, matching apps, placing on a changed screen,
+    saving and reading back); live with test windows: captured with the right frame and desktop,
+    an open one moved into place, a new one started, placed and sent to the other desktop without
+    switching
+- [x] PowerToys Workspaces offered as actions (*PowerToys: …*), read from its `workspaces.json`
+  and opened with its own launcher (`PowerToys.WorkspacesLauncher.exe {id} 1`)
+  - checked: unit tests (reading the file). None made on this PC, so none opened yet
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is

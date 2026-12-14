@@ -47,6 +47,42 @@ public static class HdeDesktops
     /// </summary>
     public static Guid IdOf(int index) => new(0x48444531, 0x4445, 0x534B, 0, 0, 0, 0, 0, 0, 0, (byte)index);
 
+    /// <summary>A desktop's name: the one given it (Settings → Desktops), else "Desktop N".</summary>
+    public static string NameOf(int index)
+    {
+        var names = DesktopPlans.Current.HdeNames;
+        return index < names.Count && !string.IsNullOrWhiteSpace(names[index]) ? names[index] : Loc.Format("HumaVirtualDesktopNumber", index + 1);
+    }
+
+    /// <summary>Names a desktop ("" for "Desktop N" again); saved with HDE's settings.</summary>
+    public static void Rename(int index, string name)
+    {
+        if (index < 0 || index >= MostDesktops) return;
+        var names = DesktopPlans.Current.HdeNames;
+        while (names.Count <= index) names.Add("");
+        names[index] = name.Trim();
+        DesktopPlans.Save();
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// A window (with its dialogs) sent to desktop <paramref name="target"/> without switching there
+    /// (an app that always opens there, an app set). False if it can't go.
+    /// </summary>
+    public static bool SendTo(IntPtr hwnd, int target)
+    {
+        hwnd = GetAncestor(hwnd, 3);
+        if (!_started || target < 0 || target >= Count || !Belongs(hwnd) || Pinned.Contains(hwnd)) return false;
+        if (target == Current) return true;
+        foreach (var windows in Hidden.Values) windows.Remove(hwnd);
+        var group = WithDialogs(hwnd);
+        foreach (var window in group) ShowWindowAsync(window, 0);
+        if (!Hidden.TryGetValue(target, out var there)) Hidden[target] = there = new List<IntPtr>();
+        there.InsertRange(0, group);
+        Record();
+        return true;
+    }
+
     /// <summary>Where a window is: the desktop it's hidden on, else the one shown; null for pinned windows and HDE's own.</summary>
     public static int? DesktopOf(IntPtr hwnd)
     {
@@ -115,6 +151,12 @@ public static class HdeDesktops
         Hidden.Clear();
         foreach (var (desktop, windows) in renumbered) Hidden[desktop] = windows;
         Focus.Clear();
+        var names = DesktopPlans.Current.HdeNames;
+        if (closing < names.Count)
+        {
+            names.RemoveAt(closing); // the names after it move up with their desktops
+            DesktopPlans.Save();
+        }
         Count--;
         Current = into > closing ? into - 1 : into;
         Record();
@@ -153,6 +195,9 @@ public static class HdeDesktops
         Pinned.Add(hwnd);
         return true;
     }
+
+    /// <summary>The window is on another of HDE's desktops (hidden by HDE, not closed).</summary>
+    public static bool IsAway(IntPtr hwnd) => _started && Hidden.Values.Any(w => w.Contains(hwnd));
 
     public static bool IsPinned(IntPtr hwnd) => Pinned.Contains(GetAncestor(hwnd, 3));
 

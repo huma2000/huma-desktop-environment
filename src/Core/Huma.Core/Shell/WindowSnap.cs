@@ -105,7 +105,7 @@ public static class WindowSnap
     }
 
     /// <summary>The window's visible frame put on <paramref name="to"/>: its invisible resize borders added around.</summary>
-    private static void Place(IntPtr hwnd, RECT to)
+    internal static void Place(IntPtr hwnd, RECT to)
     {
         GetWindowRect(hwnd, out var outer);
         var frame = Frame(hwnd);
@@ -117,7 +117,7 @@ public static class WindowSnap
     }
 
     /// <summary>What's seen of the window (DWM's frame, without the invisible borders).</summary>
-    private static RECT Frame(IntPtr hwnd)
+    internal static RECT Frame(IntPtr hwnd)
     {
         if (DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out var frame, Marshal.SizeOf<RECT>()) == 0) return frame;
         GetWindowRect(hwnd, out frame);

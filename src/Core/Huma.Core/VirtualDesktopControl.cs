@@ -13,6 +13,8 @@ namespace Huma.Core;
 /// desktop in view). Windows' public call then says where it is.</item>
 /// </list>
 /// With HDE as the shell and no Explorer, all of it goes to HDE's own desktops (<see cref="Native.HdeDesktops"/>).
+/// Beside Explorer, naming desktops and moving windows without switching use Explorer's internal
+/// interface when it's the one HDE knows (<see cref="ExplorerDesktops"/>).
 /// </summary>
 public static class VirtualDesktopControl
 {
@@ -99,6 +101,36 @@ public static class VirtualDesktopControl
         else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Keys, Target = "Win+Tab" });
     }
 
+    /// <summary>Desktops can be named: HDE's own, or Windows' through Explorer's internal interface.</summary>
+    public static bool CanRename => Native.HdeDesktops.Running || ExplorerDesktops.Available;
+
+    /// <summary>Names the desktop at <paramref name="index"/> ("": "Desktop N" again). False if it couldn't.</summary>
+    public static bool Rename(int index, string name)
+    {
+        if (Native.HdeDesktops.Running)
+        {
+            Native.HdeDesktops.Rename(index, name);
+            return true;
+        }
+        var desktops = VirtualDesktops.List();
+        return index >= 0 && index < desktops.Count && ExplorerDesktops.Rename(desktops[index].Id, name.Trim());
+    }
+
+    /// <summary>
+    /// Sends a window to the desktop at <paramref name="index"/> without switching there, when that
+    /// can be done (HDE's desktops, or Explorer's internal interface); otherwise the public way,
+    /// which takes it there and switches with it.
+    /// </summary>
+    public static async Task<bool> Send(IntPtr hwnd, int index)
+    {
+        if (Native.HdeDesktops.Running) return Native.HdeDesktops.SendTo(hwnd, index);
+        var desktops = VirtualDesktops.List();
+        if (index < 0 || index >= desktops.Count) return false;
+        if (DesktopOf(hwnd) == desktops[index].Id) return true;
+        if (ExplorerDesktops.Move(hwnd, desktops[index].Id)) return true;
+        return await MoveWindow(hwnd, index);
+    }
+
     /// <summary>The desktop a window is on; null if Windows doesn't say (a window on every desktop, say).</summary>
     public static Guid? DesktopOf(IntPtr hwnd)
     {
@@ -129,6 +161,14 @@ public static class VirtualDesktopControl
             var fresh = index >= desktops.Count;
             if (index < 0) return false;
             if (!fresh && DesktopOf(hwnd) == desktops[index].Id) return true; // already there
+
+            // Explorer's internal interface: any window, no hiding.
+            if (!fresh && ExplorerDesktops.Move(hwnd, desktops[index].Id))
+            {
+                await Step(index);
+                Forward(hwnd);
+                return true;
+            }
 
             // Windows' own call: only for HUMA's windows, but exact.
             if (!fresh && Manager() is { } manager)

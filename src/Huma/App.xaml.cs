@@ -79,6 +79,8 @@ public partial class App : Application
         // Started as this account's shell (Explorer's place): its sign-in duties.
         ShellMode.Start(e.Args, Dispatcher);
         Huma.Core.Native.MediaKeys.Start(); // acts only while there's no Explorer taskbar
+        AppDesktopRules.Start(Dispatcher); // apps that always open on one desktop
+        AppSets.Start(Dispatcher); // sets of apps opened together, as actions and keys
         // Nothing on: the settings are the only way to turn something on again.
         if (_started.Count == 0) HumaSettings.Open();
 
@@ -105,6 +107,8 @@ public partial class App : Application
         HostSearch.Stop();
         ShellMode.Stop();
         Huma.Core.Native.MediaKeys.Stop();
+        AppDesktopRules.Stop();
+        AppSets.Stop();
         SettingsBackups.Stop();
         Updates.Stop();
         for (var i = _started.Count - 1; i >= 0; i--) Program.Safely(_started[i], m => m.Stop());

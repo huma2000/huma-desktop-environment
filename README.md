@@ -193,6 +193,22 @@ group them, or by a rule you make.
 
 Its settings are kept in `%APPDATA%\HUMA\Groups\groups.json`.
 
+## Desktops and app sets
+
+Settings → *Desktops and app sets*. Beside Explorer these are Windows' virtual desktops; with HDE as
+the shell, HDE's own.
+
+| Feature | How to use it |
+|---|---|
+| **Desktop names** | Name each desktop (Home, Work…). Windows' desktops are named through Explorer's internal interface, so Task view shows the names too; HDE checks that interface against what Explorer records before using it, and if this Windows has another one, the names are left to Task view. HDE's own desktops keep their names with HDE's settings. |
+| **Apps that open on a desktop** | Pick an app (one open now) and its desktop: each new window of it goes there as it opens, without taking you there. Windows already open stay where they are. |
+| **App sets** | Arrange windows, then *Save the open windows as an app set*: each app's window, size, place, screen, desktop and whether it was maximized or minimized. Opening the set switches to its desktop, moves apps already open into place (or, if you prefer, always opens them again), starts the others and puts their windows in place as they appear. On another screen setup, windows go to the same screen in proportion, or to the main one. Remove apps from a set, rename it, or replace it with the windows open now. |
+| **Opening a set** | From a dock, the radial menu, Start or the Command Palette (*Open app set …*), or with keys of its own on HDE's *Shortcuts* page. *Save the open windows as an app set* is a command too. |
+| **PowerToys Workspaces** | Workspaces made in PowerToys are offered as actions too (*PowerToys: …*), and opened by PowerToys. |
+| **Limits** | Windows run as administrator can't be moved to another desktop by HDE. An app set starts each app as it's started from Start (no saved files or tabs); apps that open their window much later than 30 seconds are left where they open. |
+
+They're kept in `%APPDATA%\HUMA\desktops.json`.
+
 ## Finding anything in HDE
 
 Everything HDE can do or show can be found by typing, in Start's search or in PowerToys' Command
@@ -332,6 +348,8 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
+  ExplorerDesktops.cs        Windows' desktops through Explorer's internal interface (checked first): names, moving windows
+  Desktops/                  desktop names, apps that open on a desktop, app sets (DesktopPlans, AppSets, OpenWindows)
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
   DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
   ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets

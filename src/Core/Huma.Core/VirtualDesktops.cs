@@ -21,7 +21,7 @@ public static class VirtualDesktops
         var list = new List<Desktop>();
         if (Native.HdeDesktops.Running)
         {
-            for (var i = 0; i < Native.HdeDesktops.Count; i++) list.Add(new Desktop(Native.HdeDesktops.IdOf(i), Loc.Format("HumaVirtualDesktopNumber", i + 1)));
+            for (var i = 0; i < Native.HdeDesktops.Count; i++) list.Add(new Desktop(Native.HdeDesktops.IdOf(i), Native.HdeDesktops.NameOf(i)));
             return list;
         }
         try
