@@ -11,6 +11,11 @@ namespace Huma.Core.Native;
 /// set to *Slideshow*, HDE changes the picture at the interval chosen, in order or shuffled, from
 /// the folder chosen (and the folders in it). The picture is changed for this session only, so
 /// Windows' setting stays a slideshow.
+/// <para>
+/// Windows spotlight as the background is Explorer's too: HDE then shows one of the Spotlight
+/// pictures Windows already has on this PC each day (the desktop's, and the lock screen's wide
+/// ones). Nothing is downloaded: they're as fresh as Windows' lock screen keeps them.
+/// </para>
 /// </summary>
 public static class WallpaperSlideshow
 {
@@ -43,7 +48,13 @@ public static class WallpaperSlideshow
         try
         {
             using var wallpapers = Registry.CurrentUser.OpenSubKey(WallpapersKey);
-            if (wallpapers?.GetValue("BackgroundType") is not 2) return; // a picture, a colour or Spotlight
+            var type = wallpapers?.GetValue("BackgroundType");
+            if (type is 3)
+            {
+                Spotlight();
+                return;
+            }
+            if (type is not 2) return; // a picture or a colour
             using var slideshow = Registry.CurrentUser.OpenSubKey(SlideshowKey);
             var interval = IntervalOf(slideshow?.GetValue("Interval") as int?);
             if (DateTime.UtcNow - _changed < interval) return;
@@ -61,6 +72,52 @@ public static class WallpaperSlideshow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             Log.Error("The wallpaper slideshow failed", ex);
+        }
+    }
+
+    /// <summary>Today's Spotlight picture, set if it isn't already.</summary>
+    private static void Spotlight()
+    {
+        var pictures = SpotlightPictures();
+        if (Daily(pictures, DateTime.Today) is not { } today || today == _current) return;
+        _current = today;
+        if (!SystemParametersInfoW(0x0014, 0, today, 0)) Log.Error("Changing the wallpaper failed", new System.ComponentModel.Win32Exception());
+    }
+
+    /// <summary>One picture a day, in name order, the same all day.</summary>
+    public static string? Daily(IReadOnlyList<string> pictures, DateTime day) =>
+        pictures.Count == 0 ? null : pictures[(int)((day.Date - DateTime.UnixEpoch).Days % pictures.Count)];
+
+    /// <summary>
+    /// The Spotlight pictures on this PC: desktop Spotlight's (Windows 11), and the lock screen's
+    /// (files with no extension: the wide ones are its pictures; the tall ones are for phones).
+    /// </summary>
+    private static List<string> SpotlightPictures()
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var found = new List<string>();
+        var desktop = Path.Combine(local, @"Packages\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\LocalCache\Microsoft\IrisService");
+        if (Directory.Exists(desktop))
+            found.AddRange(Directory.EnumerateFiles(desktop, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+                .Where(f => Pictures.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase) && Wide(f)));
+        var lockScreen = Path.Combine(local, @"Packages\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\LocalState\Assets");
+        if (Directory.Exists(lockScreen))
+            found.AddRange(Directory.EnumerateFiles(lockScreen).Where(f => new FileInfo(f).Length > 100_000 && Wide(f)));
+        return found.Order(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>A picture at least 1280 pixels wide and wider than tall (only its header is read).</summary>
+    private static bool Wide(string file)
+    {
+        try
+        {
+            using var stream = File.OpenRead(file);
+            var frame = System.Windows.Media.Imaging.BitmapDecoder.Create(stream, System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation, System.Windows.Media.Imaging.BitmapCacheOption.None).Frames[0];
+            return frame.PixelWidth >= 1280 && frame.PixelWidth > frame.PixelHeight;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.IO.FileFormatException)
+        {
+            return false; // not a picture
         }
     }
 

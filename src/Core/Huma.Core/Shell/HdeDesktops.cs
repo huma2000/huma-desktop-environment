@@ -38,6 +38,26 @@ public static class HdeDesktops
     /// <summary>A desktop was added, closed or switched to.</summary>
     public static event Action? Changed;
 
+    /// <summary>HDE's desktops are in use (HDE as the shell, no Explorer): the rest of HDE follows them instead of Windows'.</summary>
+    public static bool Running => _started;
+
+    /// <summary>
+    /// A desktop's ID, for gardens and widgets that show only on some desktops: the same for the
+    /// same place in the row each time, so a garden kept for "desktop 2" finds it after a restart.
+    /// </summary>
+    public static Guid IdOf(int index) => new(0x48444531, 0x4445, 0x534B, 0, 0, 0, 0, 0, 0, 0, (byte)index);
+
+    /// <summary>Where a window is: the desktop it's hidden on, else the one shown; null for pinned windows and HDE's own.</summary>
+    public static int? DesktopOf(IntPtr hwnd)
+    {
+        if (!_started) return null;
+        var root = GetAncestor(hwnd, 3);
+        if (root == IntPtr.Zero || Pinned.Contains(root) || !Belongs(root)) return null;
+        foreach (var (desktop, windows) in Hidden)
+            if (windows.Contains(root)) return desktop;
+        return Current;
+    }
+
     public static void Start()
     {
         if (_started) return;
@@ -61,8 +81,9 @@ public static class HdeDesktops
         var leaving = Leaving();
         Focus[Current] = NativeMethods.GetForegroundWindow();
         foreach (var hwnd in leaving) ShowWindowAsync(hwnd, 0 /* SW_HIDE */);
-        // Those that wouldn't hide (run as administrator) stay on every desktop.
-        Hidden[Current] = leaving.Where(h => !IsWindowVisible(h)).ToList();
+        // All recorded, even before they've hidden (ShowWindowAsync returns at once). Those that won't
+        // (run as administrator) stay on every desktop, and showing them again does nothing.
+        Hidden[Current] = leaving;
         Current = index;
         Arrive(index);
         Record();
@@ -101,26 +122,39 @@ public static class HdeDesktops
     }
 
     /// <summary>The window in front moved to the desktop before or after (Win+Ctrl+Shift+Left/Right), which is then shown.</summary>
-    public static void MoveForeground(int step)
+    public static void MoveForeground(int step) => MoveWindow(NativeMethods.GetForegroundWindow(), Current + step);
+
+    /// <summary>
+    /// A window (with its dialogs) moved to desktop <paramref name="target"/>, which is then shown with
+    /// it in front; one past the last makes a new desktop. False if it can't go (pinned, HDE's own).
+    /// </summary>
+    public static bool MoveWindow(IntPtr hwnd, int target)
     {
-        var target = Current + step;
-        var hwnd = NativeMethods.GetForegroundWindow();
-        if (!_started || target < 0 || target >= Count || !Belongs(hwnd)) return;
+        hwnd = GetAncestor(hwnd, 3);
+        if (!_started || target < 0 || target > Count || (target == Count && Count >= MostDesktops) || !Belongs(hwnd) || Pinned.Contains(hwnd)) return false;
+        if (target == Current) return true;
+        if (target == Count) Count++;
+        foreach (var windows in Hidden.Values) windows.Remove(hwnd); // on another desktop: taken from there
         var group = WithDialogs(hwnd);
         foreach (var window in group) ShowWindowAsync(window, 0);
         if (!Hidden.TryGetValue(target, out var there)) Hidden[target] = there = new List<IntPtr>();
-        there.InsertRange(0, group.Where(h => !IsWindowVisible(h)));
+        there.InsertRange(0, group);
         Focus[target] = hwnd;
         SwitchTo(target);
+        return true;
     }
 
-    /// <summary>The window shows on every desktop, or no longer does.</summary>
-    public static void TogglePin(IntPtr hwnd)
+    /// <summary>The window (with its dialogs) shows on every desktop, or no longer does. True if it's pinned now.</summary>
+    public static bool TogglePin(IntPtr hwnd)
     {
-        if (!Pinned.Add(hwnd)) Pinned.Remove(hwnd);
+        hwnd = GetAncestor(hwnd, 3);
+        if (!_started || !Belongs(hwnd)) return false;
+        if (Pinned.Remove(hwnd)) return false;
+        Pinned.Add(hwnd);
+        return true;
     }
 
-    public static bool IsPinned(IntPtr hwnd) => Pinned.Contains(hwnd);
+    public static bool IsPinned(IntPtr hwnd) => Pinned.Contains(GetAncestor(hwnd, 3));
 
     /// <summary>The windows to hide when this desktop is left: program windows and their dialogs, top first, not pinned, not HDE's.</summary>
     private static List<IntPtr> Leaving()

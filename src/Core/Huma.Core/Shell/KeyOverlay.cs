@@ -36,6 +36,17 @@ public sealed class KeyOverlay : Window
     public static void ShowDesktop(int index, int count) =>
         Get().Show("\uE7C4", Loc.Format("HumaOsdDesktop", index + 1), null, null, Loc.Format("HumaOsdDesktopOf", index + 1, count));
 
+    /// <summary>The window in front pinned to every desktop, or back on this one only.</summary>
+    public static void ShowPinned(bool pinned)
+    {
+        var text = Loc.Get(pinned ? "HumaOsdPinned" : "HumaOsdUnpinned");
+        Get().Show(pinned ? "\uE718" : "\uE77A", text, null, null, text);
+    }
+
+    /// <summary>The screen's brightness changed (its keys, without Explorer).</summary>
+    public static void ShowBrightness(int percent) =>
+        Get().Show("\uE706", percent.ToString(Loc.Culture), null, percent, Loc.Format("HumaOsdBrightness", percent));
+
     private static KeyOverlay Get() => _shown ??= new KeyOverlay();
 
     private KeyOverlay()

@@ -57,7 +57,8 @@ Explorer, that window is HDE's tray window.
 - **On-screen display:** HDE's own volume and media display, with the playing track and its
   buttons.
 - **Brightness:** the keys change it in firmware, so only the display is missing. HDE watches
-  `WmiMonitorBrightnessEvent` and shows its own.
+  `WmiMonitorBrightnessEvent` and shows its own. (Done in v0.34 with the power-setting report
+  `GUID_VIDEO_CURRENT_MONITOR_BRIGHTNESS` instead: no WMI.)
 - **Only without Explorer:** while Explorer runs, it answers these keys itself.
 
 ### 3. The system tray icons (S spike, then S; undocumented)
@@ -134,6 +135,10 @@ Nobody owns these without Explorer, so HDE registers them:
   desktop. Switching hides the other desktops' windows (`ShowWindow` without activating) and
   shows the new one's, keeping their order and focus.
 - **The rest of HDE:** gardens and docks already follow pages; desktops become the same idea.
+- **Checked (v0.34):** Explorer, not DWM, owns Windows' desktops: `twinui.pcshell.dll` is loaded
+  by `explorer.exe` (and `sihost.exe`), the `ImmersiveShell` object has no registered server, and
+  DWM only cloaks windows (`DWM_CLOAKED_SHELL`) when the shell asks. Done: HDE's desktops answer
+  for Windows' in `VirtualDesktops` and `VirtualDesktopControl`, and a pin command.
 - **Limits:**
   - windows run as administrator need the v0.33 helper;
   - some programs dislike being hidden (games, overlays): an exceptions list;
@@ -159,7 +164,7 @@ Nobody owns these without Explorer, so HDE registers them:
   pictures are a documented feed (to check), so they can be shown as a slideshow source.
 - **Done (v0.34):** Windows' own slideshow setting is followed (`WallpaperSlideshow.cs`). HDE's
   per-page wallpapers are one picture each, so "taking turns through a folder" above was wrong.
-  Spotlight is still to do.
+  Spotlight: one of the Spotlight pictures already on the PC each day (nothing downloaded).
 
 ### 11. Thumbnail toolbar buttons (done in v0.34: readable, see the inventory)
 HDE already receives `ITaskbarList3` messages beside Explorer (progress and badges). The spike:
@@ -175,7 +180,8 @@ forensics tools). Reading them gives the pins Explorer keeps. This is useful bes
 ### 13. Smaller things to check in the test account
 - Touch keyboard (`TabTip`), pen menu, emoji panel.
 - Windows' Settings and store apps starting (they shouldn't need Explorer).
-- Windows' own Snap layouts flyout, which belongs to Explorer (HDE's radial menu has snapping).
+- Windows' own Snap layouts flyout, which belongs to Explorer (HDE's radial menu has snapping;
+  Win+arrows are HDE's since v0.34, or FancyZones' with its "Override Windows Snap" on).
 - Widgets board (Win+W): Explorer's; HDE's widgets stand in.
 - The Copilot key: starts its app.
 

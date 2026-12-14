@@ -172,6 +172,14 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(box);
         panel.Children.Add(state);
         Show();
+        // Win+arrows: HDE's halves, or FancyZones' zones when it takes the keys (it comes first).
+        if (Huma.Core.Native.WindowSnap.FancyZonesCouldTakeKeys())
+        {
+            panel.Children.Add(new TextBlock { Text = Loc.Get("HumaShellFancyZones"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 8, 0, 4) });
+            var open = new Button { Content = Loc.Get("HumaShellFancyZonesOpen"), HorizontalAlignment = HorizontalAlignment.Left };
+            open.Click += (_, _) => Huma.Core.Native.WindowSnap.OpenFancyZonesSettings();
+            panel.Children.Add(open);
+        }
     }
 
     /// <summary>

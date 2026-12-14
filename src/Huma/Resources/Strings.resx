@@ -280,6 +280,12 @@
   <data name="HumaOsdVolume" xml:space="preserve"><value>Volume {0}%</value></data>
   <data name="HumaOsdMuted" xml:space="preserve"><value>Muted</value></data>
   <data name="HumaOsdDesktop" xml:space="preserve"><value>Desktop {0}</value></data>
+  <data name="HumaDesktopPin" xml:space="preserve"><value>Show the window on every desktop (or not)</value></data>
+  <data name="HumaOsdPinned" xml:space="preserve"><value>On every desktop</value></data>
+  <data name="HumaOsdUnpinned" xml:space="preserve"><value>On this desktop only</value></data>
+  <data name="HumaOsdBrightness" xml:space="preserve"><value>Brightness {0}%</value></data>
+  <data name="HumaShellFancyZones" xml:space="preserve"><value>As the shell, HDE's Win+arrows put windows on half the screen. PowerToys FancyZones is running: with its "Override Windows Snap" on, Win+arrows use your FancyZones zones instead, with or without Explorer.</value></data>
+  <data name="HumaShellFancyZonesOpen" xml:space="preserve"><value>Open FancyZones settings</value></data>
   <data name="HumaDriveConnected" xml:space="preserve"><value>{0} connected</value></data>
   <data name="HumaDriveOpen" xml:space="preserve"><value>Open folder</value></data>
   <data name="HumaDriveEject" xml:space="preserve"><value>Eject</value></data>

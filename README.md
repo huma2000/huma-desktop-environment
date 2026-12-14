@@ -357,7 +357,9 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures
   Shell/HdeDesktops.cs       without Explorer: HDE's own virtual desktops (windows hidden per desktop)
   Shell/Drives.cs            without Explorer: AutoPlay for new drives, and ejecting them
-  Shell/WallpaperSlideshow.cs without Explorer: Windows' wallpaper slideshow
+  Shell/WallpaperSlideshow.cs without Explorer: Windows' wallpaper slideshow, and Spotlight
+  Shell/WindowSnap.cs        without Explorer: Win+arrows (FancyZones takes them first if set to)
+  Shell/BrightnessOverlay.cs without Explorer: the brightness keys' overlay
   Shell/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
                              them, ToastActivation.cs answers clicks, NotificationViews.cs: pop-ups and the center)
   MemoryTrim.cs              giving memory back while idle

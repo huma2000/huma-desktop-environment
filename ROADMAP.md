@@ -937,9 +937,17 @@ Most missed first; most work only when HDE is the shell.
   2% steps, a volume key unmutes; play/pause, next, previous, stop to what plays now, the overlay
   showing it). Brightness's overlay still to do (the keys themselves work: the firmware changes it)
   - checked: unit tests (reading the command, the steps). Not yet live: needs Explorer gone
-- [ ] The remaining Win+key shortcuts: done: Win+number/T/B (any shown dock takes them without
-  Explorer), Win+P, Win+Shift+S, Win+A (quick settings), Win+N (notifications). To do: Win+arrows
-  if Windows' snapping turns out to be Explorer's
+- [x] The remaining Win+key shortcuts: Win+number/T/B (any shown dock takes them without
+  Explorer), Win+P, Win+Shift+S, Win+A (quick settings), Win+N (notifications), and Win+arrows
+  (`WindowSnap.cs`): Win+Left/Right put the window in front on that half of its screen (again:
+  on to the next screen; the other way: back where it was), Win+Up maximizes, Win+Down restores
+  then minimizes. **PowerToys FancyZones:** it has no way for other programs to use its zones
+  (its layouts are JSON, but its built-in ones are computed from tables inside it), but with its
+  "Override Windows Snap" on, its keyboard hook takes Win+arrows before HDE's hotkeys and uses
+  its zones, with or without Explorer. HDE's settings say so, with a button to its page, when
+  FancyZones runs with that option off
+  - checked: unit tests (halves, what each press does, the screen beside, reading FancyZones'
+    setting); FancyZones read-only on this PC. Not yet live: needs Explorer gone
 - [x] Other programs' app bars answered by HDE's tray window, their bands kept clear with the docks'
   (`TrayService.AppBars.cs`; the work areas moved to the core, `WorkAreas.cs`, shared by docks and
   programs). Register, remove, where a bar may go and setting it (answered in the program's shared
@@ -1004,7 +1012,20 @@ Most missed first; most work only when HDE is the shell.
   next start (their handles kept in a volatile registry key)
   - checked: unit tests (reading the record, nothing moving before it starts). Not yet live: needs
     Explorer gone
-- [ ] Joining HDE's desktops with desktop pages and the gardens' *where it shows*; a pin command
+- [x] HDE's desktops joined with the rest of HDE: while they run, `VirtualDesktops` and
+  `VirtualDesktopControl` answer from them instead of Explorer's registry, so gardens and widgets
+  shown on some desktops, the radial menu's *Move to desktop*, the desktops widget and Task view
+  (HDE's Win+Tab) all follow them. Each desktop has a lasting ID by its place (so a garden kept
+  for desktop 2 finds it after a restart). A pin command (`huma.desktops.pin`, for docks, menus
+  and keys) shows the window in front on every desktop, or no longer
+  - fixed on the way: windows were recorded as hidden only if they had hidden already, but
+    `ShowWindowAsync` returns at once: now every window sent away is recorded
+  - **Checked: Windows' virtual desktops are Explorer's, not DWM's.** Their code
+    (`twinui.pcshell.dll`) is loaded by `explorer.exe` (and `sihost.exe`), not `dwm.exe`; the
+    object they're reached through (`ImmersiveShell`) has no server registered: a running Explorer
+    provides it. DWM only draws: windows on other desktops are cloaked with
+    `DWM_CLOAKED_SHELL` (3 such windows on this PC's second desktop), the shell asking. HDE
+    can't cloak other programs' windows (`DWMWA_CLOAK` is for a program's own), so it hides them
 - [x] AutoPlay and ejecting drives (`Drives.cs`, as the shell with no Explorer): new volumes from
   Windows' broadcast (USB drives, discs, USB hard disks; not partitions or network drives); the
   AutoPlay setting for removable drives is followed (open the folder, nothing, or ask; other
@@ -1016,7 +1037,17 @@ Most missed first; most work only when HDE is the shell.
 - [x] Windows' wallpaper slideshow (`WallpaperSlideshow.cs`, as the shell with no Explorer): when
   Settings → Background is *Slideshow*, HDE changes the picture at Windows' interval, in order or
   shuffled, from the folder in `slideshow.ini` (a path or an item ID list) and the folders in it;
-  for this session only, so the setting stays a slideshow. Not Spotlight, nor pausing on battery
+  for this session only, so the setting stays a slideshow. Not pausing on battery
+- [x] Spotlight as the background without Explorer: one picture a day from the Spotlight pictures
+  Windows already keeps here (desktop Spotlight's and the lock screen's wide ones; nothing
+  downloaded)
+  - checked: unit tests (a picture a day); read-only on this PC (5 wide pictures of the lock
+    screen's 10). Not yet live; Spotlight's background setting (`BackgroundType` 3) unconfirmed
+- [x] The brightness keys' overlay without Explorer (`BrightnessOverlay.cs`): Windows reports the
+  built-in screen's brightness (`GUID_VIDEO_CURRENT_MONITOR_BRIGHTNESS`); HDE's overlay shows each
+  change (not the first report, nor while its quick settings are open)
+  - checked: unit tests; registering works on this PC, which has no built-in screen, so no
+    reports. Not yet live: needs a laptop with Explorer gone
   - checked: unit tests (the order, shuffling, the interval, reading `slideshow.ini`). Not yet
     live: no slideshow is set on this PC, and it needs Explorer gone
 - [x] Pinned jump-list items (`JumpLists.Pinned.cs`, beside Explorer too): read from the app's

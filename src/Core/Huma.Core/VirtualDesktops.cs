@@ -7,6 +7,7 @@ namespace Huma.Core;
 /// <summary>
 /// Windows' virtual desktops (Task View), as Explorer records them in the registry: which ones
 /// there are, their names and the one in use. Read only; Jardines never switches desktops.
+/// With HDE as the shell and no Explorer, HDE's own desktops answer instead (<see cref="Native.HdeDesktops"/>).
 /// </summary>
 public static class VirtualDesktops
 {
@@ -18,6 +19,11 @@ public static class VirtualDesktops
     public static List<Desktop> List()
     {
         var list = new List<Desktop>();
+        if (Native.HdeDesktops.Running)
+        {
+            for (var i = 0; i < Native.HdeDesktops.Count; i++) list.Add(new Desktop(Native.HdeDesktops.IdOf(i), Loc.Format("HumaVirtualDesktopNumber", i + 1)));
+            return list;
+        }
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(Key);
@@ -39,6 +45,7 @@ public static class VirtualDesktops
     /// <summary>The virtual desktop in use; null if Windows doesn't say (one desktop only, or an older Windows).</summary>
     public static Guid? Current()
     {
+        if (Native.HdeDesktops.Running) return Native.HdeDesktops.IdOf(Native.HdeDesktops.Current);
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(Key);
@@ -84,9 +91,12 @@ public static class VirtualDesktops
     {
         private readonly ManualResetEvent _stop = new(false);
         private readonly Thread _thread;
+        private readonly Action _hde;
 
         public Watcher(Action changed)
         {
+            _hde = changed;
+            Native.HdeDesktops.Changed += _hde; // HDE's own desktops, as the shell
             _thread = new Thread(() => Run(changed)) { IsBackground = true, Name = "HUMA virtual desktops" };
             _thread.Start();
         }
@@ -126,6 +136,7 @@ public static class VirtualDesktops
 
         public void Dispose()
         {
+            Native.HdeDesktops.Changed -= _hde;
             _stop.Set();
             _thread.Join(TimeSpan.FromSeconds(2));
             _stop.Dispose();

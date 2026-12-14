@@ -54,7 +54,7 @@ internal static class ShellMode
 
     /// <summary>Started as the shell: Explorer's sign-in duties, done once the modules run.</summary>
     /// <summary>HDE's commands for its own panels: for docks, the radial menu, shortcuts and searches.</summary>
-    public const string QuickSettingsCommand = "huma.quicksettings", NotificationsCommand = "huma.notifications";
+    public const string QuickSettingsCommand = "huma.quicksettings", NotificationsCommand = "huma.notifications", PinCommand = "huma.desktops.pin";
 
     public static void Start(string[] args, Dispatcher ui)
     {
@@ -72,7 +72,9 @@ internal static class ShellMode
             HdeDesktops.Start(); // Windows' virtual desktops are Explorer's
             Drives.Start(ui); // AutoPlay is Explorer's
             WallpaperSlideshow.Start(); // so is changing the wallpaper
+            BrightnessOverlay.Start(); // and the brightness keys' overlay
             _desktops = true;
+            HumaActions.Register(PinCommand, () => Loc.Get("HumaDesktopPin"), () => KeyOverlay.ShowPinned(HdeDesktops.TogglePin(NativeMethods.GetForegroundWindow())));
             HumaActions.Register(NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
         Greet();
@@ -86,6 +88,7 @@ internal static class ShellMode
         HdeDesktops.Stop(); // every hidden window shown again
         Drives.Stop();
         WallpaperSlideshow.Stop();
+        BrightnessOverlay.Stop();
         _desktops = false;
         foreach (var key in Keys) key.Dispose();
         Keys.Clear();
@@ -174,6 +177,11 @@ internal static class ShellMode
             Desktops("Win+Ctrl+Right", () => HdeDesktops.Step(1), 0x5363);
             Desktops("Win+Ctrl+Shift+Left", () => HdeDesktops.MoveForeground(-1), 0x5364);
             Desktops("Win+Ctrl+Shift+Right", () => HdeDesktops.MoveForeground(1), 0x5365);
+            // Snap: Explorer's. FancyZones, if it takes these keys, gets them first (its hook runs before hotkeys).
+            Key("Win+Left", () => WindowSnap.Press(WindowSnap.Key.Left), 0x5370);
+            Key("Win+Right", () => WindowSnap.Press(WindowSnap.Key.Right), 0x5371);
+            Key("Win+Up", () => WindowSnap.Press(WindowSnap.Key.Up), 0x5372);
+            Key("Win+Down", () => WindowSnap.Press(WindowSnap.Key.Down), 0x5373);
         }
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
         Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);

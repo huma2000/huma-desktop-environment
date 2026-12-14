@@ -280,6 +280,12 @@
   <data name="HumaOsdVolume" xml:space="preserve"><value>Volumen {0}%</value></data>
   <data name="HumaOsdMuted" xml:space="preserve"><value>Silenciado</value></data>
   <data name="HumaOsdDesktop" xml:space="preserve"><value>Escritorio {0}</value></data>
+  <data name="HumaDesktopPin" xml:space="preserve"><value>Mostrar la ventana en todos los escritorios (o no)</value></data>
+  <data name="HumaOsdPinned" xml:space="preserve"><value>En todos los escritorios</value></data>
+  <data name="HumaOsdUnpinned" xml:space="preserve"><value>Solo en este escritorio</value></data>
+  <data name="HumaOsdBrightness" xml:space="preserve"><value>Brillo {0}%</value></data>
+  <data name="HumaShellFancyZones" xml:space="preserve"><value>Como shell, Win+flechas de HDE ponen las ventanas en media pantalla. PowerToys FancyZones está en marcha: con su opción "Override Windows Snap" activada, Win+flechas usan tus zonas de FancyZones, con o sin Explorer.</value></data>
+  <data name="HumaShellFancyZonesOpen" xml:space="preserve"><value>Abrir la configuración de FancyZones</value></data>
   <data name="HumaDriveConnected" xml:space="preserve"><value>{0} conectado</value></data>
   <data name="HumaDriveOpen" xml:space="preserve"><value>Abrir carpeta</value></data>
   <data name="HumaDriveEject" xml:space="preserve"><value>Expulsar</value></data>
