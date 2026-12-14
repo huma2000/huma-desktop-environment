@@ -110,6 +110,7 @@
   <data name="DockAppReports" xml:space="preserve"><value>Show programs' progress and badges on docks' open windows</value></data>
   <data name="DockAppReportsHint" xml:space="preserve"><value>HDE receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HDE is stopped abruptly, those programs show them on the taskbar again once restarted.</value></data>
   <data name="DockRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="DockPinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="DockTasks" xml:space="preserve"><value>Tasks</value></data>
   <data name="DockBalloonClose" xml:space="preserve"><value>Close</value></data>
   <data name="DockCombine" xml:space="preserve"><value>One button per app (otherwise one per window)</value></data>

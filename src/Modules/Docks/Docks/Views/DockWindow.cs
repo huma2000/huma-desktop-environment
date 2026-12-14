@@ -976,6 +976,19 @@ internal sealed class DockWindow : Window
     /// </summary>
     private static void AddRecent(ContextMenu menu, string? appId, string? program)
     {
+        // What the user pinned to the app's jump list comes first, as on the taskbar.
+        var pinned = JumpLists.Pinned(appId, program);
+        if (pinned.Count > 0)
+        {
+            menu.Items.Add(new MenuItem { Header = Loc.Get("DockPinned"), IsEnabled = false });
+            foreach (var task in pinned)
+            {
+                var run = new MenuItem { Header = task.Title.Replace("_", "__"), ToolTip = task.Path is null ? null : $"{task.Path} {task.Arguments}".Trim() };
+                run.Click += (_, _) => JumpLists.Run(task);
+                menu.Items.Add(run);
+            }
+            menu.Items.Add(new System.Windows.Controls.Separator());
+        }
         var recent = JumpLists.Recent(appId, program, RecentCount);
         if (recent.Count > 0)
         {

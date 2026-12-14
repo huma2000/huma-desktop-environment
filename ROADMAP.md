@@ -1019,7 +1019,11 @@ Most missed first; most work only when HDE is the shell.
   for this session only, so the setting stays a slideshow. Not Spotlight, nor pausing on battery
   - checked: unit tests (the order, shuffling, the interval, reading `slideshow.ini`). Not yet
     live: no slideshow is set on this PC, and it needs Explorer gone
-- [ ] Pinned jump-list items
+- [x] Pinned jump-list items (`JumpLists.Pinned.cs`, beside Explorer too): read from the app's
+  `AutomaticDestinations` file (an OLE compound file read in memory: `DestList` gives the pin
+  order, each entry's stream is a shortcut) and listed first in the app's dock menu
+  - checked: unit tests (both `DestList` layouts, a cut-off stream); read-only on this PC, every
+    pinned item read with its title. Not done: pinning from HDE (it would write Explorer's file)
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

@@ -169,6 +169,8 @@ data can be reached, previews get the buttons. If not, it stays a documented gap
 ### 12. Pinned and frequent jump-list items (M, undocumented)
 `AutomaticDestinations` files are OLE compound files with a `DestList` stream (documented by
 forensics tools). Reading them gives the pins Explorer keeps. This is useful beside Explorer too.
+- **Done (v0.34):** `JumpLists.Pinned.cs`; checked read-only on this PC (46 files, one app's 6 pins,
+  all read). Pinning and unpinning from HDE is not done: it would mean writing Explorer's file.
 
 ### 13. Smaller things to check in the test account
 - Touch keyboard (`TabTip`), pen menu, emoji panel.

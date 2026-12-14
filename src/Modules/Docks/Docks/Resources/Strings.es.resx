@@ -110,6 +110,7 @@
   <data name="DockAppReports" xml:space="preserve"><value>Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los docks</value></data>
   <data name="DockAppReportsHint" xml:space="preserve"><value>HDE recibe lo que los programas cuentan a la barra de tareas y se lo pasa. Lo muestran los programas iniciados tras activarlo; si HDE se detiene de golpe, esos programas vuelven a mostrarlo en la barra de tareas al reiniciarlos.</value></data>
   <data name="DockRecent" xml:space="preserve"><value>Recientes</value></data>
+  <data name="DockPinned" xml:space="preserve"><value>Anclados</value></data>
   <data name="DockTasks" xml:space="preserve"><value>Tareas</value></data>
   <data name="DockBalloonClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
