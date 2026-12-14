@@ -1062,8 +1062,9 @@ Most missed first; most work only when HDE is the shell.
   after a read-only check against Explorer's registry: the count, the IDs in order and the
   desktop in use), so Task view shows the names; as the shell, HDE's own desktops' names, kept
   in `desktops.json`. Settings → *Desktops and app sets*
-  - checked: the read-only calls against the registry on this PC; renaming not tried live (it
-    would rename this PC's desktops)
+  - checked: the read-only calls against the registry on this PC; renaming live (with the user's
+    leave): the second desktop named "HUMA test", Explorer recording it, the first untouched, then
+    its name cleared (the value gone, as before) and shown as "Desktop 2" again
 - [x] Moving any window to a desktop without switching there, beside Explorer (the same
   interface; the public way, which switches, when it doesn't match). Also used by the radial
   menu's *Move to desktop* instead of hiding and showing the window
