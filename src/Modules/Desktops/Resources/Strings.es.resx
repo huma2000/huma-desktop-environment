@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DesktopsTitle" xml:space="preserve"><value>Escritorios y grupos de apps</value></data>
+  <data name="DesktopsHeading" xml:space="preserve"><value>Escritorios</value></data>
+  <data name="DesktopsHintHde" xml:space="preserve"><value>Los escritorios propios de HDE (HDE es el shell). Ponles el nombre que quieras: Casa, Trabajo… Los nombres se ven en los widgets y menús de HDE.</value></data>
+  <data name="DesktopsHintWindows" xml:space="preserve"><value>Los escritorios de Windows. Ponles el nombre que quieras: Casa, Trabajo… Los nombres se ven también en la Vista de tareas de Windows.</value></data>
+  <data name="DesktopsHintCant" xml:space="preserve"><value>Los escritorios de Windows. Esta versión de Windows no deja a HDE ponerles nombre: pónselo en la Vista de tareas (Win+Tab).</value></data>
+  <data name="DesktopsDesktop" xml:space="preserve"><value>Escritorio</value></data>
+  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps que se abren en un escritorio</value></data>
+  <data name="DesktopsRulesHint" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse, sin llevarte allí.</value></data>
+  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse. Esta versión de Windows solo deja a HDE llevarla contigo, así que cambiarás a ese escritorio.</value></data>
+  <data name="DesktopsRulesApp" xml:space="preserve"><value>App (una abierta ahora)</value></data>
+  <data name="DesktopsRulesAdd" xml:space="preserve"><value>Añadir</value></data>
+  <data name="DesktopsRulesRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="DesktopsAppSetsHeading" xml:space="preserve"><value>Grupos de apps</value></data>
+  <data name="DesktopsAppSetsHint" xml:space="preserve"><value>Varias apps abiertas a la vez, cada ventana con su tamaño, posición, pantalla y escritorio. Coloca las ventanas, guárdalas como grupo y ábrelo desde un dock, el menú radial o Inicio ("Abrir el grupo…"), o con su propio atajo (Configuración → Atajos). Las apps ya abiertas se colocan en su sitio.</value></data>
+  <data name="DesktopsAppSetSaveCommand" xml:space="preserve"><value>Guardar las ventanas abiertas como grupo de apps</value></data>
+  <data name="DesktopsAppSetOpenCommand" xml:space="preserve"><value>Abrir el grupo de apps {0}</value></data>
+  <data name="DesktopsAppSetsGroup" xml:space="preserve"><value>Grupos de apps</value></data>
+  <data name="DesktopsAppSetDefaultName" xml:space="preserve"><value>Grupo de apps {0}</value></data>
+  <data name="DesktopsAppSetName" xml:space="preserve"><value>Nombre del grupo de apps</value></data>
+  <data name="DesktopsAppSetOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="DesktopsAppSetUpdate" xml:space="preserve"><value>Sustituir por las ventanas abiertas</value></data>
+  <data name="DesktopsAppSetDelete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="DesktopsAppSetDeleteConfirm" xml:space="preserve"><value>¿Eliminar el grupo de apps {0}?</value></data>
+  <data name="DesktopsAppSetReuse" xml:space="preserve"><value>Usar las apps ya abiertas (colocándolas) en vez de abrirlas otra vez</value></data>
+  <data name="DesktopsAppSetScreen" xml:space="preserve"><value>pantalla {0}</value></data>
+  <data name="DesktopsAppSetScreenGone" xml:space="preserve"><value>una pantalla no conectada</value></data>
+  <data name="DesktopsAppSetMaximized" xml:space="preserve"><value>maximizada</value></data>
+  <data name="DesktopsAppSetMinimized" xml:space="preserve"><value>minimizada</value></data>
+  <data name="DesktopsPowerToysHeading" xml:space="preserve"><value>Áreas de trabajo de PowerToys</value></data>
+  <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para docks, el menú radial e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
+  <data name="DesktopsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>
+</root>

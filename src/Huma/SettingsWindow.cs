@@ -35,7 +35,6 @@ internal sealed class SettingsWindow : Window
             try { _pages.AddRange(module.SettingsPages()); }
             catch (Exception ex) { Log.Error($"The {module.Id} module's settings pages failed", ex); }
         }
-        _pages.Add(new SettingsPage(DesktopsPage.PageId, Loc.Get("HumaDesktopsTitle"), () => new DesktopsPage()));
         _pages.Add(new SettingsPage(ShortcutsPage.PageId, Loc.Get("HumaShortcutsTitle"), () => new ShortcutsPage()));
         _pages.Add(new SettingsPage(AppearancePage.PageId, Loc.Get("HumaAppearanceTitle"), () => new AppearancePage(modules)));
         _pages.Add(new SettingsPage("huma", Loc.Get("HumaPageTitle"), () => new HumaPage(settings, restart)));

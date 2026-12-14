@@ -195,7 +195,8 @@ Its settings are kept in `%APPDATA%\HUMA\Groups\groups.json`.
 
 ## Desktops and app sets
 
-Settings → *Desktops and app sets*. Beside Explorer these are Windows' virtual desktops; with HDE as
+Settings → *Desktops and app sets*, the Desktops module's page (Settings → HDE → Modules turns it off:
+then none of this is loaded). Beside Explorer these are Windows' virtual desktops; with HDE as
 the shell, HDE's own.
 
 | Feature | How to use it |
@@ -349,7 +350,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Log.cs                     the error log
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
   ExplorerDesktops.cs        Windows' desktops through Explorer's internal interface (checked first): names, moving windows
-  Desktops/                  desktop names, apps that open on a desktop, app sets (DesktopPlans, AppSets, OpenWindows)
+  Desktops/DesktopPlans.cs   what HDE keeps for the desktops: names, rules, app sets (desktops.json)
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
   DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
   ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets
@@ -486,6 +487,12 @@ src/Modules/Groups/          the Groups module: window groups, a library Huma.ex
   Views/TabStrip.cs          a group's tabs, on the window in front, never taking the focus
   Views/DropHint.cs          where a dragged window would go
   Views/GroupsPanel.cs       its page in HDE's settings window
+src/Modules/Desktops/        the Desktops module: desktop names, apps on desktops, app sets
+  DesktopsModule.cs          starting and stopping it, its settings page
+  Services/AppDesktopRules.cs apps that always open on one desktop (a window hook only while there are rules)
+  Services/AppSets.cs        sets of apps opened together in their places; PowerToys Workspaces as actions
+  Services/OpenWindows.cs    the open windows: app, frame, state, screen
+  Views/DesktopsPage.cs      its page in HDE's settings window
 src/Huma.CommandPalette/     HDE's extension for PowerToys' Command Palette (its own
                              program and package: HDE's page and the gardens' page, their fallback results;
                              the package keeps its name, Jardines.CommandPalette, so installs carry on)

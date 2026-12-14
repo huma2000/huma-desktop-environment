@@ -47,6 +47,7 @@
     <ProjectReference Include="..\Modules\Start\Start.csproj" />
     <ProjectReference Include="..\Modules\Radial\Radial.csproj" />
     <ProjectReference Include="..\Modules\Groups\Groups.csproj" />
+    <ProjectReference Include="..\Modules\Desktops\Desktops.csproj" />
     <Using Include="Huma.Core" />
   </ItemGroup>
 

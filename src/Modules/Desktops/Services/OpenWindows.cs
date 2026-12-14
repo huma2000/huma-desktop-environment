@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Huma.Core;
+namespace Desktops.Services;
 
 /// <summary>An app's window: which app it is, and where it is.</summary>
 public sealed record OpenWindow(IntPtr Handle, int ProcessId, string? AppId, string? Program, string Title);
@@ -30,7 +30,7 @@ public static class OpenWindows
     /// <summary>A window a taskbar would show, on this desktop or another.</summary>
     private static bool Listed(IntPtr hwnd)
     {
-        var away = Native.HdeDesktops.IsAway(hwnd);
+        var away = Huma.Core.Native.HdeDesktops.IsAway(hwnd);
         if (!away && !IsWindowVisible(hwnd)) return false;
         if (GetAncestor(hwnd, 2 /* GA_ROOT */) != hwnd || GetWindowTextLength(hwnd) == 0) return false;
         var ex = GetWindowLongPtr(hwnd, -20).ToInt64();
@@ -50,7 +50,7 @@ public static class OpenWindows
         var title = new StringBuilder(256);
         GetWindowText(hwnd, title, title.Capacity);
         string? appId = null;
-        try { appId = Native.WindowApps.AppId(hwnd, (int)pid); }
+        try { appId = Huma.Core.Native.WindowApps.AppId(hwnd, (int)pid); }
         catch (Exception ex) when (ex is COMException or InvalidCastException) { }
         return new OpenWindow(hwnd, (int)pid, appId, ProgramOf((int)pid), title.ToString());
     }
@@ -78,7 +78,7 @@ public static class OpenWindows
         var state = IsIconic(hwnd) ? SetWindowState.Minimized : IsZoomed(hwnd) ? SetWindowState.Maximized : SetWindowState.Normal;
         if (state == SetWindowState.Normal)
         {
-            var f = Native.WindowSnap.Frame(hwnd);
+            var f = Huma.Core.Native.WindowSnap.Frame(hwnd);
             return (new ScreenRect(f.Left, f.Top, f.Right, f.Bottom), state);
         }
         // Where it goes when restored: in workspace coordinates (from its screen's work area).

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DesktopsTitle" xml:space="preserve"><value>Desktops and app sets</value></data>
+  <data name="DesktopsHeading" xml:space="preserve"><value>Desktops</value></data>
+  <data name="DesktopsHintHde" xml:space="preserve"><value>HDE's own desktops (HDE is the shell). Name them as you like: Home, Work… The names show in HDE's widgets and menus.</value></data>
+  <data name="DesktopsHintWindows" xml:space="preserve"><value>Windows' desktops. Name them as you like: Home, Work… The names show in Windows' Task view too.</value></data>
+  <data name="DesktopsHintCant" xml:space="preserve"><value>Windows' desktops. This version of Windows doesn't let HDE name them: name them in Task view (Win+Tab).</value></data>
+  <data name="DesktopsDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps that open on a desktop</value></data>
+  <data name="DesktopsRulesHint" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens, without taking you there.</value></data>
+  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens. This version of Windows only lets HDE take it there with you, so you'll be switched to that desktop.</value></data>
+  <data name="DesktopsRulesApp" xml:space="preserve"><value>App (one open now)</value></data>
+  <data name="DesktopsRulesAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="DesktopsRulesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="DesktopsAppSetsHeading" xml:space="preserve"><value>App sets</value></data>
+  <data name="DesktopsAppSetsHint" xml:space="preserve"><value>Several apps opened at once, each window in its size, place, screen and desktop. Arrange the windows, save them as a set, then open the set from a dock, the radial menu or Start ("Open app set…"), or with keys of its own (Settings → Shortcuts). Apps already open are moved into place.</value></data>
+  <data name="DesktopsAppSetSaveCommand" xml:space="preserve"><value>Save the open windows as an app set</value></data>
+  <data name="DesktopsAppSetOpenCommand" xml:space="preserve"><value>Open app set {0}</value></data>
+  <data name="DesktopsAppSetsGroup" xml:space="preserve"><value>App sets</value></data>
+  <data name="DesktopsAppSetDefaultName" xml:space="preserve"><value>App set {0}</value></data>
+  <data name="DesktopsAppSetName" xml:space="preserve"><value>Name of the app set</value></data>
+  <data name="DesktopsAppSetOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="DesktopsAppSetUpdate" xml:space="preserve"><value>Replace with the open windows</value></data>
+  <data name="DesktopsAppSetDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DesktopsAppSetDeleteConfirm" xml:space="preserve"><value>Delete the app set {0}?</value></data>
+  <data name="DesktopsAppSetReuse" xml:space="preserve"><value>Use apps already open (moved into place) instead of opening them again</value></data>
+  <data name="DesktopsAppSetScreen" xml:space="preserve"><value>screen {0}</value></data>
+  <data name="DesktopsAppSetScreenGone" xml:space="preserve"><value>a screen not connected</value></data>
+  <data name="DesktopsAppSetMaximized" xml:space="preserve"><value>maximized</value></data>
+  <data name="DesktopsAppSetMinimized" xml:space="preserve"><value>minimized</value></data>
+  <data name="DesktopsPowerToysHeading" xml:space="preserve"><value>PowerToys Workspaces</value></data>
+  <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Made in PowerToys. They're offered as actions for docks, the radial menu and Start ("PowerToys: …"), opened by PowerToys.</value></data>
+  <data name="DesktopsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>
+</root>

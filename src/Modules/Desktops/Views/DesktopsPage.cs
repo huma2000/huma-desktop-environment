@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Huma.Core.Native;
+using Desktops.Services;
 
-namespace Huma;
+namespace Desktops.Views;
 
 /// <summary>
 /// Desktops and app sets (v0.35): naming the desktops, the apps that always open on one, and the
@@ -48,9 +48,9 @@ internal sealed class DesktopsPage : ScrollViewer
 
     private void AddNames(List<VirtualDesktops.Desktop> desktops)
     {
-        _panel.Children.Add(Heading("HumaDesktopsHeading"));
+        _panel.Children.Add(Heading("DesktopsHeading"));
         var canRename = VirtualDesktopControl.CanRename;
-        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running ? "HumaDesktopsHintHde" : canRename ? "HumaDesktopsHintWindows" : "HumaDesktopsHintCant")));
+        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running ? "DesktopsHintHde" : canRename ? "DesktopsHintWindows" : "DesktopsHintCant")));
         for (var i = 0; i < desktops.Count; i++)
         {
             var index = i;
@@ -79,15 +79,15 @@ internal sealed class DesktopsPage : ScrollViewer
         var pick = new ComboBox { Width = 200, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         foreach (var d in desktops) pick.Items.Add(d.Name);
         pick.SelectedIndex = selected >= 0 && selected < desktops.Count ? selected : -1;
-        System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("HumaDesktopsDesktop"));
+        System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("DesktopsDesktop"));
         return pick;
     }
 
     private void AddRules(List<VirtualDesktops.Desktop> desktops)
     {
         var plans = DesktopPlans.Current;
-        _panel.Children.Add(Heading("HumaDesktopRulesHeading"));
-        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running || ExplorerDesktops.Available ? "HumaDesktopRulesHint" : "HumaDesktopRulesHintPublic")));
+        _panel.Children.Add(Heading("DesktopsRulesHeading"));
+        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running || ExplorerDesktops.Available ? "DesktopsRulesHint" : "DesktopsRulesHintPublic")));
         foreach (var rule in plans.Rules.ToList())
         {
             var row = new DockPanel { Style = (Style)FindResource("Row") };
@@ -101,7 +101,7 @@ internal sealed class DesktopsPage : ScrollViewer
                 DesktopPlans.Save();
             };
             row.Children.Add(pick);
-            row.Children.Add(Button("HumaDesktopRulesRemove", () =>
+            row.Children.Add(Button("DesktopsRulesRemove", () =>
             {
                 plans.Rules.Remove(rule);
                 DesktopPlans.Save();
@@ -118,11 +118,11 @@ internal sealed class DesktopsPage : ScrollViewer
         var add = new DockPanel { Style = (Style)FindResource("Row") };
         var app = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
         foreach (var a in apps) app.Items.Add(a.Name);
-        System.Windows.Automation.AutomationProperties.SetName(app, Loc.Get("HumaDesktopRulesApp"));
+        System.Windows.Automation.AutomationProperties.SetName(app, Loc.Get("DesktopsRulesApp"));
         var desktop = DesktopPicker(desktops, VirtualDesktopControl.CurrentIndex(desktops));
         add.Children.Add(app);
         add.Children.Add(desktop);
-        add.Children.Add(Button("HumaDesktopRulesAdd", () =>
+        add.Children.Add(Button("DesktopsRulesAdd", () =>
         {
             if (app.SelectedIndex < 0 || desktop.SelectedIndex < 0) return;
             var (window, name) = apps[app.SelectedIndex];
@@ -140,9 +140,9 @@ internal sealed class DesktopsPage : ScrollViewer
     private void AddSets()
     {
         var plans = DesktopPlans.Current;
-        _panel.Children.Add(Heading("HumaAppSetsHeading"));
-        _panel.Children.Add(Hint(Loc.Get("HumaAppSetsHint")));
-        var save = Button("HumaAppSetSaveCommand", () =>
+        _panel.Children.Add(Heading("DesktopsAppSetsHeading"));
+        _panel.Children.Add(Hint(Loc.Get("DesktopsAppSetsHint")));
+        var save = Button("DesktopsAppSetSaveCommand", () =>
         {
             AppSets.SaveOpenWindows();
             Build();
@@ -156,7 +156,7 @@ internal sealed class DesktopsPage : ScrollViewer
             var box = new StackPanel { Margin = new Thickness(0, 6, 0, 10) };
             var head = new DockPanel { Style = (Style)FindResource("Row") };
             var name = new TextBox { Text = set.Name, Width = 220, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold };
-            System.Windows.Automation.AutomationProperties.SetName(name, Loc.Get("HumaAppSetName"));
+            System.Windows.Automation.AutomationProperties.SetName(name, Loc.Get("DesktopsAppSetName"));
             void Rename()
             {
                 var text = name.Text.Trim();
@@ -167,21 +167,21 @@ internal sealed class DesktopsPage : ScrollViewer
             name.LostKeyboardFocus += (_, _) => Rename();
             name.KeyDown += (_, e) => { if (e.Key == Key.Enter) Rename(); };
             head.Children.Add(name);
-            head.Children.Add(Button("HumaAppSetOpen", () => _ = AppSets.Open(set)));
-            head.Children.Add(Button("HumaAppSetUpdate", () =>
+            head.Children.Add(Button("DesktopsAppSetOpen", () => _ = AppSets.Open(set)));
+            head.Children.Add(Button("DesktopsAppSetUpdate", () =>
             {
                 AppSets.Update(set);
                 Build();
             }));
-            head.Children.Add(Button("HumaAppSetDelete", () =>
+            head.Children.Add(Button("DesktopsAppSetDelete", () =>
             {
-                if (!ConfirmDialog.Ask(Loc.Get("HumaAppSetsHeading"), Loc.Format("HumaAppSetDeleteConfirm", set.Name))) return;
+                if (!ConfirmDialog.Ask(Loc.Get("DesktopsAppSetsHeading"), Loc.Format("DesktopsAppSetDeleteConfirm", set.Name))) return;
                 plans.Sets.Remove(set);
                 DesktopPlans.Save();
                 Build();
             }));
             box.Children.Add(head);
-            var reuse = new CheckBox { Content = Loc.Get("HumaAppSetReuse"), IsChecked = set.UseOpenWindows, Margin = new Thickness(0, 2, 0, 4) };
+            var reuse = new CheckBox { Content = Loc.Get("DesktopsAppSetReuse"), IsChecked = set.UseOpenWindows, Margin = new Thickness(0, 2, 0, 4) };
             reuse.Click += (_, _) =>
             {
                 set.UseOpenWindows = reuse.IsChecked == true;
@@ -191,7 +191,7 @@ internal sealed class DesktopsPage : ScrollViewer
             foreach (var item in set.Apps.ToList())
             {
                 var row = new DockPanel { Margin = new Thickness(16, 1, 0, 1) };
-                var remove = Button("HumaDesktopRulesRemove", () =>
+                var remove = Button("DesktopsRulesRemove", () =>
                 {
                     set.Apps.Remove(item);
                     DesktopPlans.Save();
@@ -211,10 +211,10 @@ internal sealed class DesktopsPage : ScrollViewer
     {
         var parts = new List<string> { item.Title, $"{item.Frame.Width} × {item.Frame.Height}" };
         var screen = screens.FindIndex(s => string.Equals(s, item.Screen, StringComparison.OrdinalIgnoreCase));
-        if (screens.Count > 1) parts.Add(screen >= 0 ? Loc.Format("HumaAppSetScreen", screen + 1) : Loc.Get("HumaAppSetScreenGone"));
+        if (screens.Count > 1) parts.Add(screen >= 0 ? Loc.Format("DesktopsAppSetScreen", screen + 1) : Loc.Get("DesktopsAppSetScreenGone"));
         if (!string.IsNullOrEmpty(item.DesktopName)) parts.Add(item.DesktopName);
-        if (item.State == SetWindowState.Maximized) parts.Add(Loc.Get("HumaAppSetMaximized"));
-        else if (item.State == SetWindowState.Minimized) parts.Add(Loc.Get("HumaAppSetMinimized"));
+        if (item.State == SetWindowState.Maximized) parts.Add(Loc.Get("DesktopsAppSetMaximized"));
+        else if (item.State == SetWindowState.Minimized) parts.Add(Loc.Get("DesktopsAppSetMinimized"));
         return string.Join("  ·  ", parts);
     }
 
@@ -222,13 +222,13 @@ internal sealed class DesktopsPage : ScrollViewer
     {
         var workspaces = PowerToysWorkspaces.List();
         if (workspaces.Count == 0) return;
-        _panel.Children.Add(Heading("HumaPowerToysHeading"));
-        _panel.Children.Add(Hint(Loc.Get("HumaPowerToysHint")));
+        _panel.Children.Add(Heading("DesktopsPowerToysHeading"));
+        _panel.Children.Add(Hint(Loc.Get("DesktopsPowerToysHint")));
         foreach (var (id, name) in workspaces)
         {
             var row = new DockPanel { Style = (Style)FindResource("Row") };
             row.Children.Add(new TextBlock { Text = name, Style = (Style)FindResource("Label") });
-            row.Children.Add(Button("HumaAppSetOpen", () => PowerToysWorkspaces.Open(id), 0));
+            row.Children.Add(Button("DesktopsAppSetOpen", () => PowerToysWorkspaces.Open(id), 0));
             _panel.Children.Add(row);
         }
     }

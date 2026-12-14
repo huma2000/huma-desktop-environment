@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Threading;
 
-namespace Huma.Core;
+namespace Desktops.Services;
 
 /// <summary>
 /// App sets (v0.35): several apps opened at once, each window in its size, place, screen and
@@ -47,12 +47,12 @@ public static class AppSets
     {
         HumaActions.Unregister(CommandPrefix);
         HumaShortcuts.Unregister(CommandPrefix);
-        HumaActions.Register(SaveCommand, () => Loc.Get("HumaAppSetSaveCommand"), () => SaveOpenWindows());
+        HumaActions.Register(SaveCommand, () => Loc.Get("DesktopsAppSetSaveCommand"), () => SaveOpenWindows());
         foreach (var set in DesktopPlans.Current.Sets)
         {
             var id = set.Id;
-            HumaActions.Register(CommandPrefix + id.ToString("N"), () => Loc.Format("HumaAppSetOpenCommand", Find(id)?.Name ?? ""), () => _ = Open(id));
-            HumaShortcuts.Register(new HumaShortcut(CommandPrefix + id.ToString("N"), () => Loc.Get("HumaAppSetsGroup"), () => Find(id)?.Name ?? "",
+            HumaActions.Register(CommandPrefix + id.ToString("N"), () => Loc.Format("DesktopsAppSetOpenCommand", Find(id)?.Name ?? ""), () => _ = Open(id));
+            HumaShortcuts.Register(new HumaShortcut(CommandPrefix + id.ToString("N"), () => Loc.Get("DesktopsAppSetsGroup"), () => Find(id)?.Name ?? "",
                 () => Find(id)?.Keys,
                 keys =>
                 {
@@ -103,7 +103,7 @@ public static class AppSets
             {
                 AppId = window.AppId,
                 Program = window.Program,
-                Title = Native.WindowApps.Name(window.AppId, window.Program),
+                Title = Huma.Core.Native.WindowApps.Name(window.AppId, window.Program),
                 Frame = frame,
                 State = state,
                 Screen = screen,
@@ -120,8 +120,8 @@ public static class AppSets
     {
         var plans = DesktopPlans.Current;
         var number = plans.Sets.Count + 1;
-        while (plans.Sets.Any(s => s.Name == Loc.Format("HumaAppSetDefaultName", number))) number++;
-        var set = new AppSet { Name = name ?? Loc.Format("HumaAppSetDefaultName", number), Apps = Capture() };
+        while (plans.Sets.Any(s => s.Name == Loc.Format("DesktopsAppSetDefaultName", number))) number++;
+        var set = new AppSet { Name = name ?? Loc.Format("DesktopsAppSetDefaultName", number), Apps = Capture() };
         plans.Sets.Add(set);
         DesktopPlans.Save();
         return set;
@@ -178,8 +178,8 @@ public static class AppSets
                 }
             }
             // The last one (on top when saved) in front.
-            var top = claimed.LastOrDefault(w => !Native.HdeDesktops.IsAway(w));
-            if (top != IntPtr.Zero) Native.WindowApps.Activate(top);
+            var top = claimed.LastOrDefault(w => !Huma.Core.Native.HdeDesktops.IsAway(w));
+            if (top != IntPtr.Zero) Huma.Core.Native.WindowApps.Activate(top);
         }
         catch (Exception ex)
         {
@@ -198,7 +198,7 @@ public static class AppSets
     /// <summary>Starts the item's app: by its app ID when Windows knows it (store apps), else its program.</summary>
     private static bool Launch(AppSetItem item)
     {
-        var target = Native.WindowApps.StartTarget(item.AppId, item.Program);
+        var target = Huma.Core.Native.WindowApps.StartTarget(item.AppId, item.Program);
         if (string.IsNullOrEmpty(target)) return false;
         try
         {
@@ -225,10 +225,10 @@ public static class AppSets
         if (screens.Count == 0) return;
         var screen = screens.FirstOrDefault(s => string.Equals(s.Device, item.Screen, StringComparison.OrdinalIgnoreCase));
         var to = Map(item.Frame, item.ScreenWork, screen.Device is null ? screens[0].Work : screen.Work);
-        Native.WindowApps.Restore(hwnd);
-        Native.WindowSnap.Place(hwnd, new Native.WindowSnap.RECT { Left = to.Left, Top = to.Top, Right = to.Right, Bottom = to.Bottom });
-        if (item.State == SetWindowState.Maximized) Native.WindowApps.Maximize(hwnd);
-        else if (item.State == SetWindowState.Minimized) Native.WindowApps.Minimize(hwnd);
+        Huma.Core.Native.WindowApps.Restore(hwnd);
+        Huma.Core.Native.WindowSnap.Place(hwnd, new Huma.Core.Native.WindowSnap.RECT { Left = to.Left, Top = to.Top, Right = to.Right, Bottom = to.Bottom });
+        if (item.State == SetWindowState.Maximized) Huma.Core.Native.WindowApps.Maximize(hwnd);
+        else if (item.State == SetWindowState.Minimized) Huma.Core.Native.WindowApps.Minimize(hwnd);
         var index = DesktopPlans.Resolve(desktops, item.DesktopId, item.DesktopName);
         if (index >= 0) await VirtualDesktopControl.Send(hwnd, index);
     }
@@ -325,7 +325,7 @@ public static class PowerToysWorkspaces
         foreach (var (id, name) in List())
         {
             var shown = name;
-            HumaActions.Register(CommandPrefix + id.Trim('{', '}'), () => Loc.Format("HumaPowerToysWorkspace", shown), () => Open(id));
+            HumaActions.Register(CommandPrefix + id.Trim('{', '}'), () => Loc.Format("DesktopsPowerToysWorkspace", shown), () => Open(id));
         }
     }
 

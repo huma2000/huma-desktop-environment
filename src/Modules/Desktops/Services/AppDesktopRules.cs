@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
-namespace Huma.Core;
+namespace Desktops.Services;
 
 /// <summary>
 /// Apps that always open on one desktop (v0.35): each new window of such an app is sent to its
@@ -44,7 +44,7 @@ public static class AppDesktopRules
             return;
         }
         Seen.Clear();
-        foreach (var hwnd in Native.TaskSwitcher.Windows()) Seen.Add(hwnd);
+        foreach (var hwnd in Huma.Core.Native.TaskSwitcher.Windows()) Seen.Add(hwnd);
         foreach (var hwnd in OpenWindows.Handles()) Seen.Add(hwnd);
         _proc ??= (_, type, hwnd, idObject, idChild, _, _) =>
         {
@@ -69,7 +69,7 @@ public static class AppDesktopRules
     private static void Shown(IntPtr hwnd)
     {
         var rules = DesktopPlans.Current.Rules;
-        if (rules.Count == 0 || Seen.Contains(hwnd) || !Native.TaskSwitcher.IsSwitchable(hwnd)) return;
+        if (rules.Count == 0 || Seen.Contains(hwnd) || !Huma.Core.Native.TaskSwitcher.IsSwitchable(hwnd)) return;
         Seen.Add(hwnd);
         if (OpenWindows.Of(hwnd) is not { } window || window.ProcessId == Environment.ProcessId) return;
         if (RuleFor(rules, window.AppId, window.Program) is not { } rule) return;
@@ -86,9 +86,9 @@ public static class AppDesktopRules
         {
             await Task.Delay(250 + 250 * attempt);
             if (!IsWindow(hwnd)) return;
-            if (Native.HdeDesktops.Running)
+            if (Huma.Core.Native.HdeDesktops.Running)
             {
-                Native.HdeDesktops.SendTo(hwnd, index);
+                Huma.Core.Native.HdeDesktops.SendTo(hwnd, index);
                 return;
             }
             if (!ExplorerDesktops.Available) break;
