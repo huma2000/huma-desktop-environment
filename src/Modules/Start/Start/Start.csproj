@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Start</AssemblyName>
     <RootNamespace>Start</RootNamespace>
-    <Version>0.25.0</Version>
+    <Version>0.35.0</Version>
     <Product>Start</Product>
     <Description>HUMA Desktop Environment's Start module: a menu of the installed apps, search, power and account.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

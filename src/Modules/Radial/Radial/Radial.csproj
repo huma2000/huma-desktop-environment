@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Radial</AssemblyName>
     <RootNamespace>Radial</RootNamespace>
-    <Version>0.25.0</Version>
+    <Version>0.35.0</Version>
     <Product>Radial</Product>
     <Description>HUMA Desktop Environment's radial menu: a ring of actions around the mouse pointer.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
