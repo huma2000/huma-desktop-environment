@@ -78,11 +78,15 @@ public static class WallpaperSlideshow
     /// <summary>Today's Spotlight picture, set if it isn't already.</summary>
     private static void Spotlight()
     {
-        var pictures = SpotlightPictures();
+        // Looked for once a day (reading each picture's header), not every minute.
+        if (_spotlight.Day != DateTime.Today) _spotlight = (DateTime.Today, SpotlightPictures());
+        var pictures = _spotlight.Pictures;
         if (Daily(pictures, DateTime.Today) is not { } today || today == _current) return;
         _current = today;
         if (!SystemParametersInfoW(0x0014, 0, today, 0)) Log.Error("Changing the wallpaper failed", new System.ComponentModel.Win32Exception());
     }
+
+    private static (DateTime Day, List<string> Pictures) _spotlight = (DateTime.MinValue, []);
 
     /// <summary>One picture a day, in name order, the same all day.</summary>
     public static string? Daily(IReadOnlyList<string> pictures, DateTime day) =>

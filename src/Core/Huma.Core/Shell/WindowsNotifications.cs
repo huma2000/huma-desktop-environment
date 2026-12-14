@@ -60,7 +60,7 @@ public static class WindowsNotifications
         };
         // The database changes as Windows writes it; a look now and then too, in case a change wasn't seen.
         _safety = new DispatcherTimer(DispatcherPriority.Background, ui) { Interval = TimeSpan.FromSeconds(5) };
-        _safety.Tick += (_, _) => Refresh();
+        _safety.Tick += (_, _) => { if (Stamp() != _stamp) Refresh(); }; // read only if the database changed
         _safety.Start();
         try
         {
@@ -99,6 +99,7 @@ public static class WindowsNotifications
             return;
         }
         _reading = true;
+        _stamp = Stamp();
         Task.Run(ToastStore.Read).ContinueWith(task =>
         {
             ui.BeginInvoke(() =>
@@ -112,6 +113,23 @@ public static class WindowsNotifications
                 }
             });
         });
+    }
+
+    private static (DateTime, long, DateTime, long) _stamp;
+
+    /// <summary>When the database and its write-ahead log were last written, and their sizes: a change in either means a new read.</summary>
+    private static (DateTime, long, DateTime, long) Stamp()
+    {
+        try
+        {
+            var db = new FileInfo(ToastStore.DatabasePath);
+            var log = new FileInfo(ToastStore.DatabasePath + "-wal");
+            return (db.Exists ? db.LastWriteTimeUtc : default, db.Exists ? db.Length : -1, log.Exists ? log.LastWriteTimeUtc : default, log.Exists ? log.Length : -1);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return default; // can't tell: read
+        }
     }
 
     private static void Apply(List<WindowsToast> read, bool first)

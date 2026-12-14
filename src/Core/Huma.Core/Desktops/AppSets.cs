@@ -148,7 +148,8 @@ public static class AppSets
                 .GroupBy(i => i).OrderByDescending(g => g.Count()).Select(g => (int?)g.Key).FirstOrDefault();
             if (home is { } h && h != VirtualDesktopControl.CurrentIndex(desktops)) await VirtualDesktopControl.SwitchTo(h);
 
-            var before = OpenWindows.All();
+            // Which app each window is only matters for reusing them; otherwise their handles do.
+            List<OpenWindow> before = set.UseOpenWindows ? OpenWindows.All() : [];
             var claimed = new HashSet<IntPtr>();
             var waiting = new List<AppSetItem>();
             foreach (var item in set.Apps)
@@ -160,12 +161,13 @@ public static class AppSets
                 }
                 else if (Launch(item)) waiting.Add(item);
             }
-            var existing = before.Select(w => w.Handle).ToHashSet();
+            var existing = set.UseOpenWindows ? before.Select(w => w.Handle).ToHashSet() : OpenWindows.Handles().ToHashSet();
             var until = DateTime.UtcNow + WaitForWindows;
             while (waiting.Count > 0 && DateTime.UtcNow < until)
             {
                 await Task.Delay(300);
-                var now = OpenWindows.All().Where(w => !existing.Contains(w.Handle)).ToList();
+                // Only the new windows are asked which app they are.
+                var now = OpenWindows.Handles().Where(h => !existing.Contains(h) && !claimed.Contains(h)).Select(OpenWindows.Of).OfType<OpenWindow>().ToList();
                 foreach (var item in waiting.ToList())
                 {
                     if (Pick(now, claimed, item) is not { } fresh) continue;

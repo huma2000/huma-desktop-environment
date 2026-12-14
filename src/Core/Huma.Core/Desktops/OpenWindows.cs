@@ -13,7 +13,10 @@ public sealed record OpenWindow(IntPtr Handle, int ProcessId, string? AppId, str
 public static class OpenWindows
 {
     /// <summary>Top first, on every desktop: Windows' (cloaked by the shell when on another) and HDE's (hidden by HDE).</summary>
-    public static List<OpenWindow> All()
+    public static List<OpenWindow> All() => Handles().Select(Of).OfType<OpenWindow>().ToList();
+
+    /// <summary>The same windows, without asking which app each is (cheap: for telling new windows from old).</summary>
+    public static List<IntPtr> Handles()
     {
         var found = new List<IntPtr>();
         EnumWindows((hwnd, _) =>
@@ -21,7 +24,7 @@ public static class OpenWindows
             if (Listed(hwnd)) found.Add(hwnd);
             return true;
         }, IntPtr.Zero);
-        return found.Select(Of).OfType<OpenWindow>().ToList();
+        return found;
     }
 
     /// <summary>A window a taskbar would show, on this desktop or another.</summary>

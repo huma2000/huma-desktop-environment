@@ -1106,6 +1106,16 @@ Most missed first; most work only when HDE is the shell.
     protocol), so a program could have HDE answer into another program's shared memory of the same
     user. Only as the shell, with no Explorer
   - checked: unit tests for each fix
+- [x] Optimization pass on v0.34 and v0.35, on what costs while HDE is idle:
+  - notifications (as the shell): the check every 5 seconds reads Windows' database only if it or
+    its write-ahead log changed, instead of reading and parsing every notification each time
+  - apps that open on a desktop: Windows' events of every program's windows showing are listened to
+    only while there is a rule (none by default), and starting asks no window which app it is
+  - app sets: while waiting for the apps' windows (every 300 ms, up to 30 s), only new windows are
+    asked which app they are, not every open window
+  - Spotlight: its pictures looked for (each one's header read) once a day, not every minute
+  - checked: unit tests; live again with test windows (a set reusing and starting windows, a rule
+    listening only once made)
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
