@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Desktops</AssemblyName>
     <RootNamespace>Desktops</RootNamespace>
-    <Version>0.35.0</Version>
+    <Version>0.36.0</Version>
     <Product>Desktops</Product>
     <Description>HUMA Desktop Environment's desktops and app sets: desktop names, apps that open on a desktop, sets of apps opened together.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

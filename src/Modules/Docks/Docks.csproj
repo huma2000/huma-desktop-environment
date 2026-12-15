@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Docks</AssemblyName>
     <RootNamespace>Docks</RootNamespace>
-    <Version>0.35.0</Version>
+    <Version>0.36.0</Version>
     <Product>Docks</Product>
     <Description>HUMA Desktop Environment's Docks module: bars of programs, files and actions on the screen's edges.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
