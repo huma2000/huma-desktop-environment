@@ -701,7 +701,7 @@ HOST = [
     ("HumaRestart", "Restart HDE", "Reiniciar HDE"),
     ("HumaModuleDocks", "Docks: bars of programs, files and actions on the screen's edges", "Docks: barras de programas, archivos y acciones en los bordes de la pantalla"),
     ("HumaModuleRadial", "Radial menu: a ring of actions around the mouse pointer", "Menú radial: un anillo de acciones alrededor del puntero"),
-    ("HumaModuleDesktops", "Desktops and app sets: desktop names, apps that open on a desktop, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez"),
+    ("HumaModuleDesktops", "Desktops and app sets: desktop names, window rules, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez"),
     ("HumaModuleQuickSettings", "Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)", "Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)"),
     ("HumaModuleShell", "HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell", "HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell"),
     ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),

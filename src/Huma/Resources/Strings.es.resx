@@ -14,7 +14,7 @@
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
-  <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez</value></data>
+  <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
   <data name="HumaModuleShell" xml:space="preserve"><value>HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell</value></data>
   <data name="HumaModuleGroups" xml:space="preserve"><value>Grupos de ventanas: ventanas de distintos programas como pestañas de una sola</value></data>
