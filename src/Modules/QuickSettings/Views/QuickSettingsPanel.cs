@@ -228,9 +228,29 @@ public sealed class QuickSettingsPanel : Window
             };
             grid.Children.Add(button);
         }
+        // A switch: shows whether it's on, stays open when clicked; right-click opens its page in Settings.
+        void Toggle(string glyph, string key, Func<bool> isOn, Func<bool, bool> set, string settings)
+        {
+            var content = new StackPanel { Children = { Glyph(glyph), new TextBlock { Text = Loc.Get(key), TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, FontSize = Theme.Scaled(11), Margin = new Thickness(0, 4, 0, 0) } } };
+            var button = new ToggleButton { Content = content, Margin = new Thickness(3), Padding = new Thickness(4, 8, 4, 8), MinHeight = 64, IsChecked = isOn() };
+            System.Windows.Automation.AutomationProperties.SetName(button, Loc.Get(key));
+            button.ToolTip = Loc.Get("QsToggleHint");
+            button.Click += (_, _) =>
+            {
+                if (!set(button.IsChecked == true)) button.IsChecked = isOn(); // not switched: show how it is
+            };
+            button.MouseRightButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                Close();
+                Launch.Open(settings);
+            };
+            grid.Children.Add(button);
+        }
         Tile("", "QsBluetooth", () => Launch.Open("ms-settings:bluetooth"));
         Tile("", "QsProject", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")));
-        Tile("", "QsNightLight", () => Launch.Open("ms-settings:nightlight"));
+        if (NightLight.Available) Toggle("", "QsNightLight", () => NightLight.Current == true, on => NightLight.Set(on), "ms-settings:nightlight");
+        else Tile("", "QsNightLight", () => Launch.Open("ms-settings:nightlight"));
         Tile("", "QsEnergy", () => Launch.Open("ms-settings:batterysaver"));
         Tile("", "QsAccessibility", () => Launch.Open("ms-settings:easeofaccess"));
         Tile("", "QsSettings", () => Launch.Open("ms-settings:"));

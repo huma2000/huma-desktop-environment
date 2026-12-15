@@ -15,6 +15,12 @@ namespace Shell.Services;
 /// (they stay on every desktop).
 /// </para>
 /// <para>
+/// Each screen can have its desktops of its own (v0.36, Settings → Desktops: "each screen switches
+/// on its own", as macOS and Plasma can): then switching changes only the screen in use (the one of
+/// the window in front, else the pointer's), and a window belongs to the screen it's on. Off, every
+/// screen switches together (one "screen" for all, named "").
+/// </para>
+/// <para>
 /// Hidden windows always come back: when HDE stops or ends, and, if it was killed, at its next
 /// start (their handles are kept in a volatile registry key, gone at sign-out with the windows).
 /// </para>
@@ -24,16 +30,46 @@ public static class HdeDesktops
     private const string RecordKey = @"Software\HUMA HiddenWindows"; // its own volatile key: under Software\HUMA it could make that one volatile
     private const int MostDesktops = 9;
 
-    private static readonly Dictionary<int, List<IntPtr>> Hidden = new();
-    private static readonly Dictionary<int, IntPtr> Focus = new();
+    private static readonly Dictionary<(string Screen, int Desktop), List<IntPtr>> Hidden = new();
+    private static readonly Dictionary<(string Screen, int Desktop), IntPtr> Focus = new();
+    private static readonly Dictionary<string, int> Shown = new();
     private static readonly HashSet<IntPtr> Pinned = new();
-    private static bool _started;
+    private static bool _started, _perScreen;
 
-    /// <summary>How many desktops there are (at least one).</summary>
+    /// <summary>How many desktops there are (at least one); the same on every screen.</summary>
     public static int Count { get; private set; } = 1;
 
-    /// <summary>The desktop shown, from 0.</summary>
-    public static int Current { get; private set; }
+    /// <summary>The desktop shown, from 0 (on the screen in use, when each screen has its own).</summary>
+    public static int Current => CurrentOn(ActiveScreen());
+
+    /// <summary>Each screen switches on its own (Settings → Desktops). Changing it shows every window again, on one desktop.</summary>
+    public static bool PerScreen
+    {
+        get => _perScreen;
+        set
+        {
+            if (value == _perScreen) return;
+            ShowEverything();
+            _perScreen = value;
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>The desktop shown on a screen.</summary>
+    private static int CurrentOn(string screen) => Shown.TryGetValue(screen, out var index) ? index : 0;
+
+    /// <summary>The screen a window counts on: its monitor's device name when each screen has its own desktops, else "".</summary>
+    private static string ScreenOf(IntPtr hwnd) => _perScreen ? Monitors.DeviceOf(MonitorFromWindow(hwnd, 2 /* nearest */)) : "";
+
+    /// <summary>The screen in use: the window in front's, else the pointer's ("" when screens switch together).</summary>
+    private static string ActiveScreen()
+    {
+        if (!_perScreen) return "";
+        var front = GetAncestor(NativeMethods.GetForegroundWindow(), 3);
+        if (front != IntPtr.Zero && Belongs(front)) return ScreenOf(front);
+        GetCursorPos(out var point);
+        return Monitors.DeviceOf(MonitorFromPoint(point, 2));
+    }
 
     /// <summary>A desktop was added, closed or switched to.</summary>
     public static event Action? Changed;
@@ -73,11 +109,12 @@ public static class HdeDesktops
     {
         hwnd = GetAncestor(hwnd, 3);
         if (!_started || target < 0 || target >= Count || !Belongs(hwnd) || Pinned.Contains(hwnd)) return false;
-        if (target == Current) return true;
+        var screen = ScreenOf(hwnd);
+        if (target == CurrentOn(screen)) return true;
         foreach (var windows in Hidden.Values) windows.Remove(hwnd);
         var group = WithDialogs(hwnd);
         foreach (var window in group) ShowWindowAsync(window, 0);
-        if (!Hidden.TryGetValue(target, out var there)) Hidden[target] = there = new List<IntPtr>();
+        if (!Hidden.TryGetValue((screen, target), out var there)) Hidden[(screen, target)] = there = new List<IntPtr>();
         there.InsertRange(0, group);
         Record();
         return true;
@@ -89,9 +126,9 @@ public static class HdeDesktops
         if (!_started) return null;
         var root = GetAncestor(hwnd, 3);
         if (root == IntPtr.Zero || Pinned.Contains(root) || !Belongs(root)) return null;
-        foreach (var (desktop, windows) in Hidden)
-            if (windows.Contains(root)) return desktop;
-        return Current;
+        foreach (var (place, windows) in Hidden)
+            if (windows.Contains(root)) return place.Desktop;
+        return CurrentOn(ScreenOf(root));
     }
 
     public static void Start()
@@ -131,18 +168,21 @@ public static class HdeDesktops
         OwnDesktops.Provide(null);
     }
 
-    /// <summary>Shows desktop <paramref name="index"/>: this one's windows hidden, that one's shown.</summary>
-    public static void SwitchTo(int index)
+    /// <summary>Shows desktop <paramref name="index"/> (on the screen in use): this one's windows hidden, that one's shown.</summary>
+    public static void SwitchTo(int index) => SwitchTo(ActiveScreen(), index);
+
+    private static void SwitchTo(string screen, int index)
     {
-        if (!_started || index == Current || index < 0 || index >= Count) return;
-        var leaving = Leaving();
-        Focus[Current] = NativeMethods.GetForegroundWindow();
+        var current = CurrentOn(screen);
+        if (!_started || index == current || index < 0 || index >= Count) return;
+        var leaving = Leaving(screen);
+        Focus[(screen, current)] = NativeMethods.GetForegroundWindow();
         foreach (var hwnd in leaving) ShowWindowAsync(hwnd, 0 /* SW_HIDE */);
         // All recorded, even before they've hidden (ShowWindowAsync returns at once). Those that won't
         // (run as administrator) stay on every desktop, and showing them again does nothing.
-        Hidden[Current] = leaving;
-        Current = index;
-        Arrive(index);
+        Hidden[(screen, current)] = leaving;
+        Shown[screen] = index;
+        Arrive(screen, index);
         Record();
         Changed?.Invoke();
     }
@@ -158,28 +198,50 @@ public static class HdeDesktops
         SwitchTo(Count - 1);
     }
 
-    /// <summary>The desktop shown closed (Win+Ctrl+F4): its windows join the one before (or after), which is shown.</summary>
+    /// <summary>
+    /// The desktop shown closed (Win+Ctrl+F4), on every screen: its windows join the one before (or
+    /// after). A screen showing it shows that one; elsewhere its windows wait on that one.
+    /// </summary>
     public static void CloseCurrent()
     {
         if (!_started || Count <= 1) return;
         var closing = Current;
         var into = closing > 0 ? closing - 1 : 1;
-        // The neighbour's windows come out; the closing desktop's stay where they are, now on it.
-        Arrive(into);
-        var renumbered = new Dictionary<int, List<IntPtr>>();
-        foreach (var (desktop, windows) in Hidden)
-            if (desktop != closing && desktop != into) renumbered[desktop > closing ? desktop - 1 : desktop] = windows;
-        Hidden.Clear();
-        foreach (var (desktop, windows) in renumbered) Hidden[desktop] = windows;
-        Focus.Clear();
-        var names = DesktopPlans.Current.HdeNames;
-        if (closing < names.Count)
+        var screens = Shown.Keys.Concat(Hidden.Keys.Select(k => k.Screen)).Append(ActiveScreen()).Distinct().ToList();
+        foreach (var screen in screens)
         {
-            names.RemoveAt(closing); // the names after it move up with their desktops
+            var shown = CurrentOn(screen);
+            if (shown == closing)
+            {
+                // The neighbour's windows come out; the closing desktop's stay where they are, now on it.
+                Arrive(screen, into);
+                Shown[screen] = into;
+            }
+            else if (Hidden.Remove((screen, closing), out var orphans))
+            {
+                if (shown == into) foreach (var hwnd in Enumerable.Reverse(orphans).Where(IsWindow)) ShowWindowAsync(hwnd, 8);
+                else
+                {
+                    if (!Hidden.TryGetValue((screen, into), out var there)) Hidden[(screen, into)] = there = new List<IntPtr>();
+                    there.AddRange(orphans);
+                }
+            }
+        }
+        var renumbered = Hidden.Where(h => h.Key.Desktop != closing)
+            .ToDictionary(h => (h.Key.Screen, h.Key.Desktop > closing ? h.Key.Desktop - 1 : h.Key.Desktop), h => h.Value);
+        Hidden.Clear();
+        foreach (var (place, windows) in renumbered) Hidden[place] = windows;
+        foreach (var screen in Shown.Keys.ToList()) if (Shown[screen] > closing) Shown[screen]--;
+        Focus.Clear();
+        var plans = DesktopPlans.Current;
+        if (closing < plans.HdeNames.Count || closing < plans.HdeWallpapers.Count)
+        {
+            // The names and pictures after it move up with their desktops.
+            if (closing < plans.HdeNames.Count) plans.HdeNames.RemoveAt(closing);
+            if (closing < plans.HdeWallpapers.Count) plans.HdeWallpapers.RemoveAt(closing);
             DesktopPlans.Save();
         }
         Count--;
-        Current = into > closing ? into - 1 : into;
         Record();
         Changed?.Invoke();
     }
@@ -195,15 +257,16 @@ public static class HdeDesktops
     {
         hwnd = GetAncestor(hwnd, 3);
         if (!_started || target < 0 || target > Count || (target == Count && Count >= MostDesktops) || !Belongs(hwnd) || Pinned.Contains(hwnd)) return false;
-        if (target == Current) return true;
+        var screen = ScreenOf(hwnd);
+        if (target == CurrentOn(screen)) return true;
         if (target == Count) Count++;
         foreach (var windows in Hidden.Values) windows.Remove(hwnd); // on another desktop: taken from there
         var group = WithDialogs(hwnd);
         foreach (var window in group) ShowWindowAsync(window, 0);
-        if (!Hidden.TryGetValue(target, out var there)) Hidden[target] = there = new List<IntPtr>();
+        if (!Hidden.TryGetValue((screen, target), out var there)) Hidden[(screen, target)] = there = new List<IntPtr>();
         there.InsertRange(0, group);
-        Focus[target] = hwnd;
-        SwitchTo(target);
+        Focus[(screen, target)] = hwnd;
+        SwitchTo(screen, target);
         return true;
     }
 
@@ -222,13 +285,14 @@ public static class HdeDesktops
 
     public static bool IsPinned(IntPtr hwnd) => Pinned.Contains(GetAncestor(hwnd, 3));
 
-    /// <summary>The windows to hide when this desktop is left: program windows and their dialogs, top first, not pinned, not HDE's.</summary>
-    private static List<IntPtr> Leaving()
+    /// <summary>The windows to hide when this desktop is left (on that screen): program windows and their dialogs, top first, not pinned, not HDE's.</summary>
+    private static List<IntPtr> Leaving(string screen)
     {
         var found = new List<IntPtr>();
         EnumWindows((hwnd, _) =>
         {
-            if (IsWindowVisible(hwnd) && Belongs(GetAncestor(hwnd, 3 /* GA_ROOTOWNER */)) && !Pinned.Contains(GetAncestor(hwnd, 3))) found.Add(hwnd);
+            var root = GetAncestor(hwnd, 3 /* GA_ROOTOWNER */);
+            if (IsWindowVisible(hwnd) && Belongs(root) && !Pinned.Contains(root) && ScreenOf(root) == screen) found.Add(hwnd);
             return true;
         }, IntPtr.Zero);
         return found;
@@ -256,11 +320,11 @@ public static class HdeDesktops
     }
 
     /// <summary>A desktop's windows shown again, bottom first so their order comes back, the last used in front.</summary>
-    private static void Arrive(int index)
+    private static void Arrive(string screen, int index)
     {
-        if (Hidden.Remove(index, out var windows))
+        if (Hidden.Remove((screen, index), out var windows))
             foreach (var hwnd in Enumerable.Reverse(windows).Where(IsWindow)) ShowWindowAsync(hwnd, 8 /* SW_SHOWNA: as it was, not activated */);
-        if (Focus.TryGetValue(index, out var focus) && IsWindow(focus) && IsWindowVisible(focus)) WindowApps.Activate(focus);
+        if (Focus.TryGetValue((screen, index), out var focus) && IsWindow(focus) && IsWindowVisible(focus)) WindowApps.Activate(focus);
     }
 
     /// <summary>Every hidden window shown (HDE stopping, ending, or a desktop setting turned off).</summary>
@@ -269,8 +333,9 @@ public static class HdeDesktops
         foreach (var windows in Hidden.Values)
             foreach (var hwnd in Enumerable.Reverse(windows).Where(IsWindow)) ShowWindowAsync(hwnd, 8);
         Hidden.Clear();
+        Focus.Clear();
+        Shown.Clear();
         Count = 1;
-        Current = 0;
         Record();
     }
 
@@ -319,4 +384,34 @@ public static class HdeDesktops
     [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT
+    {
+        public int X, Y;
+    }
+}
+
+/// <summary>Screens by their device name ("\\.\DISPLAY2"), which stays the same while the screen stays connected.</summary>
+internal static class Monitors
+{
+    public static string DeviceOf(IntPtr monitor)
+    {
+        var info = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
+        return monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info) ? info.szDevice : "";
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct MONITORINFOEX
+    {
+        public int cbSize;
+        public int l1, t1, r1, b1, l2, t2, r2, b2;
+        public uint dwFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szDevice;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFOEX info);
 }

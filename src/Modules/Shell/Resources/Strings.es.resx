@@ -15,6 +15,12 @@
   <data name="ShellDesktopPin" xml:space="preserve"><value>Mostrar la ventana en todos los escritorios (o no)</value></data>
   <data name="ShellOsdPinned" xml:space="preserve"><value>En todos los escritorios</value></data>
   <data name="ShellOsdUnpinned" xml:space="preserve"><value>Solo en este escritorio</value></data>
+  <data name="ShellLanguageTitle" xml:space="preserve"><value>Idioma del teclado</value></data>
+  <data name="ShellLanguageNext" xml:space="preserve"><value>Siguiente idioma del teclado</value></data>
+  <data name="ShellOsdCapsOn" xml:space="preserve"><value>Bloq Mayús activado</value></data>
+  <data name="ShellOsdCapsOff" xml:space="preserve"><value>Bloq Mayús desactivado</value></data>
+  <data name="ShellOsdNumOn" xml:space="preserve"><value>Bloq Num activado</value></data>
+  <data name="ShellOsdNumOff" xml:space="preserve"><value>Bloq Num desactivado</value></data>
   <data name="ShellOsdBrightness" xml:space="preserve"><value>Brillo {0}%</value></data>
   <data name="ShellDriveConnected" xml:space="preserve"><value>{0} conectado</value></data>
   <data name="ShellDriveOpen" xml:space="preserve"><value>Abrir carpeta</value></data>

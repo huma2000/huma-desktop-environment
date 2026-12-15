@@ -21,7 +21,11 @@ public sealed class DesktopsModule : IHumaModule
     {
         AppDesktopRules.Start(context.Ui); // the window hook only while there are rules
         AppSets.Start(context.Ui); // each set an action and a shortcut; PowerToys' workspaces too
+        LastSession.Start(context.Ui); // the apps open at the last sign-out, if wanted
     }
+
+    /// <summary>Signing out: the open apps saved, to reopen at the next sign-in (if wanted).</summary>
+    public void OnSessionEnding() => LastSession.Save();
 
     public IEnumerable<SettingsPage> SettingsPages()
     {
@@ -30,6 +34,7 @@ public sealed class DesktopsModule : IHumaModule
 
     public void Stop()
     {
+        LastSession.Stop();
         AppSets.Stop();
         AppDesktopRules.Stop();
     }

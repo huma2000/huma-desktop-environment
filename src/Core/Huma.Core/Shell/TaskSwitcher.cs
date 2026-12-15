@@ -16,7 +16,9 @@ namespace Huma.Core.Native;
 /// recently used first.
 /// - Alt+Tab: Tab (Shift+Tab back, or the arrows) moves along while Alt is held; letting go of Alt
 ///   brings the chosen window forward; Esc gives up.
-/// - Win+Tab: the same view, staying open until a window is chosen (click, Enter) or Esc.
+/// - Win+Tab: the same view, staying open until a window is chosen (click, Enter) or Esc, with the
+///   virtual desktops above it (v0.36): a click goes to one, a window's picture dragged onto one
+///   sends the window there, and a new desktop is added from there too.
 /// The keys come through a low-level keyboard hook on a thread of its own, and only while there's
 /// no Explorer taskbar (otherwise Explorer's switcher is there).
 /// </summary>
@@ -139,7 +141,7 @@ public static class TaskSwitcher
     private static void Open(int step, bool sticky)
     {
         var windows = Windows();
-        if (windows.Count == 0)
+        if (windows.Count == 0 && !sticky) // Win+Tab opens on an empty desktop too: its desktops are there
         {
             _mode = (int)Mode.None;
             return;
@@ -168,6 +170,40 @@ public static class TaskSwitcher
         Cancel();
         Bring(hwnd);
     }
+
+    /// <summary>Win+Tab's desktops: goes to one, and shows the overview again there.</summary>
+    internal static async void GoTo(int index)
+    {
+        Cancel();
+        try { await VirtualDesktopControl.SwitchTo(index); }
+        catch (Exception ex) { Log.Error("Going to a desktop from the overview failed", ex); }
+        Reopen();
+    }
+
+    /// <summary>A window dragged onto a desktop in Win+Tab: sent there (not going with it), the overview shown again.</summary>
+    internal static async void SendTo(IntPtr hwnd, int index)
+    {
+        Cancel();
+        try { await VirtualDesktopControl.Send(hwnd, index); }
+        catch (Exception ex) { Log.Error("Sending a window to a desktop from the overview failed", ex); }
+        Reopen();
+    }
+
+    /// <summary>A new desktop, from Win+Tab (staying on this one, as Task view does).</summary>
+    internal static void AddDesktop()
+    {
+        Cancel();
+        VirtualDesktopControl.New();
+        Reopen();
+    }
+
+    /// <summary>The overview again, once Windows (or HDE) has shown and hidden the windows.</summary>
+    private static void Reopen() => _ui?.BeginInvoke(() =>
+    {
+        if (_window is not null) return;
+        _mode = (int)Mode.Sticky;
+        Open(0, sticky: true);
+    }, DispatcherPriority.Background);
 
     private static void Cancel()
     {
@@ -226,7 +262,10 @@ public static class TaskSwitcher
         private const double TileWidth = 236, PictureWidth = 220, PictureHeight = 140;
         private readonly List<IntPtr> _windows;
         private readonly List<(Border Tile, Border Picture, WindowThumbnail? Thumbnail)> _tiles = new();
-        private int _selected;
+        private readonly List<(Border Button, int Index)> _desktops = new();
+        private int _selected, _currentDesktop = -1;
+        private (int Tile, Point From)? _press;
+        private bool _dragging;
 
         public IntPtr? Chosen => _selected >= 0 && _selected < _windows.Count ? _windows[_selected] : null;
 
@@ -260,16 +299,24 @@ public static class TaskSwitcher
                 };
                 System.Windows.Automation.AutomationProperties.SetName(tile, TitleOf(hwnd));
                 var index = _tiles.Count;
-                tile.MouseLeftButtonUp += (_, e) =>
+                tile.MouseLeftButtonDown += (_, e) =>
                 {
+                    // Chosen when the button comes up without moving; dragged onto a desktop, sent there.
                     e.Handled = true;
-                    TaskSwitcher.Choose(_windows[index]);
+                    _press = (index, e.GetPosition(this));
+                    CaptureMouse();
                 };
                 tile.MouseEnter += (_, _) => { if (sticky) Select(index); };
                 wrap.Children.Add(tile);
                 _tiles.Add((tile, picture, null));
             }
-            var panel = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1), Child = wrap };
+            var content = new StackPanel();
+            if (sticky) content.Children.Add(DesktopStrip(text, wrap.Width));
+            content.Children.Add(wrap);
+            var panel = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1), Child = content };
+            MouseMove += (_, e) => Drag(e.GetPosition(this), e.LeftButton == MouseButtonState.Pressed);
+            MouseLeftButtonUp += (_, e) => Drop(e.GetPosition(this));
+            LostMouseCapture += (_, _) => EndDrag();
             panel.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
             panel.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBorder");
             panel.SetResourceReference(Border.CornerRadiusProperty, "Huma.CornerMenu");
@@ -320,6 +367,110 @@ public static class TaskSwitcher
                 });
                 _tiles[i] = (tile, picture, thumbnail);
             }
+        }
+
+        /// <summary>The desktops, above the windows: each a button (the current one marked), and one for a new desktop.</summary>
+        private UIElement DesktopStrip(Brush text, double width)
+        {
+            var strip = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10), MaxWidth = Math.Max(width, 480) };
+            List<VirtualDesktops.Desktop> desktops;
+            try { desktops = VirtualDesktops.List(); }
+            catch (Exception ex)
+            {
+                Log.Error("The overview can't list the desktops", ex);
+                return strip;
+            }
+            _currentDesktop = VirtualDesktopControl.CurrentIndex(desktops);
+            var accent = TryFindResource("Huma.Accent") as Brush ?? Brushes.DodgerBlue;
+            for (var i = 0; i < desktops.Count; i++)
+            {
+                var index = i;
+                var name = string.IsNullOrWhiteSpace(desktops[i].Name) ? Loc.Format("HumaVirtualDesktopNumber", i + 1) : desktops[i].Name;
+                var button = StripButton(name, text, i == _currentDesktop ? accent : Brushes.Transparent);
+                button.ToolTip = Loc.Get("HumaOverviewDesktopHint");
+                button.MouseLeftButtonUp += (_, e) =>
+                {
+                    if (_dragging) return;
+                    e.Handled = true;
+                    if (index != _currentDesktop) TaskSwitcher.GoTo(index);
+                };
+                strip.Children.Add(button);
+                _desktops.Add((button, index));
+            }
+            var add = StripButton("+  " + Loc.Get("HumaOverviewNewDesktop"), text, Brushes.Transparent);
+            add.MouseLeftButtonUp += (_, e) =>
+            {
+                if (_dragging) return;
+                e.Handled = true;
+                TaskSwitcher.AddDesktop();
+            };
+            strip.Children.Add(add);
+            return strip;
+        }
+
+        private Border StripButton(string label, Brush text, Brush border)
+        {
+            var button = new Border
+            {
+                Margin = new Thickness(4), Padding = new Thickness(14, 8, 14, 8), BorderThickness = new Thickness(2), BorderBrush = border,
+                CornerRadius = new CornerRadius(Theme.Corners.Small + 2), Background = Brushes.Transparent, MinWidth = 96,
+                Child = new TextBlock { Text = label, Foreground = text, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 220 },
+            };
+            var hover = TryFindResource("Huma.MenuHighlight") as Brush ?? Brushes.DimGray;
+            button.MouseEnter += (_, _) => button.Background = hover;
+            button.MouseLeave += (_, _) => { if (!_dragging) button.Background = Brushes.Transparent; };
+            System.Windows.Automation.AutomationProperties.SetName(button, label);
+            return button;
+        }
+
+        /// <summary>A window's picture being dragged: past a few pixels it's a drag, and the desktop under the pointer lights up.</summary>
+        private void Drag(Point at, bool pressed)
+        {
+            if (_press is not { } press) return;
+            if (!pressed)
+            {
+                EndDrag();
+                return;
+            }
+            if (!_dragging && (Math.Abs(at.X - press.From.X) > 6 || Math.Abs(at.Y - press.From.Y) > 6) && _desktops.Count > 1)
+            {
+                _dragging = true;
+                _tiles[press.Tile].Tile.Opacity = 0.5;
+            }
+            if (!_dragging) return;
+            var hover = TryFindResource("Huma.MenuHighlight") as Brush ?? Brushes.DimGray;
+            var target = DesktopAt(at);
+            foreach (var (button, index) in _desktops) button.Background = index == target && index != _currentDesktop ? hover : Brushes.Transparent;
+        }
+
+        private void Drop(Point at)
+        {
+            if (_press is not { } press) return;
+            var dragging = _dragging;
+            EndDrag();
+            if (!dragging)
+            {
+                if (press.Tile < _windows.Count) TaskSwitcher.Choose(_windows[press.Tile]);
+                return;
+            }
+            if (DesktopAt(at) is { } target && target != _currentDesktop && press.Tile < _windows.Count) TaskSwitcher.SendTo(_windows[press.Tile], target);
+        }
+
+        private void EndDrag()
+        {
+            if (_press is { } press && press.Tile < _tiles.Count) _tiles[press.Tile].Tile.Opacity = 1;
+            _press = null;
+            _dragging = false;
+            foreach (var (button, _) in _desktops) button.Background = Brushes.Transparent;
+            if (IsMouseCaptured) ReleaseMouseCapture();
+        }
+
+        /// <summary>The desktop whose button is at this point of the window, if any.</summary>
+        private int? DesktopAt(Point at)
+        {
+            foreach (var (button, index) in _desktops)
+                if (button.IsVisible && button.TransformToAncestor(this).TransformBounds(new Rect(button.RenderSize)).Contains(at)) return index;
+            return null;
         }
 
         public void Move(int step) => Select(Wrap(_selected, step, _tiles.Count));

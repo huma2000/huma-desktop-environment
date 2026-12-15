@@ -165,6 +165,8 @@
   <data name="HumaActionBrowseFolder" xml:space="preserve"><value>Carpeta…</value></data>
   <data name="HumaActionInvalid" xml:space="preserve"><value>Completa lo que necesita la acción (las teclas se escriben así: Ctrl+Shift+Esc).</value></data>
   <data name="HumaActionNoCommands" xml:space="preserve"><value>Ahora mismo ningún módulo ofrece comandos.</value></data>
+  <data name="HumaOverviewNewDesktop" xml:space="preserve"><value>Nuevo escritorio</value></data>
+  <data name="HumaOverviewDesktopHint" xml:space="preserve"><value>Haz clic para ir a este escritorio. Suelta una ventana aquí para moverla a este escritorio.</value></data>
   <data name="HumaVirtualDesktopNumber" xml:space="preserve"><value>Escritorio {0}</value></data>
   <data name="HumaNoModules" xml:space="preserve"><value>No hay ningún módulo activado. Activa uno aquí y reinicia HDE.</value></data>
   <data name="WidgetClock" xml:space="preserve"><value>Reloj</value></data>

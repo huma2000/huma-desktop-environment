@@ -11,6 +11,12 @@
   <data name="DesktopsHintWindows" xml:space="preserve"><value>Los escritorios de Windows. Ponles el nombre que quieras: Casa, Trabajo… Los nombres se ven también en la Vista de tareas de Windows.</value></data>
   <data name="DesktopsHintCant" xml:space="preserve"><value>Los escritorios de Windows. Esta versión de Windows no deja a HDE ponerles nombre: pónselo en la Vista de tareas (Win+Tab).</value></data>
   <data name="DesktopsDesktop" xml:space="preserve"><value>Escritorio</value></data>
+  <data name="DesktopsWallpaper" xml:space="preserve"><value>Fondo…</value></data>
+  <data name="DesktopsWallpaperFilter" xml:space="preserve"><value>Imágenes</value></data>
+  <data name="DesktopsWallpaperNone" xml:space="preserve"><value>El fondo de siempre. Elige una imagen solo para este escritorio.</value></data>
+  <data name="DesktopsWallpaperClear" xml:space="preserve"><value>Fondo de siempre</value></data>
+  <data name="DesktopsPerScreen" xml:space="preserve"><value>Cada pantalla cambia de escritorio por su cuenta</value></data>
+  <data name="DesktopsPerScreenHint" xml:space="preserve"><value>Al cambiar solo cambia la pantalla que usas (la de la ventana de delante, si no la del puntero), y cada ventana pertenece a la pantalla donde está. Al cambiar esta opción, o conectar una pantalla con ella activada, todas las ventanas vuelven a un solo escritorio.</value></data>
   <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps que se abren en un escritorio</value></data>
   <data name="DesktopsRulesHint" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse, sin llevarte allí.</value></data>
   <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse. Esta versión de Windows solo deja a HDE llevarla contigo, así que cambiarás a ese escritorio.</value></data>
@@ -33,6 +39,8 @@
   <data name="DesktopsAppSetScreenGone" xml:space="preserve"><value>una pantalla no conectada</value></data>
   <data name="DesktopsAppSetMaximized" xml:space="preserve"><value>maximizada</value></data>
   <data name="DesktopsAppSetMinimized" xml:space="preserve"><value>minimizada</value></data>
+  <data name="DesktopsReopen" xml:space="preserve"><value>Volver a abrir las apps abiertas al cerrar sesión cuando vuelva a iniciarla</value></data>
+  <data name="DesktopsReopenHint" xml:space="preserve"><value>Se guardan al cerrar sesión o apagar, en todos los escritorios, y se abren en su sitio unos 15 segundos después de que HDE se inicie (con Windows, o como shell). Cada app se inicia como desde Inicio: sin archivos ni pestañas guardados. Las apps ya abiertas se colocan en su sitio.</value></data>
   <data name="DesktopsPowerToysHeading" xml:space="preserve"><value>Áreas de trabajo de PowerToys</value></data>
   <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para docks, el menú radial e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
   <data name="DesktopsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>

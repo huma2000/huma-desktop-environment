@@ -1148,25 +1148,47 @@ gives them (those are marked; each needs checking on the test account first).
 - [ ] **Window rules**: beyond "this app opens on that desktop", a new window of an app put on a
   screen, at a size and place, maximized, on top, or on every desktop (Plasma's window rules). The
   Desktops module's rules, widened
-- [ ] **An overview with the desktops**: the windows of the desktop and a strip of the desktops,
+- [x] **An overview with the desktops**: the windows of the desktop and a strip of the desktops,
   windows dragged between them, a new desktop added there (GNOME's Activities, macOS's Mission
-  Control, Plasma's Overview). HDE's Win+Tab overview shows windows only
+  Control, Plasma's Overview). Win+Tab (as the shell) now has the desktops above the windows: a
+  click goes to one (and the overview opens again there), a window's picture dragged onto one
+  sends the window there, "New desktop" adds one; it opens on an empty desktop too
+  (`TaskSwitcher.cs`)
+  - not yet live: it needs the test account as the shell (beside Explorer, Win+Tab is Explorer's)
 - [ ] **Answers in search**: a calculator, unit and currency conversion, and a web search as the
   last result (KRunner, Spotlight, GNOME's search). PowerToys' Command Palette has some of them;
   HDE's own search (Start, Jardines) has none without it
-- [ ] **Reopening the last session**: the apps open at sign-out started again at sign-in, in their
-  places (Plasma, GNOME, macOS's "reopen windows"). App sets do it by hand; this would save one
-  automatically at sign-out
+- [x] **Reopening the last session**: the apps open at sign-out started again at sign-in, in their
+  places (Plasma, GNOME, macOS's "reopen windows"). Desktops module, off at first: saved as an
+  app set when the session ends, taken and opened 15 s after HDE's next start, without switching
+  desktops (`LastSession.cs`)
+  - checked: unit tests (taken once, forgotten when off). Not yet live: it needs a sign-out
 - [ ] **Touchpad gestures as the shell**: three- and four-finger swipes for the overview, desktops
   and show desktop are handled by Explorer (to check); without it they'd need HDE
-- [ ] **The input language switcher as the shell**: Win+Space and the language indicator are
-  Explorer's (to check); without it a tray item and a switcher of HDE's own
-- [ ] **A wallpaper per desktop** for HDE's own desktops (Windows 11 and Plasma have one per
-  desktop), and per screen for the slideshow
-- [ ] **Desktops per screen** (macOS's "displays have separate spaces", Plasma's option): each
-  screen switching on its own. HDE's desktops span every screen
-- [ ] Smaller: Caps Lock and Num Lock shown in the key overlay; Night light switched from quick
-  settings (Windows has no public way: it would be the registry blob Settings writes, to check)
+- [x] **The input language switcher as the shell**: Win+Space and the language indicator are
+  Explorer's (to check); without it a switcher of HDE's own. Win+Space (Shift+Win+Space back)
+  opens the keyboard languages, the one in use marked; letting go of the Windows key switches the
+  window in front (WM_INPUTLANGCHANGEREQUEST, as Windows' own does). "Next keyboard language" is a
+  command too, for a dock button or the radial menu (`LanguageSwitcher.cs`). If Windows still
+  takes Win+Space without Explorer, its own switcher stays
+  - checked: unit tests (names, numbering, going round); the 2 languages of this PC found. Not
+    yet live: as the shell. A tray indicator of the language is still to do
+- [x] **A wallpaper per desktop** for HDE's own desktops (Windows 11 and Plasma have one per
+  desktop): chosen on the Desktops page, shown for the session only while that desktop is in use,
+  the wallpaper from before put back elsewhere; the slideshow waits meanwhile
+  (`DesktopWallpapers.cs`). Per screen for the slideshow: not done
+- [x] **Desktops per screen** (macOS's "displays have separate spaces", Plasma's option): each
+  screen switching on its own (off at first). HdeDesktops keeps a desktop shown per screen and
+  hidden windows per screen and desktop; switching acts on the screen of the window in front (else
+  the pointer's); closing a desktop closes it on every screen. Changing the setting, or a screen
+  coming or going while it's on, shows every window again
+- [x] Caps Lock and Num Lock shown in the key overlay (as the shell; raw input, no keyboard hook:
+  `LockKeys.cs`); Night light switched from quick settings (`NightLight.cs`: the CloudStore state,
+  `02 01` in its inner record while on, its time rewritten; right-click opens its settings)
+  - checked: unit tests (Night light against the state this PC's Windows wrote, off and on and
+    back; other shapes left alone; lock keys once per press; pictures; per screen before starting);
+    Night light's state read here. Not yet live: switching Night light (it changes the screen of
+    whoever is using the PC), the lock keys and desktops as the shell
 - Not planned: a global menu bar (Windows programs draw their own menus), activities (desktops and
   app sets cover them), phone integration (Windows' Phone Link does it)
 

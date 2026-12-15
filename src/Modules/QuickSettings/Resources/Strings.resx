@@ -22,6 +22,7 @@
   <data name="QsCharging" xml:space="preserve"><value>Battery {0}%, charging</value></data>
   <data name="QsBluetooth" xml:space="preserve"><value>Bluetooth</value></data>
   <data name="QsProject" xml:space="preserve"><value>Project</value></data>
+  <data name="QsToggleHint" xml:space="preserve"><value>Click to switch on or off. Right-click for its settings.</value></data>
   <data name="QsNightLight" xml:space="preserve"><value>Night light</value></data>
   <data name="QsEnergy" xml:space="preserve"><value>Energy saver</value></data>
   <data name="QsAccessibility" xml:space="preserve"><value>Accessibility</value></data>

@@ -206,6 +206,8 @@ the shell, HDE's own.
 | **App sets** | Arrange windows, then *Save the open windows as an app set*: each app's window, size, place, screen, desktop and whether it was maximized or minimized. Opening the set switches to its desktop, moves apps already open into place (or, if you prefer, always opens them again), starts the others and puts their windows in place as they appear. On another screen setup, windows go to the same screen in proportion, or to the main one. Remove apps from a set, rename it, or replace it with the windows open now. |
 | **Opening a set** | From a dock, the radial menu, Start or the Command Palette (*Open app set …*), or with keys of its own on HDE's *Shortcuts* page. *Save the open windows as an app set* is a command too. |
 | **PowerToys Workspaces** | Workspaces made in PowerToys are offered as actions too (*PowerToys: …*), and opened by PowerToys. |
+| **Reopening the last session** | *Reopen the apps open at sign-out when I sign in again* (off at first): the open apps are saved as you sign out or shut down, every desktop, and opened in their places about 15 seconds after HDE next starts. Saved only at sign-out and forgotten once reopened, so starting HDE again during a session opens nothing; apps already open by then are moved into place. |
+| **HDE's own desktops** (as the shell) | A **wallpaper** for each desktop (*Wallpaper…*), shown while it's the one in use, the usual one elsewhere (Windows' slideshow waits meanwhile; Windows' own setting is never changed). *Each screen switches desktops on its own*: switching changes only the screen in use. **Win+Tab** shows the desktops above the windows: click one to go there, drag a window's picture onto one to send it there, or add a new one. |
 | **Limits** | Windows run as administrator can't be moved to another desktop by HDE. An app set starts each app as it's started from Start (no saved files or tabs); apps that open their window much later than 30 seconds are left where they open. |
 
 They're kept in `%APPDATA%\HUMA\desktops.json`.
@@ -373,7 +375,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   FancyZones.cs              whether PowerToys FancyZones would take Win+arrows (settings' hint)
   Native/WindowFrames.cs     windows' visible frames, and putting a frame exactly somewhere
   OwnDesktops.cs             HDE's own desktops for the core and modules (the Shell module provides them)
-  Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures
+  Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures (Win+Tab: the desktops too)
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -484,6 +486,7 @@ src/Modules/Desktops/        the Desktops module: desktop names, apps on desktop
   DesktopsModule.cs          starting and stopping it, its settings page
   Services/AppDesktopRules.cs apps that always open on one desktop (a window hook only while there are rules)
   Services/AppSets.cs        sets of apps opened together in their places; PowerToys Workspaces as actions
+  Services/LastSession.cs    the apps open at sign-out, reopened at the next sign-in (if wanted)
   Services/OpenWindows.cs    the open windows: app, frame, state, screen
   Views/DesktopsPage.cs      its page in HDE's settings window
 src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, output, brightness, Wi-Fi, battery
@@ -491,6 +494,7 @@ src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, out
   Views/QuickSettingsPanel.cs the panel
   Services/Brightness.cs     screens' brightness (WMI)
   Services/WiFi.cs           Wi-Fi networks, connecting to saved ones (WLAN API)
+  Services/NightLight.cs     Night light on and off (the state Windows' Settings keeps)
 src/Modules/Shell/           the Shell module: loaded only when HDE is the shell (--shell), never beside Explorer
   ShellModule.cs             starting and stopping it
   Services/ShellDuties.cs    sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P/A/N/Tab and the desktops' keys
@@ -501,6 +505,9 @@ src/Modules/Shell/           the Shell module: loaded only when HDE is the shell
   Services/Drives.cs         without Explorer: AutoPlay for new drives, and ejecting them
   Services/WallpaperSlideshow.cs without Explorer: Windows' wallpaper slideshow, and Spotlight
   Services/WindowSnap.cs     without Explorer: Win+arrows (FancyZones takes them first if set to)
+  Services/DesktopWallpapers.cs HDE's desktops' own wallpapers, and switching per screen
+  Services/LockKeys.cs       Caps Lock and Num Lock shown when pressed (raw input, no hook)
+  Views/LanguageSwitcher.cs  the keyboard languages on Win+Space (Shift: back), as Explorer's switcher
   Services/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
                              them, ToastActivation.cs answers clicks, Views/NotificationViews.cs: pop-ups and the center)
   Views/BrightnessOverlay.cs without Explorer: the brightness keys' overlay

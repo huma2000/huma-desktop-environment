@@ -83,8 +83,20 @@ public sealed class DesktopPlans
     /// <summary>The names of HDE's own desktops, in order ("" or missing: "Desktop N").</summary>
     public List<string> HdeNames { get; set; } = new();
 
+    /// <summary>HDE's own desktops' pictures, in order ("" or missing: the usual wallpaper); v0.36.</summary>
+    public List<string> HdeWallpapers { get; set; } = new();
+
+    /// <summary>Each screen switches HDE's own desktops on its own (v0.36; off at first).</summary>
+    public bool HdePerScreen { get; set; }
+
     public List<AppDesktopRule> Rules { get; set; } = new();
     public List<AppSet> Sets { get; set; } = new();
+
+    /// <summary>The apps open at sign-out are opened again at the next sign-in (v0.36; off at first).</summary>
+    public bool ReopenLastSession { get; set; }
+
+    /// <summary>The apps open at the last sign-out, waiting for the next start of HDE; null once reopened.</summary>
+    public AppSet? LastSession { get; set; }
 
     public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "desktops.json");
 

@@ -20,12 +20,14 @@ public sealed class ShellModule : IHumaModule
     {
         ShellDuties.Start(context.Ui);
         MediaKeys.Start(); // acts only while there's no Explorer taskbar
+        LockKeys.Start(); // Caps Lock and Num Lock shown when pressed
     }
 
     public IEnumerable<SettingsPage> SettingsPages() => [];
 
     public void Stop()
     {
+        LockKeys.Stop();
         MediaKeys.Stop();
         ShellDuties.Stop();
     }

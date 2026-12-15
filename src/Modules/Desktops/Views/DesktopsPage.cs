@@ -70,7 +70,46 @@ internal sealed class DesktopsPage : ScrollViewer
             box.LostKeyboardFocus += (_, _) => Commit();
             box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Commit(); };
             row.Children.Add(box);
+            if (OwnDesktops.Running) AddWallpaper(row, index);
             _panel.Children.Add(row);
+        }
+        if (!OwnDesktops.Running) return;
+        // HDE's own desktops (as the shell): switching per screen.
+        var plans = DesktopPlans.Current;
+        var perScreen = new CheckBox { Content = Loc.Get("DesktopsPerScreen"), IsChecked = plans.HdePerScreen, Margin = new Thickness(0, 8, 0, 2) };
+        perScreen.Click += (_, _) =>
+        {
+            plans.HdePerScreen = perScreen.IsChecked == true;
+            DesktopPlans.Save();
+            Build();
+        };
+        _panel.Children.Add(perScreen);
+        _panel.Children.Add(Hint(Loc.Get("DesktopsPerScreenHint")));
+    }
+
+    /// <summary>A desktop's own picture (HDE's own desktops): chosen from a file, or taken off.</summary>
+    private void AddWallpaper(DockPanel row, int index)
+    {
+        var plans = DesktopPlans.Current;
+        var picture = index < plans.HdeWallpapers.Count ? plans.HdeWallpapers[index] : "";
+        void Store(string value)
+        {
+            while (plans.HdeWallpapers.Count <= index) plans.HdeWallpapers.Add("");
+            plans.HdeWallpapers[index] = value;
+            DesktopPlans.Save();
+            Build();
+        }
+        var choose = Button("DesktopsWallpaper", () =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Loc.Get("DesktopsWallpaperFilter") + "|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.jfif;*.webp", Title = Loc.Get("DesktopsWallpaper") };
+            if (dialog.ShowDialog(Window.GetWindow(this)) == true) Store(dialog.FileName);
+        });
+        choose.ToolTip = string.IsNullOrEmpty(picture) ? Loc.Get("DesktopsWallpaperNone") : picture;
+        row.Children.Add(choose);
+        if (!string.IsNullOrEmpty(picture))
+        {
+            row.Children.Add(new TextBlock { Text = System.IO.Path.GetFileName(picture), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 180 });
+            row.Children.Add(Button("DesktopsWallpaperClear", () => Store("")));
         }
     }
 
@@ -150,6 +189,15 @@ internal sealed class DesktopsPage : ScrollViewer
         save.HorizontalAlignment = HorizontalAlignment.Left;
         save.Margin = new Thickness(0, 4, 0, 8);
         _panel.Children.Add(save);
+        var reopen = new CheckBox { Content = Loc.Get("DesktopsReopen"), IsChecked = plans.ReopenLastSession, Margin = new Thickness(0, 2, 0, 2) };
+        reopen.Click += (_, _) =>
+        {
+            plans.ReopenLastSession = reopen.IsChecked == true;
+            if (!plans.ReopenLastSession) plans.LastSession = null;
+            DesktopPlans.Save();
+        };
+        _panel.Children.Add(reopen);
+        _panel.Children.Add(Hint(Loc.Get("DesktopsReopenHint")));
         var screens = OpenWindows.Screens().Select(s => s.Device).ToList();
         foreach (var set in plans.Sets.ToList())
         {

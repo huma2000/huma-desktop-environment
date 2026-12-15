@@ -32,6 +32,7 @@ internal static class ShellDuties
             WindowsNotifications.Start(ui); // Windows still keeps them; showing them was Explorer's
             TaskSwitcher.Start(ui); // Alt+Tab with live pictures (Windows' own falls back to the old one)
             HdeDesktops.Start(); // Windows' virtual desktops are Explorer's
+            DesktopWallpapers.Start(); // their pictures, and switching per screen if set
             Drives.Start(ui); // AutoPlay is Explorer's
             WallpaperSlideshow.Start(); // so is changing the wallpaper
             BrightnessOverlay.Start(); // and the brightness keys' overlay
@@ -39,16 +40,23 @@ internal static class ShellDuties
             HumaActions.Register(ShellPanels.PinCommand, () => Loc.Get("ShellDesktopPin"), () => KeyOverlay.ShowPinned(HdeDesktops.TogglePin(NativeMethods.GetForegroundWindow())));
             HumaActions.Register(ShellPanels.NotificationsCommand, () => Loc.Get("HumaNoteCenter"), NotificationCenter.Toggle);
         }
+        HumaActions.Register(LanguageCommand, () => Loc.Get("ShellLanguageNext"), LanguageSwitcher.Next);
         Greet();
         TakeKeys();
     }
+
+    /// <summary>The next keyboard language for the window in front (for a dock button, the radial menu, a shortcut).</summary>
+    public const string LanguageCommand = "huma.language.next";
 
     public static void Stop()
     {
         HumaActions.Unregister(ShellPanels.PinCommand);
         HumaActions.Unregister(ShellPanels.NotificationsCommand);
+        HumaActions.Unregister(LanguageCommand);
+        LanguageSwitcher.CloseNow();
         WindowsNotifications.Stop();
         TaskSwitcher.Stop();
+        DesktopWallpapers.Stop(); // the wallpaper from before put back
         HdeDesktops.Stop(); // every hidden window shown again
         Drives.Stop();
         WallpaperSlideshow.Stop();
@@ -128,6 +136,9 @@ internal static class ShellDuties
         Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
         Key("Win+A", () => HumaActions.RunCommand(ShellPanels.QuickSettingsCommand), 0x5341); // the QuickSettings module's, if on
         Key("Win+Tab", TaskSwitcher.Overview, 0x5354);
+        // The input language switcher: Explorer's (to Windows' own input switcher if it still takes the keys first).
+        Key("Win+Space", () => LanguageSwitcher.Step(1), 0x5320);
+        Key("Win+Shift+Space", () => LanguageSwitcher.Step(-1), 0x5321);
         if (_desktops)
         {
             void Desktops(string keys, Action change, int id) => Key(keys, () =>

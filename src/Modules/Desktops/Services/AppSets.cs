@@ -136,8 +136,11 @@ public static class AppSets
 
     public static Task Open(Guid id) => Find(id) is { } set ? Open(set) : Task.CompletedTask;
 
-    /// <summary>Opens a set: to its desktop first, then each app opened (or found open) and put in place.</summary>
-    public static async Task Open(AppSet set)
+    /// <summary>
+    /// Opens a set: to its desktop first (unless <paramref name="goHome"/> is false: the last
+    /// session, reopened where the user is), then each app opened (or found open) and put in place.
+    /// </summary>
+    public static async Task Open(AppSet set, bool goHome = true)
     {
         if (set.Apps.Count == 0 || !Opening.Add(set.Id)) return;
         try
@@ -146,7 +149,7 @@ public static class AppSets
             // Where most of its windows go: switched there first, so new windows open there.
             var home = set.Apps.Select(a => DesktopPlans.Resolve(desktops, a.DesktopId, a.DesktopName)).Where(i => i >= 0)
                 .GroupBy(i => i).OrderByDescending(g => g.Count()).Select(g => (int?)g.Key).FirstOrDefault();
-            if (home is { } h && h != VirtualDesktopControl.CurrentIndex(desktops)) await VirtualDesktopControl.SwitchTo(h);
+            if (goHome && home is { } h && h != VirtualDesktopControl.CurrentIndex(desktops)) await VirtualDesktopControl.SwitchTo(h);
 
             // Which app each window is only matters for reusing them; otherwise their handles do.
             List<OpenWindow> before = set.UseOpenWindows ? OpenWindows.All() : [];

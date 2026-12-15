@@ -45,6 +45,7 @@ public static class WallpaperSlideshow
 
     private static void Tick()
     {
+        if (DesktopWallpapers.ShowingOwn) return; // a desktop's own picture is shown: the slideshow waits
         try
         {
             using var wallpapers = Registry.CurrentUser.OpenSubKey(WallpapersKey);

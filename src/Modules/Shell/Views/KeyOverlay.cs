@@ -43,6 +43,16 @@ public sealed class KeyOverlay : Window
         Get().Show(pinned ? "\uE718" : "\uE77A", text, null, null, text);
     }
 
+    /// <summary>The keyboard language switched to (by the command, without the switcher's list).</summary>
+    public static void ShowLanguage(string name) => Get().Show("\uE8D3", name, null, null, name);
+
+    /// <summary>Caps Lock or Num Lock pressed: now on or off.</summary>
+    public static void ShowLockKey(bool caps, bool on)
+    {
+        var text = Loc.Get(caps ? (on ? "ShellOsdCapsOn" : "ShellOsdCapsOff") : (on ? "ShellOsdNumOn" : "ShellOsdNumOff"));
+        Get().Show(caps ? "\uE84B" : "\uE75F", text, null, null, text);
+    }
+
     /// <summary>The screen's brightness changed (its keys, without Explorer).</summary>
     public static void ShowBrightness(int percent) =>
         Get().Show("\uE706", percent.ToString(Loc.Culture), null, percent, Loc.Format("ShellOsdBrightness", percent));

@@ -15,6 +15,12 @@
   <data name="ShellDesktopPin" xml:space="preserve"><value>Show the window on every desktop (or not)</value></data>
   <data name="ShellOsdPinned" xml:space="preserve"><value>On every desktop</value></data>
   <data name="ShellOsdUnpinned" xml:space="preserve"><value>On this desktop only</value></data>
+  <data name="ShellLanguageTitle" xml:space="preserve"><value>Keyboard language</value></data>
+  <data name="ShellLanguageNext" xml:space="preserve"><value>Next keyboard language</value></data>
+  <data name="ShellOsdCapsOn" xml:space="preserve"><value>Caps Lock on</value></data>
+  <data name="ShellOsdCapsOff" xml:space="preserve"><value>Caps Lock off</value></data>
+  <data name="ShellOsdNumOn" xml:space="preserve"><value>Num Lock on</value></data>
+  <data name="ShellOsdNumOff" xml:space="preserve"><value>Num Lock off</value></data>
   <data name="ShellOsdBrightness" xml:space="preserve"><value>Brightness {0}%</value></data>
   <data name="ShellDriveConnected" xml:space="preserve"><value>{0} connected</value></data>
   <data name="ShellDriveOpen" xml:space="preserve"><value>Open folder</value></data>

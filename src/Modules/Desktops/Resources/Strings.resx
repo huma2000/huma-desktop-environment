@@ -11,6 +11,12 @@
   <data name="DesktopsHintWindows" xml:space="preserve"><value>Windows' desktops. Name them as you like: Home, Work… The names show in Windows' Task view too.</value></data>
   <data name="DesktopsHintCant" xml:space="preserve"><value>Windows' desktops. This version of Windows doesn't let HDE name them: name them in Task view (Win+Tab).</value></data>
   <data name="DesktopsDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="DesktopsWallpaper" xml:space="preserve"><value>Wallpaper…</value></data>
+  <data name="DesktopsWallpaperFilter" xml:space="preserve"><value>Pictures</value></data>
+  <data name="DesktopsWallpaperNone" xml:space="preserve"><value>The usual wallpaper. Choose a picture for this desktop only.</value></data>
+  <data name="DesktopsWallpaperClear" xml:space="preserve"><value>Usual wallpaper</value></data>
+  <data name="DesktopsPerScreen" xml:space="preserve"><value>Each screen switches desktops on its own</value></data>
+  <data name="DesktopsPerScreenHint" xml:space="preserve"><value>Switching changes only the screen you're using (the window in front's, else the pointer's), and each window belongs to the screen it's on. Changing this, or connecting a screen while it's on, shows every window again on one desktop.</value></data>
   <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps that open on a desktop</value></data>
   <data name="DesktopsRulesHint" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens, without taking you there.</value></data>
   <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens. This version of Windows only lets HDE take it there with you, so you'll be switched to that desktop.</value></data>
@@ -33,6 +39,8 @@
   <data name="DesktopsAppSetScreenGone" xml:space="preserve"><value>a screen not connected</value></data>
   <data name="DesktopsAppSetMaximized" xml:space="preserve"><value>maximized</value></data>
   <data name="DesktopsAppSetMinimized" xml:space="preserve"><value>minimized</value></data>
+  <data name="DesktopsReopen" xml:space="preserve"><value>Reopen the apps open at sign-out when I sign in again</value></data>
+  <data name="DesktopsReopenHint" xml:space="preserve"><value>Saved as you sign out or shut down, on every desktop, and opened in their places about 15 seconds after HDE starts (with Windows, or as the shell). Each app starts as it does from Start: no saved files or tabs. Apps already open by then are moved into place.</value></data>
   <data name="DesktopsPowerToysHeading" xml:space="preserve"><value>PowerToys Workspaces</value></data>
   <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Made in PowerToys. They're offered as actions for docks, the radial menu and Start ("PowerToys: …"), opened by PowerToys.</value></data>
   <data name="DesktopsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>
