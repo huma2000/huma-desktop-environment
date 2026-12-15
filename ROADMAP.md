@@ -1137,14 +1137,29 @@ Most missed first; most work only when HDE is the shell.
 HDE compared with KDE Plasma 6, GNOME 47, macOS 15, Cinnamon and Windows 11's own shell: what they
 have that HDE lacks, most important first. Some only matter as the shell, where Explorer no longer
 gives them (those are marked; each needs checking on the test account first).
-- [ ] **Screen corners and edges**: an action when the pointer is pushed into a corner or held at
+- [x] **Screen corners and edges**: an action when the pointer is pushed into a corner or held at
   an edge (GNOME's Activities corner, macOS hot corners, Plasma's screen edges). Any HDE action:
-  overview, show desktop, Start, quick settings, a radial menu, an app set. Uses the radial
-  module's mouse hook or a small one of its own; off at first
-- [ ] **More window placing**: quarters and thirds by keys, dragging a window to an edge or corner
+  overview, show desktop, Start, quick settings, a radial menu, an app set. In the Gestures module,
+  off at first: no hook, the pointer polled every 100 ms only while a spot has an action
+  (`ScreenSpots.cs`); corners after 150 ms (or at once), edges after 600 ms; only edges with no
+  screen beyond; once per visit; never with a button held; not over full-screen programs unless set
+  - checked: unit tests (which spot, open edges, the screen's scale, delays); live: a corner ran
+    its action once per visit, an edge not too soon and then once
+- [x] **More window placing**: quarters and thirds by keys, dragging a window to an edge or corner
   to snap it (as the shell this goes with Explorer, to check), and a layout picker on the maximize
   button or a key (Windows 11's snap layouts, Plasma's tiling, macOS 15's tiling). FancyZones'
-  zones stay used when it takes the keys
+  zones stay used when it takes the keys. The Placing module: Ctrl+Win+Alt keys (halves cycling
+  to two thirds and a third, quarters, thirds, center, maximize, back), each in HDE's shortcuts so
+  PowerToys' and others' clashes show; dragging to an edge through WinEvents (no hook) with an
+  outline, on when Windows' own snapping is off or absent and FancyZones isn't running; a layout
+  picker on resting over a maximize button (found by WM_NCHITTEST, on when Windows' own flyout
+  isn't) or by Ctrl+Win+Alt+Z (`Placements.cs`, `WindowPlacer.cs`, `DragSnap.cs`, `MaximizeHover.cs`)
+  - checked: unit tests (every place, cycling, drag zones, keys unique and parsed, settings); live
+    with test windows in a process of their own: every key placed the window right, the picker
+    opened by its key and closed by Esc, resting on the maximize button opened it and a part
+    placed the window, a fixed-size window dragged to an edge showed the outline and snapped; the
+    virtual desktop, Narrator and colour filters were untouched (Ctrl+Win+Enter and Ctrl+Win+C,
+    Windows' own, are left alone)
 - [x] **Window rules**: beyond "this app opens on that desktop", a new window of an app put on a
   screen, at a size and place, maximized, on top, or on every desktop (Plasma's window rules). The
   Desktops module's rules, widened (`WindowRules.cs`, `WindowRule` in desktops.json; the rules of

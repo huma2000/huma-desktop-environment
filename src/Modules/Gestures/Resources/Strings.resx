@@ -58,4 +58,19 @@
   <data name="GesturesAdd" xml:space="preserve"><value>Add a sign…</value></data>
   <data name="GesturesReset" xml:space="preserve"><value>Usual signs</value></data>
   <data name="GesturesResetAsk" xml:space="preserve"><value>Put back the usual signs? The signs you added or changed go.</value></data>
+  <data name="GesturesSpotsHeading" xml:space="preserve"><value>Screen corners and edges</value></data>
+  <data name="GesturesSpotsHint" xml:space="preserve"><value>Push the pointer into a corner, or hold it at an edge, to run an action: the overview, show desktop, Start, quick settings, a radial menu, an app set… Only where the pointer stops (no screen beyond), and not while dragging.</value></data>
+  <data name="GesturesSpotTopLeft" xml:space="preserve"><value>Top-left corner</value></data>
+  <data name="GesturesSpotTopRight" xml:space="preserve"><value>Top-right corner</value></data>
+  <data name="GesturesSpotBottomLeft" xml:space="preserve"><value>Bottom-left corner</value></data>
+  <data name="GesturesSpotBottomRight" xml:space="preserve"><value>Bottom-right corner</value></data>
+  <data name="GesturesSpotTop" xml:space="preserve"><value>Top edge</value></data>
+  <data name="GesturesSpotBottom" xml:space="preserve"><value>Bottom edge</value></data>
+  <data name="GesturesSpotLeft" xml:space="preserve"><value>Left edge</value></data>
+  <data name="GesturesSpotRight" xml:space="preserve"><value>Right edge</value></data>
+  <data name="GesturesCornerDelay" xml:space="preserve"><value>A corner counts after</value></data>
+  <data name="GesturesEdgeDelay" xml:space="preserve"><value>An edge counts after</value></data>
+  <data name="GesturesAtOnce" xml:space="preserve"><value>At once</value></data>
+  <data name="GesturesMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GesturesSpotsFullScreen" xml:space="preserve"><value>Also over a full-screen program (a game, a video)</value></data>
 </root>

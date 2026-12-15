@@ -222,9 +222,22 @@ none of this is loaded, no hook and no touchpad reading).
 |---|---|
 | **Touchpad gestures** | Swipes up, down, left and right and taps with **three or four fingers** on a precision touchpad, each set to an action. As Windows has them at first: up for the overview, down to show the desktop, three fingers sideways for the window used before, four for the desktop beside, a three-finger tap for search, four for the notifications. Beside Explorer, Windows does them itself, so HDE answers them only as the shell at first (*Always* is there too: set Windows' own to *Nothing* then). The touchpad's contacts are read as Windows reports them to programs; nothing is kept from Windows. |
 | **Mouse gestures** | Off at first. Hold the keys (**Ctrl+Alt** at first, or the right or middle button) and draw a sign with the mouse: straight strokes up, down, left or right, up to six ("↓→": down, then right). Letting go runs what the sign does; a click or another key on the way calls it off, so Ctrl+Alt+click and the like work as always. The sign and what it will do are drawn on the screen while you make it. A few signs come ready (↑ maximize, ↓ minimize, ← back, → forward, ↑↓ the overview, ↓↑ the desktop, →← the window before, ↓→ and ↓← the desktops beside); *Add a sign…* records a new one: draw it in the box, then choose its action. |
+| **Screen corners and edges** | Off at first. Give any of the four corners or the four edges an action: push the pointer into a corner (it runs after a moment, 150 ms at first, or at once) or hold it at an edge (600 ms at first). Only corners and edges with no other screen beyond them count; the ends of an edge belong to its corners. It runs once each time the pointer gets there, not while a mouse button is held (dragging is left alone), and not over a full-screen program unless you tick *Also over full-screen programs*. |
 | **Actions** | Any action: open an item, run a program, press keys, or any module's command. The module adds its own: the overview, show the desktop, next and previous desktop, the window used before, minimize, and maximize or restore. Beside Explorer they use Windows' own; as the shell, HDE's. |
 
 They're kept in `%APPDATA%\HUMA\Gestures\gestures.json`.
+
+## Window placing
+
+Settings → *Window placing*, the Placing module's page (Settings → HDE → Modules turns it off).
+
+| Feature | How to use it |
+|---|---|
+| **Keys** | **Ctrl+Win+Alt** and: the arrows for the halves (left and right again go on to two thirds, then a third), **U I J K** for the quarters, **D F G** for the thirds, **E T** for two thirds on the left or right, **X** to center the window at its size, **M** to maximize or restore, **Backspace** to put it back where it was before HDE placed it, and **Z** for the layout picker. Every key can be changed or cleared in HDE's settings → *Shortcuts*. They act on the window in front, on its own screen's work area. |
+| **Dragging to an edge** | Drag a window's title bar to the left or right edge for a half (near the ends: a quarter), or to the top to maximize it (near the ends: a quarter); an outline shows where it will go. Dragging a window HDE placed away from its place gives it back its earlier size. *Automatic* at first: on only when Windows' own snapping isn't (as the shell, or with *Snap windows* off) and FancyZones isn't running, or *Always*, or *Off*. |
+| **Layout picker** | Rest the pointer on a window's maximize button for a moment for eight layouts (halves, thirds, quarters, two thirds and a third, …); click a part to put the window there. Also by a key (Ctrl+Win+Alt+Z): Esc closes it. *Automatic* at first: on only when Windows doesn't show its own snap layouts there. |
+
+They're kept in `%APPDATA%\HUMA\Placing\placing.json`.
 
 ## Answers in search
 
@@ -537,7 +550,19 @@ src/Modules/Gestures/        the Gestures module: touchpad and mouse gestures
   Services/GestureCommands.cs the overview, show desktop, desktops, the window before, minimize, maximize
   Views/GestureTrail.cs      the sign drawn on the screen while it's made
   Views/SignDialog.cs        drawing a new sign to record it
+  Services/ScreenSpots.cs    the pointer in a screen's corner or at its edge (no hook: polled)
   Views/GesturesPage.cs      its page in HDE's settings window
+src/Modules/Placing/         the Placing module: placing windows by keys, by dragging, from a layout picker
+  PlacingModule.cs           its commands and keys, when dragging and the picker are on, its settings page
+  Models/PlacingSettings.cs  the keys, when dragging and the picker are used (placing.json)
+  Services/Placements.cs     halves, thirds, quarters and the drag zones, as rectangles (no interface)
+  Services/Screens.cs        the screens, their work areas, open edges and scale
+  Services/WindowPlacer.cs   placing the window in front, cycling, putting it back
+  Services/DragSnap.cs       a window dragged to an edge (WinEvents, no hook)
+  Services/MaximizeHover.cs  the pointer resting on a maximize button
+  Views/LayoutPicker.cs      the eight layouts to choose from
+  Views/SnapPreview.cs       the outline of where a dragged window will go
+  Views/PlacingPage.cs       its page in HDE's settings window
 src/Modules/Shell/           the Shell module: loaded only when HDE is the shell (--shell), never beside Explorer
   ShellModule.cs             starting and stopping it
   Services/ShellDuties.cs    sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P/A/N/Tab and the desktops' keys
@@ -575,7 +600,8 @@ tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items,
 tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
 tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
 tests/Modules/Groups.Tests/ unit tests of window groups: tabs, rules, covering a window, restoring, settings
-tests/Modules/Gestures.Tests/ unit tests of gestures: signs' strokes, touchpad swipes and taps, settings
+tests/Modules/Gestures.Tests/ unit tests of gestures: signs' strokes, touchpad swipes and taps, corners and edges, settings
+tests/Modules/Placing.Tests/ unit tests of window placing: places, cycling, drag zones, keys, settings
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)

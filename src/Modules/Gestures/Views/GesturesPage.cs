@@ -49,6 +49,62 @@ internal sealed class GesturesPage : ScrollViewer
         _panel.Children.Clear();
         AddTouchpad();
         AddMouse();
+        AddSpots();
+    }
+
+    // ------------------------------------------------------------ the screens' corners and edges
+
+    private void AddSpots()
+    {
+        _panel.Children.Add(Heading("GesturesSpotsHeading"));
+        _panel.Children.Add(Hint(Loc.Get("GesturesSpotsHint")));
+        foreach (var binding in Settings.Spots)
+        {
+            var b = binding;
+            var line = new DockPanel { Style = (Style)FindResource("Row") };
+            line.Children.Add(new TextBlock { Text = Loc.Get("GesturesSpot" + b.Spot), Style = (Style)FindResource("Label") });
+            line.Children.Add(new TextBlock { Text = Describe(b.Action), VerticalAlignment = VerticalAlignment.Center, MinWidth = 220 });
+            line.Children.Add(Button("GesturesChange", () =>
+            {
+                if (ActionEditor.Edit(b.Action) is not { } action) return;
+                b.Action = action;
+                Save();
+            }));
+            line.Children.Add(Button("GesturesClear", () =>
+            {
+                b.Action = null;
+                Save();
+            }));
+            line.Children.Add(new FrameworkElement());
+            _panel.Children.Add(line);
+        }
+        _panel.Children.Add(Delay("GesturesCornerDelay", Settings.CornerDelayMs, [0, 150, 300, 500, 1000], v => Settings.CornerDelayMs = v));
+        _panel.Children.Add(Delay("GesturesEdgeDelay", Settings.EdgeDelayMs, [300, 600, 1000, 1500, 2000], v => Settings.EdgeDelayMs = v));
+        var full = new CheckBox { Content = Loc.Get("GesturesSpotsFullScreen"), IsChecked = Settings.SpotsInFullScreen, Margin = new Thickness(0, 6, 0, 4) };
+        full.Click += (_, _) =>
+        {
+            Settings.SpotsInFullScreen = full.IsChecked == true;
+            Save();
+        };
+        _panel.Children.Add(full);
+    }
+
+    private DockPanel Delay(string labelKey, int now, int[] choices, Action<int> set)
+    {
+        var row = new DockPanel { Style = (Style)FindResource("Row") };
+        row.Children.Add(new TextBlock { Text = Loc.Get(labelKey), Style = (Style)FindResource("Label") });
+        var box = new ComboBox { MinWidth = 160, HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var ms in choices.Append(now).Distinct().Order())
+            box.Items.Add(new ComboBoxItem { Content = ms == 0 ? Loc.Get("GesturesAtOnce") : Loc.Format("GesturesMs", ms), Tag = ms, IsSelected = ms == now });
+        System.Windows.Automation.AutomationProperties.SetName(box, Loc.Get(labelKey));
+        box.SelectionChanged += (_, _) =>
+        {
+            if (box.SelectedItem is not ComboBoxItem { Tag: int ms }) return;
+            set(ms);
+            Save();
+        };
+        row.Children.Add(box);
+        return row;
     }
 
     private static string Describe(HumaAction? action) => action is null ? Loc.Get("GesturesNothing") : HumaActions.Describe(action);

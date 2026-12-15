@@ -225,3 +225,54 @@ public sealed class GestureStoreTests : IDisposable
         Assert.Null(controller.ActionFor((string?)null));
     }
 }
+
+public class ScreenSpotsTests
+{
+    private static readonly (int, int, int, int) Screen = (0, 0, 1920, 1080);
+    private static readonly (bool, bool, bool, bool) Open = (true, true, true, true);
+
+    [Theory]
+    [InlineData(0, 0, ScreenSpot.TopLeft)]
+    [InlineData(1919, 0, ScreenSpot.TopRight)]
+    [InlineData(1, 1079, ScreenSpot.BottomLeft)]
+    [InlineData(1919, 1079, ScreenSpot.BottomRight)]
+    [InlineData(900, 0, ScreenSpot.Top)]
+    [InlineData(900, 1079, ScreenSpot.Bottom)]
+    [InlineData(0, 500, ScreenSpot.Left)]
+    [InlineData(1919, 500, ScreenSpot.Right)]
+    public void Corners_and_edges(int x, int y, ScreenSpot spot) => Assert.Equal(spot, ScreenSpots.At(x, y, Screen, Open));
+
+    [Fact]
+    public void Near_a_corner_is_neither_and_inside_is_nothing()
+    {
+        Assert.Null(ScreenSpots.At(20, 0, Screen, Open)); // on the top edge, too near the corner to be the edge
+        Assert.Null(ScreenSpots.At(500, 500, Screen, Open));
+    }
+
+    [Fact]
+    public void Only_where_the_pointer_stops()
+    {
+        var screenToTheRight = (true, true, false, true);
+        Assert.Null(ScreenSpots.At(1919, 500, Screen, screenToTheRight));
+        Assert.Equal(ScreenSpot.Top, ScreenSpots.At(1900 - 100, 0, Screen, screenToTheRight));
+        Assert.Null(ScreenSpots.At(1919, 0, Screen, screenToTheRight)); // no top-right corner there
+    }
+
+    [Fact]
+    public void Corners_wait_less_than_edges()
+    {
+        var settings = new GestureSettings().Normalize();
+        Assert.True(ScreenSpots.Due(ScreenSpot.TopLeft, 0, 150, settings));
+        Assert.False(ScreenSpots.Due(ScreenSpot.Top, 0, 150, settings));
+        Assert.True(ScreenSpots.Due(ScreenSpot.Top, 0, 600, settings));
+    }
+
+    [Fact]
+    public void Every_corner_and_edge_once_doing_nothing_at_first()
+    {
+        var settings = new GestureSettings { Spots = { new SpotBinding { Spot = ScreenSpot.Top }, new SpotBinding { Spot = ScreenSpot.Top } } }.Normalize();
+        Assert.Equal(8, settings.Spots.Count);
+        Assert.All(settings.Spots, b => Assert.Null(b.Action));
+        Assert.Equal(Enum.GetValues<ScreenSpot>(), settings.Spots.Select(b => b.Spot));
+    }
+}

@@ -16,6 +16,7 @@ internal sealed class GestureController : MouseGestureHook.IListener, IDisposabl
     private TouchpadReader? _touchpad;
     private MouseGestureHook? _mouse;
     private GestureTrail? _trail;
+    private ScreenSpots? _spots;
 
     public GestureController(GestureStore store, Dispatcher ui)
     {
@@ -44,6 +45,14 @@ internal sealed class GestureController : MouseGestureHook.IListener, IDisposabl
             _touchpad = null;
         }
         else _touchpad ??= new TouchpadReader(OnTouchpad);
+
+        // Corners and edges: watched only while one of them does something.
+        if (Settings.Spots.Any(b => b.Action is not null)) _spots ??= new ScreenSpots(() => Settings, Run);
+        else
+        {
+            _spots?.Dispose();
+            _spots = null;
+        }
 
         var mouseOn = Settings.MouseOn && Settings.MouseGestures.Count > 0;
         if (mouseOn && _mouse is null)
@@ -122,6 +131,8 @@ internal sealed class GestureController : MouseGestureHook.IListener, IDisposabl
 
     public void Dispose()
     {
+        _spots?.Dispose();
+        _spots = null;
         _touchpad?.Dispose();
         _touchpad = null;
         _mouse?.Dispose();

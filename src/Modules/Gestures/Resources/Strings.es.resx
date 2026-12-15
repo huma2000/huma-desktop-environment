@@ -58,4 +58,19 @@
   <data name="GesturesAdd" xml:space="preserve"><value>Añadir un signo…</value></data>
   <data name="GesturesReset" xml:space="preserve"><value>Signos habituales</value></data>
   <data name="GesturesResetAsk" xml:space="preserve"><value>¿Volver a los signos habituales? Se quitan los que hayas añadido o cambiado.</value></data>
+  <data name="GesturesSpotsHeading" xml:space="preserve"><value>Esquinas y bordes de la pantalla</value></data>
+  <data name="GesturesSpotsHint" xml:space="preserve"><value>Lleva el puntero a una esquina, o déjalo en un borde, para hacer una acción: la vista general, mostrar el escritorio, Inicio, la configuración rápida, un menú radial, un grupo de apps… Solo donde el puntero se detiene (sin pantalla más allá) y no mientras se arrastra.</value></data>
+  <data name="GesturesSpotTopLeft" xml:space="preserve"><value>Esquina superior izquierda</value></data>
+  <data name="GesturesSpotTopRight" xml:space="preserve"><value>Esquina superior derecha</value></data>
+  <data name="GesturesSpotBottomLeft" xml:space="preserve"><value>Esquina inferior izquierda</value></data>
+  <data name="GesturesSpotBottomRight" xml:space="preserve"><value>Esquina inferior derecha</value></data>
+  <data name="GesturesSpotTop" xml:space="preserve"><value>Borde superior</value></data>
+  <data name="GesturesSpotBottom" xml:space="preserve"><value>Borde inferior</value></data>
+  <data name="GesturesSpotLeft" xml:space="preserve"><value>Borde izquierdo</value></data>
+  <data name="GesturesSpotRight" xml:space="preserve"><value>Borde derecho</value></data>
+  <data name="GesturesCornerDelay" xml:space="preserve"><value>Una esquina cuenta tras</value></data>
+  <data name="GesturesEdgeDelay" xml:space="preserve"><value>Un borde cuenta tras</value></data>
+  <data name="GesturesAtOnce" xml:space="preserve"><value>Al instante</value></data>
+  <data name="GesturesMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="GesturesSpotsFullScreen" xml:space="preserve"><value>También sobre un programa a pantalla completa (un juego, un vídeo)</value></data>
 </root>

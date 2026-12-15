@@ -34,6 +34,8 @@
     <InternalsVisibleTo Include="QuickSettings.Tests" />
     <InternalsVisibleTo Include="Gestures" />
     <InternalsVisibleTo Include="Gestures.Tests" />
+    <InternalsVisibleTo Include="Placing" />
+    <InternalsVisibleTo Include="Placing.Tests" />
     <InternalsVisibleTo Include="Shell" />
     <InternalsVisibleTo Include="Shell.Tests" />
   </ItemGroup>

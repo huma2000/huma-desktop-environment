@@ -24,6 +24,16 @@ public enum MouseTrigger
     Middle,
 }
 
+/// <summary>A corner or an edge of a screen.</summary>
+public enum ScreenSpot { TopLeft, TopRight, BottomLeft, BottomRight, Top, Bottom, Left, Right }
+
+/// <summary>What pushing the pointer into a corner, or holding it at an edge, does (no action: nothing).</summary>
+public sealed class SpotBinding
+{
+    public ScreenSpot Spot { get; set; }
+    public HumaAction? Action { get; set; }
+}
+
 /// <summary>A touchpad gesture and what it does (no action: nothing).</summary>
 public sealed class TouchpadBinding
 {
@@ -55,12 +65,29 @@ public sealed class GestureSettings
     public bool ShowTrail { get; set; } = true;
     public List<MouseBinding> MouseGestures { get; set; } = new();
 
+    /// <summary>The screens' corners and edges, each once (none does anything at first).</summary>
+    public List<SpotBinding> Spots { get; set; } = new();
+    /// <summary>How long the pointer stays in a corner before it counts (a quick pass doesn't).</summary>
+    public int CornerDelayMs { get; set; } = 150;
+    /// <summary>How long the pointer is held at an edge before it counts.</summary>
+    public int EdgeDelayMs { get; set; } = 600;
+    /// <summary>Corners and edges work over a full-screen program too (a game, a video).</summary>
+    public bool SpotsInFullScreen { get; set; }
+
     /// <summary>Fills what an older or a damaged file left out; the first time, the usual gestures.</summary>
     public GestureSettings Normalize()
     {
         TouchpadGestures ??= new();
         MouseGestures ??= new();
         MouseKeys ??= "";
+        Spots ??= new();
+        Spots.RemoveAll(b => b is null || !Enum.IsDefined(b.Spot));
+        foreach (var spot in Enum.GetValues<ScreenSpot>())
+            if (Spots.Count(b => b.Spot == spot) is var n && n == 0) Spots.Add(new SpotBinding { Spot = spot });
+            else if (n > 1) Spots.RemoveAll(b => b.Spot == spot && b != Spots.First(f => f.Spot == spot));
+        Spots.Sort((a, b) => a.Spot - b.Spot);
+        CornerDelayMs = Math.Clamp(CornerDelayMs, 0, 3000);
+        EdgeDelayMs = Math.Clamp(EdgeDelayMs, 100, 5000);
         TouchpadGestures.RemoveAll(b => b is null || b.Fingers is not (3 or 4));
         MouseGestures.RemoveAll(b => b is null || !StrokesValid(b.Strokes));
         foreach (var fingers in new[] { 3, 4 })

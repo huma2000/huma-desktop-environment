@@ -705,7 +705,8 @@ HOST = [
     ("HumaModuleDesktops", "Desktops and app sets: desktop names, window rules, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez"),
     ("HumaModuleQuickSettings", "Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)", "Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)"),
     ("HumaModuleShell", "HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell", "HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell"),
-    ("HumaModuleGestures", "Gestures: three- and four-finger touchpad swipes (as the shell) and signs drawn with the mouse", "Gestos: deslizamientos de tres y cuatro dedos en el panel táctil (como shell) y signos dibujados con el ratón"),
+    ("HumaModuleGestures", "Gestures: three- and four-finger touchpad swipes (as the shell), signs drawn with the mouse, screen corners and edges", "Gestos: deslizamientos de tres y cuatro dedos en el panel táctil (como shell), signos dibujados con el ratón, esquinas y bordes de la pantalla"),
+    ("HumaModulePlacing", "Window placing: halves, thirds and quarters by keys, snapping by dragging to the edges, layouts on the maximize button", "Colocar ventanas: mitades, tercios y cuartos con teclas, ajustar arrastrando a los bordes, distribuciones en el botón de maximizar"),
     ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),
     ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
@@ -1676,6 +1677,58 @@ GESTURES = [
     ("GesturesAdd", "Add a sign…", "Añadir un signo…"),
     ("GesturesReset", "Usual signs", "Signos habituales"),
     ("GesturesResetAsk", "Put back the usual signs? The signs you added or changed go.", "¿Volver a los signos habituales? Se quitan los que hayas añadido o cambiado."),
+    ("GesturesSpotsHeading", "Screen corners and edges", "Esquinas y bordes de la pantalla"),
+    ("GesturesSpotsHint", "Push the pointer into a corner, or hold it at an edge, to run an action: the overview, show desktop, Start, quick settings, a radial menu, an app set… Only where the pointer stops (no screen beyond), and not while dragging.", "Lleva el puntero a una esquina, o déjalo en un borde, para hacer una acción: la vista general, mostrar el escritorio, Inicio, la configuración rápida, un menú radial, un grupo de apps… Solo donde el puntero se detiene (sin pantalla más allá) y no mientras se arrastra."),
+    ("GesturesSpotTopLeft", "Top-left corner", "Esquina superior izquierda"),
+    ("GesturesSpotTopRight", "Top-right corner", "Esquina superior derecha"),
+    ("GesturesSpotBottomLeft", "Bottom-left corner", "Esquina inferior izquierda"),
+    ("GesturesSpotBottomRight", "Bottom-right corner", "Esquina inferior derecha"),
+    ("GesturesSpotTop", "Top edge", "Borde superior"),
+    ("GesturesSpotBottom", "Bottom edge", "Borde inferior"),
+    ("GesturesSpotLeft", "Left edge", "Borde izquierdo"),
+    ("GesturesSpotRight", "Right edge", "Borde derecho"),
+    ("GesturesCornerDelay", "A corner counts after", "Una esquina cuenta tras"),
+    ("GesturesEdgeDelay", "An edge counts after", "Un borde cuenta tras"),
+    ("GesturesAtOnce", "At once", "Al instante"),
+    ("GesturesMs", "{0} ms", "{0} ms"),
+    ("GesturesSpotsFullScreen", "Also over a full-screen program (a game, a video)", "También sobre un programa a pantalla completa (un juego, un vídeo)"),
+]
+
+
+PLACING = [
+    ("PlacingPageTitle", "Window placing", "Colocar ventanas"),
+    ("PlacingPlaceLeftHalf", "Left half", "Mitad izquierda"),
+    ("PlacingPlaceRightHalf", "Right half", "Mitad derecha"),
+    ("PlacingPlaceTopHalf", "Top half", "Mitad superior"),
+    ("PlacingPlaceBottomHalf", "Bottom half", "Mitad inferior"),
+    ("PlacingPlaceTopLeft", "Top-left quarter", "Cuarto superior izquierdo"),
+    ("PlacingPlaceTopRight", "Top-right quarter", "Cuarto superior derecho"),
+    ("PlacingPlaceBottomLeft", "Bottom-left quarter", "Cuarto inferior izquierdo"),
+    ("PlacingPlaceBottomRight", "Bottom-right quarter", "Cuarto inferior derecho"),
+    ("PlacingPlaceLeftThird", "Left third", "Tercio izquierdo"),
+    ("PlacingPlaceCenterThird", "Middle third", "Tercio central"),
+    ("PlacingPlaceRightThird", "Right third", "Tercio derecho"),
+    ("PlacingPlaceLeftTwoThirds", "Left two thirds", "Dos tercios izquierdos"),
+    ("PlacingPlaceRightTwoThirds", "Right two thirds", "Dos tercios derechos"),
+    ("PlacingPlaceCenter", "In the middle", "En el centro"),
+    ("PlacingPlaceMaximize", "Maximize (again: restore)", "Maximizar (otra vez: restaurar)"),
+    ("PlacingPlaceRestore", "Back where it was", "Donde estaba"),
+    ("PlacingPickerTitle", "Choose a layout for the window", "Elegir una distribución para la ventana"),
+    ("PlacingDragHeading", "Dragging to the screen's edges", "Arrastrar a los bordes de la pantalla"),
+    ("PlacingDragHint", "Drag a window by its title bar to the top edge to maximize it, to the left or right edge for that half, to their ends for a quarter. A preview shows where it goes; a placed window dragged away gets its size back.", "Arrastra una ventana por su barra de título al borde superior para maximizarla, al izquierdo o al derecho para esa mitad, a sus extremos para un cuarto. Una vista previa muestra dónde irá; una ventana colocada que se arrastra fuera recupera su tamaño."),
+    ("PlacingDragWhen", "HDE does it", "HDE lo hace"),
+    ("PlacingWhenAutomatic", "When Windows doesn't (as the shell, or Windows' own turned off)", "Cuando Windows no lo hace (como shell, o con el de Windows desactivado)"),
+    ("PlacingWhenAlways", "Always (turn Windows' own off, or both act)", "Siempre (desactiva el de Windows, o actuarán los dos)"),
+    ("PlacingWhenOff", "Never", "Nunca"),
+    ("PlacingWindowsSnaps", "Windows snaps windows itself now (Settings → System → Multitasking).", "Ahora Windows ajusta las ventanas por sí mismo (Configuración → Sistema → Multitarea)."),
+    ("PlacingWindowsDoesnt", "Windows isn't snapping windows now: HDE does, unless set to never. With PowerToys FancyZones running, dragging is left to it.", "Ahora Windows no ajusta las ventanas: lo hace HDE, salvo que esté en «Nunca». Con FancyZones de PowerToys en marcha, arrastrar queda para él."),
+    ("PlacingLayoutsHeading", "Layouts on the maximize button", "Distribuciones en el botón de maximizar"),
+    ("PlacingLayoutsHint", "Rest the pointer on a window's maximize button to choose where it goes: halves, thirds, two thirds and a third, quarters, top and bottom, the middle or the whole screen. A key opens them too (below).", "Deja el puntero sobre el botón de maximizar de una ventana para elegir dónde va: mitades, tercios, dos tercios y un tercio, cuartos, arriba y abajo, el centro o toda la pantalla. También se abren con una tecla (abajo)."),
+    ("PlacingLayoutsWhen", "HDE shows them", "HDE las muestra"),
+    ("PlacingKeysHeading", "Keys", "Teclas"),
+    ("PlacingKeysHint", "For the window in front, in any program. The left and right halves' keys, pressed again, go on to two thirds, then a third. They're changed on the Shortcuts page; each one is also a command for docks, the radial menu and gestures.", "Para la ventana del frente, en cualquier programa. Las teclas de las mitades izquierda y derecha, pulsadas otra vez, pasan a dos tercios y luego a un tercio. Se cambian en la página Atajos; cada una es también un comando para docks, el menú radial y los gestos."),
+    ("PlacingNoKeys", "none", "ninguna"),
+    ("PlacingOpenShortcuts", "Change them on the Shortcuts page", "Cambiarlas en la página Atajos"),
 ]
 
 
@@ -1690,7 +1743,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS, "shell": SHELL, "gestures": GESTURES}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS, "shell": SHELL, "gestures": GESTURES, "placing": PLACING}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

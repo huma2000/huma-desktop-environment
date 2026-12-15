@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PlacingPageTitle" xml:space="preserve"><value>Window placing</value></data>
+  <data name="PlacingPlaceLeftHalf" xml:space="preserve"><value>Left half</value></data>
+  <data name="PlacingPlaceRightHalf" xml:space="preserve"><value>Right half</value></data>
+  <data name="PlacingPlaceTopHalf" xml:space="preserve"><value>Top half</value></data>
+  <data name="PlacingPlaceBottomHalf" xml:space="preserve"><value>Bottom half</value></data>
+  <data name="PlacingPlaceTopLeft" xml:space="preserve"><value>Top-left quarter</value></data>
+  <data name="PlacingPlaceTopRight" xml:space="preserve"><value>Top-right quarter</value></data>
+  <data name="PlacingPlaceBottomLeft" xml:space="preserve"><value>Bottom-left quarter</value></data>
+  <data name="PlacingPlaceBottomRight" xml:space="preserve"><value>Bottom-right quarter</value></data>
+  <data name="PlacingPlaceLeftThird" xml:space="preserve"><value>Left third</value></data>
+  <data name="PlacingPlaceCenterThird" xml:space="preserve"><value>Middle third</value></data>
+  <data name="PlacingPlaceRightThird" xml:space="preserve"><value>Right third</value></data>
+  <data name="PlacingPlaceLeftTwoThirds" xml:space="preserve"><value>Left two thirds</value></data>
+  <data name="PlacingPlaceRightTwoThirds" xml:space="preserve"><value>Right two thirds</value></data>
+  <data name="PlacingPlaceCenter" xml:space="preserve"><value>In the middle</value></data>
+  <data name="PlacingPlaceMaximize" xml:space="preserve"><value>Maximize (again: restore)</value></data>
+  <data name="PlacingPlaceRestore" xml:space="preserve"><value>Back where it was</value></data>
+  <data name="PlacingPickerTitle" xml:space="preserve"><value>Choose a layout for the window</value></data>
+  <data name="PlacingDragHeading" xml:space="preserve"><value>Dragging to the screen's edges</value></data>
+  <data name="PlacingDragHint" xml:space="preserve"><value>Drag a window by its title bar to the top edge to maximize it, to the left or right edge for that half, to their ends for a quarter. A preview shows where it goes; a placed window dragged away gets its size back.</value></data>
+  <data name="PlacingDragWhen" xml:space="preserve"><value>HDE does it</value></data>
+  <data name="PlacingWhenAutomatic" xml:space="preserve"><value>When Windows doesn't (as the shell, or Windows' own turned off)</value></data>
+  <data name="PlacingWhenAlways" xml:space="preserve"><value>Always (turn Windows' own off, or both act)</value></data>
+  <data name="PlacingWhenOff" xml:space="preserve"><value>Never</value></data>
+  <data name="PlacingWindowsSnaps" xml:space="preserve"><value>Windows snaps windows itself now (Settings → System → Multitasking).</value></data>
+  <data name="PlacingWindowsDoesnt" xml:space="preserve"><value>Windows isn't snapping windows now: HDE does, unless set to never. With PowerToys FancyZones running, dragging is left to it.</value></data>
+  <data name="PlacingLayoutsHeading" xml:space="preserve"><value>Layouts on the maximize button</value></data>
+  <data name="PlacingLayoutsHint" xml:space="preserve"><value>Rest the pointer on a window's maximize button to choose where it goes: halves, thirds, two thirds and a third, quarters, top and bottom, the middle or the whole screen. A key opens them too (below).</value></data>
+  <data name="PlacingLayoutsWhen" xml:space="preserve"><value>HDE shows them</value></data>
+  <data name="PlacingKeysHeading" xml:space="preserve"><value>Keys</value></data>
+  <data name="PlacingKeysHint" xml:space="preserve"><value>For the window in front, in any program. The left and right halves' keys, pressed again, go on to two thirds, then a third. They're changed on the Shortcuts page; each one is also a command for docks, the radial menu and gestures.</value></data>
+  <data name="PlacingNoKeys" xml:space="preserve"><value>none</value></data>
+  <data name="PlacingOpenShortcuts" xml:space="preserve"><value>Change them on the Shortcuts page</value></data>
+</root>

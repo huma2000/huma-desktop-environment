@@ -17,7 +17,8 @@
   <data name="HumaModuleDesktops" xml:space="preserve"><value>Desktops and app sets: desktop names, window rules, sets of apps opened together</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)</value></data>
   <data name="HumaModuleShell" xml:space="preserve"><value>HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell</value></data>
-  <data name="HumaModuleGestures" xml:space="preserve"><value>Gestures: three- and four-finger touchpad swipes (as the shell) and signs drawn with the mouse</value></data>
+  <data name="HumaModuleGestures" xml:space="preserve"><value>Gestures: three- and four-finger touchpad swipes (as the shell), signs drawn with the mouse, screen corners and edges</value></data>
+  <data name="HumaModulePlacing" xml:space="preserve"><value>Window placing: halves, thirds and quarters by keys, snapping by dragging to the edges, layouts on the maximize button</value></data>
   <data name="HumaModuleGroups" xml:space="preserve"><value>Window groups: windows of different programs as tabs of one window</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Start: a menu of the installed apps, with search, power and account</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
