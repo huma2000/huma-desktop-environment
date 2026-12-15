@@ -330,6 +330,9 @@ Switch it on?</value></data>
   <data name="HumaPaletteMissing" xml:space="preserve"><value>The Command Palette isn't installed, or it's turned off in PowerToys. With it, HDE's extension adds an HDE page (everything HDE can do: actions, settings, docks, widgets, desktops) and a page to search your gardens.</value></data>
   <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>HDE's extension adds an HDE page to the Command Palette (everything HDE can do: actions, settings, docks, widgets, desktops) and a page to search your gardens.</value></data>
   <data name="HumaPaletteInstalled" xml:space="preserve"><value>HDE's extension is installed: the Command Palette has the HDE page and the gardens' page, and their best matches as you type.</value></data>
+  <data name="HumaPaletteSignsHere" xml:space="preserve"><value>Not installed. Windows asks for permission once: this copy of the extension isn't signed, so HDE signs it on this PC with a certificate made just for it, trusted only here, whose key is thrown away.</value></data>
+  <data name="HumaPaletteNoPermission" xml:space="preserve"><value>Windows wasn't given permission, so the extension wasn't installed.</value></data>
+  <data name="HumaPaletteTrustFailed" xml:space="preserve"><value>This PC couldn't be set to trust the extension's certificate.</value></data>
   <data name="HumaPaletteNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of HDE.</value></data>
   <data name="HumaPaletteNeedsDevMode" xml:space="preserve"><value>This version of the extension isn't signed yet: Windows only installs it with developer mode on (Settings → System → For developers).</value></data>
   <data name="HumaPaletteInstall" xml:space="preserve"><value>Install HDE's extension</value></data>

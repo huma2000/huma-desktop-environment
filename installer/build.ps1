@@ -33,6 +33,21 @@ dotnet publish $extension -c Release -r win-x64 -p:PublishAot=true -p:SelfContai
 if ($LASTEXITCODE -ne 0) { throw 'Publishing the Command Palette extension failed (Native AOT needs the "Desktop development with C++" tools)' }
 Get-ChildItem (Join-Path $publish 'CommandPalette') -Filter *.pdb | Remove-Item
 
+# 1b'. The extension also as a package (.msix), not signed: HDE signs it on the user's PC when
+#      they install it (CommandPalette.InstallSignedHereAsync), so it installs without developer
+#      mode. makeappx comes with the Windows SDK (Visual Studio's C++ tools bring it).
+$makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Directory.Parent.Name -as [version] } |
+    Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+if ($makeappx) {
+    $package = Join-Path ([IO.Path]::GetTempPath()) 'Jardines.CommandPalette.unsigned.msix'
+    & $makeappx.FullName pack /d (Join-Path $publish 'CommandPalette') /p $package /o | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Packing the Command Palette extension failed' }
+    Move-Item $package (Join-Path $publish 'CommandPalette') -Force
+} else {
+    Write-Warning 'makeappx.exe (Windows SDK) not found: the extension will only install with developer mode'
+}
+
 # 1c. The palette bridge (Start's search asks it for the Command Palette's extensions' commands),
 #     in PaletteBridge\, native too.
 $bridge = Join-Path $root 'src\Huma.PaletteBridge\Huma.PaletteBridge.csproj'

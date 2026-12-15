@@ -353,6 +353,7 @@ internal sealed class HumaPage : ScrollViewer
                 : installed ? Loc.Get("HumaPaletteInstalled")
                 : !CommandPalette.ExtensionShipped ? Loc.Get("HumaPaletteNotShipped")
                 : !CommandPalette.CanInstallExtension ? Loc.Get("HumaPaletteNeedsDevMode")
+                : CommandPalette.InstallSignsHere ? Loc.Get("HumaPaletteSignsHere")
                 : Loc.Get("HumaPaletteNotInstalled");
             state.Text = outcome is null ? text : outcome + "\n" + text;
             install.Visibility = palette && !installed ? Visibility.Visible : Visibility.Collapsed;

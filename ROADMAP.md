@@ -1247,12 +1247,29 @@ gives them (those are marked; each needs checking on the test account first).
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
-- [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
-  installed with Windows developer mode on (`Add-AppxPackage -Register`); without developer mode the
-  panel says so and doesn't offer it. A signed `Jardines.CommandPalette.msix` next to the program is
-  used instead when there is one. Signing also covers Jardines.exe and the installer (no SmartScreen
-  warning), and allows the Windows 11 right-click menu entries from v0.16 (a signed sparse package
-  with an `IExplorerCommand`). Options: Azure Artifact Signing or the Microsoft Store
+- [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the
+  release workflow (`.github/workflows/release.yml`) is ready for SignPath Foundation (free for open
+  source; applied for, not yet approved; OSSign is the second choice). Meanwhile HDE goes out
+  through winget, unsigned. Signing also covers Huma.exe and the installer (no SmartScreen warning,
+  and the only way past Smart App Control), and allows the Windows 11 right-click menu entries from
+  v0.16 (a signed sparse package with an `IExplorerCommand`). Paid ones turned down: Azure Artifact
+  Signing (and individuals only in the US or Canada), Certum, the Microsoft Store
+  - [x] Without it, the Command Palette extension installs without developer mode: the installer
+    carries it as an unsigned package (made by makeappx in `installer/build.ps1`), and HDE signs
+    it on the PC when it's installed (`ExtensionSigning.cs`): a certificate made in memory for that
+    one package (RSA, code signing only, not a CA), the package signed with `SignerSignEx2` (Windows
+    PowerShell's `Set-AuthenticodeSignature` can't sign packages), the certificate trusted in the
+    machine's Trusted People (one permission prompt; the user's own store isn't enough: checked,
+    0x800B0109), its key thrown away. A signed `Jardines.CommandPalette.msix`, once there is one,
+    and developer mode's loose files still come first. Uninstalling removes the certificates
+    - checked: unit tests (the certificate, the manifest's publisher, the installer's clean-up);
+      signing a real package with a key only in memory works
+  - Smart App Control can't be helped this way: it only takes certificates of authorities in
+    Microsoft's Trusted Root Program, or what Microsoft's cloud already knows; one trusted on the
+    PC doesn't count, and it allows no exceptions. Only real signing helps there
+  - The same way (signed on the PC) would also work for the other things waiting for signing:
+    a sparse package for the Windows 11 right-click menu and for package identity, and `uiAccess`
+    (that one needs the certificate as a root on the PC, and a small helper program in Program Files)
 - [ ] With signing: `uiAccess` so the radial menu and docks also work over programs running as
   administrator, and package identity where Windows needs it (calendar events, if v0.27 couldn't)
 

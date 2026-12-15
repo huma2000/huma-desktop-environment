@@ -330,6 +330,9 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HDE añade una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
   <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HDE añade a la Paleta de comandos una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
   <data name="HumaPaletteInstalled" xml:space="preserve"><value>La extensión de HDE está instalada: la Paleta de comandos tiene la página de HDE y la de los jardines, y sus mejores resultados mientras escribes.</value></data>
+  <data name="HumaPaletteSignsHere" xml:space="preserve"><value>No instalada. Windows pide permiso una vez: esta copia de la extensión no está firmada, así que HDE la firma en este PC con un certificado hecho solo para ella, de confianza solo aquí, cuya clave se descarta.</value></data>
+  <data name="HumaPaletteNoPermission" xml:space="preserve"><value>No se dio permiso a Windows, así que la extensión no se instaló.</value></data>
+  <data name="HumaPaletteTrustFailed" xml:space="preserve"><value>No se pudo hacer que este PC confíe en el certificado de la extensión.</value></data>
   <data name="HumaPaletteNotShipped" xml:space="preserve"><value>La extensión no está incluida en esta copia de HDE.</value></data>
   <data name="HumaPaletteNeedsDevMode" xml:space="preserve"><value>Esta versión de la extensión aún no está firmada: Windows solo la instala con el modo de desarrollador activado (Configuración → Sistema → Para programadores).</value></data>
   <data name="HumaPaletteInstall" xml:space="preserve"><value>Instalar la extensión de HDE</value></data>

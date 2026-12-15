@@ -280,6 +280,8 @@ public static class PowerToys
 
     public static bool CanInstallExtension => CommandPalette.CanInstallExtension;
 
+    public static bool InstallSignsHere => CommandPalette.InstallSignsHere;
+
     public static Task<string?> InstallExtensionAsync() => CommandPalette.InstallExtensionAsync();
 
     public static Task<string?> RemoveExtensionAsync() => CommandPalette.RemoveExtensionAsync();

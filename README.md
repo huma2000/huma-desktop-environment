@@ -281,6 +281,18 @@ Download `HUMA-<version>-x64.msi` from the [releases](https://github.com/huma200
 and offers to start it right away. It needs 64-bit Windows 10 or 11; .NET is included, nothing
 else to install.
 
+- **Not signed yet:** until the [code signing](#code-signing-policy) is in place, Windows shows
+  *Windows protected your PC* for a downloaded installer (*More info* → *Run anyway*) and an
+  *Unknown publisher* when it asks for permission. Windows 11's **Smart App Control**, where it's
+  on, blocks unsigned programs altogether and lets no one make an exception: HDE can't run there
+  until it's signed by a certificate Windows trusts (only fresh installs of Windows can have it
+  on; Settings → Privacy & security → Windows Security → App & browser control shows it).
+- **The Command Palette extension** (HDE's settings → *HDE* → *PowerToys Command Palette*): an
+  app package, which Windows only installs signed. While HDE isn't, installing it signs it on
+  your PC: a certificate is made for that one package, the package is signed, the certificate is
+  trusted on this PC for installing apps (Trusted People, not as a root) and its key is thrown
+  away, so nothing else can ever be signed with it. Trusting it is why Windows asks for
+  permission. Uninstalling HDE removes those certificates.
 - **Upgrade:** run the installer of a newer version. It closes HDE (bringing any hidden icons
   back first) and replaces it in place; your gardens and settings stay. Upgrading from Jardines
   0.19 or older removes Jardines and its folder in Program Files; HDE copies the settings from
@@ -354,8 +366,10 @@ dotnet test          # unit tests: rule engine, config model, config files, shor
 ```
 
 `dotnet build` also builds the Command Palette extension (`src/Huma.CommandPalette`) into
-`CommandPalette\` next to Huma.exe, where Settings installs it from. Until the extension is
-signed, installing it needs Windows' developer mode (Settings → System → For developers).
+`CommandPalette\` next to Huma.exe, where Settings installs it from. A plain build only has its
+loose files, which install with Windows' developer mode (Settings → System → For developers);
+the installer also carries it as a package (`Jardines.CommandPalette.unsigned.msix`, made with
+the Windows SDK's makeappx), which installs without it: see below.
 
 To build the installer (publishes a self-contained build and the extension compiled to native
 code, then makes the MSI with the WiX Toolset, restored from NuGet; the native compile needs Visual
@@ -433,6 +447,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
                              SearchAnswers.cs (which are on, the web search and addresses)
   HumaSearchServer.cs        answers HDE's page in the Command Palette (named pipe; HumaSearchProtocol.cs, shared)
   CommandPalette.cs          finding the Command Palette and the extension, opening the palette on a page
+  ExtensionSigning.cs        signing the extension's package on this PC (a key used once, then thrown away)
   ActionEditor.cs            the action editor shared by the modules
   GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the radial menu's)
   InputDialog.cs             asking for a line of text

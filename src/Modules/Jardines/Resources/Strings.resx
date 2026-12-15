@@ -515,6 +515,7 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="PtExtensionMissing" xml:space="preserve"><value>To search your gardens, the Command Palette needs HDE's extension.</value></data>
   <data name="PtExtensionInstalled" xml:space="preserve"><value>HDE's extension is installed. With the Command Palette chosen, the search shortcut opens it on your gardens.</value></data>
   <data name="PtExtensionNotShipped" xml:space="preserve"><value>The extension isn't included in this copy of HDE.</value></data>
+  <data name="PtExtensionSignsHere" xml:space="preserve"><value>Windows asks for permission once: this copy of the extension isn't signed, so HDE signs it on this PC with a certificate made just for it, trusted only here, whose key is thrown away.</value></data>
   <data name="PtExtensionNeedsDevMode" xml:space="preserve"><value>This version of the extension isn't signed yet: Windows only installs it with developer mode on (Settings → System → For developers).</value></data>
   <data name="PtInstallExtension" xml:space="preserve"><value>Install HDE's extension</value></data>
   <data name="PtRemoveExtension" xml:space="preserve"><value>Remove the extension</value></data>

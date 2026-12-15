@@ -117,7 +117,7 @@ public sealed class PowerToysPanel : StackPanel
             else if (extension) note = Loc.Get("PtExtensionInstalled");
             else if (!PowerToys.ExtensionShipped) note = Loc.Get("PtExtensionNotShipped");
             else if (!PowerToys.CanInstallExtension) note = Loc.Get("PtExtensionNeedsDevMode");
-            else note = Loc.Get("PtExtensionMissing");
+            else note = PowerToys.InstallSignsHere ? Loc.Get("PtExtensionMissing") + "\n" + Loc.Get("PtExtensionSignsHere") : Loc.Get("PtExtensionMissing");
             if (_paletteNote.Tag is string result) note = result + "\n" + note; // the last install's outcome stays until the next one
             _paletteNote.Text = note;
             _installExtension.Visibility = palette && !extension ? Visibility.Visible : Visibility.Collapsed;

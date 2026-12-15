@@ -132,9 +132,19 @@ public static class CommandPalette
     /// <summary>A signed package of the extension, if one ships with HUMA (preferred over the loose files).</summary>
     public static string SignedExtensionPackage => Path.Combine(ExtensionFolder, "Jardines.CommandPalette.msix");
 
+    /// <summary>The extension's package, not signed: HDE signs it on this PC to install it (<see cref="ExtensionSigning"/>).</summary>
+    public static string UnsignedExtensionPackage => Path.Combine(ExtensionFolder, "Jardines.CommandPalette.unsigned.msix");
+
+    /// <summary>The extension's loose files (registered with developer mode).</summary>
+    private static string ExtensionManifest => Path.Combine(ExtensionFolder, "AppxManifest.xml");
+
     /// <summary>The extension ships with this copy of HUMA.</summary>
     public static bool ExtensionShipped =>
-        File.Exists(SignedExtensionPackage) || File.Exists(Path.Combine(ExtensionFolder, "AppxManifest.xml"));
+        File.Exists(SignedExtensionPackage) || File.Exists(UnsignedExtensionPackage) || File.Exists(ExtensionManifest);
+
+    /// <summary>Installing it signs it on this PC first, which asks for permission once.</summary>
+    public static bool InstallSignsHere =>
+        !File.Exists(SignedExtensionPackage) && !(File.Exists(ExtensionManifest) && DeveloperMode) && File.Exists(UnsignedExtensionPackage);
 
     /// <summary>
     /// Windows' developer mode is on: unsigned packages can be registered from their files. Needed
@@ -156,18 +166,48 @@ public static class CommandPalette
         }
     }
 
-    /// <summary>The extension can be installed here: it ships with HUMA, signed or (with developer mode) as files.</summary>
-    public static bool CanInstallExtension => File.Exists(SignedExtensionPackage) || (ExtensionShipped && DeveloperMode);
+    /// <summary>The extension can be installed here: signed, signed on this PC, or (with developer mode) as files.</summary>
+    public static bool CanInstallExtension =>
+        File.Exists(SignedExtensionPackage) || File.Exists(UnsignedExtensionPackage) || (File.Exists(ExtensionManifest) && DeveloperMode);
 
     /// <summary>
-    /// Installs the extension for this user (no admin): the signed package if there is one, otherwise
-    /// its files are registered (developer mode). Runs Windows PowerShell's Appx commands, which wait
-    /// for Windows to finish; the result is the error text, or null when it worked.
+    /// Installs the extension for this user: the signed package if there is one; with developer mode,
+    /// its files are registered; otherwise its package is signed on this PC first (asking for
+    /// permission once, see <see cref="ExtensionSigning"/>). Runs Windows PowerShell's Appx commands,
+    /// which wait for Windows to finish; the result is the error text, or null when it worked.
     /// </summary>
     public static Task<string?> InstallExtensionAsync() =>
         File.Exists(SignedExtensionPackage)
             ? RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
-            : RunPowerShellAsync("Add-AppxPackage -Register $env:JARDINES_PACKAGE -ForceApplicationShutdown", Path.Combine(ExtensionFolder, "AppxManifest.xml"));
+            : File.Exists(ExtensionManifest) && DeveloperMode
+                ? RunPowerShellAsync("Add-AppxPackage -Register $env:JARDINES_PACKAGE -ForceApplicationShutdown", ExtensionManifest)
+                : InstallSignedHereAsync(UnsignedExtensionPackage);
+
+    /// <summary>Signs a copy of the package on this PC, trusts its certificate, installs it and deletes the copy.</summary>
+    internal static async Task<string?> InstallSignedHereAsync(string unsignedPackage)
+    {
+        var copy = Path.Combine(Path.GetTempPath(), $"HUMA-extension-{Guid.NewGuid():N}.msix");
+        try
+        {
+            byte[] certificate;
+            try
+            {
+                File.Copy(unsignedPackage, copy);
+                certificate = await Task.Run(() => ExtensionSigning.SignWithNewCertificate(copy));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Signing the Command Palette extension failed", ex);
+                return ex.Message;
+            }
+            if (await ExtensionSigning.TrustAsync(certificate) is { } error) return error;
+            return await RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", copy);
+        }
+        finally
+        {
+            try { File.Delete(copy); } catch { }
+        }
+    }
 
     /// <summary>Removes the extension for this user. The result is the error text, or null when it worked.</summary>
     public static Task<string?> RemoveExtensionAsync() =>

@@ -80,11 +80,21 @@
                   Execute="immediate" Return="ignore" />
     <CustomAction Id="UninstallHuma" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --uninstall" />
+    <!--
+      Uninstall: the certificates HDE made to sign its Command Palette extension on this PC go from
+      the machine's Trusted People (their keys were thrown away when they were made, so they could
+      never sign anything else). Deferred and not impersonated: changing the machine's store needs
+      the installer's rights.
+    -->
+    <CustomAction Id="RemoveExtensionCertificates" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object FriendlyName -eq 'HUMA Desktop Environment - Command Palette extension' | Remove-Item&quot;" />
     <InstallExecuteSequence>
       <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
       <Custom Action="CloseOldJardines" Before="InstallValidate" Condition="WIX_UPGRADE_DETECTED AND OLDJARDINESEXE" />
       <Custom Action="UninstallHuma" Before="InstallValidate"
+              Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveExtensionCertificates" Before="RemoveFiles"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
