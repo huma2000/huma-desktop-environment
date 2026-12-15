@@ -1187,7 +1187,11 @@ gives them (those are marked; each needs checking on the test account first).
   Start); a button's plain click is given back. Off at first; signs recorded by drawing them on
   the settings page (`MouseGestureHook.cs`, `StrokeRecognizer.cs`)
   - checked: unit tests (strokes, wobbles, too small, too many, the screen's scale, keys); the
-    hooks go in and out, the page builds. Not yet live: drawing with the keys held
+    hooks go in and out, the page builds. Live with a test window of its own: Ctrl+Alt and a
+    sign ran its action with the sign drawn on the screen; a click on the way, or other keys, ran
+    nothing; with the right button a sign ran its action without a right-click reaching the
+    window, and a plain right-click was given back. (Injected keys are left alone by the hook, so
+    the end came from the keys being up at the next move; a real release ends it at once)
 - [x] **The input language switcher as the shell**: Win+Space and the language indicator are
   Explorer's (to check); without it a switcher of HDE's own. Win+Space (Shift+Win+Space back)
   opens the keyboard languages, the one in use marked; letting go of the Windows key switches the
