@@ -270,6 +270,23 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
 ¿Activarlo?</value></data>
   <data name="HumaShellNext" xml:space="preserve"><value>HDE será el shell a partir del próximo inicio de sesión.</value></data>
   <data name="HumaShellActive" xml:space="preserve"><value>HDE se está ejecutando ahora como shell.</value></data>
+  <data name="HumaAnswerUnits" xml:space="preserve"><value>Conversión de unidades · haz clic para copiar</value></data>
+  <data name="HumaAnswerCurrency" xml:space="preserve"><value>Tipos del Banco Central Europeo del {0} · haz clic para copiar</value></data>
+  <data name="HumaAnswerCalculator" xml:space="preserve"><value>{0} · haz clic para copiar</value></data>
+  <data name="HumaAnswerOpenAddress" xml:space="preserve"><value>Abrir {0}</value></data>
+  <data name="HumaAnswerWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="HumaAnswerSearchWeb" xml:space="preserve"><value>Buscar «{0}» en la web</value></data>
+  <data name="HumaAnswersHeading" xml:space="preserve"><value>Respuestas en la búsqueda</value></data>
+  <data name="HumaAnswersHint" xml:space="preserve"><value>Lo que responden las búsquedas de Inicio y del escritorio mientras escribes, encima de los resultados; la búsqueda web va al final. Al hacer clic en una respuesta se copia.</value></data>
+  <data name="HumaAnswersCalculator" xml:space="preserve"><value>Cálculos: 12*(3+4), 2^10, sqrt(2), el 15 % de un precio como 80*15%</value></data>
+  <data name="HumaAnswersUnits" xml:space="preserve"><value>Conversiones de unidades: 5 km a mi, 70 f en c, 2 gb a mib</value></data>
+  <data name="HumaAnswersCurrency" xml:space="preserve"><value>Conversiones de moneda: 100 usd a eur (los tipos del Banco Central Europeo, descargados como mucho dos veces al día cuando se escribe una)</value></data>
+  <data name="HumaAnswersWeb" xml:space="preserve"><value>Una búsqueda web como último resultado (si se escribe una dirección web: abrirla)</value></data>
+  <data name="HumaAnswersEngine" xml:space="preserve"><value>Buscador</value></data>
+  <data name="HumaAnswersCustom" xml:space="preserve"><value>Otro…</value></data>
+  <data name="HumaAnswersAddress" xml:space="preserve"><value>Su dirección</value></data>
+  <data name="HumaAnswersAddressHint" xml:space="preserve"><value>{0} es donde van las palabras.</value></data>
+  <data name="HumaAnswersAddressBad" xml:space="preserve"><value>Escribe la dirección de búsqueda con {0} donde van las palabras, como https://example.com/search?q={0}</value></data>
   <data name="HumaUpdatesHeading" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="HumaUpdatesDaily" xml:space="preserve"><value>Buscar una versión nueva una vez al día (solo se consulta GitHub; no se envía nada sobre ti)</value></data>
   <data name="HumaUpdatesCheck" xml:space="preserve"><value>Buscar ahora</value></data>

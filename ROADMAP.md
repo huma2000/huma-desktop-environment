@@ -1162,9 +1162,20 @@ gives them (those are marked; each needs checking on the test account first).
   sends the window there, "New desktop" adds one; it opens on an empty desktop too
   (`TaskSwitcher.cs`)
   - not yet live: it needs the test account as the shell (beside Explorer, Win+Tab is Explorer's)
-- [ ] **Answers in search**: a calculator, unit and currency conversion, and a web search as the
+- [x] **Answers in search**: a calculator, unit and currency conversion, and a web search as the
   last result (KRunner, Spotlight, GNOME's search). PowerToys' Command Palette has some of them;
-  HDE's own search (Start, Jardines) has none without it
+  HDE's own search (Start, Jardines) has none without it. Now in the core (`Answers/`), shown by
+  Start's and the desktop's searches: sums (operators, powers, percent, functions, π and e,
+  multiplication left out, the language's decimal comma), units (8 kinds, English and Spanish
+  names), currencies (the ECB's daily rates, fetched only when a conversion is typed, at most
+  every 12 hours, kept in HDE's folder), and last a web search (6 engines or an address of one's
+  own) or the web address typed, opened. Clicking a result copies it. Each one turned off on HDE's
+  page
+  - checked: unit tests (71: sums and non-sums, both languages' numbers, conversions, rates and
+    the bank's file, order of answers, dates, engines, addresses and file names). Live: Start's
+    search shown with temporary settings gave the sum, the conversion, the currency at rates just
+    fetched from the bank, the address and the web search last. Not yet live: the desktop's search
+    (it needs Jardines running on the desktop)
 - [x] **Reopening the last session**: the apps open at sign-out started again at sign-in, in their
   places (Plasma, GNOME, macOS's "reopen windows"). Desktops module, off at first: saved as an
   app set when the session ends, taken and opened 15 s after HDE's next start, without switching

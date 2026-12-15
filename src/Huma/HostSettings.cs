@@ -23,6 +23,9 @@ internal sealed class HostSettings
     /// <summary>The newest version already announced from the tray icon, so it's announced once.</summary>
     public string? AnnouncedVersion { get; set; }
 
+    /// <summary>Answers in searches: sums, conversions, the web search and its engine.</summary>
+    public Huma.Core.Answers.AnswerSettings Answers { get; set; } = new();
+
     public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.json");
 
     public bool IsOn(string id) => Modules.TryGetValue(id, out var on) ? on : !ModuleCatalog.OffAtFirst(id);
@@ -34,6 +37,8 @@ internal sealed class HostSettings
             if (File.Exists(FilePath) && JsonSerializer.Deserialize<HostSettings>(File.ReadAllText(FilePath), Json) is { } loaded)
             {
                 loaded.Modules = new Dictionary<string, bool>(loaded.Modules ?? new(), StringComparer.OrdinalIgnoreCase);
+                loaded.Answers ??= new();
+                loaded.Answers.CustomAddress ??= "";
                 return loaded;
             }
         }

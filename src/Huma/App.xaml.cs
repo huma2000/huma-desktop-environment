@@ -74,7 +74,9 @@ public partial class App : Application
                 Log.Error($"Starting the {module.Id} module failed", ex);
             }
         }
-        // What HUMA offers to searches (Start's, the Command Palette's), whatever modules are on.
+        // What HUMA offers to searches (Start's, the Command Palette's), whatever modules are on;
+        // the answers they give (sums, conversions, the web search) as set on HDE's page.
+        Huma.Core.Answers.SearchAnswers.Settings = _settings.Answers;
         HostSearch.Start(Dispatcher, _started);
         // Nothing on: the settings are the only way to turn something on again.
         if (_started.Count == 0) HumaSettings.Open();

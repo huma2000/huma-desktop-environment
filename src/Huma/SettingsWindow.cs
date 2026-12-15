@@ -125,6 +125,7 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(restartButton);
 
         AddUpdates(panel, settings);
+        AddAnswers(panel, settings);
         AddShellMode(panel);
         AddCommandPalette(panel);
         AddBackups(panel, restart);
@@ -137,6 +138,74 @@ internal sealed class HumaPage : ScrollViewer
         var load = new Button { Content = Loc.Get("HumaSettingsLoad") };
         load.Click += (_, _) => LoadSettings(restart);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 4), Children = { save, load } });
+    }
+
+    /// <summary>Answers in HDE's searches: sums, units, currencies (fetched rates), and the web search with its engine.</summary>
+    private void AddAnswers(StackPanel panel, HostSettings settings)
+    {
+        var answers = settings.Answers;
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaAnswersHeading"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaAnswersHint"), Style = (Style)FindResource("Hint") });
+        CheckBox Box(string key, bool on, Action<bool> set)
+        {
+            var box = new CheckBox { Content = Loc.Get(key), IsChecked = on, Margin = new Thickness(0, 4, 0, 4) };
+            box.Click += (_, _) =>
+            {
+                set(box.IsChecked == true);
+                settings.Save();
+            };
+            panel.Children.Add(box);
+            return box;
+        }
+        Box("HumaAnswersCalculator", answers.Calculator, on => answers.Calculator = on);
+        Box("HumaAnswersUnits", answers.Units, on => answers.Units = on);
+        Box("HumaAnswersCurrency", answers.Currency, on => answers.Currency = on);
+        var web = Box("HumaAnswersWeb", answers.Web, on => answers.Web = on);
+
+        var row = new DockPanel { Style = (Style)FindResource("Row") };
+        row.Children.Add(new TextBlock { Text = Loc.Get("HumaAnswersEngine"), Style = (Style)FindResource("Label") });
+        var engine = new ComboBox { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var choice in Enum.GetValues<Huma.Core.Answers.WebEngine>())
+            engine.Items.Add(new ComboBoxItem
+            {
+                Content = choice == Huma.Core.Answers.WebEngine.Custom ? Loc.Get("HumaAnswersCustom") : Huma.Core.Answers.SearchAnswers.EngineName(new() { Engine = choice }),
+                Tag = choice, IsSelected = answers.Engine == choice,
+            });
+        System.Windows.Automation.AutomationProperties.SetName(engine, Loc.Get("HumaAnswersEngine"));
+        row.Children.Add(engine);
+        panel.Children.Add(row);
+
+        var customRow = new DockPanel { Style = (Style)FindResource("Row") };
+        customRow.Children.Add(new TextBlock { Text = Loc.Get("HumaAnswersAddress"), Style = (Style)FindResource("Label") });
+        var custom = new TextBox { Text = answers.CustomAddress, MinWidth = 360, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(custom, Loc.Get("HumaAnswersAddress"));
+        customRow.Children.Add(custom);
+        panel.Children.Add(customRow);
+        var customHint = new TextBlock { Style = (Style)FindResource("Hint") };
+        panel.Children.Add(customHint);
+
+        void Show()
+        {
+            engine.IsEnabled = answers.Web;
+            var isCustom = answers.Engine == Huma.Core.Answers.WebEngine.Custom;
+            customRow.Visibility = customHint.Visibility = answers.Web && isCustom ? Visibility.Visible : Visibility.Collapsed;
+            customHint.Text = Loc.Get(Huma.Core.Answers.SearchAnswers.CustomValid(answers.CustomAddress) ? "HumaAnswersAddressHint" : "HumaAnswersAddressBad");
+        }
+        web.Click += (_, _) => Show();
+        engine.SelectionChanged += (_, _) =>
+        {
+            if (engine.SelectedItem is not ComboBoxItem { Tag: Huma.Core.Answers.WebEngine choice }) return;
+            answers.Engine = choice;
+            settings.Save();
+            Show();
+        };
+        custom.TextChanged += (_, _) =>
+        {
+            answers.CustomAddress = custom.Text.Trim();
+            settings.Save();
+            Show();
+        };
+        Show();
     }
 
     /// <summary>

@@ -270,6 +270,23 @@ If something goes wrong: press Ctrl+Alt+Delete, open Task Manager, choose Run ne
 Switch it on?</value></data>
   <data name="HumaShellNext" xml:space="preserve"><value>HDE will be the shell from your next sign-in.</value></data>
   <data name="HumaShellActive" xml:space="preserve"><value>HDE is running as the shell now.</value></data>
+  <data name="HumaAnswerUnits" xml:space="preserve"><value>Unit conversion · click to copy</value></data>
+  <data name="HumaAnswerCurrency" xml:space="preserve"><value>European Central Bank rates of {0} · click to copy</value></data>
+  <data name="HumaAnswerCalculator" xml:space="preserve"><value>{0} · click to copy</value></data>
+  <data name="HumaAnswerOpenAddress" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="HumaAnswerWeb" xml:space="preserve"><value>Web</value></data>
+  <data name="HumaAnswerSearchWeb" xml:space="preserve"><value>Search the web for “{0}”</value></data>
+  <data name="HumaAnswersHeading" xml:space="preserve"><value>Answers in search</value></data>
+  <data name="HumaAnswersHint" xml:space="preserve"><value>What Start's and the desktop's searches answer as you type, above the results; the web search goes last. Clicking an answer copies it.</value></data>
+  <data name="HumaAnswersCalculator" xml:space="preserve"><value>Sums: 12*(3+4), 2^10, sqrt(2), 15% of a price as 80*15%</value></data>
+  <data name="HumaAnswersUnits" xml:space="preserve"><value>Unit conversions: 5 km to mi, 70 f in c, 2 gb to mib</value></data>
+  <data name="HumaAnswersCurrency" xml:space="preserve"><value>Currency conversions: 100 usd to eur (the European Central Bank's rates, fetched at most twice a day when one is typed)</value></data>
+  <data name="HumaAnswersWeb" xml:space="preserve"><value>A web search as the last result (a web address typed: opening it)</value></data>
+  <data name="HumaAnswersEngine" xml:space="preserve"><value>Search engine</value></data>
+  <data name="HumaAnswersCustom" xml:space="preserve"><value>Another…</value></data>
+  <data name="HumaAnswersAddress" xml:space="preserve"><value>Its address</value></data>
+  <data name="HumaAnswersAddressHint" xml:space="preserve"><value>{0} is where the words go.</value></data>
+  <data name="HumaAnswersAddressBad" xml:space="preserve"><value>Type the search address with {0} where the words go, as https://example.com/search?q={0}</value></data>
   <data name="HumaUpdatesHeading" xml:space="preserve"><value>Updates</value></data>
   <data name="HumaUpdatesDaily" xml:space="preserve"><value>Look for a new version once a day (only GitHub is asked; nothing about you is sent)</value></data>
   <data name="HumaUpdatesCheck" xml:space="preserve"><value>Look now</value></data>

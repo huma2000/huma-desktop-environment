@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using Huma.Core.Answers;
 using Start.Models;
 using Start.Services;
 
@@ -97,7 +98,18 @@ internal sealed class StartWindow : Window
         PreviewKeyDown += OnKey;
         PreviewTextInput += OnText;
         Deactivated += (_, _) => Dismiss();
+        // Currency rates arriving while a conversion is typed: shown at once. Followed only while Start is on screen.
+        IsVisibleChanged += (_, e) =>
+        {
+            SearchAnswers.Changed -= OnAnswersChanged;
+            if (e.NewValue is true) SearchAnswers.Changed += OnAnswersChanged;
+        };
     }
+
+    private void OnAnswersChanged() => Dispatcher.BeginInvoke(() =>
+    {
+        if (IsVisible && _search.Text.Trim().Length > 0) Fill();
+    });
 
     // ------------------------------------------------------------ showing
 
@@ -274,6 +286,15 @@ internal sealed class StartWindow : Window
     private void FillResults(Panel panel, bool grid)
     {
         var query = _search.Text.Trim();
+        // Answers first: a sum's result, a conversion (Enter copies it, as the first result).
+        var answers = SearchAnswers.For(query);
+        if (answers.Count > 0)
+        {
+            panel.Children.Add(Heading(Loc.Get("StartAnswer")));
+            var list = new StackPanel();
+            foreach (var answer in answers) list.Children.Add(ResultRow("answer", Glyph(answer.Glyph, 20), answer.Title, answer.Run, answer.Subtitle));
+            panel.Children.Add(list);
+        }
         var apps = StartList.Find(_searchable.Count >= _apps.Count ? _searchable : _apps, query, _menu.Settings.Launches);
         var newApps = _menu.Settings.NewApps;
         if (apps.Count > 0)
@@ -338,7 +359,9 @@ internal sealed class StartWindow : Window
         }
         panel.Children.Add(palette);
         _paletteResults = (query, palette, commands.Select(c => c.Title).ToHashSet(StringComparer.CurrentCultureIgnoreCase));
-        if (apps.Count == 0 && settings.Count == 0 && actions.Count == 0 && commands.Count == 0) panel.Children.Add(_nothingFound = Note(Loc.Format("StartNothingFound", query)));
+        if (answers.Count == 0 && apps.Count == 0 && settings.Count == 0 && actions.Count == 0 && commands.Count == 0) panel.Children.Add(_nothingFound = Note(Loc.Format("StartNothingFound", query)));
+        // Last (files and extensions' results fill in above it): the web address typed, or the words searched for on the web.
+        if (SearchAnswers.Web(query) is { } web) panel.Children.Add(ResultRow("web", Glyph(web.Glyph, 20), web.Title, web.Run, web.Subtitle));
     }
 
     /// <summary>"Nothing found" as shown, taken away when results come in later.</summary>

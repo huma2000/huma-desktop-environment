@@ -150,6 +150,7 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
 | **Search** | Just type: apps first (every program: also those installed without a Start menu shortcut, from Windows' list of installed programs, its App Paths and your desktop's shortcuts; found by name or by program file, such as *winword*; by initials, *vsc*; with letters left out, *vscode*, or one wrong, *chorme*; the ones you open most often first), then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HDE*: everything HDE can do or show (see [Finding anything in HDE](#finding-anything-in-huma)), and, with PowerToys' Command Palette, its extensions' commands under *Command Palette* (PowerToys' own, Virtual Desktops', any installed): their commands and those on the lists they open, and what their fallback commands offer for what you typed; a command runs at once, a page opens in the palette. Extensions turned off in the palette's settings are left out; Settings → *Start* turns this off. Enter opens the first result. |
+| **Answers** | As you type, above the results: a **sum**'s result (`12*(3+4)`, `2^10`, `sqrt(2)`, `80*15%`), a **unit conversion** (`5 km to mi`, `70 f in c`, `2 gb to mib`; in Spanish too, `3 kilómetros a millas`) or a **currency conversion** (`100 usd to eur`, `$20 in £`). Last of all, a **web search** for what you typed (or, for a web address such as *example.com*, opening it). Clicking an answer (or Enter, when it's the first result) copies it. See [Answers in search](#answers-in-search). |
 | **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HDE's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
 | **As a cascading menu** | Settings → *Start* → *Opens as*: the full Start, or a cascading menu as BeOS's Deskbar opens from its leaf (*Search…* for the full Start, *Applications* with the Start menu's folders as submenus, the settings, your account and power). *As the theme has it* (the default) is the cascading menu with the BeOS and Haiku decor. |
 | **Look and memory** | It follows HDE's theme (Settings → *Appearance*) and has a size of its own (Settings → *Start*). It's made when it opens and let go when it closes, so it takes next to no memory while closed; *Keep Start ready while closed* opens it a little faster instead. |
@@ -224,6 +225,21 @@ none of this is loaded, no hook and no touchpad reading).
 | **Actions** | Any action: open an item, run a program, press keys, or any module's command. The module adds its own: the overview, show the desktop, next and previous desktop, the window used before, minimize, and maximize or restore. Beside Explorer they use Windows' own; as the shell, HDE's. |
 
 They're kept in `%APPDATA%\HUMA\Gestures\gestures.json`.
+
+## Answers in search
+
+Start's search and the desktop's search (Jardines') answer some things as you type, above the
+results, whatever modules are on; Settings → *HDE* → *Answers in search* turns each off and picks
+the web search engine.
+
+| Answer | What it does |
+|---|---|
+| **Sums** | `+ − × ÷` (also `* x /`), `^` powers, `%` percent (`80*15%` is 12), brackets, `√`, `sqrt sin cos tan asin acos atan` (radians), `ln log exp abs round floor ceil`, `π` and `e`; `2π` and `3(4+1)` multiply. The decimal point is `.`, and your language's own (`,`) too. A number alone or a date is no sum. |
+| **Unit conversions** | A number, a unit, *to* (*in*, *as*, *en*, *a*) and another unit of the same kind: length, mass, volume, temperature, area, speed, time and data (kB, MB… by thousands, KiB, MiB… by 1024s). By symbol or name, English or Spanish, singular or plural. |
+| **Currency conversions** | About 30 currencies, by code (*usd*, *jpy*), symbol (*€ $ £ ¥*) or name (*euros*, *dólares*), at the European Central Bank's reference rates. The rates are fetched only when a conversion is typed, at most twice a day, from the bank's fixed address (nothing you type is sent), and kept in `%APPDATA%\HUMA\currency-rates.xml`. |
+| **The web** | The last result: search the web for what you typed, with Bing, Google, DuckDuckGo, Ecosia, Startpage or an address of your own (`{0}` where the words go). A web address typed (*example.com*, *www.…*, *https://…*) is opened instead. |
+
+Clicking a sum or a conversion copies its result; nothing is copied or opened until you choose it.
 
 ## Finding anything in HDE
 
@@ -371,6 +387,8 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
   HumaSearch.cs              what every module offers to searches, and their order (Start, the Command Palette)
+  Answers/                   answers in searches: Calculator.cs, Conversions.cs (units), Currencies.cs (ECB rates),
+                             SearchAnswers.cs (which are on, the web search and addresses)
   HumaSearchServer.cs        answers HDE's page in the Command Palette (named pipe; HumaSearchProtocol.cs, shared)
   CommandPalette.cs          finding the Command Palette and the extension, opening the palette on a page
   ActionEditor.cs            the action editor shared by the modules
