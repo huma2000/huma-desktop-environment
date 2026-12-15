@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration for the release workflow (.github/workflows/release.yml).
+     Paste it into the SignPath project's artifact configuration. The GitHub artifact is a zip
+     holding HUMA-<version>-x64.msi: HDE's own programs, libraries and their translations inside
+     the MSI are signed first, then the MSI itself. The .NET runtime and other libraries that come
+     with it are someone else's (already signed by Microsoft) and are left as they are. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <msi-file path="HUMA-*-x64.msi">
+      <pe-file-set>
+        <include path="**/Huma.exe"/>
+        <include path="**/Jardines.CommandPalette.exe"/>
+        <include path="**/Huma.PaletteBridge.exe"/>
+        <include path="**/Huma.dll"/>
+        <include path="**/Huma.Core.dll"/>
+        <include path="**/Desktops.dll"/>
+        <include path="**/Docks.dll"/>
+        <include path="**/Gestures.dll"/>
+        <include path="**/Groups.dll"/>
+        <include path="**/Jardines.dll"/>
+        <include path="**/Placing.dll"/>
+        <include path="**/QuickSettings.dll"/>
+        <include path="**/Radial.dll"/>
+        <include path="**/Shell.dll"/>
+        <include path="**/Start.dll"/>
+        <include path="**/Huma.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Huma.Core.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Desktops.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Docks.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Gestures.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Groups.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Jardines.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Placing.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/QuickSettings.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Radial.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Shell.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Start.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <for-each>
+          <authenticode-sign/>
+        </for-each>
+      </pe-file-set>
+      <authenticode-sign/>
+    </msi-file>
+  </zip-file>
+</artifact-configuration>
