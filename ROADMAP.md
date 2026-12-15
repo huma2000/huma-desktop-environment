@@ -1133,6 +1133,43 @@ Most missed first; most work only when HDE is the shell.
   - checked: unit tests (each module's in its own test project); every module's assembly loads
     with its mark; live checks as the shell still need the test account
 
+### Next: what other desktop environments have (from the feature check of 2026-12-15)
+HDE compared with KDE Plasma 6, GNOME 47, macOS 15, Cinnamon and Windows 11's own shell: what they
+have that HDE lacks, most important first. Some only matter as the shell, where Explorer no longer
+gives them (those are marked; each needs checking on the test account first).
+- [ ] **Screen corners and edges**: an action when the pointer is pushed into a corner or held at
+  an edge (GNOME's Activities corner, macOS hot corners, Plasma's screen edges). Any HDE action:
+  overview, show desktop, Start, quick settings, a radial menu, an app set. Uses the radial
+  module's mouse hook or a small one of its own; off at first
+- [ ] **More window placing**: quarters and thirds by keys, dragging a window to an edge or corner
+  to snap it (as the shell this goes with Explorer, to check), and a layout picker on the maximize
+  button or a key (Windows 11's snap layouts, Plasma's tiling, macOS 15's tiling). FancyZones'
+  zones stay used when it takes the keys
+- [ ] **Window rules**: beyond "this app opens on that desktop", a new window of an app put on a
+  screen, at a size and place, maximized, on top, or on every desktop (Plasma's window rules). The
+  Desktops module's rules, widened
+- [ ] **An overview with the desktops**: the windows of the desktop and a strip of the desktops,
+  windows dragged between them, a new desktop added there (GNOME's Activities, macOS's Mission
+  Control, Plasma's Overview). HDE's Win+Tab overview shows windows only
+- [ ] **Answers in search**: a calculator, unit and currency conversion, and a web search as the
+  last result (KRunner, Spotlight, GNOME's search). PowerToys' Command Palette has some of them;
+  HDE's own search (Start, Jardines) has none without it
+- [ ] **Reopening the last session**: the apps open at sign-out started again at sign-in, in their
+  places (Plasma, GNOME, macOS's "reopen windows"). App sets do it by hand; this would save one
+  automatically at sign-out
+- [ ] **Touchpad gestures as the shell**: three- and four-finger swipes for the overview, desktops
+  and show desktop are handled by Explorer (to check); without it they'd need HDE
+- [ ] **The input language switcher as the shell**: Win+Space and the language indicator are
+  Explorer's (to check); without it a tray item and a switcher of HDE's own
+- [ ] **A wallpaper per desktop** for HDE's own desktops (Windows 11 and Plasma have one per
+  desktop), and per screen for the slideshow
+- [ ] **Desktops per screen** (macOS's "displays have separate spaces", Plasma's option): each
+  screen switching on its own. HDE's desktops span every screen
+- [ ] Smaller: Caps Lock and Num Lock shown in the key overlay; Night light switched from quick
+  settings (Windows has no public way: it would be the registry blob Settings writes, to check)
+- Not planned: a global menu bar (Windows programs draw their own menus), activities (desktops and
+  app sets cover them), phone integration (Windows' Phone Link does it)
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** not decided yet. Until then the Command Palette extension is unsigned and is
