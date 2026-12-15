@@ -1263,7 +1263,10 @@ gives them (those are marked; each needs checking on the test account first).
     0x800B0109), its key thrown away. A signed `Jardines.CommandPalette.msix`, once there is one,
     and developer mode's loose files still come first. Uninstalling removes the certificates
     - checked: unit tests (the certificate, the manifest's publisher, the installer's clean-up);
-      signing a real package with a key only in memory works
+      signing a real package with a key only in memory works. Live, through HDE's own code with the
+      installer's package: one permission prompt, the certificate trusted (no key anywhere, none in
+      the user's store), the extension installed and healthy, the temporary copy deleted; then
+      removed again
   - Smart App Control can't be helped this way: it only takes certificates of authorities in
     Microsoft's Trusted Root Program, or what Microsoft's cloud already knows; one trusted on the
     PC doesn't count, and it allows no exceptions. Only real signing helps there
