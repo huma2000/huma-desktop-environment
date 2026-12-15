@@ -17,9 +17,24 @@
   <data name="DesktopsWallpaperClear" xml:space="preserve"><value>Fondo de siempre</value></data>
   <data name="DesktopsPerScreen" xml:space="preserve"><value>Cada pantalla cambia de escritorio por su cuenta</value></data>
   <data name="DesktopsPerScreenHint" xml:space="preserve"><value>Al cambiar solo cambia la pantalla que usas (la de la ventana de delante, si no la del puntero), y cada ventana pertenece a la pantalla donde está. Al cambiar esta opción, o conectar una pantalla con ella activada, todas las ventanas vuelven a un solo escritorio.</value></data>
-  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps que se abren en un escritorio</value></data>
-  <data name="DesktopsRulesHint" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse, sin llevarte allí.</value></data>
-  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Cada ventana nueva de estas apps va a su escritorio al abrirse. Esta versión de Windows solo deja a HDE llevarla contigo, así que cambiarás a ese escritorio.</value></data>
+  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Reglas de ventanas</value></data>
+  <data name="DesktopsRulesHint" xml:space="preserve"><value>Lo que pasa con cada ventana nueva de una app al abrirse: su escritorio (va allí sin llevarte), su posición y tamaño, maximizada o minimizada, encima. Lo que una regla deja «como se abra», la ventana lo hace a su manera. Las ventanas ya abiertas no se tocan; Aplicar ahora también las coloca.</value></data>
+  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Lo que pasa con cada ventana nueva de una app al abrirse: su escritorio, su posición y tamaño, maximizada o minimizada, encima. Esta versión de Windows solo deja a HDE llevar una ventana a otro escritorio contigo, así que cambiarás a ese escritorio. Las ventanas ya abiertas no se tocan; Aplicar ahora también las coloca.</value></data>
+  <data name="DesktopsRulesAnyDesktop" xml:space="preserve"><value>Donde se abra</value></data>
+  <data name="DesktopsRulesPlace" xml:space="preserve"><value>Posición y tamaño</value></data>
+  <data name="DesktopsRulesPlaceAsOpens" xml:space="preserve"><value>Donde se abra</value></data>
+  <data name="DesktopsRulesPlaceSaved" xml:space="preserve"><value>{0}×{1}, a {2}, {3} de la esquina</value></data>
+  <data name="DesktopsRulesUsePlace" xml:space="preserve"><value>Usar donde está ahora</value></data>
+  <data name="DesktopsRulesForgetPlace" xml:space="preserve"><value>Donde se abra</value></data>
+  <data name="DesktopsRulesState" xml:space="preserve"><value>Mostrada</value></data>
+  <data name="DesktopsRulesStateAsOpens" xml:space="preserve"><value>Como se abra</value></data>
+  <data name="DesktopsRulesStateNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="DesktopsRulesStateMaximized" xml:space="preserve"><value>Maximizada</value></data>
+  <data name="DesktopsRulesStateMinimized" xml:space="preserve"><value>Minimizada</value></data>
+  <data name="DesktopsRulesOnTop" xml:space="preserve"><value>Siempre encima</value></data>
+  <data name="DesktopsRulesEveryDesktop" xml:space="preserve"><value>En todos los escritorios</value></data>
+  <data name="DesktopsRulesApplyNow" xml:space="preserve"><value>Aplicar ahora</value></data>
+  <data name="DesktopsRulesNoWindow" xml:space="preserve"><value>No hay ninguna ventana suya abierta.</value></data>
   <data name="DesktopsRulesApp" xml:space="preserve"><value>App (una abierta ahora)</value></data>
   <data name="DesktopsRulesAdd" xml:space="preserve"><value>Añadir</value></data>
   <data name="DesktopsRulesRemove" xml:space="preserve"><value>Quitar</value></data>

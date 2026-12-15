@@ -157,6 +157,7 @@ public static class HdeDesktops
         public bool MoveWindow(IntPtr hwnd, int target) => HdeDesktops.MoveWindow(hwnd, target);
         public int? DesktopOf(IntPtr hwnd) => HdeDesktops.DesktopOf(hwnd);
         public bool IsAway(IntPtr hwnd) => HdeDesktops.IsAway(hwnd);
+        public void Pin(IntPtr hwnd) { if (!HdeDesktops.IsPinned(hwnd)) HdeDesktops.TogglePin(hwnd); }
     }
 
     public static void Stop()

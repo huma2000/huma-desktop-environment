@@ -127,53 +127,134 @@ internal sealed class DesktopsPage : ScrollViewer
         var plans = DesktopPlans.Current;
         _panel.Children.Add(Heading("DesktopsRulesHeading"));
         _panel.Children.Add(Hint(Loc.Get(OwnDesktops.Running || ExplorerDesktops.Available ? "DesktopsRulesHint" : "DesktopsRulesHintPublic")));
-        foreach (var rule in plans.Rules.ToList())
-        {
-            var row = new DockPanel { Style = (Style)FindResource("Row") };
-            row.Children.Add(new TextBlock { Text = rule.Title, Style = (Style)FindResource("Label") });
-            var pick = DesktopPicker(desktops, DesktopPlans.Resolve(desktops, rule.DesktopId, rule.DesktopName));
-            pick.SelectionChanged += (_, _) =>
-            {
-                if (pick.SelectedIndex < 0) return;
-                rule.DesktopId = desktops[pick.SelectedIndex].Id;
-                rule.DesktopName = desktops[pick.SelectedIndex].Name;
-                DesktopPlans.Save();
-            };
-            row.Children.Add(pick);
-            row.Children.Add(Button("DesktopsRulesRemove", () =>
-            {
-                plans.Rules.Remove(rule);
-                DesktopPlans.Save();
-                Build();
-            }));
-            _panel.Children.Add(row);
-        }
+        var screens = OpenWindows.Screens().Select(s => s.Device).ToList();
+        foreach (var rule in plans.Rules.ToList()) AddRule(rule, desktops, screens);
 
         // Adding: one of the apps open now.
         var apps = OpenWindows.All().Where(w => w.ProcessId != Environment.ProcessId && (w.AppId ?? w.Program) is not null)
             .GroupBy(w => (w.AppId ?? w.Program)!, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
-            .Where(w => AppDesktopRules.RuleFor(plans.Rules, w.AppId, w.Program) is null)
+            .Where(w => WindowRules.RuleFor(plans.Rules, w.AppId, w.Program) is null)
             .Select(w => (Window: w, Name: WindowApps.Name(w.AppId, w.Program))).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         var add = new DockPanel { Style = (Style)FindResource("Row") };
         var app = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
         foreach (var a in apps) app.Items.Add(a.Name);
         System.Windows.Automation.AutomationProperties.SetName(app, Loc.Get("DesktopsRulesApp"));
-        var desktop = DesktopPicker(desktops, VirtualDesktopControl.CurrentIndex(desktops));
         add.Children.Add(app);
-        add.Children.Add(desktop);
         add.Children.Add(Button("DesktopsRulesAdd", () =>
         {
-            if (app.SelectedIndex < 0 || desktop.SelectedIndex < 0) return;
+            if (app.SelectedIndex < 0) return;
             var (window, name) = apps[app.SelectedIndex];
-            plans.Rules.Add(new AppDesktopRule
-            {
-                AppId = window.AppId, Program = window.AppId is null ? window.Program : null, Title = name,
-                DesktopId = desktops[desktop.SelectedIndex].Id, DesktopName = desktops[desktop.SelectedIndex].Name,
-            });
+            plans.Rules.Add(new WindowRule { AppId = window.AppId, Program = window.AppId is null ? window.Program : null, Title = name });
             DesktopPlans.Save();
             Build();
         }));
         _panel.Children.Add(add);
+    }
+
+    /// <summary>One rule: its app, then what it does to the app's new windows.</summary>
+    private void AddRule(WindowRule rule, List<VirtualDesktops.Desktop> desktops, List<string> screens)
+    {
+        var plans = DesktopPlans.Current;
+        var box = new StackPanel { Margin = new Thickness(0, 6, 0, 10) };
+        var head = new DockPanel { Style = (Style)FindResource("Row") };
+        head.Children.Add(new TextBlock { Text = rule.Title, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, MinWidth = 200 });
+        var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Opacity = 0.75 };
+        head.Children.Add(Button("DesktopsRulesApplyNow", () =>
+        {
+            var found = WindowRules.ApplyNow(rule);
+            status.Text = found == 0 ? Loc.Get("DesktopsRulesNoWindow") : "";
+        }));
+        head.Children.Add(Button("DesktopsRulesRemove", () =>
+        {
+            plans.Rules.Remove(rule);
+            DesktopPlans.Save();
+            Build();
+        }));
+        head.Children.Add(status);
+        box.Children.Add(head);
+
+        // The desktop: any (where it opens), or one of them.
+        var desktopRow = new DockPanel { Style = (Style)FindResource("Row") };
+        desktopRow.Children.Add(new TextBlock { Text = Loc.Get("DesktopsDesktop"), Style = (Style)FindResource("Label") });
+        var pick = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
+        pick.Items.Add(Loc.Get("DesktopsRulesAnyDesktop"));
+        foreach (var d in desktops) pick.Items.Add(d.Name);
+        pick.SelectedIndex = rule.HasDesktop ? DesktopPlans.Resolve(desktops, rule.DesktopId, rule.DesktopName) + 1 : 0;
+        System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("DesktopsDesktop"));
+        pick.SelectionChanged += (_, _) =>
+        {
+            if (pick.SelectedIndex < 0) return;
+            (rule.DesktopId, rule.DesktopName) = pick.SelectedIndex == 0 ? (Guid.Empty, "") : (desktops[pick.SelectedIndex - 1].Id, desktops[pick.SelectedIndex - 1].Name);
+            DesktopPlans.Save();
+        };
+        desktopRow.Children.Add(pick);
+        box.Children.Add(desktopRow);
+
+        // The place and size: where it opens, or where one of its windows is now.
+        var placeRow = new DockPanel { Style = (Style)FindResource("Row") };
+        placeRow.Children.Add(new TextBlock { Text = Loc.Get("DesktopsRulesPlace"), Style = (Style)FindResource("Label") });
+        placeRow.Children.Add(new TextBlock { Text = DescribePlace(rule, screens), VerticalAlignment = VerticalAlignment.Center, MinWidth = 220 });
+        placeRow.Children.Add(Button("DesktopsRulesUsePlace", () =>
+        {
+            var window = OpenWindows.All().FirstOrDefault(w => w.ProcessId != Environment.ProcessId && DesktopPlans.SameApp(rule.AppId, rule.Program, w.AppId, w.Program));
+            if (window is null)
+            {
+                status.Text = Loc.Get("DesktopsRulesNoWindow");
+                return;
+            }
+            var (frame, state) = OpenWindows.Placement(window.Handle);
+            var (screen, work) = OpenWindows.ScreenOf(window.Handle);
+            (rule.Frame, rule.Screen, rule.ScreenWork) = (frame, screen, work);
+            if (state != SetWindowState.Normal) rule.State = state;
+            DesktopPlans.Save();
+            Build();
+        }));
+        if (rule.Frame is not null)
+            placeRow.Children.Add(Button("DesktopsRulesForgetPlace", () =>
+            {
+                (rule.Frame, rule.Screen, rule.ScreenWork) = (null, null, default);
+                DesktopPlans.Save();
+                Build();
+            }));
+        box.Children.Add(placeRow);
+
+        // Shown: as it opens, normal, maximized, minimized.
+        var stateRow = new DockPanel { Style = (Style)FindResource("Row") };
+        stateRow.Children.Add(new TextBlock { Text = Loc.Get("DesktopsRulesState"), Style = (Style)FindResource("Label") });
+        var state = new ComboBox { Width = 220, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var key in new[] { "DesktopsRulesStateAsOpens", "DesktopsRulesStateNormal", "DesktopsRulesStateMaximized", "DesktopsRulesStateMinimized" }) state.Items.Add(Loc.Get(key));
+        state.SelectedIndex = rule.State is { } s ? (int)s + 1 : 0;
+        System.Windows.Automation.AutomationProperties.SetName(state, Loc.Get("DesktopsRulesState"));
+        state.SelectionChanged += (_, _) =>
+        {
+            rule.State = state.SelectedIndex <= 0 ? null : (SetWindowState)(state.SelectedIndex - 1);
+            DesktopPlans.Save();
+        };
+        stateRow.Children.Add(state);
+        box.Children.Add(stateRow);
+
+        CheckBox Check(string key, bool value, Action<bool> set)
+        {
+            var check = new CheckBox { Content = Loc.Get(key), IsChecked = value, Margin = new Thickness(0, 2, 0, 2) };
+            check.Click += (_, _) =>
+            {
+                set(check.IsChecked == true);
+                DesktopPlans.Save();
+            };
+            return check;
+        }
+        box.Children.Add(Check("DesktopsRulesOnTop", rule.OnTop, v => rule.OnTop = v));
+        if (OwnDesktops.Running || rule.EveryDesktop) box.Children.Add(Check("DesktopsRulesEveryDesktop", rule.EveryDesktop, v => rule.EveryDesktop = v));
+        _panel.Children.Add(box);
+    }
+
+    /// <summary>"Where it opens", or the saved place: size, corner and screen.</summary>
+    private static string DescribePlace(WindowRule rule, List<string> screens)
+    {
+        if (rule.Frame is not { } f) return Loc.Get("DesktopsRulesPlaceAsOpens");
+        var screen = screens.FindIndex(d => string.Equals(d, rule.Screen, StringComparison.OrdinalIgnoreCase));
+        var where = screens.Count > 1 ? " · " + (screen >= 0 ? Loc.Format("DesktopsAppSetScreen", screen + 1) : Loc.Get("DesktopsAppSetScreenGone")) : "";
+        return Loc.Format("DesktopsRulesPlaceSaved", f.Width, f.Height, f.Left - rule.ScreenWork.Left, f.Top - rule.ScreenWork.Top) + where;
     }
 
     private void AddSets()

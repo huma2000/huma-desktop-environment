@@ -36,7 +36,7 @@ public class DesktopPlansTests
         {
             DesktopPlans.FilePath = file;
             var plans = new DesktopPlans { HdeNames = ["Home", "Work"] };
-            plans.Rules.Add(new AppDesktopRule { AppId = "Mail", Title = "Mail", DesktopId = Work, DesktopName = "Work" });
+            plans.Rules.Add(new WindowRule { AppId = "Mail", Title = "Mail", DesktopId = Work, DesktopName = "Work" });
             plans.Sets.Add(new AppSet { Name = "Coding", Keys = "Win+Alt+1", Apps = [new AppSetItem { Program = @"C:\a.exe", Frame = new ScreenRect(1, 2, 3, 4), State = SetWindowState.Maximized, Screen = @"\\.\DISPLAY2" }] });
             DesktopPlans.Reset(plans);
             DesktopPlans.Save();

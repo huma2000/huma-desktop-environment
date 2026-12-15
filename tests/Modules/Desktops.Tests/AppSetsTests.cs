@@ -10,10 +10,10 @@ public class AppSetsTests
     [Fact]
     public void An_app_rule_is_found_for_its_app()
     {
-        var rules = new List<AppDesktopRule> { new() { Program = @"C:\a.exe", DesktopId = Work }, new() { AppId = "Mail", DesktopId = Home } };
-        Assert.Equal(Work, AppDesktopRules.RuleFor(rules, null, @"C:\A.exe")!.DesktopId);
-        Assert.Equal(Home, AppDesktopRules.RuleFor(rules, "mail", @"C:\other.exe")!.DesktopId);
-        Assert.Null(AppDesktopRules.RuleFor(rules, null, @"C:\b.exe"));
+        var rules = new List<WindowRule> { new() { Program = @"C:\a.exe", DesktopId = Work }, new() { AppId = "Mail", DesktopId = Home } };
+        Assert.Equal(Work, WindowRules.RuleFor(rules, null, @"C:\A.exe")!.DesktopId);
+        Assert.Equal(Home, WindowRules.RuleFor(rules, "mail", @"C:\other.exe")!.DesktopId);
+        Assert.Null(WindowRules.RuleFor(rules, null, @"C:\b.exe"));
     }
 
     [Fact]

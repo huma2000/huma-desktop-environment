@@ -202,7 +202,7 @@ the shell, HDE's own.
 | Feature | How to use it |
 |---|---|
 | **Desktop names** | Name each desktop (Home, Work…). Windows' desktops are named through Explorer's internal interface, so Task view shows the names too; HDE checks that interface against what Explorer records before using it, and if this Windows has another one, the names are left to Task view. HDE's own desktops keep their names with HDE's settings. |
-| **Apps that open on a desktop** | Pick an app (one open now) and its desktop: each new window of it goes there as it opens, without taking you there. Windows already open stay where they are. |
+| **Window rules** | Pick an app (one open now), then what happens to each new window of it as it opens: its **desktop** (it goes there without taking you along), its **place and size** (*Use where it is now* takes them from one of its windows; on another screen setup it goes in proportion, or to the main screen), **shown** normal, maximized or minimized, **always on top**, and, with HDE's own desktops, **on every desktop**. Whatever a rule leaves as it is, the window does as it likes. Windows already open stay as they are; *Apply now* puts them in place too. |
 | **App sets** | Arrange windows, then *Save the open windows as an app set*: each app's window, size, place, screen, desktop and whether it was maximized or minimized. Opening the set switches to its desktop, moves apps already open into place (or, if you prefer, always opens them again), starts the others and puts their windows in place as they appear. On another screen setup, windows go to the same screen in proportion, or to the main one. Remove apps from a set, rename it, or replace it with the windows open now. |
 | **Opening a set** | From a dock, the radial menu, Start or the Command Palette (*Open app set …*), or with keys of its own on HDE's *Shortcuts* page. *Save the open windows as an app set* is a command too. |
 | **PowerToys Workspaces** | Workspaces made in PowerToys are offered as actions too (*PowerToys: …*), and opened by PowerToys. |
@@ -484,7 +484,7 @@ src/Modules/Groups/          the Groups module: window groups, a library Huma.ex
   Views/GroupsPanel.cs       its page in HDE's settings window
 src/Modules/Desktops/        the Desktops module: desktop names, apps on desktops, app sets
   DesktopsModule.cs          starting and stopping it, its settings page
-  Services/AppDesktopRules.cs apps that always open on one desktop (a window hook only while there are rules)
+  Services/WindowRules.cs    window rules: desktop, place and size, state, on top (a window hook only while there are rules)
   Services/AppSets.cs        sets of apps opened together in their places; PowerToys Workspaces as actions
   Services/LastSession.cs    the apps open at sign-out, reopened at the next sign-in (if wanted)
   Services/OpenWindows.cs    the open windows: app, frame, state, screen

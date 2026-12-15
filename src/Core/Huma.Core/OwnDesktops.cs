@@ -18,6 +18,8 @@ public interface IOwnDesktops
     int? DesktopOf(IntPtr hwnd);
     /// <summary>The window is on another desktop (hidden by HDE).</summary>
     bool IsAway(IntPtr hwnd);
+    /// <summary>The window (with its dialogs) shown on every desktop.</summary>
+    void Pin(IntPtr hwnd);
 }
 
 /// <summary>
@@ -56,4 +58,5 @@ public static class OwnDesktops
     public static bool MoveWindow(IntPtr hwnd, int target) => _provider?.MoveWindow(hwnd, target) == true;
     public static int? DesktopOf(IntPtr hwnd) => _provider?.DesktopOf(hwnd);
     public static bool IsAway(IntPtr hwnd) => _provider?.IsAway(hwnd) == true;
+    public static void Pin(IntPtr hwnd) => _provider?.Pin(hwnd);
 }

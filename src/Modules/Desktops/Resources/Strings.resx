@@ -17,9 +17,24 @@
   <data name="DesktopsWallpaperClear" xml:space="preserve"><value>Usual wallpaper</value></data>
   <data name="DesktopsPerScreen" xml:space="preserve"><value>Each screen switches desktops on its own</value></data>
   <data name="DesktopsPerScreenHint" xml:space="preserve"><value>Switching changes only the screen you're using (the window in front's, else the pointer's), and each window belongs to the screen it's on. Changing this, or connecting a screen while it's on, shows every window again on one desktop.</value></data>
-  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Apps that open on a desktop</value></data>
-  <data name="DesktopsRulesHint" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens, without taking you there.</value></data>
-  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>Each new window of these apps goes to its desktop as it opens. This version of Windows only lets HDE take it there with you, so you'll be switched to that desktop.</value></data>
+  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Window rules</value></data>
+  <data name="DesktopsRulesHint" xml:space="preserve"><value>What happens to each new window of an app as it opens: its desktop (it goes there without taking you along), its place and size, maximized or minimized, on top. What a rule leaves as “as it opens”, the window does as it likes. Windows already open are left alone; Apply now puts them in place too.</value></data>
+  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>What happens to each new window of an app as it opens: its desktop, its place and size, maximized or minimized, on top. This version of Windows only lets HDE take a window to another desktop with you, so you'll be switched to that desktop. Windows already open are left alone; Apply now puts them in place too.</value></data>
+  <data name="DesktopsRulesAnyDesktop" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesPlace" xml:space="preserve"><value>Place and size</value></data>
+  <data name="DesktopsRulesPlaceAsOpens" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesPlaceSaved" xml:space="preserve"><value>{0}×{1}, {2}, {3} from the corner</value></data>
+  <data name="DesktopsRulesUsePlace" xml:space="preserve"><value>Use where it is now</value></data>
+  <data name="DesktopsRulesForgetPlace" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesState" xml:space="preserve"><value>Shown</value></data>
+  <data name="DesktopsRulesStateAsOpens" xml:space="preserve"><value>As it opens</value></data>
+  <data name="DesktopsRulesStateNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="DesktopsRulesStateMaximized" xml:space="preserve"><value>Maximized</value></data>
+  <data name="DesktopsRulesStateMinimized" xml:space="preserve"><value>Minimized</value></data>
+  <data name="DesktopsRulesOnTop" xml:space="preserve"><value>Always on top</value></data>
+  <data name="DesktopsRulesEveryDesktop" xml:space="preserve"><value>On every desktop</value></data>
+  <data name="DesktopsRulesApplyNow" xml:space="preserve"><value>Apply now</value></data>
+  <data name="DesktopsRulesNoWindow" xml:space="preserve"><value>None of its windows is open.</value></data>
   <data name="DesktopsRulesApp" xml:space="preserve"><value>App (one open now)</value></data>
   <data name="DesktopsRulesAdd" xml:space="preserve"><value>Add</value></data>
   <data name="DesktopsRulesRemove" xml:space="preserve"><value>Remove</value></data>

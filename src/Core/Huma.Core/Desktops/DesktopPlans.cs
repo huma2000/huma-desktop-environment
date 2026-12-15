@@ -14,8 +14,12 @@ public readonly record struct ScreenRect(int Left, int Top, int Right, int Botto
 /// <summary>How a window of an app set is shown.</summary>
 public enum SetWindowState { Normal, Maximized, Minimized }
 
-/// <summary>An app that always opens on one desktop (v0.35).</summary>
-public sealed class AppDesktopRule
+/// <summary>
+/// A window rule (v0.36; v0.35 had only the desktop): what happens to each new window of an app as
+/// it opens: its desktop, its screen, place and size, maximized or minimized, on top, on every
+/// desktop. What a rule leaves unset, the window does as it likes.
+/// </summary>
+public sealed class WindowRule
 {
     /// <summary>The app's ID (store apps, and programs that give one); matched first.</summary>
     public string? AppId { get; set; }
@@ -26,10 +30,30 @@ public sealed class AppDesktopRule
     /// <summary>The app's name, as shown.</summary>
     public string Title { get; set; } = "";
 
-    /// <summary>The desktop, by its ID; if it's gone, by its name.</summary>
+    /// <summary>The desktop, by its ID; if it's gone, by its name. Empty ID and name: wherever it opens.</summary>
     public Guid DesktopId { get; set; }
 
     public string DesktopName { get; set; } = "";
+
+    /// <summary>The rule moves windows to a desktop (rules of v0.35 always do).</summary>
+    [JsonIgnore] public bool HasDesktop => DesktopId != Guid.Empty || DesktopName.Length > 0;
+
+    /// <summary>The visible frame to put the window on (taken from one of its windows); null: where it opens.</summary>
+    public ScreenRect? Frame { get; set; }
+
+    /// <summary>The screen of <see cref="Frame"/> (its device name), and that screen's work area then: on another screen setup, it goes in proportion.</summary>
+    public string? Screen { get; set; }
+
+    public ScreenRect ScreenWork { get; set; }
+
+    /// <summary>Shown normal, maximized or minimized; null: as it opens.</summary>
+    public SetWindowState? State { get; set; }
+
+    /// <summary>Kept above other windows.</summary>
+    public bool OnTop { get; set; }
+
+    /// <summary>On every desktop (HDE's own desktops, as the shell).</summary>
+    public bool EveryDesktop { get; set; }
 }
 
 /// <summary>One window of an app set: what starts it, and where it goes.</summary>
@@ -89,7 +113,7 @@ public sealed class DesktopPlans
     /// <summary>Each screen switches HDE's own desktops on its own (v0.36; off at first).</summary>
     public bool HdePerScreen { get; set; }
 
-    public List<AppDesktopRule> Rules { get; set; } = new();
+    public List<WindowRule> Rules { get; set; } = new();
     public List<AppSet> Sets { get; set; } = new();
 
     /// <summary>The apps open at sign-out are opened again at the next sign-in (v0.36; off at first).</summary>

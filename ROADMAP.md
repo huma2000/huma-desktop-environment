@@ -1145,9 +1145,16 @@ gives them (those are marked; each needs checking on the test account first).
   to snap it (as the shell this goes with Explorer, to check), and a layout picker on the maximize
   button or a key (Windows 11's snap layouts, Plasma's tiling, macOS 15's tiling). FancyZones'
   zones stay used when it takes the keys
-- [ ] **Window rules**: beyond "this app opens on that desktop", a new window of an app put on a
+- [x] **Window rules**: beyond "this app opens on that desktop", a new window of an app put on a
   screen, at a size and place, maximized, on top, or on every desktop (Plasma's window rules). The
-  Desktops module's rules, widened
+  Desktops module's rules, widened (`WindowRules.cs`, `WindowRule` in desktops.json; the rules of
+  v0.35 read as before): desktop or "where it opens"; place and size taken from one of its windows
+  (in proportion on another screen setup, the main screen if its screen is gone; put again once if
+  the program moves itself back); normal, maximized or minimized; always on top; on every desktop
+  (HDE's own desktops). "Apply now" puts the app's open windows in place too
+  - checked: unit tests (what a rule does, placing on the same and a missing screen, older rules);
+    live with a test window of its own: placed, on top, and put back by "Apply now". Not yet live:
+    on every desktop (as the shell)
 - [x] **An overview with the desktops**: the windows of the desktop and a strip of the desktops,
   windows dragged between them, a new desktop added there (GNOME's Activities, macOS's Mission
   Control, Plasma's Overview). Win+Tab (as the shell) now has the desktops above the windows: a
