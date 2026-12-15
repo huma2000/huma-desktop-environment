@@ -24,6 +24,7 @@ internal static class ModuleCatalog
         new("docks", "Docks", "HumaModuleDocks"),
         new("radial", "Radial", "HumaModuleRadial"), // after the docks: its window slice and commands are on offer to them as soon as they run
         new("quicksettings", "QuickSettings", "HumaModuleQuickSettings"),
+        new("gestures", "Gestures", "HumaModuleGestures"), // after the modules whose commands its gestures run
         new("groups", "Groups", "HumaModuleGroups", OffAtFirst: true), // it changes how other programs' windows behave: only when asked
         new("shell", "Shell", "HumaModuleShell", AsShell: true), // last: the docks take Win+number, Win+T and Win+B before its keys
     };

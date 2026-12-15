@@ -49,6 +49,7 @@
     <ProjectReference Include="..\Modules\Groups\Groups.csproj" />
     <ProjectReference Include="..\Modules\Desktops\Desktops.csproj" />
     <ProjectReference Include="..\Modules\QuickSettings\QuickSettings.csproj" />
+    <ProjectReference Include="..\Modules\Gestures\Gestures.csproj" />
     <ProjectReference Include="..\Modules\Shell\Shell.csproj" />
     <Using Include="Huma.Core" />
   </ItemGroup>

@@ -4,6 +4,7 @@
     python tools/make_resx.py src/Huma/Resources host                 HUMA's program (table HOST)
     python tools/make_resx.py src/Modules/Docks/Resources docks the Docks module (table DOCKS)
     python tools/make_resx.py src/Modules/Start/Resources start the Start module (table START)
+    python tools/make_resx.py src/Modules/Gestures/Resources gestures  the Gestures module (table GESTURES)
 """
 import sys
 from xml.sax.saxutils import escape
@@ -704,6 +705,7 @@ HOST = [
     ("HumaModuleDesktops", "Desktops and app sets: desktop names, window rules, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez"),
     ("HumaModuleQuickSettings", "Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)", "Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)"),
     ("HumaModuleShell", "HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell", "HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell"),
+    ("HumaModuleGestures", "Gestures: three- and four-finger touchpad swipes (as the shell) and signs drawn with the mouse", "Gestos: deslizamientos de tres y cuatro dedos en el panel táctil (como shell) y signos dibujados con el ratón"),
     ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),
     ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
@@ -1602,6 +1604,62 @@ SHELL = [
     ("ShellOsdPaused", "Paused", "En pausa"),
 ]
 
+GESTURES = [
+    ("GesturesPageTitle", "Gestures", "Gestos"),
+    ("GesturesCmdOverview", "Overview of the windows and desktops", "Vista general de ventanas y escritorios"),
+    ("GesturesCmdShowDesktop", "Show the desktop", "Mostrar el escritorio"),
+    ("GesturesCmdNextDesktop", "Next desktop", "Escritorio siguiente"),
+    ("GesturesCmdPreviousDesktop", "Previous desktop", "Escritorio anterior"),
+    ("GesturesCmdLastWindow", "The window used before", "La ventana usada antes"),
+    ("GesturesCmdMinimize", "Minimize the window", "Minimizar la ventana"),
+    ("GesturesCmdMaximize", "Maximize or restore the window", "Maximizar o restaurar la ventana"),
+    ("GesturesDrawTitle", "Draw a sign", "Dibuja un signo"),
+    ("GesturesDrawHint", "Hold the left button and draw the sign in the box: straight strokes up, down, left or right, up to 6.", "Mantén pulsado el botón izquierdo y dibuja el signo en el recuadro: trazos rectos hacia arriba, abajo, izquierda o derecha, hasta 6."),
+    ("GesturesDrawTooSmall", "Too small: draw it bigger.", "Demasiado pequeño: dibújalo más grande."),
+    ("GesturesDrawTooMany", "Too many strokes: at most 6.", "Demasiados trazos: 6 como mucho."),
+    ("GesturesNothing", "Nothing", "Nada"),
+    ("GesturesTouchpadHeading", "Touchpad", "Panel táctil"),
+    ("GesturesTouchpadHint", "Swipes and taps with three or four fingers on a precision touchpad. Beside Explorer, Windows does them (Settings → Bluetooth & devices → Touchpad); as the shell, without Explorer, HDE does.", "Deslizamientos y toques con tres o cuatro dedos en un panel táctil de precisión. Junto al Explorador los hace Windows (Configuración → Bluetooth y dispositivos → Panel táctil); como shell, sin el Explorador, los hace HDE."),
+    ("GesturesNoTouchpad", "No precision touchpad was found on this PC.", "No se ha encontrado ningún panel táctil de precisión en este equipo."),
+    ("GesturesTouchpadWhen", "HDE answers them", "HDE los atiende"),
+    ("GesturesTouchpadAsShell", "Only as the shell (Windows does them otherwise)", "Solo como shell (si no, los hace Windows)"),
+    ("GesturesTouchpadAlways", "Always", "Siempre"),
+    ("GesturesTouchpadOff", "Never", "Nunca"),
+    ("GesturesTouchpadAlwaysHint", "Set Windows' own three- and four-finger gestures to \"Nothing\" (Settings → Bluetooth & devices → Touchpad), or both will act.", "Pon los gestos de tres y cuatro dedos de Windows en «Nada» (Configuración → Bluetooth y dispositivos → Panel táctil), o actuarán los dos."),
+    ("GesturesTouchUp", "{0} fingers up", "{0} dedos hacia arriba"),
+    ("GesturesTouchDown", "{0} fingers down", "{0} dedos hacia abajo"),
+    ("GesturesTouchLeft", "{0} fingers left", "{0} dedos a la izquierda"),
+    ("GesturesTouchRight", "{0} fingers right", "{0} dedos a la derecha"),
+    ("GesturesTouchTap", "{0}-finger tap", "Toque con {0} dedos"),
+    ("GesturesChange", "Change…", "Cambiar…"),
+    ("GesturesClear", "Nothing", "Nada"),
+    ("GesturesUsual", "Usual", "Habitual"),
+    ("GesturesMouseHeading", "Mouse gestures", "Gestos del ratón"),
+    ("GesturesMouseHint", "Hold the keys (or a button) and draw a sign with the mouse: letting go runs what the sign does. A click or another key on the way calls it off.", "Mantén pulsadas las teclas (o un botón) y dibuja un signo con el ratón: al soltar se hace lo que tiene asignado. Un clic u otra tecla por el camino lo cancela."),
+    ("GesturesMouseOn", "Mouse gestures on", "Gestos del ratón activados"),
+    ("GesturesTrigger", "Drawn while", "Se dibujan mientras"),
+    ("GesturesTriggerKeys", "Holding keys", "Se mantienen pulsadas unas teclas"),
+    ("GesturesTriggerRight", "Holding the right button", "Se mantiene pulsado el botón derecho"),
+    ("GesturesTriggerMiddle", "Holding the middle button (the wheel)", "Se mantiene pulsado el botón central (la rueda)"),
+    ("GesturesKeys", "Keys", "Teclas"),
+    ("GesturesKeysNone", "Choose at least one key.", "Elige al menos una tecla."),
+    ("GesturesKeysShift", "Shift on its own is held while selecting text with the mouse: better with another key.", "Mayús sola se mantiene al seleccionar texto con el ratón: mejor con otra tecla."),
+    ("GesturesTriggerRightHint", "A right-click without drawing still clicks. Dragging with the right button (in Jardines, to draw a garden) draws a sign instead.", "Un clic derecho sin dibujar sigue siendo un clic. Arrastrar con el botón derecho (en Jardines, para dibujar un jardín) dibuja un signo en su lugar."),
+    ("GesturesTriggerMiddleHint", "A middle click without drawing still clicks. Dragging with the middle button (scrolling in some programs) draws a sign instead.", "Un clic central sin dibujar sigue siendo un clic. Arrastrar con el botón central (desplazarse en algunos programas) dibuja un signo en su lugar."),
+    ("GesturesShowTrail", "Show the sign and what it does while drawing", "Mostrar el signo y lo que hace mientras se dibuja"),
+    ("GesturesSigns", "Signs", "Signos"),
+    ("GesturesNoSigns", "No signs yet: add one.", "Aún no hay signos: añade uno."),
+    ("GesturesStrokeU", "up", "arriba"),
+    ("GesturesStrokeD", "down", "abajo"),
+    ("GesturesStrokeL", "left", "izquierda"),
+    ("GesturesStrokeR", "right", "derecha"),
+    ("GesturesRedraw", "Draw again…", "Dibujar otra vez…"),
+    ("GesturesRemove", "Remove", "Quitar"),
+    ("GesturesAdd", "Add a sign…", "Añadir un signo…"),
+    ("GesturesReset", "Usual signs", "Signos habituales"),
+    ("GesturesResetAsk", "Put back the usual signs? The signs you added or changed go.", "¿Volver a los signos habituales? Se quitan los que hayas añadido o cambiado."),
+]
+
 
 def write(path, col, table):
     keys = [s[0] for s in table]
@@ -1614,7 +1672,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS, "shell": SHELL}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS, "shell": SHELL, "gestures": GESTURES}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

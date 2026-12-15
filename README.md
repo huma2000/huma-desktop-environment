@@ -212,6 +212,19 @@ the shell, HDE's own.
 
 They're kept in `%APPDATA%\HUMA\desktops.json`.
 
+## Gestures
+
+Settings → *Gestures*, the Gestures module's page (Settings → HDE → Modules turns it off: then
+none of this is loaded, no hook and no touchpad reading).
+
+| Feature | How to use it |
+|---|---|
+| **Touchpad gestures** | Swipes up, down, left and right and taps with **three or four fingers** on a precision touchpad, each set to an action. As Windows has them at first: up for the overview, down to show the desktop, three fingers sideways for the window used before, four for the desktop beside, a three-finger tap for search, four for the notifications. Beside Explorer, Windows does them itself, so HDE answers them only as the shell at first (*Always* is there too: set Windows' own to *Nothing* then). The touchpad's contacts are read as Windows reports them to programs; nothing is kept from Windows. |
+| **Mouse gestures** | Off at first. Hold the keys (**Ctrl+Alt** at first, or the right or middle button) and draw a sign with the mouse: straight strokes up, down, left or right, up to six ("↓→": down, then right). Letting go runs what the sign does; a click or another key on the way calls it off, so Ctrl+Alt+click and the like work as always. The sign and what it will do are drawn on the screen while you make it. A few signs come ready (↑ maximize, ↓ minimize, ← back, → forward, ↑↓ the overview, ↓↑ the desktop, →← the window before, ↓→ and ↓← the desktops beside); *Add a sign…* records a new one: draw it in the box, then choose its action. |
+| **Actions** | Any action: open an item, run a program, press keys, or any module's command. The module adds its own: the overview, show the desktop, next and previous desktop, the window used before, minimize, and maximize or restore. Beside Explorer they use Windows' own; as the shell, HDE's. |
+
+They're kept in `%APPDATA%\HUMA\Gestures\gestures.json`.
+
 ## Finding anything in HDE
 
 Everything HDE can do or show can be found by typing, in Start's search or in PowerToys' Command
@@ -495,6 +508,18 @@ src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, out
   Services/Brightness.cs     screens' brightness (WMI)
   Services/WiFi.cs           Wi-Fi networks, connecting to saved ones (WLAN API)
   Services/NightLight.cs     Night light on and off (the state Windows' Settings keeps)
+src/Modules/Gestures/        the Gestures module: touchpad and mouse gestures
+  GesturesModule.cs          starting and stopping it, its settings page
+  Models/GestureSettings.cs  when the touchpad is answered, its gestures, the mouse's trigger and signs (gestures.json)
+  Services/GestureController.cs starting what's on, running what a gesture does
+  Services/TouchpadReader.cs the precision touchpad's contacts (raw input, HID reports read with HidP)
+  Services/TouchpadRecognizer.cs three- and four-finger swipes and taps from the contacts (no interface)
+  Services/MouseGestureHook.cs the held keys or button and the pointer's path (low-level hooks, own thread)
+  Services/StrokeRecognizer.cs a sign's strokes from the pointer's path (no interface)
+  Services/GestureCommands.cs the overview, show desktop, desktops, the window before, minimize, maximize
+  Views/GestureTrail.cs      the sign drawn on the screen while it's made
+  Views/SignDialog.cs        drawing a new sign to record it
+  Views/GesturesPage.cs      its page in HDE's settings window
 src/Modules/Shell/           the Shell module: loaded only when HDE is the shell (--shell), never beside Explorer
   ShellModule.cs             starting and stopping it
   Services/ShellDuties.cs    sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P/A/N/Tab and the desktops' keys
@@ -532,6 +557,7 @@ tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items,
 tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
 tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
 tests/Modules/Groups.Tests/ unit tests of window groups: tabs, rules, covering a window, restoring, settings
+tests/Modules/Gestures.Tests/ unit tests of gestures: signs' strokes, touchpad swipes and taps, settings
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)

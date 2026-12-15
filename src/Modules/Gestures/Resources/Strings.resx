@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="GesturesPageTitle" xml:space="preserve"><value>Gestures</value></data>
+  <data name="GesturesCmdOverview" xml:space="preserve"><value>Overview of the windows and desktops</value></data>
+  <data name="GesturesCmdShowDesktop" xml:space="preserve"><value>Show the desktop</value></data>
+  <data name="GesturesCmdNextDesktop" xml:space="preserve"><value>Next desktop</value></data>
+  <data name="GesturesCmdPreviousDesktop" xml:space="preserve"><value>Previous desktop</value></data>
+  <data name="GesturesCmdLastWindow" xml:space="preserve"><value>The window used before</value></data>
+  <data name="GesturesCmdMinimize" xml:space="preserve"><value>Minimize the window</value></data>
+  <data name="GesturesCmdMaximize" xml:space="preserve"><value>Maximize or restore the window</value></data>
+  <data name="GesturesDrawTitle" xml:space="preserve"><value>Draw a sign</value></data>
+  <data name="GesturesDrawHint" xml:space="preserve"><value>Hold the left button and draw the sign in the box: straight strokes up, down, left or right, up to 6.</value></data>
+  <data name="GesturesDrawTooSmall" xml:space="preserve"><value>Too small: draw it bigger.</value></data>
+  <data name="GesturesDrawTooMany" xml:space="preserve"><value>Too many strokes: at most 6.</value></data>
+  <data name="GesturesNothing" xml:space="preserve"><value>Nothing</value></data>
+  <data name="GesturesTouchpadHeading" xml:space="preserve"><value>Touchpad</value></data>
+  <data name="GesturesTouchpadHint" xml:space="preserve"><value>Swipes and taps with three or four fingers on a precision touchpad. Beside Explorer, Windows does them (Settings → Bluetooth &amp; devices → Touchpad); as the shell, without Explorer, HDE does.</value></data>
+  <data name="GesturesNoTouchpad" xml:space="preserve"><value>No precision touchpad was found on this PC.</value></data>
+  <data name="GesturesTouchpadWhen" xml:space="preserve"><value>HDE answers them</value></data>
+  <data name="GesturesTouchpadAsShell" xml:space="preserve"><value>Only as the shell (Windows does them otherwise)</value></data>
+  <data name="GesturesTouchpadAlways" xml:space="preserve"><value>Always</value></data>
+  <data name="GesturesTouchpadOff" xml:space="preserve"><value>Never</value></data>
+  <data name="GesturesTouchpadAlwaysHint" xml:space="preserve"><value>Set Windows' own three- and four-finger gestures to "Nothing" (Settings → Bluetooth &amp; devices → Touchpad), or both will act.</value></data>
+  <data name="GesturesTouchUp" xml:space="preserve"><value>{0} fingers up</value></data>
+  <data name="GesturesTouchDown" xml:space="preserve"><value>{0} fingers down</value></data>
+  <data name="GesturesTouchLeft" xml:space="preserve"><value>{0} fingers left</value></data>
+  <data name="GesturesTouchRight" xml:space="preserve"><value>{0} fingers right</value></data>
+  <data name="GesturesTouchTap" xml:space="preserve"><value>{0}-finger tap</value></data>
+  <data name="GesturesChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="GesturesClear" xml:space="preserve"><value>Nothing</value></data>
+  <data name="GesturesUsual" xml:space="preserve"><value>Usual</value></data>
+  <data name="GesturesMouseHeading" xml:space="preserve"><value>Mouse gestures</value></data>
+  <data name="GesturesMouseHint" xml:space="preserve"><value>Hold the keys (or a button) and draw a sign with the mouse: letting go runs what the sign does. A click or another key on the way calls it off.</value></data>
+  <data name="GesturesMouseOn" xml:space="preserve"><value>Mouse gestures on</value></data>
+  <data name="GesturesTrigger" xml:space="preserve"><value>Drawn while</value></data>
+  <data name="GesturesTriggerKeys" xml:space="preserve"><value>Holding keys</value></data>
+  <data name="GesturesTriggerRight" xml:space="preserve"><value>Holding the right button</value></data>
+  <data name="GesturesTriggerMiddle" xml:space="preserve"><value>Holding the middle button (the wheel)</value></data>
+  <data name="GesturesKeys" xml:space="preserve"><value>Keys</value></data>
+  <data name="GesturesKeysNone" xml:space="preserve"><value>Choose at least one key.</value></data>
+  <data name="GesturesKeysShift" xml:space="preserve"><value>Shift on its own is held while selecting text with the mouse: better with another key.</value></data>
+  <data name="GesturesTriggerRightHint" xml:space="preserve"><value>A right-click without drawing still clicks. Dragging with the right button (in Jardines, to draw a garden) draws a sign instead.</value></data>
+  <data name="GesturesTriggerMiddleHint" xml:space="preserve"><value>A middle click without drawing still clicks. Dragging with the middle button (scrolling in some programs) draws a sign instead.</value></data>
+  <data name="GesturesShowTrail" xml:space="preserve"><value>Show the sign and what it does while drawing</value></data>
+  <data name="GesturesSigns" xml:space="preserve"><value>Signs</value></data>
+  <data name="GesturesNoSigns" xml:space="preserve"><value>No signs yet: add one.</value></data>
+  <data name="GesturesStrokeU" xml:space="preserve"><value>up</value></data>
+  <data name="GesturesStrokeD" xml:space="preserve"><value>down</value></data>
+  <data name="GesturesStrokeL" xml:space="preserve"><value>left</value></data>
+  <data name="GesturesStrokeR" xml:space="preserve"><value>right</value></data>
+  <data name="GesturesRedraw" xml:space="preserve"><value>Draw again…</value></data>
+  <data name="GesturesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="GesturesAdd" xml:space="preserve"><value>Add a sign…</value></data>
+  <data name="GesturesReset" xml:space="preserve"><value>Usual signs</value></data>
+  <data name="GesturesResetAsk" xml:space="preserve"><value>Put back the usual signs? The signs you added or changed go.</value></data>
+</root>

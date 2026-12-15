@@ -1170,8 +1170,24 @@ gives them (those are marked; each needs checking on the test account first).
   app set when the session ends, taken and opened 15 s after HDE's next start, without switching
   desktops (`LastSession.cs`)
   - checked: unit tests (taken once, forgotten when off). Not yet live: it needs a sign-out
-- [ ] **Touchpad gestures as the shell**: three- and four-finger swipes for the overview, desktops
-  and show desktop are handled by Explorer (to check); without it they'd need HDE
+- [x] **Touchpad gestures as the shell**: three- and four-finger swipes for the overview, desktops
+  and show desktop are handled by Explorer (to check); without it they'd need HDE. Gestures module
+  (on at first): the precision touchpad's contacts read through raw input (HID reports, HidP), swipes
+  and taps with three or four fingers told apart (`TouchpadRecognizer.cs`), each set to an action,
+  Windows' own at first. Answered only as the shell at first (beside Explorer the touchpad isn't
+  even read), or always. Its own commands: overview, show desktop, next and previous desktop, the
+  window before, minimize, maximize or restore
+  - checked: unit tests (swipes each way, once per touch, two fingers ignored, taps, late fingers,
+    settings); registering for the touchpad works here. Not yet live: this PC has no touchpad.
+    Still to check: whether Windows still does its own gestures without Explorer (then both act)
+- [x] **Mouse gestures** (StrokesPlus, browsers' mouse gestures; asked for 2026-12-15): hold keys
+  (Ctrl+Alt at first) or the right or middle button and draw a sign: up to six straight strokes,
+  each set to an action. The sign and its action are drawn on the screen while made; a click or
+  another key calls it off; a key that does nothing goes before the keys' release (no menu, no
+  Start); a button's plain click is given back. Off at first; signs recorded by drawing them on
+  the settings page (`MouseGestureHook.cs`, `StrokeRecognizer.cs`)
+  - checked: unit tests (strokes, wobbles, too small, too many, the screen's scale, keys); the
+    hooks go in and out, the page builds. Not yet live: drawing with the keys held
 - [x] **The input language switcher as the shell**: Win+Space and the language indicator are
   Explorer's (to check); without it a switcher of HDE's own. Win+Space (Shift+Win+Space back)
   opens the keyboard languages, the one in use marked; letting go of the Windows key switches the

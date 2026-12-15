@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Gestures</AssemblyName>
+    <RootNamespace>Gestures</RootNamespace>
+    <Version>0.36.0</Version>
+    <Product>Gestures</Product>
+    <Description>HUMA Desktop Environment's gestures: three- and four-finger touchpad swipes and taps, and signs drawn with the mouse while a key is held.</Description>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gestures.Tests" />
+  </ItemGroup>
+
+  <!-- HUMA's core: shared by every module. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <Using Include="Huma.Core" />
+    <Using Include="Huma.Core.Native" />
+  </ItemGroup>
+
+</Project>

@@ -17,6 +17,7 @@
   <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
   <data name="HumaModuleShell" xml:space="preserve"><value>HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell</value></data>
+  <data name="HumaModuleGestures" xml:space="preserve"><value>Gestos: deslizamientos de tres y cuatro dedos en el panel táctil (como shell) y signos dibujados con el ratón</value></data>
   <data name="HumaModuleGroups" xml:space="preserve"><value>Grupos de ventanas: ventanas de distintos programas como pestañas de una sola</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
