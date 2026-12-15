@@ -178,7 +178,7 @@ public static class AppSets
                 }
             }
             // The last one (on top when saved) in front.
-            var top = claimed.LastOrDefault(w => !Huma.Core.Native.HdeDesktops.IsAway(w));
+            var top = claimed.LastOrDefault(w => !OwnDesktops.IsAway(w));
             if (top != IntPtr.Zero) Huma.Core.Native.WindowApps.Activate(top);
         }
         catch (Exception ex)
@@ -226,7 +226,7 @@ public static class AppSets
         var screen = screens.FirstOrDefault(s => string.Equals(s.Device, item.Screen, StringComparison.OrdinalIgnoreCase));
         var to = Map(item.Frame, item.ScreenWork, screen.Device is null ? screens[0].Work : screen.Work);
         Huma.Core.Native.WindowApps.Restore(hwnd);
-        Huma.Core.Native.WindowSnap.Place(hwnd, new Huma.Core.Native.WindowSnap.RECT { Left = to.Left, Top = to.Top, Right = to.Right, Bottom = to.Bottom });
+        Huma.Core.Native.WindowFrames.Place(hwnd, new Huma.Core.Native.WindowFrames.RECT { Left = to.Left, Top = to.Top, Right = to.Right, Bottom = to.Bottom });
         if (item.State == SetWindowState.Maximized) Huma.Core.Native.WindowApps.Maximize(hwnd);
         else if (item.State == SetWindowState.Minimized) Huma.Core.Native.WindowApps.Minimize(hwnd);
         var index = DesktopPlans.Resolve(desktops, item.DesktopId, item.DesktopName);

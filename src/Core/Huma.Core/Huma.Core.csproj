@@ -32,6 +32,8 @@
     <InternalsVisibleTo Include="Desktops.Tests" />
     <InternalsVisibleTo Include="QuickSettings" />
     <InternalsVisibleTo Include="QuickSettings.Tests" />
+    <InternalsVisibleTo Include="Shell" />
+    <InternalsVisibleTo Include="Shell.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// HDE's own virtual desktops (v0.34), for when there's no Explorer: Windows' virtual desktops live in
@@ -101,6 +101,25 @@ public static class HdeDesktops
         ShowRecorded(); // windows a killed HDE left hidden
         AppDomain.CurrentDomain.ProcessExit += (_, _) => ShowEverything();
         AppDomain.CurrentDomain.UnhandledException += (_, _) => ShowEverything();
+        Changed += OwnDesktops.RaiseChanged;
+        OwnDesktops.Provide(new Provider()); // the core's desktop wrappers and app sets use them now
+    }
+
+    /// <summary>These desktops, for the core (<see cref="OwnDesktops"/>).</summary>
+    private sealed class Provider : IOwnDesktops
+    {
+        public int Count => HdeDesktops.Count;
+        public int Current => HdeDesktops.Current;
+        public Guid IdOf(int index) => HdeDesktops.IdOf(index);
+        public string NameOf(int index) => HdeDesktops.NameOf(index);
+        public void Rename(int index, string name) => HdeDesktops.Rename(index, name);
+        public void SwitchTo(int index) => HdeDesktops.SwitchTo(index);
+        public void Add() => HdeDesktops.Add();
+        public void CloseCurrent() => HdeDesktops.CloseCurrent();
+        public bool SendTo(IntPtr hwnd, int target) => HdeDesktops.SendTo(hwnd, target);
+        public bool MoveWindow(IntPtr hwnd, int target) => HdeDesktops.MoveWindow(hwnd, target);
+        public int? DesktopOf(IntPtr hwnd) => HdeDesktops.DesktopOf(hwnd);
+        public bool IsAway(IntPtr hwnd) => HdeDesktops.IsAway(hwnd);
     }
 
     public static void Stop()
@@ -108,6 +127,8 @@ public static class HdeDesktops
         if (!_started) return;
         ShowEverything();
         _started = false;
+        Changed -= OwnDesktops.RaiseChanged;
+        OwnDesktops.Provide(null);
     }
 
     /// <summary>Shows desktop <paramref name="index"/>: this one's windows hidden, that one's shown.</summary>

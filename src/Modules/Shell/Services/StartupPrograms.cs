@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// The programs Windows starts at sign-in, which Explorer starts (not Windows itself): the

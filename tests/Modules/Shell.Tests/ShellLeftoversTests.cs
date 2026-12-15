@@ -1,7 +1,7 @@
 using Huma.Core.Native;
-using RECT = Huma.Core.Native.WindowSnap.RECT;
+using RECT = Huma.Core.Native.WindowFrames.RECT;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>v0.34: Win+arrows, the brightness overlay, Spotlight and HDE's desktops joined with the rest of HDE.</summary>
 public class ShellLeftoversTests
@@ -43,7 +43,7 @@ public class ShellLeftoversTests
     [InlineData("""{"properties":{}}""", false)]
     [InlineData("not json", false)]
     public void FancyZones_override_is_read_from_its_settings(string json, bool overrides) =>
-        Assert.Equal(overrides, WindowSnap.Overrides(json));
+        Assert.Equal(overrides, FancyZones.Overrides(json));
 
     [Theory]
     [InlineData(-1, 50, false, false)] // Windows' first report: the level as it is

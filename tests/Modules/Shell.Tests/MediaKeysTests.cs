@@ -1,6 +1,6 @@
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>v0.34: the volume and media keys answered without Explorer.</summary>
 public class MediaKeysTests

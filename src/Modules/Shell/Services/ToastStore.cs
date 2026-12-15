@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>A button on a notification: its text, what it sends the program, and how (foreground, background, protocol, system).</summary>
 public sealed record ToastAction(string Content, string Arguments, string ActivationType, string? InputId);

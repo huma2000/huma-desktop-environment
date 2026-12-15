@@ -50,7 +50,7 @@ internal sealed class DesktopsPage : ScrollViewer
     {
         _panel.Children.Add(Heading("DesktopsHeading"));
         var canRename = VirtualDesktopControl.CanRename;
-        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running ? "DesktopsHintHde" : canRename ? "DesktopsHintWindows" : "DesktopsHintCant")));
+        _panel.Children.Add(Hint(Loc.Get(OwnDesktops.Running ? "DesktopsHintHde" : canRename ? "DesktopsHintWindows" : "DesktopsHintCant")));
         for (var i = 0; i < desktops.Count; i++)
         {
             var index = i;
@@ -87,7 +87,7 @@ internal sealed class DesktopsPage : ScrollViewer
     {
         var plans = DesktopPlans.Current;
         _panel.Children.Add(Heading("DesktopsRulesHeading"));
-        _panel.Children.Add(Hint(Loc.Get(HdeDesktops.Running || ExplorerDesktops.Available ? "DesktopsRulesHint" : "DesktopsRulesHintPublic")));
+        _panel.Children.Add(Hint(Loc.Get(OwnDesktops.Running || ExplorerDesktops.Available ? "DesktopsRulesHint" : "DesktopsRulesHintPublic")));
         foreach (var rule in plans.Rules.ToList())
         {
             var row = new DockPanel { Style = (Style)FindResource("Row") };

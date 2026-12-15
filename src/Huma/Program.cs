@@ -21,7 +21,7 @@ public static class Program
         if (args.Contains(AdminWindows.HelperArgument)) return AdminWindows.RunHelper(args);
 
         // HDE as the shell: the system's own tray icons (volume, battery…), in a process of their own.
-        if (args.Contains(ShellServices.Argument)) return ShellServices.Run(args);
+        if (args.Contains(ModuleCatalog.ShellServicesArgument)) return ModuleCatalog.RunShellServices(args);
 
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
@@ -53,7 +53,8 @@ public static class Program
 
         HumaPaths.MoveFromJardines(); // the first start after the upgrade from Jardines
         var settings = HostSettings.Load();
-        var modules = ModuleCatalog.Load(e => settings.IsOn(e.Id));
+        ShellMode.Started(args); // as the shell: the Shell module is loaded
+        var modules = ModuleCatalog.Load(e => ModuleCatalog.Wanted(e, settings));
         foreach (var module in modules)
             if (module.RunWithoutUi(args) is { } code) return code;
 
@@ -62,7 +63,7 @@ public static class Program
         if (!InstanceSignals.Running() && SettingsTransfer.ApplyPending())
         {
             settings = HostSettings.Load();
-            modules = ModuleCatalog.Load(e => settings.IsOn(e.Id));
+            modules = ModuleCatalog.Load(e => ModuleCatalog.Wanted(e, settings));
         }
         return RunApp(modules, settings);
     }

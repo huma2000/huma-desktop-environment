@@ -703,6 +703,7 @@ HOST = [
     ("HumaModuleRadial", "Radial menu: a ring of actions around the mouse pointer", "Menú radial: un anillo de acciones alrededor del puntero"),
     ("HumaModuleDesktops", "Desktops and app sets: desktop names, apps that open on a desktop, sets of apps opened together", "Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez"),
     ("HumaModuleQuickSettings", "Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)", "Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)"),
+    ("HumaModuleShell", "HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell", "HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell"),
     ("HumaModuleGroups", "Window groups: windows of different programs as tabs of one window", "Grupos de ventanas: ventanas de distintos programas como pestañas de una sola"),
     ("HumaModuleStart", "Start: a menu of the installed apps, with search, power and account", "Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
@@ -943,30 +944,8 @@ HOST = [
     ("HumaAdminStart", "Tabs for windows run as administrator too…", "Pestañas también para ventanas ejecutadas como administrador…"),
     ("HumaAdminRunning", "Windows run as administrator get tabs too, until HDE closes (its helper runs as administrator).", "Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador)."),
     ("HumaNoteCenter", "Notifications", "Notificaciones"),
-    ("HumaNoteClearAll", "Clear all", "Borrar todo"),
-    ("HumaNoteDnd", "Do not disturb (no pop-ups)", "No molestar (sin ventanas emergentes)"),
-    ("HumaNoteNone", "No new notifications", "No hay notificaciones nuevas"),
-    ("HumaNoteClose", "Close", "Cerrar"),
-    ("HumaOsdVolume", "Volume {0}%", "Volumen {0}%"),
-    ("HumaOsdMuted", "Muted", "Silenciado"),
-    ("HumaOsdDesktop", "Desktop {0}", "Escritorio {0}"),
-    ("HumaDesktopPin", "Show the window on every desktop (or not)", "Mostrar la ventana en todos los escritorios (o no)"),
-    ("HumaOsdPinned", "On every desktop", "En todos los escritorios"),
-    ("HumaOsdUnpinned", "On this desktop only", "Solo en este escritorio"),
-    ("HumaOsdBrightness", "Brightness {0}%", "Brillo {0}%"),
     ("HumaShellFancyZones", "As the shell, HDE's Win+arrows put windows on half the screen. PowerToys FancyZones is running: with its \"Override Windows Snap\" on, Win+arrows use your FancyZones zones instead, with or without Explorer.", "Como shell, Win+flechas de HDE ponen las ventanas en media pantalla. PowerToys FancyZones está en marcha: con su opción \"Override Windows Snap\" activada, Win+flechas usan tus zonas de FancyZones, con o sin Explorer."),
     ("HumaShellFancyZonesOpen", "Open FancyZones settings", "Abrir la configuración de FancyZones"),
-    ("HumaDriveConnected", "{0} connected", "{0} conectado"),
-    ("HumaDriveOpen", "Open folder", "Abrir carpeta"),
-    ("HumaDriveEject", "Eject", "Expulsar"),
-    ("HumaDriveEjected", "{0} can be removed safely", "Ya se puede quitar {0} de forma segura"),
-    ("HumaDriveBusy", "{0} is in use: close the programs using it and try again", "{0} está en uso: cierra los programas que lo usan y vuelve a intentarlo"),
-    ("HumaDriveEjectFailed", "{0} couldn't be ejected", "No se pudo expulsar {0}"),
-    ("HumaDriveUsb", "USB drive", "Unidad USB"),
-    ("HumaDriveDisc", "Disc", "Disco"),
-    ("HumaOsdDesktopOf", "Desktop {0} of {1}", "Escritorio {0} de {1}"),
-    ("HumaOsdPlaying", "Playing", "Reproduciendo"),
-    ("HumaOsdPaused", "Paused", "En pausa"),
     ("HumaShellHeading", "HDE as this account's shell (experimental)", "HDE como shell de esta cuenta (experimental)"),
     ("HumaShellHint", "Windows starts HDE at sign-in instead of Explorer; Explorer still opens folders. Without Explorer there are no virtual desktops, notification center, quick settings or Windows notifications, and other programs' taskbar bars aren't kept clear. Try it in a test account first.", "Windows inicia HDE al iniciar sesión en lugar del Explorador; el Explorador sigue abriendo carpetas. Sin el Explorador no hay escritorios virtuales, centro de notificaciones, configuración rápida ni notificaciones de Windows, y las barras de otros programas no se respetan. Pruébalo antes en una cuenta de prueba."),
     ("HumaShellOn", "_Start HDE instead of Explorer when I sign in", "_Iniciar HDE en lugar del Explorador al iniciar sesión"),
@@ -1566,6 +1545,30 @@ QUICKSETTINGS = [
     ("QsAccessibility", "Accessibility", "Accesibilidad"),
     ("QsSettings", "All settings", "Toda la configuración"),
 ]
+SHELL = [
+    ("ShellNoteClearAll", "Clear all", "Borrar todo"),
+    ("ShellNoteDnd", "Do not disturb (no pop-ups)", "No molestar (sin ventanas emergentes)"),
+    ("ShellNoteNone", "No new notifications", "No hay notificaciones nuevas"),
+    ("ShellNoteClose", "Close", "Cerrar"),
+    ("ShellOsdVolume", "Volume {0}%", "Volumen {0}%"),
+    ("ShellOsdMuted", "Muted", "Silenciado"),
+    ("ShellOsdDesktop", "Desktop {0}", "Escritorio {0}"),
+    ("ShellDesktopPin", "Show the window on every desktop (or not)", "Mostrar la ventana en todos los escritorios (o no)"),
+    ("ShellOsdPinned", "On every desktop", "En todos los escritorios"),
+    ("ShellOsdUnpinned", "On this desktop only", "Solo en este escritorio"),
+    ("ShellOsdBrightness", "Brightness {0}%", "Brillo {0}%"),
+    ("ShellDriveConnected", "{0} connected", "{0} conectado"),
+    ("ShellDriveOpen", "Open folder", "Abrir carpeta"),
+    ("ShellDriveEject", "Eject", "Expulsar"),
+    ("ShellDriveEjected", "{0} can be removed safely", "Ya se puede quitar {0} de forma segura"),
+    ("ShellDriveBusy", "{0} is in use: close the programs using it and try again", "{0} está en uso: cierra los programas que lo usan y vuelve a intentarlo"),
+    ("ShellDriveEjectFailed", "{0} couldn't be ejected", "No se pudo expulsar {0}"),
+    ("ShellDriveUsb", "USB drive", "Unidad USB"),
+    ("ShellDriveDisc", "Disc", "Disco"),
+    ("ShellOsdDesktopOf", "Desktop {0} of {1}", "Escritorio {0} de {1}"),
+    ("ShellOsdPlaying", "Playing", "Reproduciendo"),
+    ("ShellOsdPaused", "Paused", "En pausa"),
+]
 
 
 def write(path, col, table):
@@ -1579,7 +1582,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "radial": RADIAL, "groups": GROUPS, "desktops": DESKTOPS, "quicksettings": QUICKSETTINGS, "shell": SHELL}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

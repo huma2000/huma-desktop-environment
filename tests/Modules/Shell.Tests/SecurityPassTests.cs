@@ -1,7 +1,7 @@
 using Huma.Core;
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>Third security pass: what other apps put in notifications, and what reaches a command line.</summary>
 public class SecurityPassTests

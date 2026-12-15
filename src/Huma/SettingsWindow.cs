@@ -106,20 +106,20 @@ internal sealed class HumaPage : ScrollViewer
         var note = new TextBlock { Text = Loc.Get("HumaRestartNeeded"), Margin = new Thickness(0, 10, 0, 6), Visibility = Visibility.Collapsed };
         var restartButton = new Button { Content = Loc.Get("HumaRestart"), HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };
         restartButton.Click += (_, _) => restart();
-        var startedWith = ModuleCatalog.Known.ToDictionary(e => e.Id, e => settings.IsOn(e.Id));
-        foreach (var entry in ModuleCatalog.Known)
+        var startedWith = ModuleCatalog.Choosable.ToDictionary(e => e.Id, e => settings.IsOn(e.Id));
+        foreach (var entry in ModuleCatalog.Choosable)
         {
             var box = new CheckBox { Content = Loc.Get(entry.DescriptionKey), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 4) };
             box.Click += (_, _) =>
             {
                 settings.Modules[entry.Id] = box.IsChecked == true;
                 settings.Save();
-                var changed = ModuleCatalog.Known.Any(k => settings.IsOn(k.Id) != startedWith[k.Id]);
+                var changed = ModuleCatalog.Choosable.Any(k => settings.IsOn(k.Id) != startedWith[k.Id]);
                 note.Visibility = restartButton.Visibility = changed ? Visibility.Visible : Visibility.Collapsed;
             };
             panel.Children.Add(box);
         }
-        if (!ModuleCatalog.Known.Any(e => settings.IsOn(e.Id)))
+        if (!ModuleCatalog.Choosable.Any(e => settings.IsOn(e.Id)))
             panel.Children.Add(new TextBlock { Text = Loc.Get("HumaNoModules"), Style = (Style)FindResource("Hint") });
         panel.Children.Add(note);
         panel.Children.Add(restartButton);
@@ -173,11 +173,11 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(state);
         Show();
         // Win+arrows: HDE's halves, or FancyZones' zones when it takes the keys (it comes first).
-        if (Huma.Core.Native.WindowSnap.FancyZonesCouldTakeKeys())
+        if (FancyZones.CouldTakeKeys())
         {
             panel.Children.Add(new TextBlock { Text = Loc.Get("HumaShellFancyZones"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 8, 0, 4) });
             var open = new Button { Content = Loc.Get("HumaShellFancyZonesOpen"), HorizontalAlignment = HorizontalAlignment.Left };
-            open.Click += (_, _) => Huma.Core.Native.WindowSnap.OpenFancyZonesSettings();
+            open.Click += (_, _) => FancyZones.OpenSettings();
             panel.Children.Add(open);
         }
     }

@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace Huma.Core.Native;
+namespace Shell.Views;
 
 /// <summary>A notification drawn as a card: the app, its texts and pictures, its boxes and buttons. Shared by the pop-ups and the notification center.</summary>
 internal static class ToastCard
@@ -23,7 +23,7 @@ internal static class ToastCard
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
         var close = new Button { Content = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 10, Padding = new Thickness(6, 3, 6, 3), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Focusable = true };
         close.SetResourceReference(Control.ForegroundProperty, "Huma.MenuForeground");
-        System.Windows.Automation.AutomationProperties.SetName(close, Loc.Get("HumaNoteClose"));
+        System.Windows.Automation.AutomationProperties.SetName(close, Loc.Get("ShellNoteClose"));
         close.Click += (_, e) =>
         {
             e.Handled = true;
@@ -263,15 +263,15 @@ public sealed class NotificationCenter : Window
         Top = area.Top + 8;
 
         var heading = new TextBlock { Text = Loc.Get("HumaNoteCenter"), FontSize = Theme.Scaled(16), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        var clear = new Button { Content = Loc.Get("HumaNoteClearAll"), Padding = new Thickness(8, 3, 8, 3) };
+        var clear = new Button { Content = Loc.Get("ShellNoteClearAll"), Padding = new Thickness(8, 3, 8, 3) };
         clear.Click += (_, _) => WindowsNotifications.ClearAll();
         var top = new DockPanel { Margin = new Thickness(4, 0, 4, 10) };
         DockPanel.SetDock(clear, Dock.Right);
         top.Children.Add(clear);
         top.Children.Add(heading);
-        _quiet = new CheckBox { Content = Loc.Get("HumaNoteDnd"), IsChecked = WindowsNotifications.DoNotDisturb, Margin = new Thickness(4, 0, 4, 10) };
+        _quiet = new CheckBox { Content = Loc.Get("ShellNoteDnd"), IsChecked = WindowsNotifications.DoNotDisturb, Margin = new Thickness(4, 0, 4, 10) };
         _quiet.Click += (_, _) => WindowsNotifications.DoNotDisturb = _quiet.IsChecked == true;
-        _empty = new TextBlock { Text = Loc.Get("HumaNoteNone"), Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) };
+        _empty = new TextBlock { Text = Loc.Get("ShellNoteNone"), Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) };
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _list };
         var layout = new DockPanel();
         DockPanel.SetDock(top, Dock.Top);

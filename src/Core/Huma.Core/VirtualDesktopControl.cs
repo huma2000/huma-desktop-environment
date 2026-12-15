@@ -28,10 +28,10 @@ public static class VirtualDesktopControl
     /// <summary>Switches to the desktop at <paramref name="index"/>. False if it didn't (or another switch is going on).</summary>
     public static async Task<bool> SwitchTo(int index)
     {
-        if (Native.HdeDesktops.Running)
+        if (OwnDesktops.Running)
         {
-            Native.HdeDesktops.SwitchTo(index);
-            return Native.HdeDesktops.Current == index;
+            OwnDesktops.SwitchTo(index);
+            return OwnDesktops.Current == index;
         }
         if (_busy) return false;
         _busy = true;
@@ -83,33 +83,33 @@ public static class VirtualDesktopControl
     /// <summary>A new desktop, at the end; Windows switches to it.</summary>
     public static void New()
     {
-        if (Native.HdeDesktops.Running) Native.HdeDesktops.Add();
+        if (OwnDesktops.Running) OwnDesktops.Add();
         else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Keys, Target = "Ctrl+Win+D" });
     }
 
     /// <summary>Closes the desktop in use; its windows go to the one beside it.</summary>
     public static void CloseCurrent()
     {
-        if (Native.HdeDesktops.Running) Native.HdeDesktops.CloseCurrent();
+        if (OwnDesktops.Running) OwnDesktops.CloseCurrent();
         else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Keys, Target = "Ctrl+Win+F4" });
     }
 
     /// <summary>Task View: every desktop and its windows.</summary>
     public static void TaskView()
     {
-        if (Native.HdeDesktops.Running) Native.TaskSwitcher.Overview(); // Task View is Explorer's
+        if (OwnDesktops.Running) Native.TaskSwitcher.Overview(); // Task View is Explorer's
         else HumaActions.Run(new HumaAction { Kind = HumaActionKind.Keys, Target = "Win+Tab" });
     }
 
     /// <summary>Desktops can be named: HDE's own, or Windows' through Explorer's internal interface.</summary>
-    public static bool CanRename => Native.HdeDesktops.Running || ExplorerDesktops.Available;
+    public static bool CanRename => OwnDesktops.Running || ExplorerDesktops.Available;
 
     /// <summary>Names the desktop at <paramref name="index"/> ("": "Desktop N" again). False if it couldn't.</summary>
     public static bool Rename(int index, string name)
     {
-        if (Native.HdeDesktops.Running)
+        if (OwnDesktops.Running)
         {
-            Native.HdeDesktops.Rename(index, name);
+            OwnDesktops.Rename(index, name);
             return true;
         }
         var desktops = VirtualDesktops.List();
@@ -123,7 +123,7 @@ public static class VirtualDesktopControl
     /// </summary>
     public static async Task<bool> Send(IntPtr hwnd, int index)
     {
-        if (Native.HdeDesktops.Running) return Native.HdeDesktops.SendTo(hwnd, index);
+        if (OwnDesktops.Running) return OwnDesktops.SendTo(hwnd, index);
         var desktops = VirtualDesktops.List();
         if (index < 0 || index >= desktops.Count) return false;
         if (DesktopOf(hwnd) == desktops[index].Id) return true;
@@ -134,7 +134,7 @@ public static class VirtualDesktopControl
     /// <summary>The desktop a window is on; null if Windows doesn't say (a window on every desktop, say).</summary>
     public static Guid? DesktopOf(IntPtr hwnd)
     {
-        if (Native.HdeDesktops.Running) return Native.HdeDesktops.DesktopOf(hwnd) is { } index ? Native.HdeDesktops.IdOf(index) : null;
+        if (OwnDesktops.Running) return OwnDesktops.DesktopOf(hwnd) is { } index ? OwnDesktops.IdOf(index) : null;
         try
         {
             return Manager()?.GetWindowDesktopId(hwnd, out var id) == 0 && id != Guid.Empty ? id : null;
@@ -151,7 +151,7 @@ public static class VirtualDesktopControl
     /// </summary>
     public static async Task<bool> MoveWindow(IntPtr hwnd, int index)
     {
-        if (Native.HdeDesktops.Running) return Native.HdeDesktops.MoveWindow(hwnd, index);
+        if (OwnDesktops.Running) return OwnDesktops.MoveWindow(hwnd, index);
         if (_busy || hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
         _busy = true;
         var hidden = false;

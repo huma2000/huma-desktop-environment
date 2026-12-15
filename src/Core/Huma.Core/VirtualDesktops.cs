@@ -19,9 +19,9 @@ public static class VirtualDesktops
     public static List<Desktop> List()
     {
         var list = new List<Desktop>();
-        if (Native.HdeDesktops.Running)
+        if (OwnDesktops.Running)
         {
-            for (var i = 0; i < Native.HdeDesktops.Count; i++) list.Add(new Desktop(Native.HdeDesktops.IdOf(i), Native.HdeDesktops.NameOf(i)));
+            for (var i = 0; i < OwnDesktops.Count; i++) list.Add(new Desktop(OwnDesktops.IdOf(i), OwnDesktops.NameOf(i)));
             return list;
         }
         try
@@ -45,7 +45,7 @@ public static class VirtualDesktops
     /// <summary>The virtual desktop in use; null if Windows doesn't say (one desktop only, or an older Windows).</summary>
     public static Guid? Current()
     {
-        if (Native.HdeDesktops.Running) return Native.HdeDesktops.IdOf(Native.HdeDesktops.Current);
+        if (OwnDesktops.Running) return OwnDesktops.IdOf(OwnDesktops.Current);
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(Key);
@@ -96,7 +96,7 @@ public static class VirtualDesktops
         public Watcher(Action changed)
         {
             _hde = changed;
-            Native.HdeDesktops.Changed += _hde; // HDE's own desktops, as the shell
+            OwnDesktops.Changed += _hde; // HDE's own desktops, as the shell
             _thread = new Thread(() => Run(changed)) { IsBackground = true, Name = "HUMA virtual desktops" };
             _thread.Start();
         }
@@ -136,7 +136,7 @@ public static class VirtualDesktops
 
         public void Dispose()
         {
-            Native.HdeDesktops.Changed -= _hde;
+            OwnDesktops.Changed -= _hde;
             _stop.Set();
             _thread.Join(TimeSpan.FromSeconds(2));
             _stop.Dispose();

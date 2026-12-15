@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// Drives plugged in and ejected without Explorer (v0.34): AutoPlay is Explorer's, so with no
@@ -115,7 +115,7 @@ public static class Drives
         string label;
         try { label = drive.IsReady ? drive.VolumeLabel : ""; }
         catch (IOException) { label = ""; }
-        if (label.Length == 0) label = Loc.Get(drive.DriveType == DriveType.CDRom ? "HumaDriveDisc" : "HumaDriveUsb");
+        if (label.Length == 0) label = Loc.Get(drive.DriveType == DriveType.CDRom ? "ShellDriveDisc" : "ShellDriveUsb");
         return $"{label} ({letter}:)";
     }
 
@@ -296,17 +296,17 @@ public sealed class DrivePopup : Window
         var stack = new StackPanel();
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
         head.Children.Add(new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 20, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
-        _text = new TextBlock { Text = Loc.Format("HumaDriveConnected", name), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold };
+        _text = new TextBlock { Text = Loc.Format("ShellDriveConnected", name), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold };
         head.Children.Add(_text);
         stack.Children.Add(head);
         _buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        _buttons.Children.Add(Button("HumaDriveOpen", () =>
+        _buttons.Children.Add(Button("ShellDriveOpen", () =>
         {
             Launch.Explorer($"{letter}:\\");
             End();
         }));
-        _buttons.Children.Add(Button("HumaDriveEject", EjectNow));
-        _buttons.Children.Add(Button("HumaNoteClose", End));
+        _buttons.Children.Add(Button("ShellDriveEject", EjectNow));
+        _buttons.Children.Add(Button("ShellNoteClose", End));
         stack.Children.Add(_buttons);
 
         var card = new Border { Padding = new Thickness(14, 12, 12, 12), BorderThickness = new Thickness(1), Child = stack };
@@ -341,9 +341,9 @@ public sealed class DrivePopup : Window
         var letter = _letter;
         // Windows asks each program to let go first, which can take a few seconds.
         var veto = await Task.Run(() => Drives.Eject(letter));
-        _text.Text = veto is null ? Loc.Format("HumaDriveEjected", _name)
-            : veto.Length > 0 ? Loc.Format("HumaDriveBusy", _name)
-            : Loc.Format("HumaDriveEjectFailed", _name);
+        _text.Text = veto is null ? Loc.Format("ShellDriveEjected", _name)
+            : veto.Length > 0 ? Loc.Format("ShellDriveBusy", _name)
+            : Loc.Format("ShellDriveEjectFailed", _name);
         _buttons.IsEnabled = true;
         if (veto is null) _buttons.Children.RemoveRange(0, 2); // only Close is left
         _timer.Start();

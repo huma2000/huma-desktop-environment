@@ -337,8 +337,7 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   SettingsTransfer.cs        all settings to and from a .humasettings file
   SettingsBackups.cs         a backup of every setting once a day, the newest 10 kept
   HostSearch.cs              what HDE itself offers to searches (commands, settings, desktops), "Find in HDE…"
-  ShellMode.cs               HDE as this account's shell (--shell): sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P
-  ShellServices.cs           as the shell: the system's tray icons (volume, battery…), in a process of their own
+  ShellMode.cs               HDE as this account's shell (--shell): sets it up; started so, the Shell module is loaded
   Resources/Strings*.resx    the program's own text (python tools/make_resx.py src/Huma/Resources host)
 src/Core/Huma.Core/        HDE's core, shared by every module (it references none of them)
   HumaModule.cs              the module contract (IHumaModule) and names every process shares
@@ -368,19 +367,13 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Shell/WindowApps.cs        a window's app (AppUserModelID), name and icon; activating, minimizing, closing
   Shell/WindowThumbnail.cs   live window pictures drawn by Windows (DWM thumbnails)
   Shell/InstalledApps.cs     the installed apps (Windows' Apps folder), their Start menu folders and icons; shell folders
-  Shell/StartupPrograms.cs   the Run keys' and Startup folders' programs, started once per sign-in as the shell
   Shell/WorkAreas.cs         without Explorer: bands kept clear for docks and other programs' app bars
   Shell/TrayService.AppBars.cs without Explorer: other programs' app bars, answered as Explorer would
-  Shell/MediaKeys.cs         without Explorer: volume and media keys (KeyOverlay.cs shows them)
   Shell/ShellPanels.cs       the commands that open other modules' panels (quick settings, notifications)
+  FancyZones.cs              whether PowerToys FancyZones would take Win+arrows (settings' hint)
+  Native/WindowFrames.cs     windows' visible frames, and putting a frame exactly somewhere
+  OwnDesktops.cs             HDE's own desktops for the core and modules (the Shell module provides them)
   Shell/TaskSwitcher.cs      without Explorer: Alt+Tab and Win+Tab with live pictures
-  Shell/HdeDesktops.cs       without Explorer: HDE's own virtual desktops (windows hidden per desktop)
-  Shell/Drives.cs            without Explorer: AutoPlay for new drives, and ejecting them
-  Shell/WallpaperSlideshow.cs without Explorer: Windows' wallpaper slideshow, and Spotlight
-  Shell/WindowSnap.cs        without Explorer: Win+arrows (FancyZones takes them first if set to)
-  Shell/BrightnessOverlay.cs without Explorer: the brightness keys' overlay
-  Shell/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
-                             them, ToastActivation.cs answers clicks, NotificationViews.cs: pop-ups and the center)
   MemoryTrim.cs              giving memory back while idle
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
@@ -498,6 +491,19 @@ src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, out
   Views/QuickSettingsPanel.cs the panel
   Services/Brightness.cs     screens' brightness (WMI)
   Services/WiFi.cs           Wi-Fi networks, connecting to saved ones (WLAN API)
+src/Modules/Shell/           the Shell module: loaded only when HDE is the shell (--shell), never beside Explorer
+  ShellModule.cs             starting and stopping it
+  Services/ShellDuties.cs    sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P/A/N/Tab and the desktops' keys
+  Services/ShellServices.cs  the system's tray icons (volume, battery…), in a process of their own
+  Services/StartupPrograms.cs the Run keys' and Startup folders' programs, started once per sign-in
+  Services/MediaKeys.cs      without Explorer: volume and media keys (Views/KeyOverlay.cs shows them)
+  Services/HdeDesktops.cs    without Explorer: HDE's own virtual desktops (windows hidden per desktop)
+  Services/Drives.cs         without Explorer: AutoPlay for new drives, and ejecting them
+  Services/WallpaperSlideshow.cs without Explorer: Windows' wallpaper slideshow, and Spotlight
+  Services/WindowSnap.cs     without Explorer: Win+arrows (FancyZones takes them first if set to)
+  Services/WindowsNotifications.cs without Explorer: Windows' notifications, shown by HDE (ToastStore.cs reads
+                             them, ToastActivation.cs answers clicks, Views/NotificationViews.cs: pop-ups and the center)
+  Views/BrightnessOverlay.cs without Explorer: the brightness keys' overlay
 src/Huma.CommandPalette/     HDE's extension for PowerToys' Command Palette (its own
                              program and package: HDE's page and the gardens' page, their fallback results;
                              the package keeps its name, Jardines.CommandPalette, so installs carry on)

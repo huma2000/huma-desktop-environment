@@ -1,6 +1,6 @@
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>v0.34: Windows' notifications shown by HDE without Explorer.</summary>
 public class NotificationTests

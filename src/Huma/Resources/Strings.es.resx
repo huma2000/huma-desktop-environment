@@ -16,6 +16,7 @@
   <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, apps que se abren en un escritorio, grupos de apps abiertas a la vez</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
+  <data name="HumaModuleShell" xml:space="preserve"><value>HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell</value></data>
   <data name="HumaModuleGroups" xml:space="preserve"><value>Grupos de ventanas: ventanas de distintos programas como pestañas de una sola</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
@@ -254,30 +255,8 @@
   <data name="HumaAdminStart" xml:space="preserve"><value>Pestañas también para ventanas ejecutadas como administrador…</value></data>
   <data name="HumaAdminRunning" xml:space="preserve"><value>Las ventanas ejecutadas como administrador también tienen pestañas, hasta que HDE se cierre (su ayudante se ejecuta como administrador).</value></data>
   <data name="HumaNoteCenter" xml:space="preserve"><value>Notificaciones</value></data>
-  <data name="HumaNoteClearAll" xml:space="preserve"><value>Borrar todo</value></data>
-  <data name="HumaNoteDnd" xml:space="preserve"><value>No molestar (sin ventanas emergentes)</value></data>
-  <data name="HumaNoteNone" xml:space="preserve"><value>No hay notificaciones nuevas</value></data>
-  <data name="HumaNoteClose" xml:space="preserve"><value>Cerrar</value></data>
-  <data name="HumaOsdVolume" xml:space="preserve"><value>Volumen {0}%</value></data>
-  <data name="HumaOsdMuted" xml:space="preserve"><value>Silenciado</value></data>
-  <data name="HumaOsdDesktop" xml:space="preserve"><value>Escritorio {0}</value></data>
-  <data name="HumaDesktopPin" xml:space="preserve"><value>Mostrar la ventana en todos los escritorios (o no)</value></data>
-  <data name="HumaOsdPinned" xml:space="preserve"><value>En todos los escritorios</value></data>
-  <data name="HumaOsdUnpinned" xml:space="preserve"><value>Solo en este escritorio</value></data>
-  <data name="HumaOsdBrightness" xml:space="preserve"><value>Brillo {0}%</value></data>
   <data name="HumaShellFancyZones" xml:space="preserve"><value>Como shell, Win+flechas de HDE ponen las ventanas en media pantalla. PowerToys FancyZones está en marcha: con su opción "Override Windows Snap" activada, Win+flechas usan tus zonas de FancyZones, con o sin Explorer.</value></data>
   <data name="HumaShellFancyZonesOpen" xml:space="preserve"><value>Abrir la configuración de FancyZones</value></data>
-  <data name="HumaDriveConnected" xml:space="preserve"><value>{0} conectado</value></data>
-  <data name="HumaDriveOpen" xml:space="preserve"><value>Abrir carpeta</value></data>
-  <data name="HumaDriveEject" xml:space="preserve"><value>Expulsar</value></data>
-  <data name="HumaDriveEjected" xml:space="preserve"><value>Ya se puede quitar {0} de forma segura</value></data>
-  <data name="HumaDriveBusy" xml:space="preserve"><value>{0} está en uso: cierra los programas que lo usan y vuelve a intentarlo</value></data>
-  <data name="HumaDriveEjectFailed" xml:space="preserve"><value>No se pudo expulsar {0}</value></data>
-  <data name="HumaDriveUsb" xml:space="preserve"><value>Unidad USB</value></data>
-  <data name="HumaDriveDisc" xml:space="preserve"><value>Disco</value></data>
-  <data name="HumaOsdDesktopOf" xml:space="preserve"><value>Escritorio {0} de {1}</value></data>
-  <data name="HumaOsdPlaying" xml:space="preserve"><value>Reproduciendo</value></data>
-  <data name="HumaOsdPaused" xml:space="preserve"><value>En pausa</value></data>
   <data name="HumaShellHeading" xml:space="preserve"><value>HDE como shell de esta cuenta (experimental)</value></data>
   <data name="HumaShellHint" xml:space="preserve"><value>Windows inicia HDE al iniciar sesión en lugar del Explorador; el Explorador sigue abriendo carpetas. Sin el Explorador no hay escritorios virtuales, centro de notificaciones, configuración rápida ni notificaciones de Windows, y las barras de otros programas no se respetan. Pruébalo antes en una cuenta de prueba.</value></data>
   <data name="HumaShellOn" xml:space="preserve"><value>_Iniciar HDE en lugar del Explorador al iniciar sesión</value></data>

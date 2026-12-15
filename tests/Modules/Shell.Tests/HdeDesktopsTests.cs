@@ -1,6 +1,6 @@
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>
 /// v0.34: HDE's own virtual desktops. Never started here: that would hide the windows on this PC.

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace Huma;
+namespace Shell.Services;
 
 /// <summary>
 /// The system's own tray icons when HDE is the shell (v0.34): volume, battery, <i>Safely remove

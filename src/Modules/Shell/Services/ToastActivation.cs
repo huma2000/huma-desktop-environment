@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// A notification clicked (or one of its buttons) when HDE shows it: the program is told the way

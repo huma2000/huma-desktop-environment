@@ -86,9 +86,9 @@ public static class AppDesktopRules
         {
             await Task.Delay(250 + 250 * attempt);
             if (!IsWindow(hwnd)) return;
-            if (Huma.Core.Native.HdeDesktops.Running)
+            if (OwnDesktops.Running)
             {
-                Huma.Core.Native.HdeDesktops.SendTo(hwnd, index);
+                OwnDesktops.SendTo(hwnd, index);
                 return;
             }
             if (!ExplorerDesktops.Available) break;

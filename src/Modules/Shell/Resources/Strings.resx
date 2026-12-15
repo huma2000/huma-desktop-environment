@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ShellNoteClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="ShellNoteDnd" xml:space="preserve"><value>Do not disturb (no pop-ups)</value></data>
+  <data name="ShellNoteNone" xml:space="preserve"><value>No new notifications</value></data>
+  <data name="ShellNoteClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ShellOsdVolume" xml:space="preserve"><value>Volume {0}%</value></data>
+  <data name="ShellOsdMuted" xml:space="preserve"><value>Muted</value></data>
+  <data name="ShellOsdDesktop" xml:space="preserve"><value>Desktop {0}</value></data>
+  <data name="ShellDesktopPin" xml:space="preserve"><value>Show the window on every desktop (or not)</value></data>
+  <data name="ShellOsdPinned" xml:space="preserve"><value>On every desktop</value></data>
+  <data name="ShellOsdUnpinned" xml:space="preserve"><value>On this desktop only</value></data>
+  <data name="ShellOsdBrightness" xml:space="preserve"><value>Brightness {0}%</value></data>
+  <data name="ShellDriveConnected" xml:space="preserve"><value>{0} connected</value></data>
+  <data name="ShellDriveOpen" xml:space="preserve"><value>Open folder</value></data>
+  <data name="ShellDriveEject" xml:space="preserve"><value>Eject</value></data>
+  <data name="ShellDriveEjected" xml:space="preserve"><value>{0} can be removed safely</value></data>
+  <data name="ShellDriveBusy" xml:space="preserve"><value>{0} is in use: close the programs using it and try again</value></data>
+  <data name="ShellDriveEjectFailed" xml:space="preserve"><value>{0} couldn't be ejected</value></data>
+  <data name="ShellDriveUsb" xml:space="preserve"><value>USB drive</value></data>
+  <data name="ShellDriveDisc" xml:space="preserve"><value>Disc</value></data>
+  <data name="ShellOsdDesktopOf" xml:space="preserve"><value>Desktop {0} of {1}</value></data>
+  <data name="ShellOsdPlaying" xml:space="preserve"><value>Playing</value></data>
+  <data name="ShellOsdPaused" xml:space="preserve"><value>Paused</value></data>
+</root>

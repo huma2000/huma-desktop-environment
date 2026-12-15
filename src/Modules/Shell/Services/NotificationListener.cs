@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// Windows' notification listener (<c>Windows.UI.Notifications.Management.UserNotificationListener</c>),

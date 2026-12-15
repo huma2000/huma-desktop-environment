@@ -30,7 +30,7 @@ public static class OpenWindows
     /// <summary>A window a taskbar would show, on this desktop or another.</summary>
     private static bool Listed(IntPtr hwnd)
     {
-        var away = Huma.Core.Native.HdeDesktops.IsAway(hwnd);
+        var away = OwnDesktops.IsAway(hwnd);
         if (!away && !IsWindowVisible(hwnd)) return false;
         if (GetAncestor(hwnd, 2 /* GA_ROOT */) != hwnd || GetWindowTextLength(hwnd) == 0) return false;
         var ex = GetWindowLongPtr(hwnd, -20).ToInt64();
@@ -78,7 +78,7 @@ public static class OpenWindows
         var state = IsIconic(hwnd) ? SetWindowState.Minimized : IsZoomed(hwnd) ? SetWindowState.Maximized : SetWindowState.Normal;
         if (state == SetWindowState.Normal)
         {
-            var f = Huma.Core.Native.WindowSnap.Frame(hwnd);
+            var f = Huma.Core.Native.WindowFrames.Frame(hwnd);
             return (new ScreenRect(f.Left, f.Top, f.Right, f.Bottom), state);
         }
         // Where it goes when restored: in workspace coordinates (from its screen's work area).

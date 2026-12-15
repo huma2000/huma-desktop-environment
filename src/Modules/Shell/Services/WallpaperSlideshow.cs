@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// Windows' wallpaper slideshow without Explorer (v0.34): the desktop still draws one wallpaper,

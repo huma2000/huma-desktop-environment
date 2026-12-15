@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Shell</AssemblyName>
+    <RootNamespace>Shell</RootNamespace>
+    <Version>0.35.0</Version>
+    <Product>Shell</Product>
+    <Description>HUMA Desktop Environment as the shell, in Explorer's place: its duties at sign-in, notifications, desktops, Win-key shortcuts, AutoPlay, the wallpaper slideshow.</Description>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shell.Tests" />
+  </ItemGroup>
+
+  <!-- HUMA's core: shared by every module. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <Using Include="Huma.Core" />
+    <Using Include="Huma.Core.Native" />
+    <Using Include="Shell.Services" />
+    <Using Include="Shell.Views" />
+  </ItemGroup>
+
+</Project>

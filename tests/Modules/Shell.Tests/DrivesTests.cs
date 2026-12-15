@@ -1,6 +1,6 @@
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>v0.34: drives plugged in without Explorer. Ejecting is never tried here: it would eject this PC's drives.</summary>
 public class DrivesTests

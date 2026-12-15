@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows.Threading;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// Windows' notifications shown by HDE when there's no Explorer to show them (HDE as the shell,

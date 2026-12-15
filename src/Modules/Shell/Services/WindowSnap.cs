@@ -1,8 +1,7 @@
-using System.IO;
 using System.Runtime.InteropServices;
-using System.Text.Json;
+using static Huma.Core.Native.WindowFrames;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// Win+arrows without Explorer (v0.34): Windows' Snap keys are Explorer's. Win+Left and Win+Right
@@ -104,26 +103,6 @@ public static class WindowSnap
         foreach (var gone in Before.Keys.Where(h => !IsWindow(h)).ToList()) Before.Remove(gone);
     }
 
-    /// <summary>The window's visible frame put on <paramref name="to"/>: its invisible resize borders added around.</summary>
-    internal static void Place(IntPtr hwnd, RECT to)
-    {
-        GetWindowRect(hwnd, out var outer);
-        var frame = Frame(hwnd);
-        SetWindowPos(hwnd, IntPtr.Zero,
-            to.Left - (frame.Left - outer.Left), to.Top - (frame.Top - outer.Top),
-            to.Right - to.Left + (frame.Left - outer.Left) + (outer.Right - frame.Right),
-            to.Bottom - to.Top + (frame.Top - outer.Top) + (outer.Bottom - frame.Bottom),
-            0x0004 | 0x0010 /* SWP_NOZORDER | SWP_NOACTIVATE */);
-    }
-
-    /// <summary>What's seen of the window (DWM's frame, without the invisible borders).</summary>
-    internal static RECT Frame(IntPtr hwnd)
-    {
-        if (DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out var frame, Marshal.SizeOf<RECT>()) == 0) return frame;
-        GetWindowRect(hwnd, out frame);
-        return frame;
-    }
-
     private static RECT WorkArea(IntPtr hwnd)
     {
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
@@ -143,62 +122,6 @@ public static class WindowSnap
         return screens;
     }
 
-    /// <summary>
-    /// PowerToys FancyZones is running here but leaves Win+arrows to Windows: with its "Override
-    /// Windows Snap" on, the keys would use its zones. Read from its settings file.
-    /// </summary>
-    public static bool FancyZonesCouldTakeKeys()
-    {
-        try
-        {
-            if (System.Diagnostics.Process.GetProcessesByName("PowerToys.FancyZones").Length == 0) return false;
-            var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\PowerToys\FancyZones\settings.json");
-            return File.Exists(file) && !Overrides(File.ReadAllText(file));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Whether FancyZones' settings have "Override Windows Snap" on.</summary>
-    public static bool Overrides(string settings)
-    {
-        try
-        {
-            using var json = JsonDocument.Parse(settings);
-            return json.RootElement.TryGetProperty("properties", out var properties)
-                   && properties.TryGetProperty("fancyzones_overrideSnapHotkeys", out var setting)
-                   && setting.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.True;
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>PowerToys' settings, at FancyZones' page.</summary>
-    public static void OpenFancyZonesSettings()
-    {
-        var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"PowerToys\PowerToys.exe");
-        if (!File.Exists(exe)) exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"PowerToys\PowerToys.exe");
-        if (!File.Exists(exe)) return;
-        try
-        {
-            using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--open-settings=FancyZones") { UseShellExecute = false })) { }
-        }
-        catch (System.ComponentModel.Win32Exception ex)
-        {
-            Log.Error("Opening PowerToys' settings failed", ex);
-        }
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct RECT
-    {
-        public int Left, Top, Right, Bottom;
-    }
-
     [StructLayout(LayoutKind.Sequential)]
     private struct MONITORINFO
     {
@@ -215,10 +138,7 @@ public static class WindowSnap
     [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorProc proc, IntPtr data);
-    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT value, int size);
 }

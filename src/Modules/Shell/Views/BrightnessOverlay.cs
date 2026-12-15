@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace Huma.Core.Native;
+namespace Shell.Views;
 
 /// <summary>
 /// The overlay for a laptop's brightness keys without Explorer (v0.34). The keys themselves work

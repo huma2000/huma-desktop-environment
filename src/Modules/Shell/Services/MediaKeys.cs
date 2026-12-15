@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using Huma.Core.Widgets;
 
-namespace Huma.Core.Native;
+namespace Shell.Services;
 
 /// <summary>
 /// The keyboard's volume and media keys when Explorer isn't there to answer them (HDE as the

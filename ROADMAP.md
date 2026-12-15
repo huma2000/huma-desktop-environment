@@ -1116,6 +1116,22 @@ Most missed first; most work only when HDE is the shell.
   - Spotlight: its pictures looked for (each one's header read) once a day, not every minute
   - checked: unit tests; live again with test windows (a set reusing and starting windows, a rule
     listening only once made)
+- [x] Source tree and modules: each feature that can be left out is a module of its own, never
+  loaded when off
+  - the Command Palette extension in src/Huma.CommandPalette (it serves all of HDE); its package
+    keeps the name Jardines.CommandPalette, so installs carry on. Modules one level deep
+    (src/Modules/Jardines, not src/Modules/Jardines/Jardines)
+  - Desktops module: desktop names, apps that open on a desktop, app sets, PowerToys Workspaces
+    (on at first). The plans file stays in the core: HDE's own desktops read their names from it
+  - QuickSettings module: the panel, brightness, Wi-Fi (on at first)
+  - Shell module: everything HDE does in Explorer's place (sign-in duties, the system's tray
+    icons, notifications, its own desktops, Win-key shortcuts, AutoPlay, the wallpaper slideshow,
+    the overlays). Loaded only when HDE was started as the shell; not in the module list (the
+    "HDE as the shell" switch is its switch). Before, its code was in the core and the program
+  - modules reach each other only through commands (ShellPanels names them) and the core's
+    OwnDesktops, which the Shell module provides; none references another
+  - checked: unit tests (each module's in its own test project); every module's assembly loads
+    with its mark; live checks as the shell still need the test account
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

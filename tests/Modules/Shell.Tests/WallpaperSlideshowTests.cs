@@ -1,6 +1,6 @@
 using Huma.Core.Native;
 
-namespace Huma.Tests;
+namespace Shell.Tests;
 
 /// <summary>v0.34: Windows' wallpaper slideshow without Explorer. The wallpaper itself is never changed here.</summary>
 public class WallpaperSlideshowTests

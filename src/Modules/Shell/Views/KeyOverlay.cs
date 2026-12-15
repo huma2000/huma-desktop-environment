@@ -4,7 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace Huma.Core.Native;
+namespace Shell.Views;
 
 /// <summary>
 /// The small overlay the volume and media keys show (Explorer's, when it's not there): a symbol,
@@ -22,30 +22,30 @@ public sealed class KeyOverlay : Window
     {
         var percent = (int)MathF.Round(level * 100);
         var symbol = muted || percent == 0 ? "" : percent < 34 ? "" : percent < 67 ? "" : "";
-        Get().Show(symbol, muted ? Loc.Get("HumaOsdMuted") : percent.ToString(Loc.Culture), null, muted ? null : percent,
-            muted ? Loc.Get("HumaOsdMuted") : Loc.Format("HumaOsdVolume", percent));
+        Get().Show(symbol, muted ? Loc.Get("ShellOsdMuted") : percent.ToString(Loc.Culture), null, muted ? null : percent,
+            muted ? Loc.Get("ShellOsdMuted") : Loc.Format("ShellOsdVolume", percent));
     }
 
     public static void ShowMedia(string title, string artist, bool playing)
     {
-        var name = title.Length > 0 ? title : Loc.Get(playing ? "HumaOsdPlaying" : "HumaOsdPaused");
+        var name = title.Length > 0 ? title : Loc.Get(playing ? "ShellOsdPlaying" : "ShellOsdPaused");
         Get().Show(playing ? "" : "", name, artist.Length > 0 ? artist : null, null, name);
     }
 
     /// <summary>HDE's desktop shown (switching without Explorer): its number, and how many there are.</summary>
     public static void ShowDesktop(int index, int count) =>
-        Get().Show("\uE7C4", Loc.Format("HumaOsdDesktop", index + 1), null, null, Loc.Format("HumaOsdDesktopOf", index + 1, count));
+        Get().Show("\uE7C4", Loc.Format("ShellOsdDesktop", index + 1), null, null, Loc.Format("ShellOsdDesktopOf", index + 1, count));
 
     /// <summary>The window in front pinned to every desktop, or back on this one only.</summary>
     public static void ShowPinned(bool pinned)
     {
-        var text = Loc.Get(pinned ? "HumaOsdPinned" : "HumaOsdUnpinned");
+        var text = Loc.Get(pinned ? "ShellOsdPinned" : "ShellOsdUnpinned");
         Get().Show(pinned ? "\uE718" : "\uE77A", text, null, null, text);
     }
 
     /// <summary>The screen's brightness changed (its keys, without Explorer).</summary>
     public static void ShowBrightness(int percent) =>
-        Get().Show("\uE706", percent.ToString(Loc.Culture), null, percent, Loc.Format("HumaOsdBrightness", percent));
+        Get().Show("\uE706", percent.ToString(Loc.Culture), null, percent, Loc.Format("ShellOsdBrightness", percent));
 
     private static KeyOverlay Get() => _shown ??= new KeyOverlay();
 

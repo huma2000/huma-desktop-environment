@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ShellNoteClearAll" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="ShellNoteDnd" xml:space="preserve"><value>No molestar (sin ventanas emergentes)</value></data>
+  <data name="ShellNoteNone" xml:space="preserve"><value>No hay notificaciones nuevas</value></data>
+  <data name="ShellNoteClose" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="ShellOsdVolume" xml:space="preserve"><value>Volumen {0}%</value></data>
+  <data name="ShellOsdMuted" xml:space="preserve"><value>Silenciado</value></data>
+  <data name="ShellOsdDesktop" xml:space="preserve"><value>Escritorio {0}</value></data>
+  <data name="ShellDesktopPin" xml:space="preserve"><value>Mostrar la ventana en todos los escritorios (o no)</value></data>
+  <data name="ShellOsdPinned" xml:space="preserve"><value>En todos los escritorios</value></data>
+  <data name="ShellOsdUnpinned" xml:space="preserve"><value>Solo en este escritorio</value></data>
+  <data name="ShellOsdBrightness" xml:space="preserve"><value>Brillo {0}%</value></data>
+  <data name="ShellDriveConnected" xml:space="preserve"><value>{0} conectado</value></data>
+  <data name="ShellDriveOpen" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="ShellDriveEject" xml:space="preserve"><value>Expulsar</value></data>
+  <data name="ShellDriveEjected" xml:space="preserve"><value>Ya se puede quitar {0} de forma segura</value></data>
+  <data name="ShellDriveBusy" xml:space="preserve"><value>{0} está en uso: cierra los programas que lo usan y vuelve a intentarlo</value></data>
+  <data name="ShellDriveEjectFailed" xml:space="preserve"><value>No se pudo expulsar {0}</value></data>
+  <data name="ShellDriveUsb" xml:space="preserve"><value>Unidad USB</value></data>
+  <data name="ShellDriveDisc" xml:space="preserve"><value>Disco</value></data>
+  <data name="ShellOsdDesktopOf" xml:space="preserve"><value>Escritorio {0} de {1}</value></data>
+  <data name="ShellOsdPlaying" xml:space="preserve"><value>Reproduciendo</value></data>
+  <data name="ShellOsdPaused" xml:space="preserve"><value>En pausa</value></data>
+</root>
