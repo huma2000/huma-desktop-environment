@@ -3,7 +3,7 @@ using System.Windows;
 namespace Huma.Core;
 
 /// <summary>A page in HUMA's settings window, given by a module (see <see cref="IHumaModule.SettingsPages"/>).</summary>
-/// <param name="Id">Stable name, used to open the window on this page ("jardines").</param>
+/// <param name="Id">Stable name, used to open the window on this page ("gardens").</param>
 /// <param name="Title">Shown in the window's navigation list, in the interface language.</param>
 /// <param name="Create">Makes the page's content, on the UI thread, once each time the window opens.</param>
 public sealed record SettingsPage(string Id, string Title, Func<FrameworkElement> Create);

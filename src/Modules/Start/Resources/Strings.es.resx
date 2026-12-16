@@ -45,6 +45,8 @@
   <data name="StartOrderName" xml:space="preserve"><value>Alfabético</value></data>
   <data name="StartOrderUser" xml:space="preserve"><value>Mi propio orden</value></data>
   <data name="StartBack" xml:space="preserve"><value>Volver a todas las aplicaciones</value></data>
+  <data name="StartLetters" xml:space="preserve"><value>Ir a una letra</value></data>
+  <data name="StartLettersBack" xml:space="preserve"><value>Atrás</value></data>
   <data name="StartAll" xml:space="preserve"><value>Todas</value></data>
   <data name="StartLoading" xml:space="preserve"><value>Buscando las aplicaciones…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Aplicaciones</value></data>
@@ -78,12 +80,12 @@
   <data name="StartFileManager" xml:space="preserve"><value>Administrador de archivos</value></data>
   <data name="StartHumaSettings" xml:space="preserve"><value>Configuración de HDE</value></data>
   <data name="StartHeading" xml:space="preserve"><value>Menú Inicio</value></data>
-  <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HDE: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los docks, junto al botón.</value></data>
+  <data name="StartHint" xml:space="preserve"><value>El Inicio propio de HDE: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los cajones, junto al botón.</value></data>
   <data name="StartOpenNow" xml:space="preserve"><value>Abrir el Inicio</value></data>
   <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre el Inicio de HDE</value></data>
   <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) llegan a Windows, también Win+X salvo que el siguiente ajuste esté activado.</value></data>
   <data name="StartWinXMenu" xml:space="preserve"><value>Win+X abre el menú Win+X de HDE</value></data>
-  <data name="StartWinXMenuHint" xml:space="preserve"><value>Las mismas entradas que el de Windows (aplicaciones instaladas, Administrador de dispositivos, Terminal, Administrador de tareas, apagar…), con el aspecto de los menús de HDE; también lo abre un clic derecho en el botón de inicio de un dock (Mayús+clic derecho: el menú del botón). Desactivado: el de Windows.</value></data>
+  <data name="StartWinXMenuHint" xml:space="preserve"><value>Las mismas entradas que el de Windows (aplicaciones instaladas, Administrador de dispositivos, Terminal, Administrador de tareas, apagar…), con el aspecto de los menús de HDE; también lo abre un clic derecho en el botón de inicio de un cajón (Mayús+clic derecho: el menú del botón). Desactivado: el de Windows.</value></data>
   <data name="StartHotkeyLabel" xml:space="preserve"><value>Atajo de teclado</value></data>
   <data name="StartShortcutTitle" xml:space="preserve"><value>Abrir o cerrar Inicio</value></data>
   <data name="StartHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>

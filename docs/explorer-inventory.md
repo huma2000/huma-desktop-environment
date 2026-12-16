@@ -8,7 +8,7 @@ Run HDE with Explorer stopped to check it: `tools\without-explorer.ps1` (see bel
 area). Shell code that runs inside HDE itself (`shell32.dll`: icons, thumbnails, file operations,
 the context menu) works without it.
 
-## Jardines (the gardens)
+## Gardens
 
 | What | How | Without Explorer | Replaced by |
 |---|---|---|---|
@@ -20,7 +20,7 @@ the context menu) works without it.
 | Frosted (blurred) backgrounds | The wallpaper per monitor from `IDesktopWallpaper`, a shell object | To check in the test mode: likely no wallpaper information, so no blur | Partly (v0.31): a page's own wallpaper is drawn by HDE; Windows' wallpaper is still read from `IDesktopWallpaper` |
 | Tray icon and balloons | `Shell_NotifyIcon`, re-added on `TaskbarCreated` | With a dock's notification area (v0.23) the icon is on the dock; otherwise none. Settings still open by starting `Huma.exe` again | Done: HDE's notification area (v0.23) |
 | "Peek" taskbar button | A taskbar button of an always-minimized window | No taskbar button; a dock showing open windows lists it (v0.22) | Done: docks as taskbars |
-| Entries in Windows' right-click menus ("Configure Jardines", "Always put files like this…", "Label") | Registry verbs Explorer shows | Not shown (they are Explorer's menus) | Gardens' own menus have the same entries |
+| Entries in Windows' right-click menus ("Configure Gardens", "Always put files like this…", "Label") | Registry verbs Explorer shows | Not shown (they are Explorer's menus) | Gardens' own menus have the same entries |
 | The real context menu on garden items | `IContextMenu` from `shell32.dll`, in HDE's process | Works; some shell extensions may expect Explorer | Nothing to replace |
 | Opening items | `ShellExecute` | Files and programs open. **Opening a folder starts `explorer.exe`, which becomes the shell again** | A file browser is out of scope; folders may open in portals or stacks |
 | Virtual desktops (gardens per desktop) | Explorer's registry values, `IVirtualDesktopManager` | One desktop only | Windows owns virtual desktops; nothing to replace |

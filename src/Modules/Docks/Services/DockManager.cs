@@ -302,6 +302,30 @@ internal sealed class DockManager : IDisposable
         return dock;
     }
 
+    /// <summary>A new install's dock, before <see cref="Start"/> shows it. Nothing happens once docks have been kept (even if none are left).</summary>
+    public void AddFirstDock()
+    {
+        if (Config.Docks.Count > 0 || File.Exists(_store.FilePath)) return;
+        Config.Docks.Add(FirstDock(Loc.Format("DockDefaultName", 1)));
+        Save();
+    }
+
+    /// <summary>
+    /// Laid out as a taskbar: the start button, the open programs, and the notification area at the
+    /// end. Its edge is kept clear, so maximized windows don't go under it; Windows' taskbar stays.
+    /// </summary>
+    internal static DockSettings FirstDock(string name)
+    {
+        var dock = new DockSettings
+        {
+            Name = name, Edge = DockEdge.Bottom, Mode = DockMode.Reserve, RunningWindows = DockWindows.ThisDesktop,
+            Corners = (int)Math.Round(Theme.Corners.Surface),
+        };
+        dock.Items.Add(new DockItem { Kind = DockItemKind.Start });
+        dock.Items.Add(new DockItem { Kind = DockItemKind.NotificationArea });
+        return dock;
+    }
+
     /// <summary>
     /// A dock laid out as BeOS's and Haiku's Deskbar: upright at the top right, the start button
     /// (the leaf) on top, the clock under it, then the open apps, a row each, names beside icons.

@@ -1,4 +1,4 @@
-# Draws the Jardines icon (four rounded squares, two greens and two blues, like little garden
+# Draws the HDE icon (four rounded squares, two greens and two blues, like little garden
 # beds) at the standard Windows icon sizes and packs them into src/Huma/Assets/huma.ico.
 # Also draws the logos of the Command Palette extension's package (src/Huma.CommandPalette/Assets).
 #   powershell -File tools/make_icon.ps1

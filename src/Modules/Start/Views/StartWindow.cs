@@ -39,6 +39,8 @@ internal sealed class StartWindow : Window
     private string? _folder;
     /// <summary>What's shown at the top level, in order (headings included).</summary>
     private List<StartEntry> _shown = new();
+    /// <summary>The letters to jump to are shown instead of the apps, opened from this heading; null: they aren't.</summary>
+    private string? _lettersFrom;
     private bool _closing;
 
     public StartWindow(StartMenu menu)
@@ -118,6 +120,7 @@ internal sealed class StartWindow : Window
     {
         _closing = false;
         _folder = null;
+        _lettersFrom = null;
         _search.Text = "";
         var hwnd = new WindowInteropHelper(this).EnsureHandle();
         var setup = DisplaySetup.Current();
@@ -209,7 +212,9 @@ internal sealed class StartWindow : Window
         var grid = _menu.Settings.View == StartView.Grid;
         var panel = new StackPanel();
         KeyboardNavigation.SetDirectionalNavigation(panel, KeyboardNavigationMode.Contained);
+        if (_search.Text.Trim().Length > 0 || _menu.Settings.Order != StartOrder.Alphabetical) _lettersFrom = null;
         if (_search.Text.Trim().Length > 0) FillResults(panel, grid);
+        else if (_lettersFrom is not null) FillLetters(panel);
         else if (_folder is { } name && _apps.Count > 0 && Items().OfType<StartFolder>().FirstOrDefault(f => f.Name == name) is { } folder)
         {
             var back = Flat(new TextBlock { Text = "←  " + folder.Name, FontWeight = FontWeights.SemiBold }, Loc.Get("StartBack"));
@@ -255,7 +260,8 @@ internal sealed class StartWindow : Window
         {
             if (entry is StartHeading heading)
             {
-                panel.Children.Add(Heading(heading.Text));
+                // A letter (not "All") opens the letters to jump to.
+                panel.Children.Add(ReferenceEquals(entry, _shown[0]) ? Heading(heading.Text) : LetterHeading(heading));
                 block = null;
                 continue;
             }
@@ -473,6 +479,75 @@ internal sealed class StartWindow : Window
         var heading = new TextBlock { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 10, 0, 4) };
         heading.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHeading");
         return heading;
+    }
+
+    /// <summary>A letter's heading among the apps: a click shows every letter, to jump to one.</summary>
+    private Button LetterHeading(StartHeading heading)
+    {
+        var text = new TextBlock { Text = heading.Text, FontWeight = FontWeights.SemiBold };
+        text.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHeading");
+        var button = Flat(text, Loc.Get("StartLetters"));
+        button.Tag = heading;
+        button.HorizontalAlignment = HorizontalAlignment.Left;
+        button.Margin = new Thickness(0, 6, 0, 2);
+        button.Padding = new Thickness(8, 4, 12, 4);
+        Describe(button, heading.Text, heading.Key);
+        System.Windows.Automation.AutomationProperties.SetHelpText(button, Loc.Get("StartLetters"));
+        button.Click += (_, _) => ShowLetters(heading.Text);
+        return button;
+    }
+
+    /// <summary>Every letter in a grid, as Windows' Start has them; those with no apps are dimmed.</summary>
+    private void FillLetters(Panel panel)
+    {
+        var back = Flat(new TextBlock { Text = "\uE76B   " + Loc.Get("StartLettersBack"), FontFamily = new FontFamily("Segoe UI, Segoe Fluent Icons, Segoe MDL2 Assets") }, Loc.Get("StartBack"));
+        back.Padding = new Thickness(10, 6, 10, 6);
+        back.VerticalAlignment = VerticalAlignment.Center;
+        back.Margin = new Thickness(0, 6, 0, 0); // level with the heading, which has more room above
+        Describe(back, Loc.Get("StartBack"), "back");
+        back.Click += (_, _) => JumpTo(_lettersFrom);
+        var top = new DockPanel();
+        DockPanel.SetDock(back, Dock.Right);
+        top.Children.Add(back);
+        top.Children.Add(Heading(Loc.Get("StartAll")));
+        panel.Children.Add(top);
+
+        var letters = new UniformGrid { Columns = 4, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 8) };
+        var size = Theme.Scaled(48);
+        foreach (var (letter, any) in StartList.Letters(Items()))
+        {
+            var text = new TextBlock { Text = letter, FontSize = Theme.Scaled(17) };
+            if (!any) text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuDisabled");
+            var button = Flat(text, null);
+            button.Width = button.Height = size;
+            button.Margin = new Thickness(2);
+            button.HorizontalContentAlignment = HorizontalAlignment.Center;
+            button.IsEnabled = any;
+            button.Tag = letter;
+            Describe(button, letter, "letter:" + letter);
+            button.Click += (_, _) => JumpTo(letter);
+            letters.Children.Add(button);
+        }
+        panel.Children.Add(letters);
+    }
+
+    private void ShowLetters(string from)
+    {
+        _lettersFrom = from;
+        Fill();
+        Dispatcher.BeginInvoke(() => FindButton(_scroller.Content as DependencyObject, b => b.Tag is string letter && letter == from)?.Focus(),
+            System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Back to the apps, the letter's heading at the top.</summary>
+    private void JumpTo(string? letter)
+    {
+        _lettersFrom = null;
+        Fill();
+        _scroller.UpdateLayout();
+        if (_scroller.Content is not Panel panel || FindButton(panel, b => b.Tag is StartHeading h && h.Text == letter) is not { } heading) return;
+        heading.Focus(); // the arrows go on from here
+        _scroller.ScrollToVerticalOffset(heading.TranslatePoint(new Point(), panel).Y - heading.Margin.Top);
     }
 
     private static FrameworkElement Note(string text)
@@ -800,6 +875,7 @@ internal sealed class StartWindow : Window
         if (e.Key != Key.Escape) return;
         e.Handled = true;
         if (_search.Text.Length > 0) _search.Text = "";
+        else if (_lettersFrom is not null) JumpTo(_lettersFrom);
         else if (_folder is not null) OpenFolder(null);
         else Dismiss();
     }
@@ -820,22 +896,24 @@ internal sealed class StartWindow : Window
         {
             case Key.Down:
                 e.Handled = true;
-                (_scroller.Content as UIElement)?.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                // The first app, not the heading above it.
+                FindButton(_scroller.Content as DependencyObject, b => b.IsEnabled && b.Tag is not StartHeading)?.Focus();
                 break;
             case Key.Enter when _search.Text.Trim().Length > 0:
                 // The first result.
                 e.Handled = true;
-                if (FirstButton(_scroller.Content as DependencyObject) is { } first) first.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                if (FindButton(_scroller.Content as DependencyObject, _ => true) is { } first) first.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 break;
         }
     }
 
-    private static Button? FirstButton(DependencyObject? root)
+    /// <summary>The first button, in the order shown, that is what's looked for.</summary>
+    private static Button? FindButton(DependencyObject? root, Func<Button, bool> wanted)
     {
         if (root is null) return null;
-        if (root is Button button) return button;
+        if (root is Button button) return wanted(button) ? button : null;
         foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
-            if (FirstButton(child) is { } found) return found;
+            if (FindButton(child, wanted) is { } found) return found;
         return null;
     }
 

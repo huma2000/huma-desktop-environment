@@ -41,7 +41,7 @@ $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\ma
     Where-Object { $_.Directory.Parent.Name -as [version] } |
     Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
 if ($makeappx) {
-    $package = Join-Path ([IO.Path]::GetTempPath()) 'Jardines.CommandPalette.unsigned.msix'
+    $package = Join-Path ([IO.Path]::GetTempPath()) 'Huma.CommandPalette.unsigned.msix'
     & $makeappx.FullName pack /d (Join-Path $publish 'CommandPalette') /p $package /o | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Packing the Command Palette extension failed' }
     Move-Item $package (Join-Path $publish 'CommandPalette') -Force

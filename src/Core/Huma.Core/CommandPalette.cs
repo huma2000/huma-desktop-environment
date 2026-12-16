@@ -6,7 +6,7 @@ using Microsoft.Win32;
 namespace Huma.Core;
 
 /// <summary>
-/// PowerToys' Command Palette and HUMA's extension for it (the "Jardines" package, which has the
+/// PowerToys' Command Palette and HUMA's extension for it (the "Huma.CommandPalette" package, which has the
 /// gardens' page and HUMA's page): whether they're installed, and opening the palette on a page.
 /// Read from Windows' list of packages and PowerToys' own settings file; nothing is changed or
 /// cached (cheap reads, and PowerToys can come and go while HUMA runs).
@@ -17,13 +17,13 @@ public static class CommandPalette
     public const string Package = "Microsoft.CommandPalette";
 
     /// <summary>The extension's Windows package (src/Huma.CommandPalette).</summary>
-    public const string ExtensionPackage = "Jardines.CommandPalette";
+    public const string ExtensionPackage = "Huma.CommandPalette";
 
     /// <summary>The extension's ID in its package manifest (part of the palette's ID for it).</summary>
-    public const string ExtensionId = "Jardines";
+    public const string ExtensionId = "Huma";
 
     /// <summary>The extension's pages: the gardens' search, and HUMA's (commands, settings, docks, widgets…).</summary>
-    public const string GardensPage = "Jardines.Search", HumaPage = "Huma.Search";
+    public const string GardensPage = "Gardens.Search", HumaPage = "Huma.Search";
 
     private const string PackagesKey = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
 
@@ -130,10 +130,10 @@ public static class CommandPalette
     public static string ExtensionFolder => Path.Combine(AppContext.BaseDirectory, "CommandPalette");
 
     /// <summary>A signed package of the extension, if one ships with HUMA (preferred over the loose files).</summary>
-    public static string SignedExtensionPackage => Path.Combine(ExtensionFolder, "Jardines.CommandPalette.msix");
+    public static string SignedExtensionPackage => Path.Combine(ExtensionFolder, "Huma.CommandPalette.msix");
 
     /// <summary>The extension's package, not signed: HDE signs it on this PC to install it (<see cref="ExtensionSigning"/>).</summary>
-    public static string UnsignedExtensionPackage => Path.Combine(ExtensionFolder, "Jardines.CommandPalette.unsigned.msix");
+    public static string UnsignedExtensionPackage => Path.Combine(ExtensionFolder, "Huma.CommandPalette.unsigned.msix");
 
     /// <summary>The extension's loose files (registered with developer mode).</summary>
     private static string ExtensionManifest => Path.Combine(ExtensionFolder, "AppxManifest.xml");
@@ -178,9 +178,9 @@ public static class CommandPalette
     /// </summary>
     public static Task<string?> InstallExtensionAsync() =>
         File.Exists(SignedExtensionPackage)
-            ? RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
+            ? RunPowerShellAsync("Add-AppxPackage -Path $env:HUMA_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
             : File.Exists(ExtensionManifest) && DeveloperMode
-                ? RunPowerShellAsync("Add-AppxPackage -Register $env:JARDINES_PACKAGE -ForceApplicationShutdown", ExtensionManifest)
+                ? RunPowerShellAsync("Add-AppxPackage -Register $env:HUMA_PACKAGE -ForceApplicationShutdown", ExtensionManifest)
                 : InstallSignedHereAsync(UnsignedExtensionPackage);
 
     /// <summary>Signs a copy of the package on this PC, trusts its certificate, installs it and deletes the copy.</summary>
@@ -201,7 +201,7 @@ public static class CommandPalette
                 return ex.Message;
             }
             if (await ExtensionSigning.TrustAsync(certificate) is { } error) return error;
-            return await RunPowerShellAsync("Add-AppxPackage -Path $env:JARDINES_PACKAGE -ForceApplicationShutdown", copy);
+            return await RunPowerShellAsync("Add-AppxPackage -Path $env:HUMA_PACKAGE -ForceApplicationShutdown", copy);
         }
         finally
         {
@@ -211,10 +211,10 @@ public static class CommandPalette
 
     /// <summary>Removes the extension for this user. The result is the error text, or null when it worked.</summary>
     public static Task<string?> RemoveExtensionAsync() =>
-        RunPowerShellAsync("Get-AppxPackage -Name $env:JARDINES_PACKAGE | Remove-AppxPackage", ExtensionPackage);
+        RunPowerShellAsync("Get-AppxPackage -Name $env:HUMA_PACKAGE | Remove-AppxPackage", ExtensionPackage);
 
     /// <summary>
-    /// Runs a fixed PowerShell command; <paramref name="package"/> reaches it as $env:JARDINES_PACKAGE,
+    /// Runs a fixed PowerShell command; <paramref name="package"/> reaches it as $env:HUMA_PACKAGE,
     /// never inside the command's text (PowerShell also takes ‘ ’ as quotes, so a folder name with a
     /// typographic apostrophe could otherwise end the string and run the rest as code).
     /// </summary>
@@ -230,7 +230,7 @@ public static class CommandPalette
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
             };
-            start.Environment["JARDINES_PACKAGE"] = package;
+            start.Environment["HUMA_PACKAGE"] = package;
             foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "$ErrorActionPreference='Stop'; " + command })
                 start.ArgumentList.Add(a);
             using var process = Process.Start(start)!;

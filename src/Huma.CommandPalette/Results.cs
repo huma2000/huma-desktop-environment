@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using Jardines.Services;
+using Gardens.Services;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using Microsoft.Win32;
 
-namespace Jardines.CommandPalette;
+namespace Huma.CommandPalette;
 
-/// <summary>Turns Jardines' answers into the palette's list items, with their commands.</summary>
+/// <summary>Turns HDE's answers into the palette's list items, with their commands.</summary>
 internal static class Results
 {
     public static IListItem[] Items(List<SearchHit> hits)
@@ -39,31 +39,31 @@ internal static class Results
     /// <summary>Its icon, or its thumbnail, as File Explorer shows it (the palette draws shell icons for "|ShellItemIcon|" paths).</summary>
     public static IconInfo IconOf(string path) => new($"|ShellItemIcon|v1;{path.Length}:{path}");
 
-    /// <summary>The Recycle Bin, This PC…: kept by Jardines as "::{CLSID}".</summary>
+    /// <summary>The Recycle Bin, This PC…: kept by HDE as "::{CLSID}".</summary>
     public static bool IsShellItem(string path) => path.StartsWith("::", StringComparison.Ordinal);
 
-    /// <summary>One line when Jardines doesn't answer: starting it is the only thing to do.</summary>
-    public static IListItem NotRunning() => new ListItem(new StartJardines())
+    /// <summary>One line when HDE doesn't answer: starting it is the only thing to do.</summary>
+    public static IListItem NotRunning() => new ListItem(new StartGardens())
     {
         Title = Texts.Get("NotRunning"),
-        Subtitle = Texts.Get("StartJardines"),
+        Subtitle = Texts.Get("StartGardens"),
         Icon = Texts.AppIcon,
     };
 }
 
-/// <summary>Talking to the running Jardines.</summary>
-internal static class Jardines
+/// <summary>Talking to the running HDE.</summary>
+internal static class RunningHde
 {
     private static int _processId;
 
-    /// <summary>Results for the text; null if Jardines isn't running (or didn't answer).</summary>
+    /// <summary>Results for the text; null if HDE isn't running (or didn't answer).</summary>
     public static async Task<List<SearchHit>?> SearchAsync(string text, int max, CancellationToken cancel)
     {
         var answer = await SearchProtocol.AskAsync(new SearchRequest { Op = "search", Text = text, Max = max }, TimeSpan.FromSeconds(3), cancel);
         return answer?.Ok == true ? answer.Results ?? [] : null;
     }
 
-    /// <summary>Hands Jardines something to do on screen, letting its window come to the front.</summary>
+    /// <summary>Hands HDE something to do on screen, letting its window come to the front.</summary>
     public static void Ask(SearchRequest request)
     {
         if (_processId == 0)
@@ -73,17 +73,14 @@ internal static class Jardines
     }
 
     /// <summary>
-    /// Where HUMA is installed: it writes this when it starts (HKCU\Software\HUMA; Jardines 0.19 and
-    /// older wrote HKCU\Software\Jardines). Only ever Huma.exe or Jardines.exe, a full path.
+    /// Where HUMA is installed: it writes this when it starts (HKCU\Software\HUMA).
+    /// Only ever Huma.exe, a full path.
     /// </summary>
-    public static string? ExePath() => ExePath(@"Software\HUMA") ?? ExePath(@"Software\Jardines");
-
-    private static string? ExePath(string keyName)
+    public static string? ExePath()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(keyName);
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\HUMA");
         return key?.GetValue("ExePath") as string is { } path && Path.IsPathFullyQualified(path)
-            && Path.GetFileName(path) is { } name
-            && (name.Equals("Huma.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("Jardines.exe", StringComparison.OrdinalIgnoreCase))
+            && Path.GetFileName(path).Equals("Huma.exe", StringComparison.OrdinalIgnoreCase)
             && File.Exists(path)
             ? path : null;
     }
@@ -132,7 +129,7 @@ internal sealed partial class RevealItem : InvokableCommand
 
     public override ICommandResult Invoke()
     {
-        Jardines.Ask(new SearchRequest { Op = "reveal", Path = _hit.Path, Garden = _hit.Garden, Tab = _hit.Tab });
+        RunningHde.Ask(new SearchRequest { Op = "reveal", Path = _hit.Path, Garden = _hit.Garden, Tab = _hit.Tab });
         return CommandResult.Dismiss();
     }
 }
@@ -152,25 +149,25 @@ internal sealed partial class QuickLookItem : InvokableCommand
 
     public override ICommandResult Invoke()
     {
-        Jardines.Ask(new SearchRequest { Op = "quicklook", Path = _hit.Path, Paths = _shown });
+        RunningHde.Ask(new SearchRequest { Op = "quicklook", Path = _hit.Path, Paths = _shown });
         return CommandResult.Dismiss();
     }
 }
 
-internal sealed partial class StartJardines : InvokableCommand
+internal sealed partial class StartGardens : InvokableCommand
 {
-    public StartJardines()
+    public StartGardens()
     {
-        Name = Texts.Get("StartJardines");
+        Name = Texts.Get("StartGardens");
         Icon = Texts.AppIcon;
     }
 
     public override ICommandResult Invoke()
     {
-        if (Jardines.ExePath() is { } exe)
+        if (RunningHde.ExePath() is { } exe)
         {
             try { using var _ = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true }); }
-            catch (Exception ex) { ExtensionHost.LogMessage($"Starting Jardines failed: {ex.Message}"); }
+            catch (Exception ex) { ExtensionHost.LogMessage($"Starting HDE failed: {ex.Message}"); }
         }
         return CommandResult.Dismiss();
     }

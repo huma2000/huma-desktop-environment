@@ -16,7 +16,7 @@
   <data name="GroupsTabsAbove" xml:space="preserve"><value>Encima de la ventana</value></data>
   <data name="GroupsTabsTitleBar" xml:space="preserve"><value>En la barra de título</value></data>
   <data name="GroupsTabsHint" xml:space="preserve"><value>Encima de la ventana, pasan a su barra de título cuando no hay sitio encima (una ventana maximizada, por ejemplo). En la barra de título, dejan libres los botones de la ventana.</value></data>
-  <data name="GroupsKeysHint" xml:space="preserve"><value>Atajos: la pestaña siguiente y la anterior (al principio Ctrl+Win+Av Pág y Re Pág) y sacar la ventana del frente de su grupo; cámbialos en la página Atajos de HDE. También son comandos para los docks, el menú radial, el Inicio y la Command Palette.</value></data>
+  <data name="GroupsKeysHint" xml:space="preserve"><value>Atajos: la pestaña siguiente y la anterior (al principio Ctrl+Win+Av Pág y Re Pág) y sacar la ventana del frente de su grupo; cámbialos en la página Atajos de HDE. También son comandos para los cajones, el menú radial, el Inicio y la Command Palette.</value></data>
   <data name="GroupsLimitsHint" xml:space="preserve"><value>No se agrupan: ventanas de programas ejecutados como administrador, cuadros de diálogo, ventanas de herramientas y ventanas siempre encima. Los programas que dibujan su propia barra de título (navegadores, Office, muchas aplicaciones modernas) se pueden agrupar, pero las pestañas en la barra de título pueden tapar parte de lo que dibujan ahí.</value></data>
   <data name="GroupsRulesHeading" xml:space="preserve"><value>Reglas</value></data>
   <data name="GroupsRulesHint" xml:space="preserve"><value>Las ventanas nuevas de un programa se agrupan solas: con las demás ventanas del programa, o en un grupo con el nombre que elijas (se crea cuando aparece su segunda ventana).</value></data>
@@ -45,7 +45,7 @@
   <data name="GroupsUngroupAll" xml:space="preserve"><value>Desagrupar todo</value></data>
   <data name="GroupsRename" xml:space="preserve"><value>Cambiar el nombre del grupo…</value></data>
   <data name="GroupsRenameTitle" xml:space="preserve"><value>Cambiar el nombre del grupo</value></data>
-  <data name="GroupsRenameMessage" xml:space="preserve"><value>El nombre del grupo (se muestra en los docks; vacío para ninguno):</value></data>
+  <data name="GroupsRenameMessage" xml:space="preserve"><value>El nombre del grupo (se muestra en los cajones; vacío para ninguno):</value></data>
   <data name="GroupsSave" xml:space="preserve"><value>Guardar el grupo…</value></data>
   <data name="GroupsSaveTitle" xml:space="preserve"><value>Guardar el grupo</value></data>
   <data name="GroupsSaveMessage" xml:space="preserve"><value>Se recuerda por sus programas, para abrirlo de nuevo junto. Nombre:</value></data>

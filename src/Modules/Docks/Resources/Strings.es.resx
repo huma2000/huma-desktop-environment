@@ -5,14 +5,14 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="DockPageTitle" xml:space="preserve"><value>Docks</value></data>
-  <data name="DocksHeading" xml:space="preserve"><value>Docks</value></data>
-  <data name="DocksHint" xml:space="preserve"><value>Barras de programas, archivos y acciones en cualquier borde de cualquier pantalla. Suelta archivos en un dock para añadirlos; haz clic derecho en él para ver más.</value></data>
-  <data name="DockAdd" xml:space="preserve"><value>Añadir un dock</value></data>
-  <data name="DockNone" xml:space="preserve"><value>Todavía no hay ningún dock.</value></data>
-  <data name="DockDefaultName" xml:space="preserve"><value>Dock {0}</value></data>
-  <data name="DockRemove" xml:space="preserve"><value>Quitar este dock</value></data>
-  <data name="DockConfirmRemove" xml:space="preserve"><value>¿Quitar el dock «{0}» y todo lo que contiene?</value></data>
+  <data name="DockPageTitle" xml:space="preserve"><value>Cajones</value></data>
+  <data name="DocksHeading" xml:space="preserve"><value>Cajones</value></data>
+  <data name="DocksHint" xml:space="preserve"><value>Cajones de programas, archivos y acciones en cualquier borde de cualquier pantalla. Suelta archivos en un cajón para añadirlos; haz clic derecho en él para ver más.</value></data>
+  <data name="DockAdd" xml:space="preserve"><value>Añadir un cajón</value></data>
+  <data name="DockNone" xml:space="preserve"><value>Todavía no hay ningún cajón.</value></data>
+  <data name="DockDefaultName" xml:space="preserve"><value>Cajón {0}</value></data>
+  <data name="DockRemove" xml:space="preserve"><value>Quitar este cajón</value></data>
+  <data name="DockConfirmRemove" xml:space="preserve"><value>¿Quitar el cajón «{0}» y todo lo que contiene?</value></data>
   <data name="DockName" xml:space="preserve"><value>Nombre</value></data>
   <data name="DockScreen" xml:space="preserve"><value>Pantalla</value></data>
   <data name="DockScreenPrimary" xml:space="preserve"><value>Pantalla principal</value></data>
@@ -31,6 +31,7 @@
   <data name="DockLengthPercent" xml:space="preserve"><value>El {0} % del borde</value></data>
   <data name="DockLengthFull" xml:space="preserve"><value>Todo el borde</value></data>
   <data name="DockIconSize" xml:space="preserve"><value>Tamaño de los iconos</value></data>
+  <data name="DockIconSizeRange" xml:space="preserve"><value>De {0} a {1}</value></data>
   <data name="DockMode" xml:space="preserve"><value>Se queda</value></data>
   <data name="DockModeFloat" xml:space="preserve"><value>Sobre las ventanas</value></data>
   <data name="DockModeBelow" xml:space="preserve"><value>Bajo las ventanas, en el escritorio</value></data>
@@ -38,8 +39,8 @@
   <data name="DockModeAutoHide" xml:space="preserve"><value>Oculto en el borde hasta que llega el puntero</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
-  <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los docks…</value></data>
-  <data name="DockMenuRemoveItem" xml:space="preserve"><value>Quitar del dock</value></data>
+  <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los cajones…</value></data>
+  <data name="DockMenuRemoveItem" xml:space="preserve"><value>Quitar del cajón</value></data>
   <data name="DockMenuOpenLocation" xml:space="preserve"><value>Abrir la ubicación del archivo</value></data>
   <data name="DockTabName" xml:space="preserve"><value>Pestaña {0}</value></data>
   <data name="DockFindTab" xml:space="preserve"><value>Mostrar la pestaña {0}</value></data>
@@ -84,9 +85,9 @@
   <data name="DockColorPeach" xml:space="preserve"><value>Melocotón</value></data>
   <data name="DockLabelsBesideRow" xml:space="preserve"><value></value></data>
   <data name="DockAddDeskbar" xml:space="preserve"><value>Crear una Deskbar</value></data>
-  <data name="DockAddDeskbarTip" xml:space="preserve"><value>Un dock dispuesto como la Deskbar de BeOS: arriba a la derecha, el Inicio arriba, el reloj y luego las aplicaciones abiertas, una fila cada una</value></data>
+  <data name="DockAddDeskbarTip" xml:space="preserve"><value>Un cajón dispuesto como la Deskbar de BeOS: arriba a la derecha, el Inicio arriba, el reloj y luego las aplicaciones abiertas, una fila cada una</value></data>
   <data name="DockDeskbarName" xml:space="preserve"><value>Deskbar</value></data>
-  <data name="DockLabelsBeside" xml:space="preserve"><value>Nombres junto a los iconos, una fila cada uno (docks a la izquierda o derecha)</value></data>
+  <data name="DockLabelsBeside" xml:space="preserve"><value>Nombres junto a los iconos, una fila cada uno (cajones a la izquierda o derecha)</value></data>
   <data name="DockColorPick" xml:space="preserve"><value>Tomar de la pantalla…</value></data>
   <data name="DockColorEnter" xml:space="preserve"><value>Escribir un color…</value></data>
   <data name="DockColorEnterPrompt" xml:space="preserve"><value>Un color, escrito así: #F4B6B6</value></data>
@@ -97,17 +98,17 @@
   <data name="DockText" xml:space="preserve"><value>Texto</value></data>
   <data name="DockTextAuto" xml:space="preserve"><value>Automático (legible sobre su color)</value></data>
   <data name="DockTabColors" xml:space="preserve"><value>Colores de las pestañas</value></data>
-  <data name="DockTabColorSame" xml:space="preserve"><value>El mismo del dock</value></data>
+  <data name="DockTabColorSame" xml:space="preserve"><value>El mismo del cajón</value></data>
   <data name="DockRunning" xml:space="preserve"><value>Ventanas abiertas</value></data>
   <data name="DockRunningNone" xml:space="preserve"><value>No se muestran</value></data>
   <data name="DockRunningAll" xml:space="preserve"><value>Todas</value></data>
   <data name="DockRunningThisDesktop" xml:space="preserve"><value>Las de este escritorio virtual</value></data>
   <data name="DockRunningThisScreen" xml:space="preserve"><value>Las de esta pantalla</value></data>
   <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>Las de esta pantalla, en este escritorio virtual</value></data>
-  <data name="DockRunningHint" xml:space="preserve"><value>Se muestran tras los elementos del dock, agrupadas por aplicación, como en la barra de tareas.</value></data>
+  <data name="DockRunningHint" xml:space="preserve"><value>Se muestran tras los elementos del cajón, agrupadas por aplicación, como en la barra de tareas.</value></data>
   <data name="DockCloseWindow" xml:space="preserve"><value>Cerrar la ventana</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Cerrar todas las ventanas</value></data>
-  <data name="DockAppReports" xml:space="preserve"><value>Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los docks</value></data>
+  <data name="DockAppReports" xml:space="preserve"><value>Mostrar el progreso y las insignias de los programas en las ventanas abiertas de los cajones</value></data>
   <data name="DockAppReportsHint" xml:space="preserve"><value>HDE recibe lo que los programas cuentan a la barra de tareas y se lo pasa. Lo muestran los programas iniciados tras activarlo; si HDE se detiene de golpe, esos programas vuelven a mostrarlo en la barra de tareas al reiniciarlos.</value></data>
   <data name="DockRecent" xml:space="preserve"><value>Recientes</value></data>
   <data name="DockPinned" xml:space="preserve"><value>Anclados</value></data>
@@ -116,11 +117,11 @@
   <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Barra de tareas de Windows</value></data>
   <data name="DockTaskbarFailed" xml:space="preserve"><value>En esta compilación de Windows ({0}), HDE no ha podido mantener oculta la barra de tareas, así que vuelve a mostrarse. HDE lo intentará de nuevo tras la próxima actualización de Windows.</value></data>
-  <data name="DockHideTaskbar" xml:space="preserve"><value>Ocultarla en la pantalla de este dock mientras se muestra</value></data>
-  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Su espacio pasa a las ventanas, y Win+número, Win+T y Win+B van al dock. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HDE se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto.</value></data>
+  <data name="DockHideTaskbar" xml:space="preserve"><value>Ocultarla en la pantalla de este cajón mientras se muestra</value></data>
+  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Su espacio pasa a las ventanas, y Win+número, Win+T y Win+B van al cajón. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HDE se detiene, aunque sea de golpe. Las actualizaciones de Windows pueden cambiar la barra: si deja de ocultarse bien, desactiva esto.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restaurar todas las ventanas</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimizar todas las ventanas</value></data>
-  <data name="DockPin" xml:space="preserve"><value>Anclar al dock</value></data>
+  <data name="DockPin" xml:space="preserve"><value>Anclar al cajón</value></data>
   <data name="DockNewWindow" xml:space="preserve"><value>Nueva ventana</value></data>
   <data name="DockWindowBring" xml:space="preserve"><value>Traer al frente</value></data>
   <data name="DockWindowRestore" xml:space="preserve"><value>Restaurar</value></data>
@@ -135,13 +136,13 @@
   <data name="DockCornersPill" xml:space="preserve"><value>Totalmente redondeadas</value></data>
   <data name="DockPages" xml:space="preserve"><value>Páginas del escritorio</value></data>
   <data name="DockVirtualDesktops" xml:space="preserve"><value>Escritorios virtuales</value></data>
-  <data name="DockShowsOnHint" xml:space="preserve"><value>No marques ninguno para mostrar el dock en todos.</value></data>
+  <data name="DockShowsOnHint" xml:space="preserve"><value>No marques ninguno para mostrar el cajón en todos.</value></data>
   <data name="DockStart" xml:space="preserve"><value>Inicio</value></data>
   <data name="DockAddStart" xml:space="preserve"><value>Añadir un botón de inicio</value></data>
   <data name="DockAddTaskbarButton" xml:space="preserve"><value>Añadir un botón de la barra de tareas</value></data>
   <data name="DockAddWidget" xml:space="preserve"><value>Añadir un widget</value></data>
   <data name="DockDesktopWidgets" xml:space="preserve"><value>Widgets en el escritorio</value></data>
-  <data name="DockDesktopWidgetsHint" xml:space="preserve"><value>Widgets sueltos, debajo de las ventanas. Arrastra uno para moverlo; haz clic en él para ver más; haz clic con el botón derecho para sus opciones, su tamaño y más widgets a su lado. Los widgets también van en los docks: clic derecho en un dock → Añadir un widget.</value></data>
+  <data name="DockDesktopWidgetsHint" xml:space="preserve"><value>Widgets sueltos, debajo de las ventanas. Arrastra uno para moverlo; haz clic en él para ver más; haz clic con el botón derecho para sus opciones, su tamaño y más widgets a su lado. Los widgets también van en los cajones: clic derecho en un cajón → Añadir un widget.</value></data>
   <data name="DockWidgetSize" xml:space="preserve"><value>Tamaño</value></data>
   <data name="DockWidgetSmall" xml:space="preserve"><value>Pequeño</value></data>
   <data name="DockWidgetMedium" xml:space="preserve"><value>Mediano</value></data>
@@ -150,13 +151,13 @@
   <data name="DockSearch" xml:space="preserve"><value>Buscar</value></data>
   <data name="DockNotificationArea" xml:space="preserve"><value>Área de notificación</value></data>
   <data name="DockTrayMore" xml:space="preserve"><value>Más iconos</value></data>
-  <data name="DockTrayDropHere" xml:space="preserve"><value>Arrastra iconos aquí para quitarlos del dock, o de aquí al dock para mostrarlos siempre.</value></data>
-  <data name="DockTrayNone" xml:space="preserve"><value>Los iconos de los programas se muestran en un dock con área de notificación: clic derecho en un dock → Añadir un botón de la barra de tareas → Área de notificación.</value></data>
-  <data name="DockTrayHint" xml:space="preserve"><value>Qué iconos de programas se muestran siempre en los docks; los demás esperan tras la flecha junto a ellos, como en la barra de tareas de Windows. Los iconos nuevos empiezan tras la flecha. En un dock, arrastra un icono desde detrás de la flecha para mostrarlo siempre, devuélvelo para ocultarlo o arrástralo para reordenar; Mayús+clic derecho en un icono hace lo mismo.</value></data>
+  <data name="DockTrayDropHere" xml:space="preserve"><value>Arrastra iconos aquí para quitarlos del cajón, o de aquí al cajón para mostrarlos siempre.</value></data>
+  <data name="DockTrayNone" xml:space="preserve"><value>Los iconos de los programas se muestran en un cajón con área de notificación: clic derecho en un cajón → Añadir un botón de la barra de tareas → Área de notificación.</value></data>
+  <data name="DockTrayHint" xml:space="preserve"><value>Qué iconos de programas se muestran siempre en los cajones; los demás esperan tras la flecha junto a ellos, como en la barra de tareas de Windows. Los iconos nuevos empiezan tras la flecha. En un cajón, arrastra un icono desde detrás de la flecha para mostrarlo siempre, devuélvelo para ocultarlo o arrástralo para reordenar; Mayús+clic derecho en un icono hace lo mismo.</value></data>
   <data name="DockTrayUnavailable" xml:space="preserve"><value>Sin área de notificación</value></data>
-  <data name="DockTrayShown" xml:space="preserve"><value>Mostrar en el dock</value></data>
+  <data name="DockTrayShown" xml:space="preserve"><value>Mostrar en el cajón</value></data>
   <data name="DockTrayOverflow" xml:space="preserve"><value>Dejar en el desbordamiento</value></data>
-  <data name="DockTrayHidden" xml:space="preserve"><value>Ocultar en los docks</value></data>
+  <data name="DockTrayHidden" xml:space="preserve"><value>Ocultar en los cajones</value></data>
   <data name="DockTrayEarlier" xml:space="preserve"><value>Mover antes</value></data>
   <data name="DockTrayLater" xml:space="preserve"><value>Mover después</value></data>
   <data name="DockTaskView" xml:space="preserve"><value>Vista de tareas</value></data>

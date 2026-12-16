@@ -225,8 +225,7 @@ internal sealed class DocksPanel : ScrollViewer
         lengths.Add((Loc.Get("DockLengthFull"), 100));
         section.Children.Add(Row("DockLength", Combo(lengths, dock.LengthPercent, v => dock.LengthPercent = (int?)v, dock)));
 
-        section.Children.Add(Row("DockIconSize", Combo(new[] { 24, 32, 40, 48, 64, 80, 96 }.Select(s => ($"{s}", (object?)s)),
-            dock.IconSize, v => dock.IconSize = (int)v!, dock)));
+        section.Children.Add(Row("DockIconSize", SizeChoice(dock)));
 
         section.Children.Add(Row("DockMode", Combo(new (string, object?)[]
         {
@@ -349,6 +348,49 @@ internal sealed class DocksPanel : ScrollViewer
         };
         section.Children.Add(remove);
         return section;
+    }
+
+    /// <summary>
+    /// The icon size: a slider that goes one by one, and a box with the number to type another. The
+    /// dock follows while the slider moves (a few times a second at most: each change is saved).
+    /// </summary>
+    private FrameworkElement SizeChoice(DockSettings dock)
+    {
+        var slider = new Slider
+        {
+            Minimum = DockSettings.MinIconSize, Maximum = DockSettings.MaxIconSize, Value = dock.IconSize, Width = 220,
+            TickFrequency = 1, IsSnapToTickEnabled = true, SmallChange = 1, LargeChange = 4, VerticalAlignment = VerticalAlignment.Center,
+        };
+        var range = Loc.Format("DockIconSizeRange", DockSettings.MinIconSize, DockSettings.MaxIconSize);
+        var box = new TextBox { Text = $"{dock.IconSize}", Width = 48, MaxLength = 3, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = range };
+        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("DockIconSize"));
+        System.Windows.Automation.AutomationProperties.SetName(box, $"{Loc.Get("DockIconSize")}, {range}");
+        var soon = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        soon.Tick += (_, _) =>
+        {
+            soon.Stop();
+            if (_manager.Config.Docks.Contains(dock)) _manager.Changed(dock); // not if it was removed meanwhile
+        };
+        slider.ValueChanged += (_, e) =>
+        {
+            dock.IconSize = (int)Math.Round(e.NewValue);
+            box.Text = $"{dock.IconSize}";
+            if (!soon.IsEnabled) soon.Start();
+        };
+        void Typed()
+        {
+            if (int.TryParse(box.Text.Trim(), out var size)) slider.Value = Math.Clamp(size, DockSettings.MinIconSize, DockSettings.MaxIconSize);
+            box.Text = $"{dock.IconSize}"; // as it was kept (not a number, or out of range)
+        }
+        box.LostFocus += (_, _) => Typed();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Enter) return;
+            e.Handled = true;
+            Typed();
+            box.SelectAll();
+        };
+        return new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, box } };
     }
 
     private static FrameworkElement Row(string labelKey, FrameworkElement control)

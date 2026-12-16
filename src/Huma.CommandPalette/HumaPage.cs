@@ -3,7 +3,7 @@ using Huma.Core;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
-namespace Jardines.CommandPalette;
+namespace Huma.CommandPalette;
 
 /// <summary>
 /// HUMA's page: everything HUMA can do or show, as you type: every module's commands, the settings'
@@ -131,7 +131,7 @@ internal sealed partial class StartHuma : InvokableCommand
 
     public override ICommandResult Invoke()
     {
-        if (Jardines.ExePath() is { } exe)
+        if (RunningHde.ExePath() is { } exe)
         {
             try { using var _ = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true }); }
             catch (Exception ex) { ExtensionHost.LogMessage($"Starting HUMA failed: {ex.Message}"); }

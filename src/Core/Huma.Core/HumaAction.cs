@@ -13,7 +13,7 @@ public enum HumaActionKind
     Run,
     /// <summary>Presses keys ("Ctrl+Shift+Esc", "Win+D") in the window in front.</summary>
     Keys,
-    /// <summary>One of the modules' commands ("jardines.Search"), see <see cref="HumaActions.Register"/>.</summary>
+    /// <summary>One of the modules' commands ("gardens.Search"), see <see cref="HumaActions.Register"/>.</summary>
     Command,
 }
 
@@ -52,7 +52,7 @@ public static class HumaActions
     private static readonly List<Entry> Registered = new();
 
     /// <summary>
-    /// Offers a command to every action ("jardines.Search": open Jardines' search). Called by a
+    /// Offers a command to every action ("gardens.Search": open Gardens' search). Called by a
     /// module when it starts, on the UI thread; the command runs there too. Registering an id again
     /// replaces it.
     /// </summary>

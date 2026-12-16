@@ -2,7 +2,7 @@ using Microsoft.CommandPalette.Extensions;
 using Shmuelie.WinRTServer;
 using Shmuelie.WinRTServer.CsWinRT;
 
-namespace Jardines.CommandPalette;
+namespace Huma.CommandPalette;
 
 /// <summary>
 /// Started by the Command Palette (through COM, with -RegisterProcessAsComServer, as its package
@@ -19,8 +19,8 @@ public static class Program
         // the toolkit's own server relies on the regular .NET runtime for that.
         var server = new ComServer();
         using var released = new ManualResetEvent(false);
-        var extension = new JardinesExtension(released);
-        server.RegisterClass<JardinesExtension, IExtension>(() => extension);
+        var extension = new HumaExtension(released);
+        server.RegisterClass<HumaExtension, IExtension>(() => extension);
         server.Start();
         released.WaitOne();
         server.Stop();

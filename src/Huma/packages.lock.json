@@ -65,7 +65,7 @@
       "huma.core": {
         "type": "Project"
       },
-      "jardines": {
+      "gardens": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.1, )"

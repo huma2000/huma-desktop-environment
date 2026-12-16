@@ -114,7 +114,7 @@ public class DocksTests
                 {
                     new DockItem { Action = new HumaAction { Kind = HumaActionKind.Open, Target = @"C:\Work\notes.txt" } },
                     new DockItem { Kind = DockItemKind.Separator },
-                    new DockItem { Action = new HumaAction { Kind = HumaActionKind.Command, Target = "jardines.Search" } },
+                    new DockItem { Action = new HumaAction { Kind = HumaActionKind.Command, Target = "gardens.Search" } },
                 },
             });
             store.Save(config);
@@ -524,10 +524,11 @@ public class DocksTests
         foreach (var culture in new[] { "en", "es" })
         {
             var set = english.GetResourceSet(new System.Globalization.CultureInfo(culture), true, true)!;
-            Assert.Equal("Docks", set.GetString("DockPageTitle"));
+            Assert.Equal(culture == "es" ? "Cajones" : "Docks", set.GetString("DockPageTitle"));
             Assert.False(string.IsNullOrWhiteSpace(set.GetString("DockModeBelow")));
         }
-        Assert.Equal("Dock 2", string.Format(english.GetString("DockDefaultName")!, 2));
+        Assert.Equal("Dock 2", string.Format(english.GetString("DockDefaultName", new System.Globalization.CultureInfo("en"))!, 2));
+        Assert.Equal("Cajón 2", string.Format(english.GetString("DockDefaultName", new System.Globalization.CultureInfo("es"))!, 2));
     }
 }
 

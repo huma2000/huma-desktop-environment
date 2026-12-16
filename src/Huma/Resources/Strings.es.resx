@@ -9,10 +9,10 @@
   <data name="HumaPageTitle" xml:space="preserve"><value>HDE</value></data>
   <data name="HumaModulesHeading" xml:space="preserve"><value>Módulos</value></data>
   <data name="HumaModulesHint" xml:space="preserve"><value>Activa o desactiva las partes de HDE que uses. Un módulo desactivado no se carga, así que no ocupa memoria. Los cambios se aplican cuando HDE se reinicia.</value></data>
-  <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: jardines y portales de carpetas en el escritorio</value></data>
+  <data name="HumaModuleGardens" xml:space="preserve"><value>Jardines: los iconos del escritorio en paneles, y portales de carpetas</value></data>
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HDE para aplicar el cambio.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HDE</value></data>
-  <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: barras de programas, archivos y acciones en los bordes de la pantalla</value></data>
+  <data name="HumaModuleDocks" xml:space="preserve"><value>Cajones: programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
@@ -29,7 +29,7 @@
   <data name="ThemePresetBeOS" xml:space="preserve"><value>Estilo BeOS</value></data>
   <data name="HumaAppearanceTitle" xml:space="preserve"><value>Apariencia</value></data>
   <data name="HumaThemeHeading" xml:space="preserve"><value>Tema</value></data>
-  <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HDE: jardines, docks, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
+  <data name="HumaThemeHint" xml:space="preserve"><value>Un solo aspecto para todo HDE: jardines, cajones, widgets, menús, paneles, diálogos y configuración cambian juntos, al momento. Parte de un tema y cambia lo que quieras.</value></data>
   <data name="HumaThemePreset" xml:space="preserve"><value>Partir de</value></data>
   <data name="HumaThemePresetPick" xml:space="preserve"><value>Elige un tema…</value></data>
   <data name="HumaThemeName" xml:space="preserve"><value>Nombre</value></data>
@@ -44,13 +44,13 @@
   <data name="HumaFont" xml:space="preserve"><value>Fuente</value></data>
   <data name="HumaFontSize" xml:space="preserve"><value>Tamaño</value></data>
   <data name="HumaCornersHeading" xml:space="preserve"><value>Esquinas</value></data>
-  <data name="HumaCornersHint" xml:space="preserve"><value>Lo redondeado de las cosas, en píxeles. Los docks y jardines con esquinas propias las mantienen; los nuevos empiezan con estas.</value></data>
+  <data name="HumaCornersHint" xml:space="preserve"><value>Lo redondeado de las cosas, en píxeles. Los cajones y jardines con esquinas propias las mantienen; los nuevos empiezan con estas.</value></data>
   <data name="HumaCornerSmall" xml:space="preserve"><value>Botones, pestañas, entradas</value></data>
   <data name="HumaCornerMenu" xml:space="preserve"><value>Menús, paneles, ventanas emergentes</value></data>
-  <data name="HumaCornerSurface" xml:space="preserve"><value>Docks y widgets del escritorio</value></data>
+  <data name="HumaCornerSurface" xml:space="preserve"><value>Cajones y widgets del escritorio</value></data>
   <data name="HumaCornerGarden" xml:space="preserve"><value>Jardines</value></data>
   <data name="HumaEdgesHeading" xml:space="preserve"><value>Controles, bordes y títulos</value></data>
-  <data name="HumaEdgesHint" xml:space="preserve"><value>Para menús, botones y cuadros, y para los docks, widgets del escritorio y jardines en Automático.</value></data>
+  <data name="HumaEdgesHint" xml:space="preserve"><value>Para menús, botones y cuadros, y para los cajones, widgets del escritorio y jardines en Automático.</value></data>
   <data name="HaikuClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="HaikuZoom" xml:space="preserve"><value>Ampliar</value></data>
   <data name="HumaDecor" xml:space="preserve"><value>Controles y menús</value></data>
@@ -74,7 +74,7 @@
   <data name="HumaColorsDark" xml:space="preserve"><value>Oscuro</value></data>
   <data name="HumaColorPick" xml:space="preserve"><value>Tomar de la pantalla</value></data>
   <data name="HumaColorDefault" xml:space="preserve"><value>Predeterminado</value></data>
-  <data name="HumaColorSurface" xml:space="preserve"><value>Docks, jardines, widgets</value></data>
+  <data name="HumaColorSurface" xml:space="preserve"><value>Cajones, jardines, widgets</value></data>
   <data name="HumaColorSurfaceBorder" xml:space="preserve"><value>Su contorno</value></data>
   <data name="HumaColorMenu" xml:space="preserve"><value>Menús y paneles</value></data>
   <data name="HumaColorMenuBorder" xml:space="preserve"><value>Contorno de los menús</value></data>
@@ -88,15 +88,15 @@
   <data name="HumaColorAccentText" xml:space="preserve"><value>Texto sobre el énfasis</value></data>
   <data name="HumaColorAttention" xml:space="preserve"><value>Pide atención</value></data>
   <data name="HumaColorError" xml:space="preserve"><value>Errores y advertencias</value></data>
-  <data name="HumaColorProgress" xml:space="preserve"><value>Progreso en los iconos del dock</value></data>
+  <data name="HumaColorProgress" xml:space="preserve"><value>Progreso en los iconos del cajón</value></data>
   <data name="HumaColorProgressPaused" xml:space="preserve"><value>Progreso en pausa</value></data>
   <data name="HumaColorProgressError" xml:space="preserve"><value>Progreso con error</value></data>
   <data name="HumaColorProgressTrack" xml:space="preserve"><value>Bajo el progreso</value></data>
-  <data name="HumaColorTipSurface" xml:space="preserve"><value>El fondo de los docks, jardines y widgets del escritorio en Automático.</value></data>
-  <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>El contorno de los docks y widgets del escritorio en Automático.</value></data>
+  <data name="HumaColorTipSurface" xml:space="preserve"><value>El fondo de los cajones, jardines y widgets del escritorio en Automático.</value></data>
+  <data name="HumaColorTipSurfaceBorder" xml:space="preserve"><value>El contorno de los cajones y widgets del escritorio en Automático.</value></data>
   <data name="HumaColorTipMenu" xml:space="preserve"><value>Menús, paneles de los widgets, carpetas emergentes y vistas previas de ventanas.</value></data>
   <data name="HumaColorTipMenuBorder" xml:space="preserve"><value>El contorno de menús, diálogos y cuadros de texto.</value></data>
-  <data name="HumaColorTipText" xml:space="preserve"><value>Texto en menús, diálogos y configuración; en docks y jardines cuando se lee bien.</value></data>
+  <data name="HumaColorTipText" xml:space="preserve"><value>Texto en menús, diálogos y configuración; en cajones y jardines cuando se lee bien.</value></data>
   <data name="HumaColorTipHint" xml:space="preserve"><value>Pistas, entradas desactivadas y texto tenue.</value></data>
   <data name="HumaColorTipHighlight" xml:space="preserve"><value>La entrada bajo el puntero o elegida.</value></data>
   <data name="HumaColorTipSeparator" xml:space="preserve"><value>Líneas entre entradas de menú.</value></data>
@@ -105,7 +105,7 @@
   <data name="HumaColorTipAccent" xml:space="preserve"><value>Pestañas elegidas, hoy, enlaces y niveles (salvo que el énfasis sea el de Windows).</value></data>
   <data name="HumaColorTipAccentText" xml:space="preserve"><value>Texto sobre el color de énfasis.</value></data>
   <data name="HumaColorTipAttention" xml:space="preserve"><value>Una ventana que pide atención, un disco casi lleno.</value></data>
-  <data name="HumaColorTipProgress" xml:space="preserve"><value>El progreso que un programa muestra en su icono de los docks, como una descarga o una copia.</value></data>
+  <data name="HumaColorTipProgress" xml:space="preserve"><value>El progreso que un programa muestra en su icono de los cajones, como una descarga o una copia.</value></data>
   <data name="HumaColorTipProgressPaused" xml:space="preserve"><value>Ese progreso mientras el programa lo tiene en pausa.</value></data>
   <data name="HumaColorTipProgressError" xml:space="preserve"><value>Ese progreso cuando el programa informa de un error.</value></data>
   <data name="HumaColorBevelLight" xml:space="preserve"><value>Biseles, lado iluminado</value></data>
@@ -127,7 +127,7 @@
   <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HDE</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HDE.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Tu configuración</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HDE (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HDE elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas. El archivo también contiene direcciones privadas, como las de tus calendarios, así que no lo compartas.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HDE (jardines, cajones, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HDE elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas. El archivo también contiene direcciones privadas, como las de tus calendarios, así que no lo compartas.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Guardar la configuración en un archivo…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Cargar la configuración de un archivo…</value></data>
   <data name="HumaSettingsFilter" xml:space="preserve"><value>Configuración de HDE</value></data>
@@ -135,9 +135,9 @@
   <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Toda la configuración actual se sustituye por la del archivo y HDE se reinicia. ¿Continuar?</value></data>
   <data name="HumaLoadStarts" xml:space="preserve"><value>El archivo puede iniciar lo que aparece en esta lista o conectarse a ello: con un clic, con una tecla o por sí solo cuando HDE se inicia. Continúa solo si confías en su procedencia.</value></data>
   <data name="HumaFollowHeading" xml:space="preserve"><value>Que todo siga el tema</value></data>
-  <data name="HumaFollowHint" xml:space="preserve"><value>Los jardines y docks pueden tener colores, fuente y esquinas propios. Esto los devuelve todos a los del tema.</value></data>
+  <data name="HumaFollowHint" xml:space="preserve"><value>Los jardines y cajones pueden tener colores, fuente y esquinas propios. Esto los devuelve todos a los del tema.</value></data>
   <data name="HumaFollowButton" xml:space="preserve"><value>Que todo siga el tema…</value></data>
-  <data name="HumaFollowConfirm" xml:space="preserve"><value>Todos los jardines y docks pierden sus propios colores de fondo, contorno y texto, los colores de pestañas, la fuente del título y las esquinas, y toman los del tema. ¿Continuar?</value></data>
+  <data name="HumaFollowConfirm" xml:space="preserve"><value>Todos los jardines y cajones pierden sus propios colores de fondo, contorno y texto, los colores de pestañas, la fuente del título y las esquinas, y toman los del tema. ¿Continuar?</value></data>
   <data name="HumaOK" xml:space="preserve"><value>Aceptar</value></data>
   <data name="HumaCancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="ColorPickerTitle" xml:space="preserve"><value>Elegir un color</value></data>
@@ -317,12 +317,12 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaFindKindCommand" xml:space="preserve"><value>Acción</value></data>
   <data name="HumaFindKindSettings" xml:space="preserve"><value>Configuración</value></data>
   <data name="HumaFindKindDesktop" xml:space="preserve"><value>Escritorio virtual</value></data>
-  <data name="HumaFindKindDock" xml:space="preserve"><value>Dock</value></data>
+  <data name="HumaFindKindDock" xml:space="preserve"><value>Cajón</value></data>
   <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
   <data name="HumaFindKindRadial" xml:space="preserve"><value>Menú radial</value></data>
   <data name="HumaFindKindPage" xml:space="preserve"><value>Página del escritorio</value></data>
   <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA Desktop Environment</value></data>
-  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, docks, widgets, menús radiales y escritorios</value></data>
+  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, cajones, widgets, menús radiales y escritorios</value></data>
   <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Escribe para buscar algo que HDE pueda hacer</value></data>
   <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nada de HDE coincide</value></data>
   <data name="CmdPalHumaFallback" xml:space="preserve"><value>HDE</value></data>
@@ -330,8 +330,8 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="CmdPalHumaNotRunning" xml:space="preserve"><value>HUMA Desktop Environment no se está ejecutando</value></data>
   <data name="CmdPalHumaStart" xml:space="preserve"><value>Iniciar HUMA Desktop Environment</value></data>
   <data name="HumaPaletteHeading" xml:space="preserve"><value>Paleta de comandos de PowerToys</value></data>
-  <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HDE añade una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
-  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HDE añade a la Paleta de comandos una página de HDE (todo lo que HDE puede hacer: acciones, configuración, docks, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteMissing" xml:space="preserve"><value>La Paleta de comandos no está instalada o está desactivada en PowerToys. Con ella, la extensión de HDE añade una página de HDE (todo lo que HDE puede hacer: acciones, configuración, cajones, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
+  <data name="HumaPaletteNotInstalled" xml:space="preserve"><value>La extensión de HDE añade a la Paleta de comandos una página de HDE (todo lo que HDE puede hacer: acciones, configuración, cajones, widgets, escritorios) y otra para buscar en tus jardines.</value></data>
   <data name="HumaPaletteInstalled" xml:space="preserve"><value>La extensión de HDE está instalada: la Paleta de comandos tiene la página de HDE y la de los jardines, y sus mejores resultados mientras escribes.</value></data>
   <data name="HumaPaletteSignsHere" xml:space="preserve"><value>No instalada. Windows pide permiso una vez: esta copia de la extensión no está firmada, así que HDE la firma en este PC con un certificado hecho solo para ella, de confianza solo aquí, cuya clave se descarta.</value></data>
   <data name="HumaPaletteNoPermission" xml:space="preserve"><value>No se dio permiso a Windows, así que la extensión no se instaló.</value></data>

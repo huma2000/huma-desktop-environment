@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Jardines extension's package. The build copies this next to Jardines.CommandPalette.exe with
-  the version and processor filled in; Jardines registers that folder (developer mode) or installs a
+  The package of HDE's extension. The build copies this next to Huma.CommandPalette.exe with
+  the version and processor filled in; HDE registers that folder (developer mode) or installs a
   signed .msix made from it. The Command Palette finds it by its "com.microsoft.commandpalette" app
   extension and starts the program as the COM server named here.
   Publisher must match the certificate the package is signed with, once it is signed.
@@ -14,7 +14,7 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 rescap">
 
-  <Identity Name="Jardines.CommandPalette" Publisher="CN=Jardines" Version="__VERSION__" ProcessorArchitecture="__ARCH__" />
+  <Identity Name="Huma.CommandPalette" Publisher="CN=HUMA" Version="__VERSION__" ProcessorArchitecture="__ARCH__" />
 
   <Properties>
     <DisplayName>HUMA Desktop Environment for Command Palette</DisplayName>
@@ -31,7 +31,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="App" Executable="Jardines.CommandPalette.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="App" Executable="Huma.CommandPalette.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="HUMA Desktop Environment for Command Palette"
         Description="HDE's actions, settings, docks, widgets and desktops, and your gardens, from PowerToys' Command Palette"
@@ -42,13 +42,13 @@
       <Extensions>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="Jardines.CommandPalette.exe" Arguments="-RegisterProcessAsComServer" DisplayName="Jardines">
-              <com:Class Id="7af585e0-c1c8-408d-9e56-d91bb277a010" DisplayName="Jardines" />
+            <com:ExeServer Executable="Huma.CommandPalette.exe" Arguments="-RegisterProcessAsComServer" DisplayName="HUMA Desktop Environment">
+              <com:Class Id="7af585e0-c1c8-408d-9e56-d91bb277a010" DisplayName="HUMA Desktop Environment" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
         <uap3:Extension Category="windows.appExtension">
-          <uap3:AppExtension Name="com.microsoft.commandpalette" Id="Jardines" PublicFolder="Public"
+          <uap3:AppExtension Name="com.microsoft.commandpalette" Id="Huma" PublicFolder="Public"
             DisplayName="HUMA Desktop Environment" Description="HDE's actions, settings, docks, widgets and desktops, and your gardens">
             <uap3:Properties>
               <CmdPalProvider>

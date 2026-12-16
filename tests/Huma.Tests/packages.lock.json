@@ -167,7 +167,7 @@
           "Gestures": "[0.36.1, )",
           "Groups": "[0.36.1, )",
           "Huma.Core": "[0.36.1, )",
-          "Jardines": "[0.36.1, )",
+          "Gardens": "[0.36.1, )",
           "Placing": "[0.36.1, )",
           "QuickSettings": "[0.36.1, )",
           "Radial": "[0.36.1, )",
@@ -178,7 +178,7 @@
       "huma.core": {
         "type": "Project"
       },
-      "jardines": {
+      "gardens": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.1, )"

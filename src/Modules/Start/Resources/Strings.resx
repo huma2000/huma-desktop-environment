@@ -45,6 +45,8 @@
   <data name="StartOrderName" xml:space="preserve"><value>Alphabetical</value></data>
   <data name="StartOrderUser" xml:space="preserve"><value>My own order</value></data>
   <data name="StartBack" xml:space="preserve"><value>Back to all apps</value></data>
+  <data name="StartLetters" xml:space="preserve"><value>Jump to a letter</value></data>
+  <data name="StartLettersBack" xml:space="preserve"><value>Back</value></data>
   <data name="StartAll" xml:space="preserve"><value>All</value></data>
   <data name="StartLoading" xml:space="preserve"><value>Looking for the apps…</value></data>
   <data name="StartApps" xml:space="preserve"><value>Apps</value></data>

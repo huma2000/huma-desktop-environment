@@ -8,8 +8,8 @@ using Docks.Views;
 namespace Docks;
 
 /// <summary>
-/// HUMA's docks: bars of programs, files and actions on any edge of any screen. There are none until
-/// the user adds one (Settings → Docks), so turning the module on changes nothing on screen.
+/// HUMA's docks: bars of programs, files and actions on any edge of any screen. A new install starts
+/// with one laid out as a taskbar (see <see cref="DockManager.FirstDock"/>); the user adds the rest (Settings → Docks).
 /// </summary>
 public sealed class DocksModule : IHumaModule
 {
@@ -32,6 +32,7 @@ public sealed class DocksModule : IHumaModule
     {
         TaskbarHider.Recover(); // HUMA ended before without giving it back (and its watchdog couldn't)
         _manager = new DockManager(new DocksStore());
+        if (HumaPaths.FirstStart) _manager.AddFirstDock();
         _manager.Start();
     }
 

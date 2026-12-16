@@ -72,6 +72,17 @@ internal static class StartList
         return list;
     }
 
+    /// <summary>
+    /// The letters to jump to in an alphabetical list: "#", A to Z, then any letter of another
+    /// alphabet that has something, each with whether anything is under it.
+    /// </summary>
+    public static List<(string Letter, bool Any)> Letters(IEnumerable<StartEntry> items)
+    {
+        var used = items.Where(i => i is not StartHeading).Select(i => Letter(NameOf(i))).ToHashSet();
+        var usual = Enumerable.Range('A', 26).Select(c => ((char)c).ToString()).Prepend(Symbols).ToList();
+        return usual.Concat(used.Except(usual).OrderBy(l => l, Names)).Select(l => (l, used.Contains(l))).ToList();
+    }
+
     /// <summary>The user's order: what's saved there (and still installed), then the rest by name.</summary>
     public static List<StartEntry> UserDefined(IEnumerable<StartEntry> items, IEnumerable<string> order)
     {

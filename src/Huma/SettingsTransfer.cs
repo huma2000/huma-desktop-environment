@@ -19,7 +19,7 @@ internal static class SettingsTransfer
     private const long MaxBytes = 1L << 30; // 1 GB unpacked: settings, backups and snapshots are far smaller
 
     /// <summary>What a settings file is recognized by: at least one of these.</summary>
-    private static readonly string[] Known = { "huma.json", "theme.json", "Jardines/config.json", "Docks/docks.json" };
+    private static readonly string[] Known = { "huma.json", "theme.json", "Gardens/config.json", "Docks/docks.json" };
 
     /// <summary>Where the settings live (the tests point it elsewhere).</summary>
     internal static string Folder { get; set; } = HumaPaths.DataFolder;

@@ -20,7 +20,7 @@ internal sealed class Extensions
 {
     private const string CatalogName = "com.microsoft.commandpalette";
     /// <summary>HUMA's own extension's package (its results are HUMA's own).</summary>
-    private const string OwnPackage = "Jardines.CommandPalette_";
+    private const string OwnPackage = "Huma.CommandPalette_";
     /// <summary>Longest wait for one extension to start, or to answer.</summary>
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(8), AnswerWait = TimeSpan.FromSeconds(3), FallbackWait = TimeSpan.FromMilliseconds(1500);
 

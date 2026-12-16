@@ -87,8 +87,8 @@ public class HumaSearchTests
     [Fact]
     public void The_palette_link_opens_a_page_of_the_extension_with_the_text()
     {
-        var link = CommandPalette.Link("Jardines.CommandPalette_4z3ztfv9xbt2m", CommandPalette.HumaPage, "café & más");
-        Assert.StartsWith("x-cmdpal://commands/Jardines.CommandPalette_4z3ztfv9xbt2m%21App%21Jardines/Huma.Search", link);
+        var link = CommandPalette.Link("Huma.CommandPalette_b60pf29pmg6ye", CommandPalette.HumaPage, "café & más");
+        Assert.StartsWith("x-cmdpal://commands/Huma.CommandPalette_b60pf29pmg6ye%21App%21Huma/Huma.Search", link);
         Assert.EndsWith("?query=caf%C3%A9%20%26%20m%C3%A1s", link);
         Assert.DoesNotContain("?", CommandPalette.Link("F_x", CommandPalette.GardensPage, null));
         Assert.Equal("Microsoft.CommandPalette_8wekyb3d8bbwe", CommandPalette.FamilyName("Microsoft.CommandPalette_0.13.13308.0_x64__8wekyb3d8bbwe"));

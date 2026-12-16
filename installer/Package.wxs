@@ -5,8 +5,7 @@
 
   Before files are replaced or removed, the running HUMA is asked to close the normal way
   (Huma.exe with its exit or uninstall option), so any icons it had hidden off screen come back
-  first. Upgrading from Jardines (0.19 or older, in C:\Program Files\Jardines): that version is
-  closed and removed, and HUMA copies its settings on its first start.
+  first.
   Settings in %APPDATA%\HUMA are left in place: reinstalling picks up where you left off.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
@@ -79,15 +78,6 @@
     -->
     <CustomAction Id="CloseHuma" Directory="InstallFolder" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --exit" />
-    <!--
-      Upgrading from Jardines 0.19 or older: that version's program is Jardines.exe, in its own
-      folder; where it is comes from what it wrote when it last started.
-    -->
-    <Property Id="OLDJARDINESEXE">
-      <RegistrySearch Id="OldJardinesExe" Root="HKCU" Key="Software\Jardines" Name="ExePath" Type="raw" />
-    </Property>
-    <CustomAction Id="CloseOldJardines" Property="OLDJARDINESEXE" ExeCommand="--exit"
-                  Execute="immediate" Return="ignore" />
     <CustomAction Id="UninstallHuma" Directory="InstallFolder" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --uninstall" />
     <!--
@@ -102,7 +92,6 @@
     <InstallExecuteSequence>
       <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
-      <Custom Action="CloseOldJardines" Before="InstallValidate" Condition="WIX_UPGRADE_DETECTED AND OLDJARDINESEXE" />
       <Custom Action="UninstallHuma" Before="InstallValidate"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveExtensionCertificates" Before="RemoveFiles"

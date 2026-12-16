@@ -44,7 +44,7 @@
   <data name="GesturesKeys" xml:space="preserve"><value>Keys</value></data>
   <data name="GesturesKeysNone" xml:space="preserve"><value>Choose at least one key.</value></data>
   <data name="GesturesKeysShift" xml:space="preserve"><value>Shift on its own is held while selecting text with the mouse: better with another key.</value></data>
-  <data name="GesturesTriggerRightHint" xml:space="preserve"><value>A right-click without drawing still clicks. Dragging with the right button (in Jardines, to draw a garden) draws a sign instead.</value></data>
+  <data name="GesturesTriggerRightHint" xml:space="preserve"><value>A right-click without drawing still clicks. Dragging with the right button (in Gardens, to draw a garden) draws a sign instead.</value></data>
   <data name="GesturesTriggerMiddleHint" xml:space="preserve"><value>A middle click without drawing still clicks. Dragging with the middle button (scrolling in some programs) draws a sign instead.</value></data>
   <data name="GesturesShowTrail" xml:space="preserve"><value>Show the sign and what it does while drawing</value></data>
   <data name="GesturesSigns" xml:space="preserve"><value>Signs</value></data>

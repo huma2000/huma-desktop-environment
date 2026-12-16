@@ -121,8 +121,11 @@ public sealed class DockSettings
     /// <summary>Share of the edge it takes, in percent; null: as long as its items.</summary>
     public int? LengthPercent { get; set; }
 
-    /// <summary>Icon size in device-independent pixels.</summary>
-    public int IconSize { get; set; } = 40;
+    /// <summary>The smallest and biggest icons a dock can have.</summary>
+    public const int MinIconSize = 8, MaxIconSize = 128;
+
+    /// <summary>Icon size in device-independent pixels, any whole number in between.</summary>
+    public int IconSize { get; set => field = Math.Clamp(value, MinIconSize, MaxIconSize); } = 40;
 
     public DockMode Mode { get; set; } = DockMode.Float;
 

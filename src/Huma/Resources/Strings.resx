@@ -9,7 +9,7 @@
   <data name="HumaPageTitle" xml:space="preserve"><value>HDE</value></data>
   <data name="HumaModulesHeading" xml:space="preserve"><value>Modules</value></data>
   <data name="HumaModulesHint" xml:space="preserve"><value>Turn the parts of HDE you use on or off. A module that is off isn't loaded at all, so it takes no memory. Changes apply when HDE restarts.</value></data>
-  <data name="HumaModuleJardines" xml:space="preserve"><value>Jardines: gardens and folder portals on the desktop</value></data>
+  <data name="HumaModuleGardens" xml:space="preserve"><value>Gardens: desktop icons in panels, and folder portals</value></data>
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HDE to apply the change.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Restart HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>

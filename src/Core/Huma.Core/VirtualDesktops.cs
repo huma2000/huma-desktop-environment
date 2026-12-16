@@ -6,7 +6,7 @@ namespace Huma.Core;
 
 /// <summary>
 /// Windows' virtual desktops (Task View), as Explorer records them in the registry: which ones
-/// there are, their names and the one in use. Read only; Jardines never switches desktops.
+/// there are, their names and the one in use. Read only; Gardens never switches desktops.
 /// With HDE as the shell and no Explorer, HDE's own desktops answer instead (<see cref="Native.HdeDesktops"/>).
 /// </summary>
 public static class VirtualDesktops

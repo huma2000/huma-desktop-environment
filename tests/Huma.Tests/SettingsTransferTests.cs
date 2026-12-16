@@ -50,10 +50,10 @@ public class SettingsTransferTests
         SettingsTransfer.Folder = folder;
         try
         {
-            Directory.CreateDirectory(Path.Combine(folder, "Jardines", "backups"));
+            Directory.CreateDirectory(Path.Combine(folder, "Gardens", "backups"));
             File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":1}");
-            File.WriteAllText(Path.Combine(folder, "Jardines", "config.json"), "gardens");
-            File.WriteAllText(Path.Combine(folder, "Jardines", "backups", "old.json"), "backup");
+            File.WriteAllText(Path.Combine(folder, "Gardens", "config.json"), "gardens");
+            File.WriteAllText(Path.Combine(folder, "Gardens", "backups", "old.json"), "backup");
             File.WriteAllText(Path.Combine(folder, "huma.log"), "errors");
             SettingsTransfer.Export(file);
             using (var zip = ZipFile.OpenRead(file))
@@ -66,7 +66,7 @@ public class SettingsTransferTests
             Assert.True(SettingsTransfer.ApplyPending());
 
             Assert.Equal("{\"a\":1}", File.ReadAllText(Path.Combine(folder, "huma.json")));
-            Assert.Equal("backup", File.ReadAllText(Path.Combine(folder, "Jardines", "backups", "old.json")));
+            Assert.Equal("backup", File.ReadAllText(Path.Combine(folder, "Gardens", "backups", "old.json")));
             Assert.False(File.Exists(Path.Combine(folder, "theme.json"))); // replaced, not merged
             Assert.True(File.Exists(Path.Combine(folder, "huma.log"))); // the log stays
             Assert.False(File.Exists(Path.Combine(folder, "pending-import.humasettings")));

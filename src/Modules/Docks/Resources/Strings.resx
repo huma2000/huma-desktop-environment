@@ -31,6 +31,7 @@
   <data name="DockLengthPercent" xml:space="preserve"><value>{0}% of the edge</value></data>
   <data name="DockLengthFull" xml:space="preserve"><value>The whole edge</value></data>
   <data name="DockIconSize" xml:space="preserve"><value>Icon size</value></data>
+  <data name="DockIconSizeRange" xml:space="preserve"><value>From {0} to {1}</value></data>
   <data name="DockMode" xml:space="preserve"><value>Stays</value></data>
   <data name="DockModeFloat" xml:space="preserve"><value>Above windows</value></data>
   <data name="DockModeBelow" xml:space="preserve"><value>Below windows, on the desktop</value></data>

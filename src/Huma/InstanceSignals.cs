@@ -12,8 +12,6 @@ internal static class InstanceSignals
 {
     /// <summary>Set to ask the running HUMA to close.</summary>
     private const string ExitEventName = @"Local\HUMA.Exit";
-    /// <summary>What Jardines 0.19 and older listened to.</summary>
-    private const string LegacyExitEventName = @"Local\Jardines.Exit";
     /// <summary>Set when HUMA is started again while it runs (e.g. from the Start menu): it opens its settings.</summary>
     private const string ShowEventName = @"Local\HUMA.Show";
 
@@ -53,27 +51,22 @@ internal static class InstanceSignals
     {
         var deadline = DateTime.UtcNow + timeout;
         Close(ExitEventName, HumaInstance.MutexName, deadline);
-        Close(LegacyExitEventName, HumaInstance.LegacyMutexName, deadline);
 
-        // Helper processes (the watchdog) leave a moment after HUMA does; also those of an older
-        // version (Jardines.exe) being upgraded.
+        // Helper processes (the watchdog) leave a moment after HUMA does.
         using var self = Process.GetCurrentProcess();
-        foreach (var name in HumaInstance.ProcessNames)
+        foreach (var other in Process.GetProcessesByName(HumaInstance.ProcessName))
         {
-            foreach (var other in Process.GetProcessesByName(name))
+            using (other)
             {
-                using (other)
+                if (other.Id == self.Id) continue;
+                var left = deadline - DateTime.UtcNow;
+                try
                 {
-                    if (other.Id == self.Id) continue;
-                    var left = deadline - DateTime.UtcNow;
-                    try
-                    {
-                        if (left > TimeSpan.Zero) other.WaitForExit(left);
-                    }
-                    catch (Exception)
-                    {
-                        // Belongs to another user, or already gone.
-                    }
+                    if (left > TimeSpan.Zero) other.WaitForExit(left);
+                }
+                catch (Exception)
+                {
+                    // Belongs to another user, or already gone.
                 }
             }
         }
@@ -94,36 +87,22 @@ internal static class InstanceSignals
     public static void EndHelpers()
     {
         using var self = Process.GetCurrentProcess();
-        foreach (var name in HumaInstance.ProcessNames)
+        foreach (var other in Process.GetProcessesByName(HumaInstance.ProcessName))
         {
-            foreach (var other in Process.GetProcessesByName(name))
+            using (other)
             {
-                using (other)
+                if (other.Id == self.Id || other.SessionId != self.SessionId) continue;
+                try
                 {
-                    if (other.Id == self.Id || other.SessionId != self.SessionId) continue;
-                    try
-                    {
-                        other.Kill();
-                        other.WaitForExit(5000);
-                    }
-                    catch (Exception)
-                    {
-                        // Already gone, or not ours to end.
-                    }
+                    other.Kill();
+                    other.WaitForExit(5000);
+                }
+                catch (Exception)
+                {
+                    // Already gone, or not ours to end.
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Jardines 0.19 or older is running (started by its own "start with Windows" entry, say):
-    /// asks it to close the normal way, so its icons come back before HUMA's Jardines takes over.
-    /// </summary>
-    public static void CloseLegacy()
-    {
-        if (!Mutex.TryOpenExisting(HumaInstance.LegacyMutexName, out var legacy)) return;
-        legacy.Dispose();
-        Close(LegacyExitEventName, HumaInstance.LegacyMutexName, DateTime.UtcNow + TimeSpan.FromSeconds(10));
     }
 
     /// <summary>Sets the exit event, if someone listens, and waits until the instance's mutex is gone.</summary>

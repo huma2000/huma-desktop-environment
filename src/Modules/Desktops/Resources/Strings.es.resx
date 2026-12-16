@@ -39,7 +39,7 @@
   <data name="DesktopsRulesAdd" xml:space="preserve"><value>Añadir</value></data>
   <data name="DesktopsRulesRemove" xml:space="preserve"><value>Quitar</value></data>
   <data name="DesktopsAppSetsHeading" xml:space="preserve"><value>Grupos de apps</value></data>
-  <data name="DesktopsAppSetsHint" xml:space="preserve"><value>Varias apps abiertas a la vez, cada ventana con su tamaño, posición, pantalla y escritorio. Coloca las ventanas, guárdalas como grupo y ábrelo desde un dock, el menú radial o Inicio ("Abrir el grupo…"), o con su propio atajo (Configuración → Atajos). Las apps ya abiertas se colocan en su sitio.</value></data>
+  <data name="DesktopsAppSetsHint" xml:space="preserve"><value>Varias apps abiertas a la vez, cada ventana con su tamaño, posición, pantalla y escritorio. Coloca las ventanas, guárdalas como grupo y ábrelo desde un cajón, el menú radial o Inicio ("Abrir el grupo…"), o con su propio atajo (Configuración → Atajos). Las apps ya abiertas se colocan en su sitio.</value></data>
   <data name="DesktopsAppSetSaveCommand" xml:space="preserve"><value>Guardar las ventanas abiertas como grupo de apps</value></data>
   <data name="DesktopsAppSetOpenCommand" xml:space="preserve"><value>Abrir el grupo de apps {0}</value></data>
   <data name="DesktopsAppSetsGroup" xml:space="preserve"><value>Grupos de apps</value></data>
@@ -57,6 +57,6 @@
   <data name="DesktopsReopen" xml:space="preserve"><value>Volver a abrir las apps abiertas al cerrar sesión cuando vuelva a iniciarla</value></data>
   <data name="DesktopsReopenHint" xml:space="preserve"><value>Se guardan al cerrar sesión o apagar, en todos los escritorios, y se abren en su sitio unos 15 segundos después de que HDE se inicie (con Windows, o como shell). Cada app se inicia como desde Inicio: sin archivos ni pestañas guardados. Las apps ya abiertas se colocan en su sitio.</value></data>
   <data name="DesktopsPowerToysHeading" xml:space="preserve"><value>Áreas de trabajo de PowerToys</value></data>
-  <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para docks, el menú radial e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
+  <data name="DesktopsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para cajones, el menú radial e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
   <data name="DesktopsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>
 </root>

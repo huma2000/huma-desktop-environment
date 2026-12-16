@@ -1,6 +1,7 @@
 # Roadmap
 
-What Jardines can do today, and what's planned.
+What HDE can do today, and what's planned.
+(The Gardens module took this name after 0.36.1. The rename is complete: settings, shortcuts and the Command Palette extension of 0.36.1 and older aren't carried over.)
 
 ## Done in v0.1
 - [x] Gardens on the desktop layer: move, resize, survive Win+D, recover after Explorer restarts
@@ -33,10 +34,10 @@ What Jardines can do today, and what's planned.
 - [x] **Draw to create**: right-drag on empty desktop to draw a new garden (icons inside it join it; Esc cancels)
 - [x] **Drop into portals**: files dropped on a portal are copied or moved into its folder (or into a subfolder dropped on)
 - [x] Loose icons are pushed out of the way when a garden is moved, resized, grown or created over them
-- [x] Lighter polling: Jardines reacts to Explorer's desktop change events and mouse releases, with a slow safety-net poll
+- [x] Lighter polling: Gardens reacts to Explorer's desktop change events and mouse releases, with a slow safety-net poll
 
 ## Done in v0.6
-- [x] **Roll-up for standard gardens**, crash-safe: hidden icons are parked off screen (no file is touched) and always brought back on exit, by a watchdog process if Jardines dies, or on the next start
+- [x] **Roll-up for standard gardens**, crash-safe: hidden icons are parked off screen (no file is touched) and always brought back on exit, by a watchdog process if Gardens dies, or on the next start
 - [x] **Scrolling gardens** instead of growing (per garden), with the mouse wheel or a scrollbar
 - [x] Hover to peek at a rolled-up standard garden
 
@@ -49,7 +50,7 @@ What Jardines can do today, and what's planned.
 - [x] Snap gardens to screen edges, to each other and to a grid while moving or resizing (Alt moves freely)
 - [x] Lock a garden's position and size (a locked garden scrolls instead of growing)
 - [x] Light/dark theme following Windows: "Automatic" garden color, themed menus and dialogs, text that contrasts with each garden
-- [x] Per-garden icon size, labels and views for standard gardens: the "Drawn by Jardines" icon style (the real icons are parked; the Windows context menu, rename, drag in and out still work)
+- [x] Per-garden icon size, labels and views for standard gardens: the "Drawn by Gardens" icon style (the real icons are parked; the Windows context menu, rename, drag in and out still work)
 - [x] Settings window (tray → Settings…, or a garden's menu), as an alternative to the context menus
 
 ## Done in v0.8
@@ -68,23 +69,23 @@ What Jardines can do today, and what's planned.
 ## Done in v0.8.2
 - [x] Second optimization and security pass (multi-agent audit, every finding verified): about a tenth of the memory when idle (working set ~20 MB instead of ~166 MB; no WinForms; watchdog without WPF; bounded, right-sized icon cache; wallpaper decoded straight to the size the blur needs; memory trimmed when idle)
 - [x] Garden membership only changes on the user's own moves (not Explorer's Sort by, icon size, Auto arrange or monitor changes); Office-style saves keep files in their garden; stale entries are cleaned up; the crash-recovery flag follows where icons really are
-- [x] Jardines comes back after a cancelled sign-out; no re-entrant polls; no stuck mouse-drawing state; several smaller fixes in peek, tabs, portals, search and the settings window
+- [x] Gardens comes back after a cancelled sign-out; no re-entrant polls; no stuck mouse-drawing state; several smaller fixes in peek, tabs, portals, search and the settings window
 
 ## Done in v0.9.0
-- [x] Installer / uninstaller: a Windows Installer package (WiX) that installs for all users to Program Files, with a Start menu shortcut, the app icon, upgrades in place, and an uninstall that closes Jardines the normal way first (hidden icons come back) and removes its "Start with Windows" entry
-- [x] App icon; `Jardines.exe --exit` / `--uninstall`
+- [x] Installer / uninstaller: a Windows Installer package (WiX) that installs for all users to Program Files, with a Start menu shortcut, the app icon, upgrades in place, and an uninstall that closes Gardens the normal way first (hidden icons come back) and removes its "Start with Windows" entry
+- [x] App icon; `Huma.exe --exit` / `--uninstall`
 
 ## Done in v0.10.0
-- [x] Setup wizard on first run (and on demand): a garden per kind of desktop item, empty kinds skipped, optional rules to keep sorting. Run again (tray, Settings → General, or `Jardines.exe --setup`), it can sort only the icons left over or start over and replace the gardens (a layout snapshot is saved first)
+- [x] Setup wizard on first run (and on demand): a garden per kind of desktop item, empty kinds skipped, optional rules to keep sorting. Run again (tray, Settings → General, or `Huma.exe --setup`), it can sort only the icons left over or start over and replace the gardens (a layout snapshot is saved first)
 - [x] Every right-click option is also in the settings window (title bar opacity, sorting, new page for a garden, show/hide, search, peek, snapshots, display layouts, settings folder, exit)
 - [x] Title bar opacity, down to fully transparent
 - [x] Fix: garden backgrounds showed fully transparent at every opacity on recent Windows builds
-- [x] Starting Jardines while it runs opens its settings; the settings tabs are readable by screen readers
+- [x] Starting Gardens while it runs opens its settings; the settings tabs are readable by screen readers
 
 ## Plan: feature parity with Stardock Fences
 
 Compared against Fences 7 (November 2026), from Stardock's product page and changelog. Each release
-is a minor 0.x version; nothing becomes 1.0 until the whole list is done. Where Fences and Jardines
+is a minor 0.x version; nothing becomes 1.0 until the whole list is done. Where Fences and Gardens
 differ on purpose (Ctrl + double-click for quick-hide so it doesn't clash with Directory Opus,
 Win+Alt+Space for peek because Win+Space switches the keyboard layout), the defaults stay and the
 Fences behavior is one setting away.
@@ -94,18 +95,18 @@ Fences behavior is one setting away.
   snap, maximize or resize it; Win+arrow keys, Snap Layouts (hovering a maximize button), Snap
   Assist, snap groups, "Shake to minimize", Show desktop (Win+D) and "Cascade/Stack windows" must
   not move it either, nor list it as a window to snap next to. Moving or resizing happens only
-  when the user does it, with Jardines' own snapping.
+  when the user does it, with Gardens' own snapping.
   - No maximize/minimize styles and no thick resize frame (WS_THICKFRAME is what Windows Snap
-    keys on); the resize edges come from Jardines' own hit-testing instead
-  - Jardines' own move and resize loop in place of `DragMove()` and the system sizing loop, so
-    Windows' edge-snapping never starts; Alt / the free-move keys still turn Jardines' snapping off
-  - Refuse system moves and resizes Jardines didn't ask for (SC_MAXIMIZE, SC_RESTORE, SC_MINIMIZE,
+    keys on); the resize edges come from Gardens' own hit-testing instead
+  - Gardens' own move and resize loop in place of `DragMove()` and the system sizing loop, so
+    Windows' edge-snapping never starts; Alt / the free-move keys still turn Gardens' snapping off
+  - Refuse system moves and resizes Gardens didn't ask for (SC_MAXIMIZE, SC_RESTORE, SC_MINIMIZE,
     moves from other threads or programs), and restore a garden if something minimized it anyway
   - Gardens stay out of Snap Assist, Task View and Alt+Tab (tool windows)
   - The title bar always stays on screen while moving (not above the top, not under the taskbar)
   - Tested with real mouse drags to edges and corners, edge resizing, Esc to cancel, and other
     programs trying to move, maximize and minimize a garden
-- [x] Fix: Jardines' own snapping didn't snap a garden being moved unless both its edges were near
+- [x] Fix: Gardens' own snapping didn't snap a garden being moved unless both its edges were near
   something (since v0.7)
 - [x] **Merge gardens into tabs by dragging:** drop one garden on another's title bar to make it a tab
   there (its icons, color and title come along); drag a tab out onto empty desktop to make it a
@@ -126,7 +127,7 @@ Fences behavior is one setting away.
   shows as you type (every word, any order); Enter opens the first match, Esc clears it. The
   portal takes the keyboard only while the box is in use, then gives it back to the app that had it
 - [x] Portals remember each folder's view (icons, list, details), icon size and column widths
-- [x] ~~Hide the folder icon in a portal's title bar~~: not needed, Jardines portals don't show one
+- [x] ~~Hide the folder icon in a portal's title bar~~: not needed, Gardens portals don't show one
   unless you choose a title icon
 
 ### v0.13: looks and privacy (done in v0.13.0)
@@ -147,7 +148,7 @@ Fences behavior is one setting away.
 ### v0.14: organization extras (done in v0.14.0)
 - [x] **Rules on shortcut targets:** match `.lnk`, `.url` and `.website` files by what they point to
   (e.g. every Steam game), and exact-name rules
-- [x] **Sort by times opened** (counted by Jardines when items are opened from gardens, peek or search)
+- [x] **Sort by times opened** (counted by Gardens when items are opened from gardens, peek or search)
 - [x] **Auto roll-up when docked:** a garden snapped to a screen edge rolls up until hovered
 - [x] **Quick-hide options:** leave loose icons visible; hide icons whenever the desktop isn't in use
 - [x] **Swap screens:** move every garden and loose icon from one monitor to another (or swap two)
@@ -159,7 +160,7 @@ Fences behavior is one setting away.
 
 
 ### v0.16: Fences finishing touches (done in v0.16.0)
-Compared again against Fences 7 (December 2026): the smaller options Fences has and Jardines didn't.
+Compared again against Fences 7 (December 2026): the smaller options Fences has and Gardens didn't.
 - [x] **Quick-hide exceptions:** items that stay visible when everything is hidden, by extension or
   name pattern (e.g. `*.website`, `Recycle Bin`), in Settings → *General* → *Quick-hide and peek*
   - With no exceptions, quick-hide keeps hiding Explorer's icon view as before (instant)
@@ -171,10 +172,10 @@ Compared again against Fences 7 (December 2026): the smaller options Fences has 
   can sort the matching items already on the desktop
   - Drawn gardens: in the item's right-click menu
   - Real desktop icons: a classic shell verb (`HKCU\Software\Classes\*\shell`, limited to the
-    desktop folders with `AppliesTo`) that runs `Jardines.exe --rule "<path>"`; the running Jardines
+    desktop folders with `AppliesTo`) that runs `Huma.exe --rule "<path>"`; the running Gardens
     opens the dialog
   - Not yet in portals, peek and search
-- [x] **"Configure Jardines" in the desktop right-click menu:** a `DesktopBackground` shell verb that
+- [x] **"Configure Gardens" in the desktop right-click menu:** a `DesktopBackground` shell verb that
   opens the settings. Both entries are under *Show more options* on Windows 11 (the modern menu needs
   a signed sparse package with an `IExplorerCommand`, so that part waits for code signing); they can
   be turned off in Settings → *General*, and are removed on uninstall
@@ -204,7 +205,7 @@ Ideas from other desktop organizers (Nimi Places, iTop Easy Desktop, SpringDesk)
   - Works in drawn gardens, portals, peek, real desktop icons and from the item menus (*Quick look*);
     in the search window it is Ctrl+Space (Space types a space there)
   - Pictures with WPF's decoders (at their real size at most, turned by their EXIF orientation),
-    video and audio with `MediaElement`, fonts drawn by Jardines (Windows' font preview handler
+    video and audio with `MediaElement`, fonts drawn by Gardens (Windows' font preview handler
     drew black bars), text and code as plain text (the first 256K characters), everything else
     (PDF, Office…) through the preview handlers installed in Windows (`IPreviewHandler`), the same
     ones File Explorer's preview pane uses; with none, a large icon or thumbnail and the details
@@ -223,59 +224,59 @@ Ideas from other desktop organizers (Nimi Places, iTop Easy Desktop, SpringDesk)
   end a selection made in a garden
 
 ### v0.18: PowerToys Command Palette and Peek (done in v0.18.0)
-Jardines' own search and quick look stay the default and keep working without PowerToys. With
-PowerToys installed, its Command Palette can be the search (through a Jardines extension) and its Peek
+Gardens' own search and quick look stay the default and keep working without PowerToys. With
+PowerToys installed, its Command Palette can be the search (through a Gardens extension) and its Peek
 can be the quick look. PowerToys is found through its install folder and its own settings files
 (`%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` says which of its tools are turned on; Peek's and
-the palette's settings give their shortcuts); Jardines reads these and never changes PowerToys' settings.
+the palette's settings give their shortcuts); Gardens reads these and never changes PowerToys' settings.
 - [x] **Search and quick look** in Settings → *General*, and as a page of its own in the setup wizard
   (step 3): what PowerToys has, the two choices, the extension and *Install PowerToys…*. Checked again
   whenever the panel is shown, so installing PowerToys meanwhile is picked up
-- [x] **Choosing the search:** *Jardines search* or *Command Palette*
+- [x] **Choosing the search:** *Gardens search* or *Command Palette*
   - The second choice is offered only when the Command Palette is installed (its
     `Microsoft.CommandPalette` package is found for this user); if it or the extension is removed
-    later, Jardines uses its own search and says so once
+    later, Gardens uses its own search and says so once
   - With the Command Palette chosen, the search shortcut (Win+Alt+J), the tray's *Search gardens…*
-    and typing on the desktop open the palette right on the Jardines page, with the typed text, through
+    and typing on the desktop open the palette right on the Gardens page, with the typed text, through
     an `x-cmdpal://commands/<extension>/<command>?query=…` link. The palette asks once whether to
     allow the link (*Open once* or *Always allow*)
-  - When the palette's own shortcut is the same as Jardines' peek shortcut, the panel warns and offers
-    to change Jardines' shortcuts
-- [x] **The Jardines extension for the Command Palette** (`src/Jardines.CommandPalette`): a small
+  - When the palette's own shortcut is the same as Gardens' peek shortcut, the panel warns and offers
+    to change Gardens' shortcuts
+- [x] **The Gardens extension for the Command Palette** (`src/Huma.CommandPalette`): a small
   program of its own, compiled to native code (Native AOT, one 5.4 MB exe that needs no .NET), with
   the Command Palette SDK and the COM server of Microsoft's extension template (Shmuelie.WinRTServer)
   - The palette only finds extensions in Windows' package catalog
     (`AppExtensionCatalog.Open("com.microsoft.commandpalette")`); registry-only extensions aren't read
     yet (PowerToys issue #44901), so the build lays out a package (`AppxManifest.xml` and logos) next
-    to the program, in `CommandPalette\` beside Jardines.exe
+    to the program, in `CommandPalette\` beside Huma.exe
   - A *Search your gardens* page whose results update as you type, with thumbnails, plus a fallback
     result (*Found in your gardens for "…"*) in the palette's main list
-  - Results come from the running Jardines over a named pipe for this user only
-    (`Jardines.Search.<SID>`, one JSON line each way), so they are the same as Jardines' own search
-    (gardens, tabs, pages, portals); the texts come from Jardines too, in its language. When Jardines
+  - Results come from the running Gardens over a named pipe for this user only
+    (`Gardens.Search.<SID>`, one JSON line each way), so they are the same as Gardens' own search
+    (gardens, tabs, pages, portals); the texts come from Gardens too, in its language. When Gardens
     isn't running, the page says so and offers to start it
   - Commands on a result: *Open* (counts as opened), *Show in its garden* (Ctrl+Enter), *Quick look*
-    (Jardines' or Peek, as chosen, through the results), *Open file location*, *Copy path*
-- [x] **Installing it from Jardines:** *Install the Jardines extension* registers the package for this
+    (Gardens' or Peek, as chosen, through the results), *Open file location*, *Copy path*
+- [x] **Installing it from Gardens:** *Install the Gardens extension* registers the package for this
   user (Windows PowerShell's `Add-AppxPackage`, no admin) and makes the palette the search; *Remove*
-  takes it away and goes back to Jardines' search; the uninstaller removes it too, and the installer
+  takes it away and goes back to Gardens' search; the uninstaller removes it too, and the installer
   stops it before replacing its files. (After replacing the files of an installed extension by hand
   while developing, `x-cmdpal://reload` makes the palette load them again)
-- [x] **Installing PowerToys from Jardines:** when it is missing, *Install PowerToys…* runs
+- [x] **Installing PowerToys from Gardens:** when it is missing, *Install PowerToys…* runs
   `winget install --id Microsoft.PowerToys --exact` in a visible window (or opens its Microsoft Store
   page if winget isn't there), and the panel updates when it is done
-- [x] **Quick look with PowerToys Peek:** *Jardines quick look* or *PowerToys Peek*, offered when Peek
+- [x] **Quick look with PowerToys Peek:** *Gardens quick look* or *PowerToys Peek*, offered when Peek
   is installed and turned on in PowerToys
-  - Drawn gardens, portals, peek and search results: Jardines starts `PowerToys.Peek.UI.exe` with the
+  - Drawn gardens, portals, peek and search results: Gardens starts `PowerToys.Peek.UI.exe` with the
     garden's items, the selected one first and the rest after it in order, so Peek's arrow keys go
-    through the garden as Jardines' own quick look does (tested with PowerToys 0.102.3290; versions
+    through the garden as Gardens' own quick look does (tested with PowerToys 0.102.3290; versions
     before 0.102.2933 take one file only, so only the selected item is passed)
   - Real desktop icons: Peek already previews the desktop's selection with its own shortcut, and with
-    Space if its *Space to activate* option is on; Jardines lets those keys through to Peek instead of
+    Space if its *Space to activate* option is on; Gardens lets those keys through to Peek instead of
     taking them (unless an item of a garden is selected)
   - Things Peek can't show (the Recycle Bin, This PC and other shell items without a file) and any
-    failure to start Peek open Jardines' quick look instead
-  - Peek's Ctrl+Space doesn't take the key from Jardines' search window (Peek only reacts while File
+    failure to start Peek open Gardens' quick look instead
+  - Peek's Ctrl+Space doesn't take the key from Gardens' search window (Peek only reacts while File
     Explorer or the desktop is in front), so no warning is needed for it
 - [x] v0.18.1, a security and speed pass: the extension only talks to a pipe this user owns, and
   never lets it act as the user (pipe names are shared by every user on the PC); paths reach the
@@ -300,11 +301,11 @@ the palette's settings give their shortcuts); Jardines reads these and never cha
 - [x] **Colored labels on items** (red, orange, yellow, green, blue, purple, gray)
   - Set from an item's menu in a garden (*Label* submenu), from Windows' own menu on desktop items
     (*Label*, under *Show more options* on Windows 11; once per selected item, handed to the
-    running Jardines as request files), or by a rule (*Then label it*)
+    running Gardens as request files), or by a rule (*Then label it*)
   - Drawn gardens and portals draw the label behind the item; for real desktop icons the garden's
     backdrop draws it under the icon's cell (the garden is behind the icons); loose icons can't
     have one
-  - Sort by label (in menu order, unlabeled last); search (Jardines' and the Command Palette's)
+  - Sort by label (in menu order, unlabeled last); search (Gardens' and the Command Palette's)
     finds items by their label's name, in the interface language or in English, after name matches
   - Labels follow renamed items
 - [x] **Gardens that show only sometimes:** Settings → *Gardens* → *When it shows*: only on some
@@ -324,8 +325,8 @@ the palette's settings give their shortcuts); Jardines reads these and never cha
 
 ## Plan: HUMA Desktop Environment (preliminary)
 
-Jardines grows into **HUMA Desktop Environment**: a set of desktop modules for Windows, with gardens
-(Jardines) as one module among docks and taskbars, the notification area, widgets, a radial menu,
+The gardens program grows into **HUMA Desktop Environment**: a set of desktop modules for Windows, with gardens
+as one module among docks and taskbars, the notification area, widgets, a radial menu,
 a Start menu and PowerToys' Command Palette. It relies on Explorer as little as possible, and replacing
 Explorer may be explored later. This is a first outline to agree on scope and order, not a
 commitment. Versions stay 0.x until all of it is done, so v1.0 moves to the end of this plan.
@@ -383,10 +384,10 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
    a Win+X menu, and the radial menu with a pen, touch or gamepad.
 
 ### v0.20: the module host, no new features (done in v0.20.0; the open items move on)
-- [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Jardines
-  0.19 and HDE 0.20 measure the same, so the split into a host and modules costs nothing:
+- [x] Measure the memory baseline (Release, self-contained, two monitors, 2026-12-08). Versions
+  0.19 and 0.20 measure the same, so the split into a host and modules costs nothing:
 
-  | | 0.19 Jardines.exe | 0.20 Huma.exe |
+  | | 0.19 | 0.20 |
   |---|---|---|
   | Working set 8 s after start | 170.9 MB | 170.8 MB |
   | Working set idle (after the trim at 20 s) | 18.5 MB | 18.4 MB |
@@ -397,7 +398,7 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   | Watchdog: working set / private | 4.9 / 8.1 MB | 5.1 / 8.3 MB |
 
   Most of the private memory is WPF and the .NET runtime, set aside at start and paged out by the
-  trim. That's the cost every module after Jardines shares rather than adds to
+  trim. That's the cost every module after Gardens shares rather than adds to
 - [x] The same measured busy, to compare each new module against (2026-12-10, after v0.29: Release,
   self-contained, every module on, two monitors, no docks; a portal of `C:\Windows` on the desktop;
   the mean of two runs). Busy is the gardens' settings page and their search window open; "closed"
@@ -415,24 +416,21 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
   features) add about 25 MB at start and 17 MB private idle; the idle working set stays small.
   Not measured on one screen: that means changing the PC's display setup
 - [x] Rename to HUMA Desktop Environment: program, installer (`HUMA-<version>-x64.msi`, Program
-  Files\HUMA), Start menu entry, settings folder (`%APPDATA%\HUMA`, copied over from
-  `%APPDATA%\Jardines` on the first start, with the old one kept as a backup), "start with Windows",
-  the registry key and the names the running program listens on (an older Jardines still running
-  is asked to close). The solution is `Huma.sln`; the Jardines module and its Command Palette
-  extension live together in `src/Modules/Jardines`. Gardens keep the name Jardines, and so do
-  the module's own shell menu entries and extension
+  Files\HUMA), Start menu entry, settings folder (`%APPDATA%\HUMA`), "start with Windows",
+  the registry key and the names the running program listens on. The solution is `Huma.sln`; the
+  Gardens module lives in `src/Modules/Gardens`
 - [x] Split the solution into **Core** (host, settings, config, theme, language, hooks, hotkeys,
-  logging, watchdog, backups) and **Jardines** (everything gardens do today)
+  logging, watchdog, backups) and **Gardens** (everything gardens do today)
   - [x] `src/Core/Huma.Core`: text lookup across modules' strings, the log, monitors, virtual
     desktops, memory trimming, launching, start with Windows, Win32 calls
   - [x] `src/Huma`: the program (`Huma.exe`) loads the modules, keeps one copy running, closes
-    them for the installer; Jardines is a library module (`IHumaModule`). The installer closes an
-    older `Jardines.exe` when upgrading, and "start with Windows" follows the new program
-  - [x] Out of Jardines: the settings (one window, v0.20), the theme (v0.25), global hotkeys
+    them for the installer; Gardens is a library module (`IHumaModule`). "Start with Windows" follows the
+    new program
+  - [x] Out of Gardens: the settings (one window, v0.20), the theme (v0.25), global hotkeys
     (`GlobalHotkey`) and the tray icon (`HumaTray`: one HDE icon whose menu has each module's part,
-    then HDE's settings, start with Windows and exit; Jardines adds its gardens' part and its
+    then HDE's settings, start with Windows and exit; Gardens adds its gardens' part and its
     double-click). Gestures and the watchdogs stay in their modules: each recovers only what its
-    module changed (Jardines the desktop's icons, Docks the Windows taskbar)
+    module changed (Gardens the desktop's icons, Docks the Windows taskbar)
 - [x] Module contract and loading (only enabled modules load), with per-module settings sections in
   the config file
   - [x] The contract and loading by reflection (a module that isn't loaded costs nothing)
@@ -441,20 +439,20 @@ Ideas come from docks (ObjectDock, RocketDock), the Windows taskbar and radial l
     is `huma.json`
 - [x] Central settings window: a navigation list with General, then one section per module, then
   Shortcuts and Backups; the Gardens tabs move in as they are
-  - [x] One window, a page per module (Jardines' General, Shortcuts, Gardens and Rules tabs, as
-    they were) and HDE's own page; every "Settings…" in Jardines opens it on its page
+  - [x] One window, a page per module (Gardens' General, Shortcuts, Gardens and Rules tabs, as
+    they were) and HDE's own page; every "Settings…" in Gardens opens it on its page
   - [x] General, Shortcuts and Backups as HDE-wide pages (once a second module needs them)
     - [x] General is HDE's own page (modules on and off, the Command Palette, the settings file)
-    - [x] Shortcuts: every module's shortcuts that work everywhere (`HumaShortcuts`: Jardines', Start's,
+    - [x] Shortcuts: every module's shortcuts that work everywhere (`HumaShortcuts`: Gardens', Start's,
       the radial menu's), edited in one list; the same keys in two modules, or keys another program
       has, are pointed out there and on the module's own page
     - [x] Backups: every setting backed up once a day when something changed (a `.humasettings` in
       `%APPDATA%\HUMA\Backups`, the newest 10 kept), listed and loaded back on HDE's page (how
-      things are now is backed up first); Jardines keeps its own daily copies of its config too
-- [x] Shared services in the core: the icon cache and thumbnails (from Jardines), a window tracker
+      things are now is backed up first); Gardens keeps its own daily copies of its config too
+- [x] Shared services in the core: the icon cache and thumbnails (from Gardens), a window tracker
   (the windows a taskbar lists, on every virtual desktop, with their app, monitor, desktop and
   minimized state, from WinEvent hooks, nothing polled) and the action model (open, run, press keys,
-  or a module's command; Jardines offers its seven shortcut actions as commands). The action
+  or a module's command; Gardens offers its seven shortcut actions as commands). The action
   editor comes with the docks (v0.21), the first place that edits actions
 - [x] An inventory of what needs `explorer.exe` today ([docs/explorer-inventory.md](docs/explorer-inventory.md)),
   and a test mode that runs HDE with Explorer stopped, to see what breaks (`tools/without-explorer.ps1`)
@@ -723,7 +721,7 @@ recommendations.
   palette or the extension, Start's search opens with the text (*Search in HDE's Start*)
 - [x] Start's search shows the same results, under *In HDE*, with what each is and where
 - [x] The extension is HDE's: installed or removed in Settings → *HDE* → *PowerToys Command
-  Palette* whatever modules are on (Jardines' *Search and quick look* still offers it too), shown in
+  Palette* whatever modules are on (Gardens' *Search and quick look* still offers it too), shown in
   the palette as *HDE*, and ended or removed by HDE itself when it's updated or uninstalled
 - [x] Checked in the real palette (PowerToys 0.102, Command Palette 0.13): installed with the new
   button, the palette opened by link on HDE's page with *clock* typed showed only the clock widget,
@@ -1118,9 +1116,8 @@ Most missed first; most work only when HDE is the shell.
     listening only once made)
 - [x] Source tree and modules: each feature that can be left out is a module of its own, never
   loaded when off
-  - the Command Palette extension in src/Huma.CommandPalette (it serves all of HDE); its package
-    keeps the name Jardines.CommandPalette, so installs carry on. Modules one level deep
-    (src/Modules/Jardines, not src/Modules/Jardines/Jardines)
+  - the Command Palette extension in src/Huma.CommandPalette (it serves all of HDE). Modules one level
+    deep (src/Modules/Gardens, not src/Modules/Gardens/Gardens)
   - Desktops module: desktop names, apps that open on a desktop, app sets, PowerToys Workspaces
     (on at first). The plans file stays in the core: HDE's own desktops read their names from it
   - QuickSettings module: the panel, brightness, Wi-Fi (on at first)
@@ -1179,7 +1176,7 @@ gives them (those are marked; each needs checking on the test account first).
   - not yet live: it needs the test account as the shell (beside Explorer, Win+Tab is Explorer's)
 - [x] **Answers in search**: a calculator, unit and currency conversion, and a web search as the
   last result (KRunner, Spotlight, GNOME's search). PowerToys' Command Palette has some of them;
-  HDE's own search (Start, Jardines) has none without it. Now in the core (`Answers/`), shown by
+  HDE's own search (Start, Gardens) has none without it. Now in the core (`Answers/`), shown by
   Start's and the desktop's searches: sums (operators, powers, percent, functions, π and e,
   multiplication left out, the language's decimal comma), units (8 kinds, English and Spanish
   names), currencies (the ECB's daily rates, fetched only when a conversion is typed, at most
@@ -1190,7 +1187,7 @@ gives them (those are marked; each needs checking on the test account first).
     the bank's file, order of answers, dates, engines, addresses and file names). Live: Start's
     search shown with temporary settings gave the sum, the conversion, the currency at rates just
     fetched from the bank, the address and the web search last. Not yet live: the desktop's search
-    (it needs Jardines running on the desktop)
+    (it needs Gardens running on the desktop)
 - [x] **Reopening the last session**: the apps open at sign-out started again at sign-in, in their
   places (Plasma, GNOME, macOS's "reopen windows"). Desktops module, off at first: saved as an
   app set when the session ends, taken and opened 15 s after HDE's next start, without switching
@@ -1260,7 +1257,7 @@ gives them (those are marked; each needs checking on the test account first).
     one package (RSA, code signing only, not a CA), the package signed with `SignerSignEx2` (Windows
     PowerShell's `Set-AuthenticodeSignature` can't sign packages), the certificate trusted in the
     machine's Trusted People (one permission prompt; the user's own store isn't enough: checked,
-    0x800B0109), its key thrown away. A signed `Jardines.CommandPalette.msix`, once there is one,
+    0x800B0109), its key thrown away. A signed `Huma.CommandPalette.msix`, once there is one,
     and developer mode's loose files still come first. Uninstalling removes the certificates
     - checked: unit tests (the certificate, the manifest's publisher, the installer's clean-up);
       signing a real package with a key only in memory works. Live, through HDE's own code with the

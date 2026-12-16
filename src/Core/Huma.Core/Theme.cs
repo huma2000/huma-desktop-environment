@@ -87,7 +87,7 @@ public static class Theme
     }
 
     /// <summary>
-    /// A setting from before themes existed (Jardines kept light/dark): taken over once, if no
+    /// A setting from before themes existed (Gardens kept light/dark): taken over once, if no
     /// theme was saved yet.
     /// </summary>
     public static void Adopt(AppTheme mode)

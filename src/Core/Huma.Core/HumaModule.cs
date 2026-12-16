@@ -10,7 +10,7 @@ namespace Huma.Core;
 /// </summary>
 public interface IHumaModule
 {
-    /// <summary>A short, stable name ("jardines"), used for its settings section and in logs.</summary>
+    /// <summary>A short, stable name ("gardens"), used for its settings section and in logs.</summary>
     string Id { get; }
 
     /// <summary>
@@ -91,9 +91,6 @@ public static class HumaInstance
     /// <summary>Held by the running HUMA; the watchdog checks it to know whether HUMA came back.</summary>
     public const string MutexName = @"Local\HUMA.SingleInstance";
 
-    /// <summary>The program's process names, now and before (an upgrade must also close the old one).</summary>
-    public static readonly string[] ProcessNames = { "Huma", "Jardines" };
-
-    /// <summary>What Jardines 0.19 and older held while running.</summary>
-    public const string LegacyMutexName = @"Local\Jardines.SingleInstance";
+    /// <summary>The program's process name.</summary>
+    public const string ProcessName = "Huma";
 }

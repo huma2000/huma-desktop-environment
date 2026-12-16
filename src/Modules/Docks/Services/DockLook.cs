@@ -52,6 +52,18 @@ internal static class DockLook
         catch (FormatException) { return null; }
     }
 
+    /// <summary>The room around an icon inside its button: less around small icons, so a small dock is thin too.</summary>
+    public static double ItemPadding(int iconSize) => Math.Clamp(iconSize / 8.0, 1, 4);
+
+    /// <summary>The room between a dock's outline and its buttons.</summary>
+    public static double FramePadding(int iconSize) => Math.Clamp(iconSize / 6.4, 1, 5);
+
+    /// <summary>How thick the marks for open windows are: they fit in <see cref="ItemPadding"/>, a little off the icon.</summary>
+    public static double MarkThickness(int iconSize) => Math.Clamp(Math.Floor(ItemPadding(iconSize)) - 1, 1, 3);
+
+    /// <summary>How far an icon grows under the pointer, at most, in device-independent pixels.</summary>
+    public static double Growth(int iconSize, int zoomPercent) => iconSize * Math.Max(0, zoomPercent - 100) / 100.0;
+
     /// <summary>
     /// How much an icon grows when the pointer is <paramref name="distance"/> from its middle (along
     /// the dock): fully right under it, less and less over two and a half icons, then not at all.

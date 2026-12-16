@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The Jardines extension for PowerToys' Command Palette: a small program of its own that the
-    palette starts as a COM server. It asks the running Jardines for search results over a named
-    pipe (Services/SearchProtocol.cs, shared with Jardines). The palette only finds extensions that
+    HDE's extension for PowerToys' Command Palette: a small program of its own that the
+    palette starts as a COM server. It asks the running HDE for search results over a named
+    pipe (Services/SearchProtocol.cs, shared with HDE). The palette only finds extensions that
     are installed as Windows packages, so the build also lays out the package's files
-    (AppxManifest.xml and the logos) next to the program; Jardines registers that folder, or a
+    (AppxManifest.xml and the logos) next to the program; HDE registers that folder, or a
     signed .msix made from it (see ROADMAP, v0.18).
   -->
   <PropertyGroup>
@@ -19,11 +19,11 @@
     <SelfContained>false</SelfContained>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Jardines.CommandPalette</AssemblyName>
-    <RootNamespace>Jardines.CommandPalette</RootNamespace>
+    <AssemblyName>Huma.CommandPalette</AssemblyName>
+    <RootNamespace>Huma.CommandPalette</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.36.1</Version>
-    <Product>Jardines</Product>
+    <Product>HUMA Desktop Environment</Product>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <IsAotCompatible>true</IsAotCompatible>
@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\Modules\Jardines\Services\SearchProtocol.cs" Link="SearchProtocol.cs" />
+    <Compile Include="..\Modules\Gardens\Services\SearchProtocol.cs" Link="SearchProtocol.cs" />
     <Compile Include="..\Core\Huma.Core\HumaSearchProtocol.cs" Link="HumaSearchProtocol.cs" />
   </ItemGroup>
 

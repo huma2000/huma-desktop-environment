@@ -35,6 +35,20 @@ public class StartListTests
     }
 
     [Fact]
+    public void The_letters_to_jump_to_are_all_there_and_those_without_apps_are_marked()
+    {
+        var apps = new[] { App("7-Zip"), App("Ábaco"), App("Word"), App("Яндекс"), App("Blend", "Visual Studio") };
+        var items = StartList.Items(apps, new List<string>());
+        var letters = StartList.Letters(items);
+        Assert.Equal("#ABCDEFGHIJKLMNOPQRSTUVWXYZЯ", string.Concat(letters.Select(l => l.Letter)));
+        // A folder counts under its own name, not its apps'.
+        Assert.Equal("#AVWЯ", string.Concat(letters.Where(l => l.Any).Select(l => l.Letter)));
+        // Each one that can be clicked has its heading in the list.
+        var headings = StartList.Alphabetical(items, "All").OfType<StartHeading>().Skip(1).Select(h => h.Text);
+        Assert.Equal(headings.Order(), letters.Where(l => l.Any).Select(l => l.Letter).Order());
+    }
+
+    [Fact]
     public void The_users_order_keeps_what_was_arranged_and_puts_new_apps_at_the_end()
     {
         var settings = new StartSettings { UserOrder = { "word", "gone", "folder:Tools", "access" } };

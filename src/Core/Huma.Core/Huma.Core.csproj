@@ -21,8 +21,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Jardines" />
-    <InternalsVisibleTo Include="Jardines.Tests" />
+    <InternalsVisibleTo Include="Gardens" />
+    <InternalsVisibleTo Include="Gardens.Tests" />
     <InternalsVisibleTo Include="Huma.Tests" />
     <InternalsVisibleTo Include="Docks.Tests" />
     <InternalsVisibleTo Include="Start.Tests" />

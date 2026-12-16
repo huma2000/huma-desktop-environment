@@ -10,7 +10,7 @@ namespace Huma.Core;
 
 /// <summary>
 /// HUMA's icon in the notification area, whatever modules are on: its menu has each module's
-/// section (Jardines' gardens, pages, snapshots…), then HUMA's own (settings, start with Windows,
+/// section (Gardens' gardens, pages, snapshots…), then HUMA's own (settings, start with Windows,
 /// exit). The Windows tray API is used directly, with a themed WPF menu, so WinForms isn't loaded
 /// for it. Made by the host before the modules start, so they can add to it and show notifications.
 /// </summary>
@@ -33,7 +33,7 @@ public static class HumaTray
 
     public static void RemoveSection(string id) => Sections.RemoveAll(s => s.Id == id);
 
-    /// <summary>What a double-click on the icon does (Jardines: hide or show the gardens); null: opens the settings.</summary>
+    /// <summary>What a double-click on the icon does (Gardens: hide or show the gardens); null: opens the settings.</summary>
     public static Action? DoubleClick { get; set; }
 
     /// <summary>The host's: shows the icon.</summary>

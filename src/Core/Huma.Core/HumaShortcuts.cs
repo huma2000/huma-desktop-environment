@@ -5,7 +5,7 @@ namespace Huma.Core;
 /// <summary>
 /// A keyboard shortcut that works everywhere, as a module offers it to HUMA's Shortcuts page.
 /// </summary>
-/// <param name="Id">Unique across modules ("jardines.Peek", "start.open"…).</param>
+/// <param name="Id">Unique across modules ("gardens.Peek", "start.open"…).</param>
 /// <param name="Group">The module's name, as the page heads its shortcuts.</param>
 /// <param name="Title">What it does.</param>
 /// <param name="Get">The keys now ("Win+Alt+Space"); null or empty: none.</param>

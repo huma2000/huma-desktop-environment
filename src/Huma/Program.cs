@@ -52,7 +52,7 @@ public static class Program
         // options above, which do run as the installer does).
         if (!Unelevated.Ensure(args)) return 0;
 
-        HumaPaths.MoveFromJardines(); // the first start after the upgrade from Jardines
+        HumaPaths.LookForFirstStart();
         var settings = HostSettings.Load();
         ShellMode.Started(args); // as the shell: the Shell module is loaded
         var modules = ModuleCatalog.Load(e => ModuleCatalog.Wanted(e, settings));

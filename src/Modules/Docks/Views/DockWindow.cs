@@ -45,8 +45,12 @@ internal sealed class DockWindow : Window
     private readonly System.Windows.Threading.DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(700) };
     /// <summary>The icons that grow under the pointer (when the dock zooms).</summary>
     private readonly List<FrameworkElement> _icons = new();
+    /// <summary>How far icons grow past their buttons under the pointer (0: they don't).</summary>
+    private double Growth => DockLook.Growth(_dock.IconSize, _dock.ZoomPercent);
     /// <summary>Where the open windows start among the items' views (-1: none shown), and what they showed.</summary>
     private int _runningStart = -1;
+    /// <summary>How many views the open windows take there, with the lines that set them apart.</summary>
+    private int _runningCount;
     private string? _runningKey;
     private FrameworkElement? _emptyHint;
     /// <summary>The items' views and their marks for open windows; the pinned items whose app is open, and with which windows.</summary>
@@ -77,7 +81,7 @@ internal sealed class DockWindow : Window
         SizeToContent = SizeToContent.Manual;
         Width = Height = 1; // the real size comes from Place
 
-        _frame = new Border { Padding = new Thickness(5), BorderThickness = new Thickness(1), Child = _items };
+        _frame = new Border { BorderThickness = new Thickness(1), Child = _items };
         _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
         // The frame (with its tabs) sits on the dock's edge; the rest of the window is room for
         // zoomed icons, and clear (clicks go through it to whatever is underneath).
@@ -649,7 +653,7 @@ internal sealed class DockWindow : Window
         var icon = item.Kind == DockItemKind.Start ? StartIcon(_dock.IconSize)
             : DockManager.TaskbarButtons.FirstOrDefault(b => b.Kind == item.Kind) is { Glyph: { } glyph } ? Glyph(glyph, _dock.IconSize)
             : ItemIcon(action);
-        icon = Face(icon, () => _pinnedRunning.GetValueOrDefault(item), running: false);
+        icon = Centred(Face(icon, () => _pinnedRunning.GetValueOrDefault(item), running: false));
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -661,7 +665,7 @@ internal sealed class DockWindow : Window
         if (Labels) content = Labelled(content, HumaActions.Describe(action));
         var view = new Border
         {
-            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
+            Padding = new Thickness(DockLook.ItemPadding(_dock.IconSize)), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, ToolTip = HumaActions.Describe(action), Tag = item,
         };
         AsRow(view);
@@ -670,7 +674,7 @@ internal sealed class DockWindow : Window
         view.MouseEnter += (_, _) =>
         {
             view.Background = _hover;
-            if (_pinnedRunning.ContainsKey(item)) WindowPreview.Hover(view, () => _pinnedRunning.GetValueOrDefault(item), _dock.Edge, PreviewClosed);
+            if (_pinnedRunning.ContainsKey(item)) WindowPreview.Hover(view, () => _pinnedRunning.GetValueOrDefault(item), _dock.Edge, PreviewClosed, Growth);
         };
         view.MouseLeave += (_, _) =>
         {
@@ -724,7 +728,7 @@ internal sealed class DockWindow : Window
             }
             if (item.FolderView != DockFolderView.Window && action.Kind == HumaActionKind.Open && Directory.Exists(action.Target))
             {
-                if (FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } popup)
+                if (FolderPopup.Open(view, action.Target, item.FolderView, _dock.Edge, VisualTreeHelper.GetDpi(this).DpiScaleX, Growth) is { } popup)
                 {
                     // Open: an autohide dock stays out meanwhile, as for its menus.
                     _menuOpen = true;
@@ -792,7 +796,7 @@ internal sealed class DockWindow : Window
         if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
     }
 
-    /// <summary>The open windows' buttons, after the items; true if they changed.</summary>
+    /// <summary>The open windows' buttons, after the items (see <see cref="DockLayout.RunningIndex"/>); true if they changed.</summary>
     private bool BuildRunning()
     {
         IReadOnlyList<RunningGroup> groups = Array.Empty<RunningGroup>();
@@ -827,7 +831,7 @@ internal sealed class DockWindow : Window
 
         if (_runningStart >= 0)
         {
-            foreach (var old in _items.Children.Cast<FrameworkElement>().Skip(_runningStart).ToList())
+            foreach (var old in _items.Children.Cast<FrameworkElement>().Skip(_runningStart).Take(_runningCount).ToList())
             {
                 _items.Children.Remove(old);
                 if (old.Tag is RunningTag { Icon: var icon }) _icons.Remove(icon);
@@ -844,9 +848,14 @@ internal sealed class DockWindow : Window
         _reportLayers.RemoveAll(l => l.Running);
         if (groups.Count > 0)
         {
-            _runningStart = _items.Children.Count;
-            if (_dock.Items.Count > 0) _items.Children.Add(Separator(horizontal));
-            foreach (var group in groups) _items.Children.Add(RunningView(group, group.Windows.Any(w => w.Handle == foreground), horizontal));
+            // Set apart from the items on each side with a line, unless the user put one there.
+            var at = DockLayout.RunningIndex(_dock.Items);
+            var views = groups.Select(g => RunningView(g, g.Windows.Any(w => w.Handle == foreground), horizontal)).ToList();
+            if (at > 0 && _dock.Items[at - 1].Kind != DockItemKind.Separator) views.Insert(0, Separator(horizontal));
+            if (at < _dock.Items.Count) views.Add(Separator(horizontal));
+            _runningStart = _dock.Items.Count == 0 ? _items.Children.Count : at; // an empty dock has its hint
+            _runningCount = views.Count;
+            for (var i = 0; i < views.Count; i++) _items.Children.Insert(_runningStart + i, views[i]);
         }
         RefreshReports();
         return true;
@@ -866,7 +875,7 @@ internal sealed class DockWindow : Window
         FrameworkElement icon = WindowApps.Icon(first.Handle, first.AppId, first.ProgramPath, size, VisualTreeHelper.GetDpi(this).DpiScaleX) is { } image
             ? new Image { Source = image, Width = size, Height = size }
             : Glyph("\uE737", size); // a window
-        icon = Face(icon, () => group, running: true);
+        icon = Centred(Face(icon, () => group, running: true));
         icon.RenderTransformOrigin = _dock.Edge switch
         {
             DockEdge.Bottom => new Point(0.5, 1), DockEdge.Top => new Point(0.5, 0), DockEdge.Left => new Point(0, 0.5), _ => new Point(1, 0.5),
@@ -882,7 +891,7 @@ internal sealed class DockWindow : Window
             : group.Windows.Count == 1 ? first.Title : WindowApps.Name(first.AppId, first.ProgramPath));
         var view = new Border
         {
-            Padding = new Thickness(4), Margin = new Thickness(1), CornerRadius = ButtonCorners,
+            Padding = new Thickness(DockLook.ItemPadding(_dock.IconSize)), Margin = new Thickness(1), CornerRadius = ButtonCorners,
             Background = Brushes.Transparent, Child = content, Tag = new RunningTag(group, icon),
         };
         AsRow(view);
@@ -891,7 +900,7 @@ internal sealed class DockWindow : Window
         view.MouseEnter += (_, _) =>
         {
             view.Background = _hover;
-            WindowPreview.Hover(view, () => group, _dock.Edge, PreviewClosed);
+            WindowPreview.Hover(view, () => group, _dock.Edge, PreviewClosed, Growth);
         };
         view.MouseLeave += (_, _) =>
         {
@@ -1244,6 +1253,14 @@ internal sealed class DockWindow : Window
         return brush;
     }
 
+    /// <summary>An icon in the middle of its button, its own size even on a dock its other items make thicker: it grows from its own foot.</summary>
+    private static FrameworkElement Centred(FrameworkElement icon)
+    {
+        icon.HorizontalAlignment = HorizontalAlignment.Center;
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        return icon;
+    }
+
     /// <summary>The icon with a layer over it for its windows' progress and badge (filled by <see cref="RefreshReports"/>).</summary>
     private FrameworkElement Face(FrameworkElement icon, Func<RunningGroup?> group, bool running)
     {
@@ -1283,7 +1300,7 @@ internal sealed class DockWindow : Window
         }
     }
 
-    private static double ProgressHeight(int size) => Math.Max(4, Math.Round(size / 9.0));
+    private static double ProgressHeight(int size) => Math.Max(size < 24 ? 2 : 4, Math.Round(size / 9.0));
 
     /// <summary>A bar along the icon's foot: how far, in the state's colour; one that pulses when the program can't tell.</summary>
     private static FrameworkElement ProgressBar(TaskbarProgress progress, int size)
@@ -1312,7 +1329,9 @@ internal sealed class DockWindow : Window
     }
 
     /// <summary>How far the marks sit out from the icon, into the item's padding (on the screen's side).</summary>
-    private const double MarksOut = 4;
+    private double MarksOut => DockLook.ItemPadding(_dock.IconSize);
+
+    private double MarkThickness => DockLook.MarkThickness(_dock.IconSize);
 
     /// <summary>
     /// Where marks for open windows go: on the screen's side of the icon, in the item's padding, a
@@ -1324,7 +1343,7 @@ internal sealed class DockWindow : Window
         Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
         HorizontalAlignment = _dock.Edge switch { DockEdge.Left => HorizontalAlignment.Left, DockEdge.Right => HorizontalAlignment.Right, _ => HorizontalAlignment.Center },
         VerticalAlignment = _dock.Edge switch { DockEdge.Top => VerticalAlignment.Top, DockEdge.Bottom => VerticalAlignment.Bottom, _ => VerticalAlignment.Center },
-        Height = horizontal ? 3 : double.NaN, Width = horizontal ? double.NaN : 3,
+        Height = horizontal ? MarkThickness : double.NaN, Width = horizontal ? double.NaN : MarkThickness,
         Margin = _dock.Edge switch
         {
             DockEdge.Bottom => new Thickness(0, 0, 0, -MarksOut), DockEdge.Top => new Thickness(0, -MarksOut, 0, 0),
@@ -1389,11 +1408,12 @@ internal sealed class DockWindow : Window
         if (group is null) return;
         for (var i = 0; i < Math.Min(3, group.Windows.Count); i++)
         {
-            var along = active && group.Windows.Count == 1 ? 12 : 4;
+            // Three of them (and the long one) no wider than a small icon.
+            var along = active && group.Windows.Count == 1 ? Math.Min(12, _dock.IconSize * 0.6) : Math.Min(4, _dock.IconSize / 6.0);
             marks.Children.Add(new Border
             {
-                Width = horizontal ? along : 3, Height = horizontal ? 3 : along, CornerRadius = new CornerRadius(1.5),
-                Margin = horizontal ? new Thickness(1, 0, 1, 0) : new Thickness(0, 1, 0, 1), Background = _text,
+                Width = horizontal ? along : MarkThickness, Height = horizontal ? MarkThickness : along, CornerRadius = new CornerRadius(MarkThickness / 2),
+                Margin = horizontal ? new Thickness(along / 4, 0, along / 4, 0) : new Thickness(0, along / 4, 0, along / 4), Background = _text,
             });
         }
     }
@@ -1470,10 +1490,11 @@ internal sealed class DockWindow : Window
 
     private FrameworkElement Separator(bool horizontal)
     {
+        var room = Math.Clamp(_dock.IconSize / 5.0, 2, 6);
         var line = new Border
         {
             Width = horizontal ? 1 : _dock.IconSize * 0.7, Height = horizontal ? _dock.IconSize * 0.7 : 1,
-            Margin = horizontal ? new Thickness(6, 0, 6, 0) : new Thickness(0, 6, 0, 6),
+            Margin = horizontal ? new Thickness(room, 0, room, 0) : new Thickness(0, room, 0, room),
         };
         line.Background = _text;
         line.Opacity = 0.35;
@@ -1485,7 +1506,7 @@ internal sealed class DockWindow : Window
     {
         var view = new Border
         {
-            Padding = new Thickness(4), CornerRadius = ButtonCorners, Background = Brushes.Transparent,
+            Padding = new Thickness(DockLook.ItemPadding(_dock.IconSize)), CornerRadius = ButtonCorners, Background = Brushes.Transparent,
             Child = Glyph("\uE710", _dock.IconSize), ToolTip = Loc.Get("DockEmptyHint"),
         };
         view.MouseLeftButtonUp += (_, e) =>
@@ -1733,6 +1754,7 @@ internal sealed class DockWindow : Window
     {
         var body = DockLook.Body(_dock, _dock.ActiveTab, ThemeBackground);
         _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
+        _frame.Padding = new Thickness(DockLook.FramePadding(_dock.IconSize));
         _frame.Background = Paint(body, DockOpacity);
         _frame.BorderBrush = OutlineBrush();
         _text = Paint(DockLook.Text(_dock.TextColor, body, Theme.Color(ThemeColor.Text)));
@@ -1834,14 +1856,15 @@ internal sealed class DockWindow : Window
     }
 
     /// <summary>The room zoomed icons need beyond the dock, in physical pixels.</summary>
-    private int ZoomRoom(double scale) =>
-        _dock.ZoomPercent > 100 ? (int)Math.Ceiling(_dock.IconSize * (_dock.ZoomPercent - 100) / 100.0 * scale) : 0;
+    private int ZoomRoom(double scale) => (int)Math.Ceiling(Growth * scale);
 
     /// <summary>Icons near the pointer grow, the nearest the most; null: all back to their size.</summary>
     private void Zoom(Point? pointer)
     {
         if (_dock.ZoomPercent <= 100 && pointer is not null) return;
         var horizontal = _items.Orientation == Orientation.Horizontal;
+        // Grown icons go over everything else of the dock: the tabs (which otherwise join the frame)...
+        Panel.SetZIndex(_tabs, pointer is null ? 1 : -1);
         foreach (var icon in _icons)
         {
             var scale = 1.0;
@@ -1853,16 +1876,25 @@ internal sealed class DockWindow : Window
             }
             var transform = (ScaleTransform)icon.RenderTransform;
             transform.ScaleX = transform.ScaleY = scale;
+            // ...and the items beside them, the biggest on top, so none is cut off by its neighbour.
+            DependencyObject? view = icon;
+            while (view is not null && VisualTreeHelper.GetParent(view) != _items) view = VisualTreeHelper.GetParent(view);
+            if (view is UIElement button) Panel.SetZIndex(button, (int)Math.Round((scale - 1) * 1000));
         }
     }
 
-    /// <summary>Whether <paramref name="p"/> is on the open apps' part of the dock (past its items).</summary>
+    /// <summary>Whether <paramref name="p"/> is on the open apps' part of the dock (past its items, or between them and the notification area).</summary>
     private bool InRunning(Point p)
     {
         if (_runningStart < 0 || _runningStart >= _items.Children.Count) return false;
         var first = (FrameworkElement)_items.Children[_runningStart];
-        var corner = first.TranslatePoint(new Point(0, 0), _items);
-        return _items.Orientation == Orientation.Horizontal ? p.X >= corner.X : p.Y >= corner.Y;
+        var last = (FrameworkElement)_items.Children[Math.Min(_runningStart + _runningCount, _items.Children.Count) - 1];
+        var start = first.TranslatePoint(new Point(0, 0), _items);
+        var end = last.TranslatePoint(new Point(last.ActualWidth, last.ActualHeight), _items);
+        var toTheEnd = _runningStart + _runningCount >= _items.Children.Count; // nothing after them: all the rest of the dock
+        return _items.Orientation == Orientation.Horizontal
+            ? p.X >= start.X && (toTheEnd || p.X < end.X)
+            : p.Y >= start.Y && (toTheEnd || p.Y < end.Y);
     }
 
     /// <summary>Where a drop at <paramref name="p"/> goes: before the first item whose middle is past it.</summary>

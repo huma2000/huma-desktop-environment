@@ -6,8 +6,8 @@ namespace Huma.Core;
 
 /// <summary>
 /// Gives memory back to Windows after something big is done with (start-up, the settings or search
-/// window closing): a full, compacting collection, then the pages Jardines no longer touches are
-/// released. Jardines spends most of its time idle in the tray, so this keeps it small there.
+/// window closing): a full, compacting collection, then the pages Gardens no longer touches are
+/// released. Gardens spends most of its time idle in the tray, so this keeps it small there.
 /// </summary>
 public static class MemoryTrim
 {

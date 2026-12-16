@@ -52,9 +52,8 @@ public partial class App : Application
         }
 
         TitleBarRecord.Repair(); // windows a HUMA that ended without cleaning up left without their title bars
-        StartupRegistration.Refresh(); // the program may have moved, or Jardines' entry is still there
+        StartupRegistration.Refresh(); // the program may have moved
         HumaPaths.RememberExePath(); // so helpers (the Command Palette extension) can start HUMA
-        InstanceSignals.CloseLegacy(); // Jardines 0.19 or older still running: it would do the same work
         Theme.Initialize(ThemeSpec.Load()); // HUMA's look (theme.json), for every module
         HumaSettings.OpenHandler = page => SettingsWindow.Open(_started, _settings, page, Restart);
         // The installer asks HUMA to close (Huma.exe --exit / --uninstall) before replacing it.

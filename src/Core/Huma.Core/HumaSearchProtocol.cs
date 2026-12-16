@@ -10,7 +10,7 @@ namespace Huma.Core;
 // file, so nothing here may need WPF): how it asks the running HUMA what it offers (commands,
 // settings, docks, widgets, desktops…) and runs one. One request and one answer per connection,
 // each a line of JSON, over a named pipe only this user can open. Garden items have their own pipe
-// (Jardines' SearchProtocol), served only while the Jardines module is on; this one is HUMA's.
+// (Gardens' SearchProtocol), served only while the Gardens module is on; this one is HUMA's.
 
 /// <summary>What the extension asks for.</summary>
 public sealed class HumaRequest

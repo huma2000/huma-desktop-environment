@@ -18,7 +18,7 @@ internal static class ModuleCatalog
     /// <summary>Every module, in the order they start (and stop in reverse).</summary>
     public static readonly Entry[] Known =
     {
-        new("jardines", "Jardines", "HumaModuleJardines"),
+        new("gardens", "Gardens", "HumaModuleGardens"),
         new("start", "Start", "HumaModuleStart"), // before the docks: their start buttons open it
         new("desktops", "Desktops", "HumaModuleDesktops"), // before the docks: its app sets are actions they show
         new("docks", "Docks", "HumaModuleDocks"),

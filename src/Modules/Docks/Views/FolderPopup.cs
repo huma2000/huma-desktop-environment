@@ -21,7 +21,7 @@ internal static class FolderPopup
     private static (FrameworkElement? Anchor, DateTime At) _closedBy;
 
     /// <summary>Opens the folder by its item; null if this click only closed its open popup.</summary>
-    public static Popup? Open(FrameworkElement anchor, string folder, DockFolderView view, DockEdge edge, double dpiScale)
+    public static Popup? Open(FrameworkElement anchor, string folder, DockFolderView view, DockEdge edge, double dpiScale, double growth = 0)
     {
         if (_closedBy.Anchor == anchor && DateTime.UtcNow - _closedBy.At < TimeSpan.FromSeconds(1))
         {
@@ -40,6 +40,9 @@ internal static class FolderPopup
                 DockEdge.Left => PlacementMode.Right,
                 _ => PlacementMode.Left,
             },
+            // Clear of the item's icon, grown under the pointer.
+            HorizontalOffset = edge switch { DockEdge.Left => growth, DockEdge.Right => -growth, _ => 0 },
+            VerticalOffset = edge switch { DockEdge.Top => growth, DockEdge.Bottom => -growth, _ => 0 },
         };
         var frame = new Border
         {

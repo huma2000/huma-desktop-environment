@@ -9,7 +9,7 @@
     <msi-file path="HUMA-*-x64.msi">
       <pe-file-set>
         <include path="**/Huma.exe"/>
-        <include path="**/Jardines.CommandPalette.exe"/>
+        <include path="**/Huma.CommandPalette.exe"/>
         <include path="**/Huma.PaletteBridge.exe"/>
         <include path="**/Huma.AdminHelper.exe"/>
         <include path="**/Huma.dll"/>
@@ -18,7 +18,7 @@
         <include path="**/Docks.dll"/>
         <include path="**/Gestures.dll"/>
         <include path="**/Groups.dll"/>
-        <include path="**/Jardines.dll"/>
+        <include path="**/Gardens.dll"/>
         <include path="**/Placing.dll"/>
         <include path="**/QuickSettings.dll"/>
         <include path="**/Radial.dll"/>
@@ -30,7 +30,7 @@
         <include path="**/Docks.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Gestures.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Groups.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Jardines.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Gardens.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Placing.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/QuickSettings.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Radial.resources.dll" min-matches="0" max-matches="unbounded"/>

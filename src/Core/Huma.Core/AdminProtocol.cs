@@ -28,7 +28,7 @@ internal static class AdminProtocol
     public const int Done = 0, BadArguments = 1, NotHde = 2, Refused = 3, Failed = 4;
 
     /// <summary>Must be the extension package's Publisher (src/Huma.CommandPalette/Package/AppxManifest.xml).</summary>
-    public const string CertificateSubject = "CN=Jardines";
+    public const string CertificateSubject = "CN=HUMA";
 
     /// <summary>How HDE's certificates are told apart in the store.</summary>
     public const string CertificateName = "HUMA Desktop Environment - Command Palette extension";

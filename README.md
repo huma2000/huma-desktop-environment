@@ -3,14 +3,14 @@
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
 what's coming (HDE's own desktop, a desktop without Explorer). Its modules so far are
-**Jardines** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer), **Start** (a
+**Gardens** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer), **Start** (a
 Start menu of the installed apps) and **Window groups** (windows of different programs as tabs of
 one window; off until turned on); turn any of them on or off in Settings → *HDE*.
 
-## Jardines
+## Gardens
 
 Organize your Windows desktop icons into **gardens**: labeled, translucent areas that keep
-related icons together. *Jardín / jardines* is Spanish for *garden / gardens*.
+related icons together.
 
 The interface is available in **English** and **Spanish**. It follows your Windows display
 language by default; change it from the tray menu → *Language / Idioma*.
@@ -19,8 +19,8 @@ language by default; change it from the tray menu → *Language / Idioma*.
 
 | Feature | How to use it |
 |---|---|
-| **Setup wizard** | The first time Jardines starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Huma.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
-| **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag the edges to resize. Right-click the title for options. |
+| **Setup wizard** | The first time Gardens starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Huma.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
+| **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag any side or corner to resize it (the pointer changes where you can). Right-click the title for options. |
 | **Draw a garden** | Right-drag on empty desktop space (by default) to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Button, keys and cancel key: Settings → *Shortcuts*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
 | **Take icons out** | Drag them out of the garden onto the desktop. |
@@ -33,41 +33,41 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Scrolling gardens** | Right-click a garden → *When icons don't fit* → *Scroll* keeps its size instead of growing. Scroll with the mouse wheel over the garden (it glides from row to row) or drag its scrollbar. The scrollbar only shows while the mouse is over the garden (Settings → *General* to keep it always visible). |
 | **Appearance** | Right-click a garden → *Appearance*: color (*Automatic* follows the light/dark theme), background opacity, **blurred background** (the wallpaper, frosted), and the **title**: font, size, bold, alignment, **title bar opacity** (automatic, or anything from fully transparent, just the text, to solid), an icon (any picture, or any file's icon), or *Hide title* (a thin grip that shows the title on hover). **Copy style** / **Paste style** (garden menu or Settings) gives other gardens the same look. |
 | **Looks and privacy** | Right-click a garden → *Appearance*: **Mica material** (a soft, calm version of the blurred background; the opacity sets its strength), **Corners** (square to extra rounded), **Fade until hovered** (its icons, or the whole garden, sink into the wallpaper until the mouse comes over it), **Hide icon names until hovered** and **Blur the title until hovered**. Settings → *General* → *Icon looks and privacy*: **tint** desktop icons one color (a preset, the wallpaper's own color, or *Pick from the screen…*) for all icons, those in gardens or the loose ones; fade loose icons and hide their names until the mouse is over them; hide shortcut arrows and sync badges on icons in gardens; show everything while the desktop is in use. |
-| **Picture background** | Settings → *Gardens* → *Picture* → *Choose…*: any picture as the garden's background, filled, fitted, tiled or centered. The garden's opacity sets how strongly it shows. Jardines keeps its own copy, so moving or deleting the original doesn't matter; *Copy style* takes it along. |
+| **Picture background** | Settings → *Gardens* → *Picture* → *Choose…*: any picture as the garden's background, filled, fitted, tiled or centered. The garden's opacity sets how strongly it shows. Gardens keeps its own copy, so moving or deleting the original doesn't matter; *Copy style* takes it along. |
 | **Colored labels** | Right-click an item in a garden → *Label* (red, orange, yellow, green, blue, purple, gray). Drawn gardens and portals color the item's background; real desktop icons in a garden get the color under their spot. Also on desktop icons in Windows' own menu (*Show more options* on Windows 11), and from a rule (*Then label it*). Sort a garden by label, or type a color's name in search to find what has it. |
 | **Exact position and size** | Settings → *Gardens* → *Position and size*: the screen, and left, top, width and height in pixels. Press Enter (or leave the box) to apply. |
 | **Gardens that show only sometimes** | Settings → *Gardens* → *When it shows*: only on some **virtual desktops** (Win+Tab), and/or only on some **days and hours** (a work garden from 9:00 to 17:00 on weekdays, say). Outside them the garden is put away like one on another page. |
 | **New on the desktop** | Right-click a garden → *New items land here* (or Settings → *Gardens*, or the setup wizard): new downloads and files go there first and stay for a week (1 to 30 days), then go where the rules send them, or back onto the desktop. One per page. |
-| **Settings window** | Tray → *Desktop settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
-| **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
+| **Settings window** | Tray → *Desktop settings…* (or *Settings…* in a garden's menu, or start HDE again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
+| **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Gardens* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). **Thumbnails** (*Appearance* → *Thumbnails*, on by default): pictures, videos and documents show what's in them, as on the desktop, at icon sizes of 48 and up. |
 | **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…); for files from the internet, after you unblock them (right-click → Properties → Unblock). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. With [PowerToys](https://github.com/microsoft/PowerToys) installed, **PowerToys Peek** can do the previews instead (Settings → *General* → *Search and quick look*). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
 | **Theme** | One theme for all of HDE: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HDE's settings → *Appearance*: start from a theme (HDE, Like Windows, Graphite, Midnight, Paper, BeOS style), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); how **controls and menus** are drawn: *Modern* (HDE's own) or *BeOS and Haiku* (raised gradient buttons, sunk boxes with a cross, block slider thumbs, scroll bars with arrow buttons, square grey menus with etched separators; HDE's own windows trade Windows' title bar for Haiku's yellow tab, as wide as the title, with its close and zoom boxes, in a bevelled frame); **title bars** of HDE's windows only, or of other apps too (the window in front in the tab color, the others grey, square corners, through the colors Windows lets any app's frame take; back to Windows' own when turned off or HDE ends), or **Haiku tabs on other apps' windows** (experimental: windows whose title bar Windows draws trade it for a Haiku tab on their top left; drag it to move the window, its boxes or a double-click close and zoom it, right-click for *Minimize* and *No tab for this app*; a zoomed window has its own title bar back while it fills the screen; apps that draw their own title bar or stay on top keep theirs, and so do apps run as administrator unless *Tabs for windows run as administrator too…* starts HDE's helper for those (see Groups' limits). Nothing is put into the other app: a watchdog process gives every window its title bar back if HDE ends without doing it, even when it's killed); bevelled edges (panels and buttons raised, boxes sunk) and garden titles as tabs; and all 22 colors (including the progress programs show on dock icons), each with a light and a dark value: any color, from a color picker (hue, saturation and brightness, opacity, a hex code, from the screen, recent colors and the theme's own), or typed. Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
-| **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Jardines* icon style. **Ctrl + mouse wheel** over the desktop or a garden changes it too (over a drawn garden, only that garden's icons). Settings → *General* also sets the **icon spacing** (across and down), Windows' own setting. |
+| **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Gardens* icon style. **Ctrl + mouse wheel** over the desktop or a garden changes it too (over a drawn garden, only that garden's icons). Settings → *General* also sets the **icon spacing** (across and down), Windows' own setting. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
-| **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Jardines swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
+| **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Gardens swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
 | **Sorting rules** | Settings → *Rules* (or right-click a garden → *Auto-sort rules…*). A rule sends new desktop items into a garden (optionally a specific tab) when all its conditions match: files or folders, extensions, name wildcards (`invoice*;*receipt*`), a regular expression, a size range, modified in the last N days or more than N days ago, **exact names**, and **what a shortcut points to** (`.lnk`, `.url`, `.website`: the program, file or address, e.g. `steam://*` for every Steam game). Rules are tried from the top, so their order is their priority. *Apply sorting rules now* sorts what's already on the desktop. **From an icon**: right-click an item in a drawn garden, or a desktop icon (*Show more options* on Windows 11) → *Always put files like this in a garden…* to make a rule for its type, what it opens or its exact name, and sort the matching items right away. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs on its side away from the screen's edge. Each tab can have its own color (right-click it → *Color*), which the dock takes while it's shown. Drag a tab to reorder it or onto another dock. Deleting a tab with items asks whether they go with it or move to another tab (or the tab stays). |
 | **Desktop pages** | Tray → *Desktop pages* → *New page…*, then right-click a garden → *Move to page*. Each garden lives on one page; loose desktop icons show on all of them. Switch pages with the mouse wheel or a sideways touchpad swipe on empty desktop, **Win+Alt+PageDown / PageUp**, or the tray. |
 | **Peek** | **Win+Alt+Space** brings the current page's gardens above all your windows. Use the icons right there (they're drawn by the garden while peeking); press the shortcut again, Esc, or click elsewhere to put them back. Also in the tray menu, and as an optional **Peek button on the taskbar** (Settings → *General*). The windows behind can be **dimmed or blurred** while peeking (Settings → *General* → *Behind the gardens while peeking*). |
-| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. With PowerToys installed, the search can be its **Command Palette** instead: Settings → *General* → *Search and quick look* installs the Jardines extension for it, and then the same shortcut opens the palette on your gardens (thumbnails, *Show in its garden*, quick look, copy path). No PowerToys yet? *Install PowerToys…* there (or in the setup wizard) gets it. |
-| **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Jardines warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
-| **Sorting** | Right-click a garden → *Sort icons* (name, type, extension, size, date modified, date created, **label**, or **times opened**: Jardines counts what you open from gardens, peek and search), and *Reverse order*; or the same buttons in Settings → *Gardens*. |
+| **Search** | **Win+Alt+J** (or tray → *Search gardens…*) finds anything in any garden, tab, page or portal. Enter opens it; Alt+Enter shows it in its garden (switching page and tab, opening or scrolling the garden, and selecting the icon); Ctrl+Space previews it. **Type on the desktop to search** (Settings → *Shortcuts*, off by default): with the desktop in front, just start typing. With PowerToys installed, the search can be its **Command Palette** instead: Settings → *General* → *Search and quick look* installs the Gardens extension for it, and then the same shortcut opens the palette on your gardens (thumbnails, *Show in its garden*, quick look, copy path). No PowerToys yet? *Install PowerToys…* there (or in the setup wizard) gets it. |
+| **Shortcuts** | Every shortcut and mouse gesture can be changed in Settings → *Shortcuts* (tray → *Shortcuts…*): the keyboard shortcuts that work everywhere (peek, search, pages, show/hide, new garden, settings), the end-peek key, the search box keys, the desktop mouse gestures and their buttons, the wheel, the keys held while moving or dropping, and what double-clicking a title or tab does. Click a box and press the keys; Gardens warns when another app already has a shortcut, when two shortcuts are the same, or when two mouse gestures clash. *Reset all shortcuts* puts them back. |
+| **Sorting** | Right-click a garden → *Sort icons* (name, type, extension, size, date modified, date created, **label**, or **times opened**: Gardens counts what you open from gardens, peek and search), and *Reverse order*; or the same buttons in Settings → *Gardens*. |
 | **Layout snapshots** | Tray → *Layout snapshots* (or Settings → *General*) saves and restores the whole layout. |
-| **Automatic backups** | Every day you use it, Jardines keeps a copy of all its settings (gardens, rules, pages and preferences); the last 7 are kept. Settings → *General* → *Automatic backups* restores one (the current gardens are saved as a layout snapshot first, so it can be undone). If the settings file is ever damaged, Jardines keeps it aside and starts from the newest backup instead of an empty desktop. |
+| **Automatic backups** | Every day you use it, Gardens keeps a copy of all its settings (gardens, rules, pages and preferences); the last 7 are kept. Settings → *General* → *Automatic backups* restores one (the current gardens are saved as a layout snapshot first, so it can be undone). If the settings file is ever damaged, Gardens keeps it aside and starts from the newest backup instead of an empty desktop. |
 | **Multi-monitor layouts** | Gardens remember their position separately for every display setup (which monitors, resolution, scaling). Plug in or remove a monitor and each garden goes back to where you left it in that setup. A setup it hasn't seen before keeps the same relative spot, or moves to the primary monitor if its monitor is gone. Tray → *Display layouts*. **Swap screens** (tray → *Display layouts*, or Settings → *General*) moves every garden and loose icon from one monitor to another, or swaps two. |
-| **Desktop right-click menu** | *Configure Jardines* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
-| **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with Jardines' log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
+| **Desktop right-click menu** | *Configure Gardens* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
+| **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with HDE's log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
 | **All shortcuts in one place** | HDE's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the radial menu's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, keys another program already has, and keys PowerToys uses (the shortcuts of its modules that are on, FancyZones' among them, the Command Palette's and Keyboard Manager's remapped ones), which Windows can't report because PowerToys catches them itself. Mouse gestures and keys inside a module's own windows stay on that module's page. |
-| **Tray icon** | HDE has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Jardines is on), then *HDE settings…*, *Start with Windows* and *Exit HDE*. Double-click it to hide or show the gardens (with Jardines off: to open the settings). |
+| **Tray icon** | HDE has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Gardens is on), then *HDE settings…*, *Start with Windows* and *Exit HDE*. Double-click it to hide or show the gardens (with Gardens off: to open the settings). |
 
 ### How it works
 
-A garden never hides anything. Its icons stay ordinary desktop icons; Jardines only
+A garden never hides anything. Its icons stay ordinary desktop icons; Gardens only
 **positions** them inside the garden, through Explorer's documented desktop folder view
 (`IFolderView`). Each garden has two layers:
 
@@ -78,7 +78,7 @@ A garden never hides anything. Its icons stay ordinary desktop icons; Jardines o
 Membership follows the icons: an icon you drop inside a garden joins it, one you drag out
 leaves it. Gardens grow taller automatically when their icons don't fit.
 
-Jardines doesn't keep re-reading every icon. It listens for the change events Explorer's
+Gardens doesn't keep re-reading every icon. It listens for the change events Explorer's
 desktop icon list raises (icons added, removed, moved, renamed) and for mouse releases on the
 desktop, then takes one look. A slow poll every few seconds is only a safety net.
 
@@ -86,49 +86,50 @@ Icons a garden isn't showing right now (it's rolled up, they're scrolled out of 
 garden draws them itself) are **parked**: moved to a fixed spot far below every monitor. They're still ordinary desktop
 icons; nobody can see them there.
 
-**Crash-safe:** no file is ever hidden or moved. If Jardines stops, your icons are normal desktop
+**Crash-safe:** no file is ever hidden or moved. If Gardens stops, your icons are normal desktop
 icons. Parked icons are always brought back into view:
 
-- when Jardines exits (tray → *Exit HDE*);
-- by a small **watchdog** process (`Huma.exe --watchdog`) if Jardines crashes or is killed;
+- when Gardens exits (tray → *Exit HDE*);
+- by a small **watchdog** process (`Huma.exe --watchdog`) if Gardens crashes or is killed;
 - at the next start, which also brings back any icon it finds at the parking spot.
 
-When Windows signs out or shuts down, Jardines brings parked icons back (and switches quick-hidden
+When Windows signs out or shuts down, Gardens brings parked icons back (and switches quick-hidden
 icons back on) before Explorer saves the desktop layout. If quick-hide had the desktop icons
-switched off when Jardines died, the watchdog or the next start switches them back on (you can
-also do it by hand: desktop right-click → View → Show desktop icons). Only if Jardines and the
-watchdog are both stopped at once (a power cut) do parked icons wait for Jardines to start again.
+switched off when Gardens died, the watchdog or the next start switches them back on (you can
+also do it by hand: desktop right-click → View → Show desktop icons). Only if Gardens and the
+watchdog are both stopped at once (a power cut) do parked icons wait for Gardens to start again.
 
 **Blurred backgrounds** can't use Windows' own acrylic effect: a standard garden is drawn behind
-the desktop icons, where that effect doesn't reach. Jardines blurs the wallpaper itself, read per
+the desktop icons, where that effect doesn't reach. Gardens blurs the wallpaper itself, read per
 monitor with its fit mode (fill, fit, stretch, tile, center, span), and repaints when it changes.
 
 **Tint, fade and privacy on real icons**: Explorer draws the desktop icons and has no way to
-recolor or fade them, so Jardines paints over the ones it changes with a click-through window just
+recolor or fade them, so Gardens paints over the ones it changes with a click-through window just
 above the desktop (the "icon veil"): a recolored copy of the icon, or a patch of what is behind it
 (the wallpaper, or the garden's background). It asks Explorer where each icon's picture and name
 are, so the copy lands on the exact pixels. While an icon is selected or the mouse is over it,
 Explorer's highlight shows around the copy rather than through it.
 
 Requirements on the desktop: **Auto arrange icons** and **Align icons to grid** must be off
-(desktop right-click → View). Jardines offers to turn them off on first start, and shows a
+(desktop right-click → View). Gardens offers to turn them off on first start, and shows a
 warning in the tray menu while Auto arrange is on.
 
 ## Docks
 
 Bars of programs, files, folders and actions on any edge of any screen (Settings → *Docks* →
-*Add a dock*).
+*Add a dock*). A new install starts with one laid out as a taskbar: the start button, the open
+programs and the notification area.
 
 | Feature | How to use it |
 |---|---|
 | **Items** | Drop files, folders or programs on a dock to add them where you drop them; right-click it to add a program or file, an action (open, run, press keys, or a command of a HDE module, made in the action editor), a separator, a start button (it opens HDE's Start, or Windows' while the Start module is off) or the taskbar's *Search*, *Task view*, *Widgets* and *Show desktop* buttons. Drag items along the dock to reorder them, or onto another dock. Files dropped on a program open with it. A dock longer than its edge shrinks its items to fit. |
 | **Folders** | A folder opens as a window, or (right-click → *Show as*) as a stack of its newest items or a grid you can browse into. |
 | **Tabs** | Right-click → *New tab*: a dock holds several sets of items, switched from folder tabs along its side away from the screen's edge. Drag a tab to reorder it or onto another dock; rename or delete it from its menu. |
-| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items, grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both; one button per app, or one per window. As on the taskbar: Shift+click starts another window, Ctrl+Shift+click runs as administrator, Shift+right-click restores, minimizes or closes all of an app's windows, and something dragged onto an app's button brings its window forward to drop it there. An app's menu starts with its recent files, when it keeps them where Windows can read them, then its own jump-list categories and tasks (a browser's *New private window*, an app's pinned items), as the taskbar shows them. Settings → *Show programs' progress and badges* draws downloads' and copies' progress and apps' badges on their buttons, and the buttons programs put under their previews (a player's previous, play, next) in the docks' previews (HDE receives them in Explorer's place and passes them on to its taskbar). |
+| **Open windows** | Like a taskbar (Settings → *Open windows*): the windows open, after the dock's items (before a notification area at its end), grouped by app with the app's icon and a mark per window. Click to bring an app's window forward, again for its next one; click the one in front to minimize it. Rest the pointer on it for live previews of its windows (click one to bring it forward, ✕ or middle-click to close it); middle-click the app for a new window; right-click for its windows, each with its own menu (restore, move, minimize, maximize, close). A window asking for attention turns its app amber until you look at it. Pinned programs show their open windows the same way, and bring them forward instead of starting another; drag an open app among the items to pin it. All of them, or only this screen's, this virtual desktop's, or both; one button per app, or one per window. As on the taskbar: Shift+click starts another window, Ctrl+Shift+click runs as administrator, Shift+right-click restores, minimizes or closes all of an app's windows, and something dragged onto an app's button brings its window forward to drop it there. An app's menu starts with its recent files, when it keeps them where Windows can read them, then its own jump-list categories and tasks (a browser's *New private window*, an app's pinned items), as the taskbar shows them. Settings → *Show programs' progress and badges* draws downloads' and copies' progress and apps' badges on their buttons, and the buttons programs put under their previews (a player's previous, play, next) in the docks' previews (HDE receives them in Explorer's place and passes them on to its taskbar). |
 | **Notification area** | Right-click a dock → *Add a taskbar button* → *Notification area*: programs' tray icons on the dock, in rows, with the rest behind an arrow (the overflow). Click, double-click, right-click and hover as on the taskbar (programs show their own menus and popups). As on Windows' taskbar, new icons start behind the arrow and you choose which are always shown: drag an icon from behind the arrow onto the dock (dragging onto the arrow opens it), drag it back to hide it, or along the dock to reorder. Shift+right-click an icon does the same and can hide it from docks altogether; Settings → *Docks* → *Notification area* lists them all. Explorer's taskbar keeps every icon too. |
 | **How it stays** | Above windows, above windows keeping its edge clear (maximized windows stop at it, as at the taskbar), hidden at the edge until the pointer reaches it, or below windows on the desktop. It never takes the focus, so keys an item sends go to your window. |
 | **Instead of the taskbar** | Settings → *Docks* → a dock → *Windows taskbar* → *Hide it on this dock's screen* (off by default): while the dock shows, Windows' taskbar on that screen is hidden and its space goes to windows. Your taskbar settings don't change (not even auto-hide), and the taskbar comes back when HDE stops, even if it's stopped abruptly or crashes. Meanwhile the taskbar's shortcuts go to the dock: **Win+1…Win+0** open or bring forward its apps (Shift: another window), **Win+T** puts the keyboard on its buttons (arrows, Enter, the menu key; Esc gives it back) and **Win+B** on its notification area. The Windows key alone opens HDE's Start (see *Start* below), and in programs run as administrator the shortcuts stay Windows'. Windows updates can change the taskbar: HDE checks that hiding holds, and if it doesn't on a Windows build, it gives the taskbar back, says so, and tries again after the next update. |
-| **Look** | Position on the edge, length, icon size, zoom under the pointer, labels (under the icons, or beside them, a row each, on a dock at the left or right), opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette or any color from the color picker (which also takes one from the screen or as typed). *Automatic* follows light and dark; text stays readable on any color. |
+| **Look** | Position on the edge, length, icon size (any from 8 to 128 pixels, with a slider or typed), zoom under the pointer (the icon grows out of the dock, over everything around it), labels (under the icons, or beside them, a row each, on a dock at the left or right), opacity and corners, per dock. Colors for the background, the outline, the text and each tab: from a palette or any color from the color picker (which also takes one from the screen or as typed). *Automatic* follows light and dark; text stays readable on any color. |
 | **A Deskbar** | Settings → *Docks* → *Make a Deskbar*: a dock laid out as BeOS's Deskbar, upright at the top right: Start on top (with the BeOS and Haiku decor it opens as a cascading menu), the clock, then the open apps, a row each with its name. |
 | **Where it shows** | Its screen, and (like gardens) only on some desktop pages or some virtual desktops. |
 | **Widgets** | Right-click a dock → *Add a widget*: the **clock** (seconds, the date, other time zones; click it for the month and the other places' times), **volume** (the wheel over it turns it up or down; click it for the device sound goes to, its level and each app's level), **network** (the connection, the speeds if you like; click it for each adapter's use), **battery**, **processor** (click it for the last minute), **memory** and **disk** (active time, and each drive's space), **now playing** (what an app plays, with its picture; back, pause and skip), a **note** (click it to write), a **timer and stopwatch** (it rings and lights up when the time's up, and keeps running while HDE is closed), **files** (a folder's newest files, or the ones opened lately), the **weather**, the **calendar** and **virtual desktops** (a box per desktop, the one in use filled; the wheel over it goes to the next or the previous; click it to switch by name, make a new desktop, close the one in use, or open Task View). Right-click a widget for its options. They update once a second only while they're shown, not at all while a game or video runs full screen, and once a minute in battery saver. |
@@ -147,7 +148,7 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | **Opening it** | The **Windows key** on its own (Win+key shortcuts still reach Windows; Settings → *Start* gives the key back to Windows' Start), a dock's **start button** (it opens beside the button, on any screen edge), or a **shortcut** of your own (Settings → *Start* → *Shortcut*). Esc, a click elsewhere or the same key or button closes it. |
 | **Win+X** | HDE's own Win+X menu: Windows' entries (installed apps, power options, Event Viewer, System, Device Manager, network connections, disk and computer management, Terminal and Terminal as administrator, Task Manager, Settings, File Explorer, Search, Run, shut down or sign out, Desktop) with the same letters, drawn as HDE's menus are. Win+X opens it, and so does a right-click on a dock's start button (Shift+right-click: the button's own menu). Settings → *Start* gives Win+X back to Windows. |
 | **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
-| **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
+| **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Click a letter for a screen with all of them, and click one there to jump to its apps (those with none are dimmed; *Back* or Esc returns to where you were). Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
 | **Search** | Just type: apps first (every program: also those installed without a Start menu shortcut, from Windows' list of installed programs, its App Paths and your desktop's shortcuts; found by name or by program file, such as *winword*; by initials, *vsc*; with letters left out, *vscode*, or one wrong, *chorme*; the ones you open most often first), then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HDE*: everything HDE can do or show (see [Finding anything in HDE](#finding-anything-in-huma)), and, with PowerToys' Command Palette, its extensions' commands under *Command Palette* (PowerToys' own, Virtual Desktops', any installed): their commands and those on the lists they open, and what their fallback commands offer for what you typed; a command runs at once, a page opens in the palette. Extensions turned off in the palette's settings are left out; Settings → *Start* turns this off. Enter opens the first result. |
 | **Answers** | As you type, above the results: a **sum**'s result (`12*(3+4)`, `2^10`, `sqrt(2)`, `80*15%`), a **unit conversion** (`5 km to mi`, `70 f in c`, `2 gb to mib`; in Spanish too, `3 kilómetros a millas`) or a **currency conversion** (`100 usd to eur`, `$20 in £`). Last of all, a **web search** for what you typed (or, for a web address such as *example.com*, opening it). Clicking an answer (or Enter, when it's the first result) copies it. See [Answers in search](#answers-in-search). |
@@ -241,7 +242,7 @@ They're kept in `%APPDATA%\HUMA\Placing\placing.json`.
 
 ## Answers in search
 
-Start's search and the desktop's search (Jardines') answer some things as you type, above the
+Start's search and the desktop's search (Gardens') answer some things as you type, above the
 results, whatever modules are on; Settings → *HDE* → *Answers in search* turns each off and picks
 the web search engine.
 
@@ -271,8 +272,8 @@ the dock called Bottom.
 | **Without PowerToys** | Start's search finds the same things, under *In HDE*. |
 
 The palette asks HDE over a named pipe only your user can open (`Huma.Search.<SID>`); nothing is
-kept anywhere. Garden items come from Jardines over its own pipe, so they're there only while the
-Jardines module is on; HDE's page works whichever modules are on.
+kept anywhere. Garden items come from Gardens over its own pipe, so they're there only while the
+Gardens module is on; HDE's page works whichever modules are on.
 
 ## Install
 
@@ -295,13 +296,14 @@ else to install.
   away, so nothing else can ever be signed with it. Trusting it is why Windows asks for
   permission. Uninstalling HDE removes those certificates.
 - **Upgrade:** run the installer of a newer version. It closes HDE (bringing any hidden icons
-  back first) and replaces it in place; your gardens and settings stay. Upgrading from Jardines
-  0.19 or older removes Jardines and its folder in Program Files; HDE copies the settings from
-  `%APPDATA%\Jardines` on its first start and leaves that folder as it was, as a backup.
+  back first) and replaces it in place; your gardens and settings stay. The exception is
+  an upgrade from 0.36.1 or older: the gardens' settings start afresh (docks and the other modules
+  keep theirs), buttons that run a gardens' command are
+  chosen again, and the Command Palette extension is installed again from Settings (Windows'
+  Settings → Apps removes the old one).
 - **Uninstall:** Settings → Apps → HUMA Desktop Environment → Uninstall. HDE is closed the normal way first,
   so icons hidden in rolled-up gardens, tabs or other pages come back to your desktop, and its
-  then **nothing of HDE is left**: its settings, backups and log (`%APPDATA%\HUMA`, and
-  `%APPDATA%\Jardines` from Jardines 0.19), its registry keys, its "Start with Windows" entry,
+  then **nothing of HDE is left**: its settings, backups and log (`%APPDATA%\HUMA`), its registry key, its "Start with Windows" entry,
   its entries in Windows' right-click menus and its Command Palette extension all go. To keep your
   settings, first use HDE's settings → *HDE* → *Save settings to a file…* (a `.humasettings`
   file); *Load settings from a file…* brings them back after reinstalling, or on another PC.
@@ -332,7 +334,7 @@ else to install.
 
 Command-line options used by the installer, also handy on their own: `Huma.exe --exit` closes
 the running HDE the normal way, and `Huma.exe --uninstall` also removes everything HDE keeps
-for this user (as above). `Huma.exe --setup` opens Jardines' setup wizard (starting HDE if
+for this user (as above). `Huma.exe --setup` opens Gardens' setup wizard (starting HDE if
 it isn't running), and starting HDE while it runs opens its settings.
 
 ## Code signing policy
@@ -377,7 +379,7 @@ dotnet test          # unit tests: rule engine, config model, config files, shor
 `dotnet build` also builds the Command Palette extension (`src/Huma.CommandPalette`) into
 `CommandPalette\` next to Huma.exe, where Settings installs it from. A plain build only has its
 loose files, which install with Windows' developer mode (Settings → System → For developers);
-the installer also carries it as a package (`Jardines.CommandPalette.unsigned.msix`, made with
+the installer also carries it as a package (`Huma.CommandPalette.unsigned.msix`, made with
 the Windows SDK's makeappx), which installs without it: see below.
 
 To build the installer (publishes a self-contained build and the extension compiled to native
@@ -391,21 +393,21 @@ powershell -File installer/build.ps1      # -> artifacts\HUMA-<version>-x64.msi
 The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
 
 HDE's settings (`huma.json`), the theme (`theme.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
-module's settings in a folder of its own there: Jardines' settings, snapshots and backups in
-`%APPDATA%\HUMA\Jardines\`.
-`Huma.exe --diag` writes a read-only report of what Jardines sees on the desktop to
-`%APPDATA%\HUMA\Jardines\diag.txt`, plus `diag-blur.png`, a preview of a blurred garden background. `Huma.exe --diag-park` checks that this Windows version keeps
+module's settings in a folder of its own there: Gardens' settings, snapshots and backups in
+`%APPDATA%\HUMA\Gardens\`.
+`Huma.exe --diag` writes a read-only report of what Gardens sees on the desktop to
+`%APPDATA%\HUMA\Gardens\diag.txt`, plus `diag-blur.png`, a preview of a blurred garden background. `Huma.exe --diag-park` checks that this Windows version keeps
 icons parked (it parks one icon for a moment and puts it back exactly where it was).
 
 ## Translations
 
-Each module keeps its own interface text; the Jardines module's is in
-`src/Modules/Jardines/Resources/Strings.resx` (English) and
+Each module keeps its own interface text; the Gardens module's is in
+`src/Modules/Gardens/Resources/Strings.resx` (English) and
 `Strings.es.resx` (Spanish). Each is generated from a table in `tools/make_resx.py`, so
 every language always has the same keys:
 
 ```powershell
-python tools/make_resx.py src/Modules/Jardines/Resources
+python tools/make_resx.py src/Modules/Gardens/Resources
 python tools/make_resx.py src/Modules/Docks/Resources docks
 python tools/make_resx.py src/Modules/Start/Resources start
 python tools/make_resx.py src/Modules/Radial/Resources radial
@@ -415,7 +417,7 @@ python tools/make_resx.py src/Huma/Resources host
 
 To add a language: add a column to the table (and a `write(...)` line), then add the language
 to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLanguages` in
-`Jardines.csproj`.
+`Gardens.csproj`.
 
 ## Project layout
 
@@ -447,7 +449,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   ExplorerDesktops.cs        Windows' desktops through Explorer's internal interface (checked first): names, moving windows
   Desktops/DesktopPlans.cs   what HDE keeps for the desktops: names, rules, app sets (desktops.json)
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
-  DesktopPages.cs            the desktop pages (published by Jardines, followed by docks)
+  DesktopPages.cs            the desktop pages (published by Gardens, followed by docks)
   ThemeSpec.cs               the theme as data (theme.json, .humatheme): colors per light/dark, type, corners; presets
   Theme.cs                   the theme in use: Huma.* resources for every window, colors, fonts, corners, text contrast
   HumaAction.cs              actions (open, run, press keys, module commands), running them, the button that ran one
@@ -477,8 +479,8 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   Launch.cs, DesktopPaths.cs opening items, Explorer, the desktop folders
   StartupRegistration.cs     "start with Windows"
   Native/NativeMethods.cs    Win32 calls and structures every module uses
-src/Modules/Jardines/        the Jardines module (gardens): a library Huma.exe loads
-  JardinesModule.cs          starting and stopping it, its command-line options
+src/Modules/Gardens/        the Gardens module (gardens): a library Huma.exe loads
+  GardensModule.cs          starting and stopping it, its command-line options
   Models/AppConfig.cs        gardens + settings (serialized to config.json)
   Resources/Strings*.resx    interface text (English, Spanish)
   Services/
@@ -499,7 +501,7 @@ src/Modules/Jardines/        the Jardines module (gardens): a library Huma.exe l
     PortalDrop.cs            copy/move files dropped onto a portal
     PortalBrowsing.cs        browsing inside a portal: folder tree, Up, per-folder views, search
     IconParking.cs           parking hidden icons off screen + bringing them back
-    Watchdog.cs              brings parked/hidden icons (and Explorer's, under HDE's desktop) back if Jardines dies
+    Watchdog.cs              brings parked/hidden icons (and Explorer's, under HDE's desktop) back if Gardens dies
     WallpaperBlur.cs         copies of the wallpaper: frosted blur, Mica, sharp, main color
     LooksController.cs       icon tint, fade and privacy: what to change, revealing on hover
     IconLooks.cs             tinting icon pixels, the wallpaper's main color
@@ -512,7 +514,7 @@ src/Modules/Jardines/        the Jardines module (gardens): a library Huma.exe l
     Hotkeys.cs               global keyboard shortcuts (peek, search, pages)
     PowerToys.cs             finding PowerToys, Peek, the Command Palette; installing the extension
     SearchServer.cs          answers the Command Palette extension's searches (named pipe)
-    SearchProtocol.cs        the messages between Jardines and the extension (shared with it)
+    SearchProtocol.cs        the messages between Gardens and the extension (shared with it)
     TrayIcon.cs              notification-area menu
     ConfigStore.cs           JSON persistence + snapshots
   Native/                    Win32 / shell interop, backdrop window, icon veil (paints over
@@ -524,7 +526,7 @@ src/Modules/Jardines/        the Jardines module (gardens): a library Huma.exe l
   Views/SetupWizard.cs       the first-run setup wizard
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
-  Views/PowerToysPanel.cs    "Search and quick look": Jardines' own or PowerToys' (settings, wizard)
+  Views/PowerToysPanel.cs    "Search and quick look": Gardens' own or PowerToys' (settings, wizard)
   Views/PageIndicator.cs     the "page 2 of 3" overlay when switching pages
 src/Modules/Docks/           the Docks module: a library Huma.exe loads
   DocksModule.cs             starting and stopping it, its settings page
@@ -633,10 +635,9 @@ src/Modules/Shell/           the Shell module: loaded only when HDE is the shell
                              them, ToastActivation.cs answers clicks, Views/NotificationViews.cs: pop-ups and the center)
   Views/BrightnessOverlay.cs without Explorer: the brightness keys' overlay
 src/Huma.CommandPalette/     HDE's extension for PowerToys' Command Palette (its own
-                             program and package: HDE's page and the gardens' page, their fallback results;
-                             the package keeps its name, Jardines.CommandPalette, so installs carry on)
+                             program and package: HDE's page and the gardens' page, their fallback results)
 tests/Huma.Tests/           unit tests of the program and the core: settings, modules, texts, windows, actions
-tests/Modules/Jardines.Tests/ unit tests of the Jardines module, and of the core for now (xUnit)
+tests/Modules/Gardens.Tests/ unit tests of the Gardens module, and of the core for now (xUnit)
   RuleEngineTests.cs         every rule condition, combining, priority, older rule lists, real files
   DesktopSetupTests.cs       the setup wizard: which kind each item is, grouping, layout
   GardenTabsTests.cs         merging gardens into tabs, splitting tabs out, copying styles

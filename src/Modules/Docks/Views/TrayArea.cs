@@ -42,7 +42,7 @@ internal sealed class TrayArea : StackPanel
         HorizontalAlignment = HorizontalAlignment.Center;
         // Rows across the dock (columns on a dock at a side), as many as its thickness holds.
         _icons.Orientation = horizontal ? Orientation.Vertical : Orientation.Horizontal;
-        var across = dock.IconSize + 8;
+        var across = Math.Max(dock.IconSize + 2 * DockLook.ItemPadding(dock.IconSize), IconSize + 2 * TrayButton.Room);
         if (horizontal) _icons.MaxHeight = across;
         else _icons.MaxWidth = across;
         Children.Add(_icons);
@@ -50,11 +50,11 @@ internal sealed class TrayArea : StackPanel
         _chevron = new Border
         {
             CornerRadius = new CornerRadius(Theme.Corners.Small), Background = Brushes.Transparent, Margin = new Thickness(1),
-            Width = horizontal ? 18 : across, Height = horizontal ? across : 18, ToolTip = Loc.Get("DockTrayMore"),
+            Width = horizontal ? Math.Min(18, across) : across, Height = horizontal ? across : Math.Min(18, across), ToolTip = Loc.Get("DockTrayMore"),
             Child = new TextBlock
             {
                 Text = dock.Edge switch { DockEdge.Bottom => "\uE70E", DockEdge.Top => "\uE70D", DockEdge.Left => "\uE76C", _ => "\uE76B" },
-                FontFamily = new FontFamily(IconFont), FontSize = 10, Foreground = text,
+                FontFamily = new FontFamily(IconFont), FontSize = Math.Min(10, across - 2), Foreground = text,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             },
         };
@@ -426,6 +426,9 @@ internal sealed class TrayButton : Border
     /// <summary>What an icon dragged to another place carries: its identity.</summary>
     public const string DragFormat = "HumaTrayIcon";
 
+    /// <summary>The room around the picture, on each side.</summary>
+    public const double Room = 2;
+
     public NotificationIcon Icon { get; private set; }
 
     public TrayButton(NotificationIcon icon, double size, TrayArea area)
@@ -433,7 +436,7 @@ internal sealed class TrayButton : Border
         Icon = icon;
         _size = size;
         _area = area;
-        Padding = new Thickness(2);
+        Padding = new Thickness(Room);
         CornerRadius = new CornerRadius(Theme.Corners.Small);
         Background = Brushes.Transparent;
         Show();

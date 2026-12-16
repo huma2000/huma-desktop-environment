@@ -316,7 +316,7 @@ public static class NativeMethods
 
     /// <summary>
     /// The same structure as 32-bit Windows lays it out: packed to 1 byte (shellapi.h), so the fields
-    /// after the 2-byte fFlags aren't aligned. Used when Jardines runs as a 32-bit process.
+    /// after the 2-byte fFlags aren't aligned. Used when Gardens runs as a 32-bit process.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 1)]
     public struct SHFILEOPSTRUCT32

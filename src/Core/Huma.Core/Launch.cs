@@ -5,7 +5,7 @@ namespace Huma.Core;
 
 /// <summary>
 /// Starts Explorer or opens an item. The Process objects Process.Start returns hold a handle to the
-/// new process until they're collected; Jardines never needs them, so they're released at once.
+/// new process until they're collected; Gardens never needs them, so they're released at once.
 /// </summary>
 public static class Launch
 {

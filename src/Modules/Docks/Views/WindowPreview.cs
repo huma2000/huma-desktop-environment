@@ -31,7 +31,7 @@ internal sealed class WindowPreview : Window
     private static Request? _pending;
 
     /// <summary>What to show: an app's button, its windows (read when shown), its dock, what to do once closed.</summary>
-    private sealed record Request(FrameworkElement Anchor, Func<RunningGroup?> Group, DockEdge Edge, Action Closed);
+    private sealed record Request(FrameworkElement Anchor, Func<RunningGroup?> Group, DockEdge Edge, Action Closed, double Growth);
 
     private readonly Request _request;
     private readonly StackPanel _tiles = new();
@@ -63,11 +63,12 @@ internal sealed class WindowPreview : Window
     public static bool IsOpen => _open is not null;
 
     /// <summary>The pointer came onto an app's button: its preview shows after a moment (at once if another is showing).</summary>
-    public static void Hover(FrameworkElement anchor, Func<RunningGroup?> group, DockEdge edge, Action closed)
+    /// <param name="growth">How far the button's icon grows past it under the pointer: the preview stays clear of it.</param>
+    public static void Hover(FrameworkElement anchor, Func<RunningGroup?> group, DockEdge edge, Action closed, double growth)
     {
         CloseTimer.Stop();
         if (_open?._request.Anchor == anchor) return;
-        _pending = new Request(anchor, group, edge, closed);
+        _pending = new Request(anchor, group, edge, closed, growth);
         if (_open is not null) Open(_pending);
         else
         {
@@ -343,7 +344,7 @@ internal sealed class WindowPreview : Window
         int width = own.Width, height = own.Height;
         var setup = DisplaySetup.Current();
         var screen = setup.FromRect(new NativeMethods.RECT { Left = (int)topLeft.X, Top = (int)topLeft.Y, Right = (int)bottomRight.X, Bottom = (int)bottomRight.Y });
-        var gap = (int)Math.Round(Gap * screen.Scale);
+        var gap = (int)Math.Round((Gap + _request.Growth) * screen.Scale);
         var middleX = (int)((topLeft.X + bottomRight.X) / 2);
         var middleY = (int)((topLeft.Y + bottomRight.Y) / 2);
         var (x, y) = _request.Edge switch

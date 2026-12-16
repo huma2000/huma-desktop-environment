@@ -35,7 +35,7 @@
   <data name="PlacingLayoutsHint" xml:space="preserve"><value>Deja el puntero sobre el botón de maximizar de una ventana para elegir dónde va: mitades, tercios, dos tercios y un tercio, cuartos, arriba y abajo, el centro o toda la pantalla. También se abren con una tecla (abajo).</value></data>
   <data name="PlacingLayoutsWhen" xml:space="preserve"><value>HDE las muestra</value></data>
   <data name="PlacingKeysHeading" xml:space="preserve"><value>Teclas</value></data>
-  <data name="PlacingKeysHint" xml:space="preserve"><value>Para la ventana del frente, en cualquier programa. Las teclas de las mitades izquierda y derecha, pulsadas otra vez, pasan a dos tercios y luego a un tercio. Se cambian en la página Atajos; cada una es también un comando para docks, el menú radial y los gestos.</value></data>
+  <data name="PlacingKeysHint" xml:space="preserve"><value>Para la ventana del frente, en cualquier programa. Las teclas de las mitades izquierda y derecha, pulsadas otra vez, pasan a dos tercios y luego a un tercio. Se cambian en la página Atajos; cada una es también un comando para cajones, el menú radial y los gestos.</value></data>
   <data name="PlacingNoKeys" xml:space="preserve"><value>ninguna</value></data>
   <data name="PlacingOpenShortcuts" xml:space="preserve"><value>Cambiarlas en la página Atajos</value></data>
 </root>

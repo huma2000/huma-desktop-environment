@@ -21,6 +21,21 @@ internal static class DockLayout
     public const double SmallestSqueeze = 0.35;
 
     /// <summary>
+    /// Where the open windows go among a dock's items: after them, but before a notification area at
+    /// the end (and the clock, other widgets or the show-desktop button past it), as on the taskbar.
+    /// </summary>
+    public static int RunningIndex(IReadOnlyList<DockItem> items)
+    {
+        var index = items.Count;
+        for (var i = items.Count - 1; i >= 0; i--)
+        {
+            if (items[i].Kind == DockItemKind.NotificationArea) index = i;
+            else if (items[i].Kind is not (DockItemKind.Widget or DockItemKind.ShowDesktop or DockItemKind.Separator)) break;
+        }
+        return index;
+    }
+
+    /// <summary>
     /// How much the items shrink so the dock fits its edge, as the taskbar squeezes its buttons:
     /// 1 when everything fits. <paramref name="need"/>: the whole dock's length; <paramref name="items"/>:
     /// the part of it the items take (the rest, tabs and padding, keeps its size); <paramref name="room"/>:
