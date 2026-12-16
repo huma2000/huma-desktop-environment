@@ -141,7 +141,7 @@
       "start": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )",
+          "Huma.Core": "[0.36.1, )",
           "System.Data.OleDb": "[11.0.1, )"
         }
       }

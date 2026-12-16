@@ -41,25 +41,25 @@
       "desktops": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "docks": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "gestures": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "groups": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "huma.core": {
@@ -68,37 +68,37 @@
       "jardines": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "placing": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "quicksettings": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "radial": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "shell": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )"
+          "Huma.Core": "[0.36.1, )"
         }
       },
       "start": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.0, )",
+          "Huma.Core": "[0.36.1, )",
           "System.Data.OleDb": "[11.0.1, )"
         }
       }
