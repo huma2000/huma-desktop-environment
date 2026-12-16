@@ -19,10 +19,10 @@ namespace Huma.Core;
 internal static class ExtensionSigning
 {
     /// <summary>Must be the package manifest's Publisher (Package/AppxManifest.xml).</summary>
-    public const string Subject = "CN=Jardines";
+    public const string Subject = AdminProtocol.CertificateSubject;
 
     /// <summary>How HDE's certificates are told apart in the store (the installer removes them by it too).</summary>
-    public const string FriendlyName = "HUMA Desktop Environment - Command Palette extension";
+    public const string FriendlyName = AdminProtocol.CertificateName;
 
     /// <summary>A new certificate for signing one package: RSA (as Windows wants), code signing only, its key in memory.</summary>
     public static X509Certificate2 NewCertificate()
@@ -31,7 +31,7 @@ internal static class ExtensionSigning
         var request = new CertificateRequest(Subject, rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
         request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
-        request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.3")], false));
+        request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(AdminProtocol.CodeSigning)], false));
         // No time stamp (that needs the network), so it stays valid for as long as the package is kept.
         return request.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddYears(50));
     }
@@ -47,39 +47,22 @@ internal static class ExtensionSigning
 
     /// <summary>
     /// Trusts the certificate on this PC for installing apps, in place of any HDE put there before.
-    /// Asks for permission (Windows PowerShell, elevated). The result is the error text, or null.
+    /// HDE's administrator helper does it, so Windows asks for permission. The result is the error text, or null.
     /// </summary>
     public static async Task<string?> TrustAsync(byte[] certificate)
     {
-        // Only Base64 goes into the command: no file names, nothing that could end a string.
-        var script = $$"""
-            $ErrorActionPreference = 'Stop'
-            try {
-                $c = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (,[Convert]::FromBase64String('{{Convert.ToBase64String(certificate)}}'))
-                $c.FriendlyName = '{{FriendlyName}}'
-                $s = New-Object System.Security.Cryptography.X509Certificates.X509Store 'TrustedPeople', 'LocalMachine'
-                $s.Open('ReadWrite')
-                foreach ($o in @($s.Certificates)) { if ($o.FriendlyName -eq $c.FriendlyName -and $o.Thumbprint -ne $c.Thumbprint) { $s.Remove($o) } }
-                $s.Add($c)
-                $s.Close()
-                exit 0
-            } catch { exit 1 }
-            """;
         try
         {
-            var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
-            var start = new ProcessStartInfo(exe)
+            if (await AdminHelper.StartAsync(AdminProtocol.Trust) is { } started)
             {
-                UseShellExecute = true,
-                Verb = "runas",
-                WindowStyle = ProcessWindowStyle.Hidden,
-                Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand "
-                    + Convert.ToBase64String(Encoding.Unicode.GetBytes(script)),
-            };
-            using var process = Process.Start(start)!;
-            await process.WaitForExitAsync();
-            if (process.ExitCode == 0) return null;
-            Log.Error($"Trusting the extension's certificate failed ({process.ExitCode})");
+                using var helper = started.Helper;
+                await using var pipe = started.Pipe;
+                await pipe.WriteAsync(Encoding.ASCII.GetBytes(Convert.ToBase64String(certificate) + "\n"));
+                using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                await helper.WaitForExitAsync(wait.Token);
+                if (helper.ExitCode == AdminProtocol.Done) return null;
+                Log.Error($"Trusting the extension's certificate failed ({helper.ExitCode})");
+            }
             return Loc.Get("HumaPaletteTrustFailed");
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // the permission prompt was declined

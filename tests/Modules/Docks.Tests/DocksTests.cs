@@ -194,6 +194,7 @@ public class DocksTests
     [Fact]
     public void Tabs_hold_their_own_items_and_a_deleted_tab_gives_them_to_its_neighbour()
     {
+        Huma.Core.Loc.SetLanguage("en"); // a tab without a name has one in the PC's language
         var folder = Path.Combine(Path.GetTempPath(), "huma-docks-" + Guid.NewGuid().ToString("N"));
         try
         {

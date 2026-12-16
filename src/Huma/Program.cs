@@ -17,9 +17,6 @@ public static class Program
         // Waits for HUMA and gives other programs' windows their title bars back if it ends without doing it.
         if (args.Contains(TitleBarRecord.WatchdogArgument)) return TitleBarRecord.RunWatchdog(args);
 
-        // Run as administrator, when the user agreed: moves and restyles windows run as administrator for HUMA.
-        if (args.Contains(AdminWindows.HelperArgument)) return AdminWindows.RunHelper(args);
-
         // HDE as the shell: the system's own tray icons (volume, battery…), in a process of their own.
         if (args.Contains(ModuleCatalog.ShellServicesArgument)) return ModuleCatalog.RunShellServices(args);
 
@@ -50,6 +47,10 @@ public static class Program
             }
             return 0;
         }
+
+        // Started as administrator: started again with the user's ordinary rights (after the installer's
+        // options above, which do run as the installer does).
+        if (!Unelevated.Ensure(args)) return 0;
 
         HumaPaths.MoveFromJardines(); // the first start after the upgrade from Jardines
         var settings = HostSettings.Load();

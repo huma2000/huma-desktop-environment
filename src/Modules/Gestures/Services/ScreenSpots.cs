@@ -22,6 +22,9 @@ internal sealed class ScreenSpots : IDisposable
     private ScreenSpot? _at;
     private long _since;
     private bool _done;
+    /// <summary>Where the pointer was when it was last found in no corner or edge, and when that was.</summary>
+    private POINT _nowhere;
+    private long _nowhereAt = long.MinValue / 2;
 
     public ScreenSpots(Func<GestureSettings> settings, Action<HumaAction> run)
     {
@@ -65,13 +68,17 @@ internal sealed class ScreenSpots : IDisposable
         try
         {
             var settings = _settings();
-            if (!GetCursorPos(out var pt) || Buttons())
+            var now = Environment.TickCount64;
+            var read = GetCursorPos(out var pt);
+            // Still where there was nothing: nothing to ask Windows (the screens are looked at again each second).
+            if (read && pt.X == _nowhere.X && pt.Y == _nowhere.Y && now - _nowhereAt < 1000) return;
+            if (!read || Buttons())
             {
                 _at = null;
                 return;
             }
             var spot = Find(pt);
-            var now = Environment.TickCount64;
+            if (spot is null) (_nowhere, _nowhereAt) = (pt, now);
             if (spot != _at)
             {
                 _at = spot;

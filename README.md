@@ -41,7 +41,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Settings window** | Tray → *Desktop settings…* (or *Settings…* in a garden's menu, or start Jardines again while it's running, e.g. from the Start menu): every option in one place, including everything in the right-click menus. The *Gardens* tab edits each garden (look, title, icon style, tabs, page, sorting); *General* also has show/hide, search, peek, the setup wizard, layout snapshots and display layouts. Changes apply as you make them. |
 | **Icon style** | Right-click a garden → *Icon style*. *Desktop icons* are your real icons at Explorer's size. *Drawn by Jardines* gives that garden its own icon size, labels and list/details view: the real icons wait off screen (parked, see below) while the garden draws them. Double-click opens, right-click shows the normal Windows menu (plus *Remove from garden*), drag icons in, or drag them out onto the desktop. |
 | **Item views** | Portals and drawn gardens: *Appearance* → *View* (icons, list, details), *Icon size* and *Labels* (show or hide names, up to 1–3 lines). **Thumbnails** (*Appearance* → *Thumbnails*, on by default): pictures, videos and documents show what's in them, as on the desktop, at icon sizes of 48 and up. |
-| **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. With [PowerToys](https://github.com/microsoft/PowerToys) installed, **PowerToys Peek** can do the previews instead (Settings → *General* → *Search and quick look*). |
+| **Quick look** | Select an item and press **Space** to preview it: pictures, videos, music, text and code, fonts, and anything File Explorer's preview pane can show (PDF, Office…); for files from the internet, after you unblock them (right-click → Properties → Unblock). The arrow keys go to the next or previous item; Space or Esc closes it. Works in drawn gardens, portals, peek, on real desktop icons, and in the search window with **Ctrl+Space**. Also in the item's right-click menu (*Quick look*). The key can be changed in Settings → *Shortcuts*. With [PowerToys](https://github.com/microsoft/PowerToys) installed, **PowerToys Peek** can do the previews instead (Settings → *General* → *Search and quick look*). |
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
@@ -190,7 +190,7 @@ group them, or by a rule you make.
 | **Keys and commands** | Next and previous tab (Ctrl+Win+Page Down / Page Up at first) and taking the window in front out of its group, on HDE's *Shortcuts* page; also commands for docks, the radial menu, Start and the Command Palette, with *Open a saved window group*. |
 | **Saved groups** | *Save the group…* on a tab's menu remembers it by its programs; opening it starts each program and groups their windows as they appear. Groups open when HDE ends are grouped again when it starts, if their windows are still there. |
 | **On the docks** | A dock showing open windows has one button for a group (the tab in front's icon and title, or the group's name), with its windows in its menu; clicking it goes round them. |
-| **Limits** | Dialogs, tool windows and windows that stay on top aren't grouped. Windows of programs run as administrator are, once HDE's helper for them runs: Windows lets only a program run as administrator move those, so dragging one onto a group (or a window onto one of them) asks whether to start it, and then Windows asks too. The helper (`Huma.exe --admin-helper`) lasts until HDE closes; it only moves, sizes, shows, minimizes and closes windows of programs run as administrator and takes their title bars off or puts them back, takes this only from the HDE that started it, and puts every title bar back when it ends. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there. |
+| **Limits** | Dialogs, tool windows and windows that stay on top aren't grouped. Windows of programs run as administrator are, once HDE's helper for them runs: Windows lets only a program run as administrator move those, so dragging one onto a group (or a window onto one of them) asks whether to start it, and then Windows asks too. The helper (`AdminHelper\Huma.AdminHelper.exe`, a small program of its own) lasts until HDE closes; it only moves, sizes, shows, minimizes and closes windows of programs run as administrator and takes their title bars off or puts them back, takes this only from the HDE that started it, and puts every title bar back when it ends. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there. |
 
 Its settings are kept in `%APPDATA%\HUMA\Groups\groups.json`.
 
@@ -278,7 +278,8 @@ Jardines module is on; HDE's page works whichever modules are on.
 
 Download `HUMA-<version>-x64.msi` from the [releases](https://github.com/huma2000/huma-desktop-environment/releases) and run it (see the [code signing policy](#code-signing-policy)). It installs for all users to
 `C:\Program Files\HUMA` (Windows asks for permission once), adds HDE to the Start menu
-and offers to start it right away. It needs 64-bit Windows 10 or 11; .NET is included, nothing
+and offers to start it right away. The folder can't be changed: in Program Files only administrators
+can write, so no other program can alter HDE's files. It needs 64-bit Windows 10 or 11; .NET is included, nothing
 else to install.
 
 - **Not signed yet:** until the [code signing](#code-signing-policy) is in place, Windows shows
@@ -307,8 +308,16 @@ else to install.
 - **Updates:** HDE looks for a new release on GitHub once a day (HDE's settings → *HDE* →
   *Updates* turns it off, or looks now; only GitHub is asked and nothing about you is sent). A
   new version is announced once from HDE's tray icon; the settings show what's new and install it
-  when you ask: the installer is downloaded (checked against GitHub's SHA-256 when it gives one)
-  and started, and then works as an upgrade by hand does.
+  when you ask: the installer is downloaded, checked against GitHub's SHA-256 (without one it
+  isn't installed) and, once HDE is signed, for the same signer as the HDE you have, and
+  started; it then works as an upgrade by hand does.
+- **Settings files from others:** loading a settings file or a radial menu shows every program,
+  file and address it could start or connect to, before anything changes. The apps that were open at someone's
+  last sign-out don't come along. A settings file also holds private addresses, such as your
+  calendars', so don't share yours.
+- **Not as administrator:** started as administrator, HDE starts itself again with your ordinary
+  rights, or says why it can't. Where Windows has no ordinary rights to go back to (UAC off, the
+  built-in Administrator), it runs as it is.
 - **HDE as the shell (experimental):** HDE's settings → *HDE* → *HDE as this account's shell*
   makes Windows start HDE instead of Explorer at your next sign-in (this account only; it asks
   first). HDE then starts your startup programs, shows programs' balloons, keeps the docks'
@@ -413,7 +422,7 @@ to `Loc.Languages` in `src/Core/Huma.Core/Loc.cs` and to `SatelliteResourceLangu
 ```
 src/Huma/                  the program (Huma.exe): starts the modules that are on, one copy per
                            session, closes them the normal way
-  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --admin-helper, --shell-services) without WPF
+  Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --shell-services) without WPF
   App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on

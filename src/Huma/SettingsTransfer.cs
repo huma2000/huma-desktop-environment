@@ -1,5 +1,7 @@
 using System.IO;
 using System.IO.Compression;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Huma;
 
@@ -94,12 +96,55 @@ internal static class SettingsTransfer
             total += entry.Length;
             if (total > MaxBytes) return false;
             if (entry.FullName.EndsWith('/')) continue; // a folder
+            if (entry.FullName.Contains(':')) return false; // a drive, or a file's hidden stream
             string full;
             try { full = Path.GetFullPath(Path.Combine(target, entry.FullName)); }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
             if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return false; // "..\" or an absolute path
         }
         return zip.Entries.Any(e => Known.Contains(e.FullName.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Every program, file and address the settings in <paramref name="file"/> could start, for the
+    /// user to see before loading them (they may be someone else's).
+    /// </summary>
+    public static IReadOnlyList<string> Starts(string file)
+    {
+        using var zip = ZipFile.OpenRead(file);
+        var found = new List<string>();
+        foreach (var entry in zip.Entries)
+        {
+            // The name as it will be on the disk ("x.json." is x.json there).
+            if (!Path.GetFullPath(Path.Combine(Path.GetTempPath(), entry.FullName)).EndsWith(".json", StringComparison.OrdinalIgnoreCase)) continue;
+            using var reader = new StreamReader(entry.Open());
+            found.AddRange(LaunchList.Find(reader.ReadToEnd()));
+        }
+        return found.Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// The apps open at another sign-out don't come with the settings: they'd be started by
+    /// themselves, seconds after loading, with nobody choosing to. A file that can't be read goes.
+    /// </summary>
+    private static void ForgetLastSession(string folder)
+    {
+        var file = Path.Combine(folder, "desktops.json");
+        if (!File.Exists(file)) return;
+        try
+        {
+            // Every property but that one, whatever its case and however often it's there.
+            using var document = JsonDocument.Parse(File.ReadAllText(file));
+            var kept = new JsonObject();
+            foreach (var property in document.RootElement.EnumerateObject())
+                if (!property.Name.Equals("LastSession", StringComparison.OrdinalIgnoreCase)) kept[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            File.WriteAllText(file, kept.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
+        {
+            Log.Error("The desktops' settings in the file to load can't be read; they're left out", ex);
+            File.Delete(file);
+        }
     }
 
     /// <summary>Puts <paramref name="file"/> aside to be loaded when HUMA starts again.</summary>
@@ -135,6 +180,7 @@ internal static class SettingsTransfer
                     entry.ExtractToFile(to, overwrite: true);
                 }
             }
+            ForgetLastSession(staging);
             // Everything there now goes (but the log, which keeps telling what happened, and the backups,
             // which may be what's being loaded), then the new settings move in.
             foreach (var dir in Directory.EnumerateDirectories(Folder))

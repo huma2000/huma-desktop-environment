@@ -18,9 +18,10 @@ $version = ($csproj.Project.PropertyGroup | Where-Object { $_.Version } | Select
 if (-not $version) { throw "No <Version> in $project" }
 Write-Host "HUMA Desktop Environment $version"
 
-# 1. Publish (a clean folder each time, so nothing stale ends up in the installer).
+# 1. Publish (a clean folder each time, so nothing stale ends up in the installer). ReadyToRun: compiled
+#    here already, so HDE doesn't compile itself again at every start (some 5 MB more).
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
-dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:DebugType=none -p:DebugSymbols=false
+dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish -p:PublishReadyToRun=true -p:DebugType=none -p:DebugSymbols=false
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 
 # 1b. The Command Palette extension, next to it in CommandPalette\ (Settings installs it from there).
@@ -54,6 +55,15 @@ $bridge = Join-Path $root 'src\Huma.PaletteBridge\Huma.PaletteBridge.csproj'
 dotnet publish $bridge -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o (Join-Path $publish 'PaletteBridge') -p:DebugType=none -p:DebugSymbols=false
 if ($LASTEXITCODE -ne 0) { throw 'Publishing the palette bridge failed' }
 Get-ChildItem (Join-Path $publish 'PaletteBridge') -Filter *.pdb | Remove-Item
+
+# 1d. The administrator helper, in AdminHelper\. Native code is what keeps it safe to run as
+#     administrator (see its project file), so anything but a single native exe stops the build.
+$adminHelper = Join-Path $root 'src\Huma.AdminHelper\Huma.AdminHelper.csproj'
+$adminFolder = Join-Path $publish 'AdminHelper'
+dotnet publish $adminHelper -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o $adminFolder -p:DebugType=none -p:DebugSymbols=false
+if ($LASTEXITCODE -ne 0) { throw 'Publishing the administrator helper failed' }
+Get-ChildItem $adminFolder -Filter *.pdb | Remove-Item
+if ((Get-ChildItem $adminFolder).Name -ne 'Huma.AdminHelper.exe') { throw 'The administrator helper was not compiled to a single native program' }
 
 # 2. License page: plain text into a minimal RTF (escaping \ { }).
 $license = Get-Content (Join-Path $root 'LICENSE') -Raw

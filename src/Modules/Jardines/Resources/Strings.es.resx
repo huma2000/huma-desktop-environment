@@ -495,6 +495,7 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="ShowThumbnails" xml:space="preserve"><value>Mostrar miniaturas de imágenes, vídeos y documentos</value></data>
   <data name="QuickLookMenu" xml:space="preserve"><value>Vista rápida</value></data>
   <data name="QuickLookItems" xml:space="preserve"><value>{0} elementos</value></data>
+  <data name="QuickLookBlocked" xml:space="preserve"><value>De Internet: sin vista previa hasta que lo desbloquees (clic derecho → Propiedades → Desbloquear).</value></data>
   <data name="QuickLookFontSample" xml:space="preserve"><value>El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789</value></data>
   <data name="ShortcutSearchPreview" xml:space="preserve"><value>Vista rápida del resultado seleccionado</value></data>
   <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Escribir una letra en el escritorio abre la búsqueda (en lugar de seleccionar un icono por su nombre)</value></data>

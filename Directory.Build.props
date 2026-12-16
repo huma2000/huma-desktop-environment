@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    For every project: the packages it uses, and those they use, are written down with their hashes
+    in packages.lock.json. On GitHub the build stops if what's restored isn't exactly that.
+  -->
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RuntimeIdentifiers Condition="'$(MSBuildProjectExtension)' == '.csproj'">win-x64</RuntimeIdentifiers>
+    <!-- Not the three compiled to native code: the .NET SDK adds compiler packages of its own version to them. -->
+    <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(MSBuildProjectName)' != 'Huma.CommandPalette' and '$(MSBuildProjectName)' != 'Huma.PaletteBridge' and '$(MSBuildProjectName)' != 'Huma.AdminHelper'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+</Project>

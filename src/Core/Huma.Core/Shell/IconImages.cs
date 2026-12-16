@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Security.Principal;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -75,28 +74,4 @@ public static class IconImages
     [DllImport("user32.dll")] private static extern bool GetIconInfo(IntPtr icon, out ICONINFO info);
     [DllImport("gdi32.dll")] private static extern int GetObject(IntPtr obj, int size, out BITMAP bitmap);
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr obj);
-}
-
-/// <summary>Whether HUMA runs as administrator.</summary>
-public static class Elevation
-{
-    /// <summary>
-    /// True when HUMA runs elevated. Only then do ordinary programs need to be let through to its
-    /// windows (Windows blocks messages from lower integrity, never from higher); letting them
-    /// through otherwise would only open HUMA to sandboxed (low-integrity) processes.
-    /// </summary>
-    public static bool IsElevated { get; } = Read();
-
-    private static bool Read()
-    {
-        try
-        {
-            using var identity = WindowsIdentity.GetCurrent();
-            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
 }

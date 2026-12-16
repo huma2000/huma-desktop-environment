@@ -11,6 +11,7 @@
         <include path="**/Huma.exe"/>
         <include path="**/Jardines.CommandPalette.exe"/>
         <include path="**/Huma.PaletteBridge.exe"/>
+        <include path="**/Huma.AdminHelper.exe"/>
         <include path="**/Huma.dll"/>
         <include path="**/Huma.Core.dll"/>
         <include path="**/Desktops.dll"/>

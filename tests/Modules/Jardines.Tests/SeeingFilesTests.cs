@@ -135,6 +135,22 @@ public class SeeingFilesTests
         Assert.Equal("wide text", QuickLookWindow.ReadText(unicode, onlyIfText: true));
     }
 
+    [Theory]
+    [InlineData("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://example.com/", true)]
+    [InlineData("[ZoneTransfer]\r\nzoneid = 4", true)]
+    [InlineData("[ZoneTransfer]\r\nZoneId=2", false)]
+    [InlineData(null, false)]
+    public void Files_from_the_internet_are_known_by_their_mark(string? mark, bool downloaded)
+    {
+        using var temp = new TempFolder();
+        var path = Path.Combine(temp.Path, "report.pdf");
+        File.WriteAllText(path, "x");
+        if (mark is not null) File.WriteAllText(path + ":Zone.Identifier", mark);
+
+        Assert.Equal(downloaded, Jardines.Native.Downloaded.Is(path));
+        Assert.False(Jardines.Native.Downloaded.Is(Path.Combine(temp.Path, "gone.pdf")));
+    }
+
     [Fact]
     public void Quick_look_shows_the_beginning_of_a_huge_text_file()
     {

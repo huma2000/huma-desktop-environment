@@ -64,6 +64,7 @@ public class ThemeTests
     [Fact]
     public void Every_preset_is_a_whole_readable_theme()
     {
+        Loc.AddStrings(new System.Resources.ResourceManager("Huma.Resources.Strings", typeof(HostSettings).Assembly)); // as Program does
         foreach (var (key, make) in ThemePresets.All)
         {
             var spec = make();

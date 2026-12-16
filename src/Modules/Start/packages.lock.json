@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "System.Data.OleDb": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "bbl25D5XwIAGxHAObiiFrWwiNVEc9pkD8WJqb25/oCvzk9tCl0AgkStdI9NyoCHHwH7qbfs2MdbhHgvLIKyh2Q==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "11.0.1",
+          "System.Diagnostics.PerformanceCounter": "11.0.1"
+        }
+      },
+      "System.Configuration.ConfigurationManager": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "4tXd00x0RR5nuITN7OeoMZBsCJljuPXCchREtvL3/rTZXUeXfdntWjoph+LwOL4Azo5968ZRWsphKcniCp4ieg==",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "11.0.1",
+          "System.Security.Cryptography.ProtectedData": "11.0.1"
+        }
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "Wv979ZuULHO6tPZKue5W5BHfDUQ5CraE5R5YlcFyzruqTssOT4ePSmo1Y6aTCHZu3WF6LukqeXQ+OOKwsgvxXg=="
+      },
+      "System.Diagnostics.PerformanceCounter": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "R7dPOPkahVimnEE0VCeTf/na8yXu1SON77TOUR8iRaLG/+8v2doKL3n2TkvAALi+D5lg9jv1vuHD95gNoiacJw==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "11.0.1"
+        }
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA=="
+      },
+      "huma.core": {
+        "type": "Project"
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "System.Data.OleDb": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "bbl25D5XwIAGxHAObiiFrWwiNVEc9pkD8WJqb25/oCvzk9tCl0AgkStdI9NyoCHHwH7qbfs2MdbhHgvLIKyh2Q==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "11.0.1",
+          "System.Diagnostics.PerformanceCounter": "11.0.1"
+        }
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "Wv979ZuULHO6tPZKue5W5BHfDUQ5CraE5R5YlcFyzruqTssOT4ePSmo1Y6aTCHZu3WF6LukqeXQ+OOKwsgvxXg=="
+      },
+      "System.Diagnostics.PerformanceCounter": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "R7dPOPkahVimnEE0VCeTf/na8yXu1SON77TOUR8iRaLG/+8v2doKL3n2TkvAALi+D5lg9jv1vuHD95gNoiacJw==",
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "11.0.1"
+        }
+      }
+    }
+  }
+}

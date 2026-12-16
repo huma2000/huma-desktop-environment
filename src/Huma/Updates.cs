@@ -154,6 +154,7 @@ internal static class Updates
     public static async Task<string?> InstallAsync(Release release, IProgress<double>? progress = null)
     {
         if (release.Installer is null) return Loc.Get("HumaUpdateNoInstaller");
+        if (release.InstallerSha256 is not { } expected) return Loc.Get("HumaUpdateUnchecked"); // nothing to check the download against
         try
         {
             var folder = Path.Combine(Path.GetTempPath(), "HUMA-update");
@@ -176,24 +177,63 @@ internal static class Updates
                     if (total > 0) progress?.Report((double)done / total.Value);
                 }
             }
-            if (release.InstallerSha256 is { } expected)
+            // Held open from the check on, so nobody can change, replace or delete what was checked. It's let go
+            // when the installer ends or closes HDE; by then Windows Installer has the file open itself.
+            var held = await Task.Run(() => OpenChecked(file, expected, Signature.SignerOf(Environment.ProcessPath!)));
+            if (held is null)
             {
-                await using var check = File.OpenRead(file);
-                var actual = Convert.ToHexString(await SHA256.HashDataAsync(check)).ToLowerInvariant();
-                if (actual != expected)
-                {
-                    TryDelete(file);
-                    return Loc.Get("HumaUpdateBadDownload");
-                }
+                TryDelete(file);
+                return Loc.Get("HumaUpdateBadDownload");
             }
-            var msiexec = Path.Combine(Environment.SystemDirectory, "msiexec.exe");
-            using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(msiexec) { ArgumentList = { "/i", file }, UseShellExecute = true });
+            try
+            {
+                var msiexec = Path.Combine(Environment.SystemDirectory, "msiexec.exe");
+                var installer = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(msiexec) { ArgumentList = { "/i", file }, UseShellExecute = true });
+                _ = LetGo(installer, held);
+            }
+            catch
+            {
+                held.Dispose();
+                throw;
+            }
             return null;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             Log.Error("Installing the new version failed", ex);
             return ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// The downloaded installer, open so that others can only read it, if it's the release's: its
+    /// SHA-256, and, when this HDE is signed (<paramref name="signer"/>), signed by the same. Null if not.
+    /// </summary>
+    internal static FileStream? OpenChecked(string file, string sha256, string? signer)
+    {
+        var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try
+        {
+            var actual = Convert.ToHexString(SHA256.HashData(stream));
+            if (actual.Equals(sha256, StringComparison.OrdinalIgnoreCase) && (signer is null || Signature.SignerOf(file) == signer)) return stream;
+            Log.Error("The new version's installer isn't the release's, or isn't signed as this HDE is; it wasn't started");
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+        stream.Dispose();
+        return null;
+    }
+
+    private static async Task LetGo(System.Diagnostics.Process? installer, FileStream held)
+    {
+        using (held)
+        using (installer)
+        {
+            try { if (installer is not null) await installer.WaitForExitAsync(); }
+            catch (Exception ex) { Log.Error("Waiting for the installer failed", ex); }
         }
     }
 

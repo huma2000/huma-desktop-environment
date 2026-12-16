@@ -9,7 +9,7 @@ namespace Huma.Core;
 /// </summary>
 public sealed class ConfirmDialog : Window
 {
-    private ConfirmDialog(string title, string message)
+    private ConfirmDialog(string title, string message, IReadOnlyList<string>? list = null)
     {
         Title = title.TrimEnd('…');
         Width = 440;
@@ -26,6 +26,16 @@ public sealed class ConfirmDialog : Window
         var text = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap };
         text.SetResourceReference(TextBlock.ForegroundProperty, "Huma.MenuForeground");
         panel.Children.Add(text);
+        if (list is { Count: > 0 })
+        {
+            // All of it, scrolled: nothing is left out of what's agreed to.
+            Width = 620;
+            panel.Children.Add(new TextBox
+            {
+                Text = string.Join(Environment.NewLine, list), IsReadOnly = true, MaxHeight = 260, Margin = new Thickness(0, 12, 0, 0),
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            });
+        }
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
         var ok = new Button { Content = Loc.Get("HumaOK"), MinWidth = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
@@ -45,4 +55,7 @@ public sealed class ConfirmDialog : Window
 
     /// <summary>Asks; true if the answer was OK.</summary>
     public static bool Ask(string title, string message) => new ConfirmDialog(title, message).ShowDialog() == true;
+
+    /// <summary>Asks, with a list of what it's about under the question.</summary>
+    public static bool Ask(string title, string message, IReadOnlyList<string> list) => new ConfirmDialog(title, message, list).ShowDialog() == true;
 }

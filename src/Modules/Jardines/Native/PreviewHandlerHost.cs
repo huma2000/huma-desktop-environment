@@ -11,13 +11,13 @@ namespace Jardines.Native;
 /// <summary>
 /// Shows a file through the preview handler Windows has for its type (PDF, Word, Excel, PowerPoint,
 /// Outlook messages, fonts…): the same ones File Explorer's preview pane uses. They draw into a
-/// child window this element provides; most run in Windows' own preview host process.
+/// child window this element provides, from Windows' own preview host process, never from HDE's.
 /// </summary>
 internal sealed class PreviewHandlerHost : HwndHost
 {
     private const string PreviewHandlerKey = "{8895b1c6-b41f-4c1c-a562-0d564250836f}";
     private const int WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPCHILDREN = 0x02000000;
-    private const uint CLSCTX_INPROC_SERVER = 0x1, CLSCTX_LOCAL_SERVER = 0x4;
+    private const uint CLSCTX_LOCAL_SERVER = 0x4;
     private const uint STGM_READ = 0, STGM_SHARE_DENY_NONE = 0x40;
 
     private IntPtr _child;
@@ -75,12 +75,14 @@ internal sealed class PreviewHandlerHost : HwndHost
         return Guid.TryParse(sb.ToString(), out var clsid) ? clsid : null;
     }
 
-    /// <summary>In Windows' preview host when the handler is made for that (most are), otherwise in this process.</summary>
+    /// <summary>
+    /// In Windows' preview host. A handler that only runs inside the program asking isn't used: a file
+    /// made to break it would break into (or crash) HDE itself.
+    /// </summary>
     private static object? Create(Guid clsid)
     {
         var unknown = new Guid("00000000-0000-0000-C000-000000000046");
-        if (CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_LOCAL_SERVER, ref unknown, out var obj) == 0) return obj;
-        return CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_INPROC_SERVER, ref unknown, out obj) == 0 ? obj : null;
+        return CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_LOCAL_SERVER, ref unknown, out var obj) == 0 ? obj : null;
     }
 
     /// <summary>Handlers take the file by path, as a shell item, or as a stream; whichever this one understands.</summary>

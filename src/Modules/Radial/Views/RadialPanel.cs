@@ -401,9 +401,15 @@ internal sealed class RadialPanel : ScrollViewer
         var dialog = new OpenFileDialog { Filter = Loc.Get("RadialFileFilter") + " (*.humaradial)|*.humaradial|JSON (*.json)|*.json" };
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         List<RadialMenu>? menus = null;
+        IReadOnlyList<string> starts = [];
         try
         {
-            if (new FileInfo(dialog.FileName).Length <= MaxMenuFile) menus = RadialStore.Import(File.ReadAllText(dialog.FileName));
+            if (new FileInfo(dialog.FileName).Length <= MaxMenuFile)
+            {
+                var text = File.ReadAllText(dialog.FileName);
+                menus = RadialStore.Import(text);
+                starts = LaunchList.Find(text);
+            }
         }
         catch (Exception ex)
         {
@@ -414,6 +420,7 @@ internal sealed class RadialPanel : ScrollViewer
             ConfirmDialog.Ask(Loc.Get("RadialImport"), Loc.Get("RadialImportFailed"));
             return;
         }
+        if (starts.Count > 0 && !ConfirmDialog.Ask(Loc.Get("RadialImport"), Loc.Get("HumaLoadStarts"), starts)) return;
         // Each imported menu takes the place of the one for the same programs (the fallback: the fallback).
         foreach (var menu in menus)
         {

@@ -55,9 +55,10 @@ public class ExtensionSigningTests
     }
 
     [Fact]
-    public void Uninstalling_removes_the_certificates_by_their_name()
+    public void Uninstalling_removes_the_certificates_with_the_helper()
     {
         var installer = File.ReadAllText(Path.Combine(Root(), "installer", "Package.wxs"));
-        Assert.Contains($"FriendlyName -eq '{ExtensionSigning.FriendlyName}'", installer);
+        Assert.Contains($"ExeCommand=\"{AdminProtocol.Forget}\"", installer);
+        Assert.DoesNotContain("powershell.exe", installer);
     }
 }

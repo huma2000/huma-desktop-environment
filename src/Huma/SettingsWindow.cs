@@ -461,19 +461,37 @@ internal sealed class HumaPage : ScrollViewer
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Filter };
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
-        if (!SettingsTransfer.IsSettingsFile(dialog.FileName))
+        // A copy of it from here on: what's shown to the user is what's loaded, even if the file changes meanwhile.
+        var copy = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"huma-load-{Guid.NewGuid():N}.humasettings");
+        try
+        {
+            System.IO.File.Copy(dialog.FileName, copy);
+            LoadSettings(copy, restart);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException)
+        {
+            Log.Error("Loading the settings file failed", ex);
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            try { System.IO.File.Delete(copy); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { Log.Error("Removing the copy of the settings file failed", ex); }
+        }
+    }
+
+    private void LoadSettings(string file, Action restart)
+    {
+        if (!SettingsTransfer.IsSettingsFile(file))
         {
             MessageBox.Show(Window.GetWindow(this)!, Loc.Get("HumaSettingsNotAFile"), Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (!ConfirmDialog.Ask(Loc.Get("HumaSettingsLoad"), Loc.Get("HumaSettingsLoadConfirm"))) return;
-        try { SettingsTransfer.Stage(dialog.FileName); }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Putting the settings file aside failed", ex);
-            MessageBox.Show(Window.GetWindow(this)!, ex.Message, Loc.Get("HumaSettingsTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        var starts = SettingsTransfer.Starts(file);
+        var question = Loc.Get("HumaSettingsLoadConfirm");
+        if (starts.Count > 0) question += "\n\n" + Loc.Get("HumaLoadStarts");
+        if (!ConfirmDialog.Ask(Loc.Get("HumaSettingsLoad"), question, starts)) return;
+        SettingsTransfer.Stage(file);
         restart();
     }
 }

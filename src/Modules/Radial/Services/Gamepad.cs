@@ -87,7 +87,7 @@ internal sealed class Gamepad : IDisposable
     private void Poll()
     {
         var now = DateTime.UtcNow;
-        var probe = now >= _nextProbe;
+        var probe = now >= _nextProbe || !Array.Exists(_connected, c => c);
         if (probe) _nextProbe = now.AddSeconds(2);
         var opener = MaskOf(Opener);
         (double X, double Y)? aim = null;
@@ -122,7 +122,9 @@ internal sealed class Gamepad : IDisposable
             _aimed = aim is not null;
         }
         else _aimed = false;
-        _timer.Interval = TimeSpan.FromMilliseconds(_listener.IsOpen && anyConnected ? 16 : 50);
+        // With no gamepad there's only one to wait for: a look every two seconds, not twenty a second.
+        var every = TimeSpan.FromMilliseconds(!anyConnected ? 2000 : _listener.IsOpen ? 16 : 50);
+        if (_timer.Interval != every) _timer.Interval = every; // setting it starts the wait again
     }
 
     public void Dispose() => _timer.Stop();

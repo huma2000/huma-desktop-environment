@@ -22,6 +22,11 @@
     <ProjectReference Include="..\..\src\Huma\Huma.csproj" />
   </ItemGroup>
 
+  <!-- The administrator helper's own code (all but its entry point), tested in this process. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Huma.AdminHelper\*.cs" Exclude="..\..\src\Huma.AdminHelper\Program.cs" LinkBase="AdminHelper" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Huma.Core" />

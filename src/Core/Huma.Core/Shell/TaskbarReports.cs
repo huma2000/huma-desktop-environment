@@ -44,7 +44,7 @@ public sealed class TaskbarReports : IDisposable
     /// <summary>The messages ITaskbarList sends (WM_USER+50 to +99): all passed on to Explorer.</summary>
     private const int FirstMessage = WM_USER + 50, LastMessage = WM_USER + 99;
     private const string Property = "TaskbandHWND";
-    private const uint SMTO_ABORTIFHUNG = 0x2, MSGFLT_ALLOW = 1;
+    private const uint SMTO_ABORTIFHUNG = 0x2;
 
     private static TaskbarReports? _current;
     private HwndSource? _window;
@@ -72,14 +72,8 @@ public sealed class TaskbarReports : IDisposable
         });
         _window.AddHook(OnMessage);
         _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-        if (Elevation.IsElevated)
-        {
-            // Windows keeps messages from lower integrity out. HUMA elevated lets ordinary programs
-            // tell it, as they tell Explorer; not elevated, nothing needs letting in, and sandboxed
-            // (low-integrity) programs stay out instead of reaching Explorer through HUMA.
-            for (var msg = FirstMessage; msg <= LastMessage; msg++) ChangeWindowMessageFilterEx(_window.Handle, (uint)msg, MSGFLT_ALLOW, IntPtr.Zero);
-            if (_taskbarCreated != 0) ChangeWindowMessageFilterEx(_window.Handle, _taskbarCreated, MSGFLT_ALLOW, IntPtr.Zero);
-        }
+        // Windows keeps messages from programs with fewer rights out, and they stay out: sandboxed ones
+        // don't reach Explorer through HDE, which always runs with the user's ordinary rights.
         Take();
         if (_current is null)
         {
@@ -375,5 +369,4 @@ public sealed class TaskbarReports : IDisposable
     }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetProp(IntPtr h, string name, IntPtr value);
-    [DllImport("user32.dll")] private static extern bool ChangeWindowMessageFilterEx(IntPtr h, uint msg, uint action, IntPtr info);
 }

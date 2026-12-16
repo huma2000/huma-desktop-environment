@@ -116,7 +116,8 @@ public static class WorkAreas
 
     /// <summary>
     /// Each band in turn takes its thickness off what's left of the screen along its edge, at most
-    /// half of what's left; what's left at the end is the work area.
+    /// half of what's left; what's left at the end is the work area. Bars together never leave less
+    /// than a third of the screen each way: any program can ask for them.
     /// </summary>
     public static Dictionary<IntPtr, RECT> Layout(RECT monitor, IReadOnlyList<(IntPtr Window, int Edge, int Thickness)> bands, out RECT area)
     {
@@ -124,7 +125,8 @@ public static class WorkAreas
         area = monitor;
         foreach (var (window, edge, thickness) in bands)
         {
-            var depth = Math.Clamp(thickness, 0, edge is Top or Bottom ? area.Height / 2 : area.Width / 2);
+            var (left, whole) = edge is Top or Bottom ? (area.Height, monitor.Height) : (area.Width, monitor.Width);
+            var depth = Math.Clamp(thickness, 0, Math.Max(0, Math.Min(left / 2, left - whole / 3)));
             given[window] = edge switch
             {
                 Top => area with { Bottom = area.Top + depth },
@@ -167,6 +169,9 @@ public static class WorkAreas
 
     private static void Apply(RECT area)
     {
+        // As it is already: a bar asking for the same place again and again announces nothing to anyone.
+        var info = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
+        if (GetMonitorInfo(MonitorFromRect(ref area, MONITOR_DEFAULTTONEAREST), ref info) && Same(info.rcWork, area)) return;
         // The screen it's on is the one changed; announced, so maximized windows fit again.
         if (!SystemParametersInfo(0x002F /* SPI_SETWORKAREA */, 0, ref area, 0x2 /* SPIF_SENDCHANGE */))
             Log.Error($"Setting a screen's work area failed ({Marshal.GetLastWin32Error()})");

@@ -30,18 +30,27 @@
     <Property Id="ARPPRODUCTICON" Value="HumaIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/huma2000/huma-desktop-environment" />
 
+    <!-- Always Program Files, which only administrators can write to: in a folder others can write to,
+         any program could change HDE's files. The id isn't all capitals on purpose: that makes it
+         private, so neither the wizard nor the command line can point it somewhere else. -->
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="HUMA" />
+      <Directory Id="InstallFolder" Name="HUMA">
+        <Directory Id="AdminHelperFolder" Name="AdminHelper" />
+      </Directory>
     </StandardDirectory>
 
     <Feature Id="Main" Title="HUMA Desktop Environment" Level="1">
       <ComponentGroupRef Id="AppFiles" />
     </Feature>
 
-    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+    <ComponentGroup Id="AppFiles" Directory="InstallFolder">
       <Component Id="MainExe">
         <!-- Name is needed: without it the bind path's text ends up in the installed file name. -->
         <File Id="HumaExe" Name="Huma.exe" Source="!(bindpath.publish)Huma.exe" KeyPath="yes" />
+      </Component>
+      <!-- The administrator helper: named here because uninstalling runs it. -->
+      <Component Id="AdminHelper" Directory="AdminHelperFolder">
+        <File Id="AdminHelperExe" Name="Huma.AdminHelper.exe" Source="!(bindpath.publish)AdminHelper\Huma.AdminHelper.exe" KeyPath="yes" />
       </Component>
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
@@ -49,7 +58,7 @@
                   Name="HUMA Desktop Environment"
                   Description="HUMA Desktop Environment: gardens for your desktop icons, and more"
                   Target="[#HumaExe]"
-                  WorkingDirectory="INSTALLFOLDER" />
+                  WorkingDirectory="InstallFolder" />
         <RegistryValue Root="HKCU" Key="Software\HUMA\Installer" Name="StartMenuShortcut"
                        Type="integer" Value="1" KeyPath="yes" />
         <!-- The whole key goes on uninstall (HUMA's own uninstall step removes it too): nothing stays. -->
@@ -58,6 +67,7 @@
       <!-- Everything else the app was published with (the .NET runtime, libraries, translations). -->
       <Files Include="!(bindpath.publish)**">
         <Exclude Files="!(bindpath.publish)Huma.exe" />
+        <Exclude Files="!(bindpath.publish)AdminHelper\Huma.AdminHelper.exe" />
       </Files>
     </ComponentGroup>
 
@@ -67,8 +77,8 @@
         - upgrade or repair: just close it (it's started again from the finish page or at sign-in)
         - uninstall: close it and remove its "start with Windows" entry
     -->
-    <CustomAction Id="CloseHuma" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
-                  ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --exit" />
+    <CustomAction Id="CloseHuma" Directory="InstallFolder" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --exit" />
     <!--
       Upgrading from Jardines 0.19 or older: that version's program is Jardines.exe, in its own
       folder; where it is comes from what it wrote when it last started.
@@ -78,16 +88,17 @@
     </Property>
     <CustomAction Id="CloseOldJardines" Property="OLDJARDINESEXE" ExeCommand="--exit"
                   Execute="immediate" Return="ignore" />
-    <CustomAction Id="UninstallHuma" Directory="INSTALLFOLDER" Execute="immediate" Return="ignore"
-                  ExeCommand="&quot;[INSTALLFOLDER]Huma.exe&quot; --uninstall" />
+    <CustomAction Id="UninstallHuma" Directory="InstallFolder" Execute="immediate" Return="ignore"
+                  ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --uninstall" />
     <!--
       Uninstall: the certificates HDE made to sign its Command Palette extension on this PC go from
       the machine's Trusted People (their keys were thrown away when they were made, so they could
       never sign anything else). Deferred and not impersonated: changing the machine's store needs
-      the installer's rights.
+      the installer's rights. HDE's administrator helper does it (native code), not PowerShell,
+      which loads libraries that environment variables name.
     -->
-    <CustomAction Id="RemoveExtensionCertificates" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="ignore"
-                  ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object FriendlyName -eq 'HUMA Desktop Environment - Command Palette extension' | Remove-Item&quot;" />
+    <CustomAction Id="RemoveExtensionCertificates" FileRef="AdminHelperExe" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="forget" />
     <InstallExecuteSequence>
       <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
@@ -98,9 +109,9 @@
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
-    <!-- Wizard: welcome, license (BSD 3-Clause), folder (Program Files by default), install, finish. -->
+    <!-- Wizard: license (BSD 3-Clause) and install, finish. No folder to choose (see InstallFolder). -->
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
-    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <ui:WixUI Id="WixUI_Minimal" />
 
     <!-- "Launch HUMA" on the finish page (ticked), started as the user, not elevated. -->
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch HUMA Desktop Environment" />

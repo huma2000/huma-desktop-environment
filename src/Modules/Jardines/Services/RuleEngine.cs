@@ -88,20 +88,24 @@ public static class RuleEngine
     /// <summary>"invoice*;*report*" — any of the patterns, against the whole name, ignoring case.</summary>
     public static bool MatchesWildcards(string patterns, string name)
     {
-        foreach (var p in patterns.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var regex = "^" + System.Text.RegularExpressions.Regex.Escape(p).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
-            try
-            {
-                if (System.Text.RegularExpressions.Regex.IsMatch(name, regex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout))
-                    return true;
-            }
-            catch (RegexMatchTimeoutException)
-            {
-                // "*a*a*a*…" against a long name: treat as no match.
-            }
-        }
+        foreach (var range in patterns.AsSpan().SplitAny(";,"))
+            if (patterns.AsSpan(range).Trim() is { Length: > 0 } pattern && Fits(pattern, name)) return true;
         return false;
+    }
+
+    /// <summary>* is anything, ? any one character. Goes back only to the last *, so no pattern takes long.</summary>
+    private static bool Fits(ReadOnlySpan<char> pattern, ReadOnlySpan<char> name)
+    {
+        int p = 0, n = 0, star = -1, from = 0;
+        while (n < name.Length)
+        {
+            if (p < pattern.Length && pattern[p] == '*') (star, from) = (p++, n);
+            else if (p < pattern.Length && (pattern[p] == '?' || char.ToUpperInvariant(pattern[p]) == char.ToUpperInvariant(name[n]))) { p++; n++; }
+            else if (star >= 0) (p, n) = (star + 1, ++from);
+            else return false;
+        }
+        while (p < pattern.Length && pattern[p] == '*') p++;
+        return p == pattern.Length;
     }
 
     public static bool MatchesRegex(string pattern, string name)

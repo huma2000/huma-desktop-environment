@@ -1,3 +1,5 @@
+using Huma.AdminHelper;
+
 namespace Huma.Tests;
 
 /// <summary>v0.33: what HDE's helper for windows run as administrator agrees to do (nothing is done here: a dry run).</summary>
@@ -7,7 +9,7 @@ public class AdminWindowsTests
     {
         off ??= new HashSet<IntPtr>();
         string? what = null;
-        var done = AdminWindows.Do(line, off, _ => admin, w => what = w);
+        var done = WindowJob.Do(line, off, _ => admin, w => what = w);
         return (done, what, off);
     }
 
@@ -22,6 +24,7 @@ public class AdminWindowsTests
 
     [Theory]
     [InlineData("P 1234 -1 0 0 10 10 0")] // on top of everything
+    [InlineData("P 1234 4294967295 0 0 10 10 0")] // the same, written as Windows also takes it
     [InlineData("S 1234 0")]              // hidden
     [InlineData("S 1234 5")]              // shown and activated
     [InlineData("K 1234 1")]              // something it doesn't know
@@ -55,7 +58,7 @@ public class AdminWindowsTests
         var name = "HUMA-admin-test-" + Guid.NewGuid().ToString("N");
         using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1);
         var pid = rightPid ? Environment.ProcessId : Environment.ProcessId + 1;
-        var helper = Task.Run(() => AdminWindows.RunHelper(new[] { AdminWindows.HelperArgument, name, pid.ToString() }));
+        var helper = Task.Run(() => Jobs.Run([AdminProtocol.Windows, name, pid.ToString()], _ => true));
         server.WaitForConnection();
         if (rightPid)
         {
@@ -72,8 +75,31 @@ public class AdminWindowsTests
     [Fact]
     public void The_helper_needs_its_pipe_and_HDE()
     {
-        Assert.Equal(1, AdminWindows.RunHelper(new[] { AdminWindows.HelperArgument }));
-        Assert.Equal(1, AdminWindows.RunHelper(new[] { AdminWindows.HelperArgument, "other-pipe", "123" }));
+        Assert.Equal(1, Jobs.Run([]));
+        Assert.Equal(1, Jobs.Run([AdminProtocol.Windows]));
+        Assert.Equal(1, Jobs.Run([AdminProtocol.Windows, "other-pipe", "123"]));
+        Assert.Equal(1, Jobs.Run([AdminProtocol.Trust, AdminProtocol.PipePrefix + @"..\x", "123"]));
+        Assert.Equal(1, Jobs.Run(["anything", AdminProtocol.PipePrefix + "x", "123"]));
         Assert.False(AdminWindows.Running);
+    }
+
+    /// <summary>The right process number isn't enough: it must be the Huma.exe next to the helper (here: a test program).</summary>
+    [Fact]
+    public void The_helper_obeys_no_other_program()
+    {
+        var name = AdminProtocol.PipePrefix + "test-" + Guid.NewGuid().ToString("N");
+        using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1);
+        var helper = Task.Run(() => Jobs.Run([AdminProtocol.Windows, name, Environment.ProcessId.ToString()]));
+        server.WaitForConnection();
+        Assert.True(helper.Wait(TimeSpan.FromSeconds(10)));
+        Assert.Equal(AdminProtocol.NotHde, helper.Result);
+    }
+
+    [Fact]
+    public void A_line_without_end_isnt_kept_reading()
+    {
+        Assert.Equal("S 1 3", Jobs.ReadLine(new MemoryStream("S 1 3\nX"u8.ToArray())));
+        Assert.Null(Jobs.ReadLine(new MemoryStream("S 1 3"u8.ToArray()))); // HDE gone halfway: not a command
+        Assert.Null(Jobs.ReadLine(new MemoryStream(new byte[100_000])));
     }
 }

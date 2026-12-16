@@ -26,6 +26,10 @@
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
     <!-- DPI awareness is declared in app.manifest on purpose: WPF reads it from there. -->
 
+    <!-- No code of others' loaded into HDE because a variable (DOTNET_STARTUP_HOOKS) says so: its helper
+         runs as administrator with the user's variables. Debug keeps it, for Visual Studio. -->
+    <StartupHookSupport Condition="'$(Configuration)' == 'Release'">false</StartupHookSupport>
+
     <!-- Memory: HUMA sits idle most of the time, so favour a small footprint. -->
     <!-- No background GC thread (pauses are tiny with heaps this small). -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
@@ -95,6 +99,24 @@
       <PaletteBridgeFiles Include="$(PaletteBridgeOutput)**" Exclude="$(PaletteBridgeOutput)**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(PaletteBridgeFiles)" DestinationFiles="@(PaletteBridgeFiles->'$(OutDir)PaletteBridge\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
+  </Target>
+
+  <!--
+    The administrator helper (src/Huma.AdminHelper), the only part that ever runs as administrator.
+    Next to Huma.exe, in AdminHelper\. The installer's build publishes it there itself, as native code.
+  -->
+  <Target Name="BuildAdminHelper" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true'">
+    <MSBuild Projects="..\Huma.AdminHelper\Huma.AdminHelper.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="AdminHelperProgram" />
+    </MSBuild>
+    <PropertyGroup>
+      <AdminHelperOutput>@(AdminHelperProgram->'%(RootDir)%(Directory)')</AdminHelperOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <AdminHelperFiles Include="$(AdminHelperOutput)*" Exclude="$(AdminHelperOutput)*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AdminHelperFiles)" DestinationFolder="$(OutDir)AdminHelper"
           SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" Retries="0" />
   </Target>
 

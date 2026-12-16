@@ -17,17 +17,24 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
-permissions:
-  contents: write   # the draft release
-  actions: read     # SignPath reads the uploaded artifact
+# Nothing by default; each job says what it needs. Actions are named by commit, not by tag: a tag
+# can be moved to other code. The comment is the version that commit is.
+permissions: {}
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read     # SignPath reads the uploaded artifact
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: '10.0.x'
 
@@ -51,7 +58,7 @@ jobs:
 
       - name: Keep the unsigned installer
         id: unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: HUMA-${{ steps.version.outputs.version }}-x64-unsigned
           path: artifacts/HUMA-${{ steps.version.outputs.version }}-x64.msi
@@ -59,7 +66,7 @@ jobs:
 
       - name: Sign with SignPath
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -80,11 +87,33 @@ jobs:
           if ($signature.Status -ne 'Valid') { throw "The installer's signature isn't valid: $($signature.Status)" }
           Write-Host "Signed by $($signature.SignerCertificate.Subject)"
 
-      - name: Draft release
+      - name: Hand the installer to the release
         if: ${{ github.ref_type == 'tag' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-installer
+          path: artifacts/HUMA-${{ steps.version.outputs.version }}-x64.msi
+          if-no-files-found: error
+
+  # The only job that can write to the repository; it runs none of the code that's built, nor any package's.
+  release:
+    if: ${{ github.ref_type == 'tag' }}
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write   # the draft release
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-installer
+          path: artifacts
+
+      - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
         shell: pwsh
         run: |
-          gh release create $env:GITHUB_REF_NAME "artifacts/HUMA-${{ steps.version.outputs.version }}-x64.msi" `
-            --draft --verify-tag --title "HUMA Desktop Environment ${{ steps.version.outputs.version }}" --generate-notes
+          gh release create $env:GITHUB_REF_NAME "artifacts/HUMA-$env:VERSION-x64.msi" `
+            --draft --verify-tag --title "HUMA Desktop Environment $env:VERSION" --generate-notes

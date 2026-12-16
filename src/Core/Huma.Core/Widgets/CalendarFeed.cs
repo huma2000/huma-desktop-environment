@@ -32,7 +32,8 @@ internal static class CalendarFeed
 {
     private static readonly HttpClient Http = MakeClient();
     private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(30), Retry = TimeSpan.FromMinutes(5);
-    private const int MostBytes = 8 * 1024 * 1024;
+    private const int MostBytes = 8 * 1024 * 1024, MostText = 500, MostFound = 50_000, MostInStep = 64, MostInterval = 10_000;
+    private static readonly TimeSpan MostTime = TimeSpan.FromSeconds(2);
 
     private sealed class Slot
     {
@@ -61,6 +62,10 @@ internal static class CalendarFeed
         if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http") return true;
         return Path.IsPathFullyQualified(address) && File.Exists(address);
     }
+
+    /// <summary>Whether it's read over plain http from another computer: anyone on the way sees the address, and can change what comes.</summary>
+    internal static bool Plain(string text) =>
+        Uri.TryCreate(Address(text), UriKind.Absolute, out var uri) && uri.Scheme == "http" && !uri.IsLoopback;
 
     /// <summary>The events last read from <paramref name="url"/>, reading them again when half an hour old.</summary>
     public static (List<CalendarEvent>? Events, bool Failed) Look(string url, Action read)
@@ -146,7 +151,7 @@ internal static class CalendarFeed
                 {
                     if (!cancelled && e.Start != default)
                     {
-                        if (e.End <= e.Start) e.End = e.AllDay ? e.Start.AddDays(1) : e.Start;
+                        if (e.End <= e.Start) e.End = e.AllDay ? Plus(e.Start, TimeSpan.FromDays(1)) : e.Start;
                         events.Add(e);
                     }
                     e = null;
@@ -157,8 +162,8 @@ internal static class CalendarFeed
             switch (name)
             {
                 case "UID": e.Uid = value; break;
-                case "SUMMARY": e.Title = Unescape(value); break;
-                case "LOCATION": e.Location = Unescape(value) is { Length: > 0 } where ? where : null; break;
+                case "SUMMARY": e.Title = Short(Unescape(value)); break;
+                case "LOCATION": e.Location = Short(Unescape(value)) is { Length: > 0 } where ? where : null; break;
                 case "STATUS": cancelled = value.Equals("CANCELLED", StringComparison.OrdinalIgnoreCase); break;
                 case "RRULE": e.Rule = value; break;
                 case "DTSTART":
@@ -172,7 +177,7 @@ internal static class CalendarFeed
                     if (When(value, parameters) is { } end) e.End = end.Time;
                     break;
                 case "DURATION":
-                    if (Duration(value) is { } length && e.Start != default) e.End = e.Start + length;
+                    if (Duration(value) is { } length && e.Start != default) e.End = Plus(e.Start, length);
                     break;
                 case "EXDATE":
                     foreach (var one in value.Split(','))
@@ -218,6 +223,13 @@ internal static class CalendarFeed
 
     private static string Unescape(string value) =>
         value.Replace("\\n", "\n").Replace("\\N", "\n").Replace("\\,", ",").Replace("\\;", ";").Replace("\\\\", "\\").Trim();
+
+    /// <summary>No more of a title or a place than anyone reads (a calendar is someone else's file).</summary>
+    private static string Short(string text) => text.Length <= MostText ? text : text[..MostText] + "…";
+
+    /// <summary>A time later (or earlier), kept within the dates there are.</summary>
+    private static DateTime Plus(DateTime time, TimeSpan length) =>
+        length > DateTime.MaxValue - time ? DateTime.MaxValue : length < DateTime.MinValue - time ? DateTime.MinValue : time + length;
 
     /// <summary>
     /// A date or time in local time: "20261209" (a date), "20261209T140000Z" (UTC),
@@ -271,26 +283,32 @@ internal static class CalendarFeed
     /// <summary>"PT1H30M", "P1D", "P1W": an event's length.</summary>
     internal static TimeSpan? Duration(string value)
     {
+        try { return ReadDuration(value); }
+        catch (OverflowException) { return null; } // longer than time goes
+    }
+
+    private static TimeSpan? ReadDuration(string value)
+    {
         value = value.Trim();
         var negative = value.StartsWith('-');
         value = value.TrimStart('+', '-');
         if (!value.StartsWith('P')) return null;
         var total = TimeSpan.Zero;
-        var number = 0;
+        var number = 0L;
         var inTime = false;
         foreach (var c in value[1..])
         {
-            if (char.IsAsciiDigit(c)) number = number * 10 + (c - '0');
+            if (char.IsAsciiDigit(c)) number = checked(number * 10 + (c - '0'));
             else
             {
                 switch (c)
                 {
                     case 'T': inTime = true; break;
-                    case 'W': total += TimeSpan.FromDays(7 * number); break;
-                    case 'D': total += TimeSpan.FromDays(number); break;
-                    case 'H' when inTime: total += TimeSpan.FromHours(number); break;
-                    case 'M' when inTime: total += TimeSpan.FromMinutes(number); break;
-                    case 'S' when inTime: total += TimeSpan.FromSeconds(number); break;
+                    case 'W': total += TimeSpan.FromDays(7.0 * number); break;
+                    case 'D': total += TimeSpan.FromDays((double)number); break;
+                    case 'H' when inTime: total += TimeSpan.FromHours((double)number); break;
+                    case 'M' when inTime: total += TimeSpan.FromMinutes((double)number); break;
+                    case 'S' when inTime: total += TimeSpan.FromSeconds((double)number); break;
                     default: return null;
                 }
                 number = 0;
@@ -301,20 +319,29 @@ internal static class CalendarFeed
 
     // ------------------------------------------------------------ when events happen
 
-    /// <summary>Every occurrence that's on between <paramref name="from"/> and <paramref name="to"/> (local), soonest first.</summary>
+    /// <summary>
+    /// Every occurrence that's on between <paramref name="from"/> and <paramref name="to"/> (local), soonest
+    /// first. A calendar made to take forever gets a couple of seconds, and shows what was found by then.
+    /// </summary>
     internal static List<CalendarOccurrence> Between(IEnumerable<CalendarEvent> events, DateTime from, DateTime to)
     {
         var list = events as IReadOnlyCollection<CalendarEvent> ?? events.ToList();
         // Occurrences moved or changed elsewhere in the file: their own event shows them, not the rule.
         var replaced = list.Where(e => e.ReplacesStart is not null).Select(e => (e.Uid, e.ReplacesStart!.Value)).ToHashSet();
         var found = new List<CalendarOccurrence>();
+        var taken = System.Diagnostics.Stopwatch.StartNew();
         foreach (var e in list)
         {
+            if (taken.Elapsed > MostTime || found.Count >= MostFound)
+            {
+                Log.Error("The calendar has too much to work out; some of its events aren't shown");
+                break;
+            }
             var length = e.End - e.Start;
-            foreach (var start in Starts(e, to))
+            foreach (var start in Starts(e, Plus(from, -length), to))
             {
                 if (e.ReplacesStart is null && (e.Except.Contains(start) || replaced.Contains((e.Uid, start)))) continue;
-                var end = start + length;
+                var end = Plus(start, length);
                 if (end <= from || start >= to) continue;
                 found.Add(new CalendarOccurrence(start, end, e.AllDay, e.Title.Length > 0 ? e.Title : "—", e.Location));
             }
@@ -324,8 +351,11 @@ internal static class CalendarFeed
 
     private static readonly string[] DayCodes = { "SU", "MO", "TU", "WE", "TH", "FR", "SA" };
 
-    /// <summary>When <paramref name="e"/> starts, up to <paramref name="until"/>: once, or as its rule repeats it.</summary>
-    internal static IEnumerable<DateTime> Starts(CalendarEvent e, DateTime until)
+    /// <summary>
+    /// When <paramref name="e"/> starts, up to <paramref name="until"/>: once, or as its rule repeats it.
+    /// Those before <paramref name="since"/> may be left out (a rule with a count has to go through them).
+    /// </summary>
+    private static IEnumerable<DateTime> Starts(CalendarEvent e, DateTime since, DateTime until)
     {
         if (e.Rule is null || e.ReplacesStart is not null)
         {
@@ -336,66 +366,82 @@ internal static class CalendarFeed
             .Select(p => p.Split('=', 2)).Where(p => p.Length == 2)
             .GroupBy(p => p[0].ToUpperInvariant()).ToDictionary(g => g.Key, g => g.First()[1].ToUpperInvariant());
         var frequency = rule.GetValueOrDefault("FREQ");
-        var interval = int.TryParse(rule.GetValueOrDefault("INTERVAL"), out var n) && n > 0 ? n : 1;
+        var interval = int.TryParse(rule.GetValueOrDefault("INTERVAL"), out var n) && n > 0 ? Math.Min(n, MostInterval) : 1;
         int? count = int.TryParse(rule.GetValueOrDefault("COUNT"), out var c) && c > 0 ? c : null;
         // A date as the end takes in all of that day.
-        var last = rule.GetValueOrDefault("UNTIL") is { } u && When(u, "") is { } untilTime ? (untilTime.Date ? untilTime.Time.AddDays(1).AddTicks(-1) : untilTime.Time) : DateTime.MaxValue;
+        var last = rule.GetValueOrDefault("UNTIL") is { } u && When(u, "") is { } untilTime ? (untilTime.Date ? Plus(untilTime.Time, TimeSpan.FromDays(1) - TimeSpan.FromTicks(1)) : untilTime.Time) : DateTime.MaxValue;
         if (until < last) last = until;
-        var days = rule.GetValueOrDefault("BYDAY")?.Split(',') ?? Array.Empty<string>();
-        var monthDays = rule.GetValueOrDefault("BYMONTHDAY")?.Split(',').Select(d => int.TryParse(d, out var v) ? v : 0).Where(v => v != 0).ToArray() ?? Array.Empty<int>();
-        var time = e.Start.TimeOfDay;
+        var days = rule.GetValueOrDefault("BYDAY")?.Split(',').Distinct().Take(MostInStep).ToArray() ?? Array.Empty<string>();
+        var monthDays = rule.GetValueOrDefault("BYMONTHDAY")?.Split(',').Select(d => int.TryParse(d, out var v) ? v : 0).Where(v => v != 0).Distinct().Take(MostInStep).ToArray() ?? Array.Empty<int>();
+        if (frequency is not ("DAILY" or "WEEKLY" or "MONTHLY" or "YEARLY"))
+        {
+            yield return e.Start; // a rule not read: the first time only
+            yield break;
+        }
+        // Straight to the steps that matter, one early to be sure; with a count they're all gone through.
+        var first = 0;
+        if (count is null && since > e.Start)
+            first = Math.Max(0, (frequency switch
+            {
+                "DAILY" => (int)(since - e.Start).TotalDays,
+                "WEEKLY" => (int)(since - e.Start).TotalDays / 7,
+                "MONTHLY" => (since.Year - e.Start.Year) * 12 + since.Month - e.Start.Month,
+                _ => since.Year - e.Start.Year,
+            }) / interval - 1);
         var given = 0;
         // Enough steps for years of daily events, never forever.
-        for (var step = 0; step < 20000; step++)
+        for (var step = first; step < first + 20000; step++)
         {
-            IEnumerable<DateTime> inStep;
-            switch (frequency)
+            if (Step(e.Start, frequency, step * (long)interval, days, monthDays) is not { } inStep || inStep.From > last) yield break;
+            foreach (var start in inStep.Starts)
             {
-                case "DAILY":
-                    inStep = new[] { e.Start.AddDays((double)step * interval) };
-                    break;
-                case "WEEKLY":
-                    {
-                        var weekStart = e.Start.Date.AddDays(-(((int)e.Start.DayOfWeek + 6) % 7) + 7.0 * step * interval); // its Monday
-                        inStep = days.Length == 0
-                            ? new[] { e.Start.AddDays(7.0 * step * interval) }
-                            : days.Select(d => Array.IndexOf(DayCodes, d.Length >= 2 ? d[^2..] : d)).Where(i => i >= 0)
-                                .Select(i => weekStart.AddDays((i + 6) % 7) + time).OrderBy(d => d);
-                        break;
-                    }
-                case "MONTHLY":
-                    {
-                        var month = new DateTime(e.Start.Year, e.Start.Month, 1).AddMonths(step * interval);
-                        if (days.Length > 0) inStep = days.Select(d => NthWeekday(month, d)).OfType<DateTime>().Select(d => d + time).OrderBy(d => d);
-                        else
-                        {
-                            var wanted = monthDays.Length > 0 ? monthDays : new[] { e.Start.Day };
-                            inStep = wanted.Select(d => DayOfMonth(month, d)).OfType<DateTime>().Select(d => d + time).OrderBy(d => d);
-                        }
-                        break;
-                    }
-                case "YEARLY":
-                    {
-                        var year = e.Start.Year + step * interval;
-                        inStep = DateTime.DaysInMonth(year, e.Start.Month) >= e.Start.Day
-                            ? new[] { new DateTime(year, e.Start.Month, e.Start.Day) + time }
-                            : Array.Empty<DateTime>(); // the 29th of February, in other years
-                        break;
-                    }
-                default:
-                    yield return e.Start; // a rule not read: the first time only
-                    yield break;
-            }
-            var any = false;
-            foreach (var start in inStep)
-            {
-                any = true;
                 if (start < e.Start) continue;
                 if (start > last) yield break;
                 yield return start;
                 if (count is { } most && ++given >= most) yield break;
             }
-            if (!any && step > 0 && frequency is not ("MONTHLY" or "YEARLY")) yield break;
+            if (inStep.Starts.Length == 0 && frequency is ("DAILY" or "WEEKLY")) yield break; // no day it can be on
+        }
+    }
+
+    /// <summary>
+    /// The starts in the day, week, month or year <paramref name="by"/> of them after the first one's,
+    /// in order, and when that begins. Null past the last date there is.
+    /// </summary>
+    private static (DateTime From, DateTime[] Starts)? Step(DateTime start, string frequency, long by, string[] days, int[] monthDays)
+    {
+        var time = start.TimeOfDay;
+        try
+        {
+            switch (frequency)
+            {
+                case "DAILY":
+                    var day = start.AddDays(by);
+                    return (day, new[] { day });
+                case "WEEKLY":
+                    if (days.Length == 0)
+                    {
+                        var week = start.AddDays(7.0 * by);
+                        return (week, new[] { week });
+                    }
+                    var monday = start.Date.AddDays(7.0 * by - ((int)start.DayOfWeek + 6) % 7);
+                    return (monday, days.Select(d => Array.IndexOf(DayCodes, d.Length >= 2 ? d[^2..] : d)).Where(i => i >= 0)
+                        .Select(i => monday.AddDays((i + 6) % 7) + time).Distinct().Order().ToArray());
+                case "MONTHLY":
+                    var month = new DateTime(start.Year, start.Month, 1).AddMonths((int)by);
+                    var on = days.Length > 0 ? days.Select(d => NthWeekday(month, d))
+                        : (monthDays.Length > 0 ? monthDays : new[] { start.Day }).Select(d => DayOfMonth(month, d));
+                    return (month, on.OfType<DateTime>().Select(d => d + time).Distinct().Order().ToArray());
+                default:
+                    var year = new DateTime((int)(start.Year + by), start.Month, 1);
+                    return (year, DateTime.DaysInMonth(year.Year, year.Month) >= start.Day
+                        ? new[] { year.AddDays(start.Day - 1) + time }
+                        : Array.Empty<DateTime>()); // the 29th of February, in other years
+            }
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
         }
     }
 

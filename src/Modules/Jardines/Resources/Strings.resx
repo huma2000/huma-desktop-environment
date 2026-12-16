@@ -495,6 +495,7 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="ShowThumbnails" xml:space="preserve"><value>Show thumbnails of pictures, videos and documents</value></data>
   <data name="QuickLookMenu" xml:space="preserve"><value>Quick look</value></data>
   <data name="QuickLookItems" xml:space="preserve"><value>{0} items</value></data>
+  <data name="QuickLookBlocked" xml:space="preserve"><value>From the internet: no preview until you unblock it (right-click → Properties → Unblock).</value></data>
   <data name="QuickLookFontSample" xml:space="preserve"><value>The quick brown fox jumps over the lazy dog. 0123456789</value></data>
   <data name="ShortcutSearchPreview" xml:space="preserve"><value>Quick look at the selected result</value></data>
   <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Typing a letter on the desktop opens the search (instead of selecting an icon by its name)</value></data>

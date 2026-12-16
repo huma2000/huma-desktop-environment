@@ -152,14 +152,8 @@ public sealed partial class TrayService : IDisposable
             // Some programs look for the notification area inside the tray, to place themselves next to it.
             _notify = CreateWindowEx(0, NotifyClass, "", WS_CHILD, 0, 0, 0, 0, _window, IntPtr.Zero, instance, IntPtr.Zero);
             _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
-            if (Elevation.IsElevated)
-            {
-                // Windows keeps messages from lower integrity out. HUMA elevated lets ordinary
-                // programs' icons in, as Explorer does; not elevated, nothing needs letting in
-                // (higher-integrity programs get through anyway), so sandboxed ones stay out.
-                ChangeWindowMessageFilterEx(_window, _taskbarCreated, 1, IntPtr.Zero);
-                ChangeWindowMessageFilterEx(_window, WM_COPYDATA, 1, IntPtr.Zero);
-            }
+            // Windows keeps messages from programs with fewer rights out, and they stay out: HDE runs with
+            // the user's ordinary rights, so only sandboxed programs have fewer.
             _askedOf = _explorer;
             KeepInFront();
             SetTimer(_window, (IntPtr)TopTimer, 100, IntPtr.Zero);
@@ -604,7 +598,6 @@ public sealed partial class TrayService : IDisposable
     [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(uint pid);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-    [DllImport("user32.dll")] private static extern bool ChangeWindowMessageFilterEx(IntPtr h, uint msg, uint action, IntPtr info);
     [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder name, ref int size);

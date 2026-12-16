@@ -127,12 +127,13 @@
   <data name="HumaThemeFilter" xml:space="preserve"><value>HDE theme</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>That file isn't an HDE theme.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Your settings</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Save all of HDE's settings (gardens, docks, rules, theme, layout snapshots) to one file, to keep them or take them to another PC. Uninstalling HDE removes everything it kept, settings included, so save them first if you may come back.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Save all of HDE's settings (gardens, docks, rules, theme, layout snapshots) to one file, to keep them or take them to another PC. Uninstalling HDE removes everything it kept, settings included, so save them first if you may come back. The file also holds private addresses, such as your calendars', so keep it to yourself.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Save settings to a file…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Load settings from a file…</value></data>
   <data name="HumaSettingsFilter" xml:space="preserve"><value>HDE settings</value></data>
   <data name="HumaSettingsNotAFile" xml:space="preserve"><value>That file isn't an HDE settings file.</value></data>
   <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Every current setting is replaced by the file's, and HDE restarts. Go ahead?</value></data>
+  <data name="HumaLoadStarts" xml:space="preserve"><value>The file can start or connect to what's listed here: with a click, with a key, or by itself when HDE starts. Go ahead only if you trust where it comes from.</value></data>
   <data name="HumaFollowHeading" xml:space="preserve"><value>Make everything follow the theme</value></data>
   <data name="HumaFollowHint" xml:space="preserve"><value>Gardens and docks can have colors, a font and corners of their own. This puts every one of them back to the theme's.</value></data>
   <data name="HumaFollowButton" xml:space="preserve"><value>Make everything follow the theme…</value></data>
@@ -306,6 +307,8 @@ Switch it on?</value></data>
   <data name="HumaUpdateFailed" xml:space="preserve"><value>Installing failed: {0}</value></data>
   <data name="HumaUpdateNoInstaller" xml:space="preserve"><value>This release has no installer for this PC; see its page.</value></data>
   <data name="HumaUpdateBadDownload" xml:space="preserve"><value>The download doesn't match the release's file; nothing was installed.</value></data>
+  <data name="HumaUpdateUnchecked" xml:space="preserve"><value>GitHub doesn't say what this release's installer should be, so HDE can't check the download; nothing was installed. See the release's page.</value></data>
+  <data name="HumaNotAsAdmin" xml:space="preserve"><value>HDE doesn't run as administrator: everything it starts would be administrator too. Start it the ordinary way; it asks when something needs permission.</value></data>
   <data name="HumaUpdateBalloon" xml:space="preserve"><value>HDE {0} is out. Click to see what's new.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>HDE settings…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
@@ -365,6 +368,7 @@ Switch it on?</value></data>
   <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Show a calendar's events…</value></data>
   <data name="WidgetCalendarAsk" xml:space="preserve"><value>The calendar's address in iCal format (.ics), or the path of an .ics file. In Google Calendar it's the secret address in the calendar's settings; in Outlook, publish the calendar and copy its ICS link. HDE reads it every half hour and sends it nowhere.</value></data>
   <data name="WidgetCalendarBad" xml:space="preserve"><value>That isn't a web address (https or webcal) or an .ics file that's there.</value></data>
+  <data name="WidgetCalendarPlain" xml:space="preserve"><value>This address starts with http, not https: anyone on the network along the way can read it, see your events and change them. Use the https address if there is one. Go ahead anyway?</value></data>
   <data name="WidgetCalendarForget" xml:space="preserve"><value>Stop showing the events</value></data>
   <data name="WidgetCalendarNone" xml:space="preserve"><value>Nothing in the next two weeks.</value></data>
   <data name="WidgetCalendarNoFeed" xml:space="preserve"><value>Events from a calendar you publish (Google, Outlook, iCloud…) show here.</value></data>

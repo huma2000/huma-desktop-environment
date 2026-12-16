@@ -127,12 +127,13 @@
   <data name="HumaThemeFilter" xml:space="preserve"><value>Tema de HDE</value></data>
   <data name="HumaThemeImportFailed" xml:space="preserve"><value>Ese archivo no es un tema de HDE.</value></data>
   <data name="HumaSettingsFileHeading" xml:space="preserve"><value>Tu configuración</value></data>
-  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HDE (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HDE elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas.</value></data>
+  <data name="HumaSettingsFileHint" xml:space="preserve"><value>Guarda toda la configuración de HDE (jardines, docks, reglas, tema, instantáneas de la disposición) en un archivo, para conservarla o llevarla a otro PC. Desinstalar HDE elimina todo lo que guardaba, también la configuración, así que guárdala antes si quizá vuelvas. El archivo también contiene direcciones privadas, como las de tus calendarios, así que no lo compartas.</value></data>
   <data name="HumaSettingsSave" xml:space="preserve"><value>Guardar la configuración en un archivo…</value></data>
   <data name="HumaSettingsLoad" xml:space="preserve"><value>Cargar la configuración de un archivo…</value></data>
   <data name="HumaSettingsFilter" xml:space="preserve"><value>Configuración de HDE</value></data>
   <data name="HumaSettingsNotAFile" xml:space="preserve"><value>Ese archivo no es de configuración de HDE.</value></data>
   <data name="HumaSettingsLoadConfirm" xml:space="preserve"><value>Toda la configuración actual se sustituye por la del archivo y HDE se reinicia. ¿Continuar?</value></data>
+  <data name="HumaLoadStarts" xml:space="preserve"><value>El archivo puede iniciar lo que aparece en esta lista o conectarse a ello: con un clic, con una tecla o por sí solo cuando HDE se inicia. Continúa solo si confías en su procedencia.</value></data>
   <data name="HumaFollowHeading" xml:space="preserve"><value>Que todo siga el tema</value></data>
   <data name="HumaFollowHint" xml:space="preserve"><value>Los jardines y docks pueden tener colores, fuente y esquinas propios. Esto los devuelve todos a los del tema.</value></data>
   <data name="HumaFollowButton" xml:space="preserve"><value>Que todo siga el tema…</value></data>
@@ -306,6 +307,8 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaUpdateFailed" xml:space="preserve"><value>No se pudo instalar: {0}</value></data>
   <data name="HumaUpdateNoInstaller" xml:space="preserve"><value>Esta versión no tiene instalador para este PC; mira su página.</value></data>
   <data name="HumaUpdateBadDownload" xml:space="preserve"><value>La descarga no coincide con el archivo de la versión; no se instaló nada.</value></data>
+  <data name="HumaUpdateUnchecked" xml:space="preserve"><value>GitHub no indica cómo debe ser el instalador de esta versión, así que HDE no puede comprobar la descarga; no se instaló nada. Mira la página de la versión.</value></data>
+  <data name="HumaNotAsAdmin" xml:space="preserve"><value>HDE no se ejecuta como administrador: todo lo que iniciara también lo sería. Iníciala de la forma normal; pide permiso cuando algo lo necesita.</value></data>
   <data name="HumaUpdateBalloon" xml:space="preserve"><value>Salió HDE {0}. Haz clic para ver las novedades.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HDE…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
@@ -365,6 +368,7 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Mostrar los eventos de un calendario…</value></data>
   <data name="WidgetCalendarAsk" xml:space="preserve"><value>La dirección del calendario en formato iCal (.ics), o la ruta de un archivo .ics. En Google Calendar es la dirección secreta de la configuración del calendario; en Outlook, publica el calendario y copia su vínculo ICS. HDE la lee cada media hora y no la envía a ningún sitio.</value></data>
   <data name="WidgetCalendarBad" xml:space="preserve"><value>Eso no es una dirección web (https o webcal) ni un archivo .ics que exista.</value></data>
+  <data name="WidgetCalendarPlain" xml:space="preserve"><value>Esta dirección empieza por http, no por https: cualquiera en la red por el camino puede leerla, ver tus eventos y cambiarlos. Usa la dirección https si existe. ¿Continuar de todos modos?</value></data>
   <data name="WidgetCalendarForget" xml:space="preserve"><value>Dejar de mostrar los eventos</value></data>
   <data name="WidgetCalendarNone" xml:space="preserve"><value>Nada en las próximas dos semanas.</value></data>
   <data name="WidgetCalendarNoFeed" xml:space="preserve"><value>Aquí se muestran los eventos de un calendario que publiques (Google, Outlook, iCloud…).</value></data>

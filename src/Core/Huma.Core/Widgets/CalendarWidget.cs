@@ -17,6 +17,7 @@ internal sealed class CalendarWidget : Widget
     private List<CalendarEvent>? _events;
     private List<CalendarOccurrence> _coming = new();
     private DateTime _comingAt;
+    private bool _working;
     private string? _shown;
     private ContentControl? _body;
 
@@ -48,12 +49,8 @@ internal sealed class CalendarWidget : Widget
         {
             (var events, failed) = CalendarFeed.Look(feed, Update);
             // Worked out again when the calendar's read, or once a minute (what's on now moves on).
-            if (!ReferenceEquals(events, _events) || now - _comingAt > TimeSpan.FromMinutes(1) || now.Date != _comingAt.Date)
-            {
-                _events = events;
-                _comingAt = now;
-                _coming = events is null ? new() : CalendarFeed.Between(events, now, now.Date.AddDays(Days));
-            }
+            if (events is not null && !_working && (!ReferenceEquals(events, _events) || now - _comingAt > TimeSpan.FromMinutes(1) || now.Date != _comingAt.Date))
+                WorkOut(events, now);
         }
         var look = $"{now:yyyyMMdd}|{failed}|{_events is null}|{string.Join("|", _coming.Take(MostListed).Select(o => o.Start.Ticks + o.Title))}";
         if (look == _shown) return;
@@ -76,6 +73,26 @@ internal sealed class CalendarWidget : Widget
             }
         }
         if (_body is { IsLoaded: true }) _body.Content = Body();
+    }
+
+    /// <summary>What's coming, worked out aside: a calendar can hold a great deal, and the desktop doesn't wait for it.</summary>
+    private async void WorkOut(List<CalendarEvent> events, DateTime now)
+    {
+        _working = true;
+        try
+        {
+            _coming = await Task.Run(() => CalendarFeed.Between(events, now, now.Date.AddDays(Days)));
+        }
+        catch (Exception ex)
+        {
+            _coming = new();
+            Log.Error("What's coming in the calendar couldn't be worked out", ex);
+        }
+        _events = events;
+        _comingAt = now;
+        _working = false;
+        try { Update(); }
+        catch (Exception ex) { Log.Error("A calendar widget failed updating", ex); }
     }
 
     private TextBlock Small(string text, double opacity)
@@ -122,7 +139,12 @@ internal sealed class CalendarWidget : Widget
             if (InputDialog.Prompt(KindName(WidgetKind.Calendar), message, text) is not { } given) return;
             text = given.Trim().Trim('"');
             if (text.Length == 0) return;
-            if (CalendarFeed.Readable(text)) break;
+            if (CalendarFeed.Readable(text))
+            {
+                if (!CalendarFeed.Plain(text) || ConfirmDialog.Ask(KindName(WidgetKind.Calendar), Loc.Get("WidgetCalendarPlain"))) break;
+                message = Loc.Get("WidgetCalendarAsk");
+                continue;
+            }
             message = Loc.Get("WidgetCalendarBad") + "\n\n" + Loc.Get("WidgetCalendarAsk");
         }
         Settings.CalendarUrl = text;
@@ -149,10 +171,10 @@ internal sealed class CalendarWidget : Widget
             panel.Children.Add(Link(Loc.Get("WidgetCalendarSubscribe"), Subscribe));
             return panel;
         }
-        var (events, failed) = CalendarFeed.Look(Feed, Update);
-        if (events is null || _coming.Count == 0)
+        var (_, failed) = CalendarFeed.Look(Feed, Update);
+        if (_events is null || _coming.Count == 0)
         {
-            var wait = Line(Loc.Get(events is null ? (failed ? "WidgetCalendarFailed" : "WidgetCalendarLoading") : "WidgetCalendarNone"), 0.8);
+            var wait = Line(Loc.Get(_events is null ? (failed ? "WidgetCalendarFailed" : "WidgetCalendarLoading") : "WidgetCalendarNone"), 0.8);
             wait.TextWrapping = TextWrapping.Wrap;
             wait.Margin = new Thickness(0, 6, 0, 0);
             panel.Children.Add(wait);

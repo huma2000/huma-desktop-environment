@@ -192,7 +192,17 @@ public sealed class QuickLookWindow : Window
         else if (MediaTypes.Contains(ext)) ShowMedia(path, iconIndex, version);
         else if (TextTypes.Contains(ext)) ShowText(path, iconIndex, version);
         else if (FontTypes.Contains(ext) && ShowFont(path)) { /* shown */ }
-        else if (PreviewHandlerHost.HasHandler(path)) ShowWithHandler(path, iconIndex, version);
+        else if (PreviewHandlerHost.HasHandler(path))
+        {
+            // Another program's code reads the file just by looking at it: not one that came from the
+            // internet, until the user opens or unblocks it (File Explorer's preview pane does the same).
+            if (Downloaded.Is(path))
+            {
+                _details.Text = Loc.Get("QuickLookBlocked") + Environment.NewLine + _details.Text;
+                ShowText(path, iconIndex, version, onlyIfText: true);
+            }
+            else ShowWithHandler(path, iconIndex, version);
+        }
         else ShowText(path, iconIndex, version, onlyIfText: true);
     }
 
