@@ -69,7 +69,7 @@ public sealed class LanguageSwitcher : Window
     }
 
     /// <summary>Names for the layouts: the language's own name, with a number when the same language has more than one.</summary>
-    public static List<(IntPtr Layout, string Name)> Name(IReadOnlyList<IntPtr> layouts)
+    public static new List<(IntPtr Layout, string Name)> Name(IReadOnlyList<IntPtr> layouts)
     {
         var names = layouts.Select(l => LanguageName((int)(l.ToInt64() & 0xFFFF))).ToList();
         var result = new List<(IntPtr, string)>();

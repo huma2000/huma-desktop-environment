@@ -443,7 +443,7 @@ public static class TaskSwitcher
             foreach (var (button, index) in _desktops) button.Background = index == target && index != _currentDesktop ? hover : Brushes.Transparent;
         }
 
-        private void Drop(Point at)
+        private new void Drop(Point at)
         {
             if (_press is not { } press) return;
             var dragging = _dragging;

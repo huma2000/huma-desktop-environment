@@ -186,7 +186,10 @@ public sealed class SearchServer : IDisposable
         {
             if (DateTime.UtcNow - _portalsListedAt < PortalListingAge) return _portalEntries;
             var portals = _ui.Invoke(_manager.SearchPortals);
-            _portalEntries = portals.SelectMany(p => GardenManager.ListPortal(p.Garden, p.Folder, p.Where)).ToList();
+            _portalEntries = portals
+                .SelectMany(p => GardenManager.ListPortal(p.Garden, p.Folder, p.Where))
+                .DistinctBy(e => e.Path, StringComparer.OrdinalIgnoreCase)
+                .ToList();
             _portalsListedAt = DateTime.UtcNow;
             return _portalEntries;
         }

@@ -55,9 +55,11 @@ internal sealed class RunningApps
         var inGroup = new Dictionary<IntPtr, WindowGroupView>();
         foreach (var w in windows)
             if (WindowGroupInfo.Of(w.Handle) is { } view) inGroup[w.Handle] = view;
-        string KeyOf(TrackedWindow w) => inGroup.TryGetValue(w.Handle, out var view) ? WindowGroupInfo.KeyPrefix + view.Key : w.Group;
+        var keys = new Dictionary<IntPtr, string>(); // each window's group, worked out once (a window listed twice just keeps its key)
+        foreach (var w in windows) keys[w.Handle] = inGroup.TryGetValue(w.Handle, out var view) ? WindowGroupInfo.KeyPrefix + view.Key : w.Group;
+        string KeyOf(TrackedWindow w) => keys[w.Handle];
 
-        var groups = windows.Select(KeyOf).ToHashSet();
+        var groups = keys.Values.ToHashSet(StringComparer.Ordinal);
         _order.RemoveAll(g => !groups.Contains(g));
         foreach (var w in windows.OrderBy(w => _opened[w.Handle]))
             if (!_order.Contains(KeyOf(w))) _order.Add(KeyOf(w));

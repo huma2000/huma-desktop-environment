@@ -285,6 +285,23 @@ internal sealed class StartWindow : Window
     /// <summary>Windows' settings by task, read the first time a search needs them (while this window lives).</summary>
     private IReadOnlyList<(string Name, byte[] Item)>? _settings;
     private Task? _settingsLoading;
+
+    private async Task LoadSettingsAsync()
+    {
+        try
+        {
+            _settings = await InstalledApps.ReadFolderAsync(InstalledApps.AllSettings);
+            if (_search.Text.Trim().Length > 0) Fill();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Loading Start settings failed", ex);
+        }
+        finally
+        {
+            _settingsLoading = null;
+        }
+    }
     private CancellationTokenSource? _fileSearch;
     private readonly System.Windows.Threading.DispatcherTimer _fileDelay = new() { Interval = TimeSpan.FromMilliseconds(220) };
 
@@ -311,11 +328,7 @@ internal sealed class StartWindow : Window
 
         if (_settings is null)
         {
-            _settingsLoading ??= InstalledApps.ReadFolderAsync(InstalledApps.AllSettings).ContinueWith(t =>
-            {
-                _settings = t.Result;
-                if (_search.Text.Trim().Length > 0) Fill();
-            }, TaskScheduler.FromCurrentSynchronizationContext());
+            _settingsLoading ??= LoadSettingsAsync();
         }
         var settings = _settings is null ? new List<(string Name, byte[] Item)>() : StartList.Find(_settings, s => s.Name, query).Take(6).ToList();
         if (settings.Count > 0)

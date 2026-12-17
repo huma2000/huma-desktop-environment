@@ -27,6 +27,7 @@ public static class Thumbnails
     private static readonly object Lock = new();
     private static readonly Dictionary<(string Path, int Pixels, long Modified), LinkedListNode<((string, int, long) Key, BitmapSource? Image)>> Cache = new();
     private static readonly LinkedList<((string, int, long) Key, BitmapSource? Image)> RecentlyUsed = new();
+    private static readonly Dictionary<(string Path, int Pixels, long Modified), TaskCompletionSource<BitmapSource?>> InFlight = new();
     private static readonly Queue<(string Path, int Pixels, long Modified, TaskCompletionSource<BitmapSource?> Done)> Jobs = new();
     private static readonly SemaphoreSlim Pending = new(0);
     private static Thread? _worker;
@@ -45,7 +46,6 @@ public static class Thumbnails
         catch (Exception) { return Task.FromResult<BitmapSource?>(null); }
 
         var key = (path.ToLowerInvariant(), pixels, modified);
-        var done = new TaskCompletionSource<BitmapSource?>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (Lock)
         {
             if (Cache.TryGetValue(key, out var node))
@@ -54,11 +54,15 @@ public static class Thumbnails
                 RecentlyUsed.AddFirst(node);
                 return Task.FromResult(node.Value.Image);
             }
+            if (InFlight.TryGetValue(key, out var existing)) return existing.Task;
+
+            var done = new TaskCompletionSource<BitmapSource?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            InFlight[key] = done;
             Jobs.Enqueue((path, pixels, modified, done));
             EnsureWorker();
+            Pending.Release();
+            return done.Task;
         }
-        Pending.Release();
-        return done.Task;
     }
 
     private static void EnsureWorker()
@@ -98,6 +102,7 @@ public static class Thumbnails
                         Cache.Remove(last.Value.Key);
                     }
                 }
+                InFlight.Remove(key);
             }
             job.Done.TrySetResult(image);
         }

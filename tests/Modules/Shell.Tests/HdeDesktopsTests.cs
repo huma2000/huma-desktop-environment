@@ -10,7 +10,7 @@ public class HdeDesktopsTests
     [Fact]
     public void The_record_of_hidden_windows_reads_back()
     {
-        Assert.Equal(new[] { (IntPtr)123, (IntPtr)4567890123 }, HdeDesktops.Parse("123, 4567890123"));
+        Assert.Equal(new[] { new IntPtr(123), new IntPtr(4567890123L) }, HdeDesktops.Parse("123, 4567890123"));
     }
 
     [Theory]
