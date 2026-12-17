@@ -17,11 +17,22 @@
   <data name="DockScreen" xml:space="preserve"><value>Screen</value></data>
   <data name="DockScreenPrimary" xml:space="preserve"><value>Main screen</value></data>
   <data name="DockScreenN" xml:space="preserve"><value>Screen {0}</value></data>
-  <data name="DockEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="DockEdge" xml:space="preserve"><value>Place</value></data>
   <data name="DockEdgeBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="DockEdgeTop" xml:space="preserve"><value>Top</value></data>
   <data name="DockEdgeLeft" xml:space="preserve"><value>Left</value></data>
   <data name="DockEdgeRight" xml:space="preserve"><value>Right</value></data>
+  <data name="DockFloatAcross" xml:space="preserve"><value>Floating, in a row</value></data>
+  <data name="DockFloatUpright" xml:space="preserve"><value>Floating, in a column</value></data>
+  <data name="DockAlignDragged" xml:space="preserve"><value>Where it was dragged</value></data>
+  <data name="DockLengthTaskbar" xml:space="preserve"><value>The whole edge, like a taskbar</value></data>
+  <data name="DockMenuFullEdge" xml:space="preserve"><value>Fill the edge, like a taskbar</value></data>
+  <data name="DockBringForward" xml:space="preserve"><value>Docks in front while held</value></data>
+  <data name="DockMoving" xml:space="preserve"><value>Moving it</value></data>
+  <data name="DockMovable" xml:space="preserve"><value>Can be dragged along the screen</value></data>
+  <data name="DockMovableHint" xml:space="preserve"><value>Shows a grip at the start of the dock. Drag it to an edge and the dock stays there, anywhere along it; let go elsewhere and it floats. A floating dock has no edge to keep clear or to hide at: it stays above windows, or below them if you choose so.</value></data>
+  <data name="DockGripTip" xml:space="preserve"><value>Drag to move the dock: onto an edge, or anywhere to leave it floating. Esc puts it back.</value></data>
+  <data name="DockMenuMovable" xml:space="preserve"><value>Can be dragged</value></data>
   <data name="DockAlign" xml:space="preserve"><value>Position on the edge</value></data>
   <data name="DockAlignStart" xml:space="preserve"><value>At the start</value></data>
   <data name="DockAlignCenter" xml:space="preserve"><value>Centered</value></data>

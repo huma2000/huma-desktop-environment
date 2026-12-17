@@ -47,16 +47,28 @@ internal static class DockLayout
         return Math.Clamp((room - (need - items)) / items, SmallestSqueeze, 1);
     }
 
+    /// <summary>How long a dock is: a share of its edge, unless the items need more (they win, up to the whole edge).</summary>
+    public static int Length(int edgeLength, int? percent, int content)
+    {
+        var share = percent is { } p ? (int)Math.Round(edgeLength * Math.Clamp(p, 1, 100) / 100.0) : 0;
+        return Math.Clamp(Math.Max(share, content), 1, Math.Max(1, edgeLength));
+    }
+
     /// <summary>The same within <paramref name="area"/> (a reserved band, say).</summary>
     public static RECT Place(RECT area, DockSettings dock, int contentLength, int thickness)
     {
         var horizontal = IsHorizontal(dock.Edge);
         var edgeLength = horizontal ? area.Width : area.Height;
-        // A share of the edge, unless the items need more: they win, up to the whole edge.
-        var share = dock.LengthPercent is { } percent ? (int)Math.Round(edgeLength * Math.Clamp(percent, 1, 100) / 100.0) : 0;
-        var length = Math.Clamp(Math.Max(share, contentLength), 1, edgeLength);
+        // Floating: as long as its items, wherever it was left.
+        var length = Length(edgeLength, dock.Floating ? null : dock.FullEdge ? 100 : dock.LengthPercent, contentLength);
+        if (dock.Floating)
+        {
+            var (width, height) = horizontal ? (length, thickness) : (thickness, length);
+            var (x, y) = Views.DesktopWidgetPlace.At(dock.X, dock.Y, width, height, area);
+            return Rect(x, y, width, height);
+        }
 
-        var start = dock.Align switch
+        var start = dock.Along is { } along ? (int)Math.Round((edgeLength - length) * Math.Clamp(along, 0, 1)) : dock.Align switch
         {
             DockAlign.Start => 0,
             DockAlign.End => edgeLength - length,

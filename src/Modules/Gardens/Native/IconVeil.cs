@@ -69,6 +69,7 @@ internal sealed class IconVeil
 
         foreach (var monitor in _windows.Keys.Where(m => !byMonitor.ContainsKey(m)).ToList())
         {
+            DesktopLayer.Remove(_windows[monitor]);
             DestroyWindow(_windows[monitor]);
             _windows.Remove(monitor);
         }
@@ -87,6 +88,7 @@ internal sealed class IconVeil
                 hwnd = Create();
                 if (hwnd == IntPtr.Zero) continue;
                 _windows[monitor] = hwnd;
+                DesktopLayer.AddPlain(hwnd); // docks go above it
             }
             // Bottom of the z-order: owned by the desktop, it still stays above the icons.
             SetWindowPos(hwnd, HWND_BOTTOM, bounds.Left, bounds.Top, bounds.Width, bounds.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
@@ -108,7 +110,11 @@ internal sealed class IconVeil
 
     public void Hide()
     {
-        foreach (var hwnd in _windows.Values) DestroyWindow(hwnd);
+        foreach (var hwnd in _windows.Values)
+        {
+            DesktopLayer.Remove(hwnd);
+            DestroyWindow(hwnd);
+        }
         _windows.Clear();
         ClearPatches();
         _sharp?.Dispose(); // ~1/4 of a screen's pixels per monitor: not kept while unused

@@ -32,12 +32,17 @@ internal static class PeekBackdrop
             var b = m.Bounds;
             SetWindowPos(hwnd, HWND_TOPMOST, b.Left, b.Top, b.Width, b.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
             Windows.Add(hwnd);
+            DesktopLayer.AddPlain(hwnd); // docks go above it, as above the gardens
         }
     }
 
     public static void Hide()
     {
-        foreach (var hwnd in Windows) DestroyWindow(hwnd);
+        foreach (var hwnd in Windows)
+        {
+            DesktopLayer.Remove(hwnd);
+            DestroyWindow(hwnd);
+        }
         Windows.Clear();
     }
 

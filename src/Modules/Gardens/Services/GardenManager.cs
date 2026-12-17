@@ -1918,11 +1918,13 @@ public sealed partial class GardenManager
         if (!on) _peekEndedAt = DateTime.UtcNow;
         QuickLookArmed = false;
         // Behind the gardens: up before they rise above it, gone once they're back down.
+        if (on) DesktopLayer.SetRaised(true); // docks come up with them, and stay above
         if (on) PeekBackdrop.Show(Config.PeekBackground, Display.Monitors);
         // Starting: the gardens on screen. Ending: all of them (one may have moved to another page meanwhile).
         foreach (var v in _views.Values)
             if (!on || v.Window.IsVisible) v.Window.SetPeek(on);
         if (!on) PeekBackdrop.Hide();
+        if (!on) DesktopLayer.SetRaised(false);
         _hitTest = _hitTest.WithPeeking(on);
         Looks.Refresh(); // peeking shows everything as it is: nothing faded or hidden
         PeekChanged?.Invoke(on);

@@ -57,6 +57,7 @@ internal sealed class DockManager : IDisposable
         if (ui is not null) _desktopsWatcher = new VirtualDesktops.Watcher(() => ui.InvokeAsync(OnVirtualDesktopsChanged));
         FollowWindows();
         FollowTaskbar();
+        FollowBringForward(false);
     }
 
     // ------------------------------------------------------------ Windows' taskbar
@@ -369,6 +370,78 @@ internal sealed class DockManager : IDisposable
         FollowWindows();
         FollowTaskbar(); // its screen, or whether it hides the taskbar, may have changed
         if (_windows.TryGetValue(dock.Id, out var window)) window.Refresh();
+    }
+
+    /// <summary>A dock was dragged somewhere: kept there.</summary>
+    internal void MoveDock(DockSettings dock, string? monitor, DockSpot spot)
+    {
+        dock.Monitor = monitor;
+        spot.ApplyTo(dock);
+        Changed(dock);
+        DocksChanged?.Invoke(); // the settings page says where it is
+    }
+
+    /// <summary>Whether a dock can be dragged (it shows a grip then).</summary>
+    public void SetMovable(DockSettings dock, bool movable)
+    {
+        dock.Movable = movable;
+        Changed(dock);
+        DocksChanged?.Invoke();
+    }
+
+    /// <summary>Whether a dock fills its edge, as a taskbar does (a floating one goes to its edge for it).</summary>
+    public void SetFullEdge(DockSettings dock, bool full)
+    {
+        dock.FullEdge = full;
+        if (full) dock.Floating = false;
+        Changed(dock);
+        DocksChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------ brought forward while keys are held
+
+    private GlobalHotkey? _bringForward;
+    private System.Windows.Threading.DispatcherTimer? _held;
+
+    /// <summary>False when the keys are set but Windows didn't give them (another program has them).</summary>
+    public bool BringForwardWorks => _bringForward?.Working ?? string.IsNullOrWhiteSpace(Config.BringForwardKeys);
+
+    public void SetBringForwardKeys(string? keys)
+    {
+        Config.BringForwardKeys = keys ?? "";
+        Save();
+        FollowBringForward(false);
+    }
+
+    /// <summary>Registers the keys; <paramref name="pause"/> lets go of them while a shortcut is being typed in.</summary>
+    public void FollowBringForward(bool pause)
+    {
+        EndBringForward();
+        _bringForward?.Dispose();
+        _bringForward = null;
+        if (pause || GlobalHotkey.Parse(Config.BringForwardKeys) is not { } keys) return;
+        _bringForward = new GlobalHotkey(Config.BringForwardKeys, () => BringForward((int)keys.Key), "bringing the docks forward", 0x444B /* DK */);
+    }
+
+    /// <summary>Every dock in front until the key goes up. Windows only tells of the press, so the key is looked at meanwhile.</summary>
+    private void BringForward(int key)
+    {
+        if (_held is not null) return;
+        foreach (var window in _windows.Values) window.BringForward(true);
+        _held = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(30) };
+        _held.Tick += (_, _) =>
+        {
+            if (!NativeMethods.IsKeyDown(key)) EndBringForward();
+        };
+        _held.Start();
+    }
+
+    private void EndBringForward()
+    {
+        if (_held is null) return;
+        _held.Stop();
+        _held = null;
+        foreach (var window in _windows.Values) window.BringForward(false);
     }
 
     // ------------------------------------------------------------ open windows
@@ -1087,6 +1160,7 @@ internal sealed class DockManager : IDisposable
         _tray = null;
         _winKeys?.Dispose();
         _winKeys = null;
+        FollowBringForward(true);
         _taskbar?.Dispose(); // the taskbar back before the docks go
         _taskbar = null;
         foreach (var window in _windows.Values) window.Close();

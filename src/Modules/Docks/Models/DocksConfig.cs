@@ -20,6 +20,9 @@ public sealed class DocksConfig
     /// </summary>
     public List<TrayIconSetting> TrayIcons { get; set; } = new();
 
+    /// <summary>The keys that bring every dock to the front while they're held ("" for none).</summary>
+    public string BringForwardKeys { get; set; } = "Win+Alt+C";
+
     /// <summary>Widgets on their own on the desktop (each in a small window of its own).</summary>
     public List<DesktopWidget> DesktopWidgets { get; set; } = new();
 
@@ -118,8 +121,37 @@ public sealed class DockSettings
     public DockEdge Edge { get; set; } = DockEdge.Bottom;
     public DockAlign Align { get; set; } = DockAlign.Center;
 
+    /// <summary>Dragged along its edge: how far, 0 (its start) to 1 (its end). Null: where <see cref="Align"/> says.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Along { get; set; }
+
+    /// <summary>
+    /// Anywhere on the screen instead of on an edge, at <see cref="X"/>, <see cref="Y"/>. <see cref="Edge"/>
+    /// then says how it lies (a row or a column) and which side of it is the outer one.
+    /// </summary>
+    public bool Floating { get; set; }
+
+    /// <summary>Floating: where on the screen's work area, from its left (0) to its right (1): kept when the resolution changes.</summary>
+    public double X { get; set; } = 0.5;
+
+    /// <summary>Floating: from the top (0) to the bottom (1).</summary>
+    public double Y { get; set; } = 0.5;
+
+    /// <summary>The dock shows a grip and can be dragged along the screen (off at first, so it isn't moved by accident).</summary>
+    public bool Movable { get; set; }
+
     /// <summary>Share of the edge it takes, in percent; null: as long as its items.</summary>
     public int? LengthPercent { get; set; }
+
+    /// <summary>
+    /// From end to end of its edge and looking like a taskbar: square, its items from the start, the
+    /// notification area at the far end. Whatever <see cref="LengthPercent"/> and <see cref="Align"/> say.
+    /// </summary>
+    public bool FullEdge { get; set; }
+
+    /// <summary>It fills its edge as a taskbar now (a floating dock has no edge to fill).</summary>
+    [JsonIgnore]
+    public bool Fills => FullEdge && !Floating;
 
     /// <summary>The smallest and biggest icons a dock can have.</summary>
     public const int MinIconSize = 8, MaxIconSize = 128;
@@ -128,6 +160,10 @@ public sealed class DockSettings
     public int IconSize { get; set => field = Math.Clamp(value, MinIconSize, MaxIconSize); } = 40;
 
     public DockMode Mode { get; set; } = DockMode.Float;
+
+    /// <summary>The same as it applies now: a floating dock has no edge to keep clear or to hide at, so it's above windows.</summary>
+    [JsonIgnore]
+    public DockMode Stays => Floating && Mode is (DockMode.Reserve or DockMode.AutoHide) ? DockMode.Float : Mode;
 
     /// <summary>How big icons grow under the pointer, in percent; 100: they don't.</summary>
     public int ZoomPercent { get; set; } = 100;

@@ -49,6 +49,7 @@ internal sealed class DesktopWidgetWindow : Window
             var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
             NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
             HwndSource.FromHwnd(_handle)!.AddHook(WindowHook);
+            DesktopLayer.Add(_handle); // docks go above it, as above gardens
         };
         SizeChanged += (_, _) => Place();
         Build();

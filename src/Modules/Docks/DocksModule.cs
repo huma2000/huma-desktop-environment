@@ -34,6 +34,9 @@ public sealed class DocksModule : IHumaModule
         _manager = new DockManager(new DocksStore());
         if (HumaPaths.FirstStart) _manager.AddFirstDock();
         _manager.Start();
+        var manager = _manager;
+        HumaShortcuts.Register(new HumaShortcut("docks.bringForward", () => Loc.Get("DocksHeading"), () => Loc.Get("DockBringForward"),
+            () => manager.Config.BringForwardKeys, manager.SetBringForwardKeys, () => manager.BringForwardWorks, manager.FollowBringForward));
     }
 
     public IEnumerable<SettingsPage> SettingsPages()
@@ -46,6 +49,7 @@ public sealed class DocksModule : IHumaModule
 
     public void Stop()
     {
+        HumaShortcuts.Unregister("docks.");
         _manager?.Dispose();
         _manager = null;
     }

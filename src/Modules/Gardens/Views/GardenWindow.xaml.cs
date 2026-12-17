@@ -407,6 +407,7 @@ public partial class GardenWindow : Window
         SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(style & ~(long)SnapStyles));
 
         HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+        DesktopLayer.Add(hwnd); // docks always go above it
         SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
         Dispatcher.BeginInvoke(ApplyScrollbarHiding, DispatcherPriority.Loaded);
     }

@@ -17,11 +17,22 @@
   <data name="DockScreen" xml:space="preserve"><value>Pantalla</value></data>
   <data name="DockScreenPrimary" xml:space="preserve"><value>Pantalla principal</value></data>
   <data name="DockScreenN" xml:space="preserve"><value>Pantalla {0}</value></data>
-  <data name="DockEdge" xml:space="preserve"><value>Borde</value></data>
+  <data name="DockEdge" xml:space="preserve"><value>Lugar</value></data>
   <data name="DockEdgeBottom" xml:space="preserve"><value>Abajo</value></data>
   <data name="DockEdgeTop" xml:space="preserve"><value>Arriba</value></data>
   <data name="DockEdgeLeft" xml:space="preserve"><value>Izquierda</value></data>
   <data name="DockEdgeRight" xml:space="preserve"><value>Derecha</value></data>
+  <data name="DockFloatAcross" xml:space="preserve"><value>Flotante, en fila</value></data>
+  <data name="DockFloatUpright" xml:space="preserve"><value>Flotante, en columna</value></data>
+  <data name="DockAlignDragged" xml:space="preserve"><value>Donde se arrastró</value></data>
+  <data name="DockLengthTaskbar" xml:space="preserve"><value>Todo el borde, como una barra de tareas</value></data>
+  <data name="DockMenuFullEdge" xml:space="preserve"><value>Ocupar todo el borde, como una barra de tareas</value></data>
+  <data name="DockBringForward" xml:space="preserve"><value>Cajones al frente mientras se mantiene pulsado</value></data>
+  <data name="DockMoving" xml:space="preserve"><value>Moverlo</value></data>
+  <data name="DockMovable" xml:space="preserve"><value>Se puede arrastrar por la pantalla</value></data>
+  <data name="DockMovableHint" xml:space="preserve"><value>Muestra un asa al principio del cajón. Llévalo a un borde y se queda en él, en cualquier punto; suéltalo en otro sitio y queda flotando. Un cajón flotante no tiene borde que reservar ni en el que ocultarse: se queda sobre las ventanas, o bajo ellas si lo eliges.</value></data>
+  <data name="DockGripTip" xml:space="preserve"><value>Arrastra para mover el cajón: a un borde, o a cualquier sitio para dejarlo flotando. Esc lo devuelve.</value></data>
+  <data name="DockMenuMovable" xml:space="preserve"><value>Se puede arrastrar</value></data>
   <data name="DockAlign" xml:space="preserve"><value>Posición en el borde</value></data>
   <data name="DockAlignStart" xml:space="preserve"><value>Al principio</value></data>
   <data name="DockAlignCenter" xml:space="preserve"><value>En el centro</value></data>

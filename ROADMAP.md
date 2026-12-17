@@ -1242,6 +1242,16 @@ gives them (those are marked; each needs checking on the test account first).
 - Not planned: a global menu bar (Windows programs draw their own menus), activities (desktops and
   app sets cover them), phone integration (Windows' Phone Link does it)
 
+### After 0.36.1: placing docks
+- [x] **Docks dragged along the screen** (per dock, off at first): by a grip or any empty part, onto
+  an edge (anywhere along it) or left floating, in a row or a column (`DockDrag.cs`)
+- [x] **A dock that fills its edge like a taskbar:** square, the notification area at the far end
+- [x] **Docks in front while a shortcut is held** (Win+Alt+C at first)
+- [x] **Gardens always under docks** (`DesktopLayer.cs`): also docks below windows, while peeking,
+  when Explorer moves the desktop's windows, and behind a full-screen program
+  - checked: unit tests; real dock windows on a hidden desktop (the order in each case, a whole drag
+    with a simulated pointer). Not yet live: a real mouse, real gardens and Win+D
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the

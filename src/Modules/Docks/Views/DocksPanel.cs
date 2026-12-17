@@ -209,21 +209,66 @@ internal sealed class DocksPanel : ScrollViewer
             screenChoices.Add((Loc.Format("DockScreenN", "?"), missing)); // not connected now: kept
         section.Children.Add(Row("DockScreen", Combo(screenChoices, dock.Monitor, v => dock.Monitor = (string?)v, dock)));
 
+        // Only docks on an edge have a length and a position on it (one that fills it, no position).
+        FrameworkElement? align = null, length = null;
+        void onAnEdge()
+        {
+            align!.IsEnabled = !dock.Floating && !dock.FullEdge;
+            length!.IsEnabled = !dock.Floating;
+            foreach (var row in new[] { align, length }) row.Opacity = row.IsEnabled ? 1 : 0.4;
+        }
         section.Children.Add(Row("DockEdge", Combo(new (string, object?)[]
         {
             (Loc.Get("DockEdgeBottom"), DockEdge.Bottom), (Loc.Get("DockEdgeTop"), DockEdge.Top),
             (Loc.Get("DockEdgeLeft"), DockEdge.Left), (Loc.Get("DockEdgeRight"), DockEdge.Right),
-        }, dock.Edge, v => dock.Edge = (DockEdge)v!, dock)));
+            (Loc.Get("DockFloatAcross"), "across"), (Loc.Get("DockFloatUpright"), "upright"),
+        }, !dock.Floating ? dock.Edge : DockLayout.IsHorizontal(dock.Edge) ? "across" : "upright", v =>
+        {
+            dock.Floating = v is string;
+            dock.Edge = v switch
+            {
+                DockEdge edge => edge,
+                "across" => dock.Y < 0.5 ? DockEdge.Top : DockEdge.Bottom, // its outer side: the nearest one
+                _ => dock.X < 0.5 ? DockEdge.Left : DockEdge.Right,
+            };
+            onAnEdge();
+        }, dock)));
 
-        section.Children.Add(Row("DockAlign", Combo(new (string, object?)[]
+        var movable = new CheckBox { Content = Loc.Get("DockMovable"), IsChecked = dock.Movable };
+        RoutedEventHandler movableChanged = (_, _) =>
+        {
+            dock.Movable = movable.IsChecked == true;
+            _manager.Changed(dock);
+        };
+        movable.Checked += movableChanged;
+        movable.Unchecked += movableChanged;
+        var moving = new StackPanel();
+        moving.Children.Add(movable);
+        moving.Children.Add(new TextBlock { Text = Loc.Get("DockMovableHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+        section.Children.Add(Row("DockMoving", moving));
+
+        var places = new List<(string, object?)>
         {
             (Loc.Get("DockAlignStart"), DockAlign.Start), (Loc.Get("DockAlignCenter"), DockAlign.Center), (Loc.Get("DockAlignEnd"), DockAlign.End),
-        }, dock.Align, v => dock.Align = (DockAlign)v!, dock)));
+        };
+        if (dock.Along is not null) places.Add((Loc.Get("DockAlignDragged"), dock.Along));
+        section.Children.Add(Row("DockAlign", align = Combo(places, dock.Along is { } at ? at : dock.Align, v =>
+        {
+            if (v is DockAlign chosen) (dock.Align, dock.Along) = (chosen, null);
+            else dock.Along = v as double?;
+        }, dock)));
 
         var lengths = new List<(string, object?)> { (Loc.Get("DockLengthItems"), null) };
         lengths.AddRange(new[] { 25, 50, 75 }.Select(p => (Loc.Format("DockLengthPercent", p), (object?)p)));
         lengths.Add((Loc.Get("DockLengthFull"), 100));
-        section.Children.Add(Row("DockLength", Combo(lengths, dock.LengthPercent, v => dock.LengthPercent = (int?)v, dock)));
+        lengths.Add((Loc.Get("DockLengthTaskbar"), "taskbar"));
+        section.Children.Add(Row("DockLength", length = Combo(lengths, dock.FullEdge ? "taskbar" : dock.LengthPercent, v =>
+        {
+            dock.FullEdge = v is string;
+            if (!dock.FullEdge) dock.LengthPercent = v as int?;
+            onAnEdge();
+        }, dock)));
+        onAnEdge();
 
         section.Children.Add(Row("DockIconSize", SizeChoice(dock)));
 

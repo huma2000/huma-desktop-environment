@@ -17,18 +17,20 @@ namespace Docks.Views;
 /// focus, so keys an item sends go to the window the user was working in. Drop files on it to add
 /// them; right-click it for more.
 /// </summary>
-internal sealed class DockWindow : Window
+internal sealed partial class DockWindow : Window
 {
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
     private const int WM_MOUSEACTIVATE = 0x21, MA_NOACTIVATE = 3, WM_WINDOWPOSCHANGING = 0x46;
-    private const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+    private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
     private static readonly IntPtr HWND_TOPMOST = new(-1), HWND_BOTTOM = new(1);
     private const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
     private readonly DockManager _manager;
     private readonly DockSettings _dock;
     private readonly StackPanel _items = new();
+    /// <summary>The grip (on a dock that can be dragged) and the items after it.</summary>
+    private readonly DockPanel _content = new() { LastChildFill = true };
     private readonly Border _frame;
     /// <summary>The tabs, like folder tabs on the dock's long edge away from the screen's edge.</summary>
     private readonly StackPanel _tabs = new();
@@ -81,7 +83,10 @@ internal sealed class DockWindow : Window
         SizeToContent = SizeToContent.Manual;
         Width = Height = 1; // the real size comes from Place
 
-        _frame = new Border { BorderThickness = new Thickness(1), Child = _items };
+        _content.Children.Add(_grip);
+        _content.Children.Add(_items);
+        _frame = new Border { BorderThickness = new Thickness(1), Child = _content };
+        FollowDrag();
         _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
         // The frame (with its tabs) sits on the dock's edge; the rest of the window is room for
         // zoomed icons, and clear (clicks go through it to whatever is underneath).
@@ -101,9 +106,14 @@ internal sealed class DockWindow : Window
         PreviewKeyDown += OnKeyboardKey;
         Deactivated += (_, _) => KeyboardOff(giveBack: false); // clicked elsewhere: the keyboard went there
         _manager.TrayChanged += OnTrayChanged;
+        DesktopLayer.Changed += Settle;
         Closed += (_, _) =>
         {
             _hideTimer.Stop();
+            DesktopLayer.Changed -= Settle;
+            DesktopLayer.RemoveDock(_handle);
+            _shown = false;
+            EndDrag(keep: false);
             _manager.TrayChanged -= OnTrayChanged;
             _trayArea?.Forget();
             TrayOverflow.CloseNow();
@@ -116,7 +126,8 @@ internal sealed class DockWindow : Window
     /// <summary>The settings changed: the items, the look and the place again.</summary>
     public void Refresh()
     {
-        _hidden = _dock.Mode == DockMode.AutoHide && !IsMouseOver;
+        if (_dragging) return; // done when it's let go
+        _hidden = _dock.Stays == DockMode.AutoHide && !IsMouseOver;
         Build();
         Place();
     }
@@ -137,6 +148,7 @@ internal sealed class DockWindow : Window
         else
         {
             _hideTimer.Stop();
+            EndDrag(keep: false);
             WindowPreview.CloseNow();
             _appBar?.Release();
             Hide();
@@ -149,6 +161,7 @@ internal sealed class DockWindow : Window
         var ex = (long)NativeMethods.GetWindowLongPtr(_handle, GWL_EXSTYLE);
         NativeMethods.SetWindowLongPtr(_handle, GWL_EXSTYLE, (IntPtr)(ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
         HwndSource.FromHwnd(_handle)!.AddHook(WindowHook);
+        DesktopLayer.AddDock(_handle);
         Place();
     }
 
@@ -176,13 +189,29 @@ internal sealed class DockWindow : Window
                     Dispatcher.InvokeAsync(Place);
                 }
                 break;
-            case WM_WINDOWPOSCHANGING when _dock.Mode == DockMode.Below:
-                // Below windows: whatever moves it in the stack, it goes back to the bottom.
+            case WM_WINDOWPOSCHANGING when !OnTop:
+                // Below windows: whatever moves it in the stack, it goes back down, just above the gardens.
                 var flags = (uint)Marshal.ReadInt32(lParam, IntPtr.Size * 2 + 16);
-                if ((flags & SWP_NOZORDER) == 0) Marshal.WriteIntPtr(lParam, IntPtr.Size, HWND_BOTTOM);
+                if ((flags & SWP_NOZORDER) == 0) Marshal.WriteIntPtr(lParam, IntPtr.Size, DesktopLayer.AboveGardens(hwnd));
                 break;
         }
         return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// Above windows now: unless it stays below them or a program is full screen. Always while
+    /// gardens are (peeking), as no garden covers a dock, while its keys are held, and while it's dragged.
+    /// </summary>
+    private bool OnTop => (_dock.Stays != DockMode.Below && !_fullScreenApp) || DesktopLayer.Raised || _broughtForward || _dragging;
+
+    /// <summary>Back to its place in the stack, if it isn't there: above windows or just over the gardens, never under one.</summary>
+    private void Settle()
+    {
+        if (_handle == IntPtr.Zero || _placing || !_shown) return;
+        var onTop = OnTop;
+        if (DesktopLayer.IsTopmost(_handle) == onTop && (onTop ? !DesktopLayer.IsCovered(_handle) : DesktopLayer.IsInPlace(_handle))) return;
+        Topmost = onTop;
+        NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); // not on top: see WindowHook
     }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
@@ -210,7 +239,7 @@ internal sealed class DockWindow : Window
     /// <summary>Puts the dock on its screen and edge, as long as its items need (or its share of the edge).</summary>
     public void Place()
     {
-        if (_handle == IntPtr.Zero || _placing || !_shown) return;
+        if (_handle == IntPtr.Zero || _placing || _dragging || !_shown) return;
         _placing = true; // reserving space changes the work area, which asks every dock to place itself again
         try
         {
@@ -218,18 +247,24 @@ internal sealed class DockWindow : Window
             var monitor = (_dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary;
             _body.Margin = new Thickness(0);
             var horizontal = DockLayout.IsHorizontal(_dock.Edge);
+            PushToEnd(0, horizontal);
             var need = Measure(Transform.Identity);
             // More than the edge holds: the items squeezed to fit, as the taskbar's buttons are.
             var edge = (horizontal ? monitor.Work.Width : monitor.Work.Height) / monitor.Scale - EdgeRoom;
             var itemsLength = horizontal ? _items.DesiredSize.Width : _items.DesiredSize.Height;
             if (DockLayout.Squeeze(horizontal ? need.Width : need.Height, itemsLength, edge) is var squeeze and < 1)
                 need = Measure(new ScaleTransform(squeeze, squeeze));
+            else PushToEnd((horizontal ? monitor.Work.Width : monitor.Work.Height) / monitor.Scale - (horizontal ? need.Width : need.Height) - 1, horizontal);
             var along = (int)Math.Ceiling((horizontal ? need.Width : need.Height) * monitor.Scale);
             var across = (int)Math.Ceiling((horizontal ? need.Height : need.Width) * monitor.Scale);
 
+            _needAlong = along / monitor.Scale;
+
             NativeMethods.RECT r;
-            if (_dock.Mode == DockMode.Reserve && (_appBar ??= new AppBar(_handle)).Reserve(monitor.Bounds, _dock.Edge, across) is { } band)
+            _band = null;
+            if (_dock.Stays == DockMode.Reserve && (_appBar ??= new AppBar(_handle)).Reserve(monitor.Bounds, _dock.Edge, across) is { } band)
             {
+                _band = band;
                 // Windows keeps the hidden taskbar's band out of app bars: the dock goes over it, to the edge
                 // (the band stays registered where Windows put it; the work area counts it right).
                 r = DockLayout.Place(Shift(band, _dock.Edge, _manager.TaskbarOffset(monitor.Device, _dock.Edge)), _dock, along, across);
@@ -238,12 +273,13 @@ internal sealed class DockWindow : Window
             {
                 _appBar?.Release();
                 r = DockLayout.Place(monitor, _dock, along, across);
-                if (_dock.Mode == DockMode.AutoHide && _hidden)
+                if (_dock.Stays == DockMode.AutoHide && _hidden)
                     r = DockLayout.Hidden(r, _dock.Edge, Math.Max(2, (int)Math.Round(PeekPixels * monitor.Scale)));
             }
 
             var frameRect = r;
-            if (!(_dock.Mode == DockMode.AutoHide && _hidden) && ZoomRoom(monitor.Scale) is var room and > 0)
+            _frameAt = r;
+            if (!(_dock.Stays == DockMode.AutoHide && _hidden) && ZoomRoom(monitor.Scale) is var room and > 0)
             {
                 // Grown icons stick out inwards, and by half their growth at the ends (kept on the screen).
                 var ends = room / 2 + 2;
@@ -261,8 +297,8 @@ internal sealed class DockWindow : Window
                 ? new Thickness((frameRect.Left - r.Left) / monitor.Scale, 0, (r.Right - frameRect.Right) / monitor.Scale, 0)
                 : new Thickness(0, (frameRect.Top - r.Top) / monitor.Scale, 0, (r.Bottom - frameRect.Bottom) / monitor.Scale);
 
-            var onTop = _dock.Mode != DockMode.Below && !_fullScreenApp;
-            Topmost = onTop;
+            var onTop = OnTop;
+            Topmost = onTop; // if it isn't: just above the gardens (see WindowHook)
             NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
             // Windows' app bar bookkeeping only needs to hear of a real move.
             if (_placedAt is not { } was || was.Left != r.Left || was.Top != r.Top || was.Right != r.Right || was.Bottom != r.Bottom) _appBar?.Moved();
@@ -393,7 +429,7 @@ internal sealed class DockWindow : Window
         }
         if (giveBack && _keyReturn != IntPtr.Zero && NativeMethods.IsWindow(_keyReturn)) NativeMethods.SetForegroundWindow(_keyReturn);
         _keyReturn = IntPtr.Zero;
-        if (_dock.Mode == DockMode.AutoHide && !IsMouseOver) _hideTimer.Start();
+        if (_dock.Stays == DockMode.AutoHide && !IsMouseOver) _hideTimer.Start();
     }
 
     private void OnKeyboardKey(object sender, KeyEventArgs e)
@@ -451,21 +487,21 @@ internal sealed class DockWindow : Window
     private void Reveal()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || !_hidden) return;
+        if (_dock.Stays != DockMode.AutoHide || !_hidden) return;
         _hidden = false;
         Place();
     }
 
     private void OnMouseLeave(object sender, MouseEventArgs e)
     {
-        if (_dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+        if (_dock.Stays == DockMode.AutoHide) _hideTimer.Start();
     }
 
     /// <summary>The pointer left a while ago: hidden again, unless it came back or a menu of the dock is open.</summary>
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Mode != DockMode.AutoHide || _hidden || IsMouseOver || _menuOpen || _keyIndex >= 0 || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
+        if (_dock.Stays != DockMode.AutoHide || _hidden || _dragging || _broughtForward || IsMouseOver || _menuOpen || _keyIndex >= 0 || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
         _hidden = true;
         Place();
     }
@@ -476,8 +512,9 @@ internal sealed class DockWindow : Window
     {
         var horizontal = DockLayout.IsHorizontal(_dock.Edge);
         _items.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
-        _items.HorizontalAlignment = LabelsBeside ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
-        _items.VerticalAlignment = VerticalAlignment.Center;
+        // Filling its edge as a taskbar: from the start; otherwise in the middle of what room there is.
+        _items.HorizontalAlignment = LabelsBeside ? HorizontalAlignment.Stretch : _dock.Fills && horizontal ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        _items.VerticalAlignment = _dock.Fills && !horizontal ? VerticalAlignment.Top : VerticalAlignment.Center;
         _items.Children.Clear();
         _icons.Clear();
         _itemViews.Clear();
@@ -491,6 +528,7 @@ internal sealed class DockWindow : Window
         _trayArea = null;
         WindowPreview.CloseNow();
         ApplyLook(horizontal);
+        ShowGrip(horizontal);
         _emptyHint = null;
         if (_dock.Items.Count == 0) _items.Children.Add(_emptyHint = EmptyHint());
         foreach (var item in _dock.Items)
@@ -735,7 +773,7 @@ internal sealed class DockWindow : Window
                     popup.Closed += (_, _) =>
                     {
                         _menuOpen = false;
-                        if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+                        if (!IsMouseOver && _dock.Stays == DockMode.AutoHide) _hideTimer.Start();
                     };
                 }
             }
@@ -766,7 +804,7 @@ internal sealed class DockWindow : Window
         Place();
         // A window asking for attention brings a hidden dock out until it's seen.
         if (_attentionViews.Count > 0) Reveal();
-        else if (_dock.Mode == DockMode.AutoHide && !_hidden && !IsMouseOver) _hideTimer.Start();
+        else if (_dock.Stays == DockMode.AutoHide && !_hidden && !IsMouseOver) _hideTimer.Start();
     }
 
     /// <summary>A button's look while the pointer isn't on it: amber if its app asks for attention, highlighted if it's in front.</summary>
@@ -793,7 +831,7 @@ internal sealed class DockWindow : Window
     /// <summary>A preview closed: a dock that hides itself goes once the pointer is off it.</summary>
     private void PreviewClosed()
     {
-        if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+        if (!IsMouseOver && _dock.Stays == DockMode.AutoHide) _hideTimer.Start();
     }
 
     /// <summary>The open windows' buttons, after the items (see <see cref="DockLayout.RunningIndex"/>); true if they changed.</summary>
@@ -1220,7 +1258,7 @@ internal sealed class DockWindow : Window
         {
             if (WidgetFlyout.IsOpen) return;
             timer.Stop();
-            if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+            if (!IsMouseOver && _dock.Stays == DockMode.AutoHide) _hideTimer.Start();
         };
         timer.Start();
     }
@@ -1525,7 +1563,7 @@ internal sealed class DockWindow : Window
         if (MenuFocus.Open(menu, _handle, () =>
             {
                 _menuOpen = false;
-                if (!IsMouseOver && _dock.Mode == DockMode.AutoHide) _hideTimer.Start();
+                if (!IsMouseOver && _dock.Stays == DockMode.AutoHide) _hideTimer.Start();
             }))
             _menuOpen = true;
     }
@@ -1558,6 +1596,10 @@ internal sealed class DockWindow : Window
             _manager.Changed(_dock);
         }));
         menu.Items.Add(new System.Windows.Controls.Separator());
+        var fills = new MenuItem { Header = Loc.Get("DockMenuFullEdge"), IsCheckable = true, IsChecked = _dock.Fills };
+        fills.Click += (_, _) => _manager.SetFullEdge(_dock, !_dock.Fills);
+        menu.Items.Add(fills);
+        menu.Items.Add(MovableEntry());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
     }
@@ -1596,6 +1638,7 @@ internal sealed class DockWindow : Window
         Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuAdd", PickItems);
+        menu.Items.Add(MovableEntry());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
     }
@@ -1753,7 +1796,13 @@ internal sealed class DockWindow : Window
     private void ApplyLook(bool horizontal)
     {
         var body = DockLook.Body(_dock, _dock.ActiveTab, ThemeBackground);
-        _frame.CornerRadius = new CornerRadius(Math.Max(0, _dock.Corners));
+        // Filling its edge as a taskbar: square, with a line only on its inner side.
+        _frame.CornerRadius = new CornerRadius(_dock.Fills ? 0 : Math.Max(0, _dock.Corners));
+        _frame.BorderThickness = !_dock.Fills ? new Thickness(1) : _dock.Edge switch
+        {
+            DockEdge.Bottom => new Thickness(0, 1, 0, 0), DockEdge.Top => new Thickness(0, 0, 0, 1),
+            DockEdge.Left => new Thickness(0, 0, 1, 0), _ => new Thickness(1, 0, 0, 0),
+        };
         _frame.Padding = new Thickness(DockLook.FramePadding(_dock.IconSize));
         _frame.Background = Paint(body, DockOpacity);
         _frame.BorderBrush = OutlineBrush();

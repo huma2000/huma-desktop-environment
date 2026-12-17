@@ -280,6 +280,7 @@ internal sealed partial class LooseDesktop
             var ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
             SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr((ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) & ~WS_EX_APPWINDOW));
             HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+            DesktopLayer.Add(hwnd); // docks go above it
             Place();
         }
 
