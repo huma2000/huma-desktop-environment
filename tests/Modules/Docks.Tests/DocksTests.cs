@@ -904,5 +904,13 @@ public class DesktopWidgetSnapshotTests
         Assert.Equal(new[] { 1 }, back[0].Pages);
         Assert.Null(DocksStore.WidgetsFrom(System.Text.Json.Nodes.JsonNode.Parse("""{"not":"a list"}""")!));
     }
-}
 
+    [Fact]
+    public void A_middle_click_starts_the_program_again_but_never_a_host_of_other_apps_windows()
+    {
+        Assert.Equal(@"C:\Tools\editor.exe", Huma.Core.Native.WindowApps.StartTarget(null, @"C:\Tools\editor.exe"));
+        Assert.Equal(@"C:\Tools\editor.exe", Huma.Core.Native.WindowApps.StartTarget("Not.A.Known.App", @"C:\Tools\editor.exe"));
+        Assert.Null(Huma.Core.Native.WindowApps.StartTarget(null, @"C:\Windows\System32\ApplicationFrameHost.exe"));
+        Assert.Null(Huma.Core.Native.WindowApps.StartTarget(null, null));
+    }
+}

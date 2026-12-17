@@ -209,6 +209,9 @@ internal sealed class DocksPanel : ScrollViewer
             screenChoices.Add((Loc.Format("DockScreenN", "?"), missing)); // not connected now: kept
         section.Children.Add(Row("DockScreen", Combo(screenChoices, dock.Monitor, v => dock.Monitor = (string?)v, dock)));
 
+        // What it does with a program full screen: until chosen, it follows how the dock stays.
+        ComboBox? fullScreen = null;
+        var following = false;
         // Only docks on an edge have a length and a position on it (one that fills it, no position).
         FrameworkElement? align = null, length = null;
         void onAnEdge()
@@ -232,6 +235,7 @@ internal sealed class DocksPanel : ScrollViewer
                 _ => dock.X < 0.5 ? DockEdge.Left : DockEdge.Right,
             };
             onAnEdge();
+            onMode();
         }, dock)));
 
         var movable = new CheckBox { Content = Loc.Get("DockMovable"), IsChecked = dock.Movable };
@@ -276,7 +280,30 @@ internal sealed class DocksPanel : ScrollViewer
         {
             (Loc.Get("DockModeFloat"), DockMode.Float), (Loc.Get("DockModeReserve"), DockMode.Reserve),
             (Loc.Get("DockModeAutoHide"), DockMode.AutoHide), (Loc.Get("DockModeBelow"), DockMode.Below),
-        }, dock.Mode, v => dock.Mode = (DockMode)v!, dock)));
+        }, dock.Mode, v =>
+        {
+            dock.Mode = (DockMode)v!;
+            onMode();
+        }, dock)));
+
+        fullScreen = Combo(new (string, object?)[]
+        {
+            (Loc.Get("DockFullScreenOver"), true), (Loc.Get("DockFullScreenBehind"), false),
+        }, dock.StaysOverFullScreen, v =>
+        {
+            if (!following) dock.OverFullScreen = (bool)v!;
+        }, dock);
+        void onMode()
+        {
+            if (fullScreen is null) return;
+            following = true;
+            fullScreen.SelectedIndex = dock.StaysOverFullScreen ? 0 : 1;
+            following = false;
+            fullScreen.IsEnabled = dock.Mode != DockMode.Below; // it's behind windows anyway
+            fullScreen.Opacity = fullScreen.IsEnabled ? 1 : 0.4;
+        }
+        onMode();
+        section.Children.Add(Row("DockFullScreen", fullScreen));
 
         section.Children.Add(Row("DockZoom", Combo(new (string, object?)[]
         {

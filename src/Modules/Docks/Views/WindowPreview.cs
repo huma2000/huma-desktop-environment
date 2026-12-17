@@ -59,8 +59,8 @@ internal sealed class WindowPreview : Window
         };
     }
 
-    /// <summary>Whether a preview is showing (a dock that hides itself stays out meanwhile).</summary>
-    public static bool IsOpen => _open is not null;
+    /// <summary>Whether a preview of this dock's is showing (if it hides itself, it stays out meanwhile).</summary>
+    public static bool IsOpenOn(Window dock) => _open is { } open && GetWindow(open._request.Anchor) == dock;
 
     /// <summary>The pointer came onto an app's button: its preview shows after a moment (at once if another is showing).</summary>
     /// <param name="growth">How far the button's icon grows past it under the pointer: the preview stays clear of it.</param>

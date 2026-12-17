@@ -48,6 +48,9 @@
   <data name="DockModeBelow" xml:space="preserve"><value>Bajo las ventanas, en el escritorio</value></data>
   <data name="DockModeReserve" xml:space="preserve"><value>Sobre las ventanas, con su borde reservado (las ventanas maximizadas se detienen en él)</value></data>
   <data name="DockModeAutoHide" xml:space="preserve"><value>Oculto en el borde hasta que llega el puntero</value></data>
+  <data name="DockFullScreen" xml:space="preserve"><value>Con un programa a pantalla completa</value></data>
+  <data name="DockFullScreenOver" xml:space="preserve"><value>Se queda delante</value></data>
+  <data name="DockFullScreenBehind" xml:space="preserve"><value>Pasa detrás (solo en su propia pantalla)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los cajones…</value></data>

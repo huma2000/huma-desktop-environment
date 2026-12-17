@@ -150,6 +150,37 @@ internal sealed class DockManager : IDisposable
         var window = new DockWindow(this, dock);
         _windows[dock.Id] = window;
         window.SetShown(ShowsNow(dock));
+        FollowFullScreen();
+    }
+
+    // ------------------------------------------------------------ programs in full screen
+
+    private System.Windows.Threading.DispatcherTimer? _fullScreen;
+
+    /// <summary>Looks every second which screens a program fills, only while some dock steps behind those.</summary>
+    private void FollowFullScreen()
+    {
+        if (Config.Docks.Any(d => _windows.ContainsKey(d.Id) && !d.StaysOverFullScreen && d.Stays != DockMode.Below))
+        {
+            if (_fullScreen is null)
+            {
+                _fullScreen = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+                _fullScreen.Tick += (_, _) => CheckFullScreen();
+            }
+            _fullScreen.Start();
+        }
+        else _fullScreen?.Stop();
+        CheckFullScreen();
+    }
+
+    /// <summary>Each dock told whether a program fills its own screen.</summary>
+    internal void CheckFullScreen()
+    {
+        var filled = _fullScreen is { IsEnabled: true } ? FullScreenPrograms.Now() : null;
+        var setup = filled is { Count: > 0 } ? DisplaySetup.Current() : null;
+        foreach (var dock in Config.Docks)
+            if (_windows.TryGetValue(dock.Id, out var window))
+                window.SetFullScreen(setup is not null && filled!.Contains(((dock.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device));
     }
 
     // ------------------------------------------------------------ when it shows
@@ -360,6 +391,7 @@ internal sealed class DockManager : IDisposable
         Config.Docks.Remove(dock);
         Save();
         FollowTaskbar();
+        FollowFullScreen();
         DocksChanged?.Invoke();
     }
 
@@ -370,6 +402,7 @@ internal sealed class DockManager : IDisposable
         FollowWindows();
         FollowTaskbar(); // its screen, or whether it hides the taskbar, may have changed
         if (_windows.TryGetValue(dock.Id, out var window)) window.Refresh();
+        FollowFullScreen(); // what it does then, or its screen, may have changed
     }
 
     /// <summary>A dock was dragged somewhere: kept there.</summary>
@@ -1161,6 +1194,7 @@ internal sealed class DockManager : IDisposable
         _winKeys?.Dispose();
         _winKeys = null;
         FollowBringForward(true);
+        _fullScreen?.Stop();
         _taskbar?.Dispose(); // the taskbar back before the docks go
         _taskbar = null;
         foreach (var window in _windows.Values) window.Close();

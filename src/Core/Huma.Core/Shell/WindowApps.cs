@@ -347,10 +347,13 @@ public static class WindowApps
 
     /// <summary>
     /// What starts another window of an app: the app by its ID if Windows knows it by that (store
-    /// apps and the like), otherwise its program. Null if neither is known.
+    /// apps and the like), otherwise its program. Null if neither is known, or the program only shows
+    /// other apps' windows (ApplicationFrameHost: started again, it opens nothing).
     /// </summary>
     public static string? StartTarget(string? appId, string? program) =>
-        appId is not null && IsRegistered(appId) ? AppsFolderPath(appId) : program;
+        appId is not null && IsRegistered(appId) ? AppsFolderPath(appId)
+        : program is not null && Path.GetFileName(program).Equals("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase) ? null
+        : program;
 
     /// <summary>Minimizes a window as its minimize button does (the program may do something else).</summary>
     public static void Minimize(IntPtr hwnd) => PostMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_MINIMIZE, IntPtr.Zero);

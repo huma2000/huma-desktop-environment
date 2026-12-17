@@ -254,8 +254,8 @@ internal sealed class TrayOverflow : Window
     private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private int _away;
 
-    /// <summary>Whether the overflow is open (a dock that hides itself stays out meanwhile).</summary>
-    public static bool IsOpen => _open is not null;
+    /// <summary>Whether this dock's overflow is open (if it hides itself, it stays out meanwhile).</summary>
+    public static bool IsOpenOn(Window dock) => _open is { } open && GetWindow(open._anchor) == dock;
 
     public static bool IsOpenFor(FrameworkElement anchor) => _open?._anchor == anchor;
 

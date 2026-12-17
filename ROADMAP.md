@@ -1247,6 +1247,9 @@ gives them (those are marked; each needs checking on the test account first).
   an edge (anywhere along it) or left floating, in a row or a column (`DockDrag.cs`)
 - [x] **A dock that fills its edge like a taskbar:** square, the notification area at the far end
 - [x] **Docks in front while a shortcut is held** (Win+Alt+C at first)
+- [x] **When each dock shows is its own:** with a full-screen program on its screen it stays in front
+  or steps behind, chosen per dock (`FullScreenPrograms.cs`); one that hides itself waits only for
+  its own menus and previews, not another dock's
 - [x] **Gardens always under docks** (`DesktopLayer.cs`): also docks below windows, while peeking,
   when Explorer moves the desktop's windows, and behind a full-screen program
   - checked: unit tests; real dock windows on a hidden desktop (the order in each case, a whole drag

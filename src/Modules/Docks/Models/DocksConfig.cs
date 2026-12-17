@@ -165,6 +165,17 @@ public sealed class DockSettings
     [JsonIgnore]
     public DockMode Stays => Floating && Mode is (DockMode.Reserve or DockMode.AutoHide) ? DockMode.Float : Mode;
 
+    /// <summary>
+    /// With a program full screen on its screen (a game, a video): the dock stays in front of it (true)
+    /// or steps behind (false). Null, not chosen: a dock that keeps its edge clear steps behind, as the
+    /// taskbar does; others stay.
+    /// </summary>
+    public bool? OverFullScreen { get; set; }
+
+    /// <summary>The same as it applies now.</summary>
+    [JsonIgnore]
+    public bool StaysOverFullScreen => OverFullScreen ?? Stays != DockMode.Reserve;
+
     /// <summary>How big icons grow under the pointer, in percent; 100: they don't.</summary>
     public int ZoomPercent { get; set; } = 100;
 

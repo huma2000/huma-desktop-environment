@@ -184,9 +184,8 @@ internal sealed partial class DockWindow : Window
                 }
                 else if ((int)wParam == AppBar.ABN_FULLSCREENAPP)
                 {
-                    // A program went full screen (a game, a video): the dock steps behind it.
-                    _fullScreenApp = lParam != IntPtr.Zero;
-                    Dispatcher.InvokeAsync(Place);
+                    // A program went full screen somewhere, or no longer is: which screens, and what each dock does, is seen to there.
+                    Dispatcher.InvokeAsync(_manager.CheckFullScreen);
                 }
                 break;
             case WM_WINDOWPOSCHANGING when !OnTop:
@@ -203,6 +202,15 @@ internal sealed partial class DockWindow : Window
     /// gardens are (peeking), as no garden covers a dock, while its keys are held, and while it's dragged.
     /// </summary>
     private bool OnTop => (_dock.Stays != DockMode.Below && !_fullScreenApp) || DesktopLayer.Raised || _broughtForward || _dragging;
+
+    /// <summary>A program fills the dock's screen now (or no longer): it steps behind, unless it stays in front of those.</summary>
+    public void SetFullScreen(bool filled)
+    {
+        var behind = filled && !_dock.StaysOverFullScreen;
+        if (_fullScreenApp == behind) return;
+        _fullScreenApp = behind;
+        Settle();
+    }
 
     /// <summary>Back to its place in the stack, if it isn't there: above windows or just over the gardens, never under one.</summary>
     private void Settle()
@@ -497,11 +505,17 @@ internal sealed partial class DockWindow : Window
         if (_dock.Stays == DockMode.AutoHide) _hideTimer.Start();
     }
 
-    /// <summary>The pointer left a while ago: hidden again, unless it came back or a menu of the dock is open.</summary>
+    /// <summary>The pointer left a while ago: hidden again, unless it came back or something of the dock is open.</summary>
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Stays != DockMode.AutoHide || _hidden || _dragging || _broughtForward || IsMouseOver || _menuOpen || _keyIndex >= 0 || WindowPreview.IsOpen || TrayOverflow.IsOpen || WidgetFlyout.IsOpen || _attentionViews.Count > 0) return;
+        if (_dock.Stays != DockMode.AutoHide || _hidden || _dragging || _broughtForward || IsMouseOver) return;
+        // Something of this dock is open (another dock's doesn't matter), or an app on it asks for attention: looked at again in a moment.
+        if (_menuOpen || _keyIndex >= 0 || WindowPreview.IsOpenOn(this) || TrayOverflow.IsOpenOn(this) || WidgetFlyout.IsOpenOn(this) || _attentionViews.Count > 0)
+        {
+            _hideTimer.Start();
+            return;
+        }
         _hidden = true;
         Place();
     }

@@ -30,6 +30,9 @@ public sealed class WidgetFlyout : Window
     /// <summary>Whether a widget's flyout is open (a dock that hides itself stays out meanwhile).</summary>
     public static bool IsOpen => _open is not null;
 
+    /// <summary>The same, of a widget in <paramref name="window"/> (one dock among several).</summary>
+    public static bool IsOpenOn(Window window) => _open is { } open && GetWindow(open._anchor) == window;
+
     /// <summary>A menu or dialog opened from the flyout keeps it open.</summary>
     public static bool Holding { get; set; }
 

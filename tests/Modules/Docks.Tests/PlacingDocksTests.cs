@@ -145,4 +145,29 @@ public class PlacingDocksTests
         Assert.Equal((IntPtr.Zero, false), Place(taskbar, garden, dock, desktop)); // no windows: the top of those not always on top
         Assert.Equal((new IntPtr(1), false), Place(taskbar, app, hiddenGarden, dock, desktop)); // none shown: the bottom
     }
+
+    [Fact]
+    public void A_full_screen_program_only_counts_on_its_own_screen()
+    {
+        MonitorInfo left = new("L", Box(0, 0, 1920, 1080), Box(0, 0, 1920, 1040), 1, true), right = new("R", Box(1920, 0, 2560, 1440), Box(1920, 0, 2560, 1440), 1, false);
+        HashSet<string> Filled(params FullScreenPrograms.Shown[] windows) => FullScreenPrograms.Filled(windows, new[] { left, right });
+        var game = new FullScreenPrograms.Shown(left.Bounds, false);
+        var editor = new FullScreenPrograms.Shown(Box(2000, 100, 800, 600), false);
+
+        Assert.Equal(new[] { "L" }, Filled(editor, game)); // working on the other screen: the game is still full screen on its own
+        Assert.Empty(Filled(editor));
+        Assert.Empty(Filled(new FullScreenPrograms.Shown(Box(100, 100, 500, 400), false), game)); // a window over it
+        Assert.Empty(Filled(new FullScreenPrograms.Shown(Box(1912, -8, 2576, 1456), true))); // maximized, with no edge kept clear
+        Assert.Equal(2, Filled(game, new FullScreenPrograms.Shown(right.Bounds, false)).Count);
+    }
+
+    [Fact]
+    public void What_a_dock_does_with_full_screen_programs_is_its_own_choice()
+    {
+        Assert.False(new DockSettings { Mode = DockMode.Reserve }.StaysOverFullScreen); // not chosen: as a taskbar
+        Assert.True(new DockSettings { Mode = DockMode.Float }.StaysOverFullScreen);
+        var chosen = JsonSerializer.Deserialize<DockSettings>(JsonSerializer.Serialize(new DockSettings { Mode = DockMode.Reserve, OverFullScreen = true }))!;
+        Assert.True(chosen.StaysOverFullScreen);
+        Assert.False(new DockSettings { OverFullScreen = false }.StaysOverFullScreen);
+    }
 }
