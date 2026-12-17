@@ -292,6 +292,7 @@ public sealed class DrivePopup : Window
         Width = 340;
         SizeToContent = SizeToContent.Height;
         Title = name;
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") }); // buttons, boxes and sliders in the theme's colors, not Windows' light ones
 
         var stack = new StackPanel();
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };

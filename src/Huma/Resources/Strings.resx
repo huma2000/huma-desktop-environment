@@ -312,6 +312,19 @@ Switch it on?</value></data>
   <data name="HumaUpdateBalloon" xml:space="preserve"><value>HDE {0} is out. Click to see what's new.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>HDE settings…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to HDE</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Welcome to HUMA Desktop Environment</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>HDE adds to Windows' desktop: docks you can put anywhere, a Start menu of its own, gardens that keep your desktop icons tidy, a radial menu around the pointer, window placing, gestures and more.
+
+Choose the parts you want to use. The next pages ask a few questions about some of them. Nothing changes until you finish, and everything can be changed later in HDE's settings.</value></data>
+  <data name="WelcomeModulesHint" xml:space="preserve"><value>A part that is off isn't loaded at all, so it takes no memory. If you turn parts on or off, HDE starts again when you finish.</value></data>
+  <data name="WelcomeSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Back</value></data>
+  <data name="WelcomeNext" xml:space="preserve"><value>Next</value></data>
+  <data name="WelcomeFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="WelcomeLastHeading" xml:space="preserve"><value>All set</value></data>
+  <data name="WelcomeLastText" xml:space="preserve"><value>HDE's settings are always at hand: right-click HDE's icon in the notification area.</value></data>
+  <data name="WelcomeRestarts" xml:space="preserve"><value>HDE will start again to turn on or off the parts you changed.</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Exit HDE</value></data>
   <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Go to {0}</value></data>
   <data name="HumaFindKindCommand" xml:space="preserve"><value>Action</value></data>

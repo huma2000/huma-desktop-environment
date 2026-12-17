@@ -54,6 +54,7 @@ public sealed class QuickSettingsPanel : Window
         ShowInTaskbar = false;
         Topmost = true;
         Title = Loc.Get("QsTitle");
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") }); // buttons, boxes and sliders in the theme's colors, not Windows' light ones
         Width = 380;
         SizeToContent = SizeToContent.Height;
 
@@ -110,7 +111,7 @@ public sealed class QuickSettingsPanel : Window
     {
         if (Audio.Master() is not { } master) return;
         var section = Section(stack, Loc.Get("QsVolume"));
-        var mute = new ToggleButton { Content = Glyph(master.Muted ? "" : ""), IsChecked = master.Muted, Width = 34, Margin = new Thickness(0, 0, 8, 0), ToolTip = Loc.Get("QsMute") };
+        var mute = new ToggleButton { Content = Glyph(master.Muted ? "" : ""), IsChecked = master.Muted, Width = 34, Padding = new Thickness(4), Margin = new Thickness(0, 0, 8, 0), ToolTip = Loc.Get("QsMute") };
         System.Windows.Automation.AutomationProperties.SetName(mute, Loc.Get("QsMute"));
         var slider = new Slider { Minimum = 0, Maximum = 100, Value = Math.Round(master.Level * 100), VerticalAlignment = VerticalAlignment.Center, IsMoveToPointEnabled = true, SmallChange = 2, LargeChange = 10 };
         System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("QsVolume"));

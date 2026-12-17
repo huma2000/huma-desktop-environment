@@ -76,6 +76,9 @@ What HDE can do today, and what's planned.
 - [x] App icon; `Huma.exe --exit` / `--uninstall`
 
 ## Done in v0.10.0
+- [x] **HDE's welcome** at the very first start: what HDE is, which parts to use (HDE restarts if
+  that changes), each module's questions (the first dock's place and the taskbar, the gardens and
+  the search), start with Windows (`WelcomeWindow.cs`, `IHumaModule.Welcome`)
 - [x] Setup wizard on first run (and on demand): a garden per kind of desktop item, empty kinds skipped, optional rules to keep sorting. Run again (tray, Settings → General, or `Huma.exe --setup`), it can sort only the icons left over or start over and replace the gardens (a layout snapshot is saved first)
 - [x] Every right-click option is also in the settings window (title bar opacity, sorting, new page for a garden, show/hide, search, peek, snapshots, display layouts, settings folder, exit)
 - [x] Title bar opacity, down to fully transparent
@@ -820,6 +823,21 @@ one, with a tab for each.
   default garden; closing HDE brought every icon back exactly where it was (0 moved); with HDE
   killed, the watchdog brought them back within a second (0 moved); a page wallpaper sits on both
   screens between Windows' wallpaper and Explorer's desktop view
+- [x] When Explorer won't keep its icons off (seen 2026-12-17 on Windows 11 build 29728: it
+  dropped `FWF_NOICONS` within a second, and HDE's hiding them again on every change made the
+  desktop flicker and HDE's layer be rebuilt each second): having to switch them off again 3 times
+  in 15 seconds (or finding them back 2 seconds after), HDE tries the View menu's way once, and if
+  they're still back it switches to Explorer's own icons (the gardens arrange them) and says so in
+  a balloon; an empty look at the desktop right after a full one is looked at again before it's believed
+- [x] A faster start (measured 2026-12-17 on the installer's precompiled build, 183 desktop items):
+  the first look at the desktop is read on a thread of its own, and drawn once the other modules
+  have started, so they no longer wait for it (all running in 5–6 s, from 8–13); Explorer's icons
+  go off right after HDE has drawn its own over them, off the UI thread too (no wait, and no empty
+  desktop meanwhile); the items' icons are made on the worker threads that look them up, so drawing
+  only takes them from the cache (`ShellInfo.Icon` is safe on any thread). The welcome opens before
+  the modules start (in about 2 s), and they start behind it
+- [x] Every window's buttons, toggles (quick settings' tiles, mute), boxes and sliders take the
+  theme's colors, so the dark theme has no light-gray Windows controls left
 - [ ] Still to check live with the mouse (not while the PC is in use): dragging between the layer,
   gardens, folder items and other screens; screens with different scaling (this PC's are both 100%)
 

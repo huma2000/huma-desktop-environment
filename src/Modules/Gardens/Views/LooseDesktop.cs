@@ -52,15 +52,13 @@ internal sealed partial class LooseDesktop
         _iconSize = iconSize;
         _selected.RemoveAll(p => !items.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase)));
         _hasSelection = _selected.Count > 0;
-        DescribeMissing(items.Select(i => i.Path));
+        DescribeMissing(items);
 
         var byMonitor = items.GroupBy(i => i.Monitor.Device, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
-        foreach (var (device, layer) in _layers.ToList())
-        {
-            if (byMonitor.ContainsKey(device)) continue;
-            layer.Close();
-            _layers.Remove(device);
-        }
+        // A screen with nothing loose now keeps its layer, hidden: made again each time, it would flicker
+        // and cost a window each time (a screen that's gone keeps its hidden one until it's back).
+        foreach (var (device, layer) in _layers)
+            if (!byMonitor.ContainsKey(device) && layer.IsVisible) layer.Hide();
         foreach (var (device, list) in byMonitor)
         {
             if (!_layers.TryGetValue(device, out var layer))
@@ -94,20 +92,24 @@ internal sealed partial class LooseDesktop
         AnnounceSelection();
     }
 
-    private void DescribeMissing(IEnumerable<string> paths)
+    /// <summary>Names and icons of items not looked up yet, on a worker thread: the icons are made there too, at the
+    /// size and on the screen they're shown on, so drawing them only takes them from the cache.</summary>
+    private void DescribeMissing(IReadOnlyList<Item> items)
     {
-        var missing = paths.Where(p => !_looks.ContainsKey(p) && _describing.Add(p)).ToList();
+        var missing = items.Where(i => !_looks.ContainsKey(i.Path) && _describing.Add(i.Path)).Select(i => (i.Path, Scale: i.Monitor.Scale > 0 ? i.Monitor.Scale : 1)).ToList();
         if (missing.Count == 0) return;
         var ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        var iconSize = _iconSize;
         Task.Run(() =>
         {
             var found = new List<(string, Look)>();
-            foreach (var p in missing)
+            foreach (var (p, scale) in missing)
             {
                 try
                 {
                     var (name, _, icon) = ShellInfo.Describe(p.StartsWith("::", StringComparison.Ordinal) ? "shell:" + p : p);
                     found.Add((p, new Look(string.IsNullOrEmpty(name) ? Path.GetFileName(p) : name, icon)));
+                    ShellInfo.Icon(icon, iconSize, scale); // made now, taken from the cache when drawn
                 }
                 catch (Exception ex)
                 {
@@ -118,7 +120,7 @@ internal sealed partial class LooseDesktop
             return found;
         }).ContinueWith(t => ui.InvokeAsync(() =>
         {
-            foreach (var p in missing) _describing.Remove(p);
+            foreach (var (p, _) in missing) _describing.Remove(p);
             if (t.IsFaulted) return;
             foreach (var (p, look) in t.Result) _looks[p] = look;
             foreach (var l in _layers.Values) l.Redraw();

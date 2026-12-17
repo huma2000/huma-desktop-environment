@@ -32,6 +32,7 @@
   <data name="PageWallpaper" xml:space="preserve"><value>Wallpaper of the selected page</value></data>
   <data name="PageWallpaperWindows" xml:space="preserve"><value>Windows' wallpaper</value></data>
   <data name="PageWallpaperHint" xml:space="preserve"><value>On HDE's own desktop each page can have its own wallpaper, on every screen; blurred and Mica gardens show it too. With Explorer's own icons, Windows' wallpaper is used.</value></data>
+  <data name="DesktopLookFellBack" xml:space="preserve"><value>Windows keeps showing its own desktop icons on this PC, so HDE can't draw the desktop itself: the gardens arrange Explorer's icons instead. To try again: Settings → Gardens → The desktop's items → Drawn by HDE.</value></data>
   <data name="DesktopLookHint" xml:space="preserve"><value>Drawn by HDE: Explorer's icons are switched off and HDE draws every item, in the gardens and outside them. Nothing is moved off screen, so pages switch at once. Explorer's own icons: the gardens move Explorer's icons into place.</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Apply sorting rules now</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Sorted {0} item(s) into gardens.</value></data>
@@ -386,6 +387,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="SnapshotsNone" xml:space="preserve"><value>No snapshots saved yet.</value></data>
   <data name="ExitGardens" xml:space="preserve"><value>Exit HDE</value></data>
   <data name="SetupMenu" xml:space="preserve"><value>Setup wizard…</value></data>
+  <data name="WelcomeGardensText" xml:space="preserve"><value>Gardens keep your desktop icons in panels that you can move, resize, roll up and style. Your files stay in your Desktop folder: only their icons go into the gardens.</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>Gardens setup</value></data>
   <data name="SetupWelcomeHeading" xml:space="preserve"><value>Welcome to Gardens</value></data>
   <data name="SetupWelcomeText" xml:space="preserve"><value>Gardens groups your desktop icons into gardens: panels on the desktop that you can move, resize, roll up and style.

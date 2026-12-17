@@ -85,6 +85,36 @@ public sealed class DesktopIcons
         return new IconSnapshot(icons, spacing, origin, lv);
     }
 
+    /// <summary>
+    /// A snapshot read on a thread of its own, with its own connection to Explorer, for a caller that
+    /// mustn't wait for it: reaching Explorer can take seconds (more while it reloads its desktop).
+    /// The result is only data (names, places, item IDs), fine to use on any thread; null if Explorer can't be reached.
+    /// </summary>
+    public static Task<IconSnapshot?> SnapshotElsewhere() => Elsewhere(icons => icons.Snapshot());
+
+    /// <summary>
+    /// <paramref name="work"/> done on a thread of its own, with its own connection to Explorer: calls into
+    /// Explorer can take seconds (while it reloads its desktop), and the UI thread needn't wait for them.
+    /// </summary>
+    public static Task<T> Elsewhere<T>(Func<DesktopIcons, T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var icons = new DesktopIcons();
+            try { done.SetResult(work(icons)); }
+            catch (Exception ex)
+            {
+                Log.Error("Reaching Explorer's desktop failed", ex);
+                done.SetException(ex);
+            }
+            finally { icons.Reset(); }
+        }) { IsBackground = true, Name = "HDE: Explorer's desktop" };
+        thread.SetApartmentState(ApartmentState.STA); // as the UI thread's connection: Explorer's objects expect it
+        thread.Start();
+        return done.Task;
+    }
+
     public void Position(IReadOnlyList<(IntPtr Pidl, POINT At)> moves)
     {
         if (moves.Count == 0 || View is not { } view) return;
@@ -167,14 +197,34 @@ public sealed class DesktopIcons
         View is { } view && view.GetCurrentFolderFlags(out var flags) == 0 ? (flags & FWF_NOICONS) == 0 : null;
 
     /// <summary>
+    /// Explorer dropped the folder view's "no icons" flag again soon after it was set (some Windows
+    /// builds do; set again at each look, Explorer would reload the whole desktop every time): the
+    /// View menu's "Show desktop icons" is used instead from then on.
+    /// </summary>
+    private bool _flagDoesNotHold;
+
+    /// <summary>
     /// Explorer stops drawing the desktop's icons, for HDE's own desktop: through the folder view,
     /// else the way View → Show desktop icons does it. False if neither worked.
     /// </summary>
     public bool HideForHde()
     {
-        if (SetExplorerDraws(false) && ExplorerDraws() == false) return true;
+        if (!_flagDoesNotHold && SetExplorerDraws(false) && ExplorerDraws() == false) return true;
         DesktopShell.SetIconsVisible(false);
         return !DesktopShell.AreIconsVisible();
+    }
+
+    /// <summary>Whether the View menu's way is used, the flag having not held.</summary>
+    public bool HidesTheOtherWay => _flagDoesNotHold;
+
+    /// <summary>Whether Explorer's desktop icons are off now (either way).</summary>
+    public bool IconsOff() => ExplorerDraws() == false || !DesktopShell.AreIconsVisible();
+
+    /// <summary>The flag didn't hold: Explorer's icons are switched off the View menu's way, now and from then on.</summary>
+    public void HideTheOtherWay()
+    {
+        _flagDoesNotHold = true;
+        DesktopShell.SetIconsVisible(false);
     }
 
     /// <summary>Explorer draws the desktop's icons again (both ways of switching them off undone).</summary>

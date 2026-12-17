@@ -2416,21 +2416,29 @@ public partial class GardenWindow : Window
         var drawn = ShowsMembers;
         var members = Model.Items.ToList();
         var thumbnails = ThumbnailsNow;
+        var scale = Scale;
         _shownThumbnails = thumbnails;
         _shownIconPixels = iconSize;
         _shownMembers = MembersSignature;
 
         Task.Run(() =>
         {
-            if (drawn)
-            {
-                // A drawn standard garden shows its members, in the garden's order.
-                var present = members.Select(DescribeMember).OfType<Entry>().ToList();
-                return (true, present);
-            }
-            var exists = !string.IsNullOrEmpty(path) && Directory.Exists(path);
-            var entries = exists ? EnumeratePortal(path!).Select(i => Describe(i, culture)).ToList() : new();
+            var (exists, entries) = Read();
+            // The icons are made here too: shown, they're only taken from the cache.
+            foreach (var e in entries) ShellInfo.Icon(e.IconIndex, iconSize, scale);
             return (exists, entries);
+
+            (bool, List<Entry>) Read()
+            {
+                if (drawn)
+                {
+                    // A drawn standard garden shows its members, in the garden's order.
+                    var present = members.Select(DescribeMember).OfType<Entry>().ToList();
+                    return (true, present);
+                }
+                var found = !string.IsNullOrEmpty(path) && Directory.Exists(path);
+                return (found, found ? EnumeratePortal(path!).Select(i => Describe(i, culture)).ToList() : new());
+            }
 
             Entry? DescribeMember(string name)
             {

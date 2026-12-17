@@ -54,9 +54,15 @@ public static class ShellInfo
 
     /// <summary>
     /// The icon for an image-list index, shown at <paramref name="sizeDip"/> on a screen at
-    /// <paramref name="scale"/> (DPI / 96). UI thread only.
+    /// <paramref name="scale"/> (DPI / 96). Safe on any thread (the pictures are frozen, and made one at a
+    /// time), so worker threads can make them ahead and the UI thread only takes them from the cache.
     /// </summary>
     public static ImageSource? Icon(int index, int sizeDip = 48, double scale = 1)
+    {
+        lock (IconCache) return IconLocked(index, sizeDip, scale);
+    }
+
+    private static ImageSource? IconLocked(int index, int sizeDip, double scale)
     {
         if (index < 0) return null;
         var pixels = Math.Max(16, (int)Math.Ceiling(sizeDip * Math.Max(1, scale)));

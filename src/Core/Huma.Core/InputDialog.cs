@@ -19,6 +19,7 @@ public sealed class InputDialog : Window
 
         // Follows HUMA's light/dark theme (brushes from the application resources).
         SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") }); // buttons, boxes and sliders in the theme's colors, not Windows' light ones
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
 
         var panel = new StackPanel { Margin = new Thickness(14) };

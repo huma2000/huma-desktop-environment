@@ -174,6 +174,38 @@
     </ControlTemplate>
 
     <!-- ============================================================ lists that drop down (Haiku's menu fields) -->
+    <!-- A button that stays on (mute, a quick-settings tile): pushed in while it's on. -->
+    <ControlTemplate x:Key="Huma.T.ToggleButton" TargetType="ToggleButton">
+        <Border x:Name="Outer" BorderBrush="{DynamicResource Huma.Shade.Darken3}" BorderThickness="1"
+                CornerRadius="{DynamicResource Huma.CornerSmall}" Background="{DynamicResource Huma.ButtonFace}">
+            <Border x:Name="Lit" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource Huma.Shade.LightenMax}" CornerRadius="{DynamicResource Huma.CornerSmall}">
+                <Border x:Name="Shaded" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource Huma.Shade.Darken1}"
+                        CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                </Border>
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Shade.Lighten2}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.ButtonFacePressed}" />
+                <Setter TargetName="Lit" Property="BorderBrush" Value="{DynamicResource Huma.Shade.Darken2}" />
+                <Setter TargetName="Shaded" Property="BorderBrush" Value="{DynamicResource Huma.Shade.Lighten1}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.ButtonFacePressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <ControlTemplate x:Key="Huma.T.ComboBoxItem" TargetType="ComboBoxItem">
         <Border x:Name="Bd" Background="Transparent" Padding="8,3">
             <ContentPresenter />

@@ -51,6 +51,9 @@
   <data name="DockFullScreen" xml:space="preserve"><value>Con un programa a pantalla completa</value></data>
   <data name="DockFullScreenOver" xml:space="preserve"><value>Se queda delante</value></data>
   <data name="DockFullScreenBehind" xml:space="preserve"><value>Pasa detrás (solo en su propia pantalla)</value></data>
+  <data name="WelcomeDockHeading" xml:space="preserve"><value>Tu primer cajón</value></data>
+  <data name="WelcomeDockText" xml:space="preserve"><value>Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos y el área de notificación, como una barra de tareas. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: clic derecho en un cajón.</value></data>
+  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Usarlo en lugar de la barra de tareas de Windows (oculta en su pantalla mientras se muestra el cajón)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los cajones…</value></data>

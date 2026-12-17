@@ -60,7 +60,25 @@ public partial class App : Application
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());
         // HUMA's icon in the notification area, before the modules: they add their part of its menu.
         HumaTray.Start();
-        var context = new HumaContext(Dispatcher, e.Args, Shutdown);
+        // The very first start: the welcome shows at once and the modules (seconds, all together) start
+        // behind it once it's drawn; its first page needs only the list of modules.
+        if (HumaPaths.FirstStart && _modules.Count > 0)
+        {
+            WelcomeWindow.Show(_started, _settings, Restart, modulesStarted: false);
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (Dispatcher.HasShutdownStarted) return; // told to close meanwhile (Huma.exe --exit)
+                StartModules(e.Args);
+                WelcomeWindow.ModulesStarted();
+            }, System.Windows.Threading.DispatcherPriority.Background);
+        }
+        else StartModules(e.Args);
+    }
+
+    /// <summary>Starts the modules that are on, then what needs them (searches, sign-out, backups, updates).</summary>
+    private void StartModules(string[] args)
+    {
+        var context = new HumaContext(Dispatcher, args, Shutdown);
         foreach (var module in _modules)
         {
             try

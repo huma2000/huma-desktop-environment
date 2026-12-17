@@ -38,6 +38,12 @@ public interface IHumaModule
     IEnumerable<SettingsPage> SettingsPages() => Array.Empty<SettingsPage>();
 
     /// <summary>
+    /// Its part of HDE's welcome at the very first start (asked after <see cref="Start"/>, only
+    /// then). Null: nothing of its own to ask; the welcome still describes it.
+    /// </summary>
+    WelcomePart? Welcome() => null;
+
+    /// <summary>
     /// "Make everything follow the theme": put what has its own colours, font or corners back to
     /// the theme's ("Automatic"), saved and shown at once.
     /// </summary>

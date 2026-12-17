@@ -7,6 +7,12 @@ what's coming (HDE's own desktop, a desktop without Explorer). Its modules so fa
 Start menu of the installed apps) and **Window groups** (windows of different programs as tabs of
 one window; off until turned on); turn any of them on or off in Settings → *HDE*.
 
+The first time HDE starts, a **welcome** shows what HDE is and lets you choose the parts you
+use, then asks each part's questions: where the first dock goes and whether it takes the place of
+Windows' taskbar, a garden for each kind of thing on your desktop, the search and quick look. It
+ends with whether HDE starts with Windows. Nothing changes until you finish; skipped, HDE keeps
+its defaults (one dock, one empty garden).
+
 ## Gardens
 
 Organize your Windows desktop icons into **gardens**: labeled, translucent areas that keep
@@ -19,13 +25,13 @@ language by default; change it from the tray menu → *Language / Idioma*.
 
 | Feature | How to use it |
 |---|---|
-| **Setup wizard** | The first time Gardens starts, it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Huma.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
+| **Setup wizard** | The first time Gardens starts (as part of HDE's welcome, the very first time HDE starts), it looks at your desktop and offers a garden for each kind of item there: folders, apps and shortcuts, web links, documents, images, music and videos, archives and installers, other files. Kinds with nothing on your desktop aren't created. Rename or untick any of them; the gardens are laid out side by side and filled, and (optionally) rules keep sorting new items into them. Run it again any time (tray → *Setup wizard…*, Settings → *General*, or `Huma.exe --setup`): it can add gardens just for the icons not in one yet, or start over and replace your gardens (your current layout is saved as a snapshot first). |
 | **Gardens** | Tray icon → *New garden*. Drag the title bar to move it and drag any side or corner to resize it (the pointer changes where you can). Right-click the title for options. |
 | **Draw a garden** | Right-drag on empty desktop space (by default) to draw a new garden. Icons inside the area you draw join it. Press Esc while drawing to cancel. A plain right-click still opens the normal desktop menu. Button, keys and cancel key: Settings → *Shortcuts*. |
 | **Put icons in a garden** | Drag desktop icons into the garden. Files dropped from Explorer land on the desktop inside the garden too. |
 | **Take icons out** | Drag them out of the garden onto the desktop. |
 | **Move between gardens** | Drag an icon from one garden to another. Drag within a garden to reorder. |
-| **HDE's own desktop** | Settings → *General* → *Desktop* → *The desktop's items*. **Drawn by HDE** (the default for new settings): Explorer's desktop icons are switched off and HDE draws every item, in the gardens (each in the *Drawn* style) and outside them, on a grid of Explorer's cell size. Nothing is moved off screen, so pages switch at once. Click selects (Ctrl adds) and so does a rectangle dragged on empty desktop, double-click opens, right-click gives the normal Windows menu, the keyboard works as on Explorer's desktop (arrows, typing a name, Enter, Delete, F2, Ctrl+A / C / X / V / Z, Shift+F10), screen readers read the items, and items drag into gardens, folders and programs, or anywhere on the desktop (they take the nearest free cell); dropped on a folder item they go into it, on the Recycle Bin they're recycled. **Each page can have its own wallpaper** (Settings → *General* → *Pages*), on every screen; blurred and Mica gardens show it too. Items keep their places; a garden moved over one moves it aside only while it's there. When HDE closes (or Windows signs out, or HDE crashes: the watchdog) Explorer's icons come back, in the places HDE showed them. **Explorer's own icons** (settings from before v0.31 keep it): the gardens move your real icons into place, as below. |
+| **HDE's own desktop** | Settings → *General* → *Desktop* → *The desktop's items*. **Drawn by HDE** (the default for new settings): Explorer's desktop icons are switched off and HDE draws every item, in the gardens (each in the *Drawn* style) and outside them, on a grid of Explorer's cell size. Nothing is moved off screen, so pages switch at once. Click selects (Ctrl adds) and so does a rectangle dragged on empty desktop, double-click opens, right-click gives the normal Windows menu, the keyboard works as on Explorer's desktop (arrows, typing a name, Enter, Delete, F2, Ctrl+A / C / X / V / Z, Shift+F10), screen readers read the items, and items drag into gardens, folders and programs, or anywhere on the desktop (they take the nearest free cell); dropped on a folder item they go into it, on the Recycle Bin they're recycled. **Each page can have its own wallpaper** (Settings → *General* → *Pages*), on every screen; blurred and Mica gardens show it too. Items keep their places; a garden moved over one moves it aside only while it's there. When HDE closes (or Windows signs out, or HDE crashes: the watchdog) Explorer's icons come back, in the places HDE showed them. If Windows keeps showing its own icons anyway (some Windows builds do), HDE switches to Explorer's icons by itself and says so. **Explorer's own icons** (settings from before v0.31 keep it): the gardens move your real icons into place, as below. |
 | **Real icons** | With *Explorer's own icons*, icons in a garden are your normal desktop icons. Open, rename, right-click menus (Explorer, Directory Opus, …), multi-select: it all works as usual. |
 | **Folder portals** | Tray → *New folder portal…* shows a live view of any folder. Double-click the title to roll it up; hover to peek. Drop files on a portal to move them into its folder (copy if it's on another drive; hold Ctrl to copy, Shift to move, like Explorer). Drop on a folder inside the portal to put them there. **Browse inside it**: double-click a folder to open it right in the portal (the title shows where you are; Back and Up in the title bar, or the mouse's Back button), and each folder remembers its own view, icon size and column widths. The **search button** in the title bar filters what the portal shows as you type (Enter opens the first match, Esc clears it). Right-click → *Browsing* to open folders in File Explorer instead, or to go back to the portal's folder when the mouse leaves. |
 | **Widget gardens** | Tray → *New widget garden* (or Settings → *Gardens*): a garden of HDE's widgets (see *Widgets* below) instead of icons, with the garden's look, title, pages and moving. Right-click it to add widgets and choose their size; right-click a widget for its options, to move it among the others or to remove it. |
@@ -431,6 +437,7 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
   HostSettings.cs            huma.json: which modules are on
+  WelcomeWindow.cs           the welcome at the very first start: HDE's parts, then each module's questions (IHumaModule.Welcome)
   SettingsWindow.cs          the one settings window: each module's pages, then Shortcuts, Appearance and HDE's (modules on/off, backups)
   ShortcutsPage.cs           every module's shortcuts that work everywhere, in one list
   AppearancePage.cs          the theme: presets, mode, accent, type, corners, every color, .humatheme files
@@ -527,7 +534,8 @@ src/Modules/Gardens/        the Gardens module (gardens): a library Huma.exe loa
   Views/GardenWindow.xaml    the garden chrome (and the items of gardens that draw them)
   Views/SettingsPanel.xaml   its page in HDE's settings window (General, Shortcuts, Gardens, Rules)
   Views/LooseDesktop.cs      HDE's own desktop: the loose items, drawn on a layer over each screen
-  Views/SetupWizard.cs       the first-run setup wizard
+  Views/GardenSetup.cs       the setup's choices and pages (also in HDE's welcome)
+  Views/SetupWizard.cs       the setup wizard window (from the settings and the tray)
   Views/SearchWindow.xaml    search across all gardens
   Views/QuickLookWindow.cs   quick look: pictures, media, text, fonts, preview handlers
   Views/PowerToysPanel.cs    "Search and quick look": Gardens' own or PowerToys' (settings, wizard)

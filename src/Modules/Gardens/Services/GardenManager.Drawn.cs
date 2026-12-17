@@ -17,6 +17,10 @@ public sealed partial class GardenManager
     private LooseDesktop? _loose;
     /// <summary>The first look since HDE took over the desktop: loose items keep the places Explorer had them in.</summary>
     private bool _drawnStarted;
+    /// <summary>The previous look found the desktop empty after items (Explorer reloading it, maybe).</summary>
+    private bool _emptyOnce;
+    /// <summary>How many icons the previous look found on the desktop.</summary>
+    private int _iconsBefore;
     /// <summary>Loose items at the previous look (to tell the new ones).</summary>
     private HashSet<string>? _looseBefore;
     /// <summary>Loose items no longer on the desktop, and since when: their places are forgotten after a while.</summary>
@@ -71,11 +75,123 @@ public sealed partial class GardenManager
             SaveNow();
         }
         if (!_icons.HideForHde()) Log.Error("Explorer's desktop icons couldn't be switched off");
+        StartHideCheck();
+    }
+
+    /// <summary>The first look draws HDE's items, then switches Explorer's icons off (on the next start, not before).</summary>
+    private bool _hideAfterDrawing;
+    /// <summary>Explorer's icons being switched off on a thread of their own (the first look's).</summary>
+    private Task? _hidingElsewhere;
+
+    /// <summary>
+    /// Explorer's icons switched off on a thread of their own, after HDE has drawn its items over them (in
+    /// the same places, so nothing shows the switch): Explorer reloads its desktop then, and the call
+    /// waits for it, a second or more that HDE's other windows needn't wait. Recorded first, as always.
+    /// </summary>
+    private void HideExplorerIconsElsewhere()
+    {
+        if (!Config.ExplorerIconsOffForHde)
+        {
+            Config.ExplorerIconsOffForHde = true;
+            SaveNow();
+        }
+        var ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        var hiding = DesktopIcons.Elsewhere(icons => icons.HideForHde());
+        _hidingElsewhere = hiding;
+        hiding.ContinueWith(t => ui.InvokeAsync(() =>
+        {
+            if (ReferenceEquals(_hidingElsewhere, hiding)) _hidingElsewhere = null;
+            if (_shuttingDown || !Config.DesktopDrawn) return;
+            if (!(t.IsCompletedSuccessfully && t.Result)) Log.Error("Explorer's desktop icons couldn't be switched off");
+            StartHideCheck();
+        }), TaskScheduler.Default);
+    }
+
+    /// <summary>Whether the icons stayed off is seen a moment later (Explorer may drop it again).</summary>
+    private void StartHideCheck()
+    {
+        if (_hideCheck is null)
+        {
+            _hideCheck = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _hideCheck.Tick += OnHideCheck;
+        }
+        if (!_hideCheck.IsEnabled) _hideCheck.Start(); // not put off by the next look: those may come every second
+    }
+
+    private System.Windows.Threading.DispatcherTimer? _hideCheck;
+
+    /// <summary>Looks at whether Explorer's icons stayed off: 1 after the first, then the other way's.</summary>
+    private int _hideChecks;
+
+    /// <summary>
+    /// A moment after Explorer's icons were switched off: if they're back already, the other way is
+    /// tried; if even that doesn't hold (some Windows builds keep their desktop icons shown whatever
+    /// is done), HDE stops fighting Explorer, which would reload the desktop every second: the
+    /// gardens arrange Explorer's icons instead, and the user is told once.
+    /// </summary>
+    private void OnHideCheck(object? sender, EventArgs e)
+    {
+        _hideCheck?.Stop();
+        if (_shuttingDown || !Config.DesktopDrawn || _icons.IconsOff())
+        {
+            _hideChecks = 0;
+            return;
+        }
+        if (++_hideChecks == 1)
+        {
+            _icons.HideTheOtherWay();
+            _hideCheck?.Start();
+            return;
+        }
+        _hideChecks = 0;
+        FallBackToExplorerIcons();
+    }
+
+    /// <summary>Times Explorer's icons had to be switched off again lately (counted from <see cref="_rehidesSince"/>).</summary>
+    private int _rehides;
+    private DateTime _rehidesSince;
+
+    /// <summary>
+    /// Explorer shows its icons again and they're switched off again: now and then that's Explorer
+    /// restarting, but again and again it's Explorer undoing it (some Windows builds do, within a
+    /// second, and each time it reloads the whole desktop: it flickers). Three times in 15 seconds:
+    /// the View menu's way is tried; still so, the gardens arrange Explorer's icons instead. A look
+    /// now and then could miss it (the icons are off for a moment after each time); this can't.
+    /// True if HDE no longer draws the desktop.
+    /// </summary>
+    private bool ExplorerWontKeepThemOff()
+    {
+        var now = DateTime.UtcNow;
+        if (now - _rehidesSince > TimeSpan.FromSeconds(15))
+        {
+            _rehidesSince = now;
+            _rehides = 0;
+        }
+        if (++_rehides < 3) return false;
+        _rehides = 0;
+        _rehidesSince = now;
+        if (!_icons.HidesTheOtherWay)
+        {
+            _icons.HideTheOtherWay();
+            return false;
+        }
+        FallBackToExplorerIcons();
+        return true;
+    }
+
+    private void FallBackToExplorerIcons()
+    {
+        Log.Error("Explorer keeps showing its desktop icons: the gardens arrange them instead of HDE drawing the desktop");
+        SetDesktopLook(DesktopLook.ExplorerIcons);
+        GardensModule.ShowBalloon(Loc.Get("DesktopLookFellBack"));
     }
 
     private void ShowExplorerIcons()
     {
         if (!Config.ExplorerIconsOffForHde) return;
+        // Still being switched off (the first look's, on a thread of its own): that comes first, or it would undo this.
+        try { _hidingElsewhere?.Wait(TimeSpan.FromSeconds(5)); }
+        catch (Exception) { /* failed: nothing to undo */ }
         _icons.ShowAfterHde();
         Config.ExplorerIconsOffForHde = false;
         SaveNow();
@@ -88,7 +204,22 @@ public sealed partial class GardenManager
     private void PollDrawn(IconSnapshot snap)
     {
         // Explorer restarted (it draws its icons again), or "Show desktop icons" was used.
-        if (_icons.ExplorerDraws() == true && DesktopShell.AreIconsVisible()) HideExplorerIcons();
+        var hideAfter = _hideAfterDrawing;
+        _hideAfterDrawing = false;
+        if (!hideAfter && _icons.ExplorerDraws() == true && DesktopShell.AreIconsVisible())
+        {
+            if (ExplorerWontKeepThemOff()) return; // the gardens arrange Explorer's icons from now on
+            HideExplorerIcons();
+        }
+        // Empty all at once: Explorer may be reloading the desktop. Believed at the next look.
+        if (snap.Icons.Count == 0 && _iconsBefore > 0 && !_emptyOnce)
+        {
+            _emptyOnce = true;
+            RequestPoll();
+            return;
+        }
+        _emptyOnce = false;
+        _iconsBefore = snap.Icons.Count;
         _hitTest = _hitTest.WithIcons(Array.Empty<RECT>());
         _lastSpacing = snap.Spacing;
         _layoutSoon.Clear();
@@ -167,6 +298,7 @@ public sealed partial class GardenManager
             v.Window.OnMembersChanged();
         }
         if (changed) RequestSave();
+        if (hideAfter) HideExplorerIconsElsewhere();
     }
 
     private Dictionary<string, LooseSpot>? _looseShown;

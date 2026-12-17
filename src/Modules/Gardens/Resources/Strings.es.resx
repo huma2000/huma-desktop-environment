@@ -32,6 +32,7 @@
   <data name="PageWallpaper" xml:space="preserve"><value>Fondo de la página elegida</value></data>
   <data name="PageWallpaperWindows" xml:space="preserve"><value>El fondo de Windows</value></data>
   <data name="PageWallpaperHint" xml:space="preserve"><value>En el escritorio propio de HDE cada página puede tener su propio fondo, en todas las pantallas; los jardines desenfocados y con Mica también lo muestran. Con los iconos del Explorador se usa el fondo de Windows.</value></data>
+  <data name="DesktopLookFellBack" xml:space="preserve"><value>Windows sigue mostrando sus propios iconos del escritorio en este equipo, así que HDE no puede dibujar el escritorio: los jardines colocan los iconos del Explorador. Para volver a intentarlo: Configuración → Jardines → Los elementos del escritorio → Dibujados por HDE.</value></data>
   <data name="DesktopLookHint" xml:space="preserve"><value>Dibujados por HDE: los iconos del Explorador se apagan y HDE dibuja todos los elementos, dentro y fuera de los jardines. Nada se aparta de la pantalla, así que las páginas cambian al instante. Iconos del Explorador: los jardines colocan los iconos del Explorador.</value></data>
   <data name="ApplyRules" xml:space="preserve"><value>Aplicar ahora las reglas de orden</value></data>
   <data name="RulesApplied" xml:space="preserve"><value>Se han ordenado {0} elemento(s) en jardines.</value></data>
@@ -386,6 +387,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="SnapshotsNone" xml:space="preserve"><value>Todavía no hay instantáneas guardadas.</value></data>
   <data name="ExitGardens" xml:space="preserve"><value>Salir de HDE</value></data>
   <data name="SetupMenu" xml:space="preserve"><value>Asistente de configuración…</value></data>
+  <data name="WelcomeGardensText" xml:space="preserve"><value>Los jardines colocan los iconos del escritorio en paneles que puedes mover, cambiar de tamaño, plegar y personalizar. Tus archivos se quedan en la carpeta Escritorio: solo sus iconos van a los jardines.</value></data>
   <data name="SetupTitle" xml:space="preserve"><value>Configuración de Jardines</value></data>
   <data name="SetupWelcomeHeading" xml:space="preserve"><value>Te damos la bienvenida a Jardines</value></data>
   <data name="SetupWelcomeText" xml:space="preserve"><value>Jardines agrupa los iconos del escritorio en jardines: paneles del escritorio que puedes mover, cambiar de tamaño, plegar y personalizar.

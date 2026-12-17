@@ -38,7 +38,7 @@ public static class IconImages
     }
 
     /// <summary>The icon's size in pixels; (0, 0) if the handle isn't an icon.</summary>
-    private static (int Width, int Height) Size(IntPtr icon)
+    internal static (int Width, int Height) Size(IntPtr icon)
     {
         if (!GetIconInfo(icon, out var info)) return (0, 0);
         try

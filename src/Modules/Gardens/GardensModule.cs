@@ -13,6 +13,8 @@ public sealed class GardensModule : IHumaModule
     private static GardensModule? _current;
 
     private GardenManager? _manager;
+    /// <summary>The gardens had never run (no settings of theirs yet).</summary>
+    private bool _firstRun;
     private TrayIcon? _tray;
     private DesktopWatcher? _watcher;
     private DesktopMouseHook? _hook;
@@ -75,7 +77,7 @@ public sealed class GardensModule : IHumaModule
 
         var store = new ConfigStore();
         // No settings file yet: the very first run, which starts with the setup wizard.
-        var firstRun = !System.IO.File.Exists(store.ConfigPath);
+        var firstRun = _firstRun = !System.IO.File.Exists(store.ConfigPath);
         var config = store.Load();
         store.BackUpIfDue(DateTime.Today);
         Loc.SetLanguage(config.Language);
@@ -144,11 +146,34 @@ public sealed class GardensModule : IHumaModule
         else if (!firstRun && args.Contains("--settings"))
             dispatcher.InvokeAsync(() => Views.SettingsPanel.Open(running), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
-        if (firstRun || args.Contains("--setup"))
+        // The very first start of HDE: its welcome has the gardens' pages (Welcome below).
+        if ((firstRun && !HumaPaths.FirstStart) || args.Contains("--setup"))
         {
             dispatcher.InvokeAsync(() => Views.SetupWizard.Run(running, firstRun),
                 System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
+    }
+
+    /// <summary>In HDE's welcome: a garden for each kind of thing on the desktop, and the search and quick look.</summary>
+    public WelcomePart? Welcome()
+    {
+        if (_manager is not { } manager || !_firstRun) return null;
+        var setup = new Views.GardenSetup(manager, firstRun: true);
+        return new WelcomePart(new[]
+        {
+            new WelcomeStep(Loc.Get("SetupGardensHeading"), () =>
+            {
+                var page = new System.Windows.Controls.StackPanel();
+                page.Children.Add(Views.GardenSetup.Paragraphs(Loc.Get("WelcomeGardensText")));
+                page.Children.Add(setup.GardensPage());
+                return page;
+            }),
+            new WelcomeStep(Loc.Get("PtHeading"), setup.PowerToysPage),
+        }, setup.Apply)
+        {
+            Skipped = setup.Skipped,
+            Summary = setup.Summary,
+        };
     }
 
     public IEnumerable<SettingsPage> SettingsPages()

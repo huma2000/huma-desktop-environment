@@ -312,6 +312,19 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaUpdateBalloon" xml:space="preserve"><value>Salió HDE {0}. Haz clic para ver las novedades.</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HDE…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Bienvenida a HDE</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Te damos la bienvenida a HUMA Desktop Environment</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>HDE amplía el escritorio de Windows: cajones que puedes poner donde quieras, un menú Inicio propio, jardines que mantienen ordenados los iconos del escritorio, un menú radial alrededor del puntero, colocación de ventanas, gestos y más.
+
+Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preguntas sobre algunas de ellas. Nada cambia hasta que termines, y todo se puede cambiar después en la configuración de HDE.</value></data>
+  <data name="WelcomeModulesHint" xml:space="preserve"><value>Una parte desactivada no se carga, así que no ocupa memoria. Si activas o desactivas alguna, HDE se reinicia al terminar.</value></data>
+  <data name="WelcomeSkip" xml:space="preserve"><value>Omitir</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Atrás</value></data>
+  <data name="WelcomeNext" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="WelcomeFinish" xml:space="preserve"><value>Terminar</value></data>
+  <data name="WelcomeLastHeading" xml:space="preserve"><value>Todo listo</value></data>
+  <data name="WelcomeLastText" xml:space="preserve"><value>La configuración de HDE está siempre a mano: clic derecho en el icono de HDE del área de notificación.</value></data>
+  <data name="WelcomeRestarts" xml:space="preserve"><value>HDE se reiniciará para activar o desactivar las partes que cambiaste.</value></data>
   <data name="HumaTrayExit" xml:space="preserve"><value>Salir de HDE</value></data>
   <data name="HumaFindGoToDesktop" xml:space="preserve"><value>Ir a {0}</value></data>
   <data name="HumaFindKindCommand" xml:space="preserve"><value>Acción</value></data>

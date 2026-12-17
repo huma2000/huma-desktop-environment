@@ -122,7 +122,7 @@ public sealed partial class GardenManager
         _changes = new DesktopChangeMonitor(RequestPoll);
         _liveTimer.Tick += (_, _) => { _liveTimer.Stop(); LiveLayout(); };
         _scrollTimer.Tick += (_, _) => AnimateScrolls();
-        Theme.Changed += () => { foreach (var v in _views.Values) UpdateBackdrop(v); };
+        Theme.Changed += OnThemeChanged;
         Looks = new LooksController(this);
         _desktopUse = new DesktopUseWatcher(OnDesktopUseChanged);
     }
@@ -186,10 +186,11 @@ public sealed partial class GardenManager
         Config.RestartAfterSessionEnd = false;
         PruneMissingMembers();
 
-        // HDE draws the desktop, or Explorer's icons are back on if it did before (and stopped without saying).
+        // HDE draws the desktop: Explorer's icons go off at the first look, right before HDE draws its own
+        // (until then Explorer's stay, rather than an empty desktop). Or Explorer's icons are back on, if
+        // HDE drew it before (and stopped without saying).
         GardenModel.DesktopDrawnByHde = Config.DesktopDrawn;
-        if (Config.DesktopDrawn) HideExplorerIcons();
-        else ShowExplorerIcons();
+        if (!Config.DesktopDrawn) ShowExplorerIcons();
 
         _display = DisplaySetup.Current();
         if (Config.Gardens.Count == 0 && createDefaultGarden)
@@ -202,7 +203,7 @@ public sealed partial class GardenManager
         _pollTimer.Start();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
-        Poll();
+        FirstLook();
         ApplyAutoHide();
         StartWhenWatching();
         StartNewItems();
@@ -769,29 +770,78 @@ public sealed partial class GardenManager
         RequestPoll();
     }
 
+    /// <summary>The first look at the desktop is being read, off the UI thread.</summary>
+    private bool _firstLookPending;
+    /// <summary>A look was asked for meanwhile: another one follows the first.</summary>
+    private bool _lookAskedMeanwhile;
+
+    /// <summary>
+    /// The first look at the desktop, read on a thread of its own: reaching Explorer can take seconds
+    /// (more while it reloads its desktop), and HDE's other modules start meanwhile. The items are
+    /// drawn (or arranged) once it's back.
+    /// </summary>
+    private void FirstLook()
+    {
+        _firstLookPending = true;
+        var ui = Dispatcher.CurrentDispatcher;
+        DesktopIcons.SnapshotElsewhere().ContinueWith(t => ui.InvokeAsync(() =>
+        {
+            _firstLookPending = false;
+            var snap = t.IsCompletedSuccessfully ? t.Result : null;
+            if (_shuttingDown)
+            {
+                snap?.Dispose();
+                return;
+            }
+            var again = _lookAskedMeanwhile;
+            _lookAskedMeanwhile = false;
+            _hideAfterDrawing = Config.DesktopDrawn; // drawn first, Explorer's icons off after: no wait, no gap
+            if (snap is null) Poll(); // not reachable from there: the usual way
+            else PollNow(snap);
+            if (again) RequestPoll(); // something changed after it was read
+        }), TaskScheduler.Default);
+    }
+
     private void Poll()
+    {
+        if (_firstLookPending)
+        {
+            _lookAskedMeanwhile = true;
+            return;
+        }
+        PollNow(null);
+    }
+
+    /// <summary>A look at the desktop: <paramref name="ready"/> if one was read already (it's then this poll's to keep or free).</summary>
+    private void PollNow(IconSnapshot? ready)
     {
         // While a scroll glides, icons are on the move on purpose: reading them now would mistake
         // that for the user dragging them. The animation polls once it's done.
         // Quick-hide that leaves loose icons visible still needs looks: it parks the gardens' icons.
-        if (_shuttingDown || _sessionEnding || _hidingAllIcons || _interacting is not null || _scrollAnims.Count > 0) return;
+        if (_shuttingDown || _sessionEnding || _hidingAllIcons || _interacting is not null || _scrollAnims.Count > 0)
+        {
+            ready?.Dispose();
+            if (ready is not null && !_shuttingDown) RequestPoll(); // the first look: taken again once it can be
+            return;
+        }
         if (_polling)
         {
             // Re-entered from inside a poll (a COM call into Explorer pumps messages and a timer fired).
             // Running now would free the snapshot the outer poll is still using: try again afterwards.
+            ready?.Dispose();
             RequestPoll();
             return;
         }
         _polling = true;
-        try { PollOnce(); }
+        try { PollOnce(ready); }
         finally { _polling = false; }
     }
 
-    private void PollOnce()
+    private void PollOnce(IconSnapshot? ready)
     {
         _pollSoonTimer.Stop();
 
-        var snap = _icons.Snapshot();
+        var snap = ready ?? _icons.Snapshot();
         if (snap is null) return;
         _changes.EnsureAttached(snap.ListView); // re-subscribes after an Explorer restart
         // With desktop events coming in, the timer is only a safety net: a slow one.
@@ -2488,6 +2538,12 @@ public sealed partial class GardenManager
         _followUpTimer.Start();
     }
 
+    /// <summary>Light or dark changed: each garden's backdrop follows.</summary>
+    private void OnThemeChanged()
+    {
+        foreach (var v in _views.Values) UpdateBackdrop(v);
+    }
+
     public void Shutdown()
     {
         _shuttingDown = true;
@@ -2498,6 +2554,7 @@ public sealed partial class GardenManager
         DesktopPages.Clear(); // other modules' things show on every page again
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        Theme.Changed -= OnThemeChanged; // otherwise the module, turned off, would stay in memory
 
         if (GardensHidden && !Config.DesktopDrawn) DesktopShell.SetIconsVisible(true);
         Config.IconsHiddenByGardens = false;

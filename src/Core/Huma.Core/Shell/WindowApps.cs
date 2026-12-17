@@ -275,8 +275,10 @@ public static class WindowApps
         if (IconCache.TryGetValue(key, out var known)) return known;
         try
         {
-            // The icon belongs to the window: it's copied, never destroyed here.
-            var native = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()).PixelWidth;
+            // The icon belongs to the window: it's copied, never destroyed here. Its size is read
+            // from the handle, not by making a picture of it (up to 256 pixels) only to measure that.
+            var native = IconImages.Size(icon).Width;
+            if (native <= 0) return null;
             var made = (ShellInfo.Copy(icon, pixels, native), native);
             IconCache[key] = made;
             IconOrder.Enqueue(key);
