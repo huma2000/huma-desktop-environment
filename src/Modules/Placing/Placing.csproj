@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Placing</AssemblyName>
     <RootNamespace>Placing</RootNamespace>
-    <Version>0.36.1</Version>
+    <Version>0.36.2</Version>
     <Product>Placing</Product>
     <Description>HUMA Desktop Environment's window placing: halves, thirds and quarters by keys, snapping by dragging to the edges, and layouts on the maximize button.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

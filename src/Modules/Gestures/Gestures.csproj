@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Gestures</AssemblyName>
     <RootNamespace>Gestures</RootNamespace>
-    <Version>0.36.1</Version>
+    <Version>0.36.2</Version>
     <Product>Gestures</Product>
     <Description>HUMA Desktop Environment's gestures: three- and four-finger touchpad swipes and taps, and signs drawn with the mouse while a key is held.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

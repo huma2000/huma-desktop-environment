@@ -105,7 +105,7 @@
       "radial": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.1, )"
+          "Huma.Core": "[0.36.2, )"
         }
       }
     },
