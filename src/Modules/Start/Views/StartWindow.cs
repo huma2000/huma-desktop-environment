@@ -59,6 +59,12 @@ internal sealed class StartWindow : Window
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
 
         _search = new TextBox { Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 6, 8, 6), VerticalContentAlignment = VerticalAlignment.Center };
+        // In the theme's colours and the decor's box (not Windows' white one, also in the dark theme).
+        _search.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
+        _search.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+        _search.SetResourceReference(TextBox.CaretBrushProperty, "Huma.MenuForeground");
+        _search.SetResourceReference(BorderBrushProperty, "Huma.InputBorder");
+        _search.SetResourceReference(TemplateProperty, "Huma.T.TextBox");
         _search.TextChanged += (_, _) => Fill();
         _search.PreviewKeyDown += OnSearchKey;
         var placeholder = new TextBlock { Text = Loc.Get("StartSearchHint"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
@@ -282,15 +288,18 @@ internal sealed class StartWindow : Window
         }
     }
 
-    /// <summary>Windows' settings by task, read the first time a search needs them (while this window lives).</summary>
-    private IReadOnlyList<(string Name, byte[] Item)>? _settings;
+    /// <summary>
+    /// Windows' settings by task, read the first time a search needs them (while this window lives):
+    /// with their English names too when Windows is in another language.
+    /// </summary>
+    private IReadOnlyList<WindowsSetting>? _settings;
     private Task? _settingsLoading;
 
     private async Task LoadSettingsAsync()
     {
         try
         {
-            _settings = await InstalledApps.ReadFolderAsync(InstalledApps.AllSettings);
+            _settings = await InstalledApps.ReadSettingsAsync();
             if (_search.Text.Trim().Length > 0) Fill();
         }
         catch (Exception ex)
@@ -330,13 +339,17 @@ internal sealed class StartWindow : Window
         {
             _settingsLoading ??= LoadSettingsAsync();
         }
-        var settings = _settings is null ? new List<(string Name, byte[] Item)>() : StartList.Find(_settings, s => s.Name, query).Take(6).ToList();
+        var settings = _settings is null ? new List<WindowsSetting>() : StartList.Find(_settings, s => s.Name, query, english: s => s.English).Take(6).ToList();
         if (settings.Count > 0)
         {
             panel.Children.Add(Heading(Loc.Get("StartSettings")));
             var list = new StackPanel();
-            foreach (var (name, item) in settings)
-                list.Children.Add(ResultRow("setting", Glyph("\uE713", 20), name, () => Launch.OpenItem(item)));
+            foreach (var setting in settings)
+            {
+                // Found by its English name: that shown under it, so it's clear why it's here.
+                var english = setting.English is { } en && !StartList.Matches(setting.Name, query) ? en : null;
+                list.Children.Add(ResultRow("setting", Glyph("\uE713", 20), setting.Name, () => Launch.OpenItem(setting.Item), english));
+            }
             panel.Children.Add(list);
         }
 

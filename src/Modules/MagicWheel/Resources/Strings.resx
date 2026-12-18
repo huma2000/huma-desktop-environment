@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WheelPageTitle" xml:space="preserve"><value>Magic wheel</value></data>
+  <data name="WheelWelcome" xml:space="preserve"><value>The magic wheel is a ring of actions around the mouse pointer: hold a mouse button, move towards a slice and let go. It opens with your favorite programs, the windows' actions, the clipboard and more, and each program can have a wheel of its own.</value></data>
+  <data name="WheelOpenCommand" xml:space="preserve"><value>Open the magic wheel</value></data>
+  <data name="WheelFindMenu" xml:space="preserve"><value>Open the magic wheel for {0}</value></data>
+  <data name="WheelHeading" xml:space="preserve"><value>Magic wheel</value></data>
+  <data name="WheelHint" xml:space="preserve"><value>A ring of actions around the mouse pointer. Hold the button and move towards a slice, then let go (a quick flick works too), or let go in the middle and click. Slices with a triangle open a ring of their own. Esc or a click elsewhere closes it.</value></data>
+  <data name="WheelTry" xml:space="preserve"><value>Open it now</value></data>
+  <data name="WheelButtonLabel" xml:space="preserve"><value>Hold this mouse button</value></data>
+  <data name="WheelButtonNone" xml:space="preserve"><value>None (only the shortcut or a command)</value></data>
+  <data name="WheelButtonMiddle" xml:space="preserve"><value>Middle button (wheel)</value></data>
+  <data name="WheelButtonX1" xml:space="preserve"><value>Side button: back</value></data>
+  <data name="WheelButtonX2" xml:space="preserve"><value>Side button: forward</value></data>
+  <data name="WheelButtonRight" xml:space="preserve"><value>Right button (also a pen's barrel button)</value></data>
+  <data name="WheelButtonHint" xml:space="preserve"><value>A quick click of the button still works as always: only holding it opens the menu.</value></data>
+  <data name="WheelHoldLabel" xml:space="preserve"><value>Hold for</value></data>
+  <data name="WheelClickLabel" xml:space="preserve"><value>Or click with keys held</value></data>
+  <data name="WheelClickLeft" xml:space="preserve"><value>Left click</value></data>
+  <data name="WheelClickRight" xml:space="preserve"><value>Right click</value></data>
+  <data name="WheelClickMiddle" xml:space="preserve"><value>Middle click</value></data>
+  <data name="WheelClickHint" xml:space="preserve"><value>The menu opens where you click, for clicking; the same click without those keys works as always. With Win, Windows may open Start when the key is let go.</value></data>
+  <data name="WheelHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="WheelShortcutTitle" xml:space="preserve"><value>Open the magic wheel at the pointer</value></data>
+  <data name="WheelHotkeyNone" xml:space="preserve"><value>None</value></data>
+  <data name="WheelHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open the menu at the pointer; Backspace leaves none.</value></data>
+  <data name="WheelHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>
+  <data name="WheelGestureLabel" xml:space="preserve"><value>Gesture</value></data>
+  <data name="WheelGestureCircle" xml:space="preserve"><value>A quick circle</value></data>
+  <data name="WheelGestureShake" xml:space="preserve"><value>A quick shake</value></data>
+  <data name="WheelGestureHint" xml:space="preserve"><value>Moving the mouse that way, no button held, opens the menu where the pointer is. It has to be quick and clear, so ordinary moves don't open it.</value></data>
+  <data name="WheelPenTouch" xml:space="preserve"><value>Pen and touch: press and hold opens the menu</value></data>
+  <data name="WheelPenTouchHint" xml:space="preserve"><value>Holding a finger or the pen still (or tapping with the pen's button) opens the menu there, instead of the program's right-click menu; tap a slice to choose. Programs then get that right-click only from the mouse.</value></data>
+  <data name="WheelPadLabel" xml:space="preserve"><value>Game controller button</value></data>
+  <data name="WheelPadView" xml:space="preserve"><value>View (Back)</value></data>
+  <data name="WheelPadLeftStick" xml:space="preserve"><value>Left stick pressed</value></data>
+  <data name="WheelPadRightStick" xml:space="preserve"><value>Right stick pressed</value></data>
+  <data name="WheelPadHint" xml:space="preserve"><value>An Xbox-style controller opens the menu over the window in front (the same button closes it): either stick points at a slice, A chooses (or enters a submenu's ring), B goes back.</value></data>
+  <data name="WheelAdminHint" xml:space="preserve"><value>Over programs running as administrator, Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there.</value></data>
+  <data name="WheelLooksHeading" xml:space="preserve"><value>Looks</value></data>
+  <data name="WheelSizeLabel" xml:space="preserve"><value>Size</value></data>
+  <data name="WheelRingsLabel" xml:space="preserve"><value>Rings open at once</value></data>
+  <data name="WheelRingsHint" xml:space="preserve"><value>A submenu opens as a ring outside its slice; when the rings run out it takes the first ring's place, and the middle goes back.</value></data>
+  <data name="WheelIconLabel" xml:space="preserve"><value>Icon size</value></data>
+  <data name="WheelOpacityLabel" xml:space="preserve"><value>Opacity</value></data>
+  <data name="WheelLabels" xml:space="preserve"><value>Show names under the icons</value></data>
+  <data name="WheelBlur" xml:space="preserve"><value>Blur what's behind the rings</value></data>
+  <data name="WheelBlurHint" xml:space="preserve"><value>What's behind is taken as the menu opens, so it stays still while the menu is open. Shows best with the opacity lowered (around 60–75%).</value></data>
+  <data name="WheelMenusHeading" xml:space="preserve"><value>Menus</value></data>
+  <data name="WheelMenusHint" xml:space="preserve"><value>One menu for every program, and menus of their own for particular programs: the menu shown is the one for the program whose window is in front.</value></data>
+  <data name="WheelMenuLabel" xml:space="preserve"><value>Menu</value></data>
+  <data name="WheelMenuAll" xml:space="preserve"><value>Every program</value></data>
+  <data name="WheelMenuAdd" xml:space="preserve"><value>New menu for a program…</value></data>
+  <data name="WheelMenuPrograms" xml:space="preserve"><value>Programs…</value></data>
+  <data name="WheelProgramsPrompt" xml:space="preserve"><value>Program file names, separated by commas (notepad.exe, wordpad.exe):</value></data>
+  <data name="WheelMenuDelete" xml:space="preserve"><value>Delete menu</value></data>
+  <data name="WheelMenuDeleteConfirm" xml:space="preserve"><value>Delete the menu for {0}?</value></data>
+  <data name="WheelAddAction" xml:space="preserve"><value>Add action…</value></data>
+  <data name="WheelAddMenu" xml:space="preserve"><value>Add submenu…</value></data>
+  <data name="WheelMenuNamePrompt" xml:space="preserve"><value>The submenu's name:</value></data>
+  <data name="WheelAddBuiltIn" xml:space="preserve"><value>Add ▾</value></data>
+  <data name="WheelEdit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="WheelTitlePrompt" xml:space="preserve"><value>The name shown (empty: the usual one):</value></data>
+  <data name="WheelRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="WheelUp" xml:space="preserve"><value>Up</value></data>
+  <data name="WheelDown" xml:space="preserve"><value>Down</value></data>
+  <data name="WheelDragHint" xml:space="preserve"><value>Drag files, folders or programs here to add them; drag slices to move them (onto a submenu: into it). The first slice is at the top, the rest go clockwise.</value></data>
+  <data name="WheelCenterLabel" xml:space="preserve"><value>The middle</value></data>
+  <data name="WheelCenterClose" xml:space="preserve"><value>Closes the menu</value></data>
+  <data name="WheelCenterEdit" xml:space="preserve"><value>Choose action…</value></data>
+  <data name="WheelCenterReset" xml:space="preserve"><value>Close the menu</value></data>
+  <data name="WheelMoreHeading" xml:space="preserve"><value>More</value></data>
+  <data name="WheelClipboardRing" xml:space="preserve"><value>Keep the last texts copied for the clipboard slice</value></data>
+  <data name="WheelClipboardHint" xml:space="preserve"><value>The last 10 texts, in memory only: never written to disk, gone when HDE closes. What password managers mark as private is skipped.</value></data>
+  <data name="WheelForget" xml:space="preserve"><value>Forget recent and frequent</value></data>
+  <data name="WheelImport" xml:space="preserve"><value>Import menus…</value></data>
+  <data name="WheelExport" xml:space="preserve"><value>Export menus…</value></data>
+  <data name="WheelImportFailed" xml:space="preserve"><value>That file isn't an HDE magic wheel file.</value></data>
+  <data name="WheelFileFilter" xml:space="preserve"><value>HDE magic wheels</value></data>
+  <data name="WheelFileName" xml:space="preserve"><value>Magic wheels</value></data>
+  <data name="WheelMenu" xml:space="preserve"><value>Menu</value></data>
+  <data name="WheelRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="WheelFrequent" xml:space="preserve"><value>Frequent</value></data>
+  <data name="WheelClipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="WheelClipboardOff" xml:space="preserve"><value>Clipboard ring off</value></data>
+  <data name="WheelWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="WheelNothing" xml:space="preserve"><value>Nothing yet</value></data>
+  <data name="WheelCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="WheelPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="WheelCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="WheelUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="WheelThisPc" xml:space="preserve"><value>This PC</value></data>
+  <data name="WheelWindowMinimize" xml:space="preserve"><value>Minimize the window</value></data>
+  <data name="WheelWindowZoom" xml:space="preserve"><value>Maximize or restore the window</value></data>
+  <data name="WheelWindowClose" xml:space="preserve"><value>Close the window</value></data>
+  <data name="WheelWindowOnTop" xml:space="preserve"><value>Window always on top (on/off)</value></data>
+  <data name="WheelWindowScreen" xml:space="preserve"><value>Move the window to the next screen</value></data>
+  <data name="WheelWindowLeft" xml:space="preserve"><value>Snap the window left</value></data>
+  <data name="WheelWindowRight" xml:space="preserve"><value>Snap the window right</value></data>
+  <data name="WheelShortMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="WheelShortZoom" xml:space="preserve"><value>Maximize</value></data>
+  <data name="WheelShortClose" xml:space="preserve"><value>Close</value></data>
+  <data name="WheelShortOnTop" xml:space="preserve"><value>On top</value></data>
+  <data name="WheelShortScreen" xml:space="preserve"><value>Next screen</value></data>
+  <data name="WheelShortLeft" xml:space="preserve"><value>Snap left</value></data>
+  <data name="WheelShortRight" xml:space="preserve"><value>Snap right</value></data>
+  <data name="WheelWindowDesktopNext" xml:space="preserve"><value>Move the window to the next virtual desktop</value></data>
+  <data name="WheelWindowDesktopPrevious" xml:space="preserve"><value>Move the window to the previous virtual desktop</value></data>
+  <data name="WheelShortDesktopNext" xml:space="preserve"><value>Next desktop</value></data>
+  <data name="WheelShortDesktopPrevious" xml:space="preserve"><value>Previous desktop</value></data>
+  <data name="WheelDesktops" xml:space="preserve"><value>Move to desktop</value></data>
+  <data name="WheelDesktopNew" xml:space="preserve"><value>New desktop</value></data>
+</root>

@@ -3,7 +3,7 @@ namespace Huma;
 /// <summary>
 /// What HUMA itself offers to searches (every module's commands, the settings' sections, Windows'
 /// virtual desktops), the server that answers HUMA's page in the Command Palette, and the command
-/// that opens it. Modules add their own things (docks' tabs and widgets, radial menus, garden pages).
+/// that opens it. Modules add their own things (docks' tabs and widgets, magic wheels, garden pages).
 /// </summary>
 internal static class HostSearch
 {

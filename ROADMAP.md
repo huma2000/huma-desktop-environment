@@ -838,6 +838,34 @@ one, with a tab for each.
   the modules start (in about 2 s), and they start behind it
 - [x] Every window's buttons, toggles (quick settings' tiles, mute), boxes and sliders take the
   theme's colors, so the dark theme has no light-gray Windows controls left
+- [x] **Fluent (Windows 11) controls** as a third look beside Modern and Haiku (Appearance →
+  Controls and menus; the Windows preset wears it): Microsoft's Fluent templates for WPF
+  (dotnet/wpf, MIT), their sizes, glyphs and states (the accent pill on the chosen page or item,
+  the accent line under the box being typed in, the slider knob's dot that grows, the default
+  button in the accent, thin scroll bars that widen when pointed at), coloured from any HDE theme
+  the way Windows works out its own (`Decor.Fluent.xaml`, `Theme.FluentBrushes`). WinUI 3 itself
+  was weighed and left: it can't be hosted in WPF, every window would be rewritten, and its
+  runtime takes more memory, not less
+- [x] Tuning windows and icons, measured 2026-12-18: a see-through window keeps the memory it took
+  for its pixels even hidden or closed (a whole screen at 2736×1824: about 58 MB; a quarter of it:
+  15), so the mouse-gesture trail covers only the sign drawn so far, grown in steps, not the whole
+  screen; the icon and thumbnail caches have a size budget too (16 and 32 MB) besides their counts,
+  so zoomed gardens and Quick Look's 256 px pictures push older ones out instead of piling up.
+  Windows were already made only when first needed; closing them after a while would free nothing
+- [x] Settings in a clearer order: Appearance and Shortcuts, HDE's own page, the modules to use,
+  then each module's page (only of modules that are on)
+- [x] Start finds Windows settings and Windows' own tools by their English names too, when
+  Windows is in another language ("feature" finds "Activar o desactivar las características de
+  Windows"; the English name is shown under a setting found that way): the settings are read a
+  second time in English on the apps' worker thread, and the tools' shortcuts are named in English.
+  Store apps' names follow Windows' language list and stay as shown
+- [x] Checked live 2026-12-18: the gesture trail grows with a long sign (a whole stroke right and
+  down: 1292×798, not the whole 2736×1824 screen), moves its corner for a sign going up and left,
+  and hides when the sign ends; the Fluent look's chosen and pointed-at pages, the scroll bar
+  widening, a combo box's list and the menus look as in Windows 11
+- [x] Text boxes' right-click menu (Cut, Copy, Paste) in the theme's look: WPF's own is a private
+  kind of menu the menu style couldn't reach, so it stayed Windows' light one in every look
+- [x] Start's search box in the theme's colours and look (it was Windows' white box, even dark)
 - [ ] Still to check live with the mouse (not while the PC is in use): dragging between the layer,
   gardens, folder items and other screens; screens with different scaling (this PC's are both 100%)
 
@@ -1272,6 +1300,23 @@ gives them (those are marked; each needs checking on the test account first).
   when Explorer moves the desktop's windows, and behind a full-screen program
   - checked: unit tests; real dock windows on a hidden desktop (the order in each case, a whole drag
     with a simulated pointer). Not yet live: a real mouse, real gardens and Win+D
+
+### After 0.36.2: magic names, a trail with style, a welcome for all of HDE
+- [x] **The modules' names:** Gestures → *Spells* (Hechizos), the radial menu → *Magic wheel* (Rueda
+  mágica), placing windows → *Magic snap* (Ajuste mágico), window groups → *Magic tabs* (Pestañas
+  mágicas). Folders, namespaces, module ids, settings files and action names too (an earlier
+  install's settings for these modules start over)
+- [x] **Desktops and app sets split in two modules**, each on or off by itself: *Magic desktops*
+  (names, wallpapers, window rules) and *Magic sets* (app sets, the last session reopened); the list
+  of open windows they share moved to Huma.Core
+- [x] **The spell trail's style:** line, glow, comet, rainbow, sparks, bubbles or stars
+  (`TrailPainter.cs`), drawn only while there is something to move; tried on the settings page
+- [x] **The welcome redone for all of HDE** (`WelcomeWindow.cs`, `WelcomeKit.cs`): the steps down the
+  side; the look (shown at once, kept at Finish); the modules, desktop and magic; then each chosen
+  module's own page (`IHumaModule.Welcome`), also for a module that starts off (loaded only to ask,
+  its answers saved for when it starts); a last page with what will happen
+  - checked: unit tests (every module's pages made and finished without it running); live, every
+    page in Spanish
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

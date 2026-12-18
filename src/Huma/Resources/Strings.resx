@@ -13,13 +13,14 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Restart HDE to apply the change.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Restart HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Docks: bars of programs, files and actions on the screen's edges</value></data>
-  <data name="HumaModuleRadial" xml:space="preserve"><value>Radial menu: a ring of actions around the mouse pointer</value></data>
-  <data name="HumaModuleDesktops" xml:space="preserve"><value>Desktops and app sets: desktop names, window rules, sets of apps opened together</value></data>
+  <data name="HumaModuleMagicWheel" xml:space="preserve"><value>Magic wheel: a ring of actions around the mouse pointer</value></data>
+  <data name="HumaModuleMagicDesktops" xml:space="preserve"><value>Magic desktops: desktop names, and apps that always open on a desktop, in their place</value></data>
+  <data name="HumaModuleMagicSets" xml:space="preserve"><value>Magic sets: several apps opened together, each in its place, and the last session's apps reopened</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel (Win+A as the shell)</value></data>
   <data name="HumaModuleShell" xml:space="preserve"><value>HDE as the shell: Explorer's duties, notifications, desktops and keys, loaded only when HDE is the shell</value></data>
-  <data name="HumaModuleGestures" xml:space="preserve"><value>Gestures: three- and four-finger touchpad swipes (as the shell), signs drawn with the mouse, screen corners and edges</value></data>
-  <data name="HumaModulePlacing" xml:space="preserve"><value>Window placing: halves, thirds and quarters by keys, snapping by dragging to the edges, layouts on the maximize button</value></data>
-  <data name="HumaModuleGroups" xml:space="preserve"><value>Window groups: windows of different programs as tabs of one window</value></data>
+  <data name="HumaModuleSpells" xml:space="preserve"><value>Spells: signs drawn with the mouse, three- and four-finger touchpad swipes (as the shell), screen corners and edges</value></data>
+  <data name="HumaModuleMagicSnap" xml:space="preserve"><value>Magic snap: halves, thirds and quarters by keys, snapping by dragging to the edges, layouts on the maximize button</value></data>
+  <data name="HumaModuleMagicTabs" xml:space="preserve"><value>Magic tabs: windows of different programs as tabs of one window</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Start: a menu of the installed apps, with search, power and account</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Like Windows</value></data>
@@ -56,6 +57,7 @@
   <data name="HumaDecor" xml:space="preserve"><value>Controls and menus</value></data>
   <data name="HumaDecorModern" xml:space="preserve"><value>Modern (HDE's own)</value></data>
   <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS and Haiku</value></data>
+  <data name="HumaDecorFluent" xml:space="preserve"><value>Fluent (Windows 11)</value></data>
   <data name="HumaTitleBars" xml:space="preserve"><value>Title bars</value></data>
   <data name="HumaTitleBarsOwn" xml:space="preserve"><value>HDE's windows only</value></data>
   <data name="HumaTitleBarsAll" xml:space="preserve"><value>Other apps' too (tab colors, square corners)</value></data>
@@ -240,7 +242,7 @@
   <data name="HumaFindCommand" xml:space="preserve"><value>Find in HDE…</value></data>
   <data name="HumaShortcutsTitle" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="HumaShortcutsHeading" xml:space="preserve"><value>Shortcuts that work everywhere</value></data>
-  <data name="HumaShortcutsHint" xml:space="preserve"><value>Every module's keyboard shortcuts that work in any program. Click a box and press the keys (with Ctrl, Alt or Win, or a function key); Esc leaves it as it was. Mouse gestures, and the keys inside a module's own windows, are on that module's page.</value></data>
+  <data name="HumaShortcutsHint" xml:space="preserve"><value>Every module's keyboard shortcuts that work in any program. Click a box and press the keys (with Ctrl, Alt or Win, or a function key); Esc leaves it as it was. Spells drawn with the mouse, and the keys inside a module's own windows, are on that module's page.</value></data>
   <data name="HumaShortcutsNone" xml:space="preserve"><value>No module that's on has shortcuts that work everywhere.</value></data>
   <data name="HumaShortcutsClear" xml:space="preserve"><value>Clear</value></data>
   <data name="HumaShortcutsNoKeys" xml:space="preserve"><value>None</value></data>
@@ -313,8 +315,18 @@ Switch it on?</value></data>
   <data name="HumaTraySettings" xml:space="preserve"><value>HDE settings…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to HDE</value></data>
+  <data name="WelcomeStepWelcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="WelcomeSteps" xml:space="preserve"><value>In a few steps: HDE's look, the modules you want, then a page for each module you chose with its main choices. Everything can be changed later in HDE's settings.</value></data>
+  <data name="WelcomeStepLook" xml:space="preserve"><value>Look</value></data>
+  <data name="WelcomeLookText" xml:space="preserve"><value>One look for all of HDE: docks, gardens, Start, menus, the magic wheel and this window. Choose a theme to start from; it shows here at once.</value></data>
+  <data name="WelcomeLookKeep" xml:space="preserve"><value>Keep the current theme</value></data>
+  <data name="WelcomeLookHint" xml:space="preserve"><value>Colors, fonts, corners and controls can be fine-tuned later in Settings → Appearance.</value></data>
+  <data name="WelcomeModulesText" xml:space="preserve"><value>HDE is made of modules, each doing one thing. Tick the ones you want: each one you choose gets its own page next.</value></data>
+  <data name="WelcomeModulesDesktop" xml:space="preserve"><value>The desktop</value></data>
+  <data name="WelcomeModulesMagic" xml:space="preserve"><value>The magic</value></data>
+  <data name="WelcomeLastModules" xml:space="preserve"><value>Modules on: {0}.</value></data>
   <data name="WelcomeHeading" xml:space="preserve"><value>Welcome to HUMA Desktop Environment</value></data>
-  <data name="WelcomeText" xml:space="preserve"><value>HDE adds to Windows' desktop: docks you can put anywhere, a Start menu of its own, gardens that keep your desktop icons tidy, a radial menu around the pointer, window placing, gestures and more.
+  <data name="WelcomeText" xml:space="preserve"><value>HDE adds to Windows' desktop: docks you can put anywhere, a Start menu of its own, gardens that keep your desktop icons tidy, a magic wheel around the pointer, magic snap for windows, spells and more.
 
 Choose the parts you want to use. The next pages ask a few questions about some of them. Nothing changes until you finish, and everything can be changed later in HDE's settings.</value></data>
   <data name="WelcomeModulesHint" xml:space="preserve"><value>A part that is off isn't loaded at all, so it takes no memory. If you turn parts on or off, HDE starts again when you finish.</value></data>
@@ -332,10 +344,10 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="HumaFindKindDesktop" xml:space="preserve"><value>Virtual desktop</value></data>
   <data name="HumaFindKindDock" xml:space="preserve"><value>Dock</value></data>
   <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
-  <data name="HumaFindKindRadial" xml:space="preserve"><value>Radial menu</value></data>
+  <data name="HumaFindKindMagicwheel" xml:space="preserve"><value>Magic wheel</value></data>
   <data name="HumaFindKindPage" xml:space="preserve"><value>Desktop page</value></data>
   <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA Desktop Environment</value></data>
-  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Actions, settings, docks, widgets, radial menus and desktops</value></data>
+  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Actions, settings, docks, widgets, magic wheels and desktops</value></data>
   <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Type to find something HDE can do</value></data>
   <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nothing in HDE matches</value></data>
   <data name="CmdPalHumaFallback" xml:space="preserve"><value>HDE</value></data>

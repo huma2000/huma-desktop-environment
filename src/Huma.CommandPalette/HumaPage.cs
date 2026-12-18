@@ -7,7 +7,7 @@ namespace Huma.CommandPalette;
 
 /// <summary>
 /// HUMA's page: everything HUMA can do or show, as you type: every module's commands, the settings'
-/// sections, docks' tabs and widgets, radial menus, garden pages, virtual desktops. The running HUMA
+/// sections, docks' tabs and widgets, magic wheels, garden pages, virtual desktops. The running HUMA
 /// finds them (the same as Start's search) and runs the one chosen.
 /// </summary>
 internal sealed partial class HumaPage : DynamicListPage

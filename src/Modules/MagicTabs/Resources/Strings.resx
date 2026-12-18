@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabsPageTitle" xml:space="preserve"><value>Magic tabs</value></data>
+  <data name="TabsTabsName" xml:space="preserve"><value>Window group tabs</value></data>
+  <data name="TabsHeading" xml:space="preserve"><value>Magic tabs</value></data>
+  <data name="TabsHint" xml:space="preserve"><value>Windows of different programs gathered into one, with a tab for each. Drag a window by its title bar onto another's to group them; a hint shows where it will go. Click a tab to bring its window to the front, drag tabs to reorder them, or pull one off the tabs to take its window out (and drop it on another window or group). The middle button or a tab's × closes its window; right-click a tab for more. The other tabs' windows wait right behind the one in front, so Alt+Tab and the taskbar still show each of them.</value></data>
+  <data name="TabsByDragging" xml:space="preserve"><value>Group windows by dropping one on another's title bar</value></data>
+  <data name="TabsHoldLabel" xml:space="preserve"><value>Hold to move without grouping</value></data>
+  <data name="TabsHoldNone" xml:space="preserve"><value>No key</value></data>
+  <data name="TabsTabsLabel" xml:space="preserve"><value>Tabs</value></data>
+  <data name="TabsTabsAbove" xml:space="preserve"><value>Above the window</value></data>
+  <data name="TabsTabsTitleBar" xml:space="preserve"><value>On the title bar</value></data>
+  <data name="TabsTabsHint" xml:space="preserve"><value>Above the window, they go over its title bar when there's no room above it (a maximized window, say). On the title bar, they leave the window's own buttons clear.</value></data>
+  <data name="TabsKeysHint" xml:space="preserve"><value>Shortcuts: the next and previous tab (Ctrl+Win+Page Down and Page Up at first) and taking the window in front out of its group; change them on HDE's Shortcuts page. They're also commands for the docks, the magic wheel, Start and the Command Palette.</value></data>
+  <data name="TabsLimitsHint" xml:space="preserve"><value>Not grouped: windows of programs run as administrator, dialogs, tool windows and windows that stay on top. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there.</value></data>
+  <data name="TabsRulesHeading" xml:space="preserve"><value>Rules</value></data>
+  <data name="TabsRulesHint" xml:space="preserve"><value>A program's new windows grouped by themselves: with the program's other windows, or into a group of a name you choose (made when its second window appears).</value></data>
+  <data name="TabsRuleProgram" xml:space="preserve"><value>Program (notepad.exe)</value></data>
+  <data name="TabsRuleGroup" xml:space="preserve"><value>Group name</value></data>
+  <data name="TabsRuleTogether" xml:space="preserve"><value>With its other windows</value></data>
+  <data name="TabsRuleInto" xml:space="preserve"><value>Into the group named</value></data>
+  <data name="TabsRuleTogetherShown" xml:space="preserve"><value>with its other windows</value></data>
+  <data name="TabsRuleIntoShown" xml:space="preserve"><value>into “{0}”</value></data>
+  <data name="TabsRuleAdd" xml:space="preserve"><value>Add rule</value></data>
+  <data name="TabsRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="TabsNone" xml:space="preserve"><value>None</value></data>
+  <data name="TabsDelayLabel" xml:space="preserve"><value>Wait before grouping a new window</value></data>
+  <data name="TabsDelayHint" xml:space="preserve"><value>Some programs move or resize their new windows just after showing them.</value></data>
+  <data name="TabsNeverHeading" xml:space="preserve"><value>Never grouped</value></data>
+  <data name="TabsNeverHint" xml:space="preserve"><value>Programs whose windows are never grouped, by dragging or by a rule.</value></data>
+  <data name="TabsNeverAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="TabsSavedHeading" xml:space="preserve"><value>Saved groups</value></data>
+  <data name="TabsSavedHint" xml:space="preserve"><value>Save a group from its tabs' menu: it's remembered by its programs, and opening it starts each of them and groups their windows as they appear. Groups open when HDE closes are grouped again when it starts, if their windows are still there.</value></data>
+  <data name="TabsSavedNone" xml:space="preserve"><value>No saved groups</value></data>
+  <data name="TabsSavedOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="TabsCloseTab" xml:space="preserve"><value>Close</value></data>
+  <data name="TabsCloseNamed" xml:space="preserve"><value>Close {0}</value></data>
+  <data name="TabsUngroupTab" xml:space="preserve"><value>Take out of the group</value></data>
+  <data name="TabsCloseOthers" xml:space="preserve"><value>Close the other tabs</value></data>
+  <data name="TabsUngroupAll" xml:space="preserve"><value>Ungroup all</value></data>
+  <data name="TabsRename" xml:space="preserve"><value>Rename the group…</value></data>
+  <data name="TabsRenameTitle" xml:space="preserve"><value>Rename the group</value></data>
+  <data name="TabsRenameMessage" xml:space="preserve"><value>The group's name (shown in the docks; empty for none):</value></data>
+  <data name="TabsSave" xml:space="preserve"><value>Save the group…</value></data>
+  <data name="TabsSaveTitle" xml:space="preserve"><value>Save the group</value></data>
+  <data name="TabsSaveMessage" xml:space="preserve"><value>Remembered by its programs, to open again together. Name:</value></data>
+  <data name="TabsDefaultName" xml:space="preserve"><value>Group</value></data>
+  <data name="TabsNever" xml:space="preserve"><value>Never group {0}</value></data>
+  <data name="TabsNeverThis" xml:space="preserve"><value>Never group this program</value></data>
+  <data name="TabsNextCommand" xml:space="preserve"><value>Next tab of the window group</value></data>
+  <data name="TabsPreviousCommand" xml:space="preserve"><value>Previous tab of the window group</value></data>
+  <data name="TabsUngroupCommand" xml:space="preserve"><value>Take the window out of its group</value></data>
+  <data name="TabsOpenCommand" xml:space="preserve"><value>Open a saved window group</value></data>
+  <data name="TabsFindOpen" xml:space="preserve"><value>Open the window group {0}</value></data>
+  <data name="HumaFindKindMagictabs" xml:space="preserve"><value>Magic tab group</value></data>
+</root>

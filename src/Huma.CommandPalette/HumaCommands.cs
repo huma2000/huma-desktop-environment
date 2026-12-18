@@ -5,7 +5,7 @@ namespace Huma.CommandPalette;
 
 /// <summary>
 /// What HUMA adds to the Command Palette: HUMA's page (everything HUMA can do: commands, settings,
-/// docks' tabs and widgets, radial menus, desktops, garden pages) and the gardens' page (what's in
+/// docks' tabs and widgets, magic wheels, desktops, garden pages) and the gardens' page (what's in
 /// them) in its main list, and the best match of each there for whatever is typed.
 /// </summary>
 public sealed partial class HumaCommands : CommandProvider

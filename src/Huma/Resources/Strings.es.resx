@@ -13,13 +13,14 @@
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HDE para aplicar el cambio.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HDE</value></data>
   <data name="HumaModuleDocks" xml:space="preserve"><value>Cajones: programas, archivos y acciones en los bordes de la pantalla</value></data>
-  <data name="HumaModuleRadial" xml:space="preserve"><value>Menú radial: un anillo de acciones alrededor del puntero</value></data>
-  <data name="HumaModuleDesktops" xml:space="preserve"><value>Escritorios y grupos de apps: nombres de escritorios, reglas de ventanas, grupos de apps abiertas a la vez</value></data>
+  <data name="HumaModuleMagicWheel" xml:space="preserve"><value>Rueda mágica: un anillo de acciones alrededor del puntero</value></data>
+  <data name="HumaModuleMagicDesktops" xml:space="preserve"><value>Escritorios mágicos: nombres de escritorios y apps que siempre se abren en un escritorio, en su sitio</value></data>
+  <data name="HumaModuleMagicSets" xml:space="preserve"><value>Conjuntos mágicos: varias apps abiertas a la vez, cada una en su sitio, y las apps de la última sesión de nuevo abiertas</value></data>
   <data name="HumaModuleQuickSettings" xml:space="preserve"><value>Configuración rápida: volumen, salida de sonido, brillo, Wi-Fi y batería en un panel (Win+A como shell)</value></data>
   <data name="HumaModuleShell" xml:space="preserve"><value>HDE como shell: las tareas de Explorer, notificaciones, escritorios y teclas; solo se carga cuando HDE es el shell</value></data>
-  <data name="HumaModuleGestures" xml:space="preserve"><value>Gestos: deslizamientos de tres y cuatro dedos en el panel táctil (como shell), signos dibujados con el ratón, esquinas y bordes de la pantalla</value></data>
-  <data name="HumaModulePlacing" xml:space="preserve"><value>Colocar ventanas: mitades, tercios y cuartos con teclas, ajustar arrastrando a los bordes, distribuciones en el botón de maximizar</value></data>
-  <data name="HumaModuleGroups" xml:space="preserve"><value>Grupos de ventanas: ventanas de distintos programas como pestañas de una sola</value></data>
+  <data name="HumaModuleSpells" xml:space="preserve"><value>Hechizos: signos dibujados con el ratón, deslizamientos de tres y cuatro dedos en el panel táctil (como shell), esquinas y bordes de la pantalla</value></data>
+  <data name="HumaModuleMagicSnap" xml:space="preserve"><value>Ajuste mágico: mitades, tercios y cuartos con teclas, ajustar arrastrando a los bordes, distribuciones en el botón de maximizar</value></data>
+  <data name="HumaModuleMagicTabs" xml:space="preserve"><value>Pestañas mágicas: ventanas de distintos programas como pestañas de una sola</value></data>
   <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Como Windows</value></data>
@@ -56,6 +57,7 @@
   <data name="HumaDecor" xml:space="preserve"><value>Controles y menús</value></data>
   <data name="HumaDecorModern" xml:space="preserve"><value>Modernos (los de HDE)</value></data>
   <data name="HumaDecorHaiku" xml:space="preserve"><value>BeOS y Haiku</value></data>
+  <data name="HumaDecorFluent" xml:space="preserve"><value>Fluent (Windows 11)</value></data>
   <data name="HumaTitleBars" xml:space="preserve"><value>Barras de título</value></data>
   <data name="HumaTitleBarsOwn" xml:space="preserve"><value>Solo las ventanas de HDE</value></data>
   <data name="HumaTitleBarsAll" xml:space="preserve"><value>También las de otras apps (colores de pestaña, esquinas rectas)</value></data>
@@ -240,7 +242,7 @@
   <data name="HumaFindCommand" xml:space="preserve"><value>Buscar en HDE…</value></data>
   <data name="HumaShortcutsTitle" xml:space="preserve"><value>Atajos de teclado</value></data>
   <data name="HumaShortcutsHeading" xml:space="preserve"><value>Atajos que funcionan en todas partes</value></data>
-  <data name="HumaShortcutsHint" xml:space="preserve"><value>Los atajos de teclado de cada módulo que funcionan en cualquier programa. Haz clic en un cuadro y pulsa las teclas (con Ctrl, Alt o Win, o una tecla de función); Esc lo deja como estaba. Los gestos del ratón y las teclas dentro de las ventanas de un módulo están en la página de ese módulo.</value></data>
+  <data name="HumaShortcutsHint" xml:space="preserve"><value>Los atajos de teclado de cada módulo que funcionan en cualquier programa. Haz clic en un cuadro y pulsa las teclas (con Ctrl, Alt o Win, o una tecla de función); Esc lo deja como estaba. Los hechizos del ratón y las teclas dentro de las ventanas de un módulo están en la página de ese módulo.</value></data>
   <data name="HumaShortcutsNone" xml:space="preserve"><value>Ningún módulo activado tiene atajos que funcionen en todas partes.</value></data>
   <data name="HumaShortcutsClear" xml:space="preserve"><value>Quitar</value></data>
   <data name="HumaShortcutsNoKeys" xml:space="preserve"><value>Ninguno</value></data>
@@ -313,8 +315,18 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaTraySettings" xml:space="preserve"><value>Configuración de HDE…</value></data>
   <data name="HumaTrayStartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Bienvenida a HDE</value></data>
+  <data name="WelcomeStepWelcome" xml:space="preserve"><value>Bienvenida</value></data>
+  <data name="WelcomeSteps" xml:space="preserve"><value>En unos pasos: el aspecto de HDE, los módulos que quieras y luego una página por cada módulo elegido con sus opciones principales. Todo se puede cambiar después en la configuración de HDE.</value></data>
+  <data name="WelcomeStepLook" xml:space="preserve"><value>Aspecto</value></data>
+  <data name="WelcomeLookText" xml:space="preserve"><value>Un solo aspecto para todo HDE: cajones, jardines, Inicio, menús, la rueda mágica y esta ventana. Elige un tema del que partir; se ve aquí al momento.</value></data>
+  <data name="WelcomeLookKeep" xml:space="preserve"><value>Mantener el tema actual</value></data>
+  <data name="WelcomeLookHint" xml:space="preserve"><value>Los colores, fuentes, esquinas y controles se ajustan después en Configuración → Apariencia.</value></data>
+  <data name="WelcomeModulesText" xml:space="preserve"><value>HDE está hecho de módulos y cada uno hace una cosa. Marca los que quieras: cada uno que elijas tiene su propia página a continuación.</value></data>
+  <data name="WelcomeModulesDesktop" xml:space="preserve"><value>El escritorio</value></data>
+  <data name="WelcomeModulesMagic" xml:space="preserve"><value>La magia</value></data>
+  <data name="WelcomeLastModules" xml:space="preserve"><value>Módulos activados: {0}.</value></data>
   <data name="WelcomeHeading" xml:space="preserve"><value>Te damos la bienvenida a HUMA Desktop Environment</value></data>
-  <data name="WelcomeText" xml:space="preserve"><value>HDE amplía el escritorio de Windows: cajones que puedes poner donde quieras, un menú Inicio propio, jardines que mantienen ordenados los iconos del escritorio, un menú radial alrededor del puntero, colocación de ventanas, gestos y más.
+  <data name="WelcomeText" xml:space="preserve"><value>HDE amplía el escritorio de Windows: cajones que puedes poner donde quieras, un menú Inicio propio, jardines que mantienen ordenados los iconos del escritorio, una rueda mágica alrededor del puntero, ajuste mágico de ventanas, hechizos y más.
 
 Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preguntas sobre algunas de ellas. Nada cambia hasta que termines, y todo se puede cambiar después en la configuración de HDE.</value></data>
   <data name="WelcomeModulesHint" xml:space="preserve"><value>Una parte desactivada no se carga, así que no ocupa memoria. Si activas o desactivas alguna, HDE se reinicia al terminar.</value></data>
@@ -332,10 +344,10 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="HumaFindKindDesktop" xml:space="preserve"><value>Escritorio virtual</value></data>
   <data name="HumaFindKindDock" xml:space="preserve"><value>Cajón</value></data>
   <data name="HumaFindKindWidget" xml:space="preserve"><value>Widget</value></data>
-  <data name="HumaFindKindRadial" xml:space="preserve"><value>Menú radial</value></data>
+  <data name="HumaFindKindMagicwheel" xml:space="preserve"><value>Rueda mágica</value></data>
   <data name="HumaFindKindPage" xml:space="preserve"><value>Página del escritorio</value></data>
   <data name="CmdPalHumaTitle" xml:space="preserve"><value>HUMA Desktop Environment</value></data>
-  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, cajones, widgets, menús radiales y escritorios</value></data>
+  <data name="CmdPalHumaSubtitle" xml:space="preserve"><value>Acciones, configuración, cajones, widgets, ruedas mágicas y escritorios</value></data>
   <data name="CmdPalHumaPlaceholder" xml:space="preserve"><value>Escribe para buscar algo que HDE pueda hacer</value></data>
   <data name="CmdPalHumaNoResults" xml:space="preserve"><value>Nada de HDE coincide</value></data>
   <data name="CmdPalHumaFallback" xml:space="preserve"><value>HDE</value></data>

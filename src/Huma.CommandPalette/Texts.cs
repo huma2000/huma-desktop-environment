@@ -26,7 +26,7 @@ internal static class Texts
         ["NotRunning"] = "HDE isn't running",
         ["StartGardens"] = "Start HDE",
         ["HumaTitle"] = "HUMA Desktop Environment",
-        ["HumaSubtitle"] = "Actions, settings, docks, widgets, radial menus and desktops",
+        ["HumaSubtitle"] = "Actions, settings, docks, widgets, magic wheels and desktops",
         ["HumaPlaceholder"] = "Type to find something HDE can do",
         ["HumaNoResults"] = "Nothing in HDE matches",
         ["HumaFallback"] = "HDE",

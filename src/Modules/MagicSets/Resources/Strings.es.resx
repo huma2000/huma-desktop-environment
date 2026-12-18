@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SetsTitle" xml:space="preserve"><value>Conjuntos mágicos</value></data>
+  <data name="SetsWelcome" xml:space="preserve"><value>Conjuntos mágicos abre varias apps a la vez, cada ventana en su sitio, tamaño, pantalla y escritorio: coloca tus ventanas, guárdalas como conjunto y ábrelo desde un cajón, la rueda mágica, Inicio o un atajo.</value></data>
+  <data name="SetsAppSetsHeading" xml:space="preserve"><value>Conjuntos de apps</value></data>
+  <data name="SetsAppSetsHint" xml:space="preserve"><value>Varias apps abiertas a la vez, cada ventana con su tamaño, posición, pantalla y escritorio. Coloca las ventanas, guárdalas como conjunto y ábrelo desde un cajón, la rueda mágica o Inicio ("Abrir el conjunto…"), o con su propio atajo (Configuración → Atajos). Las apps ya abiertas se colocan en su sitio.</value></data>
+  <data name="SetsAppSetSaveCommand" xml:space="preserve"><value>Guardar las ventanas abiertas como conjunto de apps</value></data>
+  <data name="SetsAppSetOpenCommand" xml:space="preserve"><value>Abrir el conjunto de apps {0}</value></data>
+  <data name="SetsAppSetsGroup" xml:space="preserve"><value>Conjuntos de apps</value></data>
+  <data name="SetsAppSetDefaultName" xml:space="preserve"><value>Conjunto de apps {0}</value></data>
+  <data name="SetsAppSetName" xml:space="preserve"><value>Nombre del conjunto de apps</value></data>
+  <data name="SetsAppSetOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="SetsAppSetUpdate" xml:space="preserve"><value>Sustituir por las ventanas abiertas</value></data>
+  <data name="SetsAppSetDelete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="SetsAppSetDeleteConfirm" xml:space="preserve"><value>¿Eliminar el conjunto de apps {0}?</value></data>
+  <data name="SetsAppSetReuse" xml:space="preserve"><value>Usar las apps ya abiertas (colocándolas) en vez de abrirlas otra vez</value></data>
+  <data name="SetsAppSetScreen" xml:space="preserve"><value>pantalla {0}</value></data>
+  <data name="SetsAppSetScreenGone" xml:space="preserve"><value>una pantalla no conectada</value></data>
+  <data name="SetsAppSetMaximized" xml:space="preserve"><value>maximizada</value></data>
+  <data name="SetsAppSetMinimized" xml:space="preserve"><value>minimizada</value></data>
+  <data name="SetsReopen" xml:space="preserve"><value>Volver a abrir las apps abiertas al cerrar sesión cuando vuelva a iniciarla</value></data>
+  <data name="SetsReopenHint" xml:space="preserve"><value>Se guardan al cerrar sesión o apagar, en todos los escritorios, y se abren en su sitio unos 15 segundos después de que HDE se inicie (con Windows, o como shell). Cada app se inicia como desde Inicio: sin archivos ni pestañas guardados. Las apps ya abiertas se colocan en su sitio.</value></data>
+  <data name="SetsPowerToysHeading" xml:space="preserve"><value>Áreas de trabajo de PowerToys</value></data>
+  <data name="SetsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para cajones, la rueda mágica e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
+  <data name="SetsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>
+  <data name="SetsAppRemove" xml:space="preserve"><value>Quitar</value></data>
+</root>

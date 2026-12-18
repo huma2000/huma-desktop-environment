@@ -14,26 +14,28 @@
         <include path="**/Huma.AdminHelper.exe"/>
         <include path="**/Huma.dll"/>
         <include path="**/Huma.Core.dll"/>
-        <include path="**/Desktops.dll"/>
+        <include path="**/MagicDesktops.dll"/>
+        <include path="**/MagicSets.dll"/>
         <include path="**/Docks.dll"/>
-        <include path="**/Gestures.dll"/>
-        <include path="**/Groups.dll"/>
+        <include path="**/Spells.dll"/>
+        <include path="**/MagicTabs.dll"/>
         <include path="**/Gardens.dll"/>
-        <include path="**/Placing.dll"/>
+        <include path="**/MagicSnap.dll"/>
         <include path="**/QuickSettings.dll"/>
-        <include path="**/Radial.dll"/>
+        <include path="**/MagicWheel.dll"/>
         <include path="**/Shell.dll"/>
         <include path="**/Start.dll"/>
         <include path="**/Huma.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Huma.Core.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Desktops.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicDesktops.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicSets.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Docks.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Gestures.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Groups.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Spells.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicTabs.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Gardens.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Placing.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicSnap.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/QuickSettings.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Radial.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicWheel.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Shell.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Start.resources.dll" min-matches="0" max-matches="unbounded"/>
         <for-each>

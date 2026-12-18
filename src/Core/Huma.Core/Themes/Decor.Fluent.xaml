@@ -1,0 +1,630 @@
+<!-- The Fluent decor: controls and menus as Windows 11 draws them, after Microsoft's Fluent templates
+     for WPF (dotnet/wpf, PresentationFramework.Fluent, MIT licence): their sizes, glyphs and states,
+     with the colours worked out from the theme's (Huma.Fluent.*, made in Theme.cs), so any HDE
+     theme can wear it. Rounded as the theme's corners say. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:Double x:Key="Huma.ScrollBarSize">12</sys:Double>
+    <FontFamily x:Key="Huma.Fluent.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="Huma.SliderFill" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template" Value="{DynamicResource Huma.T.SliderFill}" />
+    </Style>
+    <Style x:Key="Huma.SliderThumb" TargetType="Thumb">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template" Value="{DynamicResource Huma.T.SliderThumb}" />
+    </Style>
+
+    <!-- ============================================================ check boxes and options -->
+    <!-- A 20-pixel box: empty and outlined, or the accent with a check mark (a dash when in between). -->
+    <ControlTemplate x:Key="Huma.T.CheckBox" TargetType="CheckBox">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Box" Width="20" Height="20" VerticalAlignment="Center" CornerRadius="{DynamicResource Huma.CornerSmall}"
+                    Background="{DynamicResource Huma.Fluent.Box}" BorderBrush="{DynamicResource Huma.Fluent.Strong}" BorderThickness="1">
+                <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="{StaticResource Huma.Fluent.Icons}" FontSize="12" FontWeight="Bold"
+                           Foreground="{DynamicResource Huma.AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="Collapsed" />
+            </Border>
+            <ContentPresenter x:Name="Content" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Fluent.BoxHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Fluent.BoxPressed}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Mark" Property="Text" Value="&#xE9AE;" />
+                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True" />
+                    <Condition Property="IsChecked" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPressed" Value="True" />
+                    <Condition Property="IsChecked" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Huma.Fluent.AccentTextPressed}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value="0.45" />
+                <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Huma.MenuDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- A 20-pixel ring; chosen, the accent with a light dot that grows under the pointer and
+         shrinks while pressed. -->
+    <ControlTemplate x:Key="Huma.T.RadioButton" TargetType="RadioButton">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="20" Height="20" VerticalAlignment="Center">
+                <Ellipse x:Name="Ring" Fill="{DynamicResource Huma.Fluent.Box}" Stroke="{DynamicResource Huma.Fluent.Strong}" StrokeThickness="1" />
+                <Ellipse x:Name="Dot" Width="12" Height="12" Fill="{DynamicResource Huma.AccentText}" Stroke="{DynamicResource Huma.Fluent.AccentStroke}"
+                         StrokeThickness="1" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Grid>
+            <ContentPresenter x:Name="Content" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Huma.Fluent.BoxHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Huma.Fluent.BoxPressed}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True" />
+                    <Condition Property="IsChecked" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+                <Setter TargetName="Dot" Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="1.167" ScaleY="1.167" />
+                    </Setter.Value>
+                </Setter>
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPressed" Value="True" />
+                    <Condition Property="IsChecked" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter TargetName="Dot" Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.833" ScaleY="0.833" />
+                    </Setter.Value>
+                </Setter>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ sliders -->
+    <ControlTemplate x:Key="Huma.T.SliderFill" TargetType="RepeatButton">
+        <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{TemplateBinding Background}" Margin="{TemplateBinding Padding}" />
+        </Grid>
+    </ControlTemplate>
+
+    <!-- A 20-pixel knob, raised on its edge, with an accent dot that grows under the pointer
+         (as Windows does: 12, 14 when pointed at, 10 while dragged). -->
+    <ControlTemplate x:Key="Huma.T.SliderThumb" TargetType="Thumb">
+        <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Huma.Fluent.Solid}"
+                BorderBrush="{DynamicResource Huma.Fluent.Stroke}" BorderThickness="1">
+            <Ellipse x:Name="Dot" Width="12" Height="12" Fill="{DynamicResource Huma.Accent}" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="Grow" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.167" Duration="0:0:0.167" />
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.167" Duration="0:0:0.167" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.167" />
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.167" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="0.833" Duration="0:0:0.083" />
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="0.833" Duration="0:0:0.083" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.083" />
+                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.083" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.Slider" TargetType="Slider">
+        <Grid Background="Transparent" VerticalAlignment="Center" MinHeight="32">
+            <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Margin="10,0"
+                    Background="{DynamicResource Huma.Fluent.Strong}" />
+            <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Huma.SliderFill}"
+                                  Background="{DynamicResource Huma.Accent}" Padding="10,0,0,0" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Huma.SliderFill}" Background="Transparent" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource Huma.SliderThumb}" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ buttons -->
+    <!-- A soft fill with a one-pixel darker edge underneath; the default button (Enter) wears the
+         accent, as Windows 11's dialogs do. -->
+    <ControlTemplate x:Key="Huma.T.Button" TargetType="Button">
+        <Border x:Name="Bd" Background="{DynamicResource Huma.Fluent.Fill}" BorderBrush="{DynamicResource Huma.Fluent.Stroke}"
+                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter x:Name="Content" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillPressed}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.Divider}" />
+                <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Huma.Fluent.TextSecondary}" />
+            </Trigger>
+            <Trigger Property="IsDefault" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.AccentStroke}" />
+                <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Huma.AccentText}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsDefault" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsDefault" Value="True" />
+                    <Condition Property="IsPressed" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Huma.Fluent.AccentTextPressed}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- A button that stays on (mute, a quick-settings tile): the accent while it's on. -->
+    <ControlTemplate x:Key="Huma.T.ToggleButton" TargetType="ToggleButton">
+        <Border x:Name="Bd" Background="{DynamicResource Huma.Fluent.Fill}" BorderBrush="{DynamicResource Huma.Fluent.Stroke}"
+                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillPressed}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.Divider}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.AccentStroke}" />
+                <Setter Property="Foreground" Value="{DynamicResource Huma.AccentText}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsChecked" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.AccentHover}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsChecked" Value="True" />
+                    <Condition Property="IsPressed" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.AccentPressed}" />
+                <Setter Property="Foreground" Value="{DynamicResource Huma.Fluent.AccentTextPressed}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ text boxes -->
+    <!-- A soft box with a darker line along the bottom; while typing, the line is the accent and
+         two pixels thick. -->
+    <ControlTemplate x:Key="Huma.T.TextBox" TargetType="TextBox">
+        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Huma.Fluent.TextStroke}"
+                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}" SnapsToDevicePixels="True">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillTyping}" />
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Fluent.TextStrokeTyping}" />
+                <Setter TargetName="Bd" Property="BorderThickness" Value="1,1,1,2" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ drop-down lists -->
+    <!-- The chosen row: a soft fill and the accent's short pill on its left. -->
+    <ControlTemplate x:Key="Huma.T.ComboBoxItem" TargetType="ComboBoxItem">
+        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Margin="4,2,4,0">
+            <Grid>
+                <ContentPresenter Margin="11,6,8,6" VerticalAlignment="Center" />
+                <Rectangle x:Name="Pill" Width="3" Height="16" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                           Fill="{DynamicResource Huma.Accent}" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+                <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Huma.MenuDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ComboBox" TargetType="ComboBox">
+        <Grid>
+            <ToggleButton Focusable="False" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="{DynamicResource Huma.Fluent.Fill}" BorderBrush="{DynamicResource Huma.Fluent.Stroke}"
+                                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerSmall}" SnapsToDevicePixels="True">
+                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource Huma.Fluent.Icons}" FontSize="10"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0"
+                                       Foreground="{DynamicResource Huma.Fluent.TextSecondary}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillHover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.FillPressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              Margin="11,5,32,6" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <!-- Room around the list for its shadow; moved back so the list still lines up under the box. -->
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                   HorizontalOffset="-10" Focusable="False" PopupAnimation="Slide">
+                <Border Margin="10,2,10,14"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                        Background="{DynamicResource Huma.MenuBackground}" BorderBrush="{DynamicResource Huma.Fluent.Flyout}"
+                        BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}" Padding="0,2,0,4">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.22" />
+                    </Border.Effect>
+                    <ScrollViewer CanContentScroll="True">
+                        <VirtualizingStackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ lists and tabs -->
+    <!-- As Windows 11's Settings lists its pages: a soft fill under the pointer and on the chosen
+         row, which also has the accent's pill on its left. -->
+    <ControlTemplate x:Key="Huma.T.ListBoxItem" TargetType="ListBoxItem">
+        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Margin="0,1">
+            <Grid>
+                <ContentPresenter x:Name="Content" Margin="12,8,10,8" />
+                <Rectangle x:Name="Pill" Width="3" Height="16" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                           Fill="{DynamicResource Huma.Accent}" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+                <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.SubtlePressed}" />
+            </MultiTrigger>
+            <!-- A row that isn't a page (the line between HDE's pages and the modules'): no room around it. -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Content" Property="Margin" Value="4,4" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Tabs as Windows 11's selector bars: words, with a short accent pill under the chosen one. -->
+    <ControlTemplate x:Key="Huma.T.TabItem" TargetType="TabItem">
+        <Border x:Name="Bd" Padding="12,7,12,9" Margin="0,0,4,0" CornerRadius="{DynamicResource Huma.CornerSmall}" Background="Transparent">
+            <Grid>
+                <ContentPresenter x:Name="Header" ContentSource="Header" HorizontalAlignment="Center" />
+                <Rectangle x:Name="Pill" Width="16" Height="3" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                           Margin="0,0,0,-7" Fill="{DynamicResource Huma.Accent}" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="False">
+                <Setter TargetName="Header" Property="TextElement.Foreground" Value="{DynamicResource Huma.Fluent.TextSecondary}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.TabControl" TargetType="TabControl">
+        <DockPanel>
+            <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="16,10,16,4" />
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Huma.Fluent.Divider}">
+                <!-- This name is how screen readers (UI Automation) find the selected tab's content. -->
+                <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+            </Border>
+        </DockPanel>
+    </ControlTemplate>
+
+    <!-- ============================================================ scroll bars -->
+    <!-- Windows 11's: a thin line that widens, with small arrows, when the pointer comes near. -->
+    <Style x:Key="Huma.Fluent.ScrollArrow" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" Height="{TemplateBinding Height}" Width="{TemplateBinding Width}">
+                        <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource Huma.Fluent.Icons}" FontSize="8"
+                                   Foreground="{DynamicResource Huma.Fluent.Strong}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Huma.Fluent.ScrollPage" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ControlTemplate x:Key="Huma.Fluent.ScrollThumb" TargetType="Thumb">
+        <Border Background="{DynamicResource Huma.Fluent.Strong}" CornerRadius="3" />
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ScrollBar" TargetType="ScrollBar">
+        <Border x:Name="Bg" Background="Transparent" CornerRadius="6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="12" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="12" />
+                </Grid.RowDefinitions>
+                <RepeatButton x:Name="Up" Style="{StaticResource Huma.Fluent.ScrollArrow}" Command="ScrollBar.LineUpCommand" Content="&#xEDDB;" />
+                <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Fluent.ScrollPage}" Command="ScrollBar.PageUpCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Fluent.ScrollPage}" Command="ScrollBar.PageDownCommand" />
+                    </Track.IncreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb x:Name="Thumb" Template="{StaticResource Huma.Fluent.ScrollThumb}" Width="2" HorizontalAlignment="Right" Margin="0,0,2,0" />
+                    </Track.Thumb>
+                </Track>
+                <RepeatButton x:Name="Down" Grid.Row="2" Style="{StaticResource Huma.Fluent.ScrollArrow}" Command="ScrollBar.LineDownCommand" Content="&#xEDDC;" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+                <Setter TargetName="Thumb" Property="Width" Value="6" />
+                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="Thumb" Property="Margin" Value="0" />
+                <Setter TargetName="Up" Property="Opacity" Value="1" />
+                <Setter TargetName="Down" Property="Opacity" Value="1" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ScrollBarH" TargetType="ScrollBar">
+        <Border x:Name="Bg" Background="Transparent" CornerRadius="6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                </Grid.ColumnDefinitions>
+                <RepeatButton x:Name="Left" Style="{StaticResource Huma.Fluent.ScrollArrow}" Command="ScrollBar.LineLeftCommand" Content="&#xEDD9;" />
+                <Track x:Name="PART_Track" Grid.Column="1">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Fluent.ScrollPage}" Command="ScrollBar.PageLeftCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Fluent.ScrollPage}" Command="ScrollBar.PageRightCommand" />
+                    </Track.IncreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb x:Name="Thumb" Template="{StaticResource Huma.Fluent.ScrollThumb}" Height="2" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </Track.Thumb>
+                </Track>
+                <RepeatButton x:Name="Right" Grid.Column="2" Style="{StaticResource Huma.Fluent.ScrollArrow}" Command="ScrollBar.LineRightCommand" Content="&#xEDDA;" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+                <Setter TargetName="Thumb" Property="Height" Value="6" />
+                <Setter TargetName="Thumb" Property="VerticalAlignment" Value="Center" />
+                <Setter TargetName="Thumb" Property="Margin" Value="0" />
+                <Setter TargetName="Left" Property="Opacity" Value="1" />
+                <Setter TargetName="Right" Property="Opacity" Value="1" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ menus -->
+    <ControlTemplate x:Key="Huma.T.ContextMenu" TargetType="ContextMenu">
+        <Border Background="{DynamicResource Huma.MenuBackground}" BorderBrush="{DynamicResource Huma.Fluent.Flyout}"
+                BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}" Padding="0,3">
+            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+        </Border>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.Separator" TargetType="Separator">
+        <Border Height="1" Margin="0,3" Background="{DynamicResource Huma.Fluent.Divider}" />
+    </ControlTemplate>
+
+    <!-- Rows inset in their menu, rounded, with Windows 11's check and chevron glyphs. -->
+    <ControlTemplate x:Key="Huma.T.MenuItem" TargetType="MenuItem">
+        <Grid>
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Huma.CornerSmall}" Margin="4,1" Padding="8,7,10,8" MinWidth="180">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="26" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{StaticResource Huma.Fluent.Icons}" FontSize="12" Visibility="Hidden"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource Huma.Fluent.TextSecondary}" />
+                    <TextBlock x:Name="Arrow" Grid.Column="3" Text="&#xE76C;" FontFamily="{StaticResource Huma.Fluent.Icons}" FontSize="12" Margin="12,0,0,0"
+                               VerticalAlignment="Center" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <Popup x:Name="Sub" Placement="Right" HorizontalOffset="0" VerticalOffset="-4"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True"
+                   Focusable="False" PopupAnimation="Fade">
+                <Border Background="{DynamicResource Huma.MenuBackground}" BorderBrush="{DynamicResource Huma.Fluent.Flyout}"
+                        BorderThickness="1" CornerRadius="{DynamicResource Huma.CornerMenu}" Padding="0,3">
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.Subtle}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Fluent.SubtlePressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Huma.MenuDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+</ResourceDictionary>

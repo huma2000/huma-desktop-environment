@@ -6,6 +6,8 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="QsTitle" xml:space="preserve"><value>Configuración rápida</value></data>
+  <data name="QsWelcome" xml:space="preserve"><value>La configuración rápida es un solo panel para el volumen y la salida de sonido, el brillo de las pantallas, la Wi-Fi, la batería y la luz nocturna. Lo abre un botón de un cajón, o Win+A con HDE como shell.</value></data>
+  <data name="QsWelcomeTry" xml:space="preserve"><value>Abrirla ahora</value></data>
   <data name="QsVolume" xml:space="preserve"><value>Volumen</value></data>
   <data name="QsMute" xml:space="preserve"><value>Silenciar</value></data>
   <data name="QsOutput" xml:space="preserve"><value>Salida de sonido</value></data>

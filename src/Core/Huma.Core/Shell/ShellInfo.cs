@@ -17,8 +17,13 @@ public static class ShellInfo
     private const int SHIL_LARGE = 0;  // 32 px
     private const int SHIL_JUMBO = 4;  // 256 px
     private const uint SHGFI_TYPENAME = 0x400;
-    /// <summary>About 400 icons: a few MB at most, even at the largest size.</summary>
+    /// <summary>
+    /// At most 400 icons and 16 MB of them: a few MB at the usual sizes, and big icons (zoomed gardens,
+    /// Quick Look's 256 px) only push older ones out sooner instead of piling up.
+    /// </summary>
     private const int MaxCachedIcons = 400;
+    private const long MaxCachedIconBytes = 16L << 20;
+    private static long _cachedIconBytes;
 
     private static Guid IID_IImageList = new("46EB5926-582E-4017-9FDF-E8998DAA0950");
     private static readonly Dictionary<int, IntPtr> ImageLists = new();
@@ -98,13 +103,18 @@ public static class ShellInfo
         }
 
         IconCache[key] = RecentlyUsed.AddFirst((key, icon));
-        while (IconCache.Count > MaxCachedIcons && RecentlyUsed.Last is { } oldest)
+        _cachedIconBytes += Bytes(icon);
+        while ((IconCache.Count > MaxCachedIcons || _cachedIconBytes > MaxCachedIconBytes) && IconCache.Count > 1 && RecentlyUsed.Last is { } oldest)
         {
             RecentlyUsed.RemoveLast();
             IconCache.Remove(oldest.Value.Key);
+            _cachedIconBytes -= Bytes(oldest.Value.Icon);
         }
         return icon;
     }
+
+    /// <summary>What a picture takes in memory: four bytes a pixel.</summary>
+    internal static long Bytes(ImageSource? image) => image is BitmapSource b ? 4L * b.PixelWidth * b.PixelHeight : 0;
 
     /// <summary>
     /// The icon as a frozen bitmap of exactly <paramref name="pixels"/> square: scaled while it's

@@ -38,25 +38,13 @@
         "resolved": "11.0.1",
         "contentHash": "+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA=="
       },
-      "desktops": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.2, )"
-        }
-      },
       "docks": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "gestures": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.2, )"
-        }
-      },
-      "groups": {
+      "gardens": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
@@ -65,13 +53,31 @@
       "huma.core": {
         "type": "Project"
       },
-      "gardens": {
+      "magicdesktops": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "placing": {
+      "magicsets": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magicsnap": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magictabs": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magicwheel": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
@@ -83,13 +89,13 @@
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "radial": {
+      "shell": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "shell": {
+      "spells": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"

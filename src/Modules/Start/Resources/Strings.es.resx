@@ -12,6 +12,7 @@
   <data name="StartLeafSearch" xml:space="preserve"><value>Buscar…</value></data>
   <data name="StartLeafApps" xml:space="preserve"><value>Aplicaciones</value></data>
   <data name="StartPageTitle" xml:space="preserve"><value>Inicio</value></data>
+  <data name="StartWelcome" xml:space="preserve"><value>El Inicio de HDE: tus apps instaladas, la búsqueda (apps, configuración, archivos y respuestas rápidas), tu cuenta y el apagado, abierto con la tecla Windows o con el botón Inicio de un cajón.</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Abrir el Inicio de HDE</value></data>
   <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en el Inicio de HDE</value></data>
   <data name="StartQuickLinksCommand" xml:space="preserve"><value>Abrir el menú Win+X de HDE</value></data>

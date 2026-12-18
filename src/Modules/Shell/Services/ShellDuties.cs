@@ -45,7 +45,7 @@ internal static class ShellDuties
         TakeKeys();
     }
 
-    /// <summary>The next keyboard language for the window in front (for a dock button, the radial menu, a shortcut).</summary>
+    /// <summary>The next keyboard language for the window in front (for a dock button, the magic wheel, a shortcut).</summary>
     public const string LanguageCommand = "huma.language.next";
 
     public static void Stop()

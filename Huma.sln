@@ -39,25 +39,25 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start", "src\Modules\Start\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start.Tests", "tests\Modules\Start.Tests\Start.Tests.csproj", "{CCEC7ABF-A943-4383-A32C-73DF70838787}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Radial", "Radial", "{BEB03FBF-EE44-35A0-C3A7-921F7CFDA423}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MagicWheel", "MagicWheel", "{BEB03FBF-EE44-35A0-C3A7-921F7CFDA423}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radial", "src\Modules\Radial\Radial.csproj", "{25E75C7B-0BDE-4E77-9025-29DC2FBA2ECE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicWheel", "src\Modules\MagicWheel\MagicWheel.csproj", "{25E75C7B-0BDE-4E77-9025-29DC2FBA2ECE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Radial.Tests", "tests\Modules\Radial.Tests\Radial.Tests.csproj", "{A29AE670-5879-42B5-BAEB-3B7B44AD9BE0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicWheel.Tests", "tests\Modules\MagicWheel.Tests\MagicWheel.Tests.csproj", "{A29AE670-5879-42B5-BAEB-3B7B44AD9BE0}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Groups", "Groups", "{6748F503-65D5-095E-4E33-D7B2E296A1F2}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MagicTabs", "MagicTabs", "{6748F503-65D5-095E-4E33-D7B2E296A1F2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Groups", "src\Modules\Groups\Groups.csproj", "{D4D12E0D-5D1D-433C-BDFE-406044E664C0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicTabs", "src\Modules\MagicTabs\MagicTabs.csproj", "{D4D12E0D-5D1D-433C-BDFE-406044E664C0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Groups.Tests", "tests\Modules\Groups.Tests\Groups.Tests.csproj", "{C61811C8-2D9D-4D50-BD56-CA2346CBBD9F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicTabs.Tests", "tests\Modules\MagicTabs.Tests\MagicTabs.Tests.csproj", "{C61811C8-2D9D-4D50-BD56-CA2346CBBD9F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Huma.PaletteBridge", "src\Huma.PaletteBridge\Huma.PaletteBridge.csproj", "{2F1F8499-09AB-4AE7-AA8E-94DC8891BDE9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Huma.AdminHelper", "src\Huma.AdminHelper\Huma.AdminHelper.csproj", "{7B1D5E34-9C0A-4E57-8F1B-3A6C2D904E71}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Desktops", "src\Modules\Desktops\Desktops.csproj", "{90FD6470-0C9D-4791-B26E-A2213BA619C8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicDesktops", "src\Modules\MagicDesktops\MagicDesktops.csproj", "{90FD6470-0C9D-4791-B26E-A2213BA619C8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Desktops.Tests", "tests\Modules\Desktops.Tests\Desktops.Tests.csproj", "{EEC8BA4B-188D-4637-BFE7-F1896D1100A8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicDesktops.Tests", "tests\Modules\MagicDesktops.Tests\MagicDesktops.Tests.csproj", "{EEC8BA4B-188D-4637-BFE7-F1896D1100A8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuickSettings", "src\Modules\QuickSettings\QuickSettings.csproj", "{CC0DB1E9-9C6E-4B34-BCE6-53A4F2826A0E}"
 EndProject
@@ -67,13 +67,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shell", "src\Modules\Shell\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shell.Tests", "tests\Modules\Shell.Tests\Shell.Tests.csproj", "{C81B30B9-B736-4331-A108-3052B6C8E25A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gestures", "src\Modules\Gestures\Gestures.csproj", "{57A521FE-2634-4611-B61C-A64F9CF2E792}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spells", "src\Modules\Spells\Spells.csproj", "{57A521FE-2634-4611-B61C-A64F9CF2E792}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gestures.Tests", "tests\Modules\Gestures.Tests\Gestures.Tests.csproj", "{E6C57CFA-D7A7-44AE-BBC2-50E3018DCB0D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spells.Tests", "tests\Modules\Spells.Tests\Spells.Tests.csproj", "{E6C57CFA-D7A7-44AE-BBC2-50E3018DCB0D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Placing", "src\Modules\Placing\Placing.csproj", "{44629301-87FE-4834-A986-C189E4B28F8C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicSnap", "src\Modules\MagicSnap\MagicSnap.csproj", "{44629301-87FE-4834-A986-C189E4B28F8C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Placing.Tests", "tests\Modules\Placing.Tests\Placing.Tests.csproj", "{BEF1B600-649D-41A6-8248-1129F5F94DD1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicSnap.Tests", "tests\Modules\MagicSnap.Tests\MagicSnap.Tests.csproj", "{BEF1B600-649D-41A6-8248-1129F5F94DD1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicSets", "src\Modules\MagicSets\MagicSets.csproj", "{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicSets.Tests", "tests\Modules\MagicSets.Tests\MagicSets.Tests.csproj", "{6120CD7E-D875-40C3-AB49-28308FFC63DF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -397,6 +401,30 @@ Global
 		{BEF1B600-649D-41A6-8248-1129F5F94DD1}.Release|x64.Build.0 = Release|Any CPU
 		{BEF1B600-649D-41A6-8248-1129F5F94DD1}.Release|x86.ActiveCfg = Release|Any CPU
 		{BEF1B600-649D-41A6-8248-1129F5F94DD1}.Release|x86.Build.0 = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|x64.Build.0 = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Debug|x86.Build.0 = Debug|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|x64.ActiveCfg = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|x64.Build.0 = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|x86.ActiveCfg = Release|Any CPU
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E}.Release|x86.Build.0 = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|x64.Build.0 = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Debug|x86.Build.0 = Debug|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|x64.ActiveCfg = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|x64.Build.0 = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|x86.ActiveCfg = Release|Any CPU
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -434,5 +462,7 @@ Global
 		{E6C57CFA-D7A7-44AE-BBC2-50E3018DCB0D} = {D7DC9B74-6BC4-2470-2038-1E57C2DCB73B}
 		{44629301-87FE-4834-A986-C189E4B28F8C} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 		{BEF1B600-649D-41A6-8248-1129F5F94DD1} = {D7DC9B74-6BC4-2470-2038-1E57C2DCB73B}
+		{8FF89EFF-EF10-4B9E-A97A-3C05CCCBE63E} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
+		{6120CD7E-D875-40C3-AB49-28308FFC63DF} = {D7DC9B74-6BC4-2470-2038-1E57C2DCB73B}
 	EndGlobalSection
 EndGlobal

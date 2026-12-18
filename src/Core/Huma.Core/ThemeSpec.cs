@@ -63,6 +63,9 @@ public enum ThemeDecor
 
     /// <summary>After BeOS and Haiku: raised grey buttons, etched menus, yellow window tabs.</summary>
     Haiku,
+
+    /// <summary>After Windows 11 (Microsoft's Fluent controls): soft fills, an accent pill on what's chosen.</summary>
+    Fluent,
 }
 
 public enum ThemeAccent
@@ -284,7 +287,7 @@ public static class ThemePresets
         ("ThemePresetHuma", Huma),
         ("ThemePresetWindows", () => new ThemeSpec
         {
-            Name = "Windows", AccentFrom = ThemeAccent.Windows, Font = "Segoe UI Variable Text",
+            Name = "Windows", AccentFrom = ThemeAccent.Windows, Font = "Segoe UI Variable Text", Decor = ThemeDecor.Fluent,
             Corners = new ThemeCorners { Small = 4, Menu = 8, Surface = 8, Garden = 8 },
             Dark = { [ThemeColor.Menu] = "#2C2C2C", [ThemeColor.Highlight] = "#383838" },
         }),

@@ -12,7 +12,7 @@ namespace Shell.Views;
 /// The input language switcher (v0.36), Explorer's Win+Space when it isn't there: the keyboard
 /// languages installed, the one the window in front uses marked. Each Win+Space (Shift: back) moves
 /// along while the Windows key is held; letting go of it switches the window in front to the one
-/// chosen. Also a command (for a dock button or the radial menu): the next language, at once.
+/// chosen. Also a command (for a dock button or the magic wheel): the next language, at once.
 /// </summary>
 public sealed class LanguageSwitcher : Window
 {

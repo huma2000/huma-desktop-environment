@@ -15,8 +15,13 @@ namespace Huma.Core.Native;
 /// </summary>
 public static class Thumbnails
 {
-    /// <summary>About 300 thumbnails: some tens of MB at most, even at the largest size.</summary>
+    /// <summary>
+    /// At most 300 thumbnails and 32 MB of them: big ones (zoomed gardens, Quick Look) push older ones
+    /// out sooner instead of piling up.
+    /// </summary>
     private const int MaxCached = 300;
+    private const long MaxCachedBytes = 32L << 20;
+    private static long _cachedBytes;
 
     /// <summary>Files whose "thumbnail" would only be their icon, or that point elsewhere.</summary>
     private static readonly HashSet<string> NoThumbnail = new(StringComparer.OrdinalIgnoreCase)
@@ -96,10 +101,12 @@ public static class Thumbnails
                 if (!Cache.ContainsKey(key))
                 {
                     Cache[key] = RecentlyUsed.AddFirst((key, image));
-                    while (Cache.Count > MaxCached && RecentlyUsed.Last is { } last)
+                    _cachedBytes += ShellInfo.Bytes(image);
+                    while ((Cache.Count > MaxCached || _cachedBytes > MaxCachedBytes) && Cache.Count > 1 && RecentlyUsed.Last is { } last)
                     {
                         RecentlyUsed.RemoveLast();
                         Cache.Remove(last.Value.Key);
+                        _cachedBytes -= ShellInfo.Bytes(last.Value.Image);
                     }
                 }
                 InFlight.Remove(key);

@@ -244,6 +244,74 @@ public static class Theme
         return brush;
     }
 
+    /// <summary>Between <paramref name="a"/> (0) and <paramref name="b"/> (1).</summary>
+    public static Color Mix(Color a, Color b, double amount)
+    {
+        byte Part(byte x, byte y) => (byte)Math.Round(x + (y - x) * amount);
+        return System.Windows.Media.Color.FromArgb(Part(a.A, b.A), Part(a.R, b.R), Part(a.G, b.G), Part(a.B, b.B));
+    }
+
+    /// <summary>
+    /// The Fluent decor's colours, worked out from this theme's the way Windows 11 works out its
+    /// own: fills and strokes are the text colour laid thinly over the boxes' and menus' colours
+    /// (white over dark, black over light), the accent's states are the accent a little see-through.
+    /// The numbers are Windows' (WinUI's light and dark theme resources).
+    /// </summary>
+    private static void FluentBrushes(ResourceDictionary res)
+    {
+        var text = Color(ThemeColor.Text);
+        var menu = Color(ThemeColor.Menu);
+        var input = Color(ThemeColor.Input);
+        var accent = Color(ThemeColor.Accent);
+        var dark = Luminance(menu) < 0.5;
+        Color Thin(Color c, double opacity) => System.Windows.Media.Color.FromArgb((byte)Math.Round(c.A * opacity), c.R, c.G, c.B);
+        var black = Colors.Black;
+
+        res["Huma.Fluent.Fill"] = Frozen(input);
+        res["Huma.Fluent.FillHover"] = Frozen(Mix(input, text, 0.035));
+        res["Huma.Fluent.FillPressed"] = Frozen(Mix(input, menu, 0.6));
+        res["Huma.Fluent.FillTyping"] = Frozen(dark ? Mix(input, black, 0.3) : Mix(input, Colors.White, 0.8));
+        // What a slider's thumb and a check box's empty box sit on.
+        res["Huma.Fluent.Solid"] = Frozen(dark ? Mix(menu, text, 0.17) : Mix(input, Colors.White, 0.8));
+        res["Huma.Fluent.Box"] = Frozen(dark ? Mix(menu, black, 0.1) : Mix(menu, black, 0.025));
+        res["Huma.Fluent.BoxHover"] = Frozen(Mix(menu, text, 0.05));
+        res["Huma.Fluent.BoxPressed"] = Frozen(Mix(menu, text, 0.08));
+        // Lists' and menus' rows: the text colour, barely there.
+        res["Huma.Fluent.Subtle"] = Frozen(Thin(text, dark ? 0.06 : 0.04));
+        res["Huma.Fluent.SubtlePressed"] = Frozen(Thin(text, dark ? 0.04 : 0.025));
+        res["Huma.Fluent.Strong"] = Frozen(Thin(text, dark ? 0.55 : 0.45));
+        res["Huma.Fluent.Divider"] = Frozen(Thin(text, dark ? 0.08 : 0.06));
+        res["Huma.Fluent.Flyout"] = Frozen(Thin(black, dark ? 0.2 : 0.06));
+        res["Huma.Fluent.TextSecondary"] = Frozen(Thin(text, 0.75));
+        res["Huma.Fluent.AccentHover"] = Frozen(Thin(accent, 0.9));
+        res["Huma.Fluent.AccentPressed"] = Frozen(Thin(accent, 0.8));
+        res["Huma.Fluent.AccentTextPressed"] = Frozen(Thin(Color(ThemeColor.AccentText), 0.7));
+        // Edges: one pixel a little darker (light) or lighter (dark) on the side away from the light.
+        res["Huma.Fluent.Stroke"] = Elevation(Thin(text, dark ? 0.09 : 0.16), Thin(text, dark ? 0.07 : 0.06), 3, bottom: !dark);
+        res["Huma.Fluent.AccentStroke"] = Elevation(Thin(black, dark ? 0.14 : 0.4), Thin(Colors.White, 0.08), 3, bottom: true);
+        res["Huma.Fluent.TextStroke"] = Elevation(Thin(text, dark ? 0.55 : 0.45), Thin(text, dark ? 0.07 : 0.06), 2, bottom: true);
+        res["Huma.Fluent.TextStrokeTyping"] = Elevation(accent, Thin(text, dark ? 0.07 : 0.06), 2, bottom: true);
+    }
+
+    /// <summary>
+    /// A border brush in <paramref name="rest"/> with <paramref name="edge"/> along the top (or the
+    /// bottom) for the first third of <paramref name="pixels"/>: Windows 11's "elevation" border.
+    /// </summary>
+    private static Brush Elevation(Color edge, Color rest, double pixels, bool bottom)
+    {
+        var brush = new LinearGradientBrush
+        {
+            MappingMode = BrushMappingMode.Absolute,
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, pixels),
+            GradientStops = { new GradientStop(edge, 1 / pixels), new GradientStop(rest, 1 / pixels) },
+        };
+        // Turned over (about the box's middle) for an edge along the bottom.
+        if (bottom) brush.RelativeTransform = new ScaleTransform(1, -1, 0.5, 0.5);
+        brush.Freeze();
+        return brush;
+    }
+
     /// <summary>An outline of the theme's: bevelled when the theme is, otherwise <paramref name="color"/>.</summary>
     public static Brush Outline(ThemeColor color) => _spec.Bevel ? Edge() : Brush(color);
 
@@ -323,6 +391,35 @@ public static class Theme
         _ => "Huma." + color,
     };
 
+    private static bool _textMenus;
+
+    /// <summary>
+    /// Gives every text box the theme's right-click menu. WPF's own Cut/Copy/Paste menu is a private
+    /// kind of menu that our menu style can't reach, so it stayed Windows' light one in every decor.
+    /// A box that already has a menu (or was told to have none) keeps it.
+    /// </summary>
+    private static void ThemeTextMenus()
+    {
+        if (_textMenus) return;
+        _textMenus = true;
+        RoutedEventHandler give = (sender, _) =>
+        {
+            if (sender is Control box && box.ReadLocalValue(FrameworkElement.ContextMenuProperty) == DependencyProperty.UnsetValue && box.ContextMenu == null)
+                box.ContextMenu = TextMenu();
+        };
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.Primitives.TextBoxBase), FrameworkElement.LoadedEvent, give);
+        EventManager.RegisterClassHandler(typeof(PasswordBox), FrameworkElement.LoadedEvent, give);
+    }
+
+    /// <summary>Cut, Copy and Paste; each item takes its words and shortcut from the command, in the user's language.</summary>
+    private static ContextMenu TextMenu()
+    {
+        var menu = new ContextMenu();
+        foreach (var command in new[] { System.Windows.Input.ApplicationCommands.Cut, System.Windows.Input.ApplicationCommands.Copy, System.Windows.Input.ApplicationCommands.Paste })
+            menu.Items.Add(new MenuItem { Command = command });
+        return menu;
+    }
+
     private static void UpdateResources()
     {
         if (Application.Current?.Resources is not { } res) return;
@@ -345,7 +442,9 @@ public static class Theme
         res["Huma.EdgeRaised"] = Split(Tint(panel, LightenMax), Tint(panel, Darken2));
         res["Huma.EdgeSunken"] = Split(Tint(panel, Darken1), Tint(panel, LightenMax));
         res["Huma.EdgeSunkenInner"] = Split(Tint(panel, Darken4), panel);
+        FluentBrushes(res);
         ShowDecor(res);
+        ThemeTextMenus();
         res["Huma.FontFamily"] = Font;
         res["Huma.FontSize"] = _spec.FontSize;
         res["Huma.SettingsFontSize"] = Scaled(13);

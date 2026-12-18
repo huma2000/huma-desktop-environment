@@ -24,7 +24,22 @@ public sealed record InstalledApp(string Id, string Name, string? Folder, string
 
     /// <summary>What opens it.</summary>
     public string OpenPath => Program ?? InstalledApps.AppsFolder + "\\" + Id;
+
+    /// <summary>
+    /// Its name in English when Windows shows it in another language: Windows' own tools have
+    /// shortcuts named in English ("Event Viewer.lnk") that Windows shows translated ("Visor de
+    /// eventos"). Null when the shortcut is named as the app is shown, or there's none.
+    /// </summary>
+    public string? EnglishName =>
+        Shortcut is null || Path.GetFileNameWithoutExtension(Shortcut) is not { Length: > 0 } file
+        || string.Equals(file, Name, StringComparison.OrdinalIgnoreCase) ? null : file;
 }
+
+/// <summary>A Windows setting from <see cref="InstalledApps.ReadSettingsAsync"/>.</summary>
+/// <param name="Name">Its name, in Windows' language.</param>
+/// <param name="English">Its name in English when that's different (null otherwise): searches find it by that too.</param>
+/// <param name="Item">Its item ID, what <see cref="Launch.OpenItem"/> opens it by.</param>
+public sealed record WindowsSetting(string Name, string? English, byte[] Item);
 
 /// <summary>
 /// The installed apps, from Windows' Apps folder (<c>shell:AppsFolder</c>) through the shell's own
@@ -68,9 +83,57 @@ public static partial class InstalledApps
     public static Task<IReadOnlyList<(string Name, byte[] Item)>> ReadFolderAsync(string folder) =>
         OnWorker<IReadOnlyList<(string Name, byte[] Item)>>(() => ReadFolder(folder), Array.Empty<(string, byte[])>());
 
-    private static IReadOnlyList<(string Name, byte[] Item)> ReadFolder(string path)
+    /// <summary>
+    /// Windows' settings by task (<see cref="AllSettings"/>): each one's name, its English name when
+    /// Windows is in another language (so "feature" finds "Activar o desactivar las características
+    /// de Windows"), and its item ID. The English names come from Windows' own English text, read
+    /// a second time on the worker thread with English as that thread's language; without it
+    /// installed, there are none.
+    /// </summary>
+    public static Task<IReadOnlyList<WindowsSetting>> ReadSettingsAsync() =>
+        OnWorker<IReadOnlyList<WindowsSetting>>(ReadSettings, Array.Empty<WindowsSetting>());
+
+    private static IReadOnlyList<WindowsSetting> ReadSettings()
     {
-        var found = new List<(string Name, byte[] Item)>();
+        var local = ReadFolder(AllSettings, keyed: true);
+        var english = (GetUserDefaultUILanguage() & 0x3FF) == 0x09 /* English already */
+            ? new Dictionary<string, string>()
+            : InEnglish(() => ReadFolder(AllSettings, keyed: true))
+                .Where(s => s.Key is not null).GroupBy(s => s.Key!).ToDictionary(g => g.Key, g => g.First().Name, StringComparer.OrdinalIgnoreCase);
+        return local.Select(s =>
+        {
+            var en = s.Key is not null && english.TryGetValue(s.Key, out var name) && !string.Equals(name, s.Name, StringComparison.OrdinalIgnoreCase) ? name : null;
+            return new WindowsSetting(s.Name, en, s.Item);
+        }).ToList();
+    }
+
+    /// <summary>Runs <paramref name="read"/> with English as this thread's language (Windows' text in English where it has it), then puts it back.</summary>
+    private static T InEnglish<T>(Func<T> read)
+    {
+        var before = GetThreadUILanguage();
+        SetThreadPreferredUILanguages(MUI_LANGUAGE_NAME, "en-US\0\0", out _);
+        SetThreadUILanguage(0x0409);
+        try { return read(); }
+        finally
+        {
+            SetThreadPreferredUILanguages(0, null, out _); // back to the process's own
+            SetThreadUILanguage(before);
+        }
+    }
+
+    private const uint MUI_LANGUAGE_NAME = 0x8;
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern bool SetThreadPreferredUILanguages(uint flags, string? languages, out uint count);
+    [DllImport("kernel32.dll")] private static extern ushort SetThreadUILanguage(ushort language);
+    [DllImport("kernel32.dll")] private static extern ushort GetThreadUILanguage();
+    [DllImport("kernel32.dll")] private static extern ushort GetUserDefaultUILanguage();
+
+    private static IReadOnlyList<(string Name, byte[] Item)> ReadFolder(string path) =>
+        ReadFolder(path, keyed: false).Select(s => (s.Name, s.Item)).ToList();
+
+    /// <summary>The folder's items; <paramref name="keyed"/>: with each one's parsing name too (the same whatever the language).</summary>
+    private static List<(string Name, string? Key, byte[] Item)> ReadFolder(string path, bool keyed)
+    {
+        var found = new List<(string Name, string? Key, byte[] Item)>();
         var itemId = typeof(IShellItem).GUID;
         if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref itemId, out var folderObject) != 0 || folderObject is not IShellItem folder) return found;
         try
@@ -85,7 +148,8 @@ public static partial class InstalledApps
                     try
                     {
                         var name = Name(item, SIGDN_NORMALDISPLAY);
-                        if (!string.IsNullOrWhiteSpace(name) && IdList(item) is { } id) found.Add((name, id));
+                        if (!string.IsNullOrWhiteSpace(name) && IdList(item) is { } id)
+                            found.Add((name, keyed ? Name(item, SIGDN_DESKTOPABSOLUTEPARSING) : null, id));
                     }
                     finally
                     {

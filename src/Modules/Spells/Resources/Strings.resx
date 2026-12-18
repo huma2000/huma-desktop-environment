@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SpellsPageTitle" xml:space="preserve"><value>Spells</value></data>
+  <data name="SpellsWelcome" xml:space="preserve"><value>Spells are signs you draw with the mouse while holding keys or a button: up maximizes the window, down minimizes it, left and right go back and forward, and more. Each one can run any action, and the trail shows what it will do while you draw.
+
+The touchpad's three- and four-finger swipes and the screen's corners and edges can run actions too; set them later on the Spells page.</value></data>
+  <data name="SpellsCmdOverview" xml:space="preserve"><value>Overview of the windows and desktops</value></data>
+  <data name="SpellsCmdShowDesktop" xml:space="preserve"><value>Show the desktop</value></data>
+  <data name="SpellsCmdNextDesktop" xml:space="preserve"><value>Next desktop</value></data>
+  <data name="SpellsCmdPreviousDesktop" xml:space="preserve"><value>Previous desktop</value></data>
+  <data name="SpellsCmdLastWindow" xml:space="preserve"><value>The window used before</value></data>
+  <data name="SpellsCmdMinimize" xml:space="preserve"><value>Minimize the window</value></data>
+  <data name="SpellsCmdMaximize" xml:space="preserve"><value>Maximize or restore the window</value></data>
+  <data name="SpellsDrawTitle" xml:space="preserve"><value>Draw a sign</value></data>
+  <data name="SpellsDrawHint" xml:space="preserve"><value>Hold the left button and draw the sign in the box: straight strokes up, down, left or right, up to 6.</value></data>
+  <data name="SpellsDrawTooSmall" xml:space="preserve"><value>Too small: draw it bigger.</value></data>
+  <data name="SpellsDrawTooMany" xml:space="preserve"><value>Too many strokes: at most 6.</value></data>
+  <data name="SpellsNothing" xml:space="preserve"><value>Nothing</value></data>
+  <data name="SpellsTouchpadHeading" xml:space="preserve"><value>Touchpad</value></data>
+  <data name="SpellsTouchpadHint" xml:space="preserve"><value>Swipes and taps with three or four fingers on a precision touchpad. Beside Explorer, Windows does them (Settings → Bluetooth &amp; devices → Touchpad); as the shell, without Explorer, HDE does.</value></data>
+  <data name="SpellsNoTouchpad" xml:space="preserve"><value>No precision touchpad was found on this PC.</value></data>
+  <data name="SpellsTouchpadWhen" xml:space="preserve"><value>HDE answers them</value></data>
+  <data name="SpellsTouchpadAsShell" xml:space="preserve"><value>Only as the shell (Windows does them otherwise)</value></data>
+  <data name="SpellsTouchpadAlways" xml:space="preserve"><value>Always</value></data>
+  <data name="SpellsTouchpadOff" xml:space="preserve"><value>Never</value></data>
+  <data name="SpellsTouchpadAlwaysHint" xml:space="preserve"><value>Set Windows' own three- and four-finger gestures to "Nothing" (Settings → Bluetooth &amp; devices → Touchpad), or both will act.</value></data>
+  <data name="SpellsTouchUp" xml:space="preserve"><value>{0} fingers up</value></data>
+  <data name="SpellsTouchDown" xml:space="preserve"><value>{0} fingers down</value></data>
+  <data name="SpellsTouchLeft" xml:space="preserve"><value>{0} fingers left</value></data>
+  <data name="SpellsTouchRight" xml:space="preserve"><value>{0} fingers right</value></data>
+  <data name="SpellsTouchTap" xml:space="preserve"><value>{0}-finger tap</value></data>
+  <data name="SpellsChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="SpellsClear" xml:space="preserve"><value>Nothing</value></data>
+  <data name="SpellsUsual" xml:space="preserve"><value>Usual</value></data>
+  <data name="SpellsMouseHeading" xml:space="preserve"><value>Mouse spells</value></data>
+  <data name="SpellsMouseHint" xml:space="preserve"><value>Hold the keys (or a button) and draw a sign with the mouse: letting go runs what the sign does. A click or another key on the way calls it off.</value></data>
+  <data name="SpellsMouseOn" xml:space="preserve"><value>Mouse spells on</value></data>
+  <data name="SpellsTrigger" xml:space="preserve"><value>Drawn while</value></data>
+  <data name="SpellsTriggerKeys" xml:space="preserve"><value>Holding keys</value></data>
+  <data name="SpellsTriggerRight" xml:space="preserve"><value>Holding the right button</value></data>
+  <data name="SpellsTriggerMiddle" xml:space="preserve"><value>Holding the middle button (the wheel)</value></data>
+  <data name="SpellsKeys" xml:space="preserve"><value>Keys</value></data>
+  <data name="SpellsKeysNone" xml:space="preserve"><value>Choose at least one key.</value></data>
+  <data name="SpellsKeysShift" xml:space="preserve"><value>Shift on its own is held while selecting text with the mouse: better with another key.</value></data>
+  <data name="SpellsTriggerRightHint" xml:space="preserve"><value>A right-click without drawing still clicks. Dragging with the right button (in Gardens, to draw a garden) draws a sign instead.</value></data>
+  <data name="SpellsTriggerMiddleHint" xml:space="preserve"><value>A middle click without drawing still clicks. Dragging with the middle button (scrolling in some programs) draws a sign instead.</value></data>
+  <data name="SpellsShowTrail" xml:space="preserve"><value>Show the sign and what it does while drawing</value></data>
+  <data name="SpellsTrailStyle" xml:space="preserve"><value>Trail style</value></data>
+  <data name="SpellsTrailLine" xml:space="preserve"><value>Line</value></data>
+  <data name="SpellsTrailGlow" xml:space="preserve"><value>Glow</value></data>
+  <data name="SpellsTrailComet" xml:space="preserve"><value>Comet</value></data>
+  <data name="SpellsTrailRainbow" xml:space="preserve"><value>Rainbow</value></data>
+  <data name="SpellsTrailSparks" xml:space="preserve"><value>Sparks</value></data>
+  <data name="SpellsTrailBubbles" xml:space="preserve"><value>Bubbles</value></data>
+  <data name="SpellsTrailStars" xml:space="preserve"><value>Stars</value></data>
+  <data name="SpellsTrailTry" xml:space="preserve"><value>Draw here with the mouse to try it</value></data>
+  <data name="SpellsSigns" xml:space="preserve"><value>Signs</value></data>
+  <data name="SpellsNoSigns" xml:space="preserve"><value>No signs yet: add one.</value></data>
+  <data name="SpellsStrokeU" xml:space="preserve"><value>up</value></data>
+  <data name="SpellsStrokeD" xml:space="preserve"><value>down</value></data>
+  <data name="SpellsStrokeL" xml:space="preserve"><value>left</value></data>
+  <data name="SpellsStrokeR" xml:space="preserve"><value>right</value></data>
+  <data name="SpellsRedraw" xml:space="preserve"><value>Draw again…</value></data>
+  <data name="SpellsRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SpellsAdd" xml:space="preserve"><value>Add a sign…</value></data>
+  <data name="SpellsReset" xml:space="preserve"><value>Usual signs</value></data>
+  <data name="SpellsResetAsk" xml:space="preserve"><value>Put back the usual signs? The signs you added or changed go.</value></data>
+  <data name="SpellsSpotsHeading" xml:space="preserve"><value>Screen corners and edges</value></data>
+  <data name="SpellsSpotsHint" xml:space="preserve"><value>Push the pointer into a corner, or hold it at an edge, to run an action: the overview, show desktop, Start, quick settings, a magic wheel, an app set… Only where the pointer stops (no screen beyond), and not while dragging.</value></data>
+  <data name="SpellsSpotTopLeft" xml:space="preserve"><value>Top-left corner</value></data>
+  <data name="SpellsSpotTopRight" xml:space="preserve"><value>Top-right corner</value></data>
+  <data name="SpellsSpotBottomLeft" xml:space="preserve"><value>Bottom-left corner</value></data>
+  <data name="SpellsSpotBottomRight" xml:space="preserve"><value>Bottom-right corner</value></data>
+  <data name="SpellsSpotTop" xml:space="preserve"><value>Top edge</value></data>
+  <data name="SpellsSpotBottom" xml:space="preserve"><value>Bottom edge</value></data>
+  <data name="SpellsSpotLeft" xml:space="preserve"><value>Left edge</value></data>
+  <data name="SpellsSpotRight" xml:space="preserve"><value>Right edge</value></data>
+  <data name="SpellsCornerDelay" xml:space="preserve"><value>A corner counts after</value></data>
+  <data name="SpellsEdgeDelay" xml:space="preserve"><value>An edge counts after</value></data>
+  <data name="SpellsAtOnce" xml:space="preserve"><value>At once</value></data>
+  <data name="SpellsMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="SpellsSpotsFullScreen" xml:space="preserve"><value>Also over a full-screen program (a game, a video)</value></data>
+</root>

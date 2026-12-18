@@ -131,6 +131,26 @@ public class StartListTests
     }
 
     [Fact]
+    public void Search_finds_Windows_tools_and_settings_by_their_English_names_too()
+    {
+        // Windows' own tools: shortcuts named in English, shown in Spanish.
+        var viewer = new InstalledApp("viewer", "Visor de eventos", "Herramientas de Windows", @"C:\Start Menu\Windows Tools\Event Viewer.lnk");
+        var chrome = new InstalledApp("chrome", "Google Chrome", null, @"C:\Start Menu\Google Chrome.lnk");
+        Assert.Equal("Event Viewer", viewer.EnglishName);
+        Assert.Null(chrome.EnglishName); // its shortcut is named as it's shown
+        Assert.Equal(new[] { "Visor de eventos" }, StartList.Find(new[] { viewer, chrome }, "event").Select(a => a.Name));
+
+        // Settings: "feature" finds the Spanish one; its own name still comes first when both match.
+        var features = new WindowsSetting("Activar o desactivar las características de Windows", "Turn Windows features on or off", Array.Empty<byte>());
+        var windows = new WindowsSetting("Windows Update", null, Array.Empty<byte>());
+        var settings = new[] { features, windows };
+        Assert.Equal(new[] { features }, StartList.Find(settings, s => s.Name, "feature", english: s => s.English));
+        Assert.Equal(new[] { features }, StartList.Find(settings, s => s.Name, "caracteristicas", english: s => s.English));
+        Assert.Equal(windows, StartList.Find(settings, s => s.Name, "windows", english: s => s.English).First());
+        Assert.False(StartList.Matches(features.Name, "feature"));
+    }
+
+    [Fact]
     public void Only_so_many_apps_have_their_openings_counted()
     {
         var settings = new StartSettings();

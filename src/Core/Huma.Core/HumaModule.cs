@@ -3,7 +3,7 @@ using System.Windows.Threading;
 namespace Huma.Core;
 
 /// <summary>
-/// One of HUMA's modules (gardens, docks, the radial menu…). The host program creates each enabled
+/// One of HUMA's modules (gardens, docks, the magic wheel…). The host program creates each enabled
 /// module once and calls it at these moments; a module that is turned off is never loaded.
 /// Creating a module must be cheap and must not touch WPF: the host also creates modules in small
 /// helper processes (the watchdog, <c>--exit</c>) that never start the user interface.

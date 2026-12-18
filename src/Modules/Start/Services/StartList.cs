@@ -162,23 +162,25 @@ internal static class StartList
     }
 
     /// <summary>
-    /// The apps matching <paramref name="query"/>, by their names or their programs' file names
-    /// ("winword"), as <see cref="TextMatch"/> scores them: better matches first, a name's before a
+    /// The apps matching <paramref name="query"/>, by their names, their programs' file names
+    /// ("winword") or, for Windows' own tools shown in another language, their English names, as <see cref="TextMatch"/> scores them: better matches first, a name's before a
     /// file name's, then the apps opened most often (<paramref name="launches"/>), then by name.
     /// </summary>
     public static List<InstalledApp> Find(IEnumerable<InstalledApp> apps, string query, IReadOnlyDictionary<string, int>? launches = null) =>
-        Find(apps, a => a.Name, query, a => a.FileName, launches is null ? null : a => launches.GetValueOrDefault(a.Id));
+        Find(apps, a => a.Name, query, a => a.FileName, launches is null ? null : a => launches.GetValueOrDefault(a.Id), a => a.EnglishName);
 
     /// <summary>
     /// Anything with a name, matched and ordered as <see cref="Find(IEnumerable{InstalledApp}, string, IReadOnlyDictionary{string, int}?)"/>
-    /// does apps. Matches only one letter off show only when nothing matches better.
+    /// does apps. Matches only one letter off show only when nothing matches better. <paramref name="english"/>:
+    /// its name in English, when it's shown in another language (matched as <paramref name="also"/> is).
     /// </summary>
-    public static List<T> Find<T>(IEnumerable<T> items, Func<T, string> name, string query, Func<T, string?>? also = null, Func<T, int>? uses = null)
+    public static List<T> Find<T>(IEnumerable<T> items, Func<T, string> name, string query, Func<T, string?>? also = null, Func<T, int>? uses = null,
+        Func<T, string?>? english = null)
     {
         query = query.Trim();
         if (query.Length == 0) return new List<T>();
         var found = items
-            .Select(i => (Item: i, Score: Score(name(i), also?.Invoke(i), query)))
+            .Select(i => (Item: i, Score: Score(name(i), also?.Invoke(i), english?.Invoke(i), query)))
             .Where(m => m.Score >= 0)
             .ToList();
         if (found.Any(m => m.Score < TextMatch.Typo * 2)) found.RemoveAll(m => m.Score >= TextMatch.Typo * 2);
@@ -188,12 +190,21 @@ internal static class StartList
             .ToList();
     }
 
-    /// <summary>The name's match counts double (lower is better); the file name's comes just after it.</summary>
-    private static int Score(string name, string? also, string query)
+    /// <summary>
+    /// The name's match counts double (lower is better); the file name's or the English name's comes
+    /// just after it.
+    /// </summary>
+    private static int Score(string name, string? also, string? english, string query)
     {
         var byName = TextMatch.Score(name, query);
-        var byFile = also is null ? TextMatch.None : TextMatch.Score(also, query);
+        var byFile = Best(also is null ? TextMatch.None : TextMatch.Score(also, query), english is null ? TextMatch.None : TextMatch.Score(english, query));
         if (byName == TextMatch.None) return byFile == TextMatch.None ? -1 : byFile * 2 + 1;
         return byFile == TextMatch.None ? byName * 2 : Math.Min(byName * 2, byFile * 2 + 1);
     }
+
+    /// <summary>The better of two matches (lower is better; <see cref="TextMatch.None"/> is no match).</summary>
+    private static int Best(int a, int b) => a == TextMatch.None ? b : b == TextMatch.None ? a : Math.Min(a, b);
+
+    /// <summary>Whether <paramref name="text"/> matches <paramref name="query"/> at all.</summary>
+    public static bool Matches(string text, string query) => TextMatch.Score(text, query.Trim()) != TextMatch.None;
 }

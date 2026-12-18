@@ -117,7 +117,7 @@ internal sealed class AppearancePage : ScrollViewer
         Heading("HumaEdgesHeading");
         Hint("HumaEdgesHint");
         _panel.Children.Add(Row("HumaDecor", Choice(
-            new[] { (Loc.Get("HumaDecorModern"), (object)ThemeDecor.Modern), (Loc.Get("HumaDecorHaiku"), ThemeDecor.Haiku) },
+            new[] { (Loc.Get("HumaDecorModern"), (object)ThemeDecor.Modern), (Loc.Get("HumaDecorHaiku"), ThemeDecor.Haiku), (Loc.Get("HumaDecorFluent"), ThemeDecor.Fluent) },
             _spec.Decor, v => Change(s => s.Decor = (ThemeDecor)v!))));
         _panel.Children.Add(Row("HumaTitleBars", Choice(
             new[] { (Loc.Get("HumaTitleBarsOwn"), (object)0), (Loc.Get("HumaTitleBarsAll"), 1), (Loc.Get("HumaTitleBarsTabs"), 2) },

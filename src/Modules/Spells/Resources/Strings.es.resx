@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SpellsPageTitle" xml:space="preserve"><value>Hechizos</value></data>
+  <data name="SpellsWelcome" xml:space="preserve"><value>Los hechizos son signos que dibujas con el ratón mientras mantienes teclas o un botón: arriba maximiza la ventana, abajo la minimiza, izquierda y derecha van atrás y adelante, y más. Cada uno puede ejecutar cualquier acción, y el rastro muestra lo que hará mientras dibujas.
+
+Los deslizamientos de tres y cuatro dedos del panel táctil y las esquinas y bordes de la pantalla también pueden ejecutar acciones; configúralos después en la página Hechizos.</value></data>
+  <data name="SpellsCmdOverview" xml:space="preserve"><value>Vista general de ventanas y escritorios</value></data>
+  <data name="SpellsCmdShowDesktop" xml:space="preserve"><value>Mostrar el escritorio</value></data>
+  <data name="SpellsCmdNextDesktop" xml:space="preserve"><value>Escritorio siguiente</value></data>
+  <data name="SpellsCmdPreviousDesktop" xml:space="preserve"><value>Escritorio anterior</value></data>
+  <data name="SpellsCmdLastWindow" xml:space="preserve"><value>La ventana usada antes</value></data>
+  <data name="SpellsCmdMinimize" xml:space="preserve"><value>Minimizar la ventana</value></data>
+  <data name="SpellsCmdMaximize" xml:space="preserve"><value>Maximizar o restaurar la ventana</value></data>
+  <data name="SpellsDrawTitle" xml:space="preserve"><value>Dibuja un signo</value></data>
+  <data name="SpellsDrawHint" xml:space="preserve"><value>Mantén pulsado el botón izquierdo y dibuja el signo en el recuadro: trazos rectos hacia arriba, abajo, izquierda o derecha, hasta 6.</value></data>
+  <data name="SpellsDrawTooSmall" xml:space="preserve"><value>Demasiado pequeño: dibújalo más grande.</value></data>
+  <data name="SpellsDrawTooMany" xml:space="preserve"><value>Demasiados trazos: 6 como mucho.</value></data>
+  <data name="SpellsNothing" xml:space="preserve"><value>Nada</value></data>
+  <data name="SpellsTouchpadHeading" xml:space="preserve"><value>Panel táctil</value></data>
+  <data name="SpellsTouchpadHint" xml:space="preserve"><value>Deslizamientos y toques con tres o cuatro dedos en un panel táctil de precisión. Junto al Explorador los hace Windows (Configuración → Bluetooth y dispositivos → Panel táctil); como shell, sin el Explorador, los hace HDE.</value></data>
+  <data name="SpellsNoTouchpad" xml:space="preserve"><value>No se ha encontrado ningún panel táctil de precisión en este equipo.</value></data>
+  <data name="SpellsTouchpadWhen" xml:space="preserve"><value>HDE los atiende</value></data>
+  <data name="SpellsTouchpadAsShell" xml:space="preserve"><value>Solo como shell (si no, los hace Windows)</value></data>
+  <data name="SpellsTouchpadAlways" xml:space="preserve"><value>Siempre</value></data>
+  <data name="SpellsTouchpadOff" xml:space="preserve"><value>Nunca</value></data>
+  <data name="SpellsTouchpadAlwaysHint" xml:space="preserve"><value>Pon los gestos de tres y cuatro dedos de Windows en «Nada» (Configuración → Bluetooth y dispositivos → Panel táctil), o actuarán los dos.</value></data>
+  <data name="SpellsTouchUp" xml:space="preserve"><value>{0} dedos hacia arriba</value></data>
+  <data name="SpellsTouchDown" xml:space="preserve"><value>{0} dedos hacia abajo</value></data>
+  <data name="SpellsTouchLeft" xml:space="preserve"><value>{0} dedos a la izquierda</value></data>
+  <data name="SpellsTouchRight" xml:space="preserve"><value>{0} dedos a la derecha</value></data>
+  <data name="SpellsTouchTap" xml:space="preserve"><value>Toque con {0} dedos</value></data>
+  <data name="SpellsChange" xml:space="preserve"><value>Cambiar…</value></data>
+  <data name="SpellsClear" xml:space="preserve"><value>Nada</value></data>
+  <data name="SpellsUsual" xml:space="preserve"><value>Habitual</value></data>
+  <data name="SpellsMouseHeading" xml:space="preserve"><value>Hechizos del ratón</value></data>
+  <data name="SpellsMouseHint" xml:space="preserve"><value>Mantén pulsadas las teclas (o un botón) y dibuja un signo con el ratón: al soltar se hace lo que tiene asignado. Un clic u otra tecla por el camino lo cancela.</value></data>
+  <data name="SpellsMouseOn" xml:space="preserve"><value>Hechizos del ratón activados</value></data>
+  <data name="SpellsTrigger" xml:space="preserve"><value>Se dibujan mientras</value></data>
+  <data name="SpellsTriggerKeys" xml:space="preserve"><value>Se mantienen pulsadas unas teclas</value></data>
+  <data name="SpellsTriggerRight" xml:space="preserve"><value>Se mantiene pulsado el botón derecho</value></data>
+  <data name="SpellsTriggerMiddle" xml:space="preserve"><value>Se mantiene pulsado el botón central (la rueda)</value></data>
+  <data name="SpellsKeys" xml:space="preserve"><value>Teclas</value></data>
+  <data name="SpellsKeysNone" xml:space="preserve"><value>Elige al menos una tecla.</value></data>
+  <data name="SpellsKeysShift" xml:space="preserve"><value>Mayús sola se mantiene al seleccionar texto con el ratón: mejor con otra tecla.</value></data>
+  <data name="SpellsTriggerRightHint" xml:space="preserve"><value>Un clic derecho sin dibujar sigue siendo un clic. Arrastrar con el botón derecho (en Jardines, para dibujar un jardín) dibuja un signo en su lugar.</value></data>
+  <data name="SpellsTriggerMiddleHint" xml:space="preserve"><value>Un clic central sin dibujar sigue siendo un clic. Arrastrar con el botón central (desplazarse en algunos programas) dibuja un signo en su lugar.</value></data>
+  <data name="SpellsShowTrail" xml:space="preserve"><value>Mostrar el signo y lo que hace mientras se dibuja</value></data>
+  <data name="SpellsTrailStyle" xml:space="preserve"><value>Estilo del rastro</value></data>
+  <data name="SpellsTrailLine" xml:space="preserve"><value>Línea</value></data>
+  <data name="SpellsTrailGlow" xml:space="preserve"><value>Resplandor</value></data>
+  <data name="SpellsTrailComet" xml:space="preserve"><value>Cometa</value></data>
+  <data name="SpellsTrailRainbow" xml:space="preserve"><value>Arcoíris</value></data>
+  <data name="SpellsTrailSparks" xml:space="preserve"><value>Chispas</value></data>
+  <data name="SpellsTrailBubbles" xml:space="preserve"><value>Burbujas</value></data>
+  <data name="SpellsTrailStars" xml:space="preserve"><value>Estrellas</value></data>
+  <data name="SpellsTrailTry" xml:space="preserve"><value>Dibuja aquí con el ratón para probarlo</value></data>
+  <data name="SpellsSigns" xml:space="preserve"><value>Signos</value></data>
+  <data name="SpellsNoSigns" xml:space="preserve"><value>Aún no hay signos: añade uno.</value></data>
+  <data name="SpellsStrokeU" xml:space="preserve"><value>arriba</value></data>
+  <data name="SpellsStrokeD" xml:space="preserve"><value>abajo</value></data>
+  <data name="SpellsStrokeL" xml:space="preserve"><value>izquierda</value></data>
+  <data name="SpellsStrokeR" xml:space="preserve"><value>derecha</value></data>
+  <data name="SpellsRedraw" xml:space="preserve"><value>Dibujar otra vez…</value></data>
+  <data name="SpellsRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="SpellsAdd" xml:space="preserve"><value>Añadir un signo…</value></data>
+  <data name="SpellsReset" xml:space="preserve"><value>Signos habituales</value></data>
+  <data name="SpellsResetAsk" xml:space="preserve"><value>¿Volver a los signos habituales? Se quitan los que hayas añadido o cambiado.</value></data>
+  <data name="SpellsSpotsHeading" xml:space="preserve"><value>Esquinas y bordes de la pantalla</value></data>
+  <data name="SpellsSpotsHint" xml:space="preserve"><value>Lleva el puntero a una esquina, o déjalo en un borde, para hacer una acción: la vista general, mostrar el escritorio, Inicio, la configuración rápida, una rueda mágica, un conjunto de apps… Solo donde el puntero se detiene (sin pantalla más allá) y no mientras se arrastra.</value></data>
+  <data name="SpellsSpotTopLeft" xml:space="preserve"><value>Esquina superior izquierda</value></data>
+  <data name="SpellsSpotTopRight" xml:space="preserve"><value>Esquina superior derecha</value></data>
+  <data name="SpellsSpotBottomLeft" xml:space="preserve"><value>Esquina inferior izquierda</value></data>
+  <data name="SpellsSpotBottomRight" xml:space="preserve"><value>Esquina inferior derecha</value></data>
+  <data name="SpellsSpotTop" xml:space="preserve"><value>Borde superior</value></data>
+  <data name="SpellsSpotBottom" xml:space="preserve"><value>Borde inferior</value></data>
+  <data name="SpellsSpotLeft" xml:space="preserve"><value>Borde izquierdo</value></data>
+  <data name="SpellsSpotRight" xml:space="preserve"><value>Borde derecho</value></data>
+  <data name="SpellsCornerDelay" xml:space="preserve"><value>Una esquina cuenta tras</value></data>
+  <data name="SpellsEdgeDelay" xml:space="preserve"><value>Un borde cuenta tras</value></data>
+  <data name="SpellsAtOnce" xml:space="preserve"><value>Al instante</value></data>
+  <data name="SpellsMs" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="SpellsSpotsFullScreen" xml:space="preserve"><value>También sobre un programa a pantalla completa (un juego, un vídeo)</value></data>
+</root>

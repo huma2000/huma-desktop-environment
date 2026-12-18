@@ -3,15 +3,21 @@
 A desktop environment for Windows, built from modules that each do one thing and cost nothing
 when turned off, with one settings window for all of them. See [ROADMAP.md](ROADMAP.md) for
 what's coming (HDE's own desktop, a desktop without Explorer). Its modules so far are
-**Gardens** (gardens on the desktop), **Docks** (bars on the screen's edges), **Radial menu** (a ring of actions around the pointer), **Start** (a
-Start menu of the installed apps) and **Window groups** (windows of different programs as tabs of
-one window; off until turned on); turn any of them on or off in Settings → *HDE*.
+**Gardens** (gardens on the desktop), **Docks** (bars on the screen's edges), **Start** (a Start menu of the installed apps), **Magic wheel** (a ring of actions around the
+pointer), **Magic snap** (windows to halves, thirds and quarters), **Spells** (signs drawn with the
+mouse, touchpad swipes, screen corners), **Magic desktops** (desktop names and apps that open on a
+desktop), **Magic sets** (apps opened together in their places) and **Magic tabs** (windows of
+different programs as tabs of one window; off until turned on); turn any of them on or off in Settings → *HDE*.
 
-The first time HDE starts, a **welcome** shows what HDE is and lets you choose the parts you
-use, then asks each part's questions: where the first dock goes and whether it takes the place of
-Windows' taskbar, a garden for each kind of thing on your desktop, the search and quick look. It
-ends with whether HDE starts with Windows. Nothing changes until you finish; skipped, HDE keeps
-its defaults (one dock, one empty garden).
+The first time HDE starts, a **welcome** sets up all of HDE, its steps listed down the side: what
+HDE is, its look (a theme and light or dark, shown at once), the modules to use (the desktop's and
+the magic ones), then a page for each module chosen with its main choices: a garden for each kind
+of thing on your desktop, the search and quick look, the Windows key and Start's style, where the
+first dock goes and whether it takes the place of Windows' taskbar, quick settings (try it), the
+virtual desktops' names, reopening the last session's apps, the magic wheel's mouse button, magic
+snap, the mouse spells and their trail (try it), magic tabs. A module that starts off is asked too
+when ticked. It ends with what will happen and whether HDE starts with Windows. Nothing changes
+until you finish; skipped, HDE keeps its defaults (one dock, one empty garden).
 
 ## Gardens
 
@@ -51,7 +57,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Lock** | Right-click → *Lock position and size*. A locked garden can't be moved or resized, and scrolls instead of growing. |
 | **Snapping** | Gardens snap to screen edges and to each other while you move or resize them; a grid is optional. Tray → *Snap gardens*. Hold **Alt** (or the keys you choose) to move freely. |
 | **Desktop elements, not windows** | Windows Snap never touches a garden: dragging one to a screen edge or corner, Win+arrow keys, Snap Layouts and other programs can't maximize, minimize, move or resize it. Gardens only move when you move them, and their title bar always stays on screen. |
-| **Theme** | One theme for all of HDE: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HDE's settings → *Appearance*: start from a theme (HDE, Like Windows, Graphite, Midnight, Paper, BeOS style), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); how **controls and menus** are drawn: *Modern* (HDE's own) or *BeOS and Haiku* (raised gradient buttons, sunk boxes with a cross, block slider thumbs, scroll bars with arrow buttons, square grey menus with etched separators; HDE's own windows trade Windows' title bar for Haiku's yellow tab, as wide as the title, with its close and zoom boxes, in a bevelled frame); **title bars** of HDE's windows only, or of other apps too (the window in front in the tab color, the others grey, square corners, through the colors Windows lets any app's frame take; back to Windows' own when turned off or HDE ends), or **Haiku tabs on other apps' windows** (experimental: windows whose title bar Windows draws trade it for a Haiku tab on their top left; drag it to move the window, its boxes or a double-click close and zoom it, right-click for *Minimize* and *No tab for this app*; a zoomed window has its own title bar back while it fills the screen; apps that draw their own title bar or stay on top keep theirs, and so do apps run as administrator unless *Tabs for windows run as administrator too…* starts HDE's helper for those (see Groups' limits). Nothing is put into the other app: a watchdog process gives every window its title bar back if HDE ends without doing it, even when it's killed); bevelled edges (panels and buttons raised, boxes sunk) and garden titles as tabs; and all 22 colors (including the progress programs show on dock icons), each with a light and a dark value: any color, from a color picker (hue, saturation and brightness, opacity, a hex code, from the screen, recent colors and the theme's own), or typed. Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
+| **Theme** | One theme for all of HDE: gardens, docks, widgets and their flyouts, menus, dialogs and settings. HDE's settings → *Appearance*: start from a theme (HDE, Like Windows, Graphite, Midnight, Paper, BeOS style), then change anything: light, dark or as Windows; the accent (the theme's or Windows'); the font and its size; four corner sizes (buttons and tabs, menus, docks and desktop widgets, gardens); how **controls and menus** are drawn: *Modern* (HDE's own), *Fluent (Windows 11)* (Microsoft's Fluent controls in the theme's colors: an accent pill on the chosen page or item, an accent line under the box being typed in, the default button in the accent, thin scroll bars that widen when pointed at; the *Like Windows* theme wears it) or *BeOS and Haiku* (raised gradient buttons, sunk boxes with a cross, block slider thumbs, scroll bars with arrow buttons, square grey menus with etched separators; HDE's own windows trade Windows' title bar for Haiku's yellow tab, as wide as the title, with its close and zoom boxes, in a bevelled frame); **title bars** of HDE's windows only, or of other apps too (the window in front in the tab color, the others grey, square corners, through the colors Windows lets any app's frame take; back to Windows' own when turned off or HDE ends), or **Haiku tabs on other apps' windows** (experimental: windows whose title bar Windows draws trade it for a Haiku tab on their top left; drag it to move the window, its boxes or a double-click close and zoom it, right-click for *Minimize* and *No tab for this app*; a zoomed window has its own title bar back while it fills the screen; apps that draw their own title bar or stay on top keep theirs, and so do apps run as administrator unless *Tabs for windows run as administrator too…* starts HDE's helper for those (see Groups' limits). Nothing is put into the other app: a watchdog process gives every window its title bar back if HDE ends without doing it, even when it's killed); bevelled edges (panels and buttons raised, boxes sunk) and garden titles as tabs; and all 22 colors (including the progress programs show on dock icons), each with a light and a dark value: any color, from a color picker (hue, saturation and brightness, opacity, a hex code, from the screen, recent colors and the theme's own), or typed. Everything changes at once, as you go. Themes save to and load from `.humatheme` files. Gardens and docks set to *Automatic* follow the theme; ones with their own colors, font or corners keep them, and *Make everything follow the theme* puts them all back. The tray's *Theme* menu still switches light and dark. Text on each garden picks the color that reads best on it. |
 | **Desktop icon size** | Tray → *Desktop icon size* (small, medium, large). This is Explorer's own setting, so it applies to every desktop icon; for one garden only, use the *Drawn by Gardens* icon style. **Ctrl + mouse wheel** over the desktop or a garden changes it too (over a drawn garden, only that garden's icons). Settings → *General* also sets the **icon spacing** (across and down), Windows' own setting. |
 | **Icons move out of the way** | Move, resize or create a garden over loose icons and they are moved to the nearest free spot, so nothing hides behind a garden. Tray → *Move icons out of a garden's way* turns it off. |
 | **Quick-hide** | **Ctrl + double-click** empty desktop space (by default) to hide or show all gardens and icons. Any button, click or double-click, and any keys can be set in Settings → *Shortcuts*, plus an optional keyboard shortcut. When the gesture isn't a plain left double-click, Gardens swallows its clicks so other desktop tools don't also react. Settings → *General* → *Quick-hide and peek*: leave loose icons on the desktop (hide only the gardens and their icons), or **hide everything whenever the desktop isn't in use** (click the desktop to see it again). **Exceptions** (`*.website; Recycle Bin`) stay visible while everything else is hidden, and the hidden loose icons come back to their own spots. |
@@ -68,7 +74,7 @@ language by default; change it from the tray menu → *Language / Idioma*.
 | **Desktop right-click menu** | *Configure Gardens* on the desktop's own right-click menu opens the settings, and desktop icons get *Always put files like this in a garden…* and *Label*. On Windows 11 both are under *Show more options*. Settings → *General* turns them off. |
 | **Debug package** | Tray → *Create a debug package…* (or Settings → *General*) puts a zip on your desktop with HDE's log, its settings, what it sees of the desktop and screens, and the Windows version, to attach to a bug report. Nothing is sent anywhere. |
 | **Start with Windows** | Tray → *Start with Windows*. |
-| **All shortcuts in one place** | HDE's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the radial menu's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, keys another program already has, and keys PowerToys uses (the shortcuts of its modules that are on, FancyZones' among them, the Command Palette's and Keyboard Manager's remapped ones), which Windows can't report because PowerToys catches them itself. Mouse gestures and keys inside a module's own windows stay on that module's page. |
+| **All shortcuts in one place** | HDE's settings → *Shortcuts* lists every module's keyboard shortcuts that work everywhere (the gardens', Start's, the magic wheel's): click a box and press the keys, or *Clear* one. It points out two shortcuts with the same keys, in any modules, keys another program already has, and keys PowerToys uses (the shortcuts of its modules that are on, FancyZones' among them, the Command Palette's and Keyboard Manager's remapped ones), which Windows can't report because PowerToys catches them itself. Mouse gestures and keys inside a module's own windows stay on that module's page. |
 | **Tray icon** | HDE has one icon in the notification area, whichever modules are on. Its menu has the gardens' items (when Gardens is on), then *HDE settings…*, *Start with Windows* and *Exit HDE*. Double-click it to hide or show the gardens (with Gardens off: to open the settings). |
 
 ### How it works
@@ -159,7 +165,7 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 | **The apps** | Every classic program and Store app, from Windows' Apps folder (read through the shell's libraries, so Explorer doesn't need to run), with their own icons. The Start menu's folders open in place (Esc goes back). Apps installed since Start last looked are marked *New* until you open them. Right-click an app: *Open*, *Run as administrator*, *Open file location*, *Uninstall*. |
 | **Order** | *View* (top right) → *Alphabetical*: an *All* heading, then `#` and a heading per letter. Click a letter for a screen with all of them, and click one there to jump to its apps (those with none are dimmed; *Back* or Esc returns to where you were). Or *My own order*: drag apps and folders where you want them; newly installed apps are added at the end. |
 | **List or grid** | *View* → *List* (an app per row, its icon and name) or *Grid* (icons in rows that fill the width, the name under each, two lines at most). |
-| **Search** | Just type: apps first (every program: also those installed without a Start menu shortcut, from Windows' list of installed programs, its App Paths and your desktop's shortcuts; found by name or by program file, such as *winword*; by initials, *vsc*; with letters left out, *vscode*, or one wrong, *chorme*; the ones you open most often first), then Windows' settings, your files (from Windows Search's index, in your own folders) and *In HDE*: everything HDE can do or show (see [Finding anything in HDE](#finding-anything-in-huma)), and, with PowerToys' Command Palette, its extensions' commands under *Command Palette* (PowerToys' own, Virtual Desktops', any installed): their commands and those on the lists they open, and what their fallback commands offer for what you typed; a command runs at once, a page opens in the palette. Extensions turned off in the palette's settings are left out; Settings → *Start* turns this off. Enter opens the first result. |
+| **Search** | Just type: apps first (every program: also those installed without a Start menu shortcut, from Windows' list of installed programs, its App Paths and your desktop's shortcuts; found by name or by program file, such as *winword*; by initials, *vsc*; with letters left out, *vscode*, or one wrong, *chorme*; the ones you open most often first; Windows' own tools also by their English names, such as *event viewer*, when Windows is in another language), then Windows' settings (also by their English names: *feature* finds *Activar o desactivar las características de Windows*, with the English name under it), your files (from Windows Search's index, in your own folders) and *In HDE*: everything HDE can do or show (see [Finding anything in HDE](#finding-anything-in-huma)), and, with PowerToys' Command Palette, its extensions' commands under *Command Palette* (PowerToys' own, Virtual Desktops', any installed): their commands and those on the lists they open, and what their fallback commands offer for what you typed; a command runs at once, a page opens in the palette. Extensions turned off in the palette's settings are left out; Settings → *Start* turns this off. Enter opens the first result. |
 | **Answers** | As you type, above the results: a **sum**'s result (`12*(3+4)`, `2^10`, `sqrt(2)`, `80*15%`), a **unit conversion** (`5 km to mi`, `70 f in c`, `2 gb to mib`; in Spanish too, `3 kilómetros a millas`) or a **currency conversion** (`100 usd to eur`, `$20 in £`). Last of all, a **web search** for what you typed (or, for a web address such as *example.com*, opening it). Clicking an answer (or Enter, when it's the first result) copies it. See [Answers in search](#answers-in-search). |
 | **Account and power** | Bottom left, your picture and name: account settings, lock, sign out, switch user. Bottom right: the file manager, Windows settings, HDE's settings, and power: sleep, hibernate (when it's on), shut down, restart. Nothing is forced: a program with unsaved work gets Windows' own screen first. |
 | **As a cascading menu** | Settings → *Start* → *Opens as*: the full Start, or a cascading menu as BeOS's Deskbar opens from its leaf (*Search…* for the full Start, *Applications* with the Start menu's folders as submenus, the settings, your account and power). *As the theme has it* (the default) is the cascading menu with the BeOS and Haiku decor. |
@@ -167,28 +173,28 @@ recommendations), a search, and the account and power buttons (Settings → *Sta
 
 Its settings are kept in `%APPDATA%\HUMA\Start\start.json`.
 
-## Radial menu
+## Magic wheel
 
-A ring of actions around the mouse pointer (Settings → *Radial menu*). Nothing opens it until you
+A ring of actions around the mouse pointer (Settings → *Magic wheel*). Nothing opens it until you
 choose how, so turning the module on changes nothing.
 
 | Feature | How to use it |
 |---|---|
-| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **mouse gesture** with no button held (a quick circle, or a quick shake; strict, so ordinary pointing never opens it), or a **shortcut** of your own, or the *Open the radial menu* command on a dock button. With a **pen or touch** (a setting, off at first): a press and hold, or a tap with the pen's button, opens it there instead of the program's right-click menu, and a tap chooses. With a **game controller** (Xbox-style, a button of your choice: View, a stick pressed in, or Y): it opens over the window in front, either stick points, A chooses or enters a submenu's ring, B goes back. Near a screen edge the menu moves in, pointer and all. |
+| **Opening it** | **Hold a mouse button** (middle, a side button, or right; a pen's barrel button usually counts as right): a quick click still works as always, only holding opens the menu. Or a **click with keys held** (Ctrl + middle click, say: any of Ctrl, Alt, Shift, Win and any button; the same click without the keys works as always), or a **mouse gesture** with no button held (a quick circle, or a quick shake; strict, so ordinary pointing never opens it), or a **shortcut** of your own, or the *Open the magic wheel* command on a dock button. With a **pen or touch** (a setting, off at first): a press and hold, or a tap with the pen's button, opens it there instead of the program's right-click menu, and a tap chooses. With a **game controller** (Xbox-style, a button of your choice: View, a stick pressed in, or Y): it opens over the window in front, either stick points, A chooses or enters a submenu's ring, B goes back. Near a screen edge the menu moves in, pointer and all. |
 | **Choosing** | Keep holding, move towards a slice and let go; a quick **flick** works before the menu has even drawn. Or let go in the middle and click. Esc, a right click or a click elsewhere closes it. The menu never takes the focus, so the keys a slice presses land in the window it opened over. |
 | **Rings** | A slice with a triangle opens its own ring outside it. When the rings run out (*Rings open at once*, 1 to 4), a submenu takes the first ring's place and the middle goes back. The middle runs an action of your choice, or closes the menu. |
 | **Menus per program** | One menu for every program, and menus of their own for particular programs (by file name, such as `notepad.exe`): the one shown is for the program whose window is in front. |
-| **Editing** | Settings → *Radial menu*: drag files, folders and programs onto the tree to add them, drag slices to move them (onto a submenu: into it), or use *Add action…* (open, run, keys, any module's command), *Add submenu…*, *Add ▾* for the built-in slices, *Edit…*, *Remove*, *Up*, *Down*. The first slice is at the top, the rest go clockwise. *Import menus…* / *Export menus…* share them as `.humaradial` files. |
+| **Editing** | Settings → *Magic wheel*: drag files, folders and programs onto the tree to add them, drag slices to move them (onto a submenu: into it), or use *Add action…* (open, run, keys, any module's command), *Add submenu…*, *Add ▾* for the built-in slices, *Edit…*, *Remove*, *Up*, *Down*. The first slice is at the top, the rest go clockwise. *Import menus…* / *Export menus…* share them as `.humawheel` files. |
 | **Built-in slices** | *Recent* and *Frequent* (actions run from the menu), *Clipboard* (the last 10 texts copied: choosing one pastes it; kept in memory only, never on disk, and what password managers mark as private is skipped), *Window* (minimize, maximize, close, always on top, next screen, snap left or right, next or previous virtual desktop; also commands any action can run), *Move to desktop* (each other virtual desktop, or a new one: the window the menu opened over goes there, and you with it). |
 | **Looks** | Size, rings, icon size, opacity, names under the icons, **blur** behind the rings (best with the opacity lowered); colors from HDE's theme. |
 | **Limits** | Over programs running as administrator Windows doesn't let HDE see the mouse or send keys, so the menu doesn't open there (that needs a signed HDE, v1.0). Windows only moves a program's own windows between virtual desktops, so HDE takes another program's window along: hidden for a moment, the desktop switched, and shown again there (never left hidden). |
 
-Its settings are kept in `%APPDATA%\HUMA\Radial\radial.json`.
+Its settings are kept in `%APPDATA%\HUMA\MagicWheel\magicwheel.json`.
 
-## Window groups
+## Magic tabs
 
 Windows of different programs gathered into one, with a tab for each (Settings → *HDE* → turn on
-*Window groups*; its page is Settings → *Window groups*). Once on, windows are grouped only when you
+*Magic tabs*; its page is Settings → *Magic tabs*). Once on, windows are grouped only when you
 group them, or by a rule you make.
 
 | Feature | How to use it |
@@ -197,49 +203,59 @@ group them, or by a rule you make.
 | **Tabs** | Above the window (over its title bar when there's no room above, as for a maximized window), or on the title bar. Click a tab to bring its window to the front; drag tabs to reorder them; pull one off the tabs to take its window out, and drop it on another window or group to move it there. The middle button or a tab's × closes its window; right-click a tab to take it out, close the others, ungroup all, rename or save the group, or never group that program. |
 | **As one window** | A group moves, resizes, minimizes and restores as one. The other tabs' windows wait right behind the one in front, at the same place and size: Alt+Tab and the taskbar still list each window, bringing one forward makes its tab the one in front, and if HDE ends every window is simply there. |
 | **Rules** | A program's new windows grouped by themselves: with the program's other windows, or into a group of a name you choose. Programs can be marked never to be grouped, and new windows wait a moment before joining (some programs move theirs first). |
-| **Keys and commands** | Next and previous tab (Ctrl+Win+Page Down / Page Up at first) and taking the window in front out of its group, on HDE's *Shortcuts* page; also commands for docks, the radial menu, Start and the Command Palette, with *Open a saved window group*. |
+| **Keys and commands** | Next and previous tab (Ctrl+Win+Page Down / Page Up at first) and taking the window in front out of its group, on HDE's *Shortcuts* page; also commands for docks, the magic wheel, Start and the Command Palette, with *Open a saved window group*. |
 | **Saved groups** | *Save the group…* on a tab's menu remembers it by its programs; opening it starts each program and groups their windows as they appear. Groups open when HDE ends are grouped again when it starts, if their windows are still there. |
 | **On the docks** | A dock showing open windows has one button for a group (the tab in front's icon and title, or the group's name), with its windows in its menu; clicking it goes round them. |
 | **Limits** | Dialogs, tool windows and windows that stay on top aren't grouped. Windows of programs run as administrator are, once HDE's helper for them runs: Windows lets only a program run as administrator move those, so dragging one onto a group (or a window onto one of them) asks whether to start it, and then Windows asks too. The helper (`AdminHelper\Huma.AdminHelper.exe`, a small program of its own) lasts until HDE closes; it only moves, sizes, shows, minimizes and closes windows of programs run as administrator and takes their title bars off or puts them back, takes this only from the HDE that started it, and puts every title bar back when it ends. Programs that draw their own title bars (browsers, Office, many modern apps) can be grouped, but tabs on the title bar may cover some of what they draw there. |
 
-Its settings are kept in `%APPDATA%\HUMA\Groups\groups.json`.
+Its settings are kept in `%APPDATA%\HUMA\MagicTabs\magictabs.json`.
 
-## Desktops and app sets
+## Magic desktops
 
-Settings → *Desktops and app sets*, the Desktops module's page (Settings → HDE → Modules turns it off:
-then none of this is loaded). Beside Explorer these are Windows' virtual desktops; with HDE as
+Settings → *Magic desktops*, the Magic desktops module's page (Settings → HDE → Modules turns it
+off: then none of this is loaded). Beside Explorer these are Windows' virtual desktops; with HDE as
 the shell, HDE's own.
 
 | Feature | How to use it |
 |---|---|
 | **Desktop names** | Name each desktop (Home, Work…). Windows' desktops are named through Explorer's internal interface, so Task view shows the names too; HDE checks that interface against what Explorer records before using it, and if this Windows has another one, the names are left to Task view. HDE's own desktops keep their names with HDE's settings. |
 | **Window rules** | Pick an app (one open now), then what happens to each new window of it as it opens: its **desktop** (it goes there without taking you along), its **place and size** (*Use where it is now* takes them from one of its windows; on another screen setup it goes in proportion, or to the main screen), **shown** normal, maximized or minimized, **always on top**, and, with HDE's own desktops, **on every desktop**. Whatever a rule leaves as it is, the window does as it likes. Windows already open stay as they are; *Apply now* puts them in place too. |
+| **HDE's own desktops** (as the shell) | A **wallpaper** for each desktop (*Wallpaper…*), shown while it's the one in use, the usual one elsewhere (Windows' slideshow waits meanwhile; Windows' own setting is never changed). *Each screen switches desktops on its own*: switching changes only the screen in use. **Win+Tab** shows the desktops above the windows: click one to go there, drag a window's picture onto one to send it there, or add a new one. |
+| **Limits** | Windows run as administrator can't be moved to another desktop by HDE. |
+
+## Magic sets
+
+Settings → *Magic sets*, the Magic sets module's page (Settings → HDE → Modules turns it off: then
+none of this is loaded, no actions and no watching PowerToys' file).
+
+| Feature | How to use it |
+|---|---|
 | **App sets** | Arrange windows, then *Save the open windows as an app set*: each app's window, size, place, screen, desktop and whether it was maximized or minimized. Opening the set switches to its desktop, moves apps already open into place (or, if you prefer, always opens them again), starts the others and puts their windows in place as they appear. On another screen setup, windows go to the same screen in proportion, or to the main one. Remove apps from a set, rename it, or replace it with the windows open now. |
-| **Opening a set** | From a dock, the radial menu, Start or the Command Palette (*Open app set …*), or with keys of its own on HDE's *Shortcuts* page. *Save the open windows as an app set* is a command too. |
+| **Opening a set** | From a dock, the magic wheel, Start or the Command Palette (*Open app set …*), or with keys of its own on HDE's *Shortcuts* page. *Save the open windows as an app set* is a command too. |
 | **PowerToys Workspaces** | Workspaces made in PowerToys are offered as actions too (*PowerToys: …*), and opened by PowerToys. |
 | **Reopening the last session** | *Reopen the apps open at sign-out when I sign in again* (off at first): the open apps are saved as you sign out or shut down, every desktop, and opened in their places about 15 seconds after HDE next starts. Saved only at sign-out and forgotten once reopened, so starting HDE again during a session opens nothing; apps already open by then are moved into place. |
-| **HDE's own desktops** (as the shell) | A **wallpaper** for each desktop (*Wallpaper…*), shown while it's the one in use, the usual one elsewhere (Windows' slideshow waits meanwhile; Windows' own setting is never changed). *Each screen switches desktops on its own*: switching changes only the screen in use. **Win+Tab** shows the desktops above the windows: click one to go there, drag a window's picture onto one to send it there, or add a new one. |
-| **Limits** | Windows run as administrator can't be moved to another desktop by HDE. An app set starts each app as it's started from Start (no saved files or tabs); apps that open their window much later than 30 seconds are left where they open. |
+| **Limits** | An app set starts each app as it's started from Start (no saved files or tabs); apps that open their window much later than 30 seconds are left where they open. |
 
-They're kept in `%APPDATA%\HUMA\desktops.json`.
+Both keep their settings in `%APPDATA%\HUMA\desktops.json`.
 
-## Gestures
+## Spells
 
-Settings → *Gestures*, the Gestures module's page (Settings → HDE → Modules turns it off: then
+Settings → *Spells*, the Spells module's page (Settings → HDE → Modules turns it off: then
 none of this is loaded, no hook and no touchpad reading).
 
 | Feature | How to use it |
 |---|---|
 | **Touchpad gestures** | Swipes up, down, left and right and taps with **three or four fingers** on a precision touchpad, each set to an action. As Windows has them at first: up for the overview, down to show the desktop, three fingers sideways for the window used before, four for the desktop beside, a three-finger tap for search, four for the notifications. Beside Explorer, Windows does them itself, so HDE answers them only as the shell at first (*Always* is there too: set Windows' own to *Nothing* then). The touchpad's contacts are read as Windows reports them to programs; nothing is kept from Windows. |
-| **Mouse gestures** | Off at first. Hold the keys (**Ctrl+Alt** at first, or the right or middle button) and draw a sign with the mouse: straight strokes up, down, left or right, up to six ("↓→": down, then right). Letting go runs what the sign does; a click or another key on the way calls it off, so Ctrl+Alt+click and the like work as always. The sign and what it will do are drawn on the screen while you make it. A few signs come ready (↑ maximize, ↓ minimize, ← back, → forward, ↑↓ the overview, ↓↑ the desktop, →← the window before, ↓→ and ↓← the desktops beside); *Add a sign…* records a new one: draw it in the box, then choose its action. |
+| **Mouse spells** | Off at first. Hold the keys (**Ctrl+Alt** at first, or the right or middle button) and draw a sign with the mouse: straight strokes up, down, left or right, up to six ("↓→": down, then right). Letting go runs what the sign does; a click or another key on the way calls it off, so Ctrl+Alt+click and the like work as always. The sign and what it will do are drawn on the screen while you make it. A few signs come ready (↑ maximize, ↓ minimize, ← back, → forward, ↑↓ the overview, ↓↑ the desktop, →← the window before, ↓→ and ↓← the desktops beside); *Add a sign…* records a new one: draw it in the box, then choose its action. |
+| **The trail** | While a spell is cast, its path is drawn on the screen with what it will do; choose how it looks: a **line**, a **glow**, a **comet**, a **rainbow**, **sparks**, **bubbles** or **stars** (Settings → *Spells*, with a box to try each one by drawing in it). |
 | **Screen corners and edges** | Off at first. Give any of the four corners or the four edges an action: push the pointer into a corner (it runs after a moment, 150 ms at first, or at once) or hold it at an edge (600 ms at first). Only corners and edges with no other screen beyond them count; the ends of an edge belong to its corners. It runs once each time the pointer gets there, not while a mouse button is held (dragging is left alone), and not over a full-screen program unless you tick *Also over full-screen programs*. |
 | **Actions** | Any action: open an item, run a program, press keys, or any module's command. The module adds its own: the overview, show the desktop, next and previous desktop, the window used before, minimize, and maximize or restore. Beside Explorer they use Windows' own; as the shell, HDE's. |
 
-They're kept in `%APPDATA%\HUMA\Gestures\gestures.json`.
+They're kept in `%APPDATA%\HUMA\Spells\spells.json`.
 
-## Window placing
+## Magic snap
 
-Settings → *Window placing*, the Placing module's page (Settings → HDE → Modules turns it off).
+Settings → *Magic snap*, the Magic snap module's page (Settings → HDE → Modules turns it off).
 
 | Feature | How to use it |
 |---|---|
@@ -247,7 +263,7 @@ Settings → *Window placing*, the Placing module's page (Settings → HDE → M
 | **Dragging to an edge** | Drag a window's title bar to the left or right edge for a half (near the ends: a quarter), or to the top to maximize it (near the ends: a quarter); an outline shows where it will go. Dragging a window HDE placed away from its place gives it back its earlier size. *Automatic* at first: on only when Windows' own snapping isn't (as the shell, or with *Snap windows* off) and FancyZones isn't running, or *Always*, or *Off*. |
 | **Layout picker** | Rest the pointer on a window's maximize button for a moment for eight layouts (halves, thirds, quarters, two thirds and a third, …); click a part to put the window there. Also by a key (Ctrl+Win+Alt+Z): Esc closes it. *Automatic* at first: on only when Windows doesn't show its own snap layouts there. |
 
-They're kept in `%APPDATA%\HUMA\Placing\placing.json`.
+They're kept in `%APPDATA%\HUMA\MagicSnap\magicsnap.json`.
 
 ## Answers in search
 
@@ -267,9 +283,9 @@ Clicking a sum or a conversion copies its result; nothing is copied or opened un
 ## Finding anything in HDE
 
 Everything HDE can do or show can be found by typing, in Start's search or in PowerToys' Command
-Palette: every module's actions (*Open the radial menu*, *Move the window to the next virtual
+Palette: every module's actions (*Open the magic wheel*, *Move the window to the next virtual
 desktop*…), each section of the settings, the other tabs of your docks, every widget (in a dock or
-on the desktop: choosing it opens its flyout, switching the dock to its tab first), the radial
+on the desktop: choosing it opens its flyout, switching the dock to its tab first), the magic
 menus made for particular programs, the desktop's other pages, and Windows' virtual desktops (go to
 one, a new one, Task View). Several words find what has them all: *bottom clock* is the clock of
 the dock called Bottom.
@@ -277,7 +293,7 @@ the dock called Bottom.
 | Feature | How to use it |
 |---|---|
 | **In the Command Palette** | With HDE's extension installed (Settings → *HDE* → *PowerToys Command Palette*, whatever modules are on; the same extension has the gardens' search), the palette's main list has a **HDE** page (everything, as you type; nothing typed lists it all) next to *Search your gardens*, and the best match from each shows in the main list as you type. Choosing a result runs it in HDE, which comes to the front for what it opens. |
-| **As an action** | *Find in HDE…* (a command for dock buttons, radial slices, Start or a shortcut) opens HDE's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HDE's Start* does that always. |
+| **As an action** | *Find in HDE…* (a command for dock buttons, magic wheel slices, Start or a shortcut) opens HDE's page in the palette, with a text of your own typed if the action has one (*Text* in the action editor). Without the palette or the extension, it opens Start's search with that text instead. *Search in HDE's Start* does that always. |
 | **Without PowerToys** | Start's search finds the same things, under *In HDE*. |
 
 The palette asks HDE over a named pipe only your user can open (`Huma.Search.<SID>`); nothing is
@@ -322,7 +338,7 @@ else to install.
   when you ask: the installer is downloaded, checked against GitHub's SHA-256 (without one it
   isn't installed) and, once HDE is signed, for the same signer as the HDE you have, and
   started; it then works as an upgrade by hand does.
-- **Settings files from others:** loading a settings file or a radial menu shows every program,
+- **Settings files from others:** loading a settings file or a magic wheel shows every program,
   file and address it could start or connect to, before anything changes. The apps that were open at someone's
   last sign-out don't come along. A settings file also holds private addresses, such as your
   calendars', so don't share yours.
@@ -419,7 +435,7 @@ every language always has the same keys:
 python tools/make_resx.py src/Modules/Gardens/Resources
 python tools/make_resx.py src/Modules/Docks/Resources docks
 python tools/make_resx.py src/Modules/Start/Resources start
-python tools/make_resx.py src/Modules/Radial/Resources radial
+python tools/make_resx.py src/Modules/MagicWheel/Resources magicwheel
 python tools/make_resx.py src/Modules/Groups/Resources groups
 python tools/make_resx.py src/Huma/Resources host
 ```
@@ -458,6 +474,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   DisplaySetup.cs            monitors: bounds, usable area, scaling, the setup's key
   ExplorerDesktops.cs        Windows' desktops through Explorer's internal interface (checked first): names, moving windows
   Desktops/DesktopPlans.cs   what HDE keeps for the desktops: names, rules, app sets (desktops.json)
+  Desktops/OpenWindows.cs    the open windows: app, frame, state, screen (Magic desktops' and Magic sets')
   VirtualDesktops.cs         Windows' virtual desktops from the registry, and watching them
   DesktopLayer.cs            docks always above gardens, whatever moves them
   DesktopPages.cs            the desktop pages (published by Gardens, followed by docks)
@@ -471,7 +488,7 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   CommandPalette.cs          finding the Command Palette and the extension, opening the palette on a page
   ExtensionSigning.cs        signing the extension's package on this PC (a key used once, then thrown away)
   ActionEditor.cs            the action editor shared by the modules
-  GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the radial menu's)
+  GlobalHotkey.cs            a keyboard shortcut that works from anywhere (Start's, the magic wheel's)
   InputDialog.cs             asking for a line of text
   ConfirmDialog.cs           a yes/no question that comes to the front
   Eyedropper.cs              picks a color from anywhere on screen
@@ -574,58 +591,61 @@ src/Modules/Start/           the Start module: HDE's Start menu, a library Huma.
   Services/Account.cs        the user's name and account picture
   Views/StartWindow.cs       the menu itself: list or grid, folders, search, account and power
   Views/StartPanel.cs        its page in HDE's settings window
-src/Modules/Radial/          the Radial module: the radial menu, a library Huma.exe loads
-  RadialModule.cs            starting and stopping it, its settings page
-  Models/RadialSettings.cs   button, shortcut, looks, menus per program, slices, usage (radial.json)
-  Services/RadialController.cs opening, which slice is under the pointer, rings, running the choice
-  Services/RadialMouseHook.cs  the held button, everywhere: a quick click given back, clicks while open
+src/Modules/MagicWheel/      the Magic wheel module: a ring of actions, a library Huma.exe loads
+  MagicWheelModule.cs          starting and stopping it, its settings page
+  Models/WheelSettings.cs    button, shortcut, looks, menus per program, slices, usage (magicwheel.json)
+  Services/WheelController.cs opening, which slice is under the pointer, rings, running the choice
+  Services/WheelMouseHook.cs   the held button, everywhere: a quick click given back, clicks while open
   Services/GestureRecognizer.cs a circle or a shake from the pointer's path (no interface)
   Services/Gamepad.cs        game controllers (XInput, polled): the opening button, the sticks, A and B
-  Services/RadialGeometry.cs where the slices are: angles and rings (no interface)
+  Services/WheelGeometry.cs  where the slices are: angles and rings (no interface)
   Services/Slices.cs         a menu's slices, and what the built-in ones hold now
   Services/ClipboardRing.cs  the last texts copied, in memory only
   Services/WindowActions.cs  the window slice's commands: minimize, zoom, close, on top, screen, snap
-  Services/RadialStore.cs    radial.json and .humaradial files
-  Views/RadialWindow.cs      the rings, drawn without ever taking the focus
-  Views/RadialPanel.cs       its page in HDE's settings window: the menus as a tree
-src/Modules/Groups/          the Groups module: window groups, a library Huma.exe loads (off at first)
-  GroupsModule.cs            starting and stopping it, its commands and shortcuts, its settings page
-  Models/GroupsSettings.cs   dragging, tabs, rules, never grouped, keys, saved and open groups (groups.json)
+  Services/WheelStore.cs     magicwheel.json and .humawheel files
+  Views/WheelWindow.cs       the rings, drawn without ever taking the focus
+  Views/WheelPanel.cs        its page in HDE's settings window: the menus as a tree
+src/Modules/MagicTabs/       the Magic tabs module: window groups, a library Huma.exe loads (off at first)
+  MagicTabsModule.cs         starting and stopping it, its commands and shortcuts, its settings page
+  Models/TabsSettings.cs     dragging, tabs, rules, never grouped, keys, saved and open groups (magictabs.json)
   Services/GroupManager.cs   the groups: following windows, the tabs behind the one in front, dragging, rules
   Services/GroupLogic.cs     the decisions that need no windows: tabs' order and widths, rules, restoring
   Services/Win.cs            which windows can be grouped, their frames, moving them
   Views/TabStrip.cs          a group's tabs, on the window in front, never taking the focus
   Views/DropHint.cs          where a dragged window would go
-  Views/GroupsPanel.cs       its page in HDE's settings window
-src/Modules/Desktops/        the Desktops module: desktop names, apps on desktops, app sets
-  DesktopsModule.cs          starting and stopping it, its settings page
+  Views/TabsPanel.cs         its page in HDE's settings window
+src/Modules/MagicDesktops/   the Magic desktops module: desktop names, apps on desktops
+  MagicDesktopsModule.cs     starting and stopping it, its settings page
   Services/WindowRules.cs    window rules: desktop, place and size, state, on top (a window hook only while there are rules)
+  Views/MagicDesktopsPage.cs its page in HDE's settings window
+src/Modules/MagicSets/       the Magic sets module: apps opened together, the last session reopened
+  MagicSetsModule.cs         starting and stopping it, its settings page
   Services/AppSets.cs        sets of apps opened together in their places; PowerToys Workspaces as actions
   Services/LastSession.cs    the apps open at sign-out, reopened at the next sign-in (if wanted)
-  Services/OpenWindows.cs    the open windows: app, frame, state, screen
-  Views/DesktopsPage.cs      its page in HDE's settings window
+  Views/MagicSetsPage.cs     its page in HDE's settings window
 src/Modules/QuickSettings/   the QuickSettings module: one panel for volume, output, brightness, Wi-Fi, battery
   QuickSettingsModule.cs     starting and stopping it: its command (Win+A as the shell)
   Views/QuickSettingsPanel.cs the panel
   Services/Brightness.cs     screens' brightness (WMI)
   Services/WiFi.cs           Wi-Fi networks, connecting to saved ones (WLAN API)
   Services/NightLight.cs     Night light on and off (the state Windows' Settings keeps)
-src/Modules/Gestures/        the Gestures module: touchpad and mouse gestures
-  GesturesModule.cs          starting and stopping it, its settings page
-  Models/GestureSettings.cs  when the touchpad is answered, its gestures, the mouse's trigger and signs (gestures.json)
-  Services/GestureController.cs starting what's on, running what a gesture does
+src/Modules/Spells/          the Spells module: mouse signs, touchpad gestures, screen corners
+  SpellsModule.cs            starting and stopping it, its settings page
+  Models/SpellSettings.cs    when the touchpad is answered, its gestures, the mouse's trigger and signs, the trail's style (spells.json)
+  Services/SpellController.cs starting what's on, running what a spell does
   Services/TouchpadReader.cs the precision touchpad's contacts (raw input, HID reports read with HidP)
   Services/TouchpadRecognizer.cs three- and four-finger swipes and taps from the contacts (no interface)
-  Services/MouseGestureHook.cs the held keys or button and the pointer's path (low-level hooks, own thread)
+  Services/MouseSpellHook.cs   the held keys or button and the pointer's path (low-level hooks, own thread)
   Services/StrokeRecognizer.cs a sign's strokes from the pointer's path (no interface)
-  Services/GestureCommands.cs the overview, show desktop, desktops, the window before, minimize, maximize
-  Views/GestureTrail.cs      the sign drawn on the screen while it's made
+  Services/SpellCommands.cs   the overview, show desktop, desktops, the window before, minimize, maximize
+  Views/SpellTrail.cs        the spell drawn on the screen while it's cast
+  Views/TrailPainter.cs      the trail's styles: line, glow, comet, rainbow, sparks, bubbles, stars
   Views/SignDialog.cs        drawing a new sign to record it
   Services/ScreenSpots.cs    the pointer in a screen's corner or at its edge (no hook: polled)
-  Views/GesturesPage.cs      its page in HDE's settings window
-src/Modules/Placing/         the Placing module: placing windows by keys, by dragging, from a layout picker
-  PlacingModule.cs           its commands and keys, when dragging and the picker are on, its settings page
-  Models/PlacingSettings.cs  the keys, when dragging and the picker are used (placing.json)
+  Views/SpellsPage.cs        its page in HDE's settings window
+src/Modules/MagicSnap/       the Magic snap module: placing windows by keys, by dragging, from a layout picker
+  MagicSnapModule.cs         its commands and keys, when dragging and the picker are on, its settings page
+  Models/SnapSettings.cs     the keys, when dragging and the picker are used (magicsnap.json)
   Services/Placements.cs     halves, thirds, quarters and the drag zones, as rectangles (no interface)
   Services/Screens.cs        the screens, their work areas, open edges and scale
   Services/WindowPlacer.cs   placing the window in front, cycling, putting it back
@@ -633,7 +653,7 @@ src/Modules/Placing/         the Placing module: placing windows by keys, by dra
   Services/MaximizeHover.cs  the pointer resting on a maximize button
   Views/LayoutPicker.cs      the eight layouts to choose from
   Views/SnapPreview.cs       the outline of where a dragged window will go
-  Views/PlacingPage.cs       its page in HDE's settings window
+  Views/SnapPage.cs          its page in HDE's settings window
 src/Modules/Shell/           the Shell module: loaded only when HDE is the shell (--shell), never beside Explorer
   ShellModule.cs             starting and stopping it
   Services/ShellDuties.cs    sign-in duties, TaskbarButtonCreated, Win+D/E/R/I/P/A/N/Tab and the desktops' keys
@@ -668,10 +688,10 @@ tests/Modules/Gardens.Tests/ unit tests of the Gardens module, and of the core f
   PlacingAndMarkingTests.cs  v0.19: exact places, pictures, labels, schedules, desktops, new items
 tests/Modules/Docks.Tests/  unit tests of the Docks module: layout, tabs, items, look, pages, texts
 tests/Modules/Start.Tests/  unit tests of the Start module: headings, orders, new apps, search, shortcut
-tests/Modules/Radial.Tests/ unit tests of the radial menu: slices' angles and rings, menus per program, usage, files
-tests/Modules/Groups.Tests/ unit tests of window groups: tabs, rules, covering a window, restoring, settings
-tests/Modules/Gestures.Tests/ unit tests of gestures: signs' strokes, touchpad swipes and taps, corners and edges, settings
-tests/Modules/Placing.Tests/ unit tests of window placing: places, cycling, drag zones, keys, settings
+tests/Modules/MagicWheel.Tests/ unit tests of the magic wheel: slices' angles and rings, menus per program, usage, files
+tests/Modules/MagicTabs.Tests/ unit tests of magic tabs: tabs, rules, covering a window, restoring, settings
+tests/Modules/Spells.Tests/ unit tests of spells: signs' strokes, touchpad swipes and taps, corners and edges, settings, the trail's styles
+tests/Modules/MagicSnap.Tests/ unit tests of magic snap: places, cycling, drag zones, keys, settings
 tools/make_resx.py           generates the .resx translation files
 tools/make_icon.ps1          draws the app icon
 tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)

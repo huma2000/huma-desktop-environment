@@ -2,14 +2,14 @@ namespace Huma.Core;
 
 /// <summary>
 /// Something HUMA can do or show, found by typing: a command, a settings section, a dock's tab, a
-/// widget, a radial menu, a virtual desktop, a garden page. Modules offer theirs through
+/// widget, a magic wheel, a virtual desktop, a garden page. Modules offer theirs through
 /// <see cref="HumaSearch.AddSource"/>; the Start menu's search and the Command Palette find them.
 /// </summary>
-/// <param name="Id">Stable while HUMA runs ("command:radial.open", "settings:docks"), to run it later by.</param>
+/// <param name="Id">Stable while HUMA runs ("command:magicwheel.open", "settings:docks"), to run it later by.</param>
 /// <param name="Title">What it is, in the interface language.</param>
 /// <param name="Subtitle">Where it is or what it belongs to ("Docks", "Bottom dock"); may be empty.</param>
 /// <param name="Glyph">An icon from Segoe Fluent Icons.</param>
-/// <param name="Kind">What sort it is, as <see cref="HumaSearch.KindName"/> names it: command, settings, desktop, dock, widget, radial, page.</param>
+/// <param name="Kind">What sort it is, as <see cref="HumaSearch.KindName"/> names it: command, settings, desktop, dock, widget, magicwheel, magictabs, page.</param>
 /// <param name="Run">Does it, on the UI thread.</param>
 public sealed record HumaFind(string Id, string Title, string Subtitle, string Glyph, string Kind, Action Run);
 
@@ -112,6 +112,6 @@ public static class HumaSearch
     public static readonly IReadOnlyDictionary<string, string> KindGlyphs = new Dictionary<string, string>
     {
         ["command"] = "", ["settings"] = "", ["desktop"] = "", ["dock"] = "",
-        ["widget"] = "", ["radial"] = "", ["page"] = "", ["groups"] = "\uE8A9",
+        ["widget"] = "", ["magicwheel"] = "", ["page"] = "", ["magictabs"] = "\uE8A9",
     };
 }

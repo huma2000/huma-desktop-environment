@@ -50,6 +50,7 @@
             <Setter Property="CaretBrush" Value="{DynamicResource Huma.MenuForeground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Huma.InputBorder}" />
             <Setter Property="Padding" Value="5,4" />
+            <Setter Property="Template" Value="{DynamicResource Huma.T.TextBox}" />
         </Style>
 
         <Style TargetType="Button">

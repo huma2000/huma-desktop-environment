@@ -221,8 +221,15 @@ public class SecurityTests
     // ------------------------------------------------------------ updates
 
     [Fact]
-    public async Task A_release_without_a_checksum_isnt_installed() =>
-        Assert.Equal(Loc.Get("HumaUpdateUnchecked"), await Updates.InstallAsync(new Updates.Release(new Version(99, 0, 0), "", "", "https://127.0.0.1:1/x.msi", null)));
+    public async Task A_release_without_a_checksum_isnt_installed()
+    {
+        // HDE's own text, whichever test runs first (otherwise the key itself comes back).
+        Loc.AddStrings(new System.Resources.ResourceManager("Huma.Resources.Strings", typeof(HostSettings).Assembly));
+        var told = await Updates.InstallAsync(new Updates.Release(new Version(99, 0, 0), "", "", "https://127.0.0.1:1/x.msi", null));
+        // Other tests switch the language for a moment: the refusal in either one.
+        var host = new System.Resources.ResourceManager("Huma.Resources.Strings", typeof(HostSettings).Assembly);
+        Assert.Contains(told, Loc.Languages.Select(l => host.GetString("HumaUpdateUnchecked", new System.Globalization.CultureInfo(l.Code))));
+    }
 
     [Fact]
     public void A_checked_installer_cant_be_changed_and_a_wrong_one_is_refused()

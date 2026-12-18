@@ -8,7 +8,7 @@ namespace QuickSettings;
 
 /// <summary>
 /// HDE's quick settings (v0.34): volume, the sound output, brightness, Wi-Fi and the battery in one
-/// panel. Explorer's Win+A panel when HDE is the shell, and an action for docks, the radial menu and
+/// panel. Explorer's Win+A panel when HDE is the shell, and an action for docks, the magic wheel and
 /// Start beside Explorer too (brightness of external screens, the sound output). Turned off, the
 /// panel, its brightness and Wi-Fi code are never loaded.
 /// </summary>
@@ -18,6 +18,14 @@ public sealed class QuickSettingsModule : IHumaModule
 
     public void Start(HumaContext context) =>
         HumaActions.Register(ShellPanels.QuickSettingsCommand, () => Loc.Get("QsTitle"), QuickSettingsPanel.Toggle);
+
+    /// <summary>In HDE's welcome: what the panel is and where it opens from, with a button to open it.</summary>
+    public WelcomePart? Welcome()
+    {
+        var open = new System.Windows.Controls.Button { Content = Loc.Get("QsWelcomeTry"), HorizontalAlignment = System.Windows.HorizontalAlignment.Left, Padding = new System.Windows.Thickness(12, 4, 12, 4), Margin = new System.Windows.Thickness(0, 4, 0, 0) };
+        open.Click += (_, _) => QuickSettingsPanel.Toggle();
+        return new WelcomePart([WelcomeKit.Step(Loc.Get("QsTitle"), () => WelcomeKit.Page(Loc.Get("QsWelcome"), open))], () => { });
+    }
 
     public IEnumerable<SettingsPage> SettingsPages() => [];
 

@@ -12,6 +12,7 @@
   <data name="StartLeafSearch" xml:space="preserve"><value>Search…</value></data>
   <data name="StartLeafApps" xml:space="preserve"><value>Applications</value></data>
   <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
+  <data name="StartWelcome" xml:space="preserve"><value>HDE's Start: your installed apps, search (apps, settings, files and quick answers), your account and power, opened from the Windows key or a dock's Start button.</value></data>
   <data name="StartOpenCommand" xml:space="preserve"><value>Open HDE's Start</value></data>
   <data name="StartSearchCommand" xml:space="preserve"><value>Search in HDE's Start</value></data>
   <data name="StartQuickLinksCommand" xml:space="preserve"><value>Open HDE's Win+X menu</value></data>

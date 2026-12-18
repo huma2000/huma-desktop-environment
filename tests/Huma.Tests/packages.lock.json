@@ -135,25 +135,13 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "desktops": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.2, )"
-        }
-      },
       "docks": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "gestures": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.2, )"
-        }
-      },
-      "groups": {
+      "gardens": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
@@ -162,29 +150,48 @@
       "huma": {
         "type": "Project",
         "dependencies": {
-          "Desktops": "[0.36.2, )",
           "Docks": "[0.36.2, )",
-          "Gestures": "[0.36.2, )",
-          "Groups": "[0.36.2, )",
-          "Huma.Core": "[0.36.2, )",
           "Gardens": "[0.36.2, )",
-          "Placing": "[0.36.2, )",
+          "Huma.Core": "[0.36.2, )",
+          "MagicDesktops": "[0.36.2, )",
+          "MagicSets": "[0.36.2, )",
+          "MagicSnap": "[0.36.2, )",
+          "MagicTabs": "[0.36.2, )",
+          "MagicWheel": "[0.36.2, )",
           "QuickSettings": "[0.36.2, )",
-          "Radial": "[0.36.2, )",
           "Shell": "[0.36.2, )",
+          "Spells": "[0.36.2, )",
           "Start": "[0.36.2, )"
         }
       },
       "huma.core": {
         "type": "Project"
       },
-      "gardens": {
+      "magicdesktops": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "placing": {
+      "magicsets": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magicsnap": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magictabs": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.2, )"
+        }
+      },
+      "magicwheel": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
@@ -196,13 +203,13 @@
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "radial": {
+      "shell": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "shell": {
+      "spells": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"

@@ -14,10 +14,10 @@ public class HostTests
             var fresh = HostSettings.Load(); // no file yet
             Assert.True(fresh.IsOn("gardens"));
             Assert.True(fresh.IsOn("a-module-added-later"));
-            Assert.False(fresh.IsOn("groups")); // window groups: off until turned on
-            fresh.Modules["groups"] = true;
-            Assert.True(fresh.IsOn("groups"));
-            fresh.Modules.Remove("groups");
+            Assert.False(fresh.IsOn("magictabs")); // magic tabs: off until turned on
+            fresh.Modules["magictabs"] = true;
+            Assert.True(fresh.IsOn("magictabs"));
+            fresh.Modules.Remove("magictabs");
 
             fresh.Modules["Gardens"] = false; // ids are matched in any case
             fresh.Save();
@@ -80,8 +80,8 @@ public class HostTests
         // In the list of modules (the name comes before the colon), and as each one's settings page and shortcuts are headed.
         var keys = ModuleCatalog.Known.Select(e => e.DescriptionKey).Concat(new[]
         {
-            "GardensName", "StartPageTitle", "DesktopsTitle", "DesktopsAppSetsGroup", "DockPageTitle", "DocksHeading", "RadialPageTitle",
-            "PlacingPageTitle", "GesturesPageTitle", "GroupsPageTitle",
+            "GardensName", "StartPageTitle", "DesktopsTitle", "SetsTitle", "SetsAppSetsGroup", "DockPageTitle", "DocksHeading", "WheelPageTitle",
+            "SnapPageTitle", "SpellsPageTitle", "TabsPageTitle",
         }).ToList();
         List<string?> Names(string language) => keys.Select(k => sources
             .Select(s => s.GetString(k, new System.Globalization.CultureInfo(language))).FirstOrDefault(t => t is not null)?.Split(':')[0]).ToList();
@@ -92,6 +92,22 @@ public class HostTests
             Assert.NotEqual(english[i], spanish[i]);
         }
         Assert.Equal(("Gardens", "Jardines"), (english[0], spanish[0]));
+    }
+
+    [Theory]
+    [InlineData("spells", "Spells", "Hechizos")]
+    [InlineData("magicwheel", "Magic wheel", "Rueda mágica")]
+    [InlineData("magicsnap", "Magic snap", "Ajuste mágico")]
+    [InlineData("magicdesktops", "Magic desktops", "Escritorios mágicos")]
+    [InlineData("magicsets", "Magic sets", "Conjuntos mágicos")]
+    [InlineData("magictabs", "Magic tabs", "Pestañas mágicas")]
+    public void The_magic_modules_have_their_names_in_both_languages(string id, string english, string spanish)
+    {
+        var entry = ModuleCatalog.Known.Single(e => e.Id == id);
+        var host = new System.Resources.ResourceManager("Huma.Resources.Strings", typeof(HostSettings).Assembly);
+        string Name(string language) => host.GetString(entry.DescriptionKey, new System.Globalization.CultureInfo(language))!.Split(':')[0];
+        Assert.Equal(english, Name("en"));
+        Assert.Equal(spanish, Name("es"));
     }
 
     [Fact]

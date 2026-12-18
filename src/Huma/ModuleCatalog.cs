@@ -20,13 +20,14 @@ internal static class ModuleCatalog
     {
         new("gardens", "Gardens", "HumaModuleGardens"),
         new("start", "Start", "HumaModuleStart"), // before the docks: their start buttons open it
-        new("desktops", "Desktops", "HumaModuleDesktops"), // before the docks: its app sets are actions they show
+        new("magicdesktops", "MagicDesktops", "HumaModuleMagicDesktops"),
+        new("magicsets", "MagicSets", "HumaModuleMagicSets"), // before the docks: its app sets are actions they show
         new("docks", "Docks", "HumaModuleDocks"),
-        new("radial", "Radial", "HumaModuleRadial"), // after the docks: its window slice and commands are on offer to them as soon as they run
+        new("magicwheel", "MagicWheel", "HumaModuleMagicWheel"), // after the docks: its window slice and commands are on offer to them as soon as they run
         new("quicksettings", "QuickSettings", "HumaModuleQuickSettings"),
-        new("placing", "Placing", "HumaModulePlacing"), // before the gestures: its placements are commands for them
-        new("gestures", "Gestures", "HumaModuleGestures"), // after the modules whose commands its gestures run
-        new("groups", "Groups", "HumaModuleGroups", OffAtFirst: true), // it changes how other programs' windows behave: only when asked
+        new("magicsnap", "MagicSnap", "HumaModuleMagicSnap"), // before the spells: its placements are commands for them
+        new("spells", "Spells", "HumaModuleSpells"), // after the modules whose commands its spells run
+        new("magictabs", "MagicTabs", "HumaModuleMagicTabs", OffAtFirst: true), // it changes how other programs' windows behave: only when asked
         new("shell", "Shell", "HumaModuleShell", AsShell: true), // last: the docks take Win+number, Win+T and Win+B before its keys
     };
 

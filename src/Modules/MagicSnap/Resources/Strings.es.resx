@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SnapPageTitle" xml:space="preserve"><value>Ajuste mágico</value></data>
+  <data name="SnapWelcome" xml:space="preserve"><value>Ajuste mágico coloca las ventanas en mitades, tercios y cuartos de la pantalla: con teclas (Ctrl+Win+Alt y las flechas), arrastrando una ventana a un borde o desde las distribuciones que aparecen en su botón de maximizar.</value></data>
+  <data name="SnapPlaceLeftHalf" xml:space="preserve"><value>Mitad izquierda</value></data>
+  <data name="SnapPlaceRightHalf" xml:space="preserve"><value>Mitad derecha</value></data>
+  <data name="SnapPlaceTopHalf" xml:space="preserve"><value>Mitad superior</value></data>
+  <data name="SnapPlaceBottomHalf" xml:space="preserve"><value>Mitad inferior</value></data>
+  <data name="SnapPlaceTopLeft" xml:space="preserve"><value>Cuarto superior izquierdo</value></data>
+  <data name="SnapPlaceTopRight" xml:space="preserve"><value>Cuarto superior derecho</value></data>
+  <data name="SnapPlaceBottomLeft" xml:space="preserve"><value>Cuarto inferior izquierdo</value></data>
+  <data name="SnapPlaceBottomRight" xml:space="preserve"><value>Cuarto inferior derecho</value></data>
+  <data name="SnapPlaceLeftThird" xml:space="preserve"><value>Tercio izquierdo</value></data>
+  <data name="SnapPlaceCenterThird" xml:space="preserve"><value>Tercio central</value></data>
+  <data name="SnapPlaceRightThird" xml:space="preserve"><value>Tercio derecho</value></data>
+  <data name="SnapPlaceLeftTwoThirds" xml:space="preserve"><value>Dos tercios izquierdos</value></data>
+  <data name="SnapPlaceRightTwoThirds" xml:space="preserve"><value>Dos tercios derechos</value></data>
+  <data name="SnapPlaceCenter" xml:space="preserve"><value>En el centro</value></data>
+  <data name="SnapPlaceMaximize" xml:space="preserve"><value>Maximizar (otra vez: restaurar)</value></data>
+  <data name="SnapPlaceRestore" xml:space="preserve"><value>Donde estaba</value></data>
+  <data name="SnapPickerTitle" xml:space="preserve"><value>Elegir una distribución para la ventana</value></data>
+  <data name="SnapDragHeading" xml:space="preserve"><value>Arrastrar a los bordes de la pantalla</value></data>
+  <data name="SnapDragHint" xml:space="preserve"><value>Arrastra una ventana por su barra de título al borde superior para maximizarla, al izquierdo o al derecho para esa mitad, a sus extremos para un cuarto. Una vista previa muestra dónde irá; una ventana colocada que se arrastra fuera recupera su tamaño.</value></data>
+  <data name="SnapDragWhen" xml:space="preserve"><value>HDE lo hace</value></data>
+  <data name="SnapWhenAutomatic" xml:space="preserve"><value>Cuando Windows no lo hace (como shell, o con el de Windows desactivado)</value></data>
+  <data name="SnapWhenAlways" xml:space="preserve"><value>Siempre (desactiva el de Windows, o actuarán los dos)</value></data>
+  <data name="SnapWhenOff" xml:space="preserve"><value>Nunca</value></data>
+  <data name="SnapWindowsSnaps" xml:space="preserve"><value>Ahora Windows ajusta las ventanas por sí mismo (Configuración → Sistema → Multitarea).</value></data>
+  <data name="SnapWindowsDoesnt" xml:space="preserve"><value>Ahora Windows no ajusta las ventanas: lo hace HDE, salvo que esté en «Nunca». Con FancyZones de PowerToys en marcha, arrastrar queda para él.</value></data>
+  <data name="SnapLayoutsHeading" xml:space="preserve"><value>Distribuciones en el botón de maximizar</value></data>
+  <data name="SnapLayoutsHint" xml:space="preserve"><value>Deja el puntero sobre el botón de maximizar de una ventana para elegir dónde va: mitades, tercios, dos tercios y un tercio, cuartos, arriba y abajo, el centro o toda la pantalla. También se abren con una tecla (abajo).</value></data>
+  <data name="SnapLayoutsWhen" xml:space="preserve"><value>HDE las muestra</value></data>
+  <data name="SnapKeysHeading" xml:space="preserve"><value>Teclas</value></data>
+  <data name="SnapKeysHint" xml:space="preserve"><value>Para la ventana del frente, en cualquier programa. Las teclas de las mitades izquierda y derecha, pulsadas otra vez, pasan a dos tercios y luego a un tercio. Se cambian en la página Atajos; cada una es también un comando para cajones, la rueda mágica y los hechizos.</value></data>
+  <data name="SnapNoKeys" xml:space="preserve"><value>ninguna</value></data>
+  <data name="SnapOpenShortcuts" xml:space="preserve"><value>Cambiarlas en la página Atajos</value></data>
+</root>

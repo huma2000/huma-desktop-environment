@@ -26,16 +26,18 @@
     <InternalsVisibleTo Include="Huma.Tests" />
     <InternalsVisibleTo Include="Docks.Tests" />
     <InternalsVisibleTo Include="Start.Tests" />
-    <InternalsVisibleTo Include="Radial.Tests" />
-    <InternalsVisibleTo Include="Groups.Tests" />
-    <InternalsVisibleTo Include="Desktops" />
-    <InternalsVisibleTo Include="Desktops.Tests" />
+    <InternalsVisibleTo Include="MagicWheel.Tests" />
+    <InternalsVisibleTo Include="MagicTabs.Tests" />
+    <InternalsVisibleTo Include="MagicDesktops" />
+    <InternalsVisibleTo Include="MagicDesktops.Tests" />
+    <InternalsVisibleTo Include="MagicSets" />
+    <InternalsVisibleTo Include="MagicSets.Tests" />
     <InternalsVisibleTo Include="QuickSettings" />
     <InternalsVisibleTo Include="QuickSettings.Tests" />
-    <InternalsVisibleTo Include="Gestures" />
-    <InternalsVisibleTo Include="Gestures.Tests" />
-    <InternalsVisibleTo Include="Placing" />
-    <InternalsVisibleTo Include="Placing.Tests" />
+    <InternalsVisibleTo Include="Spells" />
+    <InternalsVisibleTo Include="Spells.Tests" />
+    <InternalsVisibleTo Include="MagicSnap" />
+    <InternalsVisibleTo Include="MagicSnap.Tests" />
     <InternalsVisibleTo Include="Shell" />
     <InternalsVisibleTo Include="Shell.Tests" />
   </ItemGroup>

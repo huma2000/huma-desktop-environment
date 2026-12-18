@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DesktopsTitle" xml:space="preserve"><value>Magic desktops</value></data>
+  <data name="DesktopsWelcome" xml:space="preserve"><value>Magic desktops gives each virtual desktop a name, and can send an app's new windows to a desktop of its own, in the place and size you choose (Settings → Magic desktops).</value></data>
+  <data name="DesktopsHeading" xml:space="preserve"><value>Desktops</value></data>
+  <data name="DesktopsHintHde" xml:space="preserve"><value>HDE's own desktops (HDE is the shell). Name them as you like: Home, Work… The names show in HDE's widgets and menus.</value></data>
+  <data name="DesktopsHintWindows" xml:space="preserve"><value>Windows' desktops. Name them as you like: Home, Work… The names show in Windows' Task view too.</value></data>
+  <data name="DesktopsHintCant" xml:space="preserve"><value>Windows' desktops. This version of Windows doesn't let HDE name them: name them in Task view (Win+Tab).</value></data>
+  <data name="DesktopsDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="DesktopsWallpaper" xml:space="preserve"><value>Wallpaper…</value></data>
+  <data name="DesktopsWallpaperFilter" xml:space="preserve"><value>Pictures</value></data>
+  <data name="DesktopsWallpaperNone" xml:space="preserve"><value>The usual wallpaper. Choose a picture for this desktop only.</value></data>
+  <data name="DesktopsWallpaperClear" xml:space="preserve"><value>Usual wallpaper</value></data>
+  <data name="DesktopsPerScreen" xml:space="preserve"><value>Each screen switches desktops on its own</value></data>
+  <data name="DesktopsPerScreenHint" xml:space="preserve"><value>Switching changes only the screen you're using (the window in front's, else the pointer's), and each window belongs to the screen it's on. Changing this, or connecting a screen while it's on, shows every window again on one desktop.</value></data>
+  <data name="DesktopsRulesHeading" xml:space="preserve"><value>Window rules</value></data>
+  <data name="DesktopsRulesHint" xml:space="preserve"><value>What happens to each new window of an app as it opens: its desktop (it goes there without taking you along), its place and size, maximized or minimized, on top. What a rule leaves as “as it opens”, the window does as it likes. Windows already open are left alone; Apply now puts them in place too.</value></data>
+  <data name="DesktopsRulesHintPublic" xml:space="preserve"><value>What happens to each new window of an app as it opens: its desktop, its place and size, maximized or minimized, on top. This version of Windows only lets HDE take a window to another desktop with you, so you'll be switched to that desktop. Windows already open are left alone; Apply now puts them in place too.</value></data>
+  <data name="DesktopsRulesAnyDesktop" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesPlace" xml:space="preserve"><value>Place and size</value></data>
+  <data name="DesktopsRulesPlaceAsOpens" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesPlaceSaved" xml:space="preserve"><value>{0}×{1}, {2}, {3} from the corner</value></data>
+  <data name="DesktopsRulesUsePlace" xml:space="preserve"><value>Use where it is now</value></data>
+  <data name="DesktopsRulesForgetPlace" xml:space="preserve"><value>Where it opens</value></data>
+  <data name="DesktopsRulesState" xml:space="preserve"><value>Shown</value></data>
+  <data name="DesktopsRulesStateAsOpens" xml:space="preserve"><value>As it opens</value></data>
+  <data name="DesktopsRulesStateNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="DesktopsRulesStateMaximized" xml:space="preserve"><value>Maximized</value></data>
+  <data name="DesktopsRulesStateMinimized" xml:space="preserve"><value>Minimized</value></data>
+  <data name="DesktopsRulesOnTop" xml:space="preserve"><value>Always on top</value></data>
+  <data name="DesktopsRulesEveryDesktop" xml:space="preserve"><value>On every desktop</value></data>
+  <data name="DesktopsRulesApplyNow" xml:space="preserve"><value>Apply now</value></data>
+  <data name="DesktopsRulesNoWindow" xml:space="preserve"><value>None of its windows is open.</value></data>
+  <data name="DesktopsRulesApp" xml:space="preserve"><value>App (one open now)</value></data>
+  <data name="DesktopsRulesAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="DesktopsRulesRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="DesktopsRulesScreen" xml:space="preserve"><value>screen {0}</value></data>
+  <data name="DesktopsRulesScreenGone" xml:space="preserve"><value>a screen not connected</value></data>
+</root>
