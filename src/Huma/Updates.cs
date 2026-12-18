@@ -97,7 +97,7 @@ internal static class Updates
         {
             settings.AnnouncedVersion = found.Version.ToString();
             settings.Save();
-            HumaTray.ShowBalloon(Loc.Format("HumaUpdateBalloon", found.Version), () => HumaSettings.Open("huma"));
+            HumaTray.ShowBalloon(Loc.Format("HumaUpdateBalloon", found.Version), () => HumaSettings.Open(SettingsWindow.HdePageId));
         }
     }
 

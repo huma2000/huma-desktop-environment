@@ -34,9 +34,11 @@ internal static class HostSearch
         _server = null;
     }
 
-    /// <summary>The settings window's sections, as it lists them (modules' first, HUMA's own last).</summary>
+    /// <summary>The settings window's sections, as it lists them (HDE's own first, then the modules').</summary>
     private static IEnumerable<(string Id, string Title)> SettingsPages(IReadOnlyList<IHumaModule> modules)
     {
+        // Only the ids and titles are read: the pages' own settings and restart are never used here.
+        foreach (var page in SettingsWindow.OwnPages(modules, new HostSettings(), () => { })) yield return (page.Id, page.Title);
         foreach (var module in modules)
         {
             IEnumerable<SettingsPage> pages;
@@ -44,9 +46,6 @@ internal static class HostSearch
             catch (Exception) { continue; }
             foreach (var page in pages) yield return (page.Id, page.Title);
         }
-        yield return (ShortcutsPage.PageId, Loc.Get("HumaShortcutsTitle"));
-        yield return (AppearancePage.PageId, Loc.Get("HumaAppearanceTitle"));
-        yield return ("huma", Loc.Get("HumaPageTitle"));
     }
 
     /// <summary>Each virtual desktop to go to (not the one in use), a new one, and Task View.</summary>

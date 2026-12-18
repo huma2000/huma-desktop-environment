@@ -4,7 +4,8 @@ using System.Windows.Controls;
 namespace Huma;
 
 /// <summary>
-/// HUMA's one settings window: a list of pages on the left (HUMA's own first, then each module's),
+/// HUMA's one settings window: a list of pages on the left (the general ones, HDE's own, the module
+/// choice, then the page of each module that's on),
 /// the chosen page on the right. Pages are made when the window opens and let go when it closes.
 /// </summary>
 internal sealed class SettingsWindow : Window
@@ -29,18 +30,23 @@ internal sealed class SettingsWindow : Window
         SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
 
-        // Modules' pages first (what people come for), HUMA's own last.
+        // HDE's own pages first, then each module's (only the modules that are on have one).
+        _pages.AddRange(OwnPages(modules, settings, restart));
+        var ownPages = _pages.Count;
         foreach (var module in modules)
         {
             try { _pages.AddRange(module.SettingsPages()); }
             catch (Exception ex) { Log.Error($"The {module.Id} module's settings pages failed", ex); }
         }
-        _pages.Add(new SettingsPage(ShortcutsPage.PageId, Loc.Get("HumaShortcutsTitle"), () => new ShortcutsPage()));
-        _pages.Add(new SettingsPage(AppearancePage.PageId, Loc.Get("HumaAppearanceTitle"), () => new AppearancePage(modules)));
-        _pages.Add(new SettingsPage("huma", Loc.Get("HumaPageTitle"), () => new HumaPage(settings, restart)));
 
         _nav.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
-        foreach (var page in _pages) _nav.Items.Add(new ListBoxItem { Content = page.Title, Tag = page, Padding = new Thickness(10, 7, 10, 7) });
+        for (var i = 0; i < _pages.Count; i++)
+        {
+            // A thin line between HDE's own pages and the modules' pages.
+            if (i == ownPages)
+                _nav.Items.Add(new ListBoxItem { Content = new Separator(), IsEnabled = false, Focusable = false, Padding = new Thickness(4, 4, 4, 4) });
+            _nav.Items.Add(new ListBoxItem { Content = _pages[i].Title, Tag = _pages[i], Padding = new Thickness(10, 7, 10, 7) });
+        }
         _nav.SelectionChanged += (_, _) => ShowSelected();
 
         var grid = new Grid();
@@ -60,13 +66,28 @@ internal sealed class SettingsWindow : Window
         };
     }
 
+    /// <summary>HDE's own page's id: updates, answers, the shell, the palette, backups, the settings file.</summary>
+    internal const string HdePageId = "huma";
+
+    /// <summary>
+    /// HDE's own pages, in the order they're listed: the general ones (appearance, shortcuts), HDE's
+    /// own settings, then which modules are on. The modules' pages come after these.
+    /// </summary>
+    internal static IEnumerable<SettingsPage> OwnPages(IReadOnlyList<IHumaModule> modules, HostSettings settings, Action restart)
+    {
+        yield return new SettingsPage(AppearancePage.PageId, Loc.Get("HumaAppearanceTitle"), () => new AppearancePage(modules));
+        yield return new SettingsPage(ShortcutsPage.PageId, Loc.Get("HumaShortcutsTitle"), () => new ShortcutsPage());
+        yield return new SettingsPage(HdePageId, Loc.Get("HumaPageTitle"), () => new HumaPage(settings, restart));
+        yield return new SettingsPage(ModulesPage.PageId, Loc.Get("HumaModulesHeading"), () => new ModulesPage(settings, restart));
+    }
+
     /// <summary>Opens the window (or brings it forward) on a page; null: the one shown, or the first.</summary>
     public static void Open(IReadOnlyList<IHumaModule> modules, HostSettings settings, string? pageId, Action restart)
     {
         _open ??= new SettingsWindow(modules, settings, restart);
         var w = _open;
-        var item = w._nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => ((SettingsPage)i.Tag).Id == pageId)
-                   ?? (w._nav.SelectedItem as ListBoxItem) ?? w._nav.Items.OfType<ListBoxItem>().FirstOrDefault();
+        var item = w._nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag is SettingsPage p && p.Id == pageId)
+                   ?? (w._nav.SelectedItem as ListBoxItem) ?? w._nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag is SettingsPage);
         w._nav.SelectedItem = item;
         w.ShowSelected(); // made now, so the caller can adjust the page right after
         if (!w.IsVisible) w.Show();
@@ -91,10 +112,12 @@ internal sealed class SettingsWindow : Window
     }
 }
 
-/// <summary>HUMA's own page: which modules are on.</summary>
-internal sealed class HumaPage : ScrollViewer
+/// <summary>Which modules are on: a box each, and a restart button once something has changed.</summary>
+internal sealed class ModulesPage : ScrollViewer
 {
-    public HumaPage(HostSettings settings, Action restart)
+    public const string PageId = "modules";
+
+    public ModulesPage(HostSettings settings, Action restart)
     {
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
@@ -123,6 +146,18 @@ internal sealed class HumaPage : ScrollViewer
             panel.Children.Add(new TextBlock { Text = Loc.Get("HumaNoModules"), Style = (Style)FindResource("Hint") });
         panel.Children.Add(note);
         panel.Children.Add(restartButton);
+    }
+}
+
+/// <summary>HDE's own page: updates, answers, the shell, the palette, backups and the settings file.</summary>
+internal sealed class HumaPage : ScrollViewer
+{
+    public HumaPage(HostSettings settings, Action restart)
+    {
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
+        var panel = new StackPanel { Margin = new Thickness(24, 8, 24, 20) };
+        Content = panel;
 
         AddUpdates(panel, settings);
         AddAnswers(panel, settings);
