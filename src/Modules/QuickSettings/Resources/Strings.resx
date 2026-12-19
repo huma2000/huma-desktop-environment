@@ -8,6 +8,8 @@
   <data name="QsTitle" xml:space="preserve"><value>Quick settings</value></data>
   <data name="QsWelcome" xml:space="preserve"><value>Quick settings is one panel for the volume and the sound output, the screens' brightness, Wi-Fi, the battery and Night light. A dock's button opens it, or Win+A with HDE as the shell.</value></data>
   <data name="QsWelcomeTry" xml:space="preserve"><value>Open it now</value></data>
+  <data name="QsWelcomeDock" xml:space="preserve"><value>Put its button on the dock</value></data>
+  <data name="QsWelcomeDockHint" xml:space="preserve"><value>Beside the notification area of your first dock. You can move or remove it later, as any other button.</value></data>
   <data name="QsVolume" xml:space="preserve"><value>Volume</value></data>
   <data name="QsMute" xml:space="preserve"><value>Mute</value></data>
   <data name="QsOutput" xml:space="preserve"><value>Sound output</value></data>

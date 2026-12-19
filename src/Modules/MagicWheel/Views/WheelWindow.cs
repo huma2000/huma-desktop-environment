@@ -258,7 +258,7 @@ internal sealed class WheelWindow : Window
             return new Point(center.X + radius * Math.Sin(a), center.Y - radius * Math.Cos(a));
         }
 
-        /// <summary>A ring slice from <paramref name="start"/>, <paramref name="sweep"/> degrees clockwise.</summary>
+        /// <summary>A ring slice from <paramref name="magicstart"/>, <paramref name="sweep"/> degrees clockwise.</summary>
         internal static Geometry Sector(Point center, double inner, double outer, double start, double sweep)
         {
             if (sweep >= 359.9)

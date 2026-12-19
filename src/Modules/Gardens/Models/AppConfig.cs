@@ -560,14 +560,10 @@ public sealed class ShortcutSettings
     public string SearchClose { get; set; } = "Escape";
     public string SearchNext { get; set; } = "Down";
     public string SearchPrevious { get; set; } = "Up";
-    /// <summary>In the search box: a quick look at the selected result (Space types a space there).</summary>
+    /// <summary>In the search box: a magic look at the selected result (Space types a space there).</summary>
     public string SearchPreview { get; set; } = "Ctrl+Space";
     /// <summary>With the desktop focused, typing a letter or digit opens the search with it (off: Explorer's own type-to-select).</summary>
     public bool TypeToSearch { get; set; }
-
-    // ---- quick look
-    /// <summary>With the desktop focused (or while peeking): a quick look at the selected item. "" for off.</summary>
-    public string QuickLook { get; set; } = "Space";
 
     // ---- the mouse on empty desktop space
     /// <summary>Shows/hides all gardens and icons. Ctrl by default so it doesn't clash with tools like Directory Opus.</summary>
@@ -606,9 +602,6 @@ public enum PeekBackground { None, Dim, Blur }
 
 /// <summary>What the search shortcut opens: Gardens' own search, or PowerToys' Command Palette on the Gardens page.</summary>
 public enum SearchWith { Gardens, CommandPalette }
-
-/// <summary>What shows a quick look: Gardens' own window, or PowerToys Peek.</summary>
-public enum QuickLookWith { Gardens, PowerToysPeek }
 
 public sealed class AppConfig
 {
@@ -651,8 +644,6 @@ public sealed class AppConfig
     /// Gardens extension are installed; Gardens' own search otherwise).
     /// </summary>
     public SearchWith SearchWith { get; set; } = SearchWith.Gardens;
-    /// <summary>The quick look: Gardens' own, or PowerToys Peek (if installed and on; Gardens' own otherwise).</summary>
-    public QuickLookWith QuickLookWith { get; set; } = QuickLookWith.Gardens;
 
     /// <summary>How often each item was opened from a garden, peek or search (for "sort by times opened"). Keyed by path.</summary>
     public Dictionary<string, int> OpenCounts { get; set; } = new(StringComparer.OrdinalIgnoreCase);

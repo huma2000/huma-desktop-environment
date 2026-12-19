@@ -23,7 +23,7 @@ public class HostTests
             fresh.Save();
             var loaded = HostSettings.Load();
             Assert.False(loaded.IsOn("gardens"));
-            Assert.True(loaded.IsOn("docks"));
+            Assert.True(loaded.IsOn("magicdocks"));
 
             File.WriteAllText(HostSettings.FilePath, "{ not json");
             Assert.True(HostSettings.Load().IsOn("gardens")); // a damaged file turns nothing off

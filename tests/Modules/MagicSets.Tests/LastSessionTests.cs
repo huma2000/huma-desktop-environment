@@ -7,6 +7,18 @@ public class LastSessionTests
 {
     private static AppSet Session() => new() { Name = LastSession.Name, Apps = [new AppSetItem { Program = @"C:\a.exe" }] };
 
+    [Theory]
+    [InlineData(@"C:\Apps\Chat.exe", "", 8)]                                // a startup program: left to open by itself
+    [InlineData(@"C:\Apps\Update.exe", "--processStart \"Chat.exe\"", 8)]  // through its starter
+    [InlineData(@"C:\Apps\Other.exe", "", 0)]                               // nothing starts it: at once
+    public void Only_apps_that_open_by_themselves_are_waited_for(string file, string arguments, int seconds)
+    {
+        var item = new AppSetItem { Program = @"C:\Apps\Chat.exe" };
+        var startup = new[] { new StartupPrograms.Entry("Run", "x", file, arguments) };
+        Assert.Equal(TimeSpan.FromSeconds(seconds), LastSession.WaitFor(item, startup, restarts: false));
+        Assert.Equal(TimeSpan.FromSeconds(Math.Max(seconds, 3)), LastSession.WaitFor(item, startup, restarts: true));
+    }
+
     [Fact]
     public void A_saved_session_is_taken_once()
     {

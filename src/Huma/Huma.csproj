@@ -47,8 +47,8 @@
     <!-- Modules: referenced so they're built and shipped next to Huma.exe. The host only reaches
          them through IHumaModule (ModuleCatalog), so a module that is off is never loaded. -->
     <ProjectReference Include="..\Modules\Gardens\Gardens.csproj" />
-    <ProjectReference Include="..\Modules\Docks\Docks.csproj" />
-    <ProjectReference Include="..\Modules\Start\Start.csproj" />
+    <ProjectReference Include="..\Modules\MagicDocks\MagicDocks.csproj" />
+    <ProjectReference Include="..\Modules\MagicStart\MagicStart.csproj" />
     <ProjectReference Include="..\Modules\MagicWheel\MagicWheel.csproj" />
     <ProjectReference Include="..\Modules\MagicTabs\MagicTabs.csproj" />
     <ProjectReference Include="..\Modules\MagicDesktops\MagicDesktops.csproj" />

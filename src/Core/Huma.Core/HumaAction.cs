@@ -83,7 +83,8 @@ public static class HumaActions
         if (!string.IsNullOrWhiteSpace(action.Title)) return action.Title;
         return action.Kind switch
         {
-            HumaActionKind.Command => Find(action.Target)?.Title() ?? action.Target,
+            HumaActionKind.Command => Find(action.Target)?.Title()
+                ?? (action.Target == ShellPanels.NotificationsCommand ? Loc.Get("HumaNoteCenter") : action.Target), // a touchpad tap's at first, also while the shell module isn't running
             HumaActionKind.Keys => action.Target,
             _ => Path.GetFileNameWithoutExtension(action.Target.TrimEnd('\\')) is { Length: > 0 } name ? name : action.Target,
         };

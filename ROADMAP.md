@@ -1317,6 +1317,32 @@ gives them (those are marked; each needs checking on the test account first).
   its answers saved for when it starts); a last page with what will happen
   - checked: unit tests (every module's pages made and finished without it running); live, every
     page in Spanish
+- [x] **Quick settings' button on the dock from the welcome:** ticked at first on its page, put before
+  the first dock's notification area at Finish (`ShellPanels.AddToDock`); not offered without docks
+
+- [x] **Magic look:** the preview is HDE's own, not Gardens' (`Huma.Core/Look`, `MagicLookPanel.cs`): its
+  settings in huma.json, a section on HDE's page and a page of the welcome
+- [x] **Magic start and Magic docks:** Start and Docks named as the rest (folders, namespaces, ids and
+  settings too: an earlier install's settings for them start over)
+- [x] **The taskbar stays hidden on any Windows build:** the check that gave it back took a dock thicker
+  than the taskbar (or the taskbar's auto-hide) for a failure; now it's never given back while a dock
+  asks for it, and one that shows anyway is made see-through
+  - checked: unit tests; live on build 29728 with auto-hide on, hidden for 20 seconds and given back
+- [x] **The first gardens:** Windows' icons (This PC, the Recycle Bin…) get a garden too; the garden for
+  new items is laid out with the rest, so none goes over another; Auto arrange and Align to grid are
+  asked about on the welcome's page, not in a message
+- [x] **Start ready at once** (apps and icons read a moment after HDE starts, then kept), opened centered
+  on its button, to its left or to its right; the theme's scroll bar
+- [x] **PowerToys in the welcome:** where it isn't installed, a page of its own offers to install it, before
+  the pages that can use it (the search, magic look)
+- [x] **The first dock in the welcome:** its edge and place on it, length, icon size and hiding by itself,
+  shown on the dock at once and undone if the welcome is skipped
+- [x] **The BeOS decor on docks:** square, a raised edge, raised buttons, the app in front pressed, the
+  tab shown yellow
+- [x] The dock grows before its new button shows (it was cut at both ends for a moment); the last
+  session opens at once; only the Line style draws a line (the glow, comet and rainbow are separate lights);
+  Magic tabs' pages showed the gardens' tabs text (same string key; a test now keeps keys apart); progress and badges on at first; a
+  double-click on the tray icon opens the settings
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

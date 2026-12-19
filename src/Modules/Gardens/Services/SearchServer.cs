@@ -42,7 +42,7 @@ public static class SearchRanking
 
 /// <summary>
 /// Answers the Gardens extension for PowerToys' Command Palette (see <see cref="SearchProtocol"/>):
-/// search results, and showing a result in its garden or in a quick look. Runs on worker threads;
+/// search results, and showing a result in its garden or in a magic look. Runs on worker threads;
 /// what touches gardens runs on the UI thread. The pipe only lets this user in.
 /// </summary>
 public sealed class SearchServer : IDisposable
@@ -152,7 +152,7 @@ public sealed class SearchServer : IDisposable
                 {
                     var screen = _manager.Display.AtCursor().Work;
                     var near = new NativeMethods.POINT((screen.Left + screen.Right) / 2, (screen.Top + screen.Bottom) / 2);
-                    QuickLookWindow.Show(_manager, items, items.FindIndex(p => p.Equals(path, StringComparison.OrdinalIgnoreCase)), near);
+                    MagicLookWindow.Show(items, items.FindIndex(p => p.Equals(path, StringComparison.OrdinalIgnoreCase)), near, opened: _manager.CountOpen);
                 });
                 return new SearchResponse { Ok = true };
             }
@@ -170,7 +170,7 @@ public sealed class SearchServer : IDisposable
         ["Placeholder"] = Loc.Get("SearchPlaceholder"),
         ["Open"] = Loc.Get("CmdPalOpen"),
         ["Reveal"] = Loc.Get("CmdPalReveal"),
-        ["QuickLook"] = Loc.Get("QuickLookMenu"),
+        ["QuickLook"] = Loc.Get("MagicLookTitle"),
         ["OpenLocation"] = Loc.Get("CmdPalOpenLocation"),
         ["CopyPath"] = Loc.Get("CmdPalCopyPath"),
         ["Fallback"] = Loc.Get("CmdPalFallback"),

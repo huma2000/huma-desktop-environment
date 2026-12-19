@@ -19,10 +19,10 @@ internal static class ModuleCatalog
     public static readonly Entry[] Known =
     {
         new("gardens", "Gardens", "HumaModuleGardens"),
-        new("start", "Start", "HumaModuleStart"), // before the docks: their start buttons open it
+        new("magicstart", "MagicStart", "HumaModuleStart"), // before the docks: their start buttons open it
         new("magicdesktops", "MagicDesktops", "HumaModuleMagicDesktops"),
         new("magicsets", "MagicSets", "HumaModuleMagicSets"), // before the docks: its app sets are actions they show
-        new("docks", "Docks", "HumaModuleDocks"),
+        new("magicdocks", "MagicDocks", "HumaModuleDocks"),
         new("magicwheel", "MagicWheel", "HumaModuleMagicWheel"), // after the docks: its window slice and commands are on offer to them as soon as they run
         new("quicksettings", "QuickSettings", "HumaModuleQuickSettings"),
         new("magicsnap", "MagicSnap", "HumaModuleMagicSnap"), // before the spells: its placements are commands for them

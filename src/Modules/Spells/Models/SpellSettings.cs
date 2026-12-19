@@ -29,13 +29,13 @@ public enum TrailStyle
 {
     /// <summary>A plain line in the accent colour.</summary>
     Line,
-    /// <summary>A bright line with a soft glow around it.</summary>
+    /// <summary>Soft lights along the path that go out.</summary>
     Glow,
-    /// <summary>Only the newest stretch, thick at the pointer and fading behind it.</summary>
+    /// <summary>A bright head at the pointer and a tail that shrinks behind it.</summary>
     Comet,
-    /// <summary>The colours of the rainbow along the path.</summary>
+    /// <summary>Dots in the colours of the rainbow along the path.</summary>
     Rainbow,
-    /// <summary>A thin line throwing off sparks that fall and fade.</summary>
+    /// <summary>Sparks that fly off, fall and fade.</summary>
     Sparks,
     /// <summary>Bubbles rising from the path and fading.</summary>
     Bubbles,
@@ -148,7 +148,7 @@ public sealed class SpellSettings
         (3, TouchMotion.Left or TouchMotion.Right) => Command(Services.SpellCommands.LastWindow),
         (4, TouchMotion.Left) => Command(Services.SpellCommands.NextDesktop),
         (4, TouchMotion.Right) => Command(Services.SpellCommands.PreviousDesktop),
-        (3, TouchMotion.Tap) => Command("start.search"),
+        (3, TouchMotion.Tap) => Command("magicstart.search"),
         (4, TouchMotion.Tap) => Command(ShellPanels.NotificationsCommand),
         _ => null,
     };

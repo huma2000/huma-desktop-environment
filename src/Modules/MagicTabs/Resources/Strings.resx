@@ -8,7 +8,7 @@
   <data name="TabsPageTitle" xml:space="preserve"><value>Magic tabs</value></data>
   <data name="TabsTabsName" xml:space="preserve"><value>Window group tabs</value></data>
   <data name="TabsHeading" xml:space="preserve"><value>Magic tabs</value></data>
-  <data name="TabsHint" xml:space="preserve"><value>Windows of different programs gathered into one, with a tab for each. Drag a window by its title bar onto another's to group them; a hint shows where it will go. Click a tab to bring its window to the front, drag tabs to reorder them, or pull one off the tabs to take its window out (and drop it on another window or group). The middle button or a tab's × closes its window; right-click a tab for more. The other tabs' windows wait right behind the one in front, so Alt+Tab and the taskbar still show each of them.</value></data>
+  <data name="MagicTabsHint" xml:space="preserve"><value>Windows of different programs gathered into one, with a tab for each. Drag a window by its title bar onto another's to group them; a hint shows where it will go. Click a tab to bring its window to the front, drag tabs to reorder them, or pull one off the tabs to take its window out (and drop it on another window or group). The middle button or a tab's × closes its window; right-click a tab for more. The other tabs' windows wait right behind the one in front, so Alt+Tab and the taskbar still show each of them.</value></data>
   <data name="TabsByDragging" xml:space="preserve"><value>Group windows by dropping one on another's title bar</value></data>
   <data name="TabsHoldLabel" xml:space="preserve"><value>Hold to move without grouping</value></data>
   <data name="TabsHoldNone" xml:space="preserve"><value>No key</value></data>

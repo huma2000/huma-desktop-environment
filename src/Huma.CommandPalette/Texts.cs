@@ -18,7 +18,7 @@ internal static class Texts
         ["Placeholder"] = "Type to find something in your gardens",
         ["Open"] = "Open",
         ["Reveal"] = "Show in its garden",
-        ["QuickLook"] = "Quick look",
+        ["QuickLook"] = "Magic look",
         ["OpenLocation"] = "Open file location",
         ["CopyPath"] = "Copy path",
         ["Fallback"] = "Found in your gardens for \"{0}\"",

@@ -14,4 +14,18 @@ public static class FileNames
         name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
         name is not ("." or "..") &&
         !name.EndsWith('.') && !name.EndsWith(' ');
+
+    /// <summary>A file's size as text ("1.4 MB").</summary>
+    public static string FormatSize(long bytes, System.Globalization.CultureInfo culture)
+    {
+        string[] units = { "B", "KB", "MB", "GB", "TB" };
+        double v = bytes;
+        var u = 0;
+        while (v >= 1024 && u < units.Length - 1)
+        {
+            v /= 1024;
+            u++;
+        }
+        return u == 0 ? $"{bytes} B" : string.Format(culture, "{0:0.#} {1}", v, units[u]);
+    }
 }

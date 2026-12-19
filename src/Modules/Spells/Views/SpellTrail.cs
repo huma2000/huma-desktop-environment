@@ -56,7 +56,7 @@ internal sealed class SpellTrail : Window
     private RECT _screen;                      // the screen it's on
     private RECT _bounds;                      // what the window covers now
 
-    /// <summary>A new spell from <paramref name="start"/> (screen pixels), drawn as <paramref name="look"/>.</summary>
+    /// <summary>A new spell from <paramref name="magicstart"/> (screen pixels), drawn as <paramref name="look"/>.</summary>
     public void Begin(POINT start, TrailStyle look)
     {
         _painter.Look = look;

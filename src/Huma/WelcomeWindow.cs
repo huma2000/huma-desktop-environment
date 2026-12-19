@@ -23,7 +23,7 @@ internal sealed class WelcomeWindow : Window
     private readonly List<(ModuleCatalog.Entry Entry, CheckBox Box)> _modules = new();
     private readonly IReadOnlyList<IHumaModule> _started;
     private readonly Dictionary<string, WelcomePart?> _parts = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ContentControl _page = new();
+    private readonly ContentControl _page = new() { Focusable = false }; // its controls take the focus, not the page (no focus frame around it all)
     private readonly ScrollViewer _scroll;
     private readonly TextBlock _heading = new() { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 14), TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _stepList = new() { Margin = new Thickness(0, 4, 0, 0) };
@@ -33,17 +33,22 @@ internal sealed class WelcomeWindow : Window
     private readonly ComboBox _preset = new() { MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ComboBox _mode = new() { MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left };
     private bool _themeChanged;
+    /// <summary>Magic look as chosen here: HDE's own from Finish on.</summary>
+    private readonly MagicLookSettings _look;
+    private UIElement? _lookPage, _powerToysPage;
+    private readonly bool _offerPowerToys = !PowerToys.IsInstalled; // as it was when the welcome opened: the page stays once it's installed there
     private List<(string Title, Func<UIElement> Page)> _steps = new();
     private int _step;
     private bool _done;
 
     /// <summary>The modules of the desktop itself; the others are the magic ones.</summary>
-    private static readonly HashSet<string> DesktopModules = new(StringComparer.OrdinalIgnoreCase) { "gardens", "start", "docks", "quicksettings" };
+    private static readonly HashSet<string> DesktopModules = new(StringComparer.OrdinalIgnoreCase) { "gardens", "magicstart", "magicdocks", "quicksettings" };
 
     private WelcomeWindow(IReadOnlyList<IHumaModule> started, HostSettings settings, Action restart, bool modulesStarted)
     {
         _started = started;
         _settings = settings;
+        _look = settings.MagicLook.Copy();
         _restart = restart;
         Title = Loc.Get("WelcomeTitle");
         Width = 900;
@@ -109,11 +114,13 @@ internal sealed class WelcomeWindow : Window
         root.Children.Add(main);
         Content = root;
 
+        WelcomeKit.Uses = Chosen;
         ListSteps();
         GoTo(0);
         Closed += (_, _) =>
         {
             _open = null;
+            WelcomeKit.Uses = null;
             if (!_done)
             {
                 if (_themeChanged) Theme.Set(_themeBefore, save: false); // closed: the look as it was
@@ -181,8 +188,10 @@ internal sealed class WelcomeWindow : Window
             (Loc.Get("WelcomeStepLook"), LookPage),
             (Loc.Get("HumaModulesHeading"), ModulesPage),
         };
+        if (_offerPowerToys) steps.Add(("PowerToys", PowerToysPage)); // before the pages that can use it (the search, magic look)
         foreach (var (_, _, part) in ChosenParts)
             foreach (var s in part.Steps) steps.Add((s.Heading, s.Page));
+        if (Chosen("gardens")) steps.Add((Loc.Get("MagicLookTitle"), MagicLookPage)); // HDE's own; its key works on the desktop's items, which the gardens follow
         steps.Add((Loc.Get("WelcomeLastHeading"), LastPage));
         _steps = steps;
         if (current is not null && _steps.FindIndex(s => s.Title == current) is >= 0 and var at) _step = at;
@@ -301,6 +310,12 @@ internal sealed class WelcomeWindow : Window
         return page;
     }
 
+    /// <summary>HDE's preview of an item: HDE's own window or PowerToys Peek, and its key.</summary>
+    private UIElement MagicLookPage() => _lookPage ??= WelcomeKit.Page(Loc.Get("MagicLookHint"), new MagicLookPanel(_look, () => { }));
+
+    /// <summary>PowerToys isn't installed: an offer to, for those who want it.</summary>
+    private UIElement PowerToysPage() => _powerToysPage ??= WelcomeKit.Page(Loc.Get("WelcomePtText"), WelcomeKit.Hint(Loc.Get("WelcomePtHint")), new PowerToysOffer());
+
     private UIElement LastPage()
     {
         var lines = new List<string>();
@@ -321,9 +336,15 @@ internal sealed class WelcomeWindow : Window
     {
         _done = true;
         if (_themeChanged) Theme.Set(Theme.Spec); // the look chosen, kept
-        foreach (var (id, _, part) in ChosenParts.ToList()) Safely(id, part.Finish);
+        // The gardens last: the docks have taken their edge of the screen by then, and the gardens are laid out in what's left.
+        foreach (var (id, _, part) in ChosenParts.OrderBy(p => p.Id == "gardens" ? 1 : 0).ToList()) Safely(id, part.Finish);
         // A part turned off: what it would do without its choices (left as it started, but off from now on).
         foreach (var (id, part) in _parts.Where(p => p.Value is not null && !Chosen(p.Key))) Safely(id, () => part!.Skipped?.Invoke());
+        if (_look.With != _settings.MagicLook.With || _look.Key != _settings.MagicLook.Key)
+        {
+            MagicLook.Settings = _settings.MagicLook = _look;
+            _settings.Save();
+        }
         if (_startWithWindows.IsChecked != StartupRegistration.IsEnabled) StartupRegistration.Set(_startWithWindows.IsChecked == true);
         var restart = ModulesChanged;
         if (restart)

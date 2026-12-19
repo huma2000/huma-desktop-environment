@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DockPageTitle" xml:space="preserve"><value>Magic docks</value></data>
+  <data name="DocksHeading" xml:space="preserve"><value>Magic docks</value></data>
+  <data name="DocksHint" xml:space="preserve"><value>Bars of programs, files and actions on any edge of any screen. Drop files on a dock to add them; right-click it for more.</value></data>
+  <data name="DockAdd" xml:space="preserve"><value>Add a dock</value></data>
+  <data name="DockNone" xml:space="preserve"><value>No docks yet.</value></data>
+  <data name="DockDefaultName" xml:space="preserve"><value>Dock {0}</value></data>
+  <data name="DockRemove" xml:space="preserve"><value>Remove this dock</value></data>
+  <data name="DockConfirmRemove" xml:space="preserve"><value>Remove the dock "{0}" and everything on it?</value></data>
+  <data name="DockName" xml:space="preserve"><value>Name</value></data>
+  <data name="DockScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="DockScreenPrimary" xml:space="preserve"><value>Main screen</value></data>
+  <data name="DockScreenN" xml:space="preserve"><value>Screen {0}</value></data>
+  <data name="DockEdge" xml:space="preserve"><value>Place</value></data>
+  <data name="DockEdgeBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="DockEdgeTop" xml:space="preserve"><value>Top</value></data>
+  <data name="DockEdgeLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="DockEdgeRight" xml:space="preserve"><value>Right</value></data>
+  <data name="DockFloatAcross" xml:space="preserve"><value>Floating, in a row</value></data>
+  <data name="DockFloatUpright" xml:space="preserve"><value>Floating, in a column</value></data>
+  <data name="DockAlignDragged" xml:space="preserve"><value>Where it was dragged</value></data>
+  <data name="DockLengthTaskbar" xml:space="preserve"><value>The whole edge, like a taskbar</value></data>
+  <data name="DockMenuFullEdge" xml:space="preserve"><value>Fill the edge, like a taskbar</value></data>
+  <data name="DockBringForward" xml:space="preserve"><value>Docks in front while held</value></data>
+  <data name="DockMoving" xml:space="preserve"><value>Moving it</value></data>
+  <data name="DockMovable" xml:space="preserve"><value>Can be dragged along the screen</value></data>
+  <data name="DockMovableHint" xml:space="preserve"><value>Shows a grip at the start of the dock. Drag it to an edge and the dock stays there, anywhere along it; let go elsewhere and it floats. A floating dock has no edge to keep clear or to hide at: it stays above windows, or below them if you choose so.</value></data>
+  <data name="DockGripTip" xml:space="preserve"><value>Drag to move the dock: onto an edge, or anywhere to leave it floating. Esc puts it back.</value></data>
+  <data name="DockMenuMovable" xml:space="preserve"><value>Can be dragged</value></data>
+  <data name="DockAlign" xml:space="preserve"><value>Position on the edge</value></data>
+  <data name="DockAlignStart" xml:space="preserve"><value>At the start</value></data>
+  <data name="DockAlignCenter" xml:space="preserve"><value>Centered</value></data>
+  <data name="DockAlignEnd" xml:space="preserve"><value>At the end</value></data>
+  <data name="DockLength" xml:space="preserve"><value>Length</value></data>
+  <data name="DockLengthItems" xml:space="preserve"><value>As long as its items</value></data>
+  <data name="DockLengthPercent" xml:space="preserve"><value>{0}% of the edge</value></data>
+  <data name="DockLengthFull" xml:space="preserve"><value>The whole edge</value></data>
+  <data name="DockIconSize" xml:space="preserve"><value>Icon size</value></data>
+  <data name="DockIconSizeRange" xml:space="preserve"><value>From {0} to {1}</value></data>
+  <data name="DockMode" xml:space="preserve"><value>Stays</value></data>
+  <data name="DockModeFloat" xml:space="preserve"><value>Above windows</value></data>
+  <data name="DockModeBelow" xml:space="preserve"><value>Below windows, on the desktop</value></data>
+  <data name="DockModeReserve" xml:space="preserve"><value>Above windows, keeping its edge clear (maximized windows stop at it)</value></data>
+  <data name="DockModeAutoHide" xml:space="preserve"><value>Hidden at the edge until the pointer reaches it</value></data>
+  <data name="DockFullScreen" xml:space="preserve"><value>With a full-screen program</value></data>
+  <data name="DockFullScreenOver" xml:space="preserve"><value>Stays in front of it</value></data>
+  <data name="DockFullScreenBehind" xml:space="preserve"><value>Steps behind it (only on its own screen)</value></data>
+  <data name="WelcomeDockHeading" xml:space="preserve"><value>Your first dock</value></data>
+  <data name="WelcomeDockText" xml:space="preserve"><value>A dock is a bar on an edge of the screen with the start button, your open programs and the notification area, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.</value></data>
+  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Use it instead of Windows' taskbar (hidden on its screen while the dock shows)</value></data>
+  <data name="DockMenuAdd" xml:space="preserve"><value>Add a program or file…</value></data>
+  <data name="DockAddSeparator" xml:space="preserve"><value>Add a separator</value></data>
+  <data name="DockMenuSettings" xml:space="preserve"><value>Dock settings…</value></data>
+  <data name="DockMenuRemoveItem" xml:space="preserve"><value>Remove from the dock</value></data>
+  <data name="DockMenuOpenLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="DockTabName" xml:space="preserve"><value>Tab {0}</value></data>
+  <data name="DockFindTab" xml:space="preserve"><value>Show the tab {0}</value></data>
+  <data name="DockFindOnDesktop" xml:space="preserve"><value>On the desktop</value></data>
+  <data name="DockNewTab" xml:space="preserve"><value>New tab</value></data>
+  <data name="DockRenameTab" xml:space="preserve"><value>Rename tab…</value></data>
+  <data name="DockRenameTabPrompt" xml:space="preserve"><value>Name of the tab:</value></data>
+  <data name="DockDeleteTab" xml:space="preserve"><value>Delete tab</value></data>
+  <data name="DockDeleteTabQuestion" xml:space="preserve"><value>The tab "{0}" holds {1} items. What should happen to them?</value></data>
+  <data name="DockDeleteTabMove" xml:space="preserve"><value>Move them to</value></data>
+  <data name="DockDeleteTabDiscard" xml:space="preserve"><value>Delete them with the tab</value></data>
+  <data name="DockDeleteTabConfirm" xml:space="preserve"><value>Delete tab</value></data>
+  <data name="DockDeleteTabKeep" xml:space="preserve"><value>Don't delete</value></data>
+  <data name="DockMenuAddAction" xml:space="preserve"><value>Add an action…</value></data>
+  <data name="DockMenuEdit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="DockShowAs" xml:space="preserve"><value>Show as</value></data>
+  <data name="DockShowWindow" xml:space="preserve"><value>A folder window</value></data>
+  <data name="DockShowStack" xml:space="preserve"><value>A stack</value></data>
+  <data name="DockShowGrid" xml:space="preserve"><value>A grid</value></data>
+  <data name="DockOpenInExplorer" xml:space="preserve"><value>Open in File Explorer</value></data>
+  <data name="DockFolderEmpty" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="DockFolderMissing" xml:space="preserve"><value>This folder isn't there.</value></data>
+  <data name="DockFolderBack" xml:space="preserve"><value>Back</value></data>
+  <data name="DockFolderMore" xml:space="preserve"><value>…and {0} more</value></data>
+  <data name="DockZoom" xml:space="preserve"><value>Zoom under the pointer</value></data>
+  <data name="DockZoomOff" xml:space="preserve"><value>Off</value></data>
+  <data name="DockLabels" xml:space="preserve"><value>Labels</value></data>
+  <data name="DockShowLabels" xml:space="preserve"><value>Names under the icons</value></data>
+  <data name="DockBackground" xml:space="preserve"><value>Background</value></data>
+  <data name="DockColorAuto" xml:space="preserve"><value>Automatic (light or dark)</value></data>
+  <data name="DockColorBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="DockColorGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="DockColorWhite" xml:space="preserve"><value>White</value></data>
+  <data name="DockColorBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="DockColorGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="DockColorPurple" xml:space="preserve"><value>Purple</value></data>
+  <data name="DockColorRose" xml:space="preserve"><value>Rose</value></data>
+  <data name="DockColorSand" xml:space="preserve"><value>Sand</value></data>
+  <data name="DockColorLime" xml:space="preserve"><value>Lime</value></data>
+  <data name="DockColorSky" xml:space="preserve"><value>Sky</value></data>
+  <data name="DockColorLilac" xml:space="preserve"><value>Lilac</value></data>
+  <data name="DockColorPeach" xml:space="preserve"><value>Peach</value></data>
+  <data name="DockLabelsBesideRow" xml:space="preserve"><value></value></data>
+  <data name="DockAddDeskbar" xml:space="preserve"><value>Make a Deskbar</value></data>
+  <data name="DockAddDeskbarTip" xml:space="preserve"><value>A dock laid out as BeOS's Deskbar: at the top right, Start on top, the clock, then the open apps, a row each</value></data>
+  <data name="DockDeskbarName" xml:space="preserve"><value>Deskbar</value></data>
+  <data name="DockLabelsBeside" xml:space="preserve"><value>Names beside the icons, a row each (docks at the left or right)</value></data>
+  <data name="DockColorPick" xml:space="preserve"><value>Pick from the screen…</value></data>
+  <data name="DockColorEnter" xml:space="preserve"><value>Enter a color…</value></data>
+  <data name="DockColorEnterPrompt" xml:space="preserve"><value>A color, written like #F4B6B6:</value></data>
+  <data name="DockMenuColor" xml:space="preserve"><value>Color</value></data>
+  <data name="DockBorder" xml:space="preserve"><value>Outline</value></data>
+  <data name="DockBorderAuto" xml:space="preserve"><value>Automatic (light or dark)</value></data>
+  <data name="DockBorderNone" xml:space="preserve"><value>None</value></data>
+  <data name="DockText" xml:space="preserve"><value>Text</value></data>
+  <data name="DockTextAuto" xml:space="preserve"><value>Automatic (readable on its color)</value></data>
+  <data name="DockTabColors" xml:space="preserve"><value>Tab colors</value></data>
+  <data name="DockTabColorSame" xml:space="preserve"><value>Same as the dock</value></data>
+  <data name="DockRunning" xml:space="preserve"><value>Open windows</value></data>
+  <data name="DockRunningNone" xml:space="preserve"><value>Not shown</value></data>
+  <data name="DockRunningAll" xml:space="preserve"><value>All of them</value></data>
+  <data name="DockRunningThisDesktop" xml:space="preserve"><value>This virtual desktop's</value></data>
+  <data name="DockRunningThisScreen" xml:space="preserve"><value>This screen's</value></data>
+  <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>This screen's, on this virtual desktop</value></data>
+  <data name="DockRunningHint" xml:space="preserve"><value>Shown after the dock's items and grouped by app, as on the taskbar.</value></data>
+  <data name="DockCloseWindow" xml:space="preserve"><value>Close window</value></data>
+  <data name="DockCloseAll" xml:space="preserve"><value>Close all windows</value></data>
+  <data name="DockAppReports" xml:space="preserve"><value>Show programs' progress and badges on docks' open windows</value></data>
+  <data name="DockAppReportsHint" xml:space="preserve"><value>HDE receives what programs tell the taskbar and passes it on to it. Programs started after turning this on show them; if HDE is stopped abruptly, those programs show them on the taskbar again once restarted.</value></data>
+  <data name="DockRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="DockPinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="DockTasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="DockBalloonClose" xml:space="preserve"><value>Close</value></data>
+  <data name="DockCombine" xml:space="preserve"><value>One button per app (otherwise one per window)</value></data>
+  <data name="DockTaskbar" xml:space="preserve"><value>Windows taskbar</value></data>
+  <data name="DockHideTaskbar" xml:space="preserve"><value>Hide it on this dock's screen while the dock shows</value></data>
+  <data name="DockHideTaskbarHint" xml:space="preserve"><value>Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HDE stops, even if it stops abruptly.</value></data>
+  <data name="DockRestoreAll" xml:space="preserve"><value>Restore all windows</value></data>
+  <data name="DockMinimizeAll" xml:space="preserve"><value>Minimize all windows</value></data>
+  <data name="DockPin" xml:space="preserve"><value>Pin to the dock</value></data>
+  <data name="DockNewWindow" xml:space="preserve"><value>New window</value></data>
+  <data name="DockWindowBring" xml:space="preserve"><value>Bring forward</value></data>
+  <data name="DockWindowRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="DockWindowMove" xml:space="preserve"><value>Move</value></data>
+  <data name="DockWindowMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="DockWindowMaximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="DockOpacity" xml:space="preserve"><value>Background opacity</value></data>
+  <data name="DockCorners" xml:space="preserve"><value>Corners</value></data>
+  <data name="DockCornersSquare" xml:space="preserve"><value>Square</value></data>
+  <data name="DockCornersSoft" xml:space="preserve"><value>Slightly rounded</value></data>
+  <data name="DockCornersRound" xml:space="preserve"><value>Rounded</value></data>
+  <data name="DockCornersPill" xml:space="preserve"><value>Fully rounded</value></data>
+  <data name="DockPages" xml:space="preserve"><value>Desktop pages</value></data>
+  <data name="DockVirtualDesktops" xml:space="preserve"><value>Virtual desktops</value></data>
+  <data name="DockShowsOnHint" xml:space="preserve"><value>Tick none to show the dock on all of them.</value></data>
+  <data name="DockStart" xml:space="preserve"><value>Start</value></data>
+  <data name="DockAddStart" xml:space="preserve"><value>Add a start button</value></data>
+  <data name="DockAddTaskbarButton" xml:space="preserve"><value>Add a taskbar button</value></data>
+  <data name="DockAddWidget" xml:space="preserve"><value>Add a widget</value></data>
+  <data name="DockDesktopWidgets" xml:space="preserve"><value>Widgets on the desktop</value></data>
+  <data name="DockDesktopWidgetsHint" xml:space="preserve"><value>Widgets on their own, below windows. Drag one to move it; click it for more; right-click it for its options, its size and more widgets next to it. Widgets also go on docks: right-click a dock → Add a widget.</value></data>
+  <data name="DockWidgetSize" xml:space="preserve"><value>Size</value></data>
+  <data name="DockWidgetSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="DockWidgetMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="DockWidgetLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="DockWidgetRemove" xml:space="preserve"><value>Remove from the desktop</value></data>
+  <data name="DockSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="DockNotificationArea" xml:space="preserve"><value>Notification area</value></data>
+  <data name="DockTrayMore" xml:space="preserve"><value>More icons</value></data>
+  <data name="DockTrayDropHere" xml:space="preserve"><value>Drag icons here to take them off the dock, or from here onto the dock to always show them.</value></data>
+  <data name="DockTrayNone" xml:space="preserve"><value>Programs' icons show on a dock with a notification area: right-click a dock → Add a taskbar button → Notification area.</value></data>
+  <data name="DockTrayHint" xml:space="preserve"><value>Which programs' icons always show on docks; the others wait behind the arrow next to them, as on Windows' taskbar. New icons start behind the arrow. On a dock, drag an icon out from behind the arrow to always show it, drag it back to hide it, or drag it along to reorder; Shift+right-click an icon for the same.</value></data>
+  <data name="DockTrayUnavailable" xml:space="preserve"><value>No notification area</value></data>
+  <data name="DockTrayShown" xml:space="preserve"><value>Show on the dock</value></data>
+  <data name="DockTrayOverflow" xml:space="preserve"><value>Keep in the overflow</value></data>
+  <data name="DockTrayHidden" xml:space="preserve"><value>Hide on docks</value></data>
+  <data name="DockTrayEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="DockTrayLater" xml:space="preserve"><value>Move later</value></data>
+  <data name="DockTaskView" xml:space="preserve"><value>Task view</value></data>
+  <data name="DockWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="DockShowDesktop" xml:space="preserve"><value>Show desktop</value></data>
+  <data name="DockEmptyHint" xml:space="preserve"><value>Add a program or file, or drop them here</value></data>
+  <data name="DockWindowGroup" xml:space="preserve"><value>Window group</value></data>
+  <data name="WelcomeDockAutoHide" xml:space="preserve"><value>Hide it by itself</value></data>
+  <data name="WelcomeDockAutoHideHint" xml:space="preserve"><value>It stays hidden at its edge and shows when the pointer reaches it. Off: it always shows, and maximized windows stop at it.</value></data>
+</root>

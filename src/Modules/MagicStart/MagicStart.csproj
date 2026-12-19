@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>MagicStart</AssemblyName>
+    <RootNamespace>MagicStart</RootNamespace>
+    <Version>0.36.2</Version>
+    <Product>MagicStart</Product>
+    <Description>HUMA Desktop Environment's Magic start module: a menu of the installed apps, search, power and account.</Description>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MagicStart.Tests" />
+  </ItemGroup>
+
+  <!-- HUMA's core: shared by every module. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Huma.Core\Huma.Core.csproj" />
+    <Using Include="Huma.Core" />
+    <Using Include="Huma.Core.Native" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Data.OleDb" Version="11.0.1" />
+  </ItemGroup>
+
+</Project>

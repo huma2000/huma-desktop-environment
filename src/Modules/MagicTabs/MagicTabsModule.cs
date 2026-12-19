@@ -90,7 +90,7 @@ public sealed class MagicTabsModule : IHumaModule
         var (tabsBlock, tabs) = WelcomeKit.Choice(Loc.Get("TabsTabsLabel"),
             [(Loc.Get("TabsTabsAbove"), TabsPlace.Above), (Loc.Get("TabsTabsTitleBar"), TabsPlace.TitleBar)], settings.Tabs, Loc.Get("TabsTabsHint"));
         return new WelcomePart(
-            [WelcomeKit.Step(Loc.Get("TabsPageTitle"), () => WelcomeKit.Page(Loc.Get("TabsHint"), dragBlock, holdBlock, tabsBlock, WelcomeKit.Hint(Loc.Get("TabsLimitsHint"))))],
+            [WelcomeKit.Step(Loc.Get("TabsPageTitle"), () => WelcomeKit.Page(Loc.Get("MagicTabsHint"), dragBlock, holdBlock, tabsBlock, WelcomeKit.Hint(Loc.Get("TabsLimitsHint"))))],
             () =>
             {
                 settings.GroupByDragging = drag.IsChecked == true;

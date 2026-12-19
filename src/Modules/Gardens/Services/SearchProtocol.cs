@@ -24,7 +24,7 @@ public sealed class SearchRequest
     /// <summary>The garden and tab it was found in (reveal).</summary>
     public string? Garden { get; set; }
     public int Tab { get; set; }
-    /// <summary>The results shown, for the quick look's arrow keys (quicklook).</summary>
+    /// <summary>The results shown, for the magic look's arrow keys (quicklook).</summary>
     public List<string>? Paths { get; set; }
 }
 
@@ -61,7 +61,7 @@ public static class SearchProtocol
     public static string PipeName =>
         "Gardens.Search." + (WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName);
 
-    /// <summary>Longest line read (a quick look's list of paths is the biggest thing sent).</summary>
+    /// <summary>Longest line read (a magic look's list of paths is the biggest thing sent).</summary>
     public const int MaxLine = 4 * 1024 * 1024;
 
     public static async Task WriteAsync<T>(Stream stream, T message, CancellationToken cancel)

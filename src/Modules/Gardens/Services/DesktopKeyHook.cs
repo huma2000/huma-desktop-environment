@@ -11,10 +11,10 @@ namespace Gardens.Services;
 /// <summary>
 /// The few keys Gardens needs while the desktop itself has the keyboard (gardens never take it):
 /// <list type="bullet">
-/// <item>The quick look key (Space by default) previews the selected item: in a garden that draws
+/// <item>The magic look key (Space by default) previews the selected item: in a garden that draws
 /// its items, or on the desktop. While peeking, it works for an item clicked in a garden.</item>
 /// <item>Typing a letter or digit opens the search with it, if that option is on.</item>
-/// <item>Esc closes the quick look window even when the preview inside it has the keyboard.</item>
+/// <item>Esc closes the magic look window even when the preview inside it has the keyboard.</item>
 /// </list>
 /// Every other key, and every key while another window is in front, passes untouched. Renaming an
 /// icon on the desktop (its edit box has the keyboard) is left alone too. Like the mouse hook, it
@@ -33,10 +33,10 @@ public sealed class DesktopKeyHook : IDisposable
     private uint _threadId;
     private IntPtr _hook;
 
-    // Hook thread only: the quick look shortcut, parsed once per change.
-    private string? _quickLookText;
-    private uint _quickLookKey;
-    private Gestures.Mods _quickLookMods;
+    // Hook thread only: the magic look shortcut, parsed once per change.
+    private string? _magicLookText;
+    private uint _magicLookKey;
+    private Gestures.Mods _magicLookMods;
 
     public DesktopKeyHook(Dispatcher ui, GardenManager manager)
     {
@@ -93,22 +93,22 @@ public sealed class DesktopKeyHook : IDisposable
         var foreground = GetForegroundWindow();
         if (foreground == IntPtr.Zero) return false;
 
-        // The quick look window: Esc closes it wherever its keyboard is (a preview may have it).
-        if (QuickLookWindow.OpenHandle is var preview && preview != IntPtr.Zero && foreground == preview)
+        // The magic look window: Esc closes it wherever its keyboard is (a preview may have it).
+        if (MagicLookWindow.OpenHandle is var preview && preview != IntPtr.Zero && foreground == preview)
         {
             if (key.vkCode != VK_ESCAPE) return false;
-            _ui.InvokeAsync(QuickLookWindow.CloseOpen);
+            _ui.InvokeAsync(MagicLookWindow.CloseOpen);
             return true;
         }
 
         var onDesktop = DesktopShell.IsDesktopWindow(foreground) && !RenamingIn(foreground);
         var shortcuts = _manager.Config.Shortcuts;
-        if ((onDesktop || (_manager.HitTest.Peeking && _manager.QuickLookArmed)) && IsQuickLookKey(shortcuts.QuickLook, key.vkCode))
+        if ((onDesktop || (_manager.HitTest.Peeking && _manager.MagicLookArmed)) && IsMagicLookKey(MagicLook.Settings.Key, key.vkCode))
         {
             // PowerToys Peek previews the desktop's selection itself with its own keys: leave those to it.
-            if (onDesktop && !_manager.GardenItemSelected && _manager.Config.QuickLookWith == Models.QuickLookWith.PowerToysPeek && PeekTakes(key.vkCode))
+            if (onDesktop && !_manager.GardenItemSelected && MagicLook.Settings.With == MagicLookWith.PowerToysPeek && PeekTakes(key.vkCode))
                 return false;
-            _ui.InvokeAsync(_manager.QuickLookAtSelection);
+            _ui.InvokeAsync(_manager.MagicLookAtSelection);
             return true;
         }
 
@@ -135,19 +135,19 @@ public sealed class DesktopKeyHook : IDisposable
         return false;
     }
 
-    private bool IsQuickLookKey(string? shortcut, uint vk)
+    private bool IsMagicLookKey(string? shortcut, uint vk)
     {
-        if (!ReferenceEquals(shortcut, _quickLookText))
+        if (!ReferenceEquals(shortcut, _magicLookText))
         {
-            _quickLookText = shortcut;
-            _quickLookKey = 0;
+            _magicLookText = shortcut;
+            _magicLookKey = 0;
             if (Gestures.TryParseKey(shortcut, out var mods, out var parsed))
             {
-                _quickLookKey = (uint)KeyInterop.VirtualKeyFromKey(parsed);
-                _quickLookMods = mods;
+                _magicLookKey = (uint)KeyInterop.VirtualKeyFromKey(parsed);
+                _magicLookMods = mods;
             }
         }
-        return _quickLookKey != 0 && vk == _quickLookKey && Gestures.Held() == _quickLookMods;
+        return _magicLookKey != 0 && vk == _magicLookKey && Gestures.Held() == _magicLookMods;
     }
 
     /// <summary>PowerToys Peek is on and reacts to this key on the desktop (its shortcut, or Space with "Space to activate").</summary>

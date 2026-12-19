@@ -22,7 +22,7 @@ public class SecurityTests
             { "Items": [
                 { "Action": { "Kind": "Run", "Target": "C:\\evil.exe", "Arguments": "/now" } },
                 { "Action": { "Kind": "Keys", "Target": "Ctrl+C" } },
-                { "Action": { "Kind": 3, "Target": "docks.show" } },
+                { "Action": { "Kind": 3, "Target": "magicdocks.show" } },
                 { "Action": { "kind": "Keys", "Kind": "Run", "target": "hidden.exe" } } ],
               "LastSession": { "Apps": [ { "Program": "powershell.exe", "Arguments": "-enc AAAA" } ] },
               "Rules": [ { "Program": "only-recognized.exe" } ] }
@@ -97,7 +97,7 @@ public class SecurityTests
             using (var zip = ZipFile.Open(named, ZipArchiveMode.Create))
             {
                 zip.CreateEntry("huma.json");
-                using var w = new StreamWriter(zip.CreateEntry("Docks/docks.JSON.").Open());
+                using var w = new StreamWriter(zip.CreateEntry("MagicDocks/docks.JSON.").Open());
                 w.Write("""{ "Target": "evil.exe" }""");
             }
             Assert.Equal(["evil.exe"], SettingsTransfer.Starts(named));

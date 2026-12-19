@@ -19,7 +19,7 @@ internal static class SettingsTransfer
     private const long MaxBytes = 1L << 30; // 1 GB unpacked: settings, backups and snapshots are far smaller
 
     /// <summary>What a settings file is recognized by: at least one of these.</summary>
-    private static readonly string[] Known = { "huma.json", "theme.json", "Gardens/config.json", "Docks/docks.json" };
+    private static readonly string[] Known = { "huma.json", "theme.json", "Gardens/config.json", "MagicDocks/docks.json" };
 
     /// <summary>Where the settings live (the tests point it elsewhere).</summary>
     internal static string Folder { get; set; } = HumaPaths.DataFolder;
@@ -43,7 +43,7 @@ internal static class SettingsTransfer
                || name.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
                || name.Equals(PendingName, StringComparison.OrdinalIgnoreCase)
-               || relative.Replace('\\', '/').Equals("Docks/taskbar-hidden", StringComparison.OrdinalIgnoreCase);
+               || relative.Replace('\\', '/').Equals("MagicDocks/taskbar-hidden", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Writes every setting to <paramref name="file"/> (built aside, then put in place).</summary>

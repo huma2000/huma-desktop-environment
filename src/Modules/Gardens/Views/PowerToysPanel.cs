@@ -7,8 +7,8 @@ using Gardens.Services;
 namespace Gardens.Views;
 
 /// <summary>
-/// "Search and quick look": Gardens' own, or PowerToys' Command Palette and Peek when PowerToys is
-/// installed, with buttons to install PowerToys and the Gardens extension for the Command Palette.
+/// The search: Gardens' own, or PowerToys' Command Palette when PowerToys is installed, with buttons
+/// to install PowerToys and HDE's extension for the Command Palette.
 /// Shown in the settings (General) and in the setup wizard. Choices apply at once; what PowerToys
 /// has is checked again whenever something here changes, and when the panel is shown.
 /// </summary>
@@ -22,9 +22,6 @@ public sealed class PowerToysPanel : StackPanel
     private readonly TextBlock _paletteNote = Hint("");
     private readonly Button _installExtension = new() { Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _removeExtension = new();
-    private readonly RadioButton _lookGardens = new() { GroupName = "QuickLookWith", Margin = new Thickness(0, 3, 0, 3) };
-    private readonly RadioButton _lookPeek = new() { GroupName = "QuickLookWith", Margin = new Thickness(0, 3, 0, 3) };
-    private readonly TextBlock _peekNote = Hint("");
     private readonly TextBlock _clashes = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
     private readonly Button _changeShortcuts = new() { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
     private bool _busy, _updating;
@@ -61,16 +58,6 @@ public sealed class PowerToysPanel : StackPanel
         extensionButtons.Children.Add(_installExtension);
         extensionButtons.Children.Add(_removeExtension);
         Children.Add(extensionButtons);
-
-        Children.Add(Label("PtQuickLookLabel"));
-        _lookGardens.Content = Loc.Get("PtQuickLookGardens");
-        _lookPeek.Content = Loc.Get("PtQuickLookPeek");
-        _lookGardens.Checked += (_, _) => Choose(QuickLookWith.Gardens);
-        _lookPeek.Checked += (_, _) => Choose(QuickLookWith.PowerToysPeek);
-        Children.Add(_lookGardens);
-        Children.Add(_lookPeek);
-        _peekNote.Margin = new Thickness(20, 0, 0, 4);
-        Children.Add(_peekNote);
 
         _clashes.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHint");
         _clashes.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Error");
@@ -125,20 +112,10 @@ public sealed class PowerToysPanel : StackPanel
             _removeExtension.Visibility = extension ? Visibility.Visible : Visibility.Collapsed;
             _removeExtension.IsEnabled = !_busy;
 
-            // ---- quick look
-            var peek = PowerToys.PeekAvailable;
-            _lookPeek.IsEnabled = peek;
-            _lookGardens.IsChecked = Config.QuickLookWith == QuickLookWith.Gardens || !peek;
-            _lookPeek.IsChecked = Config.QuickLookWith == QuickLookWith.PowerToysPeek && peek;
-            var peekKeys = peek ? PowerToys.PeekShortcuts() : null;
-            _peekNote.Text = !peek ? Loc.Get("PtPeekMissing")
-                : Loc.Format("PtPeekHint", peekKeys!.SpaceToActivate ? Loc.Format("PtPeekKeysWithSpace", peekKeys.Shortcut) : peekKeys.Shortcut);
-
             // ---- shortcuts both want
             var clashes = new List<string>();
             if (palette && PowerToys.CommandPaletteShortcut() is { } paletteKey && Gestures.SameShortcut(paletteKey, Config.Shortcuts.Peek))
                 clashes.Add(Loc.Format("PtClashPalette", paletteKey));
-            // (Peek's own shortcut is no clash: Peek only reacts to it while File Explorer or the desktop is in front.)
             _clashes.Text = string.Join("\n", clashes);
             _clashes.Visibility = _changeShortcuts.Visibility = clashes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -152,13 +129,6 @@ public sealed class PowerToysPanel : StackPanel
     {
         if (_updating || Config.SearchWith == with) return;
         Config.SearchWith = with;
-        _manager.RequestSave();
-    }
-
-    private void Choose(QuickLookWith with)
-    {
-        if (_updating || Config.QuickLookWith == with) return;
-        Config.QuickLookWith = with;
         _manager.RequestSave();
     }
 

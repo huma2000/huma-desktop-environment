@@ -139,8 +139,10 @@ public static class AppSets
     /// <summary>
     /// Opens a set: to its desktop first (unless <paramref name="goHome"/> is false: the last
     /// session, reopened where the user is), then each app opened (or found open) and put in place.
+    /// An app that may open by itself (<paramref name="opensItself"/> says for how long to wait for
+    /// it) is started only if its window hasn't shown by then; the rest don't wait for it.
     /// </summary>
-    public static async Task Open(AppSet set, bool goHome = true)
+    public static async Task Open(AppSet set, bool goHome = true, Func<AppSetItem, TimeSpan>? opensItself = null)
     {
         if (set.Apps.Count == 0 || !Opening.Add(set.Id)) return;
         try
@@ -155,6 +157,7 @@ public static class AppSets
             List<OpenWindow> before = set.UseOpenWindows ? OpenWindows.All() : [];
             var claimed = new HashSet<IntPtr>();
             var waiting = new List<AppSetItem>();
+            var held = new List<(AppSetItem Item, DateTime Until)>(); // not started yet: they may open by themselves
             foreach (var item in set.Apps)
             {
                 if (set.UseOpenWindows && Pick(before, claimed, item) is { } open)
@@ -162,22 +165,29 @@ public static class AppSets
                     claimed.Add(open);
                     await Put(open, item, desktops);
                 }
+                else if (opensItself?.Invoke(item) is { } wait && wait > TimeSpan.Zero) held.Add((item, DateTime.UtcNow + wait));
                 else if (Launch(item)) waiting.Add(item);
             }
             var existing = set.UseOpenWindows ? before.Select(w => w.Handle).ToHashSet() : OpenWindows.Handles().ToHashSet();
             var until = DateTime.UtcNow + WaitForWindows;
-            while (waiting.Count > 0 && DateTime.UtcNow < until)
+            while (waiting.Count + held.Count > 0 && DateTime.UtcNow < until)
             {
                 await Task.Delay(300);
                 // Only the new windows are asked which app they are.
                 var now = OpenWindows.Handles().Where(h => !existing.Contains(h) && !claimed.Contains(h)).Select(OpenWindows.Of).OfType<OpenWindow>().ToList();
-                foreach (var item in waiting.ToList())
+                foreach (var item in waiting.Concat(held.Select(h => h.Item)).ToList())
                 {
                     if (Pick(now, claimed, item) is not { } fresh) continue;
                     claimed.Add(fresh);
                     waiting.Remove(item);
+                    held.RemoveAll(h => h.Item == item);
                     await Task.Delay(200); // let it finish showing, or it may put itself back
                     await Put(fresh, item, desktops);
+                }
+                foreach (var late in held.Where(h => h.Until <= DateTime.UtcNow).ToList())
+                {
+                    held.Remove(late);
+                    if (Launch(late.Item)) waiting.Add(late.Item);
                 }
             }
             // The last one (on top when saved) in front.

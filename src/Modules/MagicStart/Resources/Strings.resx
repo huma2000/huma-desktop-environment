@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="StartStyleLabel" xml:space="preserve"><value>Opens as</value></data>
+  <data name="StartStyleAutomatic" xml:space="preserve"><value>As the theme has it (a cascading menu with BeOS and Haiku controls)</value></data>
+  <data name="StartStyleFull" xml:space="preserve"><value>The full menu</value></data>
+  <data name="StartStyleCascading" xml:space="preserve"><value>A cascading menu, as the Deskbar's</value></data>
+  <data name="StartLeafSearch" xml:space="preserve"><value>Search…</value></data>
+  <data name="StartLeafApps" xml:space="preserve"><value>Applications</value></data>
+  <data name="StartPageTitle" xml:space="preserve"><value>Magic start</value></data>
+  <data name="StartWelcome" xml:space="preserve"><value>Magic start, HDE's own Start menu: your installed apps, search (apps, settings, files and quick answers), your account and power, opened from the Windows key or a dock's Start button.</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Open Magic start</value></data>
+  <data name="StartSearchCommand" xml:space="preserve"><value>Search in Magic start</value></data>
+  <data name="StartQuickLinksCommand" xml:space="preserve"><value>Open HDE's Win+X menu</value></data>
+  <data name="StartQlApps" xml:space="preserve"><value>Installed a_pps</value></data>
+  <data name="StartQlPower" xml:space="preserve"><value>P_ower Options</value></data>
+  <data name="StartQlEvents" xml:space="preserve"><value>E_vent Viewer</value></data>
+  <data name="StartQlSystem" xml:space="preserve"><value>S_ystem</value></data>
+  <data name="StartQlDevices" xml:space="preserve"><value>Device _Manager</value></data>
+  <data name="StartQlNetwork" xml:space="preserve"><value>Net_work Connections</value></data>
+  <data name="StartQlDisks" xml:space="preserve"><value>Dis_k Management</value></data>
+  <data name="StartQlComputer" xml:space="preserve"><value>Computer Mana_gement</value></data>
+  <data name="StartQlTerminal" xml:space="preserve"><value>Term_inal</value></data>
+  <data name="StartQlTerminalAdmin" xml:space="preserve"><value>Terminal (_Admin)</value></data>
+  <data name="StartQlTasks" xml:space="preserve"><value>_Task Manager</value></data>
+  <data name="StartQlSettings" xml:space="preserve"><value>Setti_ngs</value></data>
+  <data name="StartQlFiles" xml:space="preserve"><value>File _Explorer</value></data>
+  <data name="StartQlSearch" xml:space="preserve"><value>_Search</value></data>
+  <data name="StartQlRun" xml:space="preserve"><value>_Run</value></data>
+  <data name="StartQlShutDownMenu" xml:space="preserve"><value>Sh_ut down or sign out</value></data>
+  <data name="StartQlDesktop" xml:space="preserve"><value>_Desktop</value></data>
+  <data name="StartQlSignOut" xml:space="preserve"><value>S_ign out</value></data>
+  <data name="StartQlSleep" xml:space="preserve"><value>_Sleep</value></data>
+  <data name="StartQlHibernate" xml:space="preserve"><value>_Hibernate</value></data>
+  <data name="StartQlShutDown" xml:space="preserve"><value>Sh_ut down</value></data>
+  <data name="StartQlRestart" xml:space="preserve"><value>_Restart</value></data>
+  <data name="StartSearchHint" xml:space="preserve"><value>Search apps, settings and files</value></data>
+  <data name="StartView" xml:space="preserve"><value>View</value></data>
+  <data name="StartViewTip" xml:space="preserve"><value>How the apps are shown and ordered</value></data>
+  <data name="StartViewList" xml:space="preserve"><value>List</value></data>
+  <data name="StartViewGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="StartOrderName" xml:space="preserve"><value>Alphabetical</value></data>
+  <data name="StartOrderUser" xml:space="preserve"><value>My own order</value></data>
+  <data name="StartBack" xml:space="preserve"><value>Back to all apps</value></data>
+  <data name="StartLetters" xml:space="preserve"><value>Jump to a letter</value></data>
+  <data name="StartLettersBack" xml:space="preserve"><value>Back</value></data>
+  <data name="StartAll" xml:space="preserve"><value>All</value></data>
+  <data name="StartLoading" xml:space="preserve"><value>Looking for the apps…</value></data>
+  <data name="StartApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="StartActions" xml:space="preserve"><value>In HDE</value></data>
+  <data name="StartSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="StartFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="StartAnswer" xml:space="preserve"><value>Answer</value></data>
+  <data name="StartPalette" xml:space="preserve"><value>Command Palette</value></data>
+  <data name="StartPaletteExtensions" xml:space="preserve"><value>Search the Command Palette's extensions too</value></data>
+  <data name="StartPaletteExtensionsHint" xml:space="preserve"><value>Their commands (PowerToys' and any other installed) show in the results. What you type is passed to them, as in the palette itself; those turned off in the palette's settings are left out.</value></data>
+  <data name="StartNothingFound" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
+  <data name="StartNew" xml:space="preserve"><value>New</value></data>
+  <data name="StartFolderApps" xml:space="preserve"><value>{0} apps</value></data>
+  <data name="StartFolderOneApp" xml:space="preserve"><value>1 app</value></data>
+  <data name="StartOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="StartRunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="StartFileLocation" xml:space="preserve"><value>Open file location</value></data>
+  <data name="StartMoveToTop" xml:space="preserve"><value>Move to the top</value></data>
+  <data name="StartUninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="StartAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="StartAccountSettings" xml:space="preserve"><value>Change account settings</value></data>
+  <data name="StartLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="StartSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="StartSwitchUser" xml:space="preserve"><value>Switch user</value></data>
+  <data name="StartPower" xml:space="preserve"><value>Power</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="StartShutDown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="StartWindowsSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="StartFileManager" xml:space="preserve"><value>File manager</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>HDE settings</value></data>
+  <data name="StartHeading" xml:space="preserve"><value>Magic start</value></data>
+  <data name="StartHint" xml:space="preserve"><value>HDE's own Start menu: the installed apps and nothing else (no pinned or recent apps, no recommendations), a search, and the account and power buttons. It opens from the Windows key and from docks' start buttons, next to the button.</value></data>
+  <data name="StartOpenNow" xml:space="preserve"><value>Open Magic start</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>The Windows key opens Magic start</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Off: it opens Windows' Start, as before. Shortcuts with the Windows key (Win+E, Win+D…) reach Windows, Win+X too unless the next setting is on.</value></data>
+  <data name="StartWinXMenu" xml:space="preserve"><value>Win+X opens HDE's Win+X menu</value></data>
+  <data name="StartWinXMenuHint" xml:space="preserve"><value>The same entries as Windows' (installed apps, Device Manager, Terminal, Task Manager, shutting down…), drawn as HDE's menus are; a right-click on a dock's start button opens it too (Shift+right-click: the button's own menu). Off: Windows' own.</value></data>
+  <data name="StartHotkeyLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="StartShortcutTitle" xml:space="preserve"><value>Open or close Magic start</value></data>
+  <data name="StartHotkeyNone" xml:space="preserve"><value>None</value></data>
+  <data name="StartHotkeyHint" xml:space="preserve"><value>Click the box and press the keys (with Ctrl, Alt or Win) that open Magic start from anywhere; Backspace leaves none.</value></data>
+  <data name="StartHotkeyTaken" xml:space="preserve"><value>Another program already uses this shortcut: choose another.</value></data>
+  <data name="StartViewLabel" xml:space="preserve"><value>Show the apps as</value></data>
+  <data name="StartOrderLabel" xml:space="preserve"><value>Order</value></data>
+  <data name="StartOrderHint" xml:space="preserve"><value>In your own order, drag apps and folders in Magic start to arrange them; newly installed apps are added at the end.</value></data>
+  <data name="StartSizeLabel" xml:space="preserve"><value>Size</value></data>
+  <data name="StartKeepReady" xml:space="preserve"><value>Keep Magic start ready while closed</value></data>
+  <data name="StartKeepReadyHint" xml:space="preserve"><value>It opens a little faster, but takes some memory all the time. Off: it's made when opened and let go when closed.</value></data>
+  <data name="StartPlaceLabel" xml:space="preserve"><value>Opens</value></data>
+  <data name="StartPlaceCenter" xml:space="preserve"><value>Centered on its button</value></data>
+  <data name="StartPlaceLeft" xml:space="preserve"><value>To the left of its button</value></data>
+  <data name="StartPlaceHint" xml:space="preserve"><value>Its button is the Start button of a dock, also when the Windows key opens it. On a dock at a side, left is up and right is down. With no Start button, it opens at the bottom of the screen: in the middle, at the left or at the right. The cascading menu always opens at its button.</value></data>
+  <data name="StartPlaceRight" xml:space="preserve"><value>To the right of its button</value></data>
+</root>

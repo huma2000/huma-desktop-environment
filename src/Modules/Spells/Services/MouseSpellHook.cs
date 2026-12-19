@@ -24,7 +24,7 @@ internal sealed class MouseSpellHook : IDisposable
     /// <summary>What the hook tells the module (on the UI thread).</summary>
     public interface IListener
     {
-        /// <summary>A sign is being drawn, from <paramref name="start"/>.</summary>
+        /// <summary>A sign is being drawn, from <paramref name="magicstart"/>.</summary>
         void Began(POINT start);
 
         /// <summary>The pointer moved on, the strokes so far (null: too many to be a sign).</summary>

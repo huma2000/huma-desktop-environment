@@ -140,7 +140,7 @@
                     <Button x:Name="FixArrangeButton" Click="OnFixArrange" HorizontalAlignment="Left" Margin="0,0,0,8" />
                     <TextBlock x:Name="ActionResult" Style="{StaticResource Hint}" />
 
-                    <!-- Search and quick look: Gardens' own or PowerToys' (Views/PowerToysPanel.cs) -->
+                    <!-- Search: Gardens' own or PowerToys' (Views/PowerToysPanel.cs) -->
                     <ContentControl x:Name="PowerToysHost" />
 
                     <TextBlock x:Name="H_Snapshots" Style="{StaticResource Heading}" />

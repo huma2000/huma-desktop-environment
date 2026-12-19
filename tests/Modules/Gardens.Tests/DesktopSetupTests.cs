@@ -43,7 +43,7 @@ public class DesktopSetupTests
         foreach (var name in samples)
         {
             var kind = DesktopSetup.Classify(File(name), Now)!;
-            var rules = DesktopSetup.Categories.Select(c => c.RuleFor(Guid.NewGuid())).ToList();
+            var rules = DesktopSetup.Categories.Where(c => !c.Windows).Select(c => c.RuleFor(Guid.NewGuid())).ToList();
             var first = RuleEngine.FirstMatch(rules, File(name), Now, _ => true)!;
             Assert.Equal(kind.Kind, first.Kind);
             Assert.Equal(kind.Extensions, first.Extensions);
@@ -54,7 +54,7 @@ public class DesktopSetupTests
     [Fact]
     public void Every_kind_has_a_rule_with_conditions()
     {
-        foreach (var c in DesktopSetup.Categories)
+        foreach (var c in DesktopSetup.Categories.Where(c => !c.Windows))
             Assert.True(RuleEngine.HasConditions(c.RuleFor(Guid.NewGuid())), c.Key);
     }
 
@@ -69,7 +69,7 @@ public class DesktopSetupTests
     [Fact]
     public void Group_lists_every_kind_and_sorts_items_by_name()
     {
-        var paths = new[] { @"C:\D\b.pdf", @"C:\D\A.pdf", @"C:\D\Work", @"C:\D\gone.txt" };
+        var paths = new[] { "::{645FF040-5081-101B-9F08-00AA002F954E}", @"C:\D\b.pdf", @"C:\D\A.pdf", @"C:\D\Work", @"C:\D\gone.txt" };
         RuleEngine.Facts? Read(string p) => p switch
         {
             @"C:\D\Work" => new RuleEngine.Facts("Work", true, 0, Now),
@@ -83,7 +83,8 @@ public class DesktopSetupTests
         Assert.Equal(new[] { @"C:\D\Work" }, groups.Single(g => g.Category.Key == "Folders").Items);
         Assert.Equal(new[] { @"C:\D\A.pdf", @"C:\D\b.pdf" }, groups.Single(g => g.Category.Key == "Documents").Items);
         Assert.Empty(groups.Single(g => g.Category.Key == "Images").Items);
-        Assert.Equal(3, groups.Sum(g => g.Items.Count));
+        Assert.Single(groups.Single(g => g.Category.Windows).Items); // the Recycle Bin has a garden too
+        Assert.Equal(4, groups.Sum(g => g.Items.Count));
     }
 
     [Fact]
@@ -125,6 +126,24 @@ public class DesktopSetupTests
 
         Assert.Equal(new[] { a, b, dir }, GardenOptions.Sorted(new[] { dir, b, a }, GardenSort.Name));
         Assert.Equal(new[] { dir, a, b }, GardenOptions.Sorted(new[] { b, a, dir }, GardenSort.Type));
+    }
+
+    /// <summary>Whatever the screen and the number of gardens, no two go over each other, nor over one already there.</summary>
+    [Theory]
+    [InlineData(1368, 912, 9, false)]
+    [InlineData(1280, 680, 9, false)]
+    [InlineData(2560, 1400, 9, false)]
+    [InlineData(1920, 1040, 5, true)]
+    [InlineData(1368, 850, 3, true)]
+    public void No_garden_goes_over_another(double width, double height, int count, bool there)
+    {
+        var taken = there ? new[] { new System.Windows.Rect(60, 60, 340, 230), new System.Windows.Rect(700, 300, 340, 230) } : [];
+        var all = DesktopSetup.Layout(count, width, height, taken).Select(s => new System.Windows.Rect(s.X, s.Y, s.Width, s.Height)).ToList();
+        Assert.Equal(count, all.Count);
+        Assert.All(all, r => Assert.True(r.Right <= width && r.Bottom <= height));
+        all.AddRange(taken);
+        for (var i = 0; i < all.Count; i++)
+            for (var j = i + 1; j < all.Count; j++) Assert.False(all[i].IntersectsWith(all[j]), $"{i} and {j}");
     }
 
     [Fact]

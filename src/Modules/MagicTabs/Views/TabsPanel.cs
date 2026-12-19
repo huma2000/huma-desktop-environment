@@ -30,7 +30,7 @@ internal sealed class TabsPanel : ScrollViewer
         var s = manager.Settings;
 
         Heading("TabsHeading");
-        Hint("TabsHint");
+        Hint("MagicTabsHint");
         Check("TabsByDragging", s.GroupByDragging, v => s.GroupByDragging = v);
         _panel.Children.Add(Row("TabsHoldLabel", Choice(new[]
         {

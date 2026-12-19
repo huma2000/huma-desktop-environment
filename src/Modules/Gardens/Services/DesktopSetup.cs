@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows;
 using Gardens.Models;
 
 namespace Gardens.Services;
@@ -12,6 +13,9 @@ public sealed record SetupCategory(string Key, string Color, RuleKind Kind, para
     public SortRule RuleFor(Guid garden) => new() { Garden = garden, Kind = Kind, Extensions = Extensions.ToList() };
 
     public string Title => Loc.Get("Setup" + Key);
+
+    /// <summary>Windows' own icons (This PC, the Recycle Bin…): not files, so there's no rule for them.</summary>
+    public bool Windows => Key == "Windows";
 }
 
 /// <summary>A garden the wizard will create: its kind, title and the desktop items going into it.</summary>
@@ -30,6 +34,7 @@ public static class DesktopSetup
 {
     public static readonly SetupCategory[] Categories =
     {
+        new("Windows", "#2B3A4A", RuleKind.Any),
         new("Folders", "#6B4A12", RuleKind.Folders),
         new("Apps", "#1E3A5F", RuleKind.Files, ".lnk", ".appref-ms", ".exe"),
         new("Links", "#1E5555", RuleKind.Files, ".url", ".website"),
@@ -49,7 +54,7 @@ public static class DesktopSetup
 
     /// <summary>The first kind this item belongs to (null: none, e.g. it can't be read).</summary>
     public static SetupCategory? Classify(RuleEngine.Facts facts, DateTime now) =>
-        Categories.FirstOrDefault(c => RuleEngine.Matches(c.RuleFor(Guid.Empty), facts, now));
+        Categories.FirstOrDefault(c => !c.Windows && RuleEngine.Matches(c.RuleFor(Guid.Empty), facts, now));
 
     /// <summary>
     /// Groups desktop items by kind, in <see cref="Categories"/> order, keeping each kind's items in
@@ -60,6 +65,11 @@ public static class DesktopSetup
         var groups = Categories.ToDictionary(c => c, _ => new List<string>());
         foreach (var path in paths)
         {
+            if (path.StartsWith("::", StringComparison.Ordinal))
+            {
+                groups[Categories[0]].Add(path); // This PC, the Recycle Bin, Network, the user's folder…
+                continue;
+            }
             if (read(path) is not { } facts || Classify(facts, now) is not { } category) continue;
             groups[category].Add(path);
         }
@@ -89,23 +99,39 @@ public static class DesktopSetup
         catch { return false; }
     }
 
-    public const double GardenWidth = 300, GardenHeight = 230, Margin = 24, Gap = 16;
+    public const double GardenWidth = 300, GardenHeight = 230, MinHeight = 120, Margin = 24, Gap = 16;
 
     /// <summary>
     /// Lays <paramref name="count"/> gardens out in rows across a work area of the given size (DIPs),
     /// left to right from the top-left corner. One row: the usual height, and they grow as icons
     /// arrive. Several rows: each row gets an equal share of the height and the gardens scroll, so
-    /// they never grow into the row below.
+    /// they never grow into the row below. With gardens there already (<paramref name="taken"/>,
+    /// in the same DIPs), the new ones go where there's none, smaller if that's what fits.
     /// </summary>
-    public static List<SetupSlot> Layout(int count, double workWidth, double workHeight)
+    public static List<SetupSlot> Layout(int count, double workWidth, double workHeight, IReadOnlyList<Rect>? taken = null)
     {
         var slots = new List<SetupSlot>();
         if (count <= 0) return slots;
         var columns = Math.Max(1, (int)((workWidth - 2 * Margin + Gap) / (GardenWidth + Gap)));
+        if (taken is { Count: > 0 })
+        {
+            foreach (var height in new[] { GardenHeight, 180, MinHeight })
+            {
+                slots.Clear();
+                for (var y = Margin; y + height <= workHeight - Margin && slots.Count < count; y += height + Gap)
+                    for (var column = 0; column < columns && slots.Count < count; column++)
+                    {
+                        var spot = new Rect(Margin + column * (GardenWidth + Gap), y, GardenWidth, height);
+                        if (!taken.Any(t => t.IntersectsWith(spot))) slots.Add(new SetupSlot(spot.X, spot.Y, spot.Width, spot.Height, Scroll: true));
+                    }
+                if (slots.Count == count) return slots;
+            }
+            slots.Clear(); // a full screen: laid out as if it were empty
+        }
         var rows = (count + columns - 1) / columns;
         var rowHeight = rows == 1
             ? GardenHeight
-            : Math.Max(120, Math.Floor((workHeight - 2 * Margin - (rows - 1) * Gap) / rows));
+            : Math.Max(MinHeight, Math.Floor((workHeight - 2 * Margin - (rows - 1) * Gap) / rows));
         for (var i = 0; i < count; i++)
         {
             var row = i / columns;

@@ -19,12 +19,25 @@ public sealed class QuickSettingsModule : IHumaModule
     public void Start(HumaContext context) =>
         HumaActions.Register(ShellPanels.QuickSettingsCommand, () => Loc.Get("QsTitle"), QuickSettingsPanel.Toggle);
 
-    /// <summary>In HDE's welcome: what the panel is and where it opens from, with a button to open it.</summary>
+    /// <summary>In HDE's welcome: what the panel is, with a button to open it, and whether the first dock gets its button.</summary>
     public WelcomePart? Welcome()
     {
         var open = new System.Windows.Controls.Button { Content = Loc.Get("QsWelcomeTry"), HorizontalAlignment = System.Windows.HorizontalAlignment.Left, Padding = new System.Windows.Thickness(12, 4, 12, 4), Margin = new System.Windows.Thickness(0, 4, 0, 0) };
         open.Click += (_, _) => QuickSettingsPanel.Toggle();
-        return new WelcomePart([WelcomeKit.Step(Loc.Get("QsTitle"), () => WelcomeKit.Page(Loc.Get("QsWelcome"), open))], () => { });
+        var (onDock, box) = WelcomeKit.Check(Loc.Get("QsWelcomeDock"), true, Loc.Get("QsWelcomeDockHint"));
+        var page = WelcomeKit.Page(Loc.Get("QsWelcome"), onDock, open);
+        // Only with a dock to put it on: the docks module running, and still ticked in the welcome.
+        static bool HasDocks() => ShellPanels.AddToDock is not null && WelcomeKit.Uses?.Invoke("magicdocks") != false;
+        return new WelcomePart([new WelcomeStep(Loc.Get("QsTitle"), () =>
+        {
+            onDock.Visibility = HasDocks() ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            return page;
+        })], () =>
+        {
+            // Its name is kept with it: a dock shows its buttons before this module has started.
+            if (box.IsChecked == true && HasDocks())
+                ShellPanels.AddToDock!(new HumaAction { Kind = HumaActionKind.Command, Target = ShellPanels.QuickSettingsCommand, Title = Loc.Get("QsTitle") });
+        });
     }
 
     public IEnumerable<SettingsPage> SettingsPages() => [];

@@ -4,7 +4,7 @@ using Gardens.Services;
 
 namespace Gardens.Tests;
 
-/// <summary>v0.18: PowerToys' Command Palette and Peek as the search and the quick look.</summary>
+/// <summary>v0.18: PowerToys' Command Palette and Peek as the search and the magic look.</summary>
 public class PowerToysTests
 {
     // ------------------------------------------------------------ reading PowerToys' settings
@@ -170,13 +170,12 @@ public class PowerToysTests
     // ------------------------------------------------------------ settings
 
     [Fact]
-    public void Gardens_own_search_and_quick_look_are_the_defaults()
+    public void Gardens_own_search_is_the_default()
     {
         var config = JsonSerializer.Deserialize<AppConfig>("""{ "Gardens": [] }""")!;
         config.Normalize();
 
         Assert.Equal(SearchWith.Gardens, config.SearchWith);
-        Assert.Equal(QuickLookWith.Gardens, config.QuickLookWith);
     }
 
     [Fact]
@@ -184,16 +183,14 @@ public class PowerToysTests
     {
         using var temp = new TempFolder();
         var store = new ConfigStore(temp.Path);
-        var config = new AppConfig { SearchWith = SearchWith.CommandPalette, QuickLookWith = QuickLookWith.PowerToysPeek };
+        var config = new AppConfig { SearchWith = SearchWith.CommandPalette };
 
         store.Save(config);
         var text = File.ReadAllText(store.ConfigPath);
         var loaded = store.Load();
 
         Assert.Contains("\"CommandPalette\"", text);
-        Assert.Contains("\"PowerToysPeek\"", text);
         Assert.Equal(SearchWith.CommandPalette, loaded.SearchWith);
-        Assert.Equal(QuickLookWith.PowerToysPeek, loaded.QuickLookWith);
     }
 
     [Fact]
@@ -201,10 +198,10 @@ public class PowerToysTests
     {
         var keys = new[]
         {
-            "PtHeading", "PtStatusInstalled", "PtStatusMissing", "PtInstall", "PtInstalling", "PtInstallStore", "PtInstallFailed",
+            "PtHeading", "PtStatusMissing", // installing PowerToys: HDE's own strings (Huma.Tests)
             "PtSearchLabel", "PtSearchGardens", "PtSearchPalette", "PtPaletteMissing", "PtExtensionMissing", "PtExtensionInstalled",
             "PtExtensionNotShipped", "PtExtensionNeedsDevMode", "PtInstallExtension", "PtRemoveExtension", "PtWorking", "PtExtensionFailed",
-            "PtRemoveFailed", "PtQuickLookLabel", "PtQuickLookGardens", "PtQuickLookPeek", "PtPeekMissing", "PtPeekHint", "PtPeekKeysWithSpace",
+            "PtRemoveFailed", "WelcomeArrange", "WelcomeArrangeHint",
             "PtClashPalette", "PtChangeShortcuts", "CmdPalMissing", "CmdPalTitle", "CmdPalSubtitle", "CmdPalOpen", "CmdPalReveal",
             "CmdPalOpenLocation", "CmdPalCopyPath", "CmdPalFallback", "CmdPalNoResults", "CmdPalNotRunning", "CmdPalStartGardens", "SetupPowerToysText",
         };

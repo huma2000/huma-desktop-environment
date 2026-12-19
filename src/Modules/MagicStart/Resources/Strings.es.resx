@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="StartStyleLabel" xml:space="preserve"><value>Se abre como</value></data>
+  <data name="StartStyleAutomatic" xml:space="preserve"><value>Como diga el tema (un menú en cascada con controles de BeOS y Haiku)</value></data>
+  <data name="StartStyleFull" xml:space="preserve"><value>El menú completo</value></data>
+  <data name="StartStyleCascading" xml:space="preserve"><value>Un menú en cascada, como el de la Deskbar</value></data>
+  <data name="StartLeafSearch" xml:space="preserve"><value>Buscar…</value></data>
+  <data name="StartLeafApps" xml:space="preserve"><value>Aplicaciones</value></data>
+  <data name="StartPageTitle" xml:space="preserve"><value>Inicio mágico</value></data>
+  <data name="StartWelcome" xml:space="preserve"><value>Inicio mágico, el menú Inicio propio de HDE: tus apps instaladas, la búsqueda (apps, configuración, archivos y respuestas rápidas), tu cuenta y el apagado, abierto con la tecla Windows o con el botón Inicio de un cajón.</value></data>
+  <data name="StartOpenCommand" xml:space="preserve"><value>Abrir Inicio mágico</value></data>
+  <data name="StartSearchCommand" xml:space="preserve"><value>Buscar en Inicio mágico</value></data>
+  <data name="StartQuickLinksCommand" xml:space="preserve"><value>Abrir el menú Win+X de HDE</value></data>
+  <data name="StartQlApps" xml:space="preserve"><value>A_plicaciones instaladas</value></data>
+  <data name="StartQlPower" xml:space="preserve"><value>_Opciones de energía</value></data>
+  <data name="StartQlEvents" xml:space="preserve"><value>_Visor de eventos</value></data>
+  <data name="StartQlSystem" xml:space="preserve"><value>_Sistema</value></data>
+  <data name="StartQlDevices" xml:space="preserve"><value>Administrador de _dispositivos</value></data>
+  <data name="StartQlNetwork" xml:space="preserve"><value>Cone_xiones de red</value></data>
+  <data name="StartQlDisks" xml:space="preserve"><value>Ad_ministración de discos</value></data>
+  <data name="StartQlComputer" xml:space="preserve"><value>Administración de e_quipos</value></data>
+  <data name="StartQlTerminal" xml:space="preserve"><value>Term_inal</value></data>
+  <data name="StartQlTerminalAdmin" xml:space="preserve"><value>Terminal (_administrador)</value></data>
+  <data name="StartQlTasks" xml:space="preserve"><value>Administrador de ta_reas</value></data>
+  <data name="StartQlSettings" xml:space="preserve"><value>Co_nfiguración</value></data>
+  <data name="StartQlFiles" xml:space="preserve"><value>_Explorador de archivos</value></data>
+  <data name="StartQlSearch" xml:space="preserve"><value>_Buscar</value></data>
+  <data name="StartQlRun" xml:space="preserve"><value>E_jecutar</value></data>
+  <data name="StartQlShutDownMenu" xml:space="preserve"><value>Apa_gar o cerrar sesión</value></data>
+  <data name="StartQlDesktop" xml:space="preserve"><value>Es_critorio</value></data>
+  <data name="StartQlSignOut" xml:space="preserve"><value>_Cerrar sesión</value></data>
+  <data name="StartQlSleep" xml:space="preserve"><value>_Suspender</value></data>
+  <data name="StartQlHibernate" xml:space="preserve"><value>_Hibernar</value></data>
+  <data name="StartQlShutDown" xml:space="preserve"><value>_Apagar</value></data>
+  <data name="StartQlRestart" xml:space="preserve"><value>_Reiniciar</value></data>
+  <data name="StartSearchHint" xml:space="preserve"><value>Buscar aplicaciones, configuración y archivos</value></data>
+  <data name="StartView" xml:space="preserve"><value>Vista</value></data>
+  <data name="StartViewTip" xml:space="preserve"><value>Cómo se muestran y ordenan las aplicaciones</value></data>
+  <data name="StartViewList" xml:space="preserve"><value>Lista</value></data>
+  <data name="StartViewGrid" xml:space="preserve"><value>Cuadrícula</value></data>
+  <data name="StartOrderName" xml:space="preserve"><value>Alfabético</value></data>
+  <data name="StartOrderUser" xml:space="preserve"><value>Mi propio orden</value></data>
+  <data name="StartBack" xml:space="preserve"><value>Volver a todas las aplicaciones</value></data>
+  <data name="StartLetters" xml:space="preserve"><value>Ir a una letra</value></data>
+  <data name="StartLettersBack" xml:space="preserve"><value>Atrás</value></data>
+  <data name="StartAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="StartLoading" xml:space="preserve"><value>Buscando las aplicaciones…</value></data>
+  <data name="StartApps" xml:space="preserve"><value>Aplicaciones</value></data>
+  <data name="StartActions" xml:space="preserve"><value>En HDE</value></data>
+  <data name="StartSettings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="StartFiles" xml:space="preserve"><value>Archivos</value></data>
+  <data name="StartAnswer" xml:space="preserve"><value>Respuesta</value></data>
+  <data name="StartPalette" xml:space="preserve"><value>Paleta de comandos</value></data>
+  <data name="StartPaletteExtensions" xml:space="preserve"><value>Buscar también en las extensiones de la paleta de comandos</value></data>
+  <data name="StartPaletteExtensionsHint" xml:space="preserve"><value>Sus comandos (los de PowerToys y cualquier otra instalada) aparecen en los resultados. Lo que escribe se les pasa, como en la propia paleta; las desactivadas en la configuración de la paleta se omiten.</value></data>
+  <data name="StartNothingFound" xml:space="preserve"><value>No se ha encontrado nada para «{0}».</value></data>
+  <data name="StartNew" xml:space="preserve"><value>Nueva</value></data>
+  <data name="StartFolderApps" xml:space="preserve"><value>{0} aplicaciones</value></data>
+  <data name="StartFolderOneApp" xml:space="preserve"><value>1 aplicación</value></data>
+  <data name="StartOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="StartRunAsAdmin" xml:space="preserve"><value>Ejecutar como administrador</value></data>
+  <data name="StartFileLocation" xml:space="preserve"><value>Abrir la ubicación del archivo</value></data>
+  <data name="StartMoveToTop" xml:space="preserve"><value>Mover al principio</value></data>
+  <data name="StartUninstall" xml:space="preserve"><value>Desinstalar</value></data>
+  <data name="StartAccount" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="StartAccountSettings" xml:space="preserve"><value>Cambiar la configuración de la cuenta</value></data>
+  <data name="StartLock" xml:space="preserve"><value>Bloquear</value></data>
+  <data name="StartSignOut" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="StartSwitchUser" xml:space="preserve"><value>Cambiar de usuario</value></data>
+  <data name="StartPower" xml:space="preserve"><value>Inicio/apagado</value></data>
+  <data name="StartSleep" xml:space="preserve"><value>Suspender</value></data>
+  <data name="StartHibernate" xml:space="preserve"><value>Hibernar</value></data>
+  <data name="StartShutDown" xml:space="preserve"><value>Apagar</value></data>
+  <data name="StartRestart" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="StartWindowsSettings" xml:space="preserve"><value>Configuración de Windows</value></data>
+  <data name="StartFileManager" xml:space="preserve"><value>Administrador de archivos</value></data>
+  <data name="StartHumaSettings" xml:space="preserve"><value>Configuración de HDE</value></data>
+  <data name="StartHeading" xml:space="preserve"><value>Inicio mágico</value></data>
+  <data name="StartHint" xml:space="preserve"><value>El menú Inicio propio de HDE: las aplicaciones instaladas y nada más (sin aplicaciones ancladas ni recientes, sin recomendaciones), una búsqueda y los botones de cuenta y de apagado. Se abre con la tecla Windows y con el botón de inicio de los cajones, junto al botón.</value></data>
+  <data name="StartOpenNow" xml:space="preserve"><value>Abrir Inicio mágico</value></data>
+  <data name="StartWindowsKey" xml:space="preserve"><value>La tecla Windows abre Inicio mágico</value></data>
+  <data name="StartWindowsKeyHint" xml:space="preserve"><value>Desactivado: abre el Inicio de Windows, como antes. Los atajos con la tecla Windows (Win+E, Win+D…) llegan a Windows, también Win+X salvo que el siguiente ajuste esté activado.</value></data>
+  <data name="StartWinXMenu" xml:space="preserve"><value>Win+X abre el menú Win+X de HDE</value></data>
+  <data name="StartWinXMenuHint" xml:space="preserve"><value>Las mismas entradas que el de Windows (aplicaciones instaladas, Administrador de dispositivos, Terminal, Administrador de tareas, apagar…), con el aspecto de los menús de HDE; también lo abre un clic derecho en el botón de inicio de un cajón (Mayús+clic derecho: el menú del botón). Desactivado: el de Windows.</value></data>
+  <data name="StartHotkeyLabel" xml:space="preserve"><value>Atajo de teclado</value></data>
+  <data name="StartShortcutTitle" xml:space="preserve"><value>Abrir o cerrar Inicio mágico</value></data>
+  <data name="StartHotkeyNone" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="StartHotkeyHint" xml:space="preserve"><value>Haz clic en el cuadro y pulsa las teclas (con Ctrl, Alt o Win) que abren Inicio mágico desde cualquier sitio; Retroceso no deja ninguno.</value></data>
+  <data name="StartHotkeyTaken" xml:space="preserve"><value>Otro programa ya usa este atajo: elige otro.</value></data>
+  <data name="StartViewLabel" xml:space="preserve"><value>Mostrar las aplicaciones como</value></data>
+  <data name="StartOrderLabel" xml:space="preserve"><value>Orden</value></data>
+  <data name="StartOrderHint" xml:space="preserve"><value>En tu propio orden, arrastra aplicaciones y carpetas en Inicio mágico para colocarlas; las aplicaciones recién instaladas se añaden al final.</value></data>
+  <data name="StartSizeLabel" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="StartKeepReady" xml:space="preserve"><value>Mantener Inicio mágico preparado mientras está cerrado</value></data>
+  <data name="StartKeepReadyHint" xml:space="preserve"><value>Se abre un poco más rápido, pero ocupa algo de memoria todo el tiempo. Desactivado: se crea al abrirlo y se libera al cerrarlo.</value></data>
+  <data name="StartPlaceLabel" xml:space="preserve"><value>Se abre</value></data>
+  <data name="StartPlaceCenter" xml:space="preserve"><value>Centrado en su botón</value></data>
+  <data name="StartPlaceLeft" xml:space="preserve"><value>Hacia la izquierda de su botón</value></data>
+  <data name="StartPlaceHint" xml:space="preserve"><value>Su botón es el botón Inicio de un cajón, también cuando lo abre la tecla Windows. En un cajón lateral, izquierda es hacia arriba y derecha hacia abajo. Sin botón Inicio, se abre abajo en la pantalla: en el centro, a la izquierda o a la derecha. El menú en cascada siempre se abre junto a su botón.</value></data>
+  <data name="StartPlaceRight" xml:space="preserve"><value>Hacia la derecha de su botón</value></data>
+</root>

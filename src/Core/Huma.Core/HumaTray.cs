@@ -33,9 +33,6 @@ public static class HumaTray
 
     public static void RemoveSection(string id) => Sections.RemoveAll(s => s.Id == id);
 
-    /// <summary>What a double-click on the icon does (Gardens: hide or show the gardens); null: opens the settings.</summary>
-    public static Action? DoubleClick { get; set; }
-
     /// <summary>The host's: shows the icon.</summary>
     public static void Start()
     {
@@ -49,7 +46,6 @@ public static class HumaTray
         _icon?.Dispose();
         _icon = null;
         Sections.Clear();
-        DoubleClick = null;
     }
 
     /// <summary>A short notification from the icon; <paramref name="onClick"/>: what clicking it does.</summary>
@@ -166,8 +162,7 @@ public static class HumaTray
                         ShowMenu();
                         break;
                     case WM_LBUTTONDBLCLK:
-                        if (DoubleClick is { } action) action();
-                        else HumaSettings.Open();
+                        HumaSettings.Open();
                         break;
                     case NIN_BALLOONUSERCLICK:
                         var click = _balloonClick;

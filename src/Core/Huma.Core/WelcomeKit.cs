@@ -10,6 +10,9 @@ namespace Huma.Core;
 /// </summary>
 public static class WelcomeKit
 {
+    /// <summary>Whether a module is ticked in the welcome now (the welcome answers while it's open), for a page that offers something of another module's.</summary>
+    public static Func<string, bool>? Uses { get; set; }
+
     /// <summary>A welcome page made the first time it's shown and the same one after.</summary>
     public static WelcomeStep Step(string heading, Func<UIElement> make)
     {

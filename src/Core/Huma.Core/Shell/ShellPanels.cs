@@ -18,4 +18,10 @@ public static class ShellPanels
 
     /// <summary>Quick settings is open now (the brightness overlay then stays away: the panel shows the level).</summary>
     public static bool QuickSettingsOpen { get; set; }
+
+    /// <summary>
+    /// Puts a button for an action on the first dock, unless a dock already has one (the docks
+    /// module answers; false: there is no dock). Null: the docks module isn't running.
+    /// </summary>
+    public static Func<HumaAction, bool>? AddToDock { get; set; }
 }

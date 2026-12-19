@@ -73,9 +73,9 @@ public class ShortcutTextTests
     public void Mouse_gestures_are_described_in_words()
     {
         Assert.Equal("Ctrl + double-click with the Left button",
-            Gestures.Describe(new MouseGestureSetting { Button = MouseButtonChoice.Left, Modifiers = "Ctrl" }, drag: false));
-        Assert.Equal("drag with the Right button", Gestures.Describe(new MouseGestureSetting { Button = MouseButtonChoice.Right }, drag: true));
-        Assert.Equal("off", Gestures.Describe(new MouseGestureSetting { Enabled = false }, drag: false));
+            MouseGestures.Describe(new MouseGestureSetting { Button = MouseButtonChoice.Left, Modifiers = "Ctrl" }, drag: false));
+        Assert.Equal("drag with the Right button", MouseGestures.Describe(new MouseGestureSetting { Button = MouseButtonChoice.Right }, drag: true));
+        Assert.Equal("off", MouseGestures.Describe(new MouseGestureSetting { Enabled = false }, drag: false));
     }
 
     // ------------------------------------------------------------ rules typed as text

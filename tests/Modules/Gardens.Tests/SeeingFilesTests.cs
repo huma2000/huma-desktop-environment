@@ -9,7 +9,7 @@ using Gardens.Views;
 
 namespace Gardens.Tests;
 
-/// <summary>v0.17: thumbnails, quick look, type to search, more ways to sort.</summary>
+/// <summary>v0.17: thumbnails, magic look, type to search, more ways to sort.</summary>
 public class SeeingFilesTests
 {
     // ------------------------------------------------------------ sorting
@@ -117,7 +117,7 @@ public class SeeingFilesTests
         Assert.Null(await Thumbnails.GetAsync(temp.File("tool.exe", 100), 64));
     }
 
-    // ------------------------------------------------------------ quick look
+    // ------------------------------------------------------------ magic look
 
     [Fact]
     public void Quick_look_shows_text_files_and_not_binary_ones()
@@ -130,9 +130,9 @@ public class SeeingFilesTests
         var unicode = Path.Combine(temp.Path, "utf16.unknown");
         File.WriteAllText(unicode, "wide text", System.Text.Encoding.Unicode); // has NUL bytes, but a byte order mark
 
-        Assert.Equal("héllo\nworld", QuickLookWindow.ReadText(text, onlyIfText: true));
-        Assert.Null(QuickLookWindow.ReadText(binary, onlyIfText: true));
-        Assert.Equal("wide text", QuickLookWindow.ReadText(unicode, onlyIfText: true));
+        Assert.Equal("héllo\nworld", MagicLookWindow.ReadText(text, onlyIfText: true));
+        Assert.Null(MagicLookWindow.ReadText(binary, onlyIfText: true));
+        Assert.Equal("wide text", MagicLookWindow.ReadText(unicode, onlyIfText: true));
     }
 
     [Theory]
@@ -147,8 +147,8 @@ public class SeeingFilesTests
         File.WriteAllText(path, "x");
         if (mark is not null) File.WriteAllText(path + ":Zone.Identifier", mark);
 
-        Assert.Equal(downloaded, Gardens.Native.Downloaded.Is(path));
-        Assert.False(Gardens.Native.Downloaded.Is(Path.Combine(temp.Path, "gone.pdf")));
+        Assert.Equal(downloaded, Huma.Core.Downloaded.Is(path));
+        Assert.False(Huma.Core.Downloaded.Is(Path.Combine(temp.Path, "gone.pdf")));
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public class SeeingFilesTests
         var path = Path.Combine(temp.Path, "huge.log");
         File.WriteAllText(path, new string('x', 600_000));
 
-        var shown = QuickLookWindow.ReadText(path, onlyIfText: false)!;
+        var shown = MagicLookWindow.ReadText(path, onlyIfText: false)!;
 
         Assert.True(shown.Length < 300_000);
         Assert.EndsWith("…", shown);
@@ -172,7 +172,6 @@ public class SeeingFilesTests
         var config = JsonSerializer.Deserialize<AppConfig>("""{ "Gardens": [ { "Title": "Old" } ] }""")!;
         config.Normalize();
 
-        Assert.Equal("Space", config.Shortcuts.QuickLook);
         Assert.Equal("Ctrl+Space", config.Shortcuts.SearchPreview);
         Assert.False(config.Shortcuts.TypeToSearch); // Explorer's own type-to-select stays, unless asked
         Assert.True(config.Gardens[0].Thumbnails);
@@ -194,8 +193,8 @@ public class SeeingFilesTests
     {
         foreach (var key in new[]
                  {
-                     "SortByExtension", "SortBySize", "SortByCreated", "SortReverse", "ShowThumbnails", "QuickLookMenu", "QuickLookItems",
-                     "ShortcutSearchPreview", "ShortcutTypeToSearch", "ShortcutsQuickLookHeading", "ShortcutsQuickLookHint", "ShortcutQuickLook",
+                     "SortByExtension", "SortBySize", "SortByCreated", "SortReverse", "ShowThumbnails",
+                     "ShortcutSearchPreview", "ShortcutTypeToSearch",
                  }.Concat(GardenOptions.Sorts.Select(s => s.Key)))
         {
             Assert.NotEqual(key, Loc.Get(key));
@@ -209,6 +208,6 @@ public class SeeingFilesTests
                 Loc.SetLanguage("en");
             }
         }
-        Assert.Contains("{3}", Loc.Get("SearchHint")); // the quick look key is listed
+        Assert.Contains("{3}", Loc.Get("SearchHint")); // the magic look key is listed
     }
 }

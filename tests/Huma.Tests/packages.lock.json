@@ -135,7 +135,7 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "docks": {
+      "magicdocks": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )"
@@ -150,7 +150,7 @@
       "huma": {
         "type": "Project",
         "dependencies": {
-          "Docks": "[0.36.2, )",
+          "MagicDocks": "[0.36.2, )",
           "Gardens": "[0.36.2, )",
           "Huma.Core": "[0.36.2, )",
           "MagicDesktops": "[0.36.2, )",
@@ -161,7 +161,7 @@
           "QuickSettings": "[0.36.2, )",
           "Shell": "[0.36.2, )",
           "Spells": "[0.36.2, )",
-          "Start": "[0.36.2, )"
+          "MagicStart": "[0.36.2, )"
         }
       },
       "huma.core": {
@@ -215,7 +215,7 @@
           "Huma.Core": "[0.36.2, )"
         }
       },
-      "start": {
+      "magicstart": {
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.2, )",

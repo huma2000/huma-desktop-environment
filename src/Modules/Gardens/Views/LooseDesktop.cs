@@ -207,7 +207,7 @@ internal sealed partial class LooseDesktop
         else GetCursorPos(out at);
         var extras = new List<ShellContextMenu.Extra>
         {
-            new(Loc.Get("QuickLookMenu"), () => QuickLook(path)),
+            new(Loc.Get("MagicLookTitle"), () => MagicLook(path)),
         };
         on.ShellMenu = new ShellContextMenu();
         try
@@ -222,16 +222,16 @@ internal sealed partial class LooseDesktop
         }
     }
 
-    /// <summary>A quick look at an item, the arrow keys going through the desktop's items in reading order.</summary>
-    public void QuickLook(string? path = null)
+    /// <summary>A magic look at an item, the arrow keys going through the desktop's items in reading order.</summary>
+    public void MagicLook(string? path = null)
     {
         path ??= _selected.FirstOrDefault();
         if (path is null) return;
         var order = Ordered();
         var index = Math.Max(0, order.FindIndex(i => string.Equals(i.Path, path, StringComparison.OrdinalIgnoreCase)));
         var cell = order.Count > 0 ? order[index].Cell : default;
-        QuickLookWindow.Show(_manager, order.Count > 0 ? order.Select(i => i.Path).ToList() : new List<string> { path }, index,
-            new POINT((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2));
+        MagicLookWindow.Show(order.Count > 0 ? order.Select(i => i.Path).ToList() : new List<string> { path }, index,
+            new POINT((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2), opened: _manager.CountOpen);
     }
 
     // ------------------------------------------------------------ a screen's layer

@@ -23,21 +23,21 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Huma.Tests", "tests\Huma.Te
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docks", "Docks", "{0F4AD9C8-2234-4434-44D3-9E07D3614775}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MagicDocks", "MagicDocks", "{0F4AD9C8-2234-4434-44D3-9E07D3614775}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Docks", "src\Modules\Docks\Docks.csproj", "{FBA13884-55F5-42A8-9408-CD67DFE30A32}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicDocks", "src\Modules\MagicDocks\MagicDocks.csproj", "{FBA13884-55F5-42A8-9408-CD67DFE30A32}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{D7DC9B74-6BC4-2470-2038-1E57C2DCB73B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Docks.Tests", "tests\Modules\Docks.Tests\Docks.Tests.csproj", "{8682E4F2-13AA-4981-96F2-D9EFA97EFA83}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicDocks.Tests", "tests\Modules\MagicDocks.Tests\MagicDocks.Tests.csproj", "{8682E4F2-13AA-4981-96F2-D9EFA97EFA83}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gardens", "Gardens", "{28FE6775-E80C-25FE-58FD-47D958B43C36}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Start", "Start", "{0DDFEE7A-7BCD-3041-7B42-1A6119DEFF0B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MagicStart", "MagicStart", "{0DDFEE7A-7BCD-3041-7B42-1A6119DEFF0B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start", "src\Modules\Start\Start.csproj", "{124C0E53-99CA-4626-A830-E95B2FA44B59}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicStart", "src\Modules\MagicStart\MagicStart.csproj", "{124C0E53-99CA-4626-A830-E95B2FA44B59}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Start.Tests", "tests\Modules\Start.Tests\Start.Tests.csproj", "{CCEC7ABF-A943-4383-A32C-73DF70838787}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicStart.Tests", "tests\Modules\MagicStart.Tests\MagicStart.Tests.csproj", "{CCEC7ABF-A943-4383-A32C-73DF70838787}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MagicWheel", "MagicWheel", "{BEB03FBF-EE44-35A0-C3A7-921F7CFDA423}"
 EndProject

@@ -159,7 +159,7 @@ internal static class ShellDuties
             Key("Win+Down", () => WindowSnap.Press(WindowSnap.Key.Down), 0x5373);
         }
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
-        Key("Win+R", () => { if (HumaActions.Offers("start.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search" }); }, 0x5352);
+        Key("Win+R", () => { if (HumaActions.Offers("magicstart.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "magicstart.search" }); }, 0x5352);
     }
 
     private delegate void WinEventProc(IntPtr hook, uint type, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);

@@ -154,22 +154,33 @@ public sealed class GardensModule : IHumaModule
         }
     }
 
-    /// <summary>In HDE's welcome: a garden for each kind of thing on the desktop, and the search and quick look.</summary>
+    /// <summary>In HDE's welcome: a garden for each kind of thing on the desktop, and the search.</summary>
     public WelcomePart? Welcome()
     {
         if (_manager is not { } manager || !_firstRun) return null;
         var setup = new Views.GardenSetup(manager, firstRun: true);
+        // Auto arrange and Align to grid must be off: asked here, not in a message of its own.
+        var arrange = manager.ExplorerArranges ? WelcomeKit.Check(Loc.Get("WelcomeArrange"), true, Loc.Get("WelcomeArrangeHint")) : default;
         return new WelcomePart(new[]
         {
             new WelcomeStep(Loc.Get("SetupGardensHeading"), () =>
             {
                 var page = new System.Windows.Controls.StackPanel();
                 page.Children.Add(Views.GardenSetup.Paragraphs(Loc.Get("WelcomeGardensText")));
+                if (arrange.Block is { } block)
+                {
+                    if (block.Parent is System.Windows.Controls.Panel old) old.Children.Remove(block);
+                    page.Children.Add(block);
+                }
                 page.Children.Add(setup.GardensPage());
                 return page;
             }),
             new WelcomeStep(Loc.Get("PtHeading"), setup.PowerToysPage),
-        }, setup.Apply)
+        }, () =>
+        {
+            if (arrange.Box?.IsChecked == true) manager.FixArrangeFlags(); // before any icon goes into a garden
+            setup.Apply();
+        })
         {
             Skipped = setup.Skipped,
             Summary = setup.Summary,

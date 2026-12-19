@@ -161,6 +161,9 @@ internal sealed class HumaPage : ScrollViewer
 
         AddUpdates(panel, settings);
         AddAnswers(panel, settings);
+        panel.Children.Add(new TextBlock { Text = Loc.Get("MagicLookTitle"), Style = (Style)FindResource("Heading") });
+        panel.Children.Add(new TextBlock { Text = Loc.Get("MagicLookHint"), Style = (Style)FindResource("Hint") });
+        panel.Children.Add(new MagicLookPanel(settings.MagicLook, settings.Save));
         AddShellMode(panel);
         AddCommandPalette(panel);
         AddBackups(panel, restart);

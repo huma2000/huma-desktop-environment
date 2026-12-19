@@ -276,7 +276,7 @@ Sepáralos con comas, p. ej.  .pdf, .docx, {1}</value></data>
   <data name="EndPeekMenu" xml:space="preserve"><value>Terminar el vistazo</value></data>
   <data name="SearchMenu" xml:space="preserve"><value>Buscar en los jardines…</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar en todos los jardines</value></data>
-  <data name="SearchHint" xml:space="preserve"><value>{0}: abrir · {1}: mostrar en su jardín · {3}: vista rápida · {2}: cerrar</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: abrir · {1}: mostrar en su jardín · {3}: vista mágica · {2}: cerrar</value></data>
   <data name="HotkeyPeek" xml:space="preserve"><value>Vistazo a los jardines</value></data>
   <data name="HotkeySearch" xml:space="preserve"><value>Buscar en los jardines</value></data>
   <data name="HotkeyNextPage" xml:space="preserve"><value>Página siguiente</value></data>
@@ -496,22 +496,10 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="SortByCreated" xml:space="preserve"><value>Por fecha de creación (más recientes primero)</value></data>
   <data name="SortReverse" xml:space="preserve"><value>Invertir el orden</value></data>
   <data name="ShowThumbnails" xml:space="preserve"><value>Mostrar miniaturas de imágenes, vídeos y documentos</value></data>
-  <data name="QuickLookMenu" xml:space="preserve"><value>Vista rápida</value></data>
-  <data name="QuickLookItems" xml:space="preserve"><value>{0} elementos</value></data>
-  <data name="QuickLookBlocked" xml:space="preserve"><value>De Internet: sin vista previa hasta que lo desbloquees (clic derecho → Propiedades → Desbloquear).</value></data>
-  <data name="QuickLookFontSample" xml:space="preserve"><value>El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789</value></data>
-  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Vista rápida del resultado seleccionado</value></data>
+  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Vista mágica del resultado seleccionado</value></data>
   <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Escribir una letra en el escritorio abre la búsqueda (en lugar de seleccionar un icono por su nombre)</value></data>
-  <data name="ShortcutsQuickLookHeading" xml:space="preserve"><value>Vista rápida</value></data>
-  <data name="ShortcutsQuickLookHint" xml:space="preserve"><value>Muestra el elemento seleccionado sin abrirlo: en el escritorio, en un jardín que dibuja sus iconos o al echar un vistazo. Las flechas pasan al elemento siguiente o anterior, Intro lo abre y Esc o la misma tecla la cierran.</value></data>
-  <data name="ShortcutQuickLook" xml:space="preserve"><value>Vista rápida del elemento seleccionado</value></data>
-  <data name="PtHeading" xml:space="preserve"><value>Búsqueda y vista rápida</value></data>
-  <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} está instalado.</value></data>
-  <data name="PtStatusMissing" xml:space="preserve"><value>PowerToys no está instalado. Con Microsoft PowerToys, su Paleta de comandos puede ser tu búsqueda y su Peek tu vista rápida.</value></data>
-  <data name="PtInstall" xml:space="preserve"><value>Instalar PowerToys…</value></data>
-  <data name="PtInstalling" xml:space="preserve"><value>Instalando PowerToys: sigue la ventana que se ha abierto. Esto se actualiza al terminar.</value></data>
-  <data name="PtInstallStore" xml:space="preserve"><value>Microsoft Store se ha abierto en PowerToys. Vuelve aquí cuando esté instalado.</value></data>
-  <data name="PtInstallFailed" xml:space="preserve"><value>PowerToys no se ha instalado. Puedes volver a intentarlo o descargarlo de Microsoft Store.</value></data>
+  <data name="PtHeading" xml:space="preserve"><value>Búsqueda de Jardines</value></data>
+  <data name="PtStatusMissing" xml:space="preserve"><value>PowerToys no está instalado. Con Microsoft PowerToys, su Paleta de comandos puede ser tu búsqueda.</value></data>
   <data name="PtSearchLabel" xml:space="preserve"><value>Buscar con</value></data>
   <data name="PtSearchGardens" xml:space="preserve"><value>La búsqueda de Jardines</value></data>
   <data name="PtSearchPalette" xml:space="preserve"><value>La Paleta de comandos de PowerToys</value></data>
@@ -526,12 +514,6 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="PtWorking" xml:space="preserve"><value>Un momento…</value></data>
   <data name="PtExtensionFailed" xml:space="preserve"><value>No se ha podido instalar la extensión: {0}</value></data>
   <data name="PtRemoveFailed" xml:space="preserve"><value>No se ha podido quitar la extensión: {0}</value></data>
-  <data name="PtQuickLookLabel" xml:space="preserve"><value>Vista rápida con</value></data>
-  <data name="PtQuickLookGardens" xml:space="preserve"><value>La vista rápida de Jardines</value></data>
-  <data name="PtQuickLookPeek" xml:space="preserve"><value>Peek de PowerToys</value></data>
-  <data name="PtPeekMissing" xml:space="preserve"><value>Peek no está instalado o está desactivado en PowerToys.</value></data>
-  <data name="PtPeekHint" xml:space="preserve"><value>Peek muestra los elementos de jardines, portales y búsqueda, y sus flechas pasan de uno a otro. En el propio escritorio, las teclas de Peek ({0}) se le dejan a él. Lo que Peek no puede mostrar (la Papelera, Este equipo…) se abre en la vista rápida de Jardines.</value></data>
-  <data name="PtPeekKeysWithSpace" xml:space="preserve"><value>{0} y Espacio</value></data>
   <data name="PtClashPalette" xml:space="preserve"><value>El atajo de la Paleta de comandos ({0}) es también el atajo de Jardines para echar un vistazo: solo uno de los dos lo recibe.</value></data>
   <data name="PtChangeShortcuts" xml:space="preserve"><value>Cambiar los atajos de Jardines…</value></data>
   <data name="CmdPalMissing" xml:space="preserve"><value>La Paleta de comandos o su extensión de HDE no está instalada, así que se ha abierto la búsqueda de Jardines.</value></data>
@@ -545,7 +527,7 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="CmdPalNoResults" xml:space="preserve"><value>Nada en tus jardines coincide</value></data>
   <data name="CmdPalNotRunning" xml:space="preserve"><value>HDE no se está ejecutando</value></data>
   <data name="CmdPalStartGardens" xml:space="preserve"><value>Iniciar HDE</value></data>
-  <data name="SetupPowerToysText" xml:space="preserve"><value>Jardines tiene su propia búsqueda ({0}) y vista rápida ({1} sobre un elemento seleccionado). Si usas Microsoft PowerToys, su Paleta de comandos y su Peek pueden encargarse de ellas. Puedes cambiarlo más adelante en Configuración → General.</value></data>
+  <data name="SetupPowerToysText" xml:space="preserve"><value>Jardines tiene su propia búsqueda ({0}). Si usas Microsoft PowerToys, su Paleta de comandos puede encargarse de ella. Puedes cambiarlo más adelante en Configuración → Jardines → General.</value></data>
   <data name="LabelMenu" xml:space="preserve"><value>Etiqueta</value></data>
   <data name="LabelNone" xml:space="preserve"><value>Sin etiqueta</value></data>
   <data name="LabelRed" xml:space="preserve"><value>Rojo</value></data>
@@ -593,4 +575,7 @@ No se envía nada: adjunta el archivo a un informe de error si quieres.</value><
   <data name="NewItemsGardenTitle" xml:space="preserve"><value>Nuevo</value></data>
   <data name="SetupNewItems" xml:space="preserve"><value>También un jardín «Nuevo en el escritorio»</value></data>
   <data name="SetupNewItemsHint" xml:space="preserve"><value>Las descargas y archivos nuevos llegan ahí y una semana después van adonde los envíen las reglas.</value></data>
+  <data name="WelcomeArrange" xml:space="preserve"><value>Desactivar Organizar iconos automáticamente y Alinear a la cuadrícula en el escritorio (recomendado)</value></data>
+  <data name="WelcomeArrangeHint" xml:space="preserve"><value>Ahora están activadas. Jardines coloca los iconos dentro de los jardines y, con estas dos opciones activadas, Windows los movería de vuelta. Tus iconos no se moverán hasta que los pongas en un jardín.</value></data>
+  <data name="SetupWindows" xml:space="preserve"><value>Iconos de Windows</value></data>
 </root>

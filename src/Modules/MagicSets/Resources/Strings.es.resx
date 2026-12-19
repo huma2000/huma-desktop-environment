@@ -24,7 +24,7 @@
   <data name="SetsAppSetMaximized" xml:space="preserve"><value>maximizada</value></data>
   <data name="SetsAppSetMinimized" xml:space="preserve"><value>minimizada</value></data>
   <data name="SetsReopen" xml:space="preserve"><value>Volver a abrir las apps abiertas al cerrar sesión cuando vuelva a iniciarla</value></data>
-  <data name="SetsReopenHint" xml:space="preserve"><value>Se guardan al cerrar sesión o apagar, en todos los escritorios, y se abren en su sitio unos 15 segundos después de que HDE se inicie (con Windows, o como shell). Cada app se inicia como desde Inicio: sin archivos ni pestañas guardados. Las apps ya abiertas se colocan en su sitio.</value></data>
+  <data name="SetsReopenHint" xml:space="preserve"><value>Se guardan al cerrar sesión o apagar, en todos los escritorios, y se abren en su sitio en cuanto HDE se inicia (con Windows, o como shell). Cada app se inicia como desde Inicio: sin archivos ni pestañas guardados. Las apps ya abiertas se colocan en su sitio, y a las que Windows inicia por su cuenta se les dan unos segundos para que nada se abra dos veces.</value></data>
   <data name="SetsPowerToysHeading" xml:space="preserve"><value>Áreas de trabajo de PowerToys</value></data>
   <data name="SetsPowerToysHint" xml:space="preserve"><value>Creadas en PowerToys. Se ofrecen como acciones para cajones, la rueda mágica e Inicio ("PowerToys: …"), y las abre PowerToys.</value></data>
   <data name="SetsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>

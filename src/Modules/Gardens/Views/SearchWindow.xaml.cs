@@ -25,7 +25,7 @@ public partial class SearchWindow : Window
     private readonly GardenManager _manager;
     private readonly List<GardenManager.SearchEntry> _entries;
     private bool _closing;
-    /// <summary>A quick look from here is open: losing the keyboard to it doesn't close the search.</summary>
+    /// <summary>A magic look from here is open: losing the keyboard to it doesn't close the search.</summary>
     private bool _previewing;
 
     /// <summary>One line in the results. Its icon arrives a moment later (looked up off the UI thread).</summary>
@@ -251,7 +251,7 @@ public partial class SearchWindow : Window
         catch (Exception ex) { MessageBox.Show(Loc.Format("CouldNotOpen", path, ex.Message), Loc.Get("GardensName")); }
     }
 
-    /// <summary>A quick look at a result; the arrow keys there go through the results shown.</summary>
+    /// <summary>A magic look at a result; the arrow keys there go through the results shown.</summary>
     private void Preview(Result r)
     {
         if (r.Entry is null) return; // an answer: nothing to look at
@@ -260,13 +260,13 @@ public partial class SearchWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         GetWindowRect(hwnd, out var rect);
         _previewing = true;
-        QuickLookWindow.Show(_manager, paths, items.IndexOf(r), new POINT((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2), () =>
+        MagicLookWindow.Show(paths, items.IndexOf(r), new POINT((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2), () =>
         {
             _previewing = false;
             if (_closing) return;
             Activate();
             Query.Focus();
-        });
+        }, opened: _manager.CountOpen);
     }
 
     private void ShowInGarden(Result r)

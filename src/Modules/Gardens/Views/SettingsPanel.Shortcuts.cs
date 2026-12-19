@@ -29,7 +29,7 @@ public partial class SettingsPanel
     private void BuildShortcutsPage()
     {
         ShortcutsTab.Header = Loc.Get("SettingsShortcuts");
-        // General's "Search and quick look" is built in code too, and rebuilt at the same times (language, restored settings).
+        // General's "Search" is built in code too, and rebuilt at the same times (language, restored settings).
         PowerToysHost.Content = new PowerToysPanel(_manager);
         var p = ShortcutsPanel;
         p.Children.Clear();
@@ -58,11 +58,6 @@ public partial class SettingsPanel
         p.Children.Add(Row(Loc.Get("ShortcutSearchPrevious"), KeyRecorder(() => S.SearchPrevious, v => S.SearchPrevious = v, global: false)));
         p.Children.Add(Row(Loc.Get("ShortcutSearchPreview"), KeyRecorder(() => S.SearchPreview, v => S.SearchPreview = v, global: false)));
         p.Children.Add(Check("ShortcutTypeToSearch", () => S.TypeToSearch, v => S.TypeToSearch = v));
-
-        // ---- quick look
-        p.Children.Add(Heading("ShortcutsQuickLookHeading"));
-        p.Children.Add(Hint("ShortcutsQuickLookHint"));
-        p.Children.Add(Row(Loc.Get("ShortcutQuickLook"), KeyRecorder(() => S.QuickLook, v => S.QuickLook = v, global: false)));
 
         // ---- the mouse on the desktop
         p.Children.Add(Heading("ShortcutsMouseHeading"));

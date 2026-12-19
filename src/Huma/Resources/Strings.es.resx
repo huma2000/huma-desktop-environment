@@ -12,7 +12,7 @@
   <data name="HumaModuleGardens" xml:space="preserve"><value>Jardines: los iconos del escritorio en paneles, y portales de carpetas</value></data>
   <data name="HumaRestartNeeded" xml:space="preserve"><value>Reinicia HDE para aplicar el cambio.</value></data>
   <data name="HumaRestart" xml:space="preserve"><value>Reiniciar HDE</value></data>
-  <data name="HumaModuleDocks" xml:space="preserve"><value>Cajones: programas, archivos y acciones en los bordes de la pantalla</value></data>
+  <data name="HumaModuleDocks" xml:space="preserve"><value>Cajones mágicos: programas, archivos y acciones en los bordes de la pantalla</value></data>
   <data name="HumaModuleMagicWheel" xml:space="preserve"><value>Rueda mágica: un anillo de acciones alrededor del puntero</value></data>
   <data name="HumaModuleMagicDesktops" xml:space="preserve"><value>Escritorios mágicos: nombres de escritorios y apps que siempre se abren en un escritorio, en su sitio</value></data>
   <data name="HumaModuleMagicSets" xml:space="preserve"><value>Conjuntos mágicos: varias apps abiertas a la vez, cada una en su sitio, y las apps de la última sesión de nuevo abiertas</value></data>
@@ -21,7 +21,7 @@
   <data name="HumaModuleSpells" xml:space="preserve"><value>Hechizos: signos dibujados con el ratón, deslizamientos de tres y cuatro dedos en el panel táctil (como shell), esquinas y bordes de la pantalla</value></data>
   <data name="HumaModuleMagicSnap" xml:space="preserve"><value>Ajuste mágico: mitades, tercios y cuartos con teclas, ajustar arrastrando a los bordes, distribuciones en el botón de maximizar</value></data>
   <data name="HumaModuleMagicTabs" xml:space="preserve"><value>Pestañas mágicas: ventanas de distintos programas como pestañas de una sola</value></data>
-  <data name="HumaModuleStart" xml:space="preserve"><value>Inicio: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
+  <data name="HumaModuleStart" xml:space="preserve"><value>Inicio mágico: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta</value></data>
   <data name="ThemePresetHuma" xml:space="preserve"><value>HDE</value></data>
   <data name="ThemePresetWindows" xml:space="preserve"><value>Como Windows</value></data>
   <data name="ThemePresetGraphite" xml:space="preserve"><value>Grafito</value></data>
@@ -281,7 +281,7 @@ Si algo falla: pulsa Ctrl+Alt+Supr, abre el Administrador de tareas, elige Ejecu
   <data name="HumaAnswerWeb" xml:space="preserve"><value>Web</value></data>
   <data name="HumaAnswerSearchWeb" xml:space="preserve"><value>Buscar «{0}» en la web</value></data>
   <data name="HumaAnswersHeading" xml:space="preserve"><value>Respuestas en la búsqueda</value></data>
-  <data name="HumaAnswersHint" xml:space="preserve"><value>Lo que responden las búsquedas de Inicio y del escritorio mientras escribes, encima de los resultados; la búsqueda web va al final. Al hacer clic en una respuesta se copia.</value></data>
+  <data name="HumaAnswersHint" xml:space="preserve"><value>Lo que responden las búsquedas de Inicio mágico y del escritorio mientras escribes, encima de los resultados; la búsqueda web va al final. Al hacer clic en una respuesta se copia.</value></data>
   <data name="HumaAnswersCalculator" xml:space="preserve"><value>Cálculos: 12*(3+4), 2^10, sqrt(2), el 15 % de un precio como 80*15%</value></data>
   <data name="HumaAnswersUnits" xml:space="preserve"><value>Conversiones de unidades: 5 km a mi, 70 f en c, 2 gb a mib</value></data>
   <data name="HumaAnswersCurrency" xml:space="preserve"><value>Conversiones de moneda: 100 usd a eur (los tipos del Banco Central Europeo, descargados como mucho dos veces al día cuando se escribe una)</value></data>
@@ -430,4 +430,25 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="WeatherShowers" xml:space="preserve"><value>Chubascos</value></data>
   <data name="WeatherSnow" xml:space="preserve"><value>Nieve</value></data>
   <data name="WeatherStorm" xml:space="preserve"><value>Tormenta</value></data>
+  <data name="MagicLookTitle" xml:space="preserve"><value>Vista mágica</value></data>
+  <data name="MagicLookHint" xml:space="preserve"><value>Mira lo que es un elemento sin abrirlo: selecciónalo en el escritorio, en un jardín o en la búsqueda, y pulsa la tecla. Las flechas pasan al elemento siguiente o anterior, Intro lo abre y Esc o la misma tecla la cierran.</value></data>
+  <data name="MagicLookWith" xml:space="preserve"><value>Mostrarla con</value></data>
+  <data name="MagicLookOwn" xml:space="preserve"><value>La vista mágica de HDE</value></data>
+  <data name="MagicLookPeek" xml:space="preserve"><value>Peek de PowerToys</value></data>
+  <data name="MagicLookPeekMissing" xml:space="preserve"><value>Peek no está instalado o está desactivado en PowerToys.</value></data>
+  <data name="MagicLookPeekHint" xml:space="preserve"><value>En el propio escritorio, las teclas de Peek ({0}) se le dejan a él. Lo que Peek no puede mostrar (la Papelera, Este equipo…) se abre en la vista mágica de HDE.</value></data>
+  <data name="MagicLookPeekKeysWithSpace" xml:space="preserve"><value>{0} y Espacio</value></data>
+  <data name="MagicLookKey" xml:space="preserve"><value>Su tecla</value></data>
+  <data name="MagicLookItems" xml:space="preserve"><value>{0} elementos</value></data>
+  <data name="MagicLookBlocked" xml:space="preserve"><value>De Internet: sin vista previa hasta que lo desbloquees (clic derecho → Propiedades → Desbloquear).</value></data>
+  <data name="MagicLookFontSample" xml:space="preserve"><value>El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789</value></data>
+  <data name="MagicLookCouldNotOpen" xml:space="preserve"><value>No se pudo abrir «{0}»:
+{1}</value></data>
+  <data name="PtInstall" xml:space="preserve"><value>Instalar PowerToys…</value></data>
+  <data name="PtInstalling" xml:space="preserve"><value>Instalando PowerToys: sigue la ventana que se ha abierto. Esto se actualiza al terminar.</value></data>
+  <data name="PtInstallStore" xml:space="preserve"><value>Microsoft Store se ha abierto en PowerToys. Vuelve aquí cuando esté instalado.</value></data>
+  <data name="PtInstallFailed" xml:space="preserve"><value>PowerToys no se ha instalado. Puedes volver a intentarlo o descargarlo de Microsoft Store.</value></data>
+  <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} está instalado.</value></data>
+  <data name="WelcomePtText" xml:space="preserve"><value>PowerToys es un conjunto gratuito de herramientas de Microsoft. HDE funciona sin él; si lo usas o quieres usarlo, HDE puede usar su Paleta de comandos como búsqueda, su Peek para la vista mágica y abrir sus Workspaces desde los cajones y la rueda mágica.</value></data>
+  <data name="WelcomePtHint" xml:space="preserve"><value>Opcional: para seguir sin él, pulsa Siguiente.</value></data>
 </root>

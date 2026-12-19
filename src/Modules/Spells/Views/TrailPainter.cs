@@ -6,19 +6,20 @@ using Spells.Models;
 namespace Spells.Views;
 
 /// <summary>
-/// Draws a spell being cast in one of the <see cref="TrailStyle"/>s: the path itself (a line, a
-/// glow, a comet's tail, a rainbow) and, for some styles, sparks, bubbles or stars thrown off along
-/// it that fade away. Used by the trail over the screen and by the try-it box in Settings. It only
+/// Draws a spell being cast in one of the <see cref="TrailStyle"/>s. Only <see cref="TrailStyle.Line"/>
+/// draws the path as a line; every other style is made of things left along it that fade away: soft
+/// lights, a comet's shrinking tail, coloured dots, sparks, bubbles or stars, with no line under
+/// them. Used by the trail over the screen and by the try-it box in Settings. It only
 /// redraws while something changes, at most once a frame, and stops as soon as all is still.
 /// </summary>
 internal sealed class TrailPainter : FrameworkElement
 {
-    private const int MaxPoints = 5000, MaxParticles = 400, CometPoints = 60;
+    private const int MaxPoints = 5000, MaxParticles = 400;
 
     private struct Particle
     {
         public double X, Y, Vx, Vy, Age, Life, Size, Spin;
-        public int Tint; // 0: the accent, 1: white, 2: gold
+        public int Tint; // 0: the accent, 1: white, 2: gold (the rainbow: its hue)
     }
 
     private readonly List<Point> _points = new();
@@ -29,15 +30,15 @@ internal sealed class TrailPainter : FrameworkElement
     private bool _dirty, _running;
     private Color _accent = Color.FromRgb(0x4A, 0x90, 0xE2);
     private SolidColorBrush[] _tints = [];
-    private Pen[] _pens = [];        // the path's pens for the style, made again when the accent changes
-    private Pen? _bubblePen;
-    private Pen?[] _cometPens = new Pen?[CometPoints + 1];
+    private Pen? _linePen, _bubblePen;
+    private Brush? _light;           // a soft round light in the accent, for the glow and the comet
+    private int _hue;                // the rainbow's next colour
     private StreamGeometry? _path;   // the whole path, made again only when it changes (not for every frame of particles)
 
     private static readonly Geometry Star = MakeStar();
 
-    /// <summary>The rainbow's pens, a hue every 18 degrees (a stretch of 6 points each).</summary>
-    private static readonly Pen[] RainbowPens = Enumerable.Range(0, 20).Select(i => PathPen(Frozen(Hue(i * 18)), 5)).ToArray();
+    /// <summary>The rainbow's colours, a hue every 18 degrees.</summary>
+    private static readonly SolidColorBrush[] Rainbow = Enumerable.Range(0, 20).Select(i => Frozen(Hue(i * 18))).ToArray();
 
     public TrailPainter()
     {
@@ -69,17 +70,13 @@ internal sealed class TrailPainter : FrameworkElement
     private void Tints()
     {
         _tints = [Frozen(_accent), Frozen(Colors.White), Frozen(Color.FromRgb(0xFF, 0xD2, 0x5A))];
-        _pens = [PathPen(_tints[0], 16), PathPen(_tints[0], 8), PathPen(_tints[1], 2.5), PathPen(_tints[0], 2), PathPen(_tints[0], 4)];
+        _linePen = new Pen(_tints[0], 4) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        _linePen.Freeze();
         _bubblePen = new Pen(_tints[0], 1.4);
         _bubblePen.Freeze();
-        Array.Clear(_cometPens);
-    }
-
-    private static Pen PathPen(Brush brush, double width)
-    {
-        var pen = new Pen(brush, width) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        pen.Freeze();
-        return pen;
+        Color Faint(byte alpha) => Color.FromArgb(alpha, _accent.R, _accent.G, _accent.B);
+        _light = new RadialGradientBrush(new GradientStopCollection { new(Colors.White, 0), new(Faint(0xC0), 0.3), new(Faint(0x40), 0.65), new(Faint(0), 1) });
+        _light.Freeze();
     }
 
     private static SolidColorBrush Frozen(Color c)
@@ -129,10 +126,13 @@ internal sealed class TrailPainter : FrameworkElement
 
     // ------------------------------------------------------------ particles
 
-    /// <summary>Sparks, bubbles or stars along the stretch just drawn: more the faster it moves.</summary>
+    /// <summary>What the style leaves along the stretch just drawn (a line: nothing).</summary>
     private void Emit(Point from, Point to)
     {
-        var spacing = Look switch { TrailStyle.Sparks => 5.0, TrailStyle.Bubbles => 14.0, TrailStyle.Stars => 16.0, _ => 0 };
+        var spacing = Look switch {
+            TrailStyle.Glow => 24.0, TrailStyle.Comet => 15.0, TrailStyle.Rainbow => 14.0, // wider than what they leave: apart, never joined in a line
+            TrailStyle.Sparks => 5.0, TrailStyle.Bubbles => 14.0, TrailStyle.Stars => 16.0, _ => 0,
+        };
         if (spacing == 0) return;
         var length = (to - from).Length;
         if (length == 0) return;
@@ -144,6 +144,9 @@ internal sealed class TrailPainter : FrameworkElement
             if (_particles.Count >= MaxParticles) _particles.RemoveAt(0);
             _particles.Add(Look switch
             {
+                TrailStyle.Glow => new Particle { X = at.X, Y = at.Y, Vx = Between(-6, 6), Vy = Between(-10, 4), Life = Between(0.9, 1.4), Size = Between(8, 11) },
+                TrailStyle.Comet => new Particle { X = at.X, Y = at.Y, Life = 0.7, Size = 7 }, // all alike: the oldest, at the tail, is the smallest
+                TrailStyle.Rainbow => new Particle { X = at.X, Y = at.Y, Life = 1.3, Size = 4.5, Tint = _hue = (_hue + 1) % Rainbow.Length },
                 TrailStyle.Sparks => Spark(at),
                 TrailStyle.Bubbles => Bubble(at),
                 _ => StarAt(at),
@@ -224,34 +227,19 @@ internal sealed class TrailPainter : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
-        switch (Look)
-        {
-            case TrailStyle.Glow:
-                Path(dc, _pens[0], 0.18);
-                Path(dc, _pens[1], 0.35);
-                Path(dc, _pens[2], 0.95);
-                break;
-            case TrailStyle.Comet:
-                Comet(dc);
-                break;
-            case TrailStyle.Rainbow:
-                Rainbow(dc);
-                break;
-            case TrailStyle.Sparks:
-            case TrailStyle.Stars:
-                Path(dc, _pens[3], 0.55);
-                break;
-            case TrailStyle.Bubbles:
-                Path(dc, _pens[3], 0.3);
-                break;
-            default:
-                Path(dc, _pens[4], 0.85);
-                break;
-        }
+        if (Look == TrailStyle.Line) Path(dc);
         foreach (var p in _particles) Draw(dc, p);
+        if (Look == TrailStyle.Comet && _particles.Count > 0) // its head, bright, at the newest of its lights
+        {
+            var head = _particles[^1];
+            var left = 1 - head.Age / head.Life;
+            dc.PushOpacity(left);
+            dc.DrawEllipse(_light, null, new Point(head.X, head.Y), 14 * left, 14 * left);
+            dc.Pop();
+        }
     }
 
-    private void Path(DrawingContext dc, Pen pen, double opacity)
+    private void Path(DrawingContext dc)
     {
         if (_points.Count < 2) return;
         if (_path is null)
@@ -264,58 +252,27 @@ internal sealed class TrailPainter : FrameworkElement
             }
             _path.Freeze();
         }
-        dc.PushOpacity(opacity);
-        dc.DrawGeometry(null, pen, _path);
+        dc.PushOpacity(0.85);
+        dc.DrawGeometry(null, _linePen, _path);
         dc.Pop();
-    }
-
-    /// <summary>Only the newest stretch, thick and bright at the pointer, thin and faint at its tail.</summary>
-    private void Comet(DrawingContext dc)
-    {
-        var start = Math.Max(0, _points.Count - CometPoints);
-        var count = _points.Count - start;
-        for (var i = start + 1; i < _points.Count; i++)
-        {
-            var t = (double)(i - start) / count;
-            var pen = count == CometPoints ? _cometPens[i - start] ??= CometPen(t) : CometPen(t);
-            dc.PushOpacity(0.15 + 0.85 * t);
-            dc.DrawLine(pen, _points[i - 1], _points[i]);
-            dc.Pop();
-        }
-    }
-
-    private Pen CometPen(double t)
-    {
-        var pen = new Pen(_tints[t > 0.85 ? 1 : 0], 1 + 9 * t) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        pen.Freeze();
-        return pen;
-    }
-
-    /// <summary>The colours of the rainbow along the path, a stretch of a few points each.</summary>
-    private void Rainbow(DrawingContext dc)
-    {
-        const int chunk = 6;
-        for (var from = 0; from < _points.Count - 1; from += chunk)
-        {
-            var to = Math.Min(from + chunk, _points.Count - 1);
-            var pen = RainbowPens[from / chunk % RainbowPens.Length];
-            var geometry = new StreamGeometry();
-            using (var g = geometry.Open())
-            {
-                g.BeginFigure(_points[from], false, false);
-                for (var i = from + 1; i <= to; i++) g.LineTo(_points[i], true, true);
-            }
-            geometry.Freeze();
-            dc.DrawGeometry(null, pen, geometry);
-        }
     }
 
     private void Draw(DrawingContext dc, Particle p)
     {
         var left = 1 - p.Age / p.Life;
-        var brush = _tints[p.Tint];
+        var brush = Look == TrailStyle.Rainbow ? Rainbow[p.Tint] : _tints[p.Tint];
         switch (Look)
         {
+            case TrailStyle.Glow:
+            case TrailStyle.Comet:
+            {
+                var r = Look == TrailStyle.Comet ? p.Size * left : p.Size * (0.7 + 0.3 * left);
+                dc.PushOpacity(Look == TrailStyle.Comet ? left : 0.75 * left);
+                dc.DrawEllipse(_light, null, new Point(p.X, p.Y), r, r);
+                dc.Pop();
+                break;
+            }
+            case TrailStyle.Rainbow:
             case TrailStyle.Sparks:
                 dc.PushOpacity(left);
                 dc.DrawEllipse(brush, null, new Point(p.X, p.Y), p.Size, p.Size);

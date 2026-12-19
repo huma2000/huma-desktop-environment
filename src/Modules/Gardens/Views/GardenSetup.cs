@@ -8,7 +8,7 @@ namespace Gardens.Views;
 /// <summary>
 /// The choices of the gardens' setup, and their pages: what's on the desktop by kind (a garden for
 /// each kind chosen, with the rules that keep sorting new items the same way; kinds with nothing on
-/// the desktop are not offered), and the search and quick look. Used by the gardens' own setup
+/// the desktop are not offered), and the search. Used by the gardens' own setup
 /// (<see cref="SetupWizard"/>) and by HDE's welcome at the very first start. Run again later, it
 /// can either sort only what isn't in a garden yet, or start over and replace the gardens.
 /// </summary>
@@ -33,7 +33,7 @@ internal sealed class GardenSetup
 
         // What's on the desktop now, by kind: all of it, and what isn't in a garden yet.
         var now = DateTime.Now;
-        var all = DesktopSetup.DesktopItems().ToList();
+        var all = manager.WindowsIcons().Concat(DesktopSetup.DesktopItems()).ToList();
         var loose = DesktopSetup.Group(all.Where(p => !manager.IsGrouped(p)), p => RuleEngine.Read(p), now);
         var grouped = DesktopSetup.Group(all, p => RuleEngine.Read(p), now);
         for (var i = 0; i < grouped.Count; i++)
@@ -136,7 +136,7 @@ internal sealed class GardenSetup
 
             if (items.Count > 0)
             {
-                var examples = string.Join(", ", items.Take(4).Select(Path.GetFileNameWithoutExtension)) + (items.Count > 4 ? ", …" : "");
+                var examples = string.Join(", ", items.Take(4).Select(p => Path.GetFileNameWithoutExtension(GardenManager.DisplayNameOf(p)))) + (items.Count > 4 ? ", …" : "");
                 var hint = Hint(Loc.Format("SetupExamples", examples));
                 hint.Margin = new Thickness(26, 2, 0, 2);
                 hint.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -161,10 +161,10 @@ internal sealed class GardenSetup
         panel.Children.Add(hint);
     }
 
-    /// <summary>Search and quick look: Gardens' own or PowerToys' (applied as chosen, like in the settings).</summary>
+    /// <summary>The search: Gardens' own or PowerToys' (applied as chosen, like in the settings).</summary>
     public UIElement PowerToysPage()
     {
-        var panel = Paragraphs(Loc.Format("SetupPowerToysText", _manager.Config.Shortcuts.Search, _manager.Config.Shortcuts.QuickLook));
+        var panel = Paragraphs(Loc.Format("SetupPowerToysText", _manager.Config.Shortcuts.Search));
         _powerToys ??= new PowerToysPanel(_manager, heading: false);
         Detach(_powerToys);
         _powerToys.Refresh();
@@ -187,7 +187,7 @@ internal sealed class GardenSetup
     public string Tips()
     {
         var s = _manager.Config.Shortcuts;
-        return Loc.Format("SetupTips", s.DrawGarden.Enabled ? Gestures.Describe(s.DrawGarden, drag: true) : Loc.Get("NewGarden"));
+        return Loc.Format("SetupTips", s.DrawGarden.Enabled ? MouseGestures.Describe(s.DrawGarden, drag: true) : Loc.Get("NewGarden"));
     }
 
     /// <summary>Controls are kept across pages (so choices survive Back); take one out of its old page first.</summary>
@@ -203,10 +203,10 @@ internal sealed class GardenSetup
             .Select(r => new SetupGarden(r.Category, string.IsNullOrWhiteSpace(r.Title.Text) ? r.Category.Title : r.Title.Text.Trim(), ItemsOf(r)))
             .ToList();
         // Starting over with nothing chosen does nothing: the gardens are only replaced by new ones.
-        if (plan.Count > 0) _manager.CreateSetupGardens(plan, _keepSorting.IsChecked == true, startOver: StartOver);
-        else if (_firstRun && _manager.Config.Gardens.Count == 0 && _newItems.IsChecked != true) _manager.CreateGarden(Loc.Get("NewGarden"));
-        if (_newItems.IsChecked == true && _manager.NewItemsGardenNow() is null)
-            _manager.SetNewItemsGarden(_manager.CreateGarden(Loc.Get("NewItemsGardenTitle")), 7);
+        var startOver = StartOver && plan.Count > 0;
+        var newItems = _newItems.IsChecked == true && (startOver || _manager.NewItemsGardenNow() is null) ? Loc.Get("NewItemsGardenTitle") : null;
+        if (plan.Count > 0 || newItems is not null) _manager.CreateSetupGardens(plan, _keepSorting.IsChecked == true, startOver, newItems);
+        else if (_firstRun && _manager.Config.Gardens.Count == 0) _manager.CreateGarden(Loc.Get("NewGarden"));
     }
 
     /// <summary>Closed without finishing the very first time: one empty garden, as before there was a setup.</summary>

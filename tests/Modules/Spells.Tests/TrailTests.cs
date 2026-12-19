@@ -35,7 +35,7 @@ public class TrailTests
     }
 
     [Fact]
-    public void Every_style_draws_the_path_and_keeps_its_particles_in_bounds()
+    public void Only_the_line_style_draws_a_line_and_the_others_keep_their_particles_in_bounds()
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -50,7 +50,7 @@ public class TrailTests
                     for (var i = 0; i < 3000; i++) painter.Add(new Point(20 + i % 260, 20 + (i / 260 % 2 == 0 ? i % 160 : 160 - i % 160)));
                     Assert.True(painter.PointCount > 0, look.ToString());
                     Assert.InRange(painter.ParticleCount, 0, 400);
-                    if (look is TrailStyle.Sparks or TrailStyle.Bubbles or TrailStyle.Stars) Assert.True(painter.ParticleCount > 0, look.ToString());
+                    if (look != TrailStyle.Line) Assert.True(painter.ParticleCount > 0, look.ToString());
                     else Assert.Equal(0, painter.ParticleCount);
 
                     painter.Measure(new Size(300, 200));
@@ -60,6 +60,25 @@ public class TrailTests
                     var pixels = new byte[300 * 200 * 4];
                     bitmap.CopyPixels(pixels, 300 * 4, 0);
                     Assert.True(pixels.Where((_, i) => i % 4 == 3).Any(a => a > 0), $"{look} drew nothing");
+
+                    // Two points far apart and nothing between them yet but what the style leaves: an unbroken
+                    // run along the path is a line, and only Line may have one.
+                    painter.Reset();
+                    for (var x = 20; x <= 280; x += 4) painter.Add(new Point(x, 100));
+                    painter.InvalidateVisual();
+                    painter.UpdateLayout();
+                    bitmap.Clear();
+                    bitmap.Render(painter);
+                    bitmap.CopyPixels(pixels, 300 * 4, 0);
+                    if (Environment.GetEnvironmentVariable("HUMA_TRAIL_OUT") is { } folder)
+                    {
+                        var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(bitmap) } };
+                        using var file = System.IO.File.Create(System.IO.Path.Combine(folder, look + ".png"));
+                        png.Save(file);
+                    }
+                    if (look is TrailStyle.Line) Assert.True(Enumerable.Range(40, 200).All(x => pixels[(100 * 300 + x) * 4 + 3] > 0), "the line has gaps");
+                    if (look is TrailStyle.Glow or TrailStyle.Comet or TrailStyle.Rainbow) // apart: no line
+                        Assert.True(Enumerable.Range(40, 200).Count(x => Enumerable.Range(0, 200).All(y => pixels[(y * 300 + x) * 4 + 3] < 8)) >= 8, look + " joins up in a line");
 
                     painter.Reset();
                     Assert.Equal(0, painter.PointCount);

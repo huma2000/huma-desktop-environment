@@ -276,7 +276,7 @@ Separate with commas, e.g.  .pdf, .docx, {1}</value></data>
   <data name="EndPeekMenu" xml:space="preserve"><value>End peek</value></data>
   <data name="SearchMenu" xml:space="preserve"><value>Search gardens…</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search all gardens</value></data>
-  <data name="SearchHint" xml:space="preserve"><value>{0}: open · {1}: show in its garden · {3}: quick look · {2}: close</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>{0}: open · {1}: show in its garden · {3}: magic look · {2}: close</value></data>
   <data name="HotkeyPeek" xml:space="preserve"><value>Peek at gardens</value></data>
   <data name="HotkeySearch" xml:space="preserve"><value>Search gardens</value></data>
   <data name="HotkeyNextPage" xml:space="preserve"><value>Next page</value></data>
@@ -496,22 +496,10 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="SortByCreated" xml:space="preserve"><value>By date created (newest first)</value></data>
   <data name="SortReverse" xml:space="preserve"><value>Reverse order</value></data>
   <data name="ShowThumbnails" xml:space="preserve"><value>Show thumbnails of pictures, videos and documents</value></data>
-  <data name="QuickLookMenu" xml:space="preserve"><value>Quick look</value></data>
-  <data name="QuickLookItems" xml:space="preserve"><value>{0} items</value></data>
-  <data name="QuickLookBlocked" xml:space="preserve"><value>From the internet: no preview until you unblock it (right-click → Properties → Unblock).</value></data>
-  <data name="QuickLookFontSample" xml:space="preserve"><value>The quick brown fox jumps over the lazy dog. 0123456789</value></data>
-  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Quick look at the selected result</value></data>
+  <data name="ShortcutSearchPreview" xml:space="preserve"><value>Magic look at the selected result</value></data>
   <data name="ShortcutTypeToSearch" xml:space="preserve"><value>Typing a letter on the desktop opens the search (instead of selecting an icon by its name)</value></data>
-  <data name="ShortcutsQuickLookHeading" xml:space="preserve"><value>Quick look</value></data>
-  <data name="ShortcutsQuickLookHint" xml:space="preserve"><value>Previews the selected item without opening it: on the desktop, in a garden that draws its icons, or while peeking. The arrow keys go to the next or previous item, Enter opens it, and Esc or the same key closes it.</value></data>
-  <data name="ShortcutQuickLook" xml:space="preserve"><value>Quick look at the selected item</value></data>
-  <data name="PtHeading" xml:space="preserve"><value>Search and quick look</value></data>
-  <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} is installed.</value></data>
-  <data name="PtStatusMissing" xml:space="preserve"><value>PowerToys isn't installed. With Microsoft PowerToys, its Command Palette can be your search and its Peek your quick look.</value></data>
-  <data name="PtInstall" xml:space="preserve"><value>Install PowerToys…</value></data>
-  <data name="PtInstalling" xml:space="preserve"><value>Installing PowerToys: follow the window that opened. This updates when it's done.</value></data>
-  <data name="PtInstallStore" xml:space="preserve"><value>The Microsoft Store opened on PowerToys. Come back here once it's installed.</value></data>
-  <data name="PtInstallFailed" xml:space="preserve"><value>PowerToys wasn't installed. You can try again, or get it from the Microsoft Store.</value></data>
+  <data name="PtHeading" xml:space="preserve"><value>Garden search</value></data>
+  <data name="PtStatusMissing" xml:space="preserve"><value>PowerToys isn't installed. With Microsoft PowerToys, its Command Palette can be your search.</value></data>
   <data name="PtSearchLabel" xml:space="preserve"><value>Search with</value></data>
   <data name="PtSearchGardens" xml:space="preserve"><value>Gardens search</value></data>
   <data name="PtSearchPalette" xml:space="preserve"><value>PowerToys Command Palette</value></data>
@@ -526,12 +514,6 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="PtWorking" xml:space="preserve"><value>Working…</value></data>
   <data name="PtExtensionFailed" xml:space="preserve"><value>Installing the extension failed: {0}</value></data>
   <data name="PtRemoveFailed" xml:space="preserve"><value>Removing the extension failed: {0}</value></data>
-  <data name="PtQuickLookLabel" xml:space="preserve"><value>Quick look with</value></data>
-  <data name="PtQuickLookGardens" xml:space="preserve"><value>Gardens quick look</value></data>
-  <data name="PtQuickLookPeek" xml:space="preserve"><value>PowerToys Peek</value></data>
-  <data name="PtPeekMissing" xml:space="preserve"><value>Peek isn't installed, or it's turned off in PowerToys.</value></data>
-  <data name="PtPeekHint" xml:space="preserve"><value>Peek shows the items of gardens, portals and search, and its arrow keys go through them. On the desktop itself, Peek's own keys ({0}) are left to it. What Peek can't show (the Recycle Bin, This PC…) opens in Gardens' quick look.</value></data>
-  <data name="PtPeekKeysWithSpace" xml:space="preserve"><value>{0}, and Space</value></data>
   <data name="PtClashPalette" xml:space="preserve"><value>The Command Palette's shortcut ({0}) is also Gardens' peek shortcut: only one of them gets it.</value></data>
   <data name="PtChangeShortcuts" xml:space="preserve"><value>Change Gardens' shortcuts…</value></data>
   <data name="CmdPalMissing" xml:space="preserve"><value>The Command Palette or its HDE extension isn't installed, so Gardens' own search opened.</value></data>
@@ -545,7 +527,7 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="CmdPalNoResults" xml:space="preserve"><value>Nothing in your gardens matches</value></data>
   <data name="CmdPalNotRunning" xml:space="preserve"><value>HDE isn't running</value></data>
   <data name="CmdPalStartGardens" xml:space="preserve"><value>Start HDE</value></data>
-  <data name="SetupPowerToysText" xml:space="preserve"><value>Gardens has its own search ({0}) and quick look ({1} on a selected item). If you use Microsoft PowerToys, its Command Palette and Peek can do these instead. You can change this later in Settings → General.</value></data>
+  <data name="SetupPowerToysText" xml:space="preserve"><value>Gardens has its own search ({0}). If you use Microsoft PowerToys, its Command Palette can do it instead. You can change this later in Settings → Gardens → General.</value></data>
   <data name="LabelMenu" xml:space="preserve"><value>Label</value></data>
   <data name="LabelNone" xml:space="preserve"><value>No label</value></data>
   <data name="LabelRed" xml:space="preserve"><value>Red</value></data>
@@ -593,4 +575,7 @@ Nothing is sent anywhere: attach the file to a bug report if you want to.</value
   <data name="NewItemsGardenTitle" xml:space="preserve"><value>New</value></data>
   <data name="SetupNewItems" xml:space="preserve"><value>Also a "New on the desktop" garden</value></data>
   <data name="SetupNewItemsHint" xml:space="preserve"><value>New downloads and files land there and go where the rules send them a week later.</value></data>
+  <data name="WelcomeArrange" xml:space="preserve"><value>Turn off Auto arrange and Align to grid on the desktop (recommended)</value></data>
+  <data name="WelcomeArrangeHint" xml:space="preserve"><value>They're on now. Gardens arranges your icons inside gardens, and with these two options on, Windows would move them back. Your icons won't move until you put them in a garden.</value></data>
+  <data name="SetupWindows" xml:space="preserve"><value>Windows' icons</value></data>
 </root>

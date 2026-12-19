@@ -198,7 +198,7 @@ public sealed partial class GardenManager
         foreach (var f in Config.Gardens) OpenView(f);
         SaveNow();
 
-        CheckArrangeFlags(askToFix: true);
+        CheckArrangeFlags(askToFix: !HumaPaths.FirstStart); // the very first start: HDE's welcome asks, on the gardens' page
         _changes.EnsureAttached(DesktopShell.FindListView());
         _pollTimer.Start();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -256,6 +256,16 @@ public sealed partial class GardenManager
         var answer = MessageBox.Show(Loc.Get("ArrangePrompt"), Loc.Get("GardensName"), MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer == MessageBoxResult.Yes) FixArrangeFlags();
     }
+
+    /// <summary>Windows' own icons on the desktop now (This PC, the Recycle Bin…), by name ("::{…}").</summary>
+    public IReadOnlyList<string> WindowsIcons()
+    {
+        using var snap = _icons.Snapshot();
+        return snap is null ? [] : snap.Icons.Select(i => i.Name).Where(n => n.StartsWith("::", StringComparison.Ordinal)).ToList();
+    }
+
+    /// <summary>Windows' desktop arranges its icons itself (Auto arrange, or Align to grid), which the gardens can't live with.</summary>
+    public bool ExplorerArranges => _icons.GetArrangeFlags() is { } flags && (flags.AutoArrange || flags.SnapToGrid);
 
     /// <summary>Switches the UI language ("en", "es" or "auto").</summary>
     public void SetLanguage(string code)
@@ -501,12 +511,14 @@ public sealed partial class GardenManager
 
     /// <summary>
     /// Creates the gardens chosen in the setup wizard, side by side on the main monitor, puts their
-    /// items in them and (optionally) adds the rules that keep sorting new items the same way.
+    /// items in them and (optionally) adds the rules that keep sorting new items the same way. With
+    /// <paramref name="newItems"/>, a "New on the desktop" garden of that title goes after them, in the
+    /// same layout. None goes over another, or over a garden already there.
     /// <paramref name="startOver"/>: the setup is done again from scratch. A layout snapshot is saved
     /// first (Settings → General → Layout snapshots brings it all back), then every standard garden
     /// and its rules are removed; portals stay.
     /// </summary>
-    public List<GardenModel> CreateSetupGardens(IReadOnlyList<SetupGarden> plan, bool addRules, bool startOver = false)
+    public List<GardenModel> CreateSetupGardens(IReadOnlyList<SetupGarden> plan, bool addRules, bool startOver = false, string? newItems = null)
     {
         if (startOver && StandardGardenCount > 0)
         {
@@ -526,20 +538,25 @@ public sealed partial class GardenManager
         var monitor = _display.Primary;
         var waW = monitor.Work.Width / monitor.Scale;
         var waH = monitor.Work.Height / monitor.Scale;
-        var slots = DesktopSetup.Layout(plan.Count, waW, waH);
+        var taken = Config.Gardens.Where(g => g.Page == Config.CurrentPage && _views.ContainsKey(g.Id)).Select(g => _views[g.Id].Window.GardenRectPx).OfType<RECT>()
+            .Where(r => _display.FromRect(r).Device == monitor.Device)
+            .Select(r => new Rect((r.Left - monitor.Work.Left) / monitor.Scale, (r.Top - monitor.Work.Top) / monitor.Scale, (r.Right - r.Left) / monitor.Scale, (r.Bottom - r.Top) / monitor.Scale))
+            .ToList();
+        var slots = DesktopSetup.Layout(plan.Count + (newItems is null ? 0 : 1), waW, waH, taken);
 
         var created = new List<GardenModel>();
-        for (var i = 0; i < plan.Count; i++)
+        for (var i = 0; i < slots.Count; i++)
         {
             var s = slots[i];
+            var kind = i < plan.Count ? plan[i] : null; // the last one, if asked for: for new items
             var f = new GardenModel
             {
-                Title = plan[i].Title,
-                Color = plan[i].Category.Color,
+                Title = kind?.Title ?? newItems!,
                 Page = Config.CurrentPage,
                 Overflow = s.Scroll ? GardenOverflow.Scroll : GardenOverflow.Grow,
                 CornerRadius = ThemeGardenCorners,
             };
+            if (kind is not null) f.Color = kind.Category.Color;
             f.Placements[_display.Key] = new GardenPlacement
             {
                 Monitor = monitor.Device,
@@ -552,9 +569,10 @@ public sealed partial class GardenManager
             };
             f.LastLayout = _display.Key;
             Config.Gardens.Add(f);
-            if (addRules) Config.Rules.Add(plan[i].Category.RuleFor(f.Id));
+            if (addRules && kind is { Category.Windows: false }) Config.Rules.Add(kind.Category.RuleFor(f.Id));
             OpenView(f);
-            AddItems(f, plan[i].Items.Where(p => !IsGrouped(p)));
+            if (kind is not null) AddItems(f, kind.Items.Where(p => !IsGrouped(p)));
+            else SetNewItemsGarden(f, 7);
             _pushSoon.Add(f.Id);
             created.Add(f);
         }
@@ -750,9 +768,9 @@ public sealed partial class GardenManager
     /// <summary>Mouse released over the desktop: an icon may just have been dropped into or out of a garden.</summary>
     public void OnDesktopMouseUp()
     {
-        _itemClickedIn = null; // the desktop's own selection is what a quick look shows now
+        _itemClickedIn = null; // the desktop's own selection is what a magic look shows now
         GardenItemSelected = false;
-        QuickLookArmed = false;
+        MagicLookArmed = false;
         _userMovesUntil = DateTime.UtcNow.AddSeconds(3);
         if (Config.DesktopDrawn)
         {
@@ -1614,52 +1632,52 @@ public sealed partial class GardenManager
         RequestSave();
     }
 
-    // ---------------------------------------------------------------- quick look
+    // ---------------------------------------------------------------- magic look
 
     /// <summary>The garden whose drawn item was clicked last (null: the desktop was clicked since).</summary>
     private GardenWindow? _itemClickedIn;
 
     /// <summary>
-    /// An item in a garden is selected while peeking, so the quick look key is for it (read by the
+    /// An item in a garden is selected while peeking, so the magic look key is for it (read by the
     /// keyboard hook, which otherwise leaves keys alone while other windows are in front).
     /// </summary>
-    public volatile bool QuickLookArmed;
+    public volatile bool MagicLookArmed;
 
     /// <summary>
-    /// An item a garden draws was clicked since the desktop was: the quick look key is for it, not
+    /// An item a garden draws was clicked since the desktop was: the magic look key is for it, not
     /// for the desktop's selection (read by the keyboard hook, so PowerToys Peek isn't left to
     /// preview the desktop instead).
     /// </summary>
     public volatile bool GardenItemSelected;
 
-    /// <summary>An item a garden draws was clicked: a quick look shows it (and its neighbors).</summary>
+    /// <summary>An item a garden draws was clicked: a magic look shows it (and its neighbors).</summary>
     public void OnGardenItemClicked(GardenWindow window)
     {
         _itemClickedIn = window;
         GardenItemSelected = true;
-        QuickLookArmed = IsPeeking;
+        MagicLookArmed = IsPeeking;
     }
 
     /// <summary>
-    /// A quick look at what's selected: the item last clicked in a garden that draws its items, or
+    /// A magic look at what's selected: the item last clicked in a garden that draws its items, or
     /// else the icon selected on the desktop. The arrow keys then go through that garden's items,
     /// or through the desktop's icons in reading order.
     /// </summary>
-    public void QuickLookAtSelection()
+    public void MagicLookAtSelection()
     {
-        if (QuickLookWindow.IsOpen)
+        if (MagicLookWindow.IsOpen)
         {
-            QuickLookWindow.CloseOpen();
+            MagicLookWindow.CloseOpen();
             return;
         }
-        if (_itemClickedIn is { IsVisible: true } window && window.QuickLookItems() is { } shown)
+        if (_itemClickedIn is { IsVisible: true } window && window.MagicLookItems() is { } shown)
         {
-            QuickLookWindow.Show(this, shown.Paths, shown.Index, window.CenterPx);
+            MagicLookWindow.Show(shown.Paths, shown.Index, window.CenterPx, opened: CountOpen);
             return;
         }
         if (Config.DesktopDrawn)
         {
-            _loose?.QuickLook();
+            _loose?.MagicLook();
             return;
         }
         if (_icons.SelectedNames().FirstOrDefault() is not { } selected) return;
@@ -1669,8 +1687,8 @@ public sealed partial class GardenManager
             .OrderBy(i => i.Position.Y / Math.Max(1, snap.Spacing.Y)).ThenBy(i => i.Position.X).ToList();
         var index = Math.Max(0, onScreen.FindIndex(i => i.Name.Equals(selected, StringComparison.OrdinalIgnoreCase)));
         var cell = onScreen.Count > 0 ? IconParking.Cell(snap, onScreen[index].Position) : default;
-        QuickLookWindow.Show(this, onScreen.Count > 0 ? onScreen.Select(i => i.Name).ToList() : new List<string> { selected }, index,
-            new POINT((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2));
+        MagicLookWindow.Show(onScreen.Count > 0 ? onScreen.Select(i => i.Name).ToList() : new List<string> { selected }, index,
+            new POINT((cell.Left + cell.Right) / 2, (cell.Top + cell.Bottom) / 2), opened: CountOpen);
     }
 
     // ---------------------------------------------------------------- tabs
@@ -1966,7 +1984,7 @@ public sealed partial class GardenManager
         if (on && GardensHidden) SetGardensHidden(false);
         IsPeeking = on;
         if (!on) _peekEndedAt = DateTime.UtcNow;
-        QuickLookArmed = false;
+        MagicLookArmed = false;
         // Behind the gardens: up before they rise above it, gone once they're back down.
         if (on) DesktopLayer.SetRaised(true); // docks come up with them, and stay above
         if (on) PeekBackdrop.Show(Config.PeekBackground, Display.Monitors);
@@ -2058,7 +2076,7 @@ public sealed partial class GardenManager
             ? g.Tabs[index].Name
             : Loc.Format("TabNumber", index + 1);
 
-    private static string DisplayNameOf(string item) =>
+    internal static string DisplayNameOf(string item) =>
         item.StartsWith("::", StringComparison.Ordinal) ? ShellInfo.Describe("shell:" + item).DisplayName : Path.GetFileName(item);
 
     /// <summary>

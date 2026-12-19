@@ -26,6 +26,9 @@ internal sealed class HostSettings
     /// <summary>Answers in searches: sums, conversions, the web search and its engine.</summary>
     public Huma.Core.Answers.AnswerSettings Answers { get; set; } = new();
 
+    /// <summary>Magic look, HDE's preview of an item: what shows it, and its key.</summary>
+    public MagicLookSettings MagicLook { get; set; } = new();
+
     public static string FilePath { get; set; } = Path.Combine(HumaPaths.DataFolder, "huma.json");
 
     public bool IsOn(string id) => Modules.TryGetValue(id, out var on) ? on : !ModuleCatalog.OffAtFirst(id);
@@ -39,6 +42,7 @@ internal sealed class HostSettings
                 loaded.Modules = new Dictionary<string, bool>(loaded.Modules ?? new(), StringComparer.OrdinalIgnoreCase);
                 loaded.Answers ??= new();
                 loaded.Answers.CustomAddress ??= "";
+                (loaded.MagicLook ??= new()).Normalize();
                 return loaded;
             }
         }

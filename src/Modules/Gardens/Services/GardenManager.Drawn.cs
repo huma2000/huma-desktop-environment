@@ -352,7 +352,7 @@ public sealed partial class GardenManager
     /// <summary>A rectangle dragged on empty desktop (from the mouse hook): it selects HDE's desktop items it touches.</summary>
     internal void BoxSelect(POINT from, POINT to, bool add, bool done) => LooseDesktopNow?.Box(from, to, add, done);
 
-    /// <summary>An item on HDE's desktop was clicked: quick look and keys go by that selection now.</summary>
+    /// <summary>An item on HDE's desktop was clicked: magic look and keys go by that selection now.</summary>
     internal void OnLooseItemClicked() => _itemClickedIn = null;
 
     /// <summary>

@@ -8,7 +8,7 @@ namespace Gardens.Services;
 
 /// <summary>
 /// Gardens' part of HUMA's tray icon menu (HumaTray, in the core): gardens, pages, snapshots,
-/// displays… and a double-click hides or shows the gardens. HUMA's own items (its settings, start
+/// displays… HUMA's own items (its settings, start
 /// with Windows, exit) follow it.
 /// </summary>
 public sealed class TrayIcon : IDisposable
@@ -20,7 +20,6 @@ public sealed class TrayIcon : IDisposable
     {
         _manager = manager;
         HumaTray.AddSection(SectionId, 0, Build);
-        HumaTray.DoubleClick = _manager.ToggleQuickHide;
     }
 
     /// <summary>A short notification from the tray icon.</summary>
@@ -76,7 +75,7 @@ public sealed class TrayIcon : IDisposable
         }
 
         Add(menu, Loc.Get(_manager.GardensHidden ? "ShowGardens" : "HideGardens"), _manager.ToggleQuickHide, shortcut: s.ToggleGardens);
-        Add(menu, Loc.Format("DrawGardensMenu", Gestures.Describe(s.DrawGarden, drag: true)), () =>
+        Add(menu, Loc.Format("DrawGardensMenu", MouseGestures.Describe(s.DrawGarden, drag: true)), () =>
         {
             s.DrawGarden.Enabled = !s.DrawGarden.Enabled;
             _manager.RequestSave();
@@ -216,6 +215,5 @@ public sealed class TrayIcon : IDisposable
     public void Dispose()
     {
         HumaTray.RemoveSection(SectionId);
-        if (HumaTray.DoubleClick == _manager.ToggleQuickHide) HumaTray.DoubleClick = null;
     }
 }

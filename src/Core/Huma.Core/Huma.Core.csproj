@@ -24,8 +24,8 @@
     <InternalsVisibleTo Include="Gardens" />
     <InternalsVisibleTo Include="Gardens.Tests" />
     <InternalsVisibleTo Include="Huma.Tests" />
-    <InternalsVisibleTo Include="Docks.Tests" />
-    <InternalsVisibleTo Include="Start.Tests" />
+    <InternalsVisibleTo Include="MagicDocks.Tests" />
+    <InternalsVisibleTo Include="MagicStart.Tests" />
     <InternalsVisibleTo Include="MagicWheel.Tests" />
     <InternalsVisibleTo Include="MagicTabs.Tests" />
     <InternalsVisibleTo Include="MagicDesktops" />

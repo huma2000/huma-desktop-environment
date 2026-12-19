@@ -72,8 +72,8 @@ internal static class HostSearch
     private static void Find(string? text)
     {
         if (CommandPalette.TryOpen(CommandPalette.HumaPage, text)) return;
-        if (HumaActions.Offers("start.search"))
-            HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "start.search", Arguments = text });
+        if (HumaActions.Offers("magicstart.search"))
+            HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "magicstart.search", Arguments = text });
         else Log.Error("Find in HUMA: neither the Command Palette with HUMA's extension nor the Start module is there");
     }
 

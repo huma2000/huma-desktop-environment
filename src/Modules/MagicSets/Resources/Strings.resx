@@ -24,7 +24,7 @@
   <data name="SetsAppSetMaximized" xml:space="preserve"><value>maximized</value></data>
   <data name="SetsAppSetMinimized" xml:space="preserve"><value>minimized</value></data>
   <data name="SetsReopen" xml:space="preserve"><value>Reopen the apps open at sign-out when I sign in again</value></data>
-  <data name="SetsReopenHint" xml:space="preserve"><value>Saved as you sign out or shut down, on every desktop, and opened in their places about 15 seconds after HDE starts (with Windows, or as the shell). Each app starts as it does from Start: no saved files or tabs. Apps already open by then are moved into place.</value></data>
+  <data name="SetsReopenHint" xml:space="preserve"><value>Saved as you sign out or shut down, on every desktop, and opened in their places as soon as HDE starts (with Windows, or as the shell). Each app starts as it does from Start: no saved files or tabs. Apps already open are moved into place, and those Windows starts by itself get a few seconds to, so nothing opens twice.</value></data>
   <data name="SetsPowerToysHeading" xml:space="preserve"><value>PowerToys Workspaces</value></data>
   <data name="SetsPowerToysHint" xml:space="preserve"><value>Made in PowerToys. They're offered as actions for docks, the magic wheel and Start ("PowerToys: …"), opened by PowerToys.</value></data>
   <data name="SetsPowerToysWorkspace" xml:space="preserve"><value>PowerToys: {0}</value></data>

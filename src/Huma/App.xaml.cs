@@ -55,6 +55,7 @@ public partial class App : Application
         StartupRegistration.Refresh(); // the program may have moved
         HumaPaths.RememberExePath(); // so helpers (the Command Palette extension) can start HUMA
         Theme.Initialize(ThemeSpec.Load()); // HUMA's look (theme.json), for every module
+        MagicLook.Settings = _settings.MagicLook; // before the modules: the gardens' keys and windows use it
         HumaSettings.OpenHandler = page => SettingsWindow.Open(_started, _settings, page, Restart);
         // The installer asks HUMA to close (Huma.exe --exit / --uninstall) before replacing it.
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());
