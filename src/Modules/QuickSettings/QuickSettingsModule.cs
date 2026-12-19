@@ -26,16 +26,14 @@ public sealed class QuickSettingsModule : IHumaModule
         open.Click += (_, _) => QuickSettingsPanel.Toggle();
         var (onDock, box) = WelcomeKit.Check(Loc.Get("QsWelcomeDock"), true, Loc.Get("QsWelcomeDockHint"));
         var page = WelcomeKit.Page(Loc.Get("QsWelcome"), onDock, open);
-        // Only with a dock to put it on: the docks module running, and still ticked in the welcome.
-        static bool HasDocks() => ShellPanels.AddToDock is not null && WelcomeKit.Uses?.Invoke("magicdocks") != false;
         return new WelcomePart([new WelcomeStep(Loc.Get("QsTitle"), () =>
         {
-            onDock.Visibility = HasDocks() ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            onDock.Visibility = WelcomeKit.HasDock ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
             return page;
         })], () =>
         {
             // Its name is kept with it: a dock shows its buttons before this module has started.
-            if (box.IsChecked == true && HasDocks())
+            if (box.IsChecked == true && WelcomeKit.HasDock)
                 ShellPanels.AddToDock!(new HumaAction { Kind = HumaActionKind.Command, Target = ShellPanels.QuickSettingsCommand, Title = Loc.Get("QsTitle") });
         });
     }

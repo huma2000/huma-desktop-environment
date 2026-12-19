@@ -41,4 +41,6 @@
   <data name="DesktopsRulesRemove" xml:space="preserve"><value>Remove</value></data>
   <data name="DesktopsRulesScreen" xml:space="preserve"><value>screen {0}</value></data>
   <data name="DesktopsRulesScreenGone" xml:space="preserve"><value>a screen not connected</value></data>
+  <data name="DesktopsWelcomeDock" xml:space="preserve"><value>Put its widget on the dock</value></data>
+  <data name="DesktopsWelcomeDockHint" xml:space="preserve"><value>Beside the start button of your first dock: a box for each desktop, the one in use filled. Click it to switch or to add one; the mouse wheel over it goes from one to the next. You can move or remove it later.</value></data>
 </root>

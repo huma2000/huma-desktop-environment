@@ -45,6 +45,7 @@ internal sealed class DockManager : IDisposable
         ReadVirtualDesktops();
         HumaActions.FindButton = FindButton;
         ShellPanels.AddToDock = AddButton;
+        ShellPanels.AddWidgetToDock = AddWidgetByStart;
         HumaSearch.AddSource("magicdocks", SearchEntries);
         foreach (var dock in Config.Docks) Show(dock);
         foreach (var widget in Config.DesktopWidgets) Show(widget);
@@ -424,6 +425,21 @@ internal sealed class DockManager : IDisposable
         DocksChanged?.Invoke(); // the settings page says where it is
     }
 
+    /// <summary>Which open windows a dock shows.</summary>
+    public void SetRunningWindows(DockSettings dock, DockWindows which)
+    {
+        dock.RunningWindows = which;
+        Changed(dock);
+        DocksChanged?.Invoke(); // the settings page says which
+    }
+
+    /// <summary>The choices of <see cref="SetRunningWindows"/>, with their text's key, as the settings and the docks' menus list them.</summary>
+    internal static readonly (string Key, DockWindows Which)[] RunningChoices =
+    {
+        ("DockRunningAll", DockWindows.All), ("DockRunningThisDesktop", DockWindows.ThisDesktop), ("DockRunningThisScreen", DockWindows.ThisScreen),
+        ("DockRunningThisScreenAndDesktop", DockWindows.ThisScreenAndDesktop), ("DockRunningNone", DockWindows.None),
+    };
+
     /// <summary>Whether a dock can be dragged (it shows a grip then).</summary>
     public void SetMovable(DockSettings dock, bool movable)
     {
@@ -517,6 +533,9 @@ internal sealed class DockManager : IDisposable
             _tracker.Dispose();
             _tracker = null;
         }
+        if (_tracker is not null)
+            _tracker.FollowScreens = Config.Docks.Any(d => d.RunningWindows is DockWindows.ThisScreen or DockWindows.ThisScreenAndDesktop)
+                && DisplaySetup.Current().Monitors.Count > 1;
         FollowReports(needed && Config.AppReports);
         FollowTray();
     }
@@ -876,6 +895,21 @@ internal sealed class DockManager : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// For <see cref="ShellPanels.AddWidgetToDock"/>: a widget on the first dock, right after its start
+    /// button (first, if it has none). Nothing is added if a dock has one already, on any tab. False: there is no dock.
+    /// </summary>
+    internal bool AddWidgetByStart(WidgetKind kind)
+    {
+        if (Config.Docks.Count == 0) return false;
+        if (Config.Docks.SelectMany(d => d.Tabs).SelectMany(t => t.Items).Any(i => i.Kind == DockItemKind.Widget && i.Widget?.Kind == kind)) return true;
+        var dock = Config.Docks[0];
+        var items = (dock.Tabs.FirstOrDefault(t => t.Items.Any(i => i.Kind == DockItemKind.Start)) ?? dock.Tabs[dock.ActiveTab]).Items;
+        items.Insert(items.FindIndex(i => i.Kind == DockItemKind.Start) + 1, new DockItem { Kind = DockItemKind.Widget, Widget = new WidgetSettings { Kind = kind } });
+        Changed(dock);
+        return true;
+    }
+
     public void UpdateAction(DockSettings dock, DockItem item, HumaAction action)
     {
         item.Action = action;
@@ -1185,7 +1219,10 @@ internal sealed class DockManager : IDisposable
         Application.Current?.Dispatcher.InvokeAsync(() =>
         {
             FollowTaskbar(); // a dock's screen may have come or gone
+            FollowWindows();
+            _tracker?.Refresh(); // the windows are on other screens now
             PlaceAll();
+            RunningChanged();
         });
 
     private void OnSystemParameterChanged(object? sender, PropertyChangedEventArgs e)
@@ -1222,6 +1259,7 @@ internal sealed class DockManager : IDisposable
     {
         if (HumaActions.FindButton == FindButton) HumaActions.FindButton = null;
         if (ShellPanels.AddToDock == AddButton) ShellPanels.AddToDock = null;
+        if (ShellPanels.AddWidgetToDock == AddWidgetByStart) ShellPanels.AddWidgetToDock = null;
         HumaSearch.RemoveSource("magicdocks");
         SnapshotParts.Unregister(SnapshotPart);
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;

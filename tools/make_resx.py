@@ -1139,11 +1139,11 @@ DOCKS = [
     ("DockTabColors", "Tab colors", "Colores de las pestañas"),
     ("DockTabColorSame", "Same as the dock", "El mismo del cajón"),
     ("DockRunning", "Open windows", "Ventanas abiertas"),
-    ("DockRunningNone", "Not shown", "No se muestran"),
+    ("DockRunningNone", "None", "Ninguna"),
     ("DockRunningAll", "All of them", "Todas"),
-    ("DockRunningThisDesktop", "This virtual desktop's", "Las de este escritorio virtual"),
-    ("DockRunningThisScreen", "This screen's", "Las de esta pantalla"),
-    ("DockRunningThisScreenAndDesktop", "This screen's, on this virtual desktop", "Las de esta pantalla, en este escritorio virtual"),
+    ("DockRunningThisDesktop", "Only this virtual desktop's", "Solo las de este escritorio virtual"),
+    ("DockRunningThisScreen", "Only this screen's", "Solo las de esta pantalla"),
+    ("DockRunningThisScreenAndDesktop", "Only this screen's, on this virtual desktop", "Solo las de esta pantalla, en este escritorio virtual"),
     ("DockRunningHint", "Shown after the dock's items and grouped by app, as on the taskbar.", "Se muestran tras los elementos del cajón, agrupadas por aplicación, como en la barra de tareas."),
     ("DockCloseWindow", "Close window", "Cerrar la ventana"),
     ("DockCloseAll", "Close all windows", "Cerrar todas las ventanas"),
@@ -1519,6 +1519,8 @@ MAGICDESKTOPS = [
     ("DesktopsRulesRemove", "Remove", "Quitar"),
     ("DesktopsRulesScreen", "screen {0}", "pantalla {0}"),
     ("DesktopsRulesScreenGone", "a screen not connected", "una pantalla no conectada"),
+    ("DesktopsWelcomeDock", "Put its widget on the dock", "Poner su widget en el cajón"),
+    ("DesktopsWelcomeDockHint", "Beside the start button of your first dock: a box for each desktop, the one in use filled. Click it to switch or to add one; the mouse wheel over it goes from one to the next. You can move or remove it later.", "Junto al botón de inicio de tu primer cajón: un recuadro por escritorio, con el actual relleno. Haz clic para cambiar de escritorio o añadir uno; la rueda del ratón encima pasa de uno a otro. Después puedes moverlo o quitarlo."),
 ]
 
 MAGICSETS = [

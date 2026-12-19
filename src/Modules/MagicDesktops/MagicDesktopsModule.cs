@@ -19,7 +19,7 @@ public sealed class MagicDesktopsModule : IHumaModule
 
     public void Start(HumaContext context) => WindowRules.Start(context.Ui); // the window hook only while there are rules
 
-    /// <summary>In HDE's welcome: a name for each desktop (when they can be named here).</summary>
+    /// <summary>In HDE's welcome: a name for each desktop (when they can be named here), and whether the first dock gets the desktops' widget.</summary>
     public WelcomePart? Welcome()
     {
         var desktops = VirtualDesktops.List();
@@ -38,10 +38,18 @@ public sealed class MagicDesktopsModule : IHumaModule
             names.Children.Add(row);
         }
         var hint = WelcomeKit.Hint(Loc.Get(OwnDesktops.Running ? "DesktopsHintHde" : canRename ? "DesktopsHintWindows" : "DesktopsHintCant"));
+        var (onDock, widget) = WelcomeKit.Check(Loc.Get("DesktopsWelcomeDock"), true, Loc.Get("DesktopsWelcomeDockHint"));
+        onDock.Margin = new System.Windows.Thickness(0, 18, 0, 8);
+        var page = WelcomeKit.Page(Loc.Get("DesktopsWelcome"), WelcomeKit.Subheading(Loc.Get("DesktopsHeading")), names, hint, onDock);
         return new WelcomePart(
-            [WelcomeKit.Step(Loc.Get("DesktopsTitle"), () => WelcomeKit.Page(Loc.Get("DesktopsWelcome"), WelcomeKit.Subheading(Loc.Get("DesktopsHeading")), names, hint))],
+            [new WelcomeStep(Loc.Get("DesktopsTitle"), () =>
+            {
+                onDock.Visibility = WelcomeKit.HasDock ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+                return page;
+            })],
             () =>
             {
+                if (widget.IsChecked == true && WelcomeKit.HasDock) ShellPanels.AddWidgetToDock?.Invoke(Huma.Core.Widgets.WidgetKind.Desktops);
                 if (!canRename) return;
                 for (var i = 0; i < boxes.Count; i++)
                 {

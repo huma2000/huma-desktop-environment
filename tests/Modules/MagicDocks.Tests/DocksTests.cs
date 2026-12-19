@@ -632,6 +632,7 @@ public class RunningWindowsTests
         var there = Win(2, "A", desktop: There);
         const string Dock = @"\.\DISPLAY1", Other = @"\.\DISPLAY2";
         Assert.True(RunningApps.Shows(DockWindows.All, there, Dock, Other, Here));
+        Assert.Equal(Enum.GetValues<DockWindows>().Order(), DockManager.RunningChoices.Select(c => c.Which).Order()); // every one can be chosen
         Assert.False(RunningApps.Shows(DockWindows.None, here, Dock, Dock, Here));
         Assert.True(RunningApps.Shows(DockWindows.ThisDesktop, here, Dock, Other, Here));
         Assert.False(RunningApps.Shows(DockWindows.ThisDesktop, there, Dock, Dock, Here));

@@ -1355,6 +1355,9 @@ gives them (those are marked; each needs checking on the test account first).
   module's name. On a thread of its own (the modules keep the UI's busy); the first start's welcome opens after it, ready to use
 - [x] **Icons** for every module and settings page (the splash, the settings, the welcome), and a new one for HDE:
   an H with a spark, instead of four squares much like Windows' logo
+- [x] The welcome's page of Magic desktops puts the desktops' widget on the first dock, beside the start button (can be unticked)
+- [x] Which open windows a dock shows (all, this virtual desktop's, this screen's) is in its menu too; a window moved to another
+  screen by keys, or by a screen plugged in or out, goes to that screen's dock at once
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

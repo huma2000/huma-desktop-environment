@@ -24,4 +24,7 @@ public static class ShellPanels
     /// module answers; false: there is no dock). Null: the docks module isn't running.
     /// </summary>
     public static Func<HumaAction, bool>? AddToDock { get; set; }
+
+    /// <summary>The same for one of HDE's widgets, beside the start button.</summary>
+    public static Func<Widgets.WidgetKind, bool>? AddWidgetToDock { get; set; }
 }

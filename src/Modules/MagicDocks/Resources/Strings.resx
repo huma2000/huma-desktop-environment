@@ -117,11 +117,11 @@
   <data name="DockTabColors" xml:space="preserve"><value>Tab colors</value></data>
   <data name="DockTabColorSame" xml:space="preserve"><value>Same as the dock</value></data>
   <data name="DockRunning" xml:space="preserve"><value>Open windows</value></data>
-  <data name="DockRunningNone" xml:space="preserve"><value>Not shown</value></data>
+  <data name="DockRunningNone" xml:space="preserve"><value>None</value></data>
   <data name="DockRunningAll" xml:space="preserve"><value>All of them</value></data>
-  <data name="DockRunningThisDesktop" xml:space="preserve"><value>This virtual desktop's</value></data>
-  <data name="DockRunningThisScreen" xml:space="preserve"><value>This screen's</value></data>
-  <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>This screen's, on this virtual desktop</value></data>
+  <data name="DockRunningThisDesktop" xml:space="preserve"><value>Only this virtual desktop's</value></data>
+  <data name="DockRunningThisScreen" xml:space="preserve"><value>Only this screen's</value></data>
+  <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>Only this screen's, on this virtual desktop</value></data>
   <data name="DockRunningHint" xml:space="preserve"><value>Shown after the dock's items and grouped by app, as on the taskbar.</value></data>
   <data name="DockCloseWindow" xml:space="preserve"><value>Close window</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Close all windows</value></data>

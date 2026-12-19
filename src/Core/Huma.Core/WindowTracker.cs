@@ -30,9 +30,10 @@ public sealed record TrackedWindow(IntPtr Handle, string Title, int ProcessId, s
 /// </summary>
 /// <remarks>
 /// Moving a window to another monitor is seen when the user lets go of it, and whenever the window
-/// is minimized, restored or brought to the front. Windows moved by other means (keyboard shortcuts)
-/// are seen at the next of those, or with <see cref="Refresh"/>: following every move would mean
-/// an event for every movement of the mouse pointer too.
+/// is minimized, restored or brought to the front. Moved by other means (Win+Shift+arrow, snapping by
+/// keys, another program), it's seen at once while <see cref="FollowScreens"/> is on, and otherwise at the
+/// next of those or with <see cref="Refresh"/>. Moves are listened to on the listed windows' threads
+/// only: from every program they'd come with an event for each movement of the mouse pointer too.
 /// </remarks>
 public sealed class WindowTracker : IDisposable
 {
@@ -45,6 +46,7 @@ public sealed class WindowTracker : IDisposable
     private const uint EVENT_OBJECT_HIDE = 0x8003;
     private const uint EVENT_OBJECT_CLOAKED = 0x8017;
     private const uint EVENT_OBJECT_UNCLOAKED = 0x8018;
+    private const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
     private const int OBJID_WINDOW = 0;
     private const uint GA_ROOT = 2;
     private const uint GW_OWNER = 4;
@@ -128,6 +130,44 @@ public sealed class WindowTracker : IDisposable
         return IntPtr.Zero;
     }
 
+    private bool _followScreens;
+    /// <summary>The listed windows' threads whose moves are listened to, and each one's hook.</summary>
+    private readonly Dictionary<uint, IntPtr> _moves = new();
+
+    /// <summary>Which monitor a window is on (the tests have more monitors than the PC).</summary>
+    internal Func<IntPtr, IntPtr> MonitorOf { get; set; } = hwnd => MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+
+    /// <summary>Every window is followed from one screen to another however it's moved. Only worth it with several screens.</summary>
+    public bool FollowScreens
+    {
+        get => _followScreens;
+        set
+        {
+            if (_followScreens == value) return;
+            _followScreens = value;
+            if (value) foreach (var window in _windows.Keys) FollowMoves(window);
+            else ForgetMoves(_moves.Keys.ToList());
+        }
+    }
+
+    /// <summary>How many threads' moves are listened to.</summary>
+    internal int MovesFollowed => _moves.Count;
+
+    /// <summary>Listens to the moves of a window's thread (once, however many windows it has).</summary>
+    private void FollowMoves(IntPtr hwnd)
+    {
+        var thread = GetWindowThreadProcessId(hwnd, out var process);
+        if (thread == 0 || _moves.ContainsKey(thread)) return;
+        var hook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, IntPtr.Zero, _proc, process, thread, WINEVENT_OUTOFCONTEXT);
+        if (hook != IntPtr.Zero) _moves[thread] = hook;
+    }
+
+    private void ForgetMoves(IReadOnlyList<uint> threads)
+    {
+        foreach (var thread in threads)
+            if (_moves.Remove(thread, out var hook)) UnhookWinEvent(hook);
+    }
+
     /// <summary>The program windows open now.</summary>
     public IReadOnlyCollection<TrackedWindow> Windows => _windows.Values;
 
@@ -171,6 +211,10 @@ public sealed class WindowTracker : IDisposable
                 case EVENT_OBJECT_DESTROY:
                     Remove(hwnd);
                     break;
+                case EVENT_OBJECT_LOCATIONCHANGE:
+                    // Many of these while it's dragged: only another screen matters.
+                    if (_windows.TryGetValue(hwnd, out var moved) && MonitorOf(hwnd) != moved.Monitor) Update(hwnd);
+                    break;
                 case EVENT_SYSTEM_FOREGROUND:
                     _appIds.Remove(hwnd);
                     _attention.Remove(hwnd); // seen
@@ -203,6 +247,7 @@ public sealed class WindowTracker : IDisposable
             return;
         }
         _windows[hwnd] = listed;
+        if (!known && _followScreens) FollowMoves(hwnd);
         if (!known) Added?.Invoke(listed);
         else if (listed != before) Changed?.Invoke(listed);
     }
@@ -213,6 +258,12 @@ public sealed class WindowTracker : IDisposable
         _attention.Remove(hwnd);
         if (!_windows.Remove(hwnd, out var gone)) return;
         if (!_windows.Values.Any(w => w.ProcessId == gone.ProcessId)) _programs.Remove(gone.ProcessId);
+        if (_followScreens)
+        {
+            // The threads that still have a listed window are kept.
+            var used = _windows.Keys.Select(h => GetWindowThreadProcessId(h, out _)).ToHashSet();
+            ForgetMoves(_moves.Keys.Where(t => !used.Contains(t)).ToList());
+        }
         Removed?.Invoke(gone);
     }
 
@@ -240,7 +291,7 @@ public sealed class WindowTracker : IDisposable
         if (length > 0) GetWindowText(hwnd, title, title.Capacity);
         if (!_appIds.TryGetValue(hwnd, out var appId)) _appIds[hwnd] = appId = WindowApps.AppId(hwnd, (int)pid);
         return new TrackedWindow(hwnd, title.ToString(), (int)pid, Program((int)pid),
-            MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), desktop, IsIconic(hwnd), appId, _attention.Contains(hwnd));
+            MonitorOf(hwnd), desktop, IsIconic(hwnd), appId, _attention.Contains(hwnd));
     }
 
     /// <summary>
@@ -276,6 +327,7 @@ public sealed class WindowTracker : IDisposable
     {
         foreach (var hook in _hooks) UnhookWinEvent(hook);
         _hooks.Clear();
+        FollowScreens = false;
         if (_shellHook is not null)
         {
             DeregisterShellHookWindow(_shellHook.Handle);

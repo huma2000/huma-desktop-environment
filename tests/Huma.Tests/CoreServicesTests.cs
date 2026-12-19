@@ -66,6 +66,78 @@ public class CoreServicesTests
         if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
     }
 
+    /// <summary>Win+Shift+arrow and snapping by keys move a window without a drag: the docks of both screens must know.</summary>
+    [Fact]
+    public void A_window_moved_to_another_screen_without_dragging_is_seen_only_when_followed()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var tracker = new WindowTracker();
+                // Two screens side by side, as far as the tracker knows, both far off the real one.
+                tracker.MonitorOf = h => { Huma.Core.Native.NativeMethods.GetWindowRect(h, out var r); return r.Left < -25000 ? 1 : 2; };
+                var window = new Window
+                {
+                    Title = "HUMA screens test", Width = 200, Height = 100, Left = -32000, Top = -32000,
+                    ShowActivated = false, ShowInTaskbar = true, WindowStartupLocation = WindowStartupLocation.Manual,
+                };
+                window.Show();
+                var handle = new WindowInteropHelper(window).Handle;
+                tracker.Refresh();
+                IntPtr Screen() => tracker.Windows.Single(w => w.Handle == handle).Monitor;
+                void Move(int x)
+                {
+                    Huma.Core.Native.NativeMethods.SetWindowPos(handle, 0, x, -32000, 0, 0, 0x0001 | 0x0004 | 0x0010); // no size, order or focus
+                    var frame = new System.Windows.Threading.DispatcherFrame();
+                    var wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+                    wait.Tick += (_, _) => { wait.Stop(); frame.Continue = false; };
+                    wait.Start();
+                    System.Windows.Threading.Dispatcher.PushFrame(frame);
+                }
+                Assert.Equal(1, Screen());
+                var changes = 0;
+                tracker.Changed += w => { if (w.Handle == handle) changes++; };
+                Assert.Equal(0, tracker.MovesFollowed);
+                tracker.FollowScreens = true; // it isn't the window in front: every listed one is followed
+                Assert.InRange(tracker.MovesFollowed, 1, tracker.Windows.Count);
+                Move(-31000);
+                Assert.Equal((1, 0), ((int)Screen(), changes)); // the same screen: nothing to say
+                Move(-20000);
+                Assert.Equal((2, 1), ((int)Screen(), changes));
+                tracker.FollowScreens = false;
+                Move(-32000);
+                Assert.Equal((2, 0), ((int)Screen(), tracker.MovesFollowed));
+
+                // A window that opens while they're followed is too.
+                window.Close();
+                tracker.Refresh();
+                tracker.FollowScreens = true;
+                window = new Window
+                {
+                    Title = "HUMA screens test", Width = 200, Height = 100, Left = -32000, Top = -32000,
+                    ShowActivated = false, ShowInTaskbar = true, WindowStartupLocation = WindowStartupLocation.Manual,
+                };
+                window.Show();
+                handle = new WindowInteropHelper(window).Handle;
+                tracker.Refresh();
+                Assert.Equal(1, (int)Screen());
+                Move(-20000);
+                Assert.Equal(2, (int)Screen());
+                window.Close();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
     [Fact]
     public void Keys_are_read_by_name_and_pressed_in_order()
     {

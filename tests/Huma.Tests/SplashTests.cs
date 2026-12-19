@@ -8,6 +8,8 @@ public class SplashTests
 {
     private static void OnSta(Action work)
     {
+        // WPF knows pack:// addresses (the logo's) once its Application class has been used, which HDE always has by then.
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
         Exception? failed = null;
         var thread = new Thread(() => { try { work(); } catch (Exception ex) { failed = ex; } });
         thread.SetApartmentState(ApartmentState.STA);

@@ -41,4 +41,6 @@
   <data name="DesktopsRulesRemove" xml:space="preserve"><value>Quitar</value></data>
   <data name="DesktopsRulesScreen" xml:space="preserve"><value>pantalla {0}</value></data>
   <data name="DesktopsRulesScreenGone" xml:space="preserve"><value>una pantalla no conectada</value></data>
+  <data name="DesktopsWelcomeDock" xml:space="preserve"><value>Poner su widget en el cajón</value></data>
+  <data name="DesktopsWelcomeDockHint" xml:space="preserve"><value>Junto al botón de inicio de tu primer cajón: un recuadro por escritorio, con el actual relleno. Haz clic para cambiar de escritorio o añadir uno; la rueda del ratón encima pasa de uno a otro. Después puedes moverlo o quitarlo.</value></data>
 </root>

@@ -178,6 +178,15 @@ public class SizeAndFirstDockTests
             Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Action, DockItemKind.NotificationArea, DockItemKind.Widget }, dock.Items.Select(i => i.Kind));
             Assert.Equal(ShellPanels.QuickSettingsCommand, dock.Items[1].Action!.Target);
 
+            // The desktops' widget (Magic desktops', from the welcome): right after the start button, once; the open apps stay before the notification area.
+            Assert.True(manager.AddWidgetByStart(Huma.Core.Widgets.WidgetKind.Desktops));
+            Assert.True(manager.AddWidgetByStart(Huma.Core.Widgets.WidgetKind.Desktops));
+            dock = Assert.Single(new DocksStore(folder).Load().Docks);
+            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Widget, DockItemKind.Action, DockItemKind.NotificationArea, DockItemKind.Widget }, dock.Items.Select(i => i.Kind));
+            Assert.Equal(Huma.Core.Widgets.WidgetKind.Desktops, dock.Items[1].Widget!.Kind);
+            Assert.Equal(3, DockLayout.RunningIndex(dock.Items));
+            manager.RemoveItem(manager.Config.Docks[0], manager.Config.Docks[0].Items[1]);
+
             // The clock, taken off and put back with a tick: before Show desktop, from whichever tab has it.
             dock = manager.Config.Docks[0];
             Assert.True(DockManager.HasClock(dock));
@@ -198,6 +207,7 @@ public class SizeAndFirstDockTests
             again.AddFirstDock();
             Assert.Empty(again.Config.Docks);
             Assert.False(again.AddButton(button)); // no dock to put it on
+            Assert.False(again.AddWidgetByStart(Huma.Core.Widgets.WidgetKind.Desktops));
         }
         finally
         {

@@ -13,6 +13,9 @@ public static class WelcomeKit
     /// <summary>Whether a module is ticked in the welcome now (the welcome answers while it's open), for a page that offers something of another module's.</summary>
     public static Func<string, bool>? Uses { get; set; }
 
+    /// <summary>Whether there's a dock to put something on: the docks module running, and still ticked in the welcome.</summary>
+    public static bool HasDock => ShellPanels.AddToDock is not null && Uses?.Invoke("magicdocks") != false;
+
     /// <summary>A welcome page made the first time it's shown and the same one after.</summary>
     public static WelcomeStep Step(string heading, Func<UIElement> make)
     {

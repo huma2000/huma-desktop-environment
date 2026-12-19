@@ -707,6 +707,19 @@ internal sealed partial class DockWindow : Window
         return widgets;
     }
 
+    /// <summary>"Open windows": which ones the dock shows, the choice in use ticked.</summary>
+    private MenuItem RunningEntry()
+    {
+        var entry = new MenuItem { Header = Loc.Get("DockRunning") };
+        foreach (var (key, which) in DockManager.RunningChoices)
+        {
+            var choice = new MenuItem { Header = Loc.Get(key), IsCheckable = true, IsChecked = _dock.RunningWindows == which };
+            choice.Click += (_, _) => _manager.SetRunningWindows(_dock, which);
+            entry.Items.Add(choice);
+        }
+        return entry;
+    }
+
     /// <summary>The clock, ticked while the dock has one: a click puts it on or takes it off.</summary>
     private MenuItem ClockEntry()
     {
@@ -734,6 +747,7 @@ internal sealed partial class DockWindow : Window
     private MenuItem ThisDock()
     {
         var entry = new MenuItem { Header = Loc.Get("DockThis") };
+        entry.Items.Add(RunningEntry());
         entry.Items.Add(ClockEntry());
         entry.Items.Add(WidgetsEntry());
         entry.Items.Add(new System.Windows.Controls.Separator());
@@ -1689,6 +1703,7 @@ internal sealed partial class DockWindow : Window
             }
             menu.Items.Add(buttons);
         }
+        menu.Items.Add(RunningEntry());
         menu.Items.Add(ClockEntry());
         menu.Items.Add(WidgetsEntry());
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));

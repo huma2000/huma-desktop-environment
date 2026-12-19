@@ -128,6 +128,37 @@ public class WelcomeTests
         }
     });
 
+    [Theory]
+    [InlineData(true, true, 1)]
+    [InlineData(false, true, 0)]
+    [InlineData(true, false, 0)]
+    public void Magic_desktops_put_their_widget_on_the_dock(bool ticked, bool docks, int added) => OnSta(() =>
+    {
+        var widgets = new List<Huma.Core.Widgets.WidgetKind>();
+        ShellPanels.AddToDock = _ => true;
+        ShellPanels.AddWidgetToDock = k => { widgets.Add(k); return true; };
+        WelcomeKit.Uses = id => id != "magicdocks" || docks;
+        try
+        {
+            var part = Assert.Single(ModuleCatalog.Load(e => e.Id == "magicdesktops")).Welcome()!;
+            var page = (StackPanel)Assert.Single(part.Steps).Page();
+            var block = page.Children.OfType<StackPanel>().Single(p => p.Children.OfType<CheckBox>().Any());
+            Assert.Equal(docks ? Visibility.Visible : Visibility.Collapsed, block.Visibility);
+            var box = block.Children.OfType<CheckBox>().Single();
+            Assert.True(box.IsChecked);
+            box.IsChecked = ticked;
+            Assert.Empty(widgets); // nothing before Finish
+            part.Finish();
+            Assert.Equal(added, widgets.Count);
+            Assert.All(widgets, k => Assert.Equal(Huma.Core.Widgets.WidgetKind.Desktops, k));
+        }
+        finally
+        {
+            (ShellPanels.AddToDock, ShellPanels.AddWidgetToDock) = (null, null);
+            WelcomeKit.Uses = null;
+        }
+    });
+
     [Fact]
     public void The_kit_makes_choices_that_report_what_is_chosen() => OnSta(() =>
     {
@@ -154,7 +185,7 @@ public class WelcomeTests
         var sources = ModuleCatalog.Load().Select(m => m.GetType().Assembly).Append(typeof(HostSettings).Assembly)
             .Select(a => new System.Resources.ResourceManager(a.GetName().Name + ".Resources.Strings", a)).ToList();
         string? Text(string key, string language) => sources.Select(s => s.GetString(key, new System.Globalization.CultureInfo(language))).FirstOrDefault(t => t is not null);
-        foreach (var key in new[] { "SpellsWelcome", "WheelWelcome", "SnapWelcome", "StartWelcome", "DesktopsWelcome", "SetsWelcome", "QsWelcome", "QsWelcomeTry", "QsWelcomeDock", "QsWelcomeDockHint",
+        foreach (var key in new[] { "SpellsWelcome", "WheelWelcome", "SnapWelcome", "StartWelcome", "DesktopsWelcome", "DesktopsWelcomeDock", "DesktopsWelcomeDockHint", "SetsWelcome", "QsWelcome", "QsWelcomeTry", "QsWelcomeDock", "QsWelcomeDockHint",
                      "WelcomeStepWelcome", "WelcomeSteps", "WelcomeStepLook", "WelcomeLookText", "WelcomeLookKeep", "WelcomeLookHint",
                      "WelcomeModulesText", "WelcomeModulesDesktop", "WelcomeModulesMagic", "WelcomeLastModules" })
         {

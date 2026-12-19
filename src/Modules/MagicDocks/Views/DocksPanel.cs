@@ -342,12 +342,7 @@ internal sealed class DocksPanel : ScrollViewer
         section.Children.Add(Row("DockClock", clock));
 
         var running = new StackPanel();
-        running.Children.Add(Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockRunningNone"), DockWindows.None), (Loc.Get("DockRunningThisDesktop"), DockWindows.ThisDesktop),
-            (Loc.Get("DockRunningThisScreenAndDesktop"), DockWindows.ThisScreenAndDesktop), (Loc.Get("DockRunningThisScreen"), DockWindows.ThisScreen),
-            (Loc.Get("DockRunningAll"), DockWindows.All),
-        }, dock.RunningWindows, v => dock.RunningWindows = (DockWindows)v!, dock));
+        running.Children.Add(Combo(DockManager.RunningChoices.Select(c => (Loc.Get(c.Key), (object?)c.Which)).ToArray(), dock.RunningWindows, v => dock.RunningWindows = (DockWindows)v!, dock));
         running.Children.Add(new TextBlock { Text = Loc.Get("DockRunningHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         var combine = new CheckBox { Content = Loc.Get("DockCombine"), IsChecked = dock.CombineWindows, Margin = new Thickness(0, 6, 0, 0) };
         RoutedEventHandler combineChanged = (_, _) =>

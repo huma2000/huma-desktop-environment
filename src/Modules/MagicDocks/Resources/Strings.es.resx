@@ -117,11 +117,11 @@
   <data name="DockTabColors" xml:space="preserve"><value>Colores de las pestañas</value></data>
   <data name="DockTabColorSame" xml:space="preserve"><value>El mismo del cajón</value></data>
   <data name="DockRunning" xml:space="preserve"><value>Ventanas abiertas</value></data>
-  <data name="DockRunningNone" xml:space="preserve"><value>No se muestran</value></data>
+  <data name="DockRunningNone" xml:space="preserve"><value>Ninguna</value></data>
   <data name="DockRunningAll" xml:space="preserve"><value>Todas</value></data>
-  <data name="DockRunningThisDesktop" xml:space="preserve"><value>Las de este escritorio virtual</value></data>
-  <data name="DockRunningThisScreen" xml:space="preserve"><value>Las de esta pantalla</value></data>
-  <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>Las de esta pantalla, en este escritorio virtual</value></data>
+  <data name="DockRunningThisDesktop" xml:space="preserve"><value>Solo las de este escritorio virtual</value></data>
+  <data name="DockRunningThisScreen" xml:space="preserve"><value>Solo las de esta pantalla</value></data>
+  <data name="DockRunningThisScreenAndDesktop" xml:space="preserve"><value>Solo las de esta pantalla, en este escritorio virtual</value></data>
   <data name="DockRunningHint" xml:space="preserve"><value>Se muestran tras los elementos del cajón, agrupadas por aplicación, como en la barra de tareas.</value></data>
   <data name="DockCloseWindow" xml:space="preserve"><value>Cerrar la ventana</value></data>
   <data name="DockCloseAll" xml:space="preserve"><value>Cerrar todas las ventanas</value></data>
