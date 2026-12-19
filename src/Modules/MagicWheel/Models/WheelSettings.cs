@@ -120,8 +120,8 @@ public sealed class WheelUse
 /// <summary>The magic wheel's settings (magicwheel.json).</summary>
 public sealed class WheelSettings
 {
-    /// <summary>Held down, opens the menu. None at first: turning the module on changes nothing until chosen.</summary>
-    public WheelButton Button { get; set; }
+    /// <summary>Held down, opens the menu (a quick click still does what it did). The middle one at first.</summary>
+    public WheelButton Button { get; set; } = WheelButton.Middle;
 
     /// <summary>A mouse button that, clicked with <see cref="ClickKeys"/> held, opens it at the pointer. None at first.</summary>
     public WheelClick ClickButton { get; set; }
@@ -137,10 +137,10 @@ public sealed class WheelSettings
 
     /// <summary>
     /// Pen and touch: a press and hold (or a tap with the pen's button), which Windows turns into a
-    /// right-click, opens the menu there instead; a tap then chooses. Off at first (it takes that
+    /// right-click, opens the menu there instead; a tap then chooses. On at first (it takes that
     /// right-click from every program).
     /// </summary>
-    public bool PenTouch { get; set; }
+    public bool PenTouch { get; set; } = true;
 
     /// <summary>A game controller's button that opens the menu; a stick then points, A chooses, B goes back. None at first.</summary>
     public WheelPadButton Gamepad { get; set; }

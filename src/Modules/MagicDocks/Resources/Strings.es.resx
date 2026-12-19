@@ -52,7 +52,7 @@
   <data name="DockFullScreenOver" xml:space="preserve"><value>Se queda delante</value></data>
   <data name="DockFullScreenBehind" xml:space="preserve"><value>Pasa detrás (solo en su propia pantalla)</value></data>
   <data name="WelcomeDockHeading" xml:space="preserve"><value>Tu primer cajón</value></data>
-  <data name="WelcomeDockText" xml:space="preserve"><value>Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos y el área de notificación, como una barra de tareas. Aquí sigue tus elecciones según las haces. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: haz clic derecho en un cajón.</value></data>
+  <data name="WelcomeDockText" xml:space="preserve"><value>Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos, el área de notificación y un reloj, como una barra de tareas. Aquí sigue tus elecciones según las haces. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: haz clic derecho en un cajón.</value></data>
   <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Usarlo en lugar de la barra de tareas de Windows (oculta en su pantalla mientras se muestra el cajón)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
@@ -183,4 +183,10 @@
   <data name="DockWindowGroup" xml:space="preserve"><value>Grupo de ventanas</value></data>
   <data name="WelcomeDockAutoHide" xml:space="preserve"><value>Ocultarlo automáticamente</value></data>
   <data name="WelcomeDockAutoHideHint" xml:space="preserve"><value>Se queda oculto en su borde y aparece cuando llega el puntero. Desactivado: se ve siempre y las ventanas maximizadas se detienen en él.</value></data>
+  <data name="DockAddAsk" xml:space="preserve"><value>Añadir un cajón…</value></data>
+  <data name="DockPlaceTaken" xml:space="preserve"><value>{0} (ya hay un cajón)</value></data>
+  <data name="DockClock" xml:space="preserve"><value>Reloj</value></data>
+  <data name="DockClockShown" xml:space="preserve"><value>Mostrar un reloj</value></data>
+  <data name="DockThis" xml:space="preserve"><value>Este cajón</value></data>
+  <data name="DockRemoveAsk" xml:space="preserve"><value>Quitar este cajón…</value></data>
 </root>

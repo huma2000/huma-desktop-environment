@@ -52,7 +52,7 @@
   <data name="DockFullScreenOver" xml:space="preserve"><value>Stays in front of it</value></data>
   <data name="DockFullScreenBehind" xml:space="preserve"><value>Steps behind it (only on its own screen)</value></data>
   <data name="WelcomeDockHeading" xml:space="preserve"><value>Your first dock</value></data>
-  <data name="WelcomeDockText" xml:space="preserve"><value>A dock is a bar on an edge of the screen with the start button, your open programs and the notification area, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.</value></data>
+  <data name="WelcomeDockText" xml:space="preserve"><value>A dock is a bar on an edge of the screen with the start button, your open programs, the notification area and a clock, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.</value></data>
   <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Use it instead of Windows' taskbar (hidden on its screen while the dock shows)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Add a program or file…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Add a separator</value></data>
@@ -183,4 +183,10 @@
   <data name="DockWindowGroup" xml:space="preserve"><value>Window group</value></data>
   <data name="WelcomeDockAutoHide" xml:space="preserve"><value>Hide it by itself</value></data>
   <data name="WelcomeDockAutoHideHint" xml:space="preserve"><value>It stays hidden at its edge and shows when the pointer reaches it. Off: it always shows, and maximized windows stop at it.</value></data>
+  <data name="DockAddAsk" xml:space="preserve"><value>Add a dock…</value></data>
+  <data name="DockPlaceTaken" xml:space="preserve"><value>{0} (there's a dock there)</value></data>
+  <data name="DockClock" xml:space="preserve"><value>Clock</value></data>
+  <data name="DockClockShown" xml:space="preserve"><value>Show a clock</value></data>
+  <data name="DockThis" xml:space="preserve"><value>This dock</value></data>
+  <data name="DockRemoveAsk" xml:space="preserve"><value>Remove this dock…</value></data>
 </root>

@@ -1343,6 +1343,14 @@ gives them (those are marked; each needs checking on the test account first).
   session opens at once; only the Line style draws a line (the glow, comet and rainbow are separate lights);
   Magic tabs' pages showed the gardens' tabs text (same string key; a test now keeps keys apart); progress and badges on at first; a
   double-click on the tray icon opens the settings
+- [x] The first gardens left out the user's folder (its icon goes by its path): it goes with Windows' icons now
+- [x] Links' icons: a blank page in gardens (asked for from the wrong kind of thread), and Windows' link icon when
+  a link's own icon file is gone (a game uninstalled)
+- [x] **Add a dock** asks where (screen and edge, or floating), also from a dock's menu, and starts with the last dock's settings
+- [x] **Remove this dock…** (asks first), **Clock** (on or off) and **Add a widget** in a dock's menu, and under *This dock* in its
+  items' menus (widgets could only be added from a tab's menu); the first dock comes with a clock
+- [x] On at first: the last session's apps reopened at sign-in, and the magic wheel opened by holding the
+  middle button or by a pen's or finger's press and hold
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

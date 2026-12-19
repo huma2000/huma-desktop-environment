@@ -110,6 +110,7 @@ public class HumaSearchTests
     [Fact]
     public async Task The_pipe_finds_and_runs_for_the_extension()
     {
+        HumaProtocol.PipeSuffix = ".test"; // HDE may be running on this PC: it would answer instead
         var ran = new TaskCompletionSource<int>();
         var ui = StartDispatcher();
         HumaSearch.AddSource("test-pipe", () => new[] { F("pipe:1", "Pipe test item", "Somewhere", "dock", () => ran.TrySetResult(Environment.CurrentManagedThreadId)) });
@@ -139,6 +140,7 @@ public class HumaSearchTests
         {
             HumaSearch.RemoveSource("test-pipe");
             ui.InvokeShutdown();
+            HumaProtocol.PipeSuffix = "";
         }
     }
 

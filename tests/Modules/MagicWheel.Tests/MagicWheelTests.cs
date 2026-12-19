@@ -70,10 +70,12 @@ public class WheelGeometryTests
 public class WheelSettingsTests
 {
     [Fact]
-    public void A_new_user_has_a_menu_for_every_program_and_nothing_opens_it_yet()
+    public void A_new_user_has_a_menu_for_every_program_opened_by_holding_the_middle_button_or_by_pen_and_touch()
     {
         var s = new WheelSettings().Normalize();
-        Assert.Equal(WheelButton.None, s.Button);
+        Assert.Equal((WheelButton.Middle, true), (s.Button, s.PenTouch));
+        var off = System.Text.Json.JsonSerializer.Deserialize<WheelSettings>(System.Text.Json.JsonSerializer.Serialize(new WheelSettings { Button = WheelButton.None, PenTouch = false }))!;
+        Assert.Equal((WheelButton.None, false), (off.Button, off.PenTouch)); // turned off: stays off
         Assert.Null(s.Hotkey);
         Assert.Single(s.Menus);
         Assert.Empty(s.Menus[0].Programs);

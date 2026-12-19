@@ -33,9 +33,10 @@ internal sealed class GardenSetup
 
         // What's on the desktop now, by kind: all of it, and what isn't in a garden yet.
         var now = DateTime.Now;
-        var all = manager.WindowsIcons().Concat(DesktopSetup.DesktopItems()).ToList();
-        var loose = DesktopSetup.Group(all.Where(p => !manager.IsGrouped(p)), p => RuleEngine.Read(p), now);
-        var grouped = DesktopSetup.Group(all, p => RuleEngine.Read(p), now);
+        var windows = manager.WindowsIcons();
+        var all = windows.Concat(DesktopSetup.DesktopItems()).ToList();
+        var loose = DesktopSetup.Group(all.Where(p => !manager.IsGrouped(p)), p => RuleEngine.Read(p), now, windows);
+        var grouped = DesktopSetup.Group(all, p => RuleEngine.Read(p), now, windows);
         for (var i = 0; i < grouped.Count; i++)
         {
             var box = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };

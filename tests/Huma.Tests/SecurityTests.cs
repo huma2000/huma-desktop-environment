@@ -127,6 +127,12 @@ public class SecurityTests
             store.Open(OpenFlags.ReadOnly);
             return store.Certificates.Where(c => c.FriendlyName == AdminProtocol.CertificateName).Select(c => c.Thumbprint).ToList();
         }
+        // HDE's extension installed on this PC: the machine's certificate shows in the user's store too, and it isn't the tests' to touch.
+        using (var machine = new X509Store(StoreName.TrustedPeople, StoreLocation.LocalMachine))
+        {
+            machine.Open(OpenFlags.ReadOnly);
+            if (machine.Certificates.Any(c => c.FriendlyName == AdminProtocol.CertificateName)) return;
+        }
         Assert.Empty(Ours()); // it never goes to the user's own store, so nothing of theirs is touched
         try
         {

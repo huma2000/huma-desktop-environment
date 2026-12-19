@@ -689,6 +689,14 @@ internal sealed partial class DockWindow : Window
             });
         }
         menu.Items.Add(new System.Windows.Controls.Separator());
+        menu.Items.Add(WidgetsEntry());
+        Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
+        return menu;
+    }
+
+    /// <summary>"Add a widget": each kind, put on the tab shown.</summary>
+    private MenuItem WidgetsEntry()
+    {
         var widgets = new MenuItem { Header = Loc.Get("DockAddWidget") };
         foreach (var kind in Widget.Kinds)
         {
@@ -696,9 +704,41 @@ internal sealed partial class DockWindow : Window
             entry.Click += (_, _) => _manager.AddWidget(_dock, kind);
             widgets.Items.Add(entry);
         }
-        menu.Items.Add(widgets);
-        Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
-        return menu;
+        return widgets;
+    }
+
+    /// <summary>The clock, ticked while the dock has one: a click puts it on or takes it off.</summary>
+    private MenuItem ClockEntry()
+    {
+        var shown = DockManager.HasClock(_dock);
+        var clock = new MenuItem { Header = Loc.Get("DockClock"), IsCheckable = true, IsChecked = shown };
+        clock.Click += (_, _) => _manager.SetClock(_dock, !shown);
+        return clock;
+    }
+
+    /// <summary>Another dock (asking where), and this one removed (asking first).</summary>
+    private void AddDockEntries(ItemsControl menu)
+    {
+        var another = new MenuItem { Header = Loc.Get("DockAdd") };
+        DockPlaces.Fill(another, _manager);
+        menu.Items.Add(another);
+        Add(menu, "DockRemoveAsk", () =>
+        {
+            if (Modal(() => MessageBox.Show(this, Loc.Format("DockConfirmRemove", _dock.Name), Loc.Get("DocksHeading"),
+                    MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel)) == MessageBoxResult.OK)
+                _manager.RemoveDock(_dock);
+        });
+    }
+
+    /// <summary>"This dock", in its items' menus: a full dock has little room of its own to right-click.</summary>
+    private MenuItem ThisDock()
+    {
+        var entry = new MenuItem { Header = Loc.Get("DockThis") };
+        entry.Items.Add(ClockEntry());
+        entry.Items.Add(WidgetsEntry());
+        entry.Items.Add(new System.Windows.Controls.Separator());
+        AddDockEntries(entry);
+        return entry;
     }
 
     /// <summary>Where a tab dropped at <paramref name="p"/> goes among this dock's tabs (-1: the end).</summary>
@@ -1267,6 +1307,7 @@ internal sealed partial class DockWindow : Window
             widget.AddOptions(menu);
             menu.Items.Add(new System.Windows.Controls.Separator());
             Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
+            menu.Items.Add(ThisDock());
             Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
             OpenMenu(menu);
         }
@@ -1648,6 +1689,8 @@ internal sealed partial class DockWindow : Window
             }
             menu.Items.Add(buttons);
         }
+        menu.Items.Add(ClockEntry());
+        menu.Items.Add(WidgetsEntry());
         Add(menu, "DockNewTab", () => _manager.AddTab(_dock));
         menu.Items.Add(ColorMenu(_dock.Background, ("DockColorAuto", "auto"), color =>
         {
@@ -1659,6 +1702,7 @@ internal sealed partial class DockWindow : Window
         fills.Click += (_, _) => _manager.SetFullEdge(_dock, !_dock.Fills);
         menu.Items.Add(fills);
         menu.Items.Add(MovableEntry());
+        AddDockEntries(menu);
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
     }
@@ -1698,11 +1742,12 @@ internal sealed partial class DockWindow : Window
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuAdd", PickItems);
         menu.Items.Add(MovableEntry());
+        menu.Items.Add(ThisDock());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
         return menu;
     }
 
-    private static void Add(ContextMenu menu, string key, Action click)
+    private static void Add(ItemsControl menu, string key, Action click)
     {
         var entry = new MenuItem { Header = Loc.Get(key) };
         entry.Click += (_, _) => click();

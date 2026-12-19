@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -30,8 +31,55 @@ public static class ShellInfo
     private static readonly Dictionary<(int List, int Index, int Pixels), LinkedListNode<((int, int, int) Key, ImageSource Icon)>> IconCache = new();
     private static readonly LinkedList<((int, int, int) Key, ImageSource Icon)> RecentlyUsed = new();
 
-    /// <summary>Display name, type name and system image-list index (-1 if unknown). Safe on any thread.</summary>
+    private const uint SHGFI_USEFILEATTRIBUTES = 0x10;
+    private static BlockingCollection<(string Path, TaskCompletionSource<(string, string, int)> Done)>? _asked;
+
+    /// <summary>
+    /// Display name, type name and system image-list index (-1 if unknown). Safe on any thread: some
+    /// kinds of file have their icon made by a COM object that only works in a single-threaded
+    /// apartment (internet shortcuts: elsewhere they come out as a blank page), so a worker thread's
+    /// question is answered on a thread of that kind.
+    /// </summary>
     public static (string DisplayName, string TypeName, int IconIndex) Describe(string path)
+    {
+        if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) return DescribeHere(path);
+        var done = new TaskCompletionSource<(string, string, int)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Asked().Add((path, done));
+        return done.Task.GetAwaiter().GetResult();
+    }
+
+    /// <summary>The questions from worker threads, and (made with it) the threads that answer: two, so an item slow to answer doesn't hold up the rest.</summary>
+    private static BlockingCollection<(string Path, TaskCompletionSource<(string, string, int)> Done)> Asked()
+    {
+        lock (ImageLists)
+        {
+            if (_asked is not null) return _asked;
+            var asked = _asked = new();
+            for (var i = 0; i < 2; i++)
+            {
+                var thread = new Thread(() =>
+                {
+                    foreach (var (path, done) in asked.GetConsumingEnumerable())
+                    {
+                        try { done.SetResult(DescribeHere(path)); }
+                        catch (Exception ex) { done.SetException(ex); }
+                    }
+                }) { IsBackground = true, Name = "HUMA shell info" };
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+            }
+            return asked;
+        }
+    }
+
+    /// <summary>The icon of a kind of file, by its extension, whatever the file.</summary>
+    private static int KindIcon(string extension)
+    {
+        var info = new SHFILEINFO();
+        return SHGetFileInfo("x" + extension, 0x80, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES) != IntPtr.Zero ? info.iIcon : -1;
+    }
+
+    private static (string DisplayName, string TypeName, int IconIndex) DescribeHere(string path)
     {
         var info = new SHFILEINFO();
         const uint flags = SHGFI_SYSICONINDEX | SHGFI_DISPLAYNAME | SHGFI_TYPENAME;
@@ -50,6 +98,10 @@ public static class ShellInfo
         {
             ok = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), flags) != IntPtr.Zero;
         }
+
+        // A link whose own icon is gone (a game uninstalled) comes out as a blank page: the icon of links then.
+        if (ok && path.EndsWith(".url", StringComparison.OrdinalIgnoreCase) && info.iIcon == KindIcon(".huma-no-such-kind") && KindIcon(".url") is >= 0 and var link)
+            info.iIcon = link;
 
         var name = ok && !string.IsNullOrEmpty(info.szDisplayName)
             ? info.szDisplayName

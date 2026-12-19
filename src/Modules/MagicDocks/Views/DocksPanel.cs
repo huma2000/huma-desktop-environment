@@ -23,8 +23,13 @@ internal sealed class DocksPanel : ScrollViewer
         Content = panel;
         panel.Children.Add(new TextBlock { Text = Loc.Get("DocksHeading"), Style = (Style)FindResource("Heading") });
         panel.Children.Add(new TextBlock { Text = Loc.Get("DocksHint"), Style = (Style)FindResource("Hint") });
-        var add = new Button { Content = Loc.Get("DockAdd"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
-        add.Click += (_, _) => _manager.AddDock();
+        var add = new Button { Content = Loc.Get("DockAddAsk"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
+        add.Click += (_, _) =>
+        {
+            var places = new ContextMenu { PlacementTarget = add, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            DockPlaces.Fill(places, _manager);
+            places.IsOpen = true;
+        };
         var deskbar = new Button { Content = Loc.Get("DockAddDeskbar"), ToolTip = Loc.Get("DockAddDeskbarTip"), Margin = new Thickness(0, 8, 0, 8) };
         deskbar.Click += (_, _) => _manager.AddDeskbar();
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { add, deskbar } });
@@ -329,6 +334,12 @@ internal sealed class DocksPanel : ScrollViewer
         beside.Checked += besideChanged;
         beside.Unchecked += besideChanged;
         section.Children.Add(Row("DockLabelsBesideRow", beside));
+
+        var clock = new CheckBox { Content = Loc.Get("DockClockShown"), IsChecked = DockManager.HasClock(dock) };
+        RoutedEventHandler clockChanged = (_, _) => _manager.SetClock(dock, clock.IsChecked == true);
+        clock.Checked += clockChanged;
+        clock.Unchecked += clockChanged;
+        section.Children.Add(Row("DockClock", clock));
 
         var running = new StackPanel();
         running.Children.Add(Combo(new (string, object?)[]

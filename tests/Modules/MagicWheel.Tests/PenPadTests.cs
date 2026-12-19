@@ -40,10 +40,9 @@ public class PenPadTests
     }
 
     [Fact]
-    public void Pen_and_touch_need_the_hook_and_start_off()
+    public void Pen_and_touch_need_the_hook()
     {
-        var settings = new WheelSettings().Normalize();
-        Assert.False(settings.PenTouch);
+        var settings = new WheelSettings { Button = WheelButton.None, PenTouch = false }.Normalize();
         Assert.Equal(WheelPadButton.None, settings.Gamepad);
         Assert.False(settings.NeedsHook);
         settings.PenTouch = true;

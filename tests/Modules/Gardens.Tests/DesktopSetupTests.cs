@@ -87,6 +87,21 @@ public class DesktopSetupTests
         Assert.Equal(4, groups.Sum(g => g.Items.Count));
     }
 
+    /// <summary>The user's folder is one of Windows' icons too, though its name is a path: it was left out of every garden.</summary>
+    [Theory]
+    [InlineData("::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", true)]
+    [InlineData(@"C:\Users\someone", true)]
+    [InlineData(@"C:\Users\someone\OneDrive\Desktop\Work", false)]
+    [InlineData(@"c:\users\someone\onedrive\desktop\a.pdf", false)]
+    [InlineData(@"C:\Users\Public\Desktop\App.lnk", false)]
+    public void The_users_folder_goes_with_Windows_icons(string icon, bool windows)
+    {
+        Assert.Equal(windows, DesktopSetup.IsWindowsIcon(icon, @"C:\Users\someone\OneDrive\Desktop", @"C:\Users\Public\Desktop\"));
+        var groups = DesktopSetup.Group([icon], p => new RuleEngine.Facts(System.IO.Path.GetFileName(p), p.EndsWith("Work"), 0, Now), Now, windows ? [icon] : []);
+        Assert.Equal(windows, groups.Single(g => g.Category.Windows).Items.Count == 1);
+        Assert.Equal(1, groups.Sum(g => g.Items.Count)); // in one garden, and only one
+    }
+
     [Fact]
     public void Layout_puts_gardens_in_one_row_when_they_fit()
     {

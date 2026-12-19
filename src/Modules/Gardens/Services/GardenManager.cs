@@ -261,7 +261,7 @@ public sealed partial class GardenManager
     public IReadOnlyList<string> WindowsIcons()
     {
         using var snap = _icons.Snapshot();
-        return snap is null ? [] : snap.Icons.Select(i => i.Name).Where(n => n.StartsWith("::", StringComparison.Ordinal)).ToList();
+        return snap is null ? [] : snap.Icons.Select(i => i.Name).Where(n => DesktopSetup.IsWindowsIcon(n, DesktopPaths.UserDesktop, DesktopPaths.PublicDesktop)).ToList();
     }
 
     /// <summary>Windows' desktop arranges its icons itself (Auto arrange, or Align to grid), which the gardens can't live with.</summary>

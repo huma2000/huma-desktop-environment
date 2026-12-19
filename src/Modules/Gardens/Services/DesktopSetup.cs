@@ -60,12 +60,13 @@ public static class DesktopSetup
     /// Groups desktop items by kind, in <see cref="Categories"/> order, keeping each kind's items in
     /// name order. Every kind is listed, empty or not (the wizard shows empty ones as unavailable).
     /// </summary>
-    public static List<(SetupCategory Category, List<string> Items)> Group(IEnumerable<string> paths, Func<string, RuleEngine.Facts?> read, DateTime now)
+    /// <param name="windows">Those of <paramref name="paths"/> that are Windows' own icons though they have a path (<see cref="IsWindowsIcon"/>).</param>
+    public static List<(SetupCategory Category, List<string> Items)> Group(IEnumerable<string> paths, Func<string, RuleEngine.Facts?> read, DateTime now, IReadOnlyCollection<string>? windows = null)
     {
         var groups = Categories.ToDictionary(c => c, _ => new List<string>());
         foreach (var path in paths)
         {
-            if (path.StartsWith("::", StringComparison.Ordinal))
+            if (path.StartsWith("::", StringComparison.Ordinal) || windows?.Contains(path) == true)
             {
                 groups[Categories[0]].Add(path); // This PC, the Recycle Bin, Network, the user's folder…
                 continue;
@@ -76,6 +77,18 @@ public static class DesktopSetup
         return Categories
             .Select(c => (c, groups[c].OrderBy(p => Path.GetFileName(p), StringComparer.CurrentCultureIgnoreCase).ToList()))
             .ToList();
+    }
+
+    /// <summary>
+    /// Whether an icon on the desktop is one Windows puts there, not something kept in a desktop
+    /// folder: This PC, the Recycle Bin… ("::{…}"), and the user's own folder, which goes by its path.
+    /// </summary>
+    public static bool IsWindowsIcon(string name, params string[] desktops)
+    {
+        if (name.StartsWith("::", StringComparison.Ordinal)) return true;
+        if (!Path.IsPathFullyQualified(name)) return false;
+        var folder = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(name));
+        return !desktops.Any(d => string.Equals(Path.TrimEndingDirectorySeparator(d), folder, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Desktop items (this user's and the shared desktop) that could go into a garden.</summary>

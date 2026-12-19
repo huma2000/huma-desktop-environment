@@ -1068,7 +1068,7 @@ DOCKS = [
     ("DockFullScreenOver", "Stays in front of it", "Se queda delante"),
     ("DockFullScreenBehind", "Steps behind it (only on its own screen)", "Pasa detrás (solo en su propia pantalla)"),
     ("WelcomeDockHeading", "Your first dock", "Tu primer cajón"),
-    ("WelcomeDockText", "A dock is a bar on an edge of the screen with the start button, your open programs and the notification area, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.", "Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos y el área de notificación, como una barra de tareas. Aquí sigue tus elecciones según las haces. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: haz clic derecho en un cajón."),
+    ("WelcomeDockText", "A dock is a bar on an edge of the screen with the start button, your open programs, the notification area and a clock, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.", "Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos, el área de notificación y un reloj, como una barra de tareas. Aquí sigue tus elecciones según las haces. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: haz clic derecho en un cajón."),
     ("WelcomeDockTaskbar", "Use it instead of Windows' taskbar (hidden on its screen while the dock shows)", "Usarlo en lugar de la barra de tareas de Windows (oculta en su pantalla mientras se muestra el cajón)"),
     ("DockMenuAdd", "Add a program or file…", "Añadir un programa o archivo…"),
     ("DockAddSeparator", "Add a separator", "Añadir un separador"),
@@ -1199,6 +1199,12 @@ DOCKS = [
     ("DockWindowGroup", "Window group", "Grupo de ventanas"),
     ("WelcomeDockAutoHide", "Hide it by itself", "Ocultarlo automáticamente"),
     ("WelcomeDockAutoHideHint", "It stays hidden at its edge and shows when the pointer reaches it. Off: it always shows, and maximized windows stop at it.", "Se queda oculto en su borde y aparece cuando llega el puntero. Desactivado: se ve siempre y las ventanas maximizadas se detienen en él."),
+    ("DockAddAsk", "Add a dock…", "Añadir un cajón…"),
+    ("DockPlaceTaken", "{0} (there's a dock there)", "{0} (ya hay un cajón)"),
+    ("DockClock", "Clock", "Reloj"),
+    ("DockClockShown", "Show a clock", "Mostrar un reloj"),
+    ("DockThis", "This dock", "Este cajón"),
+    ("DockRemoveAsk", "Remove this dock…", "Quitar este cajón…"),
 ]
 
 START = [

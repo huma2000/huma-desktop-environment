@@ -307,15 +307,40 @@ internal sealed class DockManager : IDisposable
         RunningChanged(); // other windows are on this desktop
     }
 
-    public DockSettings AddDock()
+    /// <summary>A dock where the user chose, with the settings of the last one added (its look, size, how it stays, which windows it lists…) and nothing on it.</summary>
+    public DockSettings AddDock(string? monitor, DockEdge edge, bool floating = false)
     {
         var number = 1;
         while (Config.Docks.Any(d => d.Name == Loc.Format("DockDefaultName", number))) number++;
-        var dock = new DockSettings { Name = Loc.Format("DockDefaultName", number), Corners = (int)Math.Round(Theme.Corners.Surface) };
+        var dock = Like(Config.Docks.LastOrDefault(), monitor, edge, floating);
+        dock.Name = Loc.Format("DockDefaultName", number);
+        while (floating && dock.Y < 0.9 && Config.Docks.Any(d => d.Floating && d.Monitor == monitor && Math.Abs(d.X - dock.X) < 0.05 && Math.Abs(d.Y - dock.Y) < 0.05)) dock.Y += 0.1; // not on top of another
         Config.Docks.Add(dock);
         Save();
+        FollowWindows(); // it may list the open apps, hide the taskbar or step behind full-screen programs, as the one it's like
         Show(dock);
+        FollowTaskbar();
+        FollowFullScreen();
         DocksChanged?.Invoke();
+        return dock;
+    }
+
+    /// <summary>
+    /// A new dock like <paramref name="last"/> (none: as docks come), at a place of its own. Not its
+    /// items and tabs, where it was dragged, or the only pages and desktops it shows on: those are
+    /// that dock's, and the new one must be seen where it's added.
+    /// </summary>
+    internal static DockSettings Like(DockSettings? last, string? monitor, DockEdge edge, bool floating)
+    {
+        var dock = last is null
+            ? new DockSettings { Corners = (int)Math.Round(Theme.Corners.Surface) }
+            : System.Text.Json.JsonSerializer.Deserialize<DockSettings>(System.Text.Json.JsonSerializer.Serialize(last))!;
+        dock.Id = Guid.NewGuid().ToString("N");
+        (dock.Tabs, dock.ActiveTab) = ([new DockTab()], 0);
+        (dock.Pages, dock.VirtualDesktops) = (null, null);
+        (dock.Monitor, dock.Edge, dock.Floating) = (monitor, edge, floating);
+        (dock.Along, dock.X, dock.Y) = (null, 0.5, 0.5);
+        if (floating) dock.Movable = true; // in the middle of the screen: to be put somewhere
         return dock;
     }
 
@@ -328,8 +353,8 @@ internal sealed class DockManager : IDisposable
     }
 
     /// <summary>
-    /// Laid out as a taskbar: the start button, the open programs, and the notification area at the
-    /// end. Its edge is kept clear, so maximized windows don't go under it; Windows' taskbar stays.
+    /// Laid out as a taskbar: the start button, the open programs, and the notification area and
+    /// the clock at the end. Its edge is kept clear, so maximized windows don't go under it; Windows' taskbar stays.
     /// </summary>
     internal static DockSettings FirstDock(string name)
     {
@@ -340,6 +365,7 @@ internal sealed class DockManager : IDisposable
         };
         dock.Items.Add(new DockItem { Kind = DockItemKind.Start });
         dock.Items.Add(new DockItem { Kind = DockItemKind.NotificationArea });
+        dock.Items.Add(new DockItem { Kind = DockItemKind.Widget, Widget = new WidgetSettings { Kind = WidgetKind.Clock } });
         return dock;
     }
 
@@ -990,6 +1016,24 @@ internal sealed class DockManager : IDisposable
         Changed(dock);
     }
 
+    private static bool IsClock(DockItem item) => item is { Kind: DockItemKind.Widget, Widget.Kind: WidgetKind.Clock };
+
+    /// <summary>Whether a dock has a clock, on any of its tabs.</summary>
+    internal static bool HasClock(DockSettings dock) => dock.Tabs.Any(t => t.Items.Any(IsClock));
+
+    /// <summary>The clock put on a dock (on the tab shown), or taken off it: a tick in its menu and its settings.</summary>
+    public void SetClock(DockSettings dock, bool shown)
+    {
+        if (HasClock(dock) == shown) return;
+        if (shown) AddWidget(dock, WidgetKind.Clock);
+        else
+        {
+            foreach (var tab in dock.Tabs) tab.Items.RemoveAll(IsClock);
+            Changed(dock);
+        }
+        DocksChanged?.Invoke(); // the settings page has its tick
+    }
+
     public void AddSeparator(DockSettings dock)
     {
         dock.Items.Add(new DockItem { Kind = DockItemKind.Separator });
@@ -1000,6 +1044,7 @@ internal sealed class DockManager : IDisposable
     {
         dock.Items.Remove(item);
         Changed(dock);
+        if (IsClock(item)) DocksChanged?.Invoke(); // the settings page has its tick
     }
 
     // ------------------------------------------------------------ searches

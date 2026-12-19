@@ -29,6 +29,14 @@ public class LastSessionTests
     }
 
     [Fact]
+    public void Its_on_at_first_and_stays_off_once_turned_off()
+    {
+        Assert.True(new DesktopPlans().ReopenLastSession);
+        Assert.True(System.Text.Json.JsonSerializer.Deserialize<DesktopPlans>("{}")!.ReopenLastSession);
+        Assert.False(System.Text.Json.JsonSerializer.Deserialize<DesktopPlans>(System.Text.Json.JsonSerializer.Serialize(new DesktopPlans { ReopenLastSession = false }))!.ReopenLastSession);
+    }
+
+    [Fact]
     public void With_the_setting_off_nothing_is_reopened_and_the_session_is_forgotten()
     {
         var plans = new DesktopPlans { ReopenLastSession = false, LastSession = Session() };

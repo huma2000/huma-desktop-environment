@@ -55,7 +55,10 @@ public sealed partial class HumaProtocolJson : JsonSerializerContext;
 public static class HumaProtocol
 {
     /// <summary>The pipe's name: one per user (pipe names are shared by every session on the PC).</summary>
-    public static string PipeName => "Huma.Search." + (WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName);
+    public static string PipeName => "Huma.Search." + (WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName) + PipeSuffix;
+
+    /// <summary>For the tests: a pipe of their own, not the one of an HDE running meanwhile.</summary>
+    internal static string PipeSuffix { get; set; } = "";
 
     /// <summary>Longest line read.</summary>
     public const int MaxLine = 1024 * 1024;

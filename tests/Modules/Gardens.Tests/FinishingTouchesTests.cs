@@ -29,6 +29,34 @@ public class FinishingTouchesTests
     [InlineData("*.lnk", true)]
     public void Any_exceptions(string? patterns, bool any) => Assert.Equal(any, QuickHideExceptions.Any(patterns));
 
+    /// <summary>Links had a blank page for icon in gardens: theirs is only made in a single-threaded apartment, and is missing once its program is gone.</summary>
+    [Theory]
+    [InlineData("[InternetShortcut]\r\nURL=https://example.com/\r\n")]
+    [InlineData("[InternetShortcut]\r\nURL=steam://rungameid/1\r\nIconIndex=0\r\nIconFile=C:\\no\\such\\game.ico\r\n")]
+    public void A_link_has_an_icon_also_when_asked_from_a_worker_thread(string content)
+    {
+        var folder = System.IO.Directory.CreateTempSubdirectory("huma-link").FullName;
+        try
+        {
+            var link = System.IO.Path.Combine(folder, "link.url");
+            var blank = System.IO.Path.Combine(folder, "file.huma-no-such-kind");
+            System.IO.File.WriteAllText(link, content);
+            System.IO.File.WriteAllText(blank, "");
+            var found = new List<(int Link, int Blank)>();
+            foreach (var kind in new[] { ApartmentState.MTA, ApartmentState.STA })
+            {
+                var thread = new Thread(() => found.Add((ShellInfo.Describe(link).IconIndex, ShellInfo.Describe(blank).IconIndex)));
+                thread.SetApartmentState(kind);
+                thread.Start();
+                Assert.True(thread.Join(TimeSpan.FromSeconds(30)));
+            }
+            Assert.Equal(2, found.Count);
+            Assert.All(found, f => Assert.True(f.Link >= 0 && f.Link != f.Blank, $"{f}"));
+            Assert.Equal(found[0], found[1]);
+        }
+        finally { System.IO.Directory.Delete(folder, true); }
+    }
+
     [Fact]
     public void Quick_hidden_spots_survive_a_save_and_bad_ones_are_dropped()
     {

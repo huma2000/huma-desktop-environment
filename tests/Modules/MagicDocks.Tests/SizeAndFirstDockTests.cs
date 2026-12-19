@@ -47,6 +47,28 @@ public class SizeAndFirstDockTests
         if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
     }
 
+    [Fact]
+    public void A_new_dock_goes_where_chosen_with_the_last_ones_settings_and_nothing_on_it()
+    {
+        var last = DockManager.FirstDock("one");
+        (last.IconSize, last.Mode, last.HideTaskbar, last.Background, last.OpacityPercent, last.ZoomPercent, last.Corners) = (56, DockMode.AutoHide, true, "#123456", 70, 150, 3);
+        (last.Along, last.Pages, last.VirtualDesktops, last.FullEdge) = (0.2, [1], [Guid.NewGuid()], true);
+        last.Tabs.Add(new DockTab { Name = "Games" });
+
+        var dock = DockManager.Like(last, @"\\.\DISPLAY2", DockEdge.Left, floating: false);
+        Assert.Equal((@"\\.\DISPLAY2", DockEdge.Left, false), (dock.Monitor, dock.Edge, dock.Floating));
+        Assert.Equal((56, DockMode.AutoHide, true, "#123456", 70, 150, 3), (dock.IconSize, dock.Mode, dock.HideTaskbar, dock.Background, dock.OpacityPercent, dock.ZoomPercent, dock.Corners));
+        Assert.Equal((true, last.RunningWindows), (dock.FullEdge, dock.RunningWindows));
+        Assert.NotEqual(last.Id, dock.Id);
+        Assert.Empty(Assert.Single(dock.Tabs).Items);
+        Assert.Equal((null, null, null), (dock.Along, dock.Pages, dock.VirtualDesktops));
+        Assert.Equal((2, 3), (last.Tabs.Count, last.Tabs[0].Items.Count)); // the other one is as it was
+
+        var floating = DockManager.Like(last, null, DockEdge.Right, floating: true);
+        Assert.True(floating.Floating && floating.Movable);
+        Assert.Equal(DockEdge.Top, DockManager.Like(null, null, DockEdge.Top, false).Edge); // the first one
+    }
+
     /// <summary>The welcome's page: the dock follows each choice, the taskbar waits for the end, and skipping puts it back.</summary>
     [Theory]
     [InlineData(true)]
@@ -144,7 +166,7 @@ public class SizeAndFirstDockTests
             var manager = new DockManager(new DocksStore(folder));
             manager.AddFirstDock();
             var dock = Assert.Single(new DocksStore(folder).Load().Docks); // kept
-            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.NotificationArea }, dock.Items.Select(i => i.Kind));
+            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.NotificationArea, DockItemKind.Widget }, dock.Items.Select(i => i.Kind));
             Assert.NotEqual(DockWindows.None, dock.RunningWindows);
             Assert.False(dock.HideTaskbar);
 
@@ -153,8 +175,22 @@ public class SizeAndFirstDockTests
             Assert.True(manager.AddButton(button));
             Assert.True(manager.AddButton(button));
             dock = Assert.Single(new DocksStore(folder).Load().Docks);
-            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Action, DockItemKind.NotificationArea }, dock.Items.Select(i => i.Kind));
+            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Action, DockItemKind.NotificationArea, DockItemKind.Widget }, dock.Items.Select(i => i.Kind));
             Assert.Equal(ShellPanels.QuickSettingsCommand, dock.Items[1].Action!.Target);
+
+            // The clock, taken off and put back with a tick: before Show desktop, from whichever tab has it.
+            dock = manager.Config.Docks[0];
+            Assert.True(DockManager.HasClock(dock));
+            manager.SetClock(dock, false);
+            Assert.False(DockManager.HasClock(Assert.Single(new DocksStore(folder).Load().Docks)));
+            manager.AddTaskbarButton(dock, DockItemKind.ShowDesktop);
+            manager.SetClock(dock, true);
+            manager.SetClock(dock, true);
+            Assert.Equal(new[] { DockItemKind.Start, DockItemKind.Action, DockItemKind.NotificationArea, DockItemKind.Widget, DockItemKind.ShowDesktop }, dock.Items.Select(i => i.Kind));
+            dock.Tabs.Add(new DockTab());
+            dock.ActiveTab = 1;
+            manager.SetClock(dock, false);
+            Assert.Equal(4, dock.Tabs[0].Items.Count);
 
             // Removed by the user: it doesn't come back.
             manager.RemoveDock(manager.Config.Docks[0]);
