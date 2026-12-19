@@ -451,4 +451,10 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} is installed.</value></data>
   <data name="WelcomePtText" xml:space="preserve"><value>PowerToys is a free set of tools from Microsoft. HDE works without it; if you use it or want to, HDE can use its Command Palette as the search, its Peek for magic look, and open its Workspaces from docks and the magic wheel.</value></data>
   <data name="WelcomePtHint" xml:space="preserve"><value>Optional: to go on without it, just press Next.</value></data>
+  <data name="SplashTitle" xml:space="preserve"><value>HDE is starting</value></data>
+  <data name="SplashLoading" xml:space="preserve"><value>Starting HDE…</value></data>
+  <data name="SplashStarting" xml:space="preserve"><value>Starting {0}…</value></data>
+  <data name="SplashReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="HumaSplashHeading" xml:space="preserve"><value>When HDE starts</value></data>
+  <data name="HumaSplashOn" xml:space="preserve"><value>Show a splash screen with how far it has got</value></data>
 </root>

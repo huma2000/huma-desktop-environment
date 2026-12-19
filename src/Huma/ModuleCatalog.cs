@@ -31,6 +31,10 @@ internal static class ModuleCatalog
         new("shell", "Shell", "HumaModuleShell", AsShell: true), // last: the docks take Win+number, Win+T and Win+B before its keys
     };
 
+    /// <summary>A module's name in the user's language: its description ("Name: what it does") up to the colon.</summary>
+    public static string NameOf(string id) =>
+        Known.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase)) is { } entry ? Loc.Get(entry.DescriptionKey).Split(':')[0] : id;
+
     /// <summary>The modules the user can turn on and off (Settings → HDE → Modules).</summary>
     public static IEnumerable<Entry> Choosable => Known.Where(e => !e.AsShell);
 

@@ -32,9 +32,13 @@ public static class Loc
         }
     }
 
+    /// <summary>The language asked for last: a code, or "auto".</summary>
+    public static string Chosen { get; private set; } = Automatic;
+
     /// <summary>"auto" follows the Windows display language.</summary>
     public static void SetLanguage(string? code)
     {
+        Chosen = string.IsNullOrEmpty(code) ? Automatic : code;
         try
         {
             Culture = string.IsNullOrEmpty(code) || code == Automatic

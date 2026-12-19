@@ -9,6 +9,9 @@ mouse, touchpad swipes, screen corners), **Magic desktops** (desktop names and a
 desktop), **Magic sets** (apps opened together in their places) and **Magic tabs** (windows of
 different programs as tabs of one window; off until turned on); turn any of them on or off in Settings → *HDE*.
 
+While HDE starts, a **splash screen** in your theme shows how far it has got: each module's icon lights up
+as it starts, with a bar and the module's name (Settings → *HDE* → *When HDE starts* turns it off).
+
 The first time HDE starts, a **welcome** sets up all of HDE, its steps listed down the side: what
 HDE is, its look (a theme and light or dark, shown at once), the modules to use (the desktop's and
 the magic ones), an offer to install PowerToys if it isn't (optional), then a page for each module chosen with its main choices: a garden for each kind
@@ -420,7 +423,7 @@ Studio's *Desktop development with C++* tools):
 powershell -File installer/build.ps1      # -> artifacts\HUMA-<version>-x64.msi
 ```
 
-The app icon is drawn by `tools\make_icon.ps1` (it writes `src\Huma\Assets\huma.ico`).
+The app icon is drawn by `tools\make_icon.ps1` from HDE's mark, `src\Core\Huma.Core\Themes\Logo.xaml` (it writes `src\Huma\Assets\huma.ico`).
 
 HDE's settings (`huma.json`), the theme (`theme.json`) and the error log (`huma.log`) live in `%APPDATA%\HUMA\`, and each
 module's settings in a folder of its own there: Gardens' settings, snapshots and backups in
@@ -457,7 +460,9 @@ src/Huma/                  the program (Huma.exe): starts the modules that are o
   Program.cs                 entry point; helper modes (watchdog, --exit, --uninstall, --shell-services) without WPF
   App.xaml(.cs)              the running HDE: theme resources, single instance, modules' lifetime
   ModuleCatalog.cs           the modules, and loading the ones that are on
-  HostSettings.cs            huma.json: which modules are on
+  HostSettings.cs            huma.json: which modules are on, the language, the splash screen
+  Splash.cs                  the splash screen while the modules start, on a thread of its own
+  ModuleLabel.cs             a module in a list: its icon, name and what it does
   PowerToysOffer.cs          the welcome's offer to install PowerToys
   WelcomeWindow.cs           the welcome at the very first start: HDE's parts, then each module's questions (IHumaModule.Welcome)
   SettingsWindow.cs          the one settings window: each module's pages, then Shortcuts, Appearance and HDE's (modules on/off, backups)
@@ -474,6 +479,8 @@ src/Core/Huma.Core/        HDE's core, shared by every module (it references non
   HumaSettings.cs            settings pages, and opening the settings window from any module
   HumaShortcuts.cs           every module's shortcuts that work everywhere, and clashes between them
   HumaTray.cs                HDE's notification-area icon; modules add their part of its menu
+  HumaIcons.cs               HDE's own icons, drawn: the mark, each module's and each settings page's
+  Themes/Logo.xaml           HDE's mark (the program's icon is made from it)
   Themes/Controls.xaml       control styles in the theme's colors, for every module's windows
   Loc.cs                     language selection + string lookup in every module's strings
   Log.cs                     the error log
@@ -702,7 +709,7 @@ tests/Modules/MagicTabs.Tests/ unit tests of magic tabs: tabs, rules, covering a
 tests/Modules/Spells.Tests/ unit tests of spells: signs' strokes, touchpad swipes and taps, corners and edges, settings, the trail's styles
 tests/Modules/MagicSnap.Tests/ unit tests of magic snap: places, cycling, drag zones, keys, settings
 tools/make_resx.py           generates the .resx translation files
-tools/make_icon.ps1          draws the app icon
+tools/make_icon.ps1          makes the app icon from HDE's mark
 tools/without-explorer.ps1   runs HDE with Explorer stopped (docs/explorer-inventory.md)
 docs/explorer-inventory.md   what HDE needs Explorer for, and what replaces it
 tools/spikes/                small experiments: what Windows allows docks, the tray, menus

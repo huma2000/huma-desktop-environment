@@ -44,7 +44,7 @@ internal sealed class WelcomeWindow : Window
     /// <summary>The modules of the desktop itself; the others are the magic ones.</summary>
     private static readonly HashSet<string> DesktopModules = new(StringComparer.OrdinalIgnoreCase) { "gardens", "magicstart", "magicdocks", "quicksettings" };
 
-    private WelcomeWindow(IReadOnlyList<IHumaModule> started, HostSettings settings, Action restart, bool modulesStarted)
+    private WelcomeWindow(IReadOnlyList<IHumaModule> started, HostSettings settings, Action restart)
     {
         _started = started;
         _settings = settings;
@@ -65,7 +65,8 @@ internal sealed class WelcomeWindow : Window
         // As the modules' page shows them: the desktop's first, then the magic ones (the steps follow).
         foreach (var entry in ModuleCatalog.Choosable.OrderBy(e => DesktopModules.Contains(e.Id) ? 0 : 1))
         {
-            var box = new CheckBox { Content = ModuleLabel(entry), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 6) };
+            var box = new CheckBox { Content = ModuleLabel.Make(entry), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 6) };
+            System.Windows.Automation.AutomationProperties.SetName(box, Loc.Get(entry.DescriptionKey));
             box.Click += (_, _) => ListSteps(); // the side list follows the modules ticked
             _modules.Add((entry, box));
         }
@@ -74,8 +75,7 @@ internal sealed class WelcomeWindow : Window
 
         _skip = new Button { Content = Loc.Get("WelcomeSkip"), IsCancel = true, Padding = new Thickness(14, 4, 14, 4) };
         _back = new Button { Content = Loc.Get("WelcomeBack"), Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(14, 4, 14, 4) };
-        _next = new Button { Content = Loc.Get("WelcomeNext"), IsDefault = true, IsEnabled = modulesStarted, Padding = new Thickness(18, 4, 18, 4) };
-        _skip.IsEnabled = modulesStarted;
+        _next = new Button { Content = Loc.Get("WelcomeNext"), IsDefault = true, Padding = new Thickness(18, 4, 18, 4) };
         _skip.Click += (_, _) => Close();
         _back.Click += (_, _) => GoTo(_step - 1);
         _next.Click += (_, _) => { if (_step < _steps.Count - 1) GoTo(_step + 1); else Finish(); };
@@ -90,11 +90,12 @@ internal sealed class WelcomeWindow : Window
 
         // The side: HDE's name, then the steps.
         var side = new DockPanel { Width = 210 };
-        var brand = new TextBlock { Text = "HUMA", FontWeight = FontWeights.Bold, Margin = new Thickness(20, 22, 0, 14) };
+        var brand = new TextBlock { Text = "HUMA", FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
         brand.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeLarge");
         brand.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Accent");
-        DockPanel.SetDock(brand, Dock.Top);
-        side.Children.Add(brand);
+        var mark = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 20, 0, 14), Children = { HumaIcons.View(HumaIcons.Hde, 32), brand } };
+        DockPanel.SetDock(mark, Dock.Top);
+        side.Children.Add(mark);
         side.Children.Add(new ScrollViewer { Content = _stepList, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var sideBack = new Border { Child = side, BorderThickness = new Thickness(0, 0, 1, 0) };
         sideBack.SetResourceReference(Border.BackgroundProperty, "Huma.MenuBackground");
@@ -130,25 +131,15 @@ internal sealed class WelcomeWindow : Window
         };
     }
 
-    /// <summary>Opens the welcome (or brings it to the front). It can open before the modules start (<paramref name="started"/> fills in
-    /// as they do), so it shows at once: its first pages need only the list of modules; <see cref="ModulesStarted"/> lets it go on.</summary>
-    public static void Show(IReadOnlyList<IHumaModule> started, HostSettings settings, Action restart, bool modulesStarted = true)
+    /// <summary>Opens the welcome (or brings it to the front), once the modules have started: they ask their own questions.</summary>
+    public static void Show(IReadOnlyList<IHumaModule> started, HostSettings settings, Action restart)
     {
-        _open ??= new WelcomeWindow(started, settings, restart, modulesStarted);
+        _open ??= new WelcomeWindow(started, settings, restart);
         var window = _open;
         window.Topmost = true; // above what's already open, even when Windows won't hand HDE the focus
         if (!window.IsVisible) window.Show();
         window.Activate();
         window.Dispatcher.InvokeAsync(() => window.Topmost = false, System.Windows.Threading.DispatcherPriority.ApplicationIdle); // then an ordinary window again
-    }
-
-    /// <summary>The modules have started: their pages can be asked for, so Next and Skip work.</summary>
-    public static void ModulesStarted()
-    {
-        if (_open is not { } window) return;
-        window._next.IsEnabled = true;
-        window._skip.IsEnabled = true;
-        window.ListSteps();
     }
 
     // ------------------------------------------------------------ the modules' parts
@@ -168,9 +159,9 @@ internal sealed class WelcomeWindow : Window
     /// <summary>Whether a module is ticked on the modules' page.</summary>
     private bool Chosen(string id) => _modules.FirstOrDefault(m => m.Entry.Id == id).Box?.IsChecked == true;
 
-    /// <summary>The chosen modules' parts, in the modules' order (only once the modules have started: before, none is asked).</summary>
+    /// <summary>The chosen modules' parts, in the modules' order.</summary>
     private IEnumerable<(string Id, ModuleCatalog.Entry Entry, WelcomePart Part)> ChosenParts =>
-        !_next.IsEnabled ? [] : _modules.Where(m => m.Box.IsChecked == true)
+        _modules.Where(m => m.Box.IsChecked == true)
             .Select(m => (m.Entry.Id, m.Entry, Part: PartOf(m.Entry.Id))).Where(p => p.Part is not null).Select(p => (p.Id, p.Entry, p.Part!));
 
     /// <summary>Whether a module was turned on or off: HDE starts again at the end.</summary>
@@ -238,21 +229,6 @@ internal sealed class WelcomeWindow : Window
 
     // ------------------------------------------------------------ the pages
 
-    private static TextBlock ModuleLabel(ModuleCatalog.Entry entry)
-    {
-        // "Name: what it does": the name in bold, then the rest.
-        var text = Loc.Get(entry.DescriptionKey);
-        var colon = text.IndexOf(':');
-        var label = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        if (colon <= 0) label.Text = text;
-        else
-        {
-            label.Inlines.Add(new System.Windows.Documents.Run(text[..colon]) { FontWeight = FontWeights.SemiBold });
-            label.Inlines.Add(new System.Windows.Documents.Run(" — " + text[(colon + 1)..].TrimStart()));
-        }
-        return label;
-    }
-
     private UIElement OverviewPage()
     {
         var page = WelcomeKit.Page(Loc.Get("WelcomeText"));
@@ -319,7 +295,7 @@ internal sealed class WelcomeWindow : Window
     private UIElement LastPage()
     {
         var lines = new List<string>();
-        var chosen = _modules.Where(m => m.Box.IsChecked == true).Select(m => Loc.Get(m.Entry.DescriptionKey).Split(':')[0]).ToList();
+        var chosen = _modules.Where(m => m.Box.IsChecked == true).Select(m => ModuleCatalog.NameOf(m.Entry.Id)).ToList();
         if (chosen.Count > 0) lines.Add(Loc.Format("WelcomeLastModules", string.Join(", ", chosen)));
         foreach (var (id, _, part) in ChosenParts)
             if (part.Summary is { } summary && Safely(id, summary) is { Length: > 0 } line) lines.Add(line);

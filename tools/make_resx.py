@@ -1016,6 +1016,12 @@ HOST = [
     ("PtStatusInstalled", "PowerToys {0} is installed.", "PowerToys {0} está instalado."),
     ("WelcomePtText", "PowerToys is a free set of tools from Microsoft. HDE works without it; if you use it or want to, HDE can use its Command Palette as the search, its Peek for magic look, and open its Workspaces from docks and the magic wheel.", "PowerToys es un conjunto gratuito de herramientas de Microsoft. HDE funciona sin él; si lo usas o quieres usarlo, HDE puede usar su Paleta de comandos como búsqueda, su Peek para la vista mágica y abrir sus Workspaces desde los cajones y la rueda mágica."),
     ("WelcomePtHint", "Optional: to go on without it, just press Next.", "Opcional: para seguir sin él, pulsa Siguiente."),
+    ("SplashTitle", "HDE is starting", "HDE se está iniciando"),
+    ("SplashLoading", "Starting HDE…", "Iniciando HDE…"),
+    ("SplashStarting", "Starting {0}…", "Iniciando {0}…"),
+    ("SplashReady", "Ready", "Listo"),
+    ("HumaSplashHeading", "When HDE starts", "Al iniciar HDE"),
+    ("HumaSplashOn", "Show a splash screen with how far it has got", "Mostrar una pantalla de inicio con el progreso"),
 ]
 
 

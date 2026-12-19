@@ -451,4 +451,10 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="PtStatusInstalled" xml:space="preserve"><value>PowerToys {0} está instalado.</value></data>
   <data name="WelcomePtText" xml:space="preserve"><value>PowerToys es un conjunto gratuito de herramientas de Microsoft. HDE funciona sin él; si lo usas o quieres usarlo, HDE puede usar su Paleta de comandos como búsqueda, su Peek para la vista mágica y abrir sus Workspaces desde los cajones y la rueda mágica.</value></data>
   <data name="WelcomePtHint" xml:space="preserve"><value>Opcional: para seguir sin él, pulsa Siguiente.</value></data>
+  <data name="SplashTitle" xml:space="preserve"><value>HDE se está iniciando</value></data>
+  <data name="SplashLoading" xml:space="preserve"><value>Iniciando HDE…</value></data>
+  <data name="SplashStarting" xml:space="preserve"><value>Iniciando {0}…</value></data>
+  <data name="SplashReady" xml:space="preserve"><value>Listo</value></data>
+  <data name="HumaSplashHeading" xml:space="preserve"><value>Al iniciar HDE</value></data>
+  <data name="HumaSplashOn" xml:space="preserve"><value>Mostrar una pantalla de inicio con el progreso</value></data>
 </root>

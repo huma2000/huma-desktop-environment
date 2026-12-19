@@ -204,12 +204,14 @@ public static class HumaTray
             using (var g = Drawing.Graphics.FromImage(bmp))
             {
                 g.Clear(Drawing.Color.Transparent);
-                using var blue = new Drawing.SolidBrush(Drawing.Color.FromArgb(74, 144, 226));
-                using var green = new Drawing.SolidBrush(Drawing.Color.FromArgb(96, 190, 120));
-                g.FillRectangle(blue, 3, 3, 12, 12);
-                g.FillRectangle(green, 17, 3, 12, 12);
-                g.FillRectangle(green, 3, 17, 12, 12);
-                g.FillRectangle(blue, 17, 17, 12, 12);
+                // The H and its spark (Themes/Logo.xaml), plainer.
+                using var tile = new Drawing.SolidBrush(Drawing.Color.FromArgb(58, 123, 224));
+                using var spark = new Drawing.SolidBrush(Drawing.Color.FromArgb(255, 215, 102));
+                g.FillRectangle(tile, 1, 1, 30, 30);
+                g.FillRectangle(Drawing.Brushes.White, 6, 6, 5, 20);
+                g.FillRectangle(Drawing.Brushes.White, 21, 14, 5, 12);
+                g.FillRectangle(Drawing.Brushes.White, 11, 14, 10, 5);
+                g.FillRectangle(spark, 21, 5, 5, 5);
             }
             return bmp.GetHicon();
         }

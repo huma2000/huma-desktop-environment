@@ -33,10 +33,12 @@ internal sealed class SettingsWindow : Window
         // HDE's own pages first, then each module's (only the modules that are on have one).
         _pages.AddRange(OwnPages(modules, settings, restart));
         var ownPages = _pages.Count;
+        var icons = _pages.Select(p => p.Id).ToList(); // HDE's pages have their own icons; a module's pages, the module's
         foreach (var module in modules)
         {
             try { _pages.AddRange(module.SettingsPages()); }
             catch (Exception ex) { Log.Error($"The {module.Id} module's settings pages failed", ex); }
+            while (icons.Count < _pages.Count) icons.Add(module.Id);
         }
 
         _nav.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
@@ -45,7 +47,10 @@ internal sealed class SettingsWindow : Window
             // A thin line between HDE's own pages and the modules' pages.
             if (i == ownPages)
                 _nav.Items.Add(new ListBoxItem { Content = new Separator(), IsEnabled = false, Focusable = false, Padding = new Thickness(4, 4, 4, 4) });
-            _nav.Items.Add(new ListBoxItem { Content = _pages[i].Title, Tag = _pages[i], Padding = new Thickness(10, 7, 10, 7) });
+            var item = new ListBoxItem { Content = HumaIcons.Labelled(icons[i], _pages[i].Title), Tag = _pages[i], Padding = new Thickness(10, 6, 10, 6) };
+            System.Windows.Automation.AutomationProperties.SetName(item, _pages[i].Title);
+            TextSearch.SetText(item, _pages[i].Title); // typed letters go to it
+            _nav.Items.Add(item);
         }
         _nav.SelectionChanged += (_, _) => ShowSelected();
 
@@ -132,7 +137,8 @@ internal sealed class ModulesPage : ScrollViewer
         var startedWith = ModuleCatalog.Choosable.ToDictionary(e => e.Id, e => settings.IsOn(e.Id));
         foreach (var entry in ModuleCatalog.Choosable)
         {
-            var box = new CheckBox { Content = Loc.Get(entry.DescriptionKey), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 4) };
+            var box = new CheckBox { Content = ModuleLabel.Make(entry), IsChecked = settings.IsOn(entry.Id), Margin = new Thickness(0, 4, 0, 4) };
+            System.Windows.Automation.AutomationProperties.SetName(box, Loc.Get(entry.DescriptionKey));
             box.Click += (_, _) =>
             {
                 settings.Modules[entry.Id] = box.IsChecked == true;
@@ -164,6 +170,7 @@ internal sealed class HumaPage : ScrollViewer
         panel.Children.Add(new TextBlock { Text = Loc.Get("MagicLookTitle"), Style = (Style)FindResource("Heading") });
         panel.Children.Add(new TextBlock { Text = Loc.Get("MagicLookHint"), Style = (Style)FindResource("Hint") });
         panel.Children.Add(new MagicLookPanel(settings.MagicLook, settings.Save));
+        AddSplash(panel, settings);
         AddShellMode(panel);
         AddCommandPalette(panel);
         AddBackups(panel, restart);
@@ -244,6 +251,19 @@ internal sealed class HumaPage : ScrollViewer
             Show();
         };
         Show();
+    }
+
+    /// <summary>The splash screen while HDE starts, on or off.</summary>
+    private void AddSplash(StackPanel panel, HostSettings settings)
+    {
+        panel.Children.Add(new TextBlock { Text = Loc.Get("HumaSplashHeading"), Style = (Style)FindResource("Heading") });
+        var box = new CheckBox { Content = Loc.Get("HumaSplashOn"), IsChecked = settings.SplashScreen, Margin = new Thickness(0, 4, 0, 4) };
+        box.Click += (_, _) =>
+        {
+            settings.SplashScreen = box.IsChecked == true;
+            settings.Save();
+        };
+        panel.Children.Add(box);
     }
 
     /// <summary>

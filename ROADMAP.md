@@ -1351,6 +1351,10 @@ gives them (those are marked; each needs checking on the test account first).
   items' menus (widgets could only be added from a tab's menu); the first dock comes with a clock
 - [x] On at first: the last session's apps reopened at sign-in, and the magic wheel opened by holding the
   middle button or by a pen's or finger's press and hold
+- [x] **Splash screen** while HDE starts, in the user's theme: each module's icon lights up as it starts, a bar and the
+  module's name. On a thread of its own (the modules keep the UI's busy); the first start's welcome opens after it, ready to use
+- [x] **Icons** for every module and settings page (the splash, the settings, the welcome), and a new one for HDE:
+  an H with a spark, instead of four squares much like Windows' logo
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

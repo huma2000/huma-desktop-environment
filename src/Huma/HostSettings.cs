@@ -14,6 +14,12 @@ internal sealed class HostSettings
     /// <summary>Module id → on. A module missing here is on (new modules start on), unless it's one that starts off.</summary>
     public Dictionary<string, bool> Modules { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The splash screen while HDE starts.</summary>
+    public bool SplashScreen { get; set; } = true;
+
+    /// <summary>The interface's language, as last chosen (the Gardens module has the choice): known here before any module starts.</summary>
+    public string Language { get; set; } = Loc.Automatic;
+
     /// <summary>Look for a new version of HDE once a day (Updates).</summary>
     public bool CheckForUpdates { get; set; } = true;
 

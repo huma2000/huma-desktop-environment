@@ -15,6 +15,8 @@ public partial class App : Application
     private bool _ownsMutex;
     /// <summary>Start HUMA again once this one has closed (after turning modules on or off).</summary>
     private bool _restart;
+    /// <summary>Shown while the modules start; null: turned off, or done.</summary>
+    private Splash? _splash;
 
     internal App(IReadOnlyList<IHumaModule> modules, HostSettings settings)
     {
@@ -51,46 +53,67 @@ public partial class App : Application
             return;
         }
 
+        Theme.Initialize(ThemeSpec.Load()); // HUMA's look (theme.json), for every module
+        Loc.SetLanguage(_settings.Language);
+        if (_settings.SplashScreen && _modules.Count > 0) _splash = Splash.Show(_modules.Select(m => (m.Id, ModuleCatalog.NameOf(m.Id))).ToList());
+
         TitleBarRecord.Repair(); // windows a HUMA that ended without cleaning up left without their title bars
         StartupRegistration.Refresh(); // the program may have moved
         HumaPaths.RememberExePath(); // so helpers (the Command Palette extension) can start HUMA
-        Theme.Initialize(ThemeSpec.Load()); // HUMA's look (theme.json), for every module
         MagicLook.Settings = _settings.MagicLook; // before the modules: the gardens' keys and windows use it
         HumaSettings.OpenHandler = page => SettingsWindow.Open(_started, _settings, page, Restart);
         // The installer asks HUMA to close (Huma.exe --exit / --uninstall) before replacing it.
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());
         // HUMA's icon in the notification area, before the modules: they add their part of its menu.
         HumaTray.Start();
-        // The very first start: the welcome shows at once and the modules (seconds, all together) start
-        // behind it once it's drawn; its first page needs only the list of modules.
-        if (HumaPaths.FirstStart && _modules.Count > 0)
+        try
         {
-            WelcomeWindow.Show(_started, _settings, Restart, modulesStarted: false);
-            Dispatcher.InvokeAsync(() =>
-            {
-                if (Dispatcher.HasShutdownStarted) return; // told to close meanwhile (Huma.exe --exit)
-                StartModules(e.Args);
-                WelcomeWindow.ModulesStarted();
-            }, System.Windows.Threading.DispatcherPriority.Background);
+            StartModules(e.Args);
+            KeepLanguage();
+            // The very first start: the welcome, with every module there to ask its questions.
+            if (HumaPaths.FirstStart && _modules.Count > 0) WelcomeWindow.Show(_started, _settings, Restart);
         }
-        else StartModules(e.Args);
+        finally
+        {
+            // Once what the modules made has been drawn.
+            Dispatcher.InvokeAsync(CloseSplash, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+    }
+
+    /// <summary>The language chosen in a module, for the next start: what shows before that module starts is in it too.</summary>
+    private void KeepLanguage()
+    {
+        if (_settings.Language == Loc.Chosen) return;
+        _settings.Language = Loc.Chosen;
+        _settings.Save();
+    }
+
+    private void CloseSplash()
+    {
+        _splash?.Close();
+        _splash = null;
     }
 
     /// <summary>Starts the modules that are on, then what needs them (searches, sign-out, backups, updates).</summary>
     private void StartModules(string[] args)
     {
         var context = new HumaContext(Dispatcher, args, Shutdown);
-        foreach (var module in _modules)
+        for (var i = 0; i < _modules.Count; i++)
         {
+            var module = _modules[i];
+            var started = false;
+            _splash?.Starting(i);
             try
             {
                 module.Start(context);
                 _started.Add(module);
+                started = true;
             }
             catch (Exception ex)
             {
                 Log.Error($"Starting the {module.Id} module failed", ex);
             }
+            _splash?.Started(i, started);
         }
         // What HUMA offers to searches (Start's, the Command Palette's), whatever modules are on;
         // the answers they give (sums, conversions, the web search) as set on HDE's page.
@@ -118,6 +141,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        CloseSplash(); // told to close while starting
+        if (_started.Count > 0) KeepLanguage();
         InstanceSignals.StopListening();
         HostSearch.Stop();
         SettingsBackups.Stop();

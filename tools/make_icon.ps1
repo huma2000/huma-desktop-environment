@@ -1,59 +1,32 @@
-# Draws the HDE icon (four rounded squares, two greens and two blues, like little garden
-# beds) at the standard Windows icon sizes and packs them into src/Huma/Assets/huma.ico.
-# Also draws the logos of the Command Palette extension's package (src/Huma.CommandPalette/Assets).
-#   powershell -File tools/make_icon.ps1
+# Makes HDE's icon from its mark (src/Core/Huma.Core/Themes/Logo.xaml, which HDE itself shows too)
+# at the standard Windows icon sizes and packs them into src/Huma/Assets/huma.ico.
+# Also makes the logos of the Command Palette extension's package (src/Huma.CommandPalette/Assets).
+#   powershell -STA -File tools/make_icon.ps1
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\src\Huma\Assets\huma.ico'),
     [string]$Logos = (Join-Path $PSScriptRoot '..\src\Huma.CommandPalette\Assets')
 )
 
-Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 
-function New-RoundedRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
-    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $d = [Math]::Max(1, [Math]::Min($r * 2, [Math]::Min($w, $h)))
-    $p.AddArc($x, $y, $d, $d, 180, 90)
-    $p.AddArc($x + $w - $d, $y, $d, $d, 270, 90)
-    $p.AddArc($x + $w - $d, $y + $h - $d, $d, $d, 0, 90)
-    $p.AddArc($x, $y + $h - $d, $d, $d, 90, 90)
-    $p.CloseFigure()
-    return $p
-}
+$stream = [System.IO.File]::OpenRead((Join-Path $PSScriptRoot '..\src\Core\Huma.Core\Themes\Logo.xaml'))
+$mark = [System.Windows.Markup.XamlReader]::Load($stream)
+$stream.Dispose()
 
 function New-IconPng([int]$size) {
-    $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'
-    $g.Clear([System.Drawing.Color]::Transparent)
-
-    $margin = [Math]::Max(1, [Math]::Round($size * 0.06))
-    $gap = [Math]::Max(1, [Math]::Round($size * 0.08))
-    $cell = ($size - 2 * $margin - $gap) / 2
-    $radius = if ($size -le 16) { 1 } else { $cell * 0.22 }
-    $blue = [System.Drawing.Color]::FromArgb(74, 144, 226)
-    $green = [System.Drawing.Color]::FromArgb(96, 190, 120)
-    $cells = @(
-        @($margin, $margin, $blue), @(($margin + $cell + $gap), $margin, $green),
-        @($margin, ($margin + $cell + $gap), $green), @(($margin + $cell + $gap), ($margin + $cell + $gap), $blue)
-    )
-    foreach ($c in $cells) {
-        $path = New-RoundedRect $c[0] $c[1] $cell $cell $radius
-        $brush = New-Object System.Drawing.SolidBrush $c[2]
-        $g.FillPath($brush, $path)
-        if ($size -ge 32) {
-            # a lighter top edge, so the beds read as raised
-            $shine = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(45, 255, 255, 255))
-            $g.SetClip($path)
-            $g.FillRectangle($shine, $c[0], $c[1], $cell, $cell * 0.35)
-            $g.ResetClip()
-            $shine.Dispose()
-        }
-        $brush.Dispose(); $path.Dispose()
-    }
-    $g.Dispose()
+    # Small: bolder and to the edges, so the H is still one.
+    $drawing = if ($size -le 24) { $mark['Huma.Logo.Small'] } else { $mark['Huma.Logo'] }
+    $visual = New-Object System.Windows.Media.DrawingVisual
+    $context = $visual.RenderOpen()
+    $context.PushTransform((New-Object System.Windows.Media.ScaleTransform ($size / 256), ($size / 256)))
+    $context.DrawDrawing($drawing)
+    $context.Close()
+    $bitmap = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $size, $size, 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap.Render($visual)
+    $encoder = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
+    $encoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
     $ms = New-Object System.IO.MemoryStream
-    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-    $bmp.Dispose()
+    $encoder.Save($ms)
     return ,$ms.ToArray()
 }
 

@@ -1,0 +1,29 @@
+<!--
+  HDE's mark: an H whose second upright is a spark (the magic modules), joined by a dock.
+  The one source of it: the splash and the settings show it, and tools/make_icon.ps1 makes the
+  program's icon from it (the small one, bolder and simpler, for sizes up to 24).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="Huma.Logo.Tile" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#6C5CE7" />
+        <GradientStop Offset="0.55" Color="#3A7BE0" />
+        <GradientStop Offset="1" Color="#12B39A" />
+    </LinearGradientBrush>
+
+    <DrawingGroup x:Key="Huma.Logo">
+        <GeometryDrawing Brush="{StaticResource Huma.Logo.Tile}" Geometry="M66,8 H190 A58,58 0 0 1 248,66 V190 A58,58 0 0 1 190,248 H66 A58,58 0 0 1 8,190 V66 A58,58 0 0 1 66,8 Z" />
+        <GeometryDrawing Brush="White" Geometry="M76,50 A17,17 0 0 1 93,67 V189 A17,17 0 0 1 59,189 V67 A17,17 0 0 1 76,50 Z" />
+        <GeometryDrawing Brush="White" Geometry="M180,98 A17,17 0 0 1 197,115 V189 A17,17 0 0 1 163,189 V115 A17,17 0 0 1 180,98 Z" />
+        <GeometryDrawing Brush="White" Geometry="M76,122 H180 V154 H76 Z" />
+        <GeometryDrawing Brush="#FFD766" Geometry="M180,22 C183.5,45 191,52.5 214,56 C191,59.5 183.5,67 180,90 C176.5,67 169,59.5 146,56 C169,52.5 176.5,45 180,22 Z" />
+    </DrawingGroup>
+
+    <DrawingGroup x:Key="Huma.Logo.Small">
+        <GeometryDrawing Brush="{StaticResource Huma.Logo.Tile}" Geometry="M48,0 H208 A48,48 0 0 1 256,48 V208 A48,48 0 0 1 208,256 H48 A48,48 0 0 1 0,208 V48 A48,48 0 0 1 48,0 Z" />
+        <GeometryDrawing Brush="White" Geometry="M48,48 H88 V208 H48 Z" />
+        <GeometryDrawing Brush="White" Geometry="M168,104 H208 V208 H168 Z" />
+        <GeometryDrawing Brush="White" Geometry="M88,118 H168 V154 H88 Z" />
+        <GeometryDrawing Brush="#FFD766" Geometry="M188,8 C193,36 200,43 228,48 C200,53 193,60 188,88 C183,60 176,53 148,48 C176,43 183,36 188,8 Z" />
+    </DrawingGroup>
+</ResourceDictionary>
