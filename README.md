@@ -132,7 +132,7 @@ warning in the tray menu while Auto arrange is on.
 
 Bars of programs, files, folders and actions on any edge of any screen (Settings → *Magic docks* →
 *Add a dock…*, or right-click a dock): it asks where, and the new dock starts with the last one's
-settings, empty. A new install starts with one laid out as a taskbar: the start button, the open
+look, empty (no items, tabs or open apps). A new install starts with one laid out as a taskbar: the start button, the open
 programs, the notification area and a clock. To remove a dock: right-click it → *Remove this dock…* (it
 asks first), or its button in the settings. On a full dock, right-click an item → *This dock*.
 

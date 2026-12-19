@@ -48,7 +48,7 @@ public class SizeAndFirstDockTests
     }
 
     [Fact]
-    public void A_new_dock_goes_where_chosen_with_the_last_ones_settings_and_nothing_on_it()
+    public void A_new_dock_goes_where_chosen_with_the_last_ones_look_and_nothing_on_it()
     {
         var last = DockManager.FirstDock("one");
         (last.IconSize, last.Mode, last.HideTaskbar, last.Background, last.OpacityPercent, last.ZoomPercent, last.Corners) = (56, DockMode.AutoHide, true, "#123456", 70, 150, 3);
@@ -57,8 +57,8 @@ public class SizeAndFirstDockTests
 
         var dock = DockManager.Like(last, @"\\.\DISPLAY2", DockEdge.Left, floating: false);
         Assert.Equal((@"\\.\DISPLAY2", DockEdge.Left, false), (dock.Monitor, dock.Edge, dock.Floating));
-        Assert.Equal((56, DockMode.AutoHide, true, "#123456", 70, 150, 3), (dock.IconSize, dock.Mode, dock.HideTaskbar, dock.Background, dock.OpacityPercent, dock.ZoomPercent, dock.Corners));
-        Assert.Equal((true, last.RunningWindows), (dock.FullEdge, dock.RunningWindows));
+        Assert.Equal((56, DockMode.AutoHide, "#123456", 70, 150, 3), (dock.IconSize, dock.Mode, dock.Background, dock.OpacityPercent, dock.ZoomPercent, dock.Corners));
+        Assert.Equal((true, DockWindows.None, false), (dock.FullEdge, dock.RunningWindows, dock.HideTaskbar)); // the open apps are content too
         Assert.NotEqual(last.Id, dock.Id);
         Assert.Empty(Assert.Single(dock.Tabs).Items);
         Assert.Equal((null, null, null), (dock.Along, dock.Pages, dock.VirtualDesktops));

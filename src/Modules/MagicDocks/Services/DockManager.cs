@@ -307,7 +307,7 @@ internal sealed class DockManager : IDisposable
         RunningChanged(); // other windows are on this desktop
     }
 
-    /// <summary>A dock where the user chose, with the settings of the last one added (its look, size, how it stays, which windows it lists…) and nothing on it.</summary>
+    /// <summary>A dock where the user chose, with the look of the last one added (its colours, size, length, how it stays…) and nothing on it.</summary>
     public DockSettings AddDock(string? monitor, DockEdge edge, bool floating = false)
     {
         var number = 1;
@@ -317,9 +317,7 @@ internal sealed class DockManager : IDisposable
         while (floating && dock.Y < 0.9 && Config.Docks.Any(d => d.Floating && d.Monitor == monitor && Math.Abs(d.X - dock.X) < 0.05 && Math.Abs(d.Y - dock.Y) < 0.05)) dock.Y += 0.1; // not on top of another
         Config.Docks.Add(dock);
         Save();
-        FollowWindows(); // it may list the open apps, hide the taskbar or step behind full-screen programs, as the one it's like
         Show(dock);
-        FollowTaskbar();
         FollowFullScreen();
         DocksChanged?.Invoke();
         return dock;
@@ -327,7 +325,7 @@ internal sealed class DockManager : IDisposable
 
     /// <summary>
     /// A new dock like <paramref name="last"/> (none: as docks come), at a place of its own. Not its
-    /// items and tabs, where it was dragged, or the only pages and desktops it shows on: those are
+    /// content (items, tabs, the open apps), the taskbar it hides, where it was dragged, or the only pages and desktops it shows on: those are
     /// that dock's, and the new one must be seen where it's added.
     /// </summary>
     internal static DockSettings Like(DockSettings? last, string? monitor, DockEdge edge, bool floating)
@@ -337,6 +335,7 @@ internal sealed class DockManager : IDisposable
             : System.Text.Json.JsonSerializer.Deserialize<DockSettings>(System.Text.Json.JsonSerializer.Serialize(last))!;
         dock.Id = Guid.NewGuid().ToString("N");
         (dock.Tabs, dock.ActiveTab) = ([new DockTab()], 0);
+        (dock.RunningWindows, dock.HideTaskbar) = (DockWindows.None, false);
         (dock.Pages, dock.VirtualDesktops) = (null, null);
         (dock.Monitor, dock.Edge, dock.Floating) = (monitor, edge, floating);
         (dock.Along, dock.X, dock.Y) = (null, 0.5, 0.5);

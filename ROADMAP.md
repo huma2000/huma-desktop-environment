@@ -1346,7 +1346,7 @@ gives them (those are marked; each needs checking on the test account first).
 - [x] The first gardens left out the user's folder (its icon goes by its path): it goes with Windows' icons now
 - [x] Links' icons: a blank page in gardens (asked for from the wrong kind of thread), and Windows' link icon when
   a link's own icon file is gone (a game uninstalled)
-- [x] **Add a dock** asks where (screen and edge, or floating), also from a dock's menu, and starts with the last dock's settings
+- [x] **Add a dock** asks where (screen and edge, or floating), also from a dock's menu, and starts with the last dock's look, empty
 - [x] **Remove this dock…** (asks first), **Clock** (on or off) and **Add a widget** in a dock's menu, and under *This dock* in its
   items' menus (widgets could only be added from a tab's menu); the first dock comes with a clock
 - [x] On at first: the last session's apps reopened at sign-in, and the magic wheel opened by holding the
