@@ -22,7 +22,7 @@
     <RootNamespace>Huma.AdminHelper</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\Huma\Assets\huma.ico</ApplicationIcon>
-    <Version>0.36.4</Version>
+    <Version>0.36.5</Version>
     <!-- What Windows' prompt shows. -->
     <AssemblyTitle>HUMA Desktop Environment administrator helper</AssemblyTitle>
     <Description>HUMA Desktop Environment administrator helper</Description>

@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Spells</AssemblyName>
     <RootNamespace>Spells</RootNamespace>
-    <Version>0.36.4</Version>
+    <Version>0.36.5</Version>
     <Product>Spells</Product>
     <Description>HUMA Desktop Environment's Spells: signs drawn with the mouse, three- and four-finger touchpad swipes and taps, and screen corners and edges.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
