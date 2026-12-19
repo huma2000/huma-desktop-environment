@@ -105,7 +105,7 @@
       "magicdesktops": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.36.2, )"
+          "Huma.Core": "[0.36.3, )"
         }
       }
     },
