@@ -100,7 +100,7 @@ public static class WindowsNotifications
         }
         _reading = true;
         _stamp = Stamp();
-        Task.Run(ToastStore.Read).ContinueWith(task =>
+        Task.Run(() => ToastStore.Read()).ContinueWith(task =>
         {
             ui.BeginInvoke(() =>
             {

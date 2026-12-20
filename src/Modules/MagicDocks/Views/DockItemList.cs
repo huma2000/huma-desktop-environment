@@ -79,7 +79,7 @@ internal sealed class DockItemList : StackPanel
             Huma.Core.Widgets.WidgetKind.Clock => "\uE823", Huma.Core.Widgets.WidgetKind.Volume => "\uE767", Huma.Core.Widgets.WidgetKind.Network => "\uE701",
             Huma.Core.Widgets.WidgetKind.Battery => "\uE83F", Huma.Core.Widgets.WidgetKind.Disk => "\uEDA2", Huma.Core.Widgets.WidgetKind.NowPlaying => "\uE8D6",
             Huma.Core.Widgets.WidgetKind.Note => "\uE70B", Huma.Core.Widgets.WidgetKind.Timer => "\uE916", Huma.Core.Widgets.WidgetKind.Files => "\uE8B7",
-            Huma.Core.Widgets.WidgetKind.Weather => "\uE706", Huma.Core.Widgets.WidgetKind.Calendar => "\uE787", Huma.Core.Widgets.WidgetKind.Desktops => "\uE7C4",
+            Huma.Core.Widgets.WidgetKind.Weather => "\uE706", Huma.Core.Widgets.WidgetKind.Calendar => "\uE787", Huma.Core.Widgets.WidgetKind.Desktops => "\uE7C4", Huma.Core.Widgets.WidgetKind.Phone => "\uE8EA",
             _ => "\uE9D9",
         },
         _ => DockManager.TaskbarButtons.FirstOrDefault(b => b.Kind == item.Kind) is { Glyph: { } glyph } ? glyph

@@ -502,4 +502,24 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WiFiConnectNew" xml:space="preserve"><value>Conectar…</value></data>
   <data name="WiFiConnectNewTip" xml:space="preserve"><value>Abre la lista de Windows, donde se escribe la contraseña.</value></data>
   <data name="WiFiWaiting" xml:space="preserve"><value>Esperando a Windows. La primera vez pregunta si HDE puede saber tu ubicación, ya que los nombres de las redes la revelan. HDE solo muestra las redes.</value></data>
+  <data name="WidgetCores" xml:space="preserve"><value>Mostrar cada núcleo al hacer clic</value></data>
+  <data name="WidgetCoreUse" xml:space="preserve"><value>Núcleo {0}: {1}</value></data>
+  <data name="WidgetDesktopsRename" xml:space="preserve"><value>Cambiar el nombre</value></data>
+  <data name="WidgetPhone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="WidgetPhoneBattery" xml:space="preserve"><value>Batería: {0} %</value></data>
+  <data name="WidgetPhoneUnread" xml:space="preserve"><value>{0} sin leer en Enlace Móvil</value></data>
+  <data name="WidgetPhoneText" xml:space="preserve"><value>Mostrar quién escribe y qué dice</value></data>
+  <data name="WidgetPhoneOpen" xml:space="preserve"><value>Abrir Enlace Móvil</value></data>
+  <data name="WidgetPhoneMissing" xml:space="preserve"><value>Enlace Móvil de Windows no está instalado. Este widget muestra lo que sabe de tu teléfono.</value></data>
+  <data name="WidgetPhoneGet" xml:space="preserve"><value>Obtener Enlace Móvil</value></data>
+  <data name="WidgetPhoneNoCard" xml:space="preserve"><value>Enlace Móvil no ha dicho cómo está tu teléfono. Ábrelo para vincular uno y deja que se muestre en el menú Inicio para ver aquí su batería.</value></data>
+  <data name="WidgetPhoneMessages" xml:space="preserve"><value>Mensajes</value></data>
+  <data name="WidgetPhoneCalls" xml:space="preserve"><value>Llamadas</value></data>
+  <data name="WidgetPhoneNotifications" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="WidgetPhonePhotos" xml:space="preserve"><value>Fotos</value></data>
+  <data name="WidgetPhoneScreen" xml:space="preserve"><value>Pantalla del teléfono</value></data>
+  <data name="WidgetPhoneSend" xml:space="preserve"><value>Enviar archivos</value></data>
+  <data name="WidgetPhoneRecent" xml:space="preserve"><value>Reciente</value></data>
+  <data name="WidgetPhoneNothing" xml:space="preserve"><value>Ahora no hay notificaciones del teléfono en Windows.</value></data>
+  <data name="WidgetPhoneMore" xml:space="preserve"><value>Y {0} más…</value></data>
 </root>

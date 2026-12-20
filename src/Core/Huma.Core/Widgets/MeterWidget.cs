@@ -44,6 +44,7 @@ internal sealed class MeterWidget : Widget
                 // two seconds' average: each change redraws the dock, and a number that changes every
                 // second costs more than all the dock's other work at rest.
                 var cpu = SystemReadings.Cpu();
+                if (Settings.Cores) SystemReadings.Cores(); // their minute, for the details
                 if (_cpuHeld is not { } held)
                 {
                     _cpuHeld = cpu;
@@ -70,8 +71,11 @@ internal sealed class MeterWidget : Widget
         ToolTip = tip;
     }
 
-    public override void AddOptions(ItemsControl menu) =>
+    public override void AddOptions(ItemsControl menu)
+    {
+        if (Settings.Kind == WidgetKind.Cpu) menu.Items.Add(Check("WidgetCores", Settings.Cores, on => { Settings.Cores = on; Changed(); }));
         menu.Items.Add(Entry(Loc.Get("WidgetTaskManager"), () => Open("taskmgr.exe")));
+    }
 
     // ------------------------------------------------------------ the flyout
 
@@ -84,16 +88,8 @@ internal sealed class MeterWidget : Widget
     private FrameworkElement CpuDetails()
     {
         var panel = new StackPanel { Width = 280 };
-        var value = Big();
         panel.Children.Add(Line(Loc.Get("WidgetCpu"), 0.7));
-        panel.Children.Add(value);
-        var graph = new Polyline { Stroke = Accent, StrokeThickness = 1.5 };
-        const double width = 280, height = 64;
-        panel.Children.Add(Rounded(new Border
-        {
-            Height = height, Width = width, Margin = new Thickness(0, 6, 0, 0), Background = FlyoutTrack,
-            ClipToBounds = true, Child = new Canvas { Children = { graph } },
-        }));
+        var show = Settings.Cores ? CoreGraphs(panel) : TotalGraph(panel);
         if (ProcessorName() is { } name) panel.Children.Add(Line(name, 0.8));
         panel.Children.Add(Line(Loc.Format("WidgetProcessorCount", Environment.ProcessorCount), 0.8));
         var up = Line("", 0.8);
@@ -101,13 +97,70 @@ internal sealed class MeterWidget : Widget
         panel.Children.Add(Link(Loc.Get("WidgetTaskManager"), () => Launch.Open("taskmgr.exe")));
         WidgetTicker.Follow(panel, () =>
         {
-            value.Text = SystemReadings.Percent(SystemReadings.Cpu());
-            graph.Points = Graph(SystemReadings.CpuHistory, width, height);
+            show();
             var time = TimeSpan.FromMilliseconds(Environment.TickCount64);
             up.Text = Loc.Format("WidgetUpTime", $"{(int)time.TotalDays}:{time.Hours:00}:{time.Minutes:00}:{time.Seconds:00}");
         });
         return panel;
     }
+
+    private static (Border Box, Polyline Line) GraphBox(double width, double height)
+    {
+        var line = new Polyline { Stroke = Accent, StrokeThickness = 1.5 };
+        return (Rounded(new Border { Height = height, Width = width, Background = FlyoutTrack, ClipToBounds = true, Child = new Canvas { Children = { line } } }), line);
+    }
+
+    private static Action TotalGraph(StackPanel panel)
+    {
+        var value = Big();
+        panel.Children.Add(value);
+        var (box, graph) = GraphBox(280, 64);
+        box.Margin = new Thickness(0, 6, 0, 0);
+        panel.Children.Add(box);
+        return () =>
+        {
+            value.Text = SystemReadings.Percent(SystemReadings.Cpu());
+            graph.Points = Graph(SystemReadings.CpuHistory, 280, 64);
+        };
+    }
+
+    /// <summary>A graph per core with its use (only when pointed at, if there are too many to write it).</summary>
+    private static Action CoreGraphs(StackPanel panel)
+    {
+        const double gap = 4;
+        var count = Math.Max(1, SystemReadings.Cores().Count);
+        var (columns, height) = CoreGrid(count);
+        var width = Math.Floor((280 + gap) / columns - gap);
+        var grid = new WrapPanel { Width = 280 + gap, Margin = new Thickness(0, 6, -gap, 0) };
+        var cells = new List<(Border Box, Polyline Line, TextBlock? Use)>();
+        for (var i = 0; i < count; i++)
+        {
+            var (box, line) = GraphBox(width, height);
+            TextBlock? use = null;
+            var cell = new StackPanel { Margin = new Thickness(0, 0, gap, gap), Children = { box } };
+            if (columns <= 4) cell.Children.Add(use = new TextBlock { FontSize = Theme.Scaled(11), HorizontalAlignment = HorizontalAlignment.Center });
+            grid.Children.Add(cell);
+            cells.Add((box, line, use));
+        }
+        panel.Children.Add(grid);
+        return () =>
+        {
+            var cores = SystemReadings.Cores();
+            for (var i = 0; i < Math.Min(cores.Count, cells.Count); i++)
+            {
+                var use = cores[i].Count == 0 ? "–" : SystemReadings.Percent(cores[i][^1]);
+                cells[i].Line.Points = Graph(cores[i], width, height);
+                if (cells[i].Use is { } text) text.Text = use;
+                cells[i].Box.ToolTip = Loc.Format("WidgetCoreUse", i + 1, use);
+            }
+        };
+    }
+
+    /// <summary>How many cores go in a row and how tall each graph is, so that many still fit on the screen.</summary>
+    internal static (int Columns, double Height) CoreGrid(int count) => count switch
+    {
+        <= 4 => (2, 48), <= 16 => (4, 36), <= 64 => (8, 28), _ => (16, 16),
+    };
 
     /// <summary>The last minute as a line across the box, newest at the right.</summary>
     internal static PointCollection Graph(IReadOnlyList<double> samples, double width, double height)

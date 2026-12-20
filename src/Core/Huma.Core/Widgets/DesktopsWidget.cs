@@ -7,7 +7,7 @@ namespace Huma.Core.Widgets;
 
 /// <summary>
 /// Windows' virtual desktops: a box for each on the face, the one in use filled. The mouse wheel
-/// over it goes to the next or the previous; its flyout lists them by name to switch to, makes a
+/// over it goes to the next or the previous; its flyout lists them by name to switch to or rename, makes a
 /// new one, closes the one in use, or opens Task View. It follows Windows as desktops change
 /// (Explorer's registry key is watched, nothing polled). Pointed at, it shows every desktop in small,
 /// live (<see cref="DesktopsPreview"/>).
@@ -125,8 +125,12 @@ internal sealed class DesktopsWidget : Widget
         panel.Children.Add(buttons);
         panel.Children.Add(Link(Loc.Get("WidgetDesktopsTaskView"), VirtualDesktopControl.TaskView));
 
+        var naming = false;
+        var canRename = VirtualDesktopControl.CanRename;
+
         void Fill()
         {
+            if (naming) return; // once it's typed
             list.Children.Clear();
             var desktops = VirtualDesktops.List();
             var current = VirtualDesktopControl.CurrentIndex(desktops);
@@ -137,7 +141,31 @@ internal sealed class DesktopsWidget : Widget
                 var isCurrent = i == current || (current < 0 && i == 0);
                 var row = Rounded(new Border { Padding = new Thickness(8, 5, 8, 5), Cursor = Cursors.Hand, Background = Brushes.Transparent });
                 var text = new TextBlock { Text = $"{i + 1}   {desktops[i].Name}", FontWeight = isCurrent ? FontWeights.SemiBold : FontWeights.Normal };
-                row.Child = text;
+                text.TextTrimming = TextTrimming.CharacterEllipsis;
+                text.VerticalAlignment = VerticalAlignment.Center;
+                var line = new DockPanel();
+                row.Child = line;
+                if (canRename)
+                {
+                    var name = desktops[i].Name;
+                    var pencil = new TextBlock
+                    {
+                        Text = "\uE70F", FontFamily = new FontFamily(IconFont), Padding = new Thickness(8, 2, 2, 2), Background = Brushes.Transparent,
+                        VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7, ToolTip = Loc.Get("WidgetDesktopsRename"),
+                    };
+                    if (isCurrent) pencil.SetResourceReference(TextBlock.ForegroundProperty, "Huma.AccentText");
+                    System.Windows.Automation.AutomationProperties.SetName(pencil, $"{Loc.Get("WidgetDesktopsRename")}: {name}");
+                    pencil.MouseEnter += (_, _) => pencil.Opacity = 1;
+                    pencil.MouseLeave += (_, _) => pencil.Opacity = 0.7;
+                    pencil.MouseLeftButtonUp += (_, e) =>
+                    {
+                        e.Handled = true; // not a switch to it
+                        Rename(row, index, name);
+                    };
+                    DockPanel.SetDock(pencil, Dock.Right);
+                    line.Children.Add(pencil);
+                }
+                line.Children.Add(text);
                 if (isCurrent)
                 {
                     row.SetResourceReference(Border.BackgroundProperty, "Huma.Accent");
@@ -149,12 +177,44 @@ internal sealed class DesktopsWidget : Widget
                     row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
                     row.MouseLeftButtonUp += async (_, e) =>
                     {
+                        if (naming) return; // a click in the box its name is typed in
                         e.Handled = true;
                         await VirtualDesktopControl.SwitchTo(index);
                     };
                 }
                 list.Children.Add(row);
             }
+        }
+
+        // The row's name in a box: Enter or a click elsewhere keeps it, Esc doesn't; empty is "Desktop N" again.
+        void Rename(Border row, int index, string name)
+        {
+            if (naming) return;
+            naming = true;
+            var box = new TextBox { Text = name, MaxLength = 100 };
+            System.Windows.Automation.AutomationProperties.SetName(box, Loc.Get("WidgetDesktopsRename"));
+            row.Child = box;
+            void End(bool keep)
+            {
+                if (!naming) return;
+                naming = false;
+                WidgetFlyout.Typing(false);
+                if (keep && box.Text.Trim() != name && !VirtualDesktopControl.Rename(index, box.Text)) Log.Error("A virtual desktop couldn't be renamed from the widget");
+                Fill();
+            }
+            box.PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key is not (Key.Enter or Key.Escape)) return;
+                e.Handled = true;
+                End(e.Key == Key.Enter);
+            };
+            box.LostKeyboardFocus += (_, _) => End(keep: true);
+            WidgetFlyout.Typing(true);
+            Dispatcher.InvokeAsync(() =>
+            {
+                box.Focus();
+                box.SelectAll();
+            }, System.Windows.Threading.DispatcherPriority.Input);
         }
 
         _refreshFlyout = Fill;

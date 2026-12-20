@@ -502,4 +502,24 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WiFiConnectNew" xml:space="preserve"><value>Connect…</value></data>
   <data name="WiFiConnectNewTip" xml:space="preserve"><value>Opens Windows' list, where the password is typed.</value></data>
   <data name="WiFiWaiting" xml:space="preserve"><value>Waiting for Windows. The first time, it asks whether HDE may know your location, since networks' names tell it. HDE only lists the networks.</value></data>
+  <data name="WidgetCores" xml:space="preserve"><value>Show each core when clicked</value></data>
+  <data name="WidgetCoreUse" xml:space="preserve"><value>Core {0}: {1}</value></data>
+  <data name="WidgetDesktopsRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="WidgetPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="WidgetPhoneBattery" xml:space="preserve"><value>Battery: {0}%</value></data>
+  <data name="WidgetPhoneUnread" xml:space="preserve"><value>{0} unread in Phone Link</value></data>
+  <data name="WidgetPhoneText" xml:space="preserve"><value>Show who wrote and what they say</value></data>
+  <data name="WidgetPhoneOpen" xml:space="preserve"><value>Open Phone Link</value></data>
+  <data name="WidgetPhoneMissing" xml:space="preserve"><value>Windows' Phone Link isn't installed. This widget shows what it knows of your phone.</value></data>
+  <data name="WidgetPhoneGet" xml:space="preserve"><value>Get Phone Link</value></data>
+  <data name="WidgetPhoneNoCard" xml:space="preserve"><value>Phone Link hasn't said how your phone is. Open it to link one, and let it show in the Start menu to see its battery here.</value></data>
+  <data name="WidgetPhoneMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="WidgetPhoneCalls" xml:space="preserve"><value>Calls</value></data>
+  <data name="WidgetPhoneNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="WidgetPhonePhotos" xml:space="preserve"><value>Photos</value></data>
+  <data name="WidgetPhoneScreen" xml:space="preserve"><value>Phone screen</value></data>
+  <data name="WidgetPhoneSend" xml:space="preserve"><value>Send files</value></data>
+  <data name="WidgetPhoneRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="WidgetPhoneNothing" xml:space="preserve"><value>No notifications from the phone in Windows now.</value></data>
+  <data name="WidgetPhoneMore" xml:space="preserve"><value>And {0} more…</value></data>
 </root>

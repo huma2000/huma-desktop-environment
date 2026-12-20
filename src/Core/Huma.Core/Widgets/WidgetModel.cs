@@ -33,6 +33,8 @@ public enum WidgetKind
     Calendar,
     /// <summary>Windows' virtual desktops: the one in use, switching, a new one.</summary>
     Desktops,
+    /// <summary>The phone, through Windows' Phone Link: what's unread, its battery, its messages, calls and notifications.</summary>
+    Phone,
 }
 
 /// <summary>One widget and its options, kept by whatever shows it (a dock, a garden, the desktop).</summary>
@@ -65,6 +67,14 @@ public sealed class WidgetSettings
     /// <summary>Disk: the drives turned off while new ones show by themselves.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? DrivesLeftOut { get; set; }
+
+    /// <summary>Processor: its flyout has a graph per core instead of the total's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Cores { get; set; }
+
+    /// <summary>Phone: its flyout says how many messages, calls and notifications there are, not what they say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CountsOnly { get; set; }
 
     /// <summary>Desktops: not shown in small when pointed at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -127,6 +137,6 @@ public sealed class WidgetSettings
         Text = Text, TimerSeconds = TimerSeconds, TimerEnds = TimerEnds, TimerLeft = TimerLeft, StopwatchSince = StopwatchSince,
         StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
         Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl, Drives = Drives?.ToList(), NewDrives = NewDrives,
-        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview,
+        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly,
     };
 }

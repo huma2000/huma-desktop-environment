@@ -71,6 +71,48 @@ public static class SystemReadings
     /// <summary>The last minute of <see cref="Cpu"/>, oldest first (while a widget showed it).</summary>
     public static IReadOnlyList<double> CpuHistory => CpuSamples.ToList();
 
+    private static CpuTimes[] _coresBefore = [];
+    private static DateTime _coresAt;
+    private static readonly List<Queue<double>> CoreSamples = new();
+
+    /// <summary>The last minute of each core (each logical processor, as in Task Manager), oldest first, read again if it's time.</summary>
+    public static IReadOnlyList<IReadOnlyList<double>> Cores()
+    {
+        if (DateTime.UtcNow - _coresAt >= Fresh)
+        {
+            // Not read for a while: the line starts again rather than joining two moments far apart.
+            if (DateTime.UtcNow - _coresAt > TimeSpan.FromSeconds(90)) _coresBefore = [];
+            _coresAt = DateTime.UtcNow;
+            var now = ReadCores();
+            if (now.Length != CoreSamples.Count || _coresBefore.Length == 0)
+            {
+                CoreSamples.Clear();
+                foreach (var _ in now) CoreSamples.Add(new());
+            }
+            for (var i = 0; i < now.Length && _coresBefore.Length == now.Length; i++)
+            {
+                CoreSamples[i].Enqueue(CpuUse(_coresBefore[i], now[i]));
+                while (CoreSamples[i].Count > HistoryLength) CoreSamples[i].Dequeue();
+            }
+            _coresBefore = now;
+        }
+        return CoreSamples.Select(s => (IReadOnlyList<double>)s.ToList()).ToList();
+    }
+
+    /// <summary>Each logical processor's times, in every group (Windows puts up to 64 in each).</summary>
+    private static CpuTimes[] ReadCores()
+    {
+        var size = Marshal.SizeOf<PROCESSOR_TIMES>();
+        var buffer = new PROCESSOR_TIMES[64];
+        var all = new List<CpuTimes>();
+        for (ushort group = 0; group < GetActiveProcessorGroupCount(); group++)
+        {
+            if (NtQuerySystemInformationEx(8 /* SystemProcessorPerformanceInformation */, ref group, sizeof(ushort), buffer, size * buffer.Length, out var written) != 0) return [];
+            all.AddRange(buffer.Take(written / size).Select(p => new CpuTimes(p.Idle, p.Kernel, p.User)));
+        }
+        return all.ToArray();
+    }
+
     /// <summary>Busy share between two readings: kernel time includes idle time.</summary>
     public static double CpuUse(CpuTimes before, CpuTimes now)
     {
@@ -338,6 +380,16 @@ public static class SystemReadings
     public static string Percent(double share) => (share * 100).ToString("0", CultureInfo.InvariantCulture) + "%";
 
     // ------------------------------------------------------------ Windows
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROCESSOR_TIMES
+    {
+        public long Idle, Kernel, User, Dpc, Interrupt;
+        public uint Interrupts;
+    }
+
+    [DllImport("kernel32.dll")] private static extern ushort GetActiveProcessorGroupCount();
+    [DllImport("ntdll.dll")] private static extern int NtQuerySystemInformationEx(int what, ref ushort group, int groupSize, [Out] PROCESSOR_TIMES[] times, int size, out int written);
 
     [DllImport("kernel32.dll")] private static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
 

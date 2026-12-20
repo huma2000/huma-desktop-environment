@@ -82,6 +82,64 @@ public class WidgetChoicesTests
         Assert.DoesNotContain(drives, d => new DriveInfo(d.Name).DriveType == DriveType.Network);
     }
 
+    [Fact]
+    public void Each_core_is_read_and_the_choice_is_copied()
+    {
+        SystemReadings.Cores();
+        Thread.Sleep(1100);
+        var cores = SystemReadings.Cores();
+        Assert.True(cores.Count >= Environment.ProcessorCount);
+        Assert.All(cores, c => Assert.InRange(Assert.Single(c), 0, 1));
+        Assert.True(new WidgetSettings { Cores = true }.Copy().Cores);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    [InlineData(24)]
+    [InlineData(128)]
+    public void Many_cores_still_fit_in_the_flyout(int count)
+    {
+        var (columns, height) = MeterWidget.CoreGrid(count);
+        Assert.True(Math.Ceiling(count / (double)columns) * (height + 24) <= 340);
+    }
+
+    private static WindowsToast Toast(string app, string launch) => ToastStore.Parse(1, "Microsoft.YourPhone_8wekyb3d8bbwe!" + app,
+        $"<toast launch=\"{launch}\"><visual><binding template=\"ToastGeneric\"><text>Ana</text><text>Hi</text></binding></visual></toast>", DateTime.UtcNow)!;
+
+    [Fact]
+    public void Phone_Link_s_notifications_are_told_apart_and_only_open_Phone_Link()
+    {
+        var message = PhoneLink.ToItem(Toast("YourPhoneMessages_1234", "ms-phone:messages?threadid=3"))!;
+        Assert.Equal((PhoneItemKind.Message, "Ana", "Hi", "ms-phone:messages?threadid=3"), (message.Kind, message.Title, message.Text, message.Url));
+        var call = PhoneLink.ToItem(Toast("YourPhoneCalling", "https://example.com"))!;
+        Assert.Equal((PhoneItemKind.Call, PhoneLink.Calls), (call.Kind, call.Url));
+        Assert.Equal(PhoneItemKind.Notification, PhoneLink.ToItem(Toast("YourPhoneNotifications_com.whatsapp", ""))!.Kind);
+        Assert.Null(PhoneLink.ToItem(Toast("YourPhoneSetup", "")));
+        Assert.Equal((6, 0, 0), (ToastStore.BadgeValue("<badge value=\"6\"/>"), ToastStore.BadgeValue("<badge value=\"alert\"/>"), ToastStore.BadgeValue("x")));
+    }
+
+    [Fact]
+    public void Phone_Link_s_card_is_read_whatever_its_language()
+    {
+        var card = PhoneLink.ParseCard("""
+            {"type":"AdaptiveCard","body":[
+             {"type":"ColumnSet","columns":[{"items":[],"selectAction":{"url":"ms-phone:remoting?deviceid=1"}}]},
+             {"type":"TextBlock","text":"Mi móvil"},
+             {"type":"ColumnSet","columns":[{"items":[{"type":"Image","tooltip":"Conectado"}]},{"items":[{"type":"TextBlock","text":"81 %"}]}]},
+             {"type":"Container","items":[
+              {"type":"ColumnSet","columns":[{"items":[{"type":"TextBlock","text":"Mensajes"}]}],"selectAction":{"url":"ms-phone:messages?startScenarioId=feature_messages"}},
+              {"type":"ColumnSet","columns":[{"items":[{"type":"Image","url":"data:image/png;base64,AQI="}]},{"items":[{"type":"TextBlock","text":"Foto"},{"type":"TextBlock","text":"a las 10:46"}]}],
+               "selectAction":{"url":"ms-phone:photos?startScenarioId=recent_photo"},"preview":{"body":[{"type":"TextBlock","text":"5%"}]}},
+              {"type":"ColumnSet","columns":[{"items":[{"type":"TextBlock","text":"No"}]}],"selectAction":{"url":"file:///c:/x.exe?startScenarioId=recent_photo"}}]}]}
+            """)!;
+        Assert.Equal(("Mi móvil", "Conectado", 81, "ms-phone:remoting?deviceid=1"), (card.Name, card.Status, card.Battery, card.ScreenUrl));
+        var recent = Assert.Single(card.Recent);
+        Assert.Equal(("Foto", "a las 10:46", 2), (recent.Title, recent.Detail, recent.Picture!.Length));
+        Assert.Null(PhoneLink.ParseCard("{\"body\":[")); // half written
+        Assert.Null(PhoneLink.ParseCard("[]"));
+    }
+
     private static RECT Box(int x, int y, int w, int h) => new() { Left = x, Top = y, Right = x + w, Bottom = y + h };
 
     [Fact]

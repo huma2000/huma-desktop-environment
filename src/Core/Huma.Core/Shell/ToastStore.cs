@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
 
-namespace Shell.Services;
+namespace Huma.Core.Native;
 
 /// <summary>A button on a notification: its text, what it sends the program, and how (foreground, background, protocol, system).</summary>
 public sealed record ToastAction(string Content, string Arguments, string ActivationType, string? InputId);
@@ -27,30 +27,64 @@ public sealed record WindowsToast(
 /// with the SQLite that comes with Windows (<c>winsqlite3.dll</c>). Undocumented, but it holds what
 /// Windows' public listener doesn't hand out: the notification's XML with its launch arguments,
 /// needed to activate the program as Windows does. Its IDs are the listener's (checked), so
-/// <see cref="NotificationListener"/> removes them. Read only when Explorer isn't showing them.
+/// Windows' listener removes them (the Shell module). Read when Explorer isn't showing them, and for
+/// the phone's widget (Phone Link's only).
 /// </summary>
 public static class ToastStore
 {
     public static string DatabasePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Windows\Notifications\wpndatabase.db");
 
     /// <summary>The notifications Windows keeps now, oldest first; empty if the database can't be read.</summary>
-    public static List<WindowsToast> Read()
+    /// <param name="family">Only those of this package (its family name); null: everyone's.</param>
+    public static List<WindowsToast> Read(string? family = null)
     {
         var found = new List<WindowsToast>();
+        Query("toast", family, (id, app, arrived, payload) =>
+        {
+            var when = arrived > 0 ? DateTime.FromFileTimeUtc(arrived) : DateTime.UtcNow;
+            if (Parse(id, app, payload, when) is { } toast) found.Add(toast);
+        });
+        return found;
+    }
+
+    /// <summary>The number a package shows on its taskbar button; 0: none (or a symbol).</summary>
+    public static int Badge(string family)
+    {
+        var most = 0;
+        Query("badge", family, (_, _, _, payload) => most = Math.Max(most, BadgeValue(payload)));
+        return most;
+    }
+
+    public static int BadgeValue(string xml)
+    {
+        try
+        {
+            return int.TryParse((string?)Load(xml.TrimStart('\uFEFF')).Attribute("value"), out var value) ? Math.Max(0, value) : 0;
+        }
+        catch (System.Xml.XmlException)
+        {
+            return 0;
+        }
+    }
+
+    private static void Query(string type, string? family, Action<long, string, long, string> row)
+    {
         var path = DatabasePath;
-        if (!File.Exists(path)) return found;
+        if (!File.Exists(path)) return;
         if (sqlite3_open_v2("file:" + Uri.EscapeDataString(path).Replace("%5C", "/").Replace("%3A", ":") + "?mode=ro", out var db, 0x1 /* READONLY */ | 0x40 /* URI */, IntPtr.Zero) != 0)
         {
             sqlite3_close(db);
-            return found;
+            return;
         }
         try
         {
             sqlite3_busy_timeout(db, 500); // Windows writes it now and then
-            const string sql = "SELECT n.Id, h.PrimaryId, n.ArrivalTime, n.Payload FROM Notification n JOIN NotificationHandler h ON n.HandlerId = h.RecordId WHERE n.Type = 'toast' ORDER BY n.ArrivalTime";
-            if (sqlite3_prepare16_v2(db, sql, -1, out var statement, IntPtr.Zero) != 0) return found;
+            const string sql = "SELECT n.Id, h.PrimaryId, n.ArrivalTime, n.Payload FROM Notification n JOIN NotificationHandler h ON n.HandlerId = h.RecordId WHERE n.Type = ?1 AND (?2 IS NULL OR substr(h.PrimaryId, 1, length(?2) + 1) = (?2 || '!') COLLATE NOCASE) ORDER BY n.ArrivalTime";
+            if (sqlite3_prepare16_v2(db, sql, -1, out var statement, IntPtr.Zero) != 0) return;
             try
             {
+                sqlite3_bind_text16(statement, 1, type, -1, -1 /* it keeps a copy */);
+                if (family is not null) sqlite3_bind_text16(statement, 2, family, -1, -1);
                 while (sqlite3_step(statement) == 100 /* SQLITE_ROW */)
                 {
                     var id = sqlite3_column_int64(statement, 0);
@@ -61,8 +95,7 @@ public static class ToastStore
                     if (blob == IntPtr.Zero || size <= 0 || size > 256 * 1024) continue;
                     var bytes = new byte[size];
                     Marshal.Copy(blob, bytes, 0, size);
-                    var when = arrived > 0 ? DateTime.FromFileTimeUtc(arrived) : DateTime.UtcNow;
-                    if (Parse(id, app, System.Text.Encoding.UTF8.GetString(bytes), when) is { } toast) found.Add(toast);
+                    row(id, app, arrived, System.Text.Encoding.UTF8.GetString(bytes));
                 }
             }
             finally
@@ -78,7 +111,6 @@ public static class ToastStore
         {
             sqlite3_close(db);
         }
-        return found;
     }
 
     /// <summary>XML read with DTDs refused: a notification's never needs one, and entities could make it huge.</summary>
@@ -131,6 +163,7 @@ public static class ToastStore
     [DllImport("winsqlite3.dll", CharSet = CharSet.Ansi)] private static extern int sqlite3_open_v2(string file, out IntPtr db, int flags, IntPtr vfs);
     [DllImport("winsqlite3.dll")] private static extern int sqlite3_busy_timeout(IntPtr db, int ms);
     [DllImport("winsqlite3.dll", CharSet = CharSet.Unicode)] private static extern int sqlite3_prepare16_v2(IntPtr db, string sql, int bytes, out IntPtr statement, IntPtr tail);
+    [DllImport("winsqlite3.dll", CharSet = CharSet.Unicode)] private static extern int sqlite3_bind_text16(IntPtr statement, int index, string text, int bytes, nint destructor);
     [DllImport("winsqlite3.dll")] private static extern int sqlite3_step(IntPtr statement);
     [DllImport("winsqlite3.dll")] private static extern int sqlite3_finalize(IntPtr statement);
     [DllImport("winsqlite3.dll")] private static extern int sqlite3_close(IntPtr db);

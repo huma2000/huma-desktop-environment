@@ -60,6 +60,28 @@ public sealed class WidgetFlyout : Window
 
     public static void CloseNow() => _open?.Close();
 
+    private bool _typing;
+    private IntPtr _typedOver;
+
+    /// <summary>
+    /// Something in the open flyout is typed in for a moment (a desktop's name): it takes the keyboard,
+    /// and then gives it back to the window that had it.
+    /// </summary>
+    internal static void Typing(bool on)
+    {
+        if (_open is not { } open || open._typing == on) return;
+        open._typing = on;
+        var ex = (long)NativeMethods.GetWindowLongPtr(open._handle, GWL_EXSTYLE);
+        NativeMethods.SetWindowLongPtr(open._handle, GWL_EXSTYLE, (IntPtr)(on ? ex & ~WS_EX_NOACTIVATE : ex | WS_EX_NOACTIVATE));
+        if (on)
+        {
+            open._typedOver = NativeMethods.GetForegroundWindow();
+            open.Activate();
+            NativeMethods.SetForegroundWindow(open._handle);
+        }
+        else if (NativeMethods.GetForegroundWindow() == open._handle && NativeMethods.IsWindow(open._typedOver)) NativeMethods.SetForegroundWindow(open._typedOver);
+    }
+
     private WidgetFlyout(FrameworkElement anchor, FrameworkElement content, bool horizontal, bool keyboard)
     {
         _anchor = anchor;
@@ -102,7 +124,7 @@ public sealed class WidgetFlyout : Window
         {
             HwndSource.FromHwnd(_handle)!.AddHook((IntPtr _, int msg, IntPtr _, IntPtr _, ref bool handled) =>
             {
-                if (msg != WM_MOUSEACTIVATE) return IntPtr.Zero;
+                if (msg != WM_MOUSEACTIVATE || _typing) return IntPtr.Zero;
                 handled = true; // clicked: the window the user works in keeps the focus
                 return MA_NOACTIVATE;
             });

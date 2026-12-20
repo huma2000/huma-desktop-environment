@@ -107,13 +107,15 @@ public static class VirtualDesktopControl
     /// <summary>Names the desktop at <paramref name="index"/> ("": "Desktop N" again). False if it couldn't.</summary>
     public static bool Rename(int index, string name)
     {
+        name = name.Trim();
+        if (name == Loc.Format("HumaVirtualDesktopNumber", index + 1)) name = ""; // its usual name, typed back
         if (OwnDesktops.Running)
         {
             OwnDesktops.Rename(index, name);
             return true;
         }
         var desktops = VirtualDesktops.List();
-        return index >= 0 && index < desktops.Count && ExplorerDesktops.Rename(desktops[index].Id, name.Trim());
+        return index >= 0 && index < desktops.Count && ExplorerDesktops.Rename(desktops[index].Id, name);
     }
 
     /// <summary>
