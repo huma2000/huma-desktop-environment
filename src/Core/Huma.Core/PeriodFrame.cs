@@ -23,6 +23,7 @@ internal sealed class PeriodFrame : OwnFrame
         ThemeFrame.Windows3 => new(20, 4, false, true, new Size(20, 20), 0, true, false),
         ThemeFrame.Windows95 => new(20, 4, false, false, new Size(17, 15), 0, true, false),
         ThemeFrame.WindowsXP => new(29, 4, false, false, new Size(21, 21), 2, true, true),
+        ThemeFrame.WindowsVista => new(29, 8, false, false, new Size(27, 18), 0, false, true),
         ThemeFrame.Windows7 => new(28, 8, false, false, new Size(29, 18), 0, false, true),
         ThemeFrame.Windows8 => new(30, 6, false, true, new Size(34, 20), 0, false, false),
         ThemeFrame.System7 => new(20, 1, true, true, new Size(12, 12), 0, true, false),
@@ -106,7 +107,7 @@ internal sealed class PeriodFrame : OwnFrame
     private IEnumerable<(FrameButton Button, Rect Place)> Places(double width)
     {
         var (bw, bh) = (Math.Round(_shape.Button.Width * Grow), Math.Round(_shape.Button.Height * Grow));
-        var y = Look == ThemeFrame.Windows7 ? 1 : Look == ThemeFrame.Windows8 ? 0 : Top + Math.Round((Bar - bh) / 2);
+        var y = Look is ThemeFrame.WindowsVista or ThemeFrame.Windows7 ? 1 : Look == ThemeFrame.Windows8 ? 0 : Top + Math.Round((Bar - bh) / 2);
         if (_shape.ButtonsLeft)
         {
             var classic = Look is ThemeFrame.System7 or ThemeFrame.MacOS9;
@@ -135,7 +136,7 @@ internal sealed class PeriodFrame : OwnFrame
                 yield return (b, new Rect(Edge, y, bw, bh));
                 continue;
             }
-            var w = b.Kind == FrameButtonKind.Close ? Math.Round(bw * (Look == ThemeFrame.Windows7 ? 1.6 : Look == ThemeFrame.Windows8 ? 1.35 : 1)) : bw;
+            var w = b.Kind == FrameButtonKind.Close ? Math.Round(bw * (Look is ThemeFrame.WindowsVista or ThemeFrame.Windows7 ? 1.6 : Look == ThemeFrame.Windows8 ? 1.35 : 1)) : bw;
             at -= w;
             yield return (b, new Rect(at, y, w, bh));
             at -= Look == ThemeFrame.Windows95 && b.Kind == FrameButtonKind.Close ? 2 : _shape.Gap;
@@ -194,6 +195,15 @@ internal sealed class PeriodFrame : OwnFrame
                 dc.DrawRectangle(Fill(tab), null, all);
                 dc.DrawRectangle(Stops((Theme.Mix(tab, Colors.White, 0.45), 0), (tab, 0.12), (Theme.Tint(tab, 1.08), 0.3), (Theme.Mix(tab, Colors.White, 0.1), 0.75), (Theme.Mix(tab, Colors.White, 0.12), 0.9), (Theme.Tint(tab, 1.3), 1)), null, bar);
                 dc.DrawRectangle(null, Line(Theme.Tint(tab, 1.35)), Inset(all, 0.5));
+                break;
+            case ThemeFrame.WindowsVista:
+                // Deeper glass than 7's: a hard line of light across its middle, and a slanted sheen.
+                dc.DrawRectangle(Fill(tab), null, all);
+                dc.DrawRectangle(Stops((Theme.Mix(tab, Colors.White, 0.5), 0), (Theme.Mix(tab, Colors.White, 0.22), 0.46), (Theme.Tint(tab, 1.3), 0.48), (tab, 1)), null, bar);
+                Sheen(dc, bar);
+                dc.DrawRectangle(null, Line(Theme.Tint(tab, 2.4)), Inset(all, 0.5));
+                dc.DrawRectangle(null, Line(Color.FromArgb(0x80, 255, 255, 255)), Inset(all, 1.5));
+                dc.DrawRectangle(null, Line(Theme.Tint(tab, 1.7)), new Rect(Edge - 0.5, Bar - 0.5, Math.Max(0, w - 2 * Edge + 1), Math.Max(0, h - Bar - Edge + 1)));
                 break;
             case ThemeFrame.Windows7:
                 dc.DrawRectangle(Fill(tab), null, all);
@@ -283,6 +293,26 @@ internal sealed class PeriodFrame : OwnFrame
             dc.DrawRectangle(Fill(dark), null, new Rect(start, first + 2 * i + (light is null ? 0 : 1), Math.Max(0, ActualWidth - 2 * start), 1));
         }
         foreach (var (_, place) in Places(ActualWidth)) dc.DrawRectangle(Fill(Tab), null, new Rect(place.X - 2, 2, place.Width + 4, Bar - 4));
+    }
+
+    /// <summary>Slanted bands of light across the bar, as on Vista's glass.</summary>
+    private static void Sheen(DrawingContext dc, Rect bar)
+    {
+        dc.PushClip(new RectangleGeometry(bar));
+        var light = Fill(Color.FromArgb(0x16, 255, 255, 255));
+        foreach (var (at, wide) in new[] { (0.12, 70.0), (0.3, 26.0), (0.62, 110.0) })
+        {
+            var x = bar.X + bar.Width * at;
+            var band = new StreamGeometry();
+            using (var c = band.Open())
+            {
+                c.BeginFigure(new Point(x + bar.Height, bar.Y), true, true);
+                c.PolyLineTo([new Point(x + bar.Height + wide, bar.Y), new Point(x + wide, bar.Bottom), new Point(x, bar.Bottom)], false, false);
+            }
+            band.Freeze();
+            dc.DrawGeometry(light, null, band);
+        }
+        dc.Pop();
     }
 
     internal static SolidColorBrush Fill(Color c)
@@ -423,6 +453,25 @@ internal sealed class FrameButton : FrameworkElement
                 c = Theme.Mix(c, _pressed ? Colors.Black : Colors.White, _pressed ? 0.2 : over ? 0.3 : 0.12);
                 dc.DrawRoundedRectangle(PeriodFrame.Stops((Theme.Mix(c, Colors.White, 0.45), 0), (c, 0.45), (Theme.Tint(c, 1.15), 1)), PeriodFrame.Line(Colors.White), PeriodFrame.Inset(box, 0.5), 3, 3);
                 Glyph(dc, box, Colors.White, 9, 2, low: true);
+                break;
+            }
+            case ThemeFrame.WindowsVista:
+            {
+                // Dark glass hanging from the top edge, that glows from below when pointed at.
+                var glass = _frame.Tab;
+                var red = Kind == FrameButtonKind.Close;
+                var c = red && active ? Color.FromRgb(0xB8, 0x2A, 0x1A) : glass;
+                if (_pressed) c = Theme.Tint(c, 1.35);
+                dc.DrawRoundedRectangle(PeriodFrame.Stops((Theme.Mix(c, Colors.White, 0.6), 0), (Theme.Mix(c, Colors.White, 0.28), 0.46), (Theme.Tint(c, 1.35), 0.48), (c, 1)), PeriodFrame.Line(Theme.Tint(glass, 2.2)), PeriodFrame.Inset(box, 0.5), 2, 2);
+                if (over && !_pressed)
+                {
+                    var lit = red ? Color.FromRgb(0xFF, 0x9A, 0x50) : Color.FromRgb(0x5C, 0xD6, 0xFF);
+                    var glow = new RadialGradientBrush(Color.FromArgb(0xE0, lit.R, lit.G, lit.B), Color.FromArgb(0x30, lit.R, lit.G, lit.B)) { Center = new Point(0.5, 1), GradientOrigin = new Point(0.5, 1), RadiusX = 0.7, RadiusY = 0.9 };
+                    glow.Freeze();
+                    dc.DrawRectangle(glow, null, PeriodFrame.Inset(box, 1));
+                }
+                dc.DrawRoundedRectangle(null, PeriodFrame.Line(Color.FromArgb(0x70, 255, 255, 255)), PeriodFrame.Inset(box, 1.5), 1, 1);
+                Glyph(dc, box, Colors.White, 8, 2, outline: Color.FromRgb(0x2A, 0x36, 0x40));
                 break;
             }
             case ThemeFrame.Windows7:

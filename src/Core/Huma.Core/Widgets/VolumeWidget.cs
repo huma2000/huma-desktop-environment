@@ -7,7 +7,7 @@ namespace Huma.Core.Widgets;
 
 /// <summary>
 /// The sound's level, as the taskbar's speaker shows it; the wheel over it turns it up or down.
-/// Clicked: the device sound goes to, its level, and each program's level (the volume mixer).
+/// A sound lets the new level be heard. Clicked: the device sound goes to, its level, and each program's level (the volume mixer).
 /// </summary>
 internal sealed class VolumeWidget : Widget
 {
@@ -23,6 +23,7 @@ internal sealed class VolumeWidget : Widget
             if (Audio.Master() is not { } master) return;
             Audio.SetLevel(master.Level + Math.Sign(e.Delta) * 0.02f); // 2 a notch, as the taskbar's
             Update();
+            if (!Settings.Silent) VolumeSound.Soon();
         };
     }
 
@@ -50,6 +51,7 @@ internal sealed class VolumeWidget : Widget
 
     public override void AddOptions(ItemsControl menu)
     {
+        menu.Items.Add(Check("WidgetVolumeSound", !Settings.Silent, on => { Settings.Silent = !on; Changed(); }));
         menu.Items.Add(Entry(Loc.Get("WidgetSoundSettings"), () => Open("ms-settings:sound")));
         menu.Items.Add(Entry(Loc.Get("WidgetMixer"), () => Open("ms-settings:apps-volume")));
     }
@@ -76,6 +78,12 @@ internal sealed class VolumeWidget : Widget
         panel.Children.Add(links);
 
         master.LevelChanged += level => { Audio.SetLevel(level); Update(); };
+        master.Settled += now =>
+        {
+            if (Settings.Silent) return;
+            if (now) VolumeSound.Now();
+            else VolumeSound.Soon();
+        };
         master.MuteClicked += muted => { Audio.SetMuted(muted); Update(); };
         string? devicesKey = null, appsKey = null;
         var rows = new Dictionary<string, LevelRow>();
@@ -146,6 +154,8 @@ internal sealed class VolumeWidget : Widget
 
         public event Action<float>? LevelChanged;
         public event Action<bool>? MuteClicked;
+        /// <summary>The level's chosen: true once the slider is let go, false at each notch of the wheel.</summary>
+        public event Action<bool>? Settled;
 
         public LevelRow(bool master)
         {
@@ -166,7 +176,9 @@ internal sealed class VolumeWidget : Widget
                 _value.Text = Percent(level);
                 _mute.Text = Glyph(level, _muted && level <= 0);
                 LevelChanged?.Invoke(level);
+                if (!_slider.Dragging) Settled?.Invoke(false);
             };
+            _slider.LetGo += () => Settled?.Invoke(true);
             Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, master ? 4 : 0, 0, 0), Children = { muteButton, _slider, _value } });
         }
 
@@ -191,6 +203,9 @@ public sealed class LevelSlider : Grid
     private double _value;
 
     public event Action<float>? ValueChanged;
+
+    /// <summary>The mouse let go of it.</summary>
+    public event Action? LetGo;
 
     public bool Dragging { get; private set; }
 
@@ -227,8 +242,10 @@ public sealed class LevelSlider : Grid
         MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
+            var held = Dragging;
             Dragging = false;
             ReleaseMouseCapture();
+            if (held) LetGo?.Invoke();
         };
         LostMouseCapture += (_, _) => Dragging = false;
         MouseWheel += (_, e) =>

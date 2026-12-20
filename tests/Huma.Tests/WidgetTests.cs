@@ -78,6 +78,19 @@ public class WidgetTests
         Assert.Equal("\uE995", VolumeWidget.Glyph(0.9f, false));
     }
 
+    [Theory]
+    [InlineData(@"D:\Sounds\mine.wav", @"D:\Sounds\mine.wav")]
+    [InlineData("", "Windows Background.wav")] // the user's sounds have none
+    [InlineData(null, "Windows Background.wav")]
+    [InlineData(@"D:\Sounds\gone.wav", "Windows Background.wav")]
+    [InlineData(@"\\server\share\mine.wav", "Windows Background.wav")] // nothing is asked of another computer
+    [InlineData("mine.wav", "Windows Background.wav")]
+    public void The_new_volume_is_heard_with_the_user_s_beep_or_windows_one(string? chosen, string plays) =>
+        Assert.EndsWith(plays, VolumeSound.Choose(chosen, f => !f.Contains("gone")));
+
+    [Fact]
+    public void Without_any_file_the_volume_changes_in_silence() => Assert.Null(VolumeSound.Choose(@"D:\mine.wav", _ => false));
+
     [Fact]
     public void The_processor_graph_puts_the_newest_sample_at_the_right()
     {

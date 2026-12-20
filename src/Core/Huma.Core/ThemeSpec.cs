@@ -70,7 +70,7 @@ public enum ThemeDecor
     /// <summary>After Windows 95 and 3.1 (and, without bevels, the first Macs): grey buttons raised by two lines, square boxes, the accent on the menu row pointed at.</summary>
     Classic,
 
-    /// <summary>After Windows XP and 7 and Mac OS X's Aqua: buttons of glass or gel, shining at the top.</summary>
+    /// <summary>After Windows XP, Vista and 7 and Mac OS X's Aqua: buttons of glass or gel, shining at the top.</summary>
     Glossy,
 }
 
@@ -85,6 +85,7 @@ public enum ThemeFrame
     Windows3,
     Windows95,
     WindowsXP,
+    WindowsVista,
     Windows7,
     Windows8,
     System7,

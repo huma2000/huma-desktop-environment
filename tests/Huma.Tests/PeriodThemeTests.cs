@@ -23,6 +23,7 @@ public class PeriodThemeTests
     [InlineData("ThemePresetWindows3", ThemeFrame.Windows3)]
     [InlineData("ThemePresetWindows95", ThemeFrame.Windows95)]
     [InlineData("ThemePresetWindowsXP", ThemeFrame.WindowsXP)]
+    [InlineData("ThemePresetWindowsVista", ThemeFrame.WindowsVista)]
     [InlineData("ThemePresetWindows7", ThemeFrame.Windows7)]
     [InlineData("ThemePresetWindows8", ThemeFrame.Windows8)]
     [InlineData("ThemePresetSystem7", ThemeFrame.System7)]

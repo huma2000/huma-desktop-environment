@@ -457,7 +457,7 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="HumaSplashHeading" xml:space="preserve"><value>When HDE starts</value></data>
   <data name="HumaSplashOn" xml:space="preserve"><value>Show a splash screen with how far it has got</value></data>
   <data name="HumaDecorClassic" xml:space="preserve"><value>Classic (Windows 95, the first Macs)</value></data>
-  <data name="HumaDecorGlossy" xml:space="preserve"><value>Glossy (Windows XP and 7, Aqua)</value></data>
+  <data name="HumaDecorGlossy" xml:space="preserve"><value>Glossy (Windows XP, Vista and 7, Aqua)</value></data>
   <data name="HumaFrame" xml:space="preserve"><value>Frame of HDE's windows</value></data>
   <data name="HumaFrameAutomatic" xml:space="preserve"><value>As the controls have it</value></data>
   <data name="HumaFrameWindows" xml:space="preserve"><value>Windows' own</value></data>
@@ -465,6 +465,7 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="HumaFrameWindows3" xml:space="preserve"><value>Windows 3.1 style</value></data>
   <data name="HumaFrameWindows95" xml:space="preserve"><value>Windows 95 style</value></data>
   <data name="HumaFrameWindowsXP" xml:space="preserve"><value>Windows XP style</value></data>
+  <data name="HumaFrameWindowsVista" xml:space="preserve"><value>Windows Vista style</value></data>
   <data name="HumaFrameWindows7" xml:space="preserve"><value>Windows 7 style</value></data>
   <data name="HumaFrameWindows8" xml:space="preserve"><value>Windows 8 style</value></data>
   <data name="HumaFrameSystem7" xml:space="preserve"><value>Mac System 7 style</value></data>
@@ -474,6 +475,7 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="ThemePresetWindows3" xml:space="preserve"><value>Windows 3.1 style</value></data>
   <data name="ThemePresetWindows95" xml:space="preserve"><value>Windows 95 style</value></data>
   <data name="ThemePresetWindowsXP" xml:space="preserve"><value>Windows XP style</value></data>
+  <data name="ThemePresetWindowsVista" xml:space="preserve"><value>Windows Vista style</value></data>
   <data name="ThemePresetWindows7" xml:space="preserve"><value>Windows 7 style</value></data>
   <data name="ThemePresetWindows8" xml:space="preserve"><value>Windows 8 style</value></data>
   <data name="ThemePresetSystem7" xml:space="preserve"><value>Mac System 7 style</value></data>
@@ -524,4 +526,5 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WidgetPhoneMore" xml:space="preserve"><value>And {0} more…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Show the time</value></data>
+  <data name="WidgetVolumeSound" xml:space="preserve"><value>Play a sound when the volume changes</value></data>
 </root>

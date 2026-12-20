@@ -1,4 +1,4 @@
-<!-- The Glossy decor: controls and menus after Windows XP and 7 and Mac OS X's Aqua: buttons, sliders
+<!-- The Glossy decor: controls and menus after Windows XP, Vista and 7 and Mac OS X's Aqua: buttons, sliders
      and scroll bars of glass or gel (light at the top, a step in the middle), rounded as the theme's
      corners say, the row pointed at in a menu in the accent. Its brushes: Theme.GlossBrushes. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

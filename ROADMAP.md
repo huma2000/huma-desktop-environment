@@ -1402,7 +1402,7 @@ gives them (those are marked; each needs checking on the test account first).
   - The same way (signed on the PC) would also work for the other things waiting for signing:
     a sparse package for the Windows 11 right-click menu and for package identity, and `uiAccess`
     (that one needs the certificate as a root on the PC, and a small helper program in Program Files)
-- [x] **Themes after earlier Windows and Macs**: Windows 3.1, 95, XP, 7, 8 and 10, Mac System 7, Mac OS 9,
+- [x] **Themes after earlier Windows and Macs**: Windows 3.1, 95, XP, Vista, 7, 8 and 10, Mac System 7, Mac OS 9,
   Mac OS X and macOS, with two new decors (Classic, Glossy) and a frame of their own for HDE's windows
 - [x] **The network through one door** (`NetworkAccess.cs`): the computers each use may ask, checked on
   every request and redirect; every other way .NET and WPF have is shut, and WPF's usage events are off

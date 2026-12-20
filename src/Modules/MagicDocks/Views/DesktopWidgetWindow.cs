@@ -19,7 +19,7 @@ internal sealed class DesktopWidgetWindow : Window
 {
     private const int GWL_EXSTYLE = -20;
     private const long WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
-    private const int WM_MOUSEACTIVATE = 0x21, MA_NOACTIVATE = 3, WM_WINDOWPOSCHANGING = 0x46;
+    private const int WM_MOUSEACTIVATE = 0x21, MA_NOACTIVATE = 3, WM_WINDOWPOSCHANGING = 0x46, WM_SETTINGCHANGE = 0x1A, SPI_SETWORKAREA = 0x2F;
     private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
     private static readonly IntPtr HWND_BOTTOM = new(1);
 
@@ -69,6 +69,9 @@ internal sealed class DesktopWidgetWindow : Window
             case WM_MOUSEACTIVATE: // clicked: the window the user works in keeps the focus
                 handled = true;
                 return MA_NOACTIVATE;
+            case WM_SETTINGCHANGE when (int)wParam == SPI_SETWORKAREA: // what's kept free of the screen changed (heard here: WPF's own event doesn't come)
+                Dispatcher.InvokeAsync(Place);
+                break;
             case WM_WINDOWPOSCHANGING:
                 // Below every window, whatever moves it in the stack (as a dock below windows).
                 var flags = (uint)Marshal.ReadInt32(lParam, IntPtr.Size * 2 + 16);

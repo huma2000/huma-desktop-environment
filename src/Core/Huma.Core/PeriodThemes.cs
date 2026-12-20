@@ -49,6 +49,18 @@ internal static class PeriodThemes
             },
             Dark = { [ThemeColor.TitleTab] = "#1E4FA8", [ThemeColor.TitleTabText] = "#FFFFFF", [ThemeColor.Accent] = "#4C84DB" },
         }),
+        ("ThemePresetWindowsVista", () => new ThemeSpec
+        {
+            Name = "Windows Vista style", Mode = AppTheme.Light, Decor = ThemeDecor.Glossy, Frame = ThemeFrame.WindowsVista, Corners = Round(3, 2, 0, 6),
+            Light =
+            {
+                [ThemeColor.Surface] = "#1B262E", [ThemeColor.SurfaceBorder] = "#05090C", [ThemeColor.Menu] = "#F1F1F1", [ThemeColor.MenuBorder] = "#979797",
+                [ThemeColor.Text] = "#000000", [ThemeColor.Hint] = "#5C6368", [ThemeColor.Highlight] = "#CDEBF8", [ThemeColor.Separator] = "#D6DADD",
+                [ThemeColor.Dialog] = "#F4F6F7", [ThemeColor.Input] = "#FFFFFF", [ThemeColor.Accent] = "#1C7BA8", [ThemeColor.AccentText] = "#FFFFFF",
+                [ThemeColor.Progress] = "#1DB52E", [ThemeColor.TitleTab] = "#34586B", [ThemeColor.TitleTabText] = "#FFFFFF",
+            },
+            Dark = { [ThemeColor.TitleTab] = "#1B303C", [ThemeColor.TitleTabText] = "#FFFFFF", [ThemeColor.Surface] = "#0E1519", [ThemeColor.Accent] = "#2C93C4" },
+        }),
         ("ThemePresetWindows7", () => new ThemeSpec
         {
             Name = "Windows 7 style", Mode = AppTheme.Light, Decor = ThemeDecor.Glossy, Frame = ThemeFrame.Windows7, Corners = Round(3, 3, 0, 6),

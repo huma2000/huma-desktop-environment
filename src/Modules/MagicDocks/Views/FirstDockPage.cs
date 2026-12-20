@@ -8,7 +8,7 @@ namespace MagicDocks.Views;
 /// <summary>
 /// The first dock's page in HDE's welcome: its edge and where on it, its length and icon size,
 /// whether it hides by itself and whether it takes the place of Windows' taskbar. The dock on the
-/// screen follows each choice (all but the taskbar, done at the end); a welcome closed without
+/// screen stays in view and follows each choice (all but the taskbar, done at the end); a welcome closed without
 /// finishing leaves it as it was.
 /// </summary>
 internal static class FirstDockPage
@@ -67,7 +67,10 @@ internal static class FirstDockPage
             hide.Checked += hides;
             hide.Unchecked += hides;
 
-            return WelcomeKit.Page(Loc.Get("WelcomeDockText"), edgeBlock, alignBlock, lengthBlock, sizeBlock, hideBlock, taskbarBlock);
+            var page = WelcomeKit.Page(Loc.Get("WelcomeDockText"), edgeBlock, alignBlock, lengthBlock, sizeBlock, hideBlock, taskbarBlock);
+            // One that hides by itself stays out while its page is looked at, or its size would change unseen.
+            page.IsVisibleChanged += (_, _) => manager.BringForward(dock, page.IsVisible);
+            return page;
         }
 
         return new WelcomePart([WelcomeKit.Step(Loc.Get("WelcomeDockHeading"), Make)], () =>

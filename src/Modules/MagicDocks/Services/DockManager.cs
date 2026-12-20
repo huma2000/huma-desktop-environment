@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using MagicDocks.Models;
@@ -54,7 +53,6 @@ internal sealed class DockManager : IDisposable
         foreach (var widget in Config.DesktopWidgets) Show(widget);
         SnapshotParts.Register(SnapshotPart, () => DocksStore.ToNode(Config.DesktopWidgets), RestoreDesktopWidgets);
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-        SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         Theme.Changed += RefreshAll; // light or dark: "Automatic" backgrounds follow
         DesktopPages.Changed += RefreshShown;
         DesktopPages.Deleted += OnPageDeleted;
@@ -431,7 +429,7 @@ internal sealed class DockManager : IDisposable
 
     public void ShowTab(DockSettings dock, DockTab tab) => SwitchTab(dock, dock.Tabs.IndexOf(tab));
 
-    /// <summary>A dock in front of everything (a hidden one comes out) while its items are dragged in the settings.</summary>
+    /// <summary>A dock in front of everything (a hidden one comes out) while its items are dragged in the settings, or its page in the welcome is open.</summary>
     public void BringForward(DockSettings dock, bool on)
     {
         if (_windows.TryGetValue(dock.Id, out var window)) window.BringForward(on);
@@ -1252,11 +1250,6 @@ internal sealed class DockManager : IDisposable
             RunningChanged();
         });
 
-    private void OnSystemParameterChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(SystemParameters.WorkArea)) PlaceAll();
-    }
-
     /// <summary>Every dock in the theme's colours and corners again (its tabs without their own colours).</summary>
     public void FollowTheme()
     {
@@ -1290,7 +1283,6 @@ internal sealed class DockManager : IDisposable
         HumaSearch.RemoveSource("magicdocks");
         SnapshotParts.Unregister(SnapshotPart);
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
-        SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         Theme.Changed -= RefreshAll;
         DesktopPages.Changed -= RefreshShown;
         DesktopPages.Deleted -= OnPageDeleted;

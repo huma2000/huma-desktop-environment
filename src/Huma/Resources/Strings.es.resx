@@ -457,7 +457,7 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="HumaSplashHeading" xml:space="preserve"><value>Al iniciar HDE</value></data>
   <data name="HumaSplashOn" xml:space="preserve"><value>Mostrar una pantalla de inicio con el progreso</value></data>
   <data name="HumaDecorClassic" xml:space="preserve"><value>Clásicos (Windows 95, los primeros Mac)</value></data>
-  <data name="HumaDecorGlossy" xml:space="preserve"><value>Brillantes (Windows XP y 7, Aqua)</value></data>
+  <data name="HumaDecorGlossy" xml:space="preserve"><value>Brillantes (Windows XP, Vista y 7, Aqua)</value></data>
   <data name="HumaFrame" xml:space="preserve"><value>Marco de las ventanas de HDE</value></data>
   <data name="HumaFrameAutomatic" xml:space="preserve"><value>Como digan los controles</value></data>
   <data name="HumaFrameWindows" xml:space="preserve"><value>El de Windows</value></data>
@@ -465,6 +465,7 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="HumaFrameWindows3" xml:space="preserve"><value>Estilo Windows 3.1</value></data>
   <data name="HumaFrameWindows95" xml:space="preserve"><value>Estilo Windows 95</value></data>
   <data name="HumaFrameWindowsXP" xml:space="preserve"><value>Estilo Windows XP</value></data>
+  <data name="HumaFrameWindowsVista" xml:space="preserve"><value>Estilo Windows Vista</value></data>
   <data name="HumaFrameWindows7" xml:space="preserve"><value>Estilo Windows 7</value></data>
   <data name="HumaFrameWindows8" xml:space="preserve"><value>Estilo Windows 8</value></data>
   <data name="HumaFrameSystem7" xml:space="preserve"><value>Estilo Mac System 7</value></data>
@@ -474,6 +475,7 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="ThemePresetWindows3" xml:space="preserve"><value>Estilo Windows 3.1</value></data>
   <data name="ThemePresetWindows95" xml:space="preserve"><value>Estilo Windows 95</value></data>
   <data name="ThemePresetWindowsXP" xml:space="preserve"><value>Estilo Windows XP</value></data>
+  <data name="ThemePresetWindowsVista" xml:space="preserve"><value>Estilo Windows Vista</value></data>
   <data name="ThemePresetWindows7" xml:space="preserve"><value>Estilo Windows 7</value></data>
   <data name="ThemePresetWindows8" xml:space="preserve"><value>Estilo Windows 8</value></data>
   <data name="ThemePresetSystem7" xml:space="preserve"><value>Estilo Mac System 7</value></data>
@@ -524,4 +526,5 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WidgetPhoneMore" xml:space="preserve"><value>Y {0} más…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Marcar como leídos</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Mostrar la hora</value></data>
+  <data name="WidgetVolumeSound" xml:space="preserve"><value>Reproducir un sonido al cambiar el volumen</value></data>
 </root>

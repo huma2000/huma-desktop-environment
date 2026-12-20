@@ -352,8 +352,8 @@ public static class Theme
         res["Huma.Gloss.AccentAcross"] = Gel(accent, upright: true);
         res["Huma.Gloss.Edge"] = Frozen(dark ? Mix(menu, Colors.White, 0.28) : Mix(menu, Colors.Black, 0.42));
         res["Huma.Gloss.AccentEdge"] = Frozen(Tint(accent, 1.4));
-        // The row pointed at: the accent, or (Windows 7's) a pale glass.
-        var pale = _spec.Frame == ThemeFrame.Windows7;
+        // The row pointed at: the accent, or (Windows Vista's and 7's) a pale glass.
+        var pale = _spec.Frame is ThemeFrame.WindowsVista or ThemeFrame.Windows7;
         res["Huma.Gloss.Row"] = pale ? Gel(Color(ThemeColor.Highlight)) : Gradient(Mix(accent, Colors.White, 0.15), accent);
         res["Huma.Gloss.RowText"] = pale ? Brush(ThemeColor.Text) : Brush(ThemeColor.AccentText);
     }
