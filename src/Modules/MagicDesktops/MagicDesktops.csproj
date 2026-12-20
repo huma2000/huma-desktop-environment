@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicDesktops</AssemblyName>
     <RootNamespace>MagicDesktops</RootNamespace>
-    <Version>0.36.7</Version>
+    <Version>0.36.8</Version>
     <Product>MagicDesktops</Product>
     <Description>HUMA Desktop Environment's Magic desktops: desktop names and apps that open on a desktop.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

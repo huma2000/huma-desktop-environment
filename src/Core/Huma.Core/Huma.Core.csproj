@@ -13,7 +13,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Huma.Core</AssemblyName>
     <RootNamespace>Huma.Core</RootNamespace>
-    <Version>0.36.7</Version>
+    <Version>0.36.8</Version>
     <Product>HUMA Desktop Environment</Product>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
