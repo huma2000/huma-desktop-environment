@@ -59,6 +59,8 @@ internal sealed class NetworkWidget : Widget
     private static string Status(NetworkReading network) =>
         Loc.Get(!network.Connected ? "WidgetNoNetwork" : network.Internet ? "WidgetInternet" : "WidgetNoInternet");
 
+    protected override Action? Program => () => Open("ms-settings:network-status");
+
     public override void AddOptions(ItemsControl menu)
     {
         menu.Items.Add(Check("WidgetSpeeds", Settings.Speeds, on => { Settings.Speeds = on; Changed(); }));
@@ -152,6 +154,8 @@ internal sealed class BatteryWidget : Widget
         if (b.Saver) lines.Add(Loc.Get("WidgetBatterySaver"));
         return string.Join("\n", lines);
     }
+
+    protected override Action? Program => () => Open("ms-settings:batterysaver");
 
     public override void AddOptions(ItemsControl menu) =>
         menu.Items.Add(Entry(Loc.Get("WidgetPowerSettings"), () => Open("ms-settings:batterysaver")));

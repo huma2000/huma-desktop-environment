@@ -38,6 +38,12 @@ internal sealed class NoteWidget : Widget
 
     internal static string Shorten(string text, int most) => text.Length <= most ? text : text[..most].TrimEnd() + "…";
 
+    private const string StickyNotes = "Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe";
+
+    /// <summary>Windows' own notes; Notepad if they aren't there.</summary>
+    protected override Action? Program => () => Open(System.IO.Directory.Exists(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", StickyNotes))
+        ? $"{Huma.Core.Native.InstalledApps.AppsFolder}\\{StickyNotes}!App" : "notepad.exe");
+
     public override void AddOptions(ItemsControl menu)
     {
         if (!string.IsNullOrEmpty(Settings.Text))

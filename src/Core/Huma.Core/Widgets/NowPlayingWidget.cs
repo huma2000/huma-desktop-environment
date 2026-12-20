@@ -205,6 +205,8 @@ internal sealed class NowPlayingWidget : Widget
         return button;
     }
 
+    protected override Action? Program => _latest is { App.Length: > 0 } info ? () => Open(InstalledApps.AppsFolder + "\\" + info.App) : null;
+
     protected override FrameworkElement Details()
     {
         _body = new ContentControl { Content = Body(_latest), Width = 320 };

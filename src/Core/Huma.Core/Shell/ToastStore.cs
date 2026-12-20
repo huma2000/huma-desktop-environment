@@ -47,23 +47,26 @@ public static class ToastStore
         return found;
     }
 
-    /// <summary>The number a package shows on its taskbar button; 0: none (or a symbol).</summary>
-    public static int Badge(string family)
+    /// <summary>The number a package shows on its taskbar button, and since when (local time); null: none (or a symbol).</summary>
+    public static (int Value, DateTime At)? Badge(string family)
     {
-        var most = 0;
-        Query("badge", family, (_, _, _, payload) => most = Math.Max(most, BadgeValue(payload)));
+        (int Value, DateTime At)? most = null;
+        Query("badge", family, (_, _, arrived, payload) =>
+        {
+            if (BadgeValue(payload) is { } value && value >= (most?.Value ?? 0)) most = (value, DateTime.FromFileTime(Math.Max(0, arrived)));
+        });
         return most;
     }
 
-    public static int BadgeValue(string xml)
+    public static int? BadgeValue(string xml)
     {
         try
         {
-            return int.TryParse((string?)Load(xml.TrimStart('\uFEFF')).Attribute("value"), out var value) ? Math.Max(0, value) : 0;
+            return int.TryParse((string?)Load(xml.TrimStart('\uFEFF')).Attribute("value"), out var value) ? Math.Max(0, value) : null;
         }
         catch (System.Xml.XmlException)
         {
-            return 0;
+            return null;
         }
     }
 

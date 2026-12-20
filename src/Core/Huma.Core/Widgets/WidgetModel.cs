@@ -42,13 +42,17 @@ public sealed class WidgetSettings
 {
     public WidgetKind Kind { get; set; }
 
-    /// <summary>Clock: seconds shown.</summary>
+    /// <summary>Calendar: the time is shown too.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Time { get; set; }
+
+    /// <summary>Clock, and a calendar with the time: seconds shown.</summary>
     public bool Seconds { get; set; }
 
     /// <summary>Clock: the date under the time.</summary>
     public bool Date { get; set; } = true;
 
-    /// <summary>Clock: other places' times (Windows' time zone IDs), in the calendar and the tooltip.</summary>
+    /// <summary>Clock, and a calendar with the time: other places' times (Windows' time zone IDs), in the calendar and the tooltip.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? TimeZones { get; set; }
 
@@ -127,7 +131,7 @@ public sealed class WidgetSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Fahrenheit { get; set; }
 
-    /// <summary>Calendar: the calendar's address (an .ics link, often called its "secret" or "private" address).</summary>
+    /// <summary>Calendar, and the clock if asked: the calendar's address (an .ics link, often called its "secret" or "private" address).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CalendarUrl { get; set; }
 
@@ -137,6 +141,6 @@ public sealed class WidgetSettings
         Text = Text, TimerSeconds = TimerSeconds, TimerEnds = TimerEnds, TimerLeft = TimerLeft, StopwatchSince = StopwatchSince,
         StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
         Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl, Drives = Drives?.ToList(), NewDrives = NewDrives,
-        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly,
+        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly, Time = Time,
     };
 }

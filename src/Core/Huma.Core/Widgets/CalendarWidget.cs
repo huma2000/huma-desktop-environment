@@ -1,25 +1,20 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace Huma.Core.Widgets;
 
 /// <summary>
-/// Today's date, and what's coming in a calendar the user publishes (Google, Outlook, iCloud: an .ics
-/// address or file). Without one it's the date alone, and nothing is read from anywhere.
+/// Today's date, and what's coming in a calendar the user publishes (<see cref="DateWidget"/>); with
+/// the time too if asked, so it's a clock as well.
 /// </summary>
-internal sealed class CalendarWidget : Widget
+internal sealed class CalendarWidget : DateWidget
 {
-    private const int Days = 14, MostListed = 25, OnTheFace = 3;
+    private const int OnTheFace = 3;
 
     private readonly TextBlock _month, _day;
+    private readonly TextBlock? _time;
     private readonly StackPanel? _next;
-    private List<CalendarEvent>? _events;
-    private List<CalendarOccurrence> _coming = new();
-    private DateTime _comingAt;
-    private bool _working;
     private string? _shown;
-    private ContentControl? _body;
 
     public CalendarWidget(WidgetSettings settings, WidgetLook look) : base(settings, look)
     {
@@ -31,68 +26,47 @@ internal sealed class CalendarWidget : Widget
         _day.FontSize = Math.Round(FaceFont * (big ? 1.1 : 0.95));
         _day.Margin = new Thickness(0, -2, 0, 0);
         var date = new StackPanel { Children = { _month, _day }, VerticalAlignment = VerticalAlignment.Center };
+        if (settings.Time) _time = FaceText(bold: big);
         if (big)
         {
-            _next = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, MaxWidth = look.Size * 2.6 };
-            SetFace(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 4, 8, 4), Children = { date, _next } });
+            _next = new StackPanel();
+            var beside = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, MaxWidth = look.Size * 2.6 };
+            if (_time is not null)
+            {
+                _time.HorizontalAlignment = HorizontalAlignment.Left;
+                beside.Children.Add(_time);
+            }
+            beside.Children.Add(_next);
+            SetFace(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 4, 8, 4), Children = { date, beside } });
+        }
+        else if (_time is not null)
+        {
+            _time.VerticalAlignment = VerticalAlignment.Center;
+            _time.Margin = look.Horizontal ? new Thickness(7, 0, 0, 0) : new Thickness(0);
+            SetFace(new StackPanel { Orientation = look.Horizontal ? Orientation.Horizontal : Orientation.Vertical, Margin = new Thickness(4, 0, 4, 0), Children = { date, _time } });
         }
         else SetFace(date);
     }
 
-    private string? Feed => string.IsNullOrWhiteSpace(Settings.CalendarUrl) ? null : Settings.CalendarUrl;
+    protected override bool ShowsTime => Settings.Time;
+    protected override bool OffersEvents => true;
 
-    protected override void Update()
+    protected override void Face(DateTime now)
     {
-        var now = DateTime.Now;
-        var failed = false;
-        if (Feed is { } feed)
-        {
-            (var events, failed) = CalendarFeed.Look(feed, Update);
-            // Worked out again when the calendar's read, or once a minute (what's on now moves on).
-            if (events is not null && !_working && (!ReferenceEquals(events, _events) || now - _comingAt > TimeSpan.FromMinutes(1) || now.Date != _comingAt.Date))
-                WorkOut(events, now);
-        }
-        var look = $"{now:yyyyMMdd}|{failed}|{_events is null}|{string.Join("|", _coming.Take(MostListed).Select(o => o.Start.Ticks + o.Title))}";
+        if (_time is not null) _time.Text = Time(now, Settings.Seconds);
+        ToolTip = Tip(now);
+        var look = Listed(now);
         if (look == _shown) return;
         _shown = look;
 
         _month.Text = now.ToString("MMM", Formats).TrimEnd('.').ToUpper(Formats);
         _day.Text = now.Day.ToString(Formats);
-        var today = Formats.TextInfo.ToTitleCase(now.ToString("D", Formats));
-        ToolTip = _coming.Count > 0 ? today + "\n" + Describe(_coming[0], now) : today;
-        if (_next is not null)
-        {
-            _next.Children.Clear();
-            if (Feed is null) _next.Children.Add(Small(now.ToString("dddd", Formats), 0.8));
-            else if (_events is null) _next.Children.Add(Small(Loc.Get(failed ? "WidgetCalendarFailed" : "WidgetCalendarLoading"), 0.7));
-            else if (_coming.Count == 0) _next.Children.Add(Small(Loc.Get("WidgetCalendarNone"), 0.7));
-            foreach (var o in _coming.Take(OnTheFace))
-            {
-                var line = Small(When(o, now, withDay: true) + "  " + o.Title, 1);
-                _next.Children.Add(line);
-            }
-        }
-        if (_body is { IsLoaded: true }) _body.Content = Body();
-    }
-
-    /// <summary>What's coming, worked out aside: a calendar can hold a great deal, and the desktop doesn't wait for it.</summary>
-    private async void WorkOut(List<CalendarEvent> events, DateTime now)
-    {
-        _working = true;
-        try
-        {
-            _coming = await Task.Run(() => CalendarFeed.Between(events, now, now.Date.AddDays(Days)));
-        }
-        catch (Exception ex)
-        {
-            _coming = new();
-            Log.Error("What's coming in the calendar couldn't be worked out", ex);
-        }
-        _events = events;
-        _comingAt = now;
-        _working = false;
-        try { Update(); }
-        catch (Exception ex) { Log.Error("A calendar widget failed updating", ex); }
+        if (_next is null) return;
+        _next.Children.Clear();
+        if (Feed is null) _next.Children.Add(Small(now.ToString("dddd", Formats), 0.8));
+        else if (WhyNone is { } why) _next.Children.Add(Small(why, 0.7));
+        else
+            foreach (var o in Coming.Take(OnTheFace)) _next.Children.Add(Small(Describe(o, now), 1));
     }
 
     private TextBlock Small(string text, double opacity)
@@ -108,108 +82,12 @@ internal sealed class CalendarWidget : Widget
         return line;
     }
 
-    /// <summary>"14:00", "Tomorrow 9:30", "Fri 10:00", "All day": when it starts, said shortly.</summary>
-    private static string When(CalendarOccurrence o, DateTime now, bool withDay)
-    {
-        var time = o.AllDay ? Loc.Get("WidgetCalendarAllDay") : o.Start <= now ? Loc.Get("WidgetCalendarNow") : o.Start.ToString("t", Formats);
-        if (!withDay || o.Start.Date <= now.Date) return time;
-        var day = o.Start.Date == now.Date.AddDays(1) ? Loc.Get("WidgetCalendarTomorrow") : o.Start.ToString("ddd", Formats);
-        return day + " " + time;
-    }
-
-    private static string Describe(CalendarOccurrence o, DateTime now) => When(o, now, withDay: true) + "  " + o.Title;
+    protected override Action? Program => Through("outlookcal:");
 
     public override void AddOptions(ItemsControl menu)
     {
-        menu.Items.Add(Entry(Loc.Get("WidgetCalendarSubscribe"), Subscribe));
-        if (Feed is not null)
-            menu.Items.Add(Entry(Loc.Get("WidgetCalendarForget"), () =>
-            {
-                Settings.CalendarUrl = null;
-                Changed();
-            }));
-    }
-
-    private void Subscribe()
-    {
-        var message = Loc.Get("WidgetCalendarAsk");
-        var text = Settings.CalendarUrl ?? "";
-        while (true)
-        {
-            if (InputDialog.Prompt(KindName(WidgetKind.Calendar), message, text) is not { } given) return;
-            text = given.Trim().Trim('"');
-            if (text.Length == 0) return;
-            if (CalendarFeed.Readable(text))
-            {
-                if (!CalendarFeed.Plain(text) || ConfirmDialog.Ask(KindName(WidgetKind.Calendar), Loc.Get("WidgetCalendarPlain"))) break;
-                message = Loc.Get("WidgetCalendarAsk");
-                continue;
-            }
-            message = Loc.Get("WidgetCalendarBad") + "\n\n" + Loc.Get("WidgetCalendarAsk");
-        }
-        Settings.CalendarUrl = text;
-        Changed();
-    }
-
-    protected override FrameworkElement Details()
-    {
-        _body = new ContentControl { Content = Body(), Width = 320 };
-        return _body;
-    }
-
-    private FrameworkElement Body()
-    {
-        var now = DateTime.Now;
-        var panel = new StackPanel();
-        panel.Children.Add(Line(Formats.TextInfo.ToTitleCase(now.ToString("D", Formats)), 0.7));
-        if (Feed is null)
-        {
-            var none = Line(Loc.Get("WidgetCalendarNoFeed"), 0.8);
-            none.TextWrapping = TextWrapping.Wrap;
-            none.Margin = new Thickness(0, 6, 0, 0);
-            panel.Children.Add(none);
-            panel.Children.Add(Link(Loc.Get("WidgetCalendarSubscribe"), Subscribe));
-            return panel;
-        }
-        var (_, failed) = CalendarFeed.Look(Feed, Update);
-        if (_events is null || _coming.Count == 0)
-        {
-            var wait = Line(Loc.Get(_events is null ? (failed ? "WidgetCalendarFailed" : "WidgetCalendarLoading") : "WidgetCalendarNone"), 0.8);
-            wait.TextWrapping = TextWrapping.Wrap;
-            wait.Margin = new Thickness(0, 6, 0, 0);
-            panel.Children.Add(wait);
-            return panel;
-        }
-        var list = new StackPanel();
-        DateTime? day = null;
-        foreach (var o in _coming.Take(MostListed))
-        {
-            var date = o.Start.Date < now.Date ? now.Date : o.Start.Date;
-            if (date != day)
-            {
-                day = date;
-                var name = date == now.Date ? Loc.Get("WidgetCalendarToday")
-                    : date == now.Date.AddDays(1) ? Loc.Get("WidgetCalendarTomorrow")
-                    : Formats.TextInfo.ToTitleCase(date.ToString("dddd d MMMM", Formats));
-                var heading = Heading(name);
-                if (list.Children.Count == 0) heading.Margin = new Thickness(0, 6, 0, 4);
-                list.Children.Add(heading);
-            }
-            var time = new TextBlock
-            {
-                Text = o.AllDay ? Loc.Get("WidgetCalendarAllDay") : o.Start.ToString("t", Formats) + (o.End > o.Start ? "–" + o.End.ToString("t", Formats) : ""),
-                Width = 96, Opacity = 0.75, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 8, 2),
-            };
-            var what = new StackPanel { Children = { new TextBlock { Text = o.Title, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) } } };
-            if (o.Location is { } where) what.Children.Add(new TextBlock { Text = where, Opacity = 0.6, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = Theme.FontSize - 1 });
-            var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-            // On now: marked (the room for the mark kept on every row, so the times line up).
-            row.Children.Add(Rounded(new Border { Width = 3, Margin = new Thickness(0, 2, 6, 2), Background = o.Start <= now && o.End > now ? Accent : Brushes.Transparent }));
-            row.Children.Add(time);
-            row.Children.Add(what);
-            list.Children.Add(row);
-        }
-        panel.Children.Add(new ScrollViewer { Content = list, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        return panel;
+        menu.Items.Add(Check("WidgetTime", Settings.Time, on => { Settings.Time = on; Changed(); }));
+        if (Settings.Time) AddTimeOptions(menu);
+        AddEventOptions(menu);
     }
 }

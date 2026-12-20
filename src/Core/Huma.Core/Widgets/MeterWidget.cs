@@ -71,6 +71,8 @@ internal sealed class MeterWidget : Widget
         ToolTip = tip;
     }
 
+    protected override Action? Program => () => Open("taskmgr.exe");
+
     public override void AddOptions(ItemsControl menu)
     {
         if (Settings.Kind == WidgetKind.Cpu) menu.Items.Add(Check("WidgetCores", Settings.Cores, on => { Settings.Cores = on; Changed(); }));

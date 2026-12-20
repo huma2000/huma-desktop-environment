@@ -241,6 +241,8 @@ internal sealed class WeatherWidget : Widget
         if (_body is { IsLoaded: true } && !ReferenceEquals(report, _bodyShows)) _body.Content = Forecast();
     }
 
+    protected override Action? Program => Through("msnweather:") ?? Through("bingweather:");
+
     public override void AddOptions(ItemsControl menu)
     {
         menu.Items.Add(Entry(Loc.Get("WidgetWeatherChoose"), Choose));

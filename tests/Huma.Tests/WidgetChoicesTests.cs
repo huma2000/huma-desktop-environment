@@ -116,7 +116,24 @@ public class WidgetChoicesTests
         Assert.Equal((PhoneItemKind.Call, PhoneLink.Calls), (call.Kind, call.Url));
         Assert.Equal(PhoneItemKind.Notification, PhoneLink.ToItem(Toast("YourPhoneNotifications_com.whatsapp", ""))!.Kind);
         Assert.Null(PhoneLink.ToItem(Toast("YourPhoneSetup", "")));
-        Assert.Equal((6, 0, 0), (ToastStore.BadgeValue("<badge value=\"6\"/>"), ToastStore.BadgeValue("<badge value=\"alert\"/>"), ToastStore.BadgeValue("x")));
+        Assert.Equal((6, null, null), (ToastStore.BadgeValue("<badge value=\"6\"/>"), ToastStore.BadgeValue("<badge value=\"alert\"/>"), ToastStore.BadgeValue("x")));
+    }
+
+    [Fact]
+    public void Messages_already_read_leave_the_phone_s_widget()
+    {
+        var now = DateTime.Now;
+        PhoneItem Item(long id, PhoneItemKind kind, int minutesAgo, string url = "ms-phone:messages") => new(id, kind, "", "", now.AddMinutes(-minutesAgo), url);
+        PhoneItem[] items = [Item(5, PhoneItemKind.Message, 0), Item(4, PhoneItemKind.Message, 10), Item(3, PhoneItemKind.Call, 20), Item(2, PhoneItemKind.Message, 30), Item(1, PhoneItemKind.Message, 40)];
+        Assert.Equal([4L, 2, 1], PhoneRead.ReadBy(items, (0, now))); // all but the one that may not be counted yet
+        Assert.Equal([2L, 1], PhoneRead.ReadBy(items, (1, now)));
+        Assert.Empty(PhoneRead.ReadBy(items, (6, now)));
+        Assert.Empty(PhoneRead.ReadBy(items, null)); // Phone Link shows no number: it says nothing
+        Assert.Equal([1L], PhoneRead.ReadBy(items, (0, now.AddMinutes(-35))));
+
+        PhoneItem[] talk = [Item(1, PhoneItemKind.Message, 1, "ms-phone:messages?deviceid=a&threadid=3&ref=x"), Item(2, PhoneItemKind.Message, 2, "ms-phone:messages?threadid=3"), Item(3, PhoneItemKind.Message, 3, "ms-phone:messages?threadid=33"), Item(4, PhoneItemKind.Message, 3)];
+        Assert.Equal([1L, 2], PhoneRead.Conversation(talk[0], talk).Select(i => i.Id));
+        Assert.Equal([4L], PhoneRead.Conversation(talk[3], talk).Select(i => i.Id));
     }
 
     [Fact]

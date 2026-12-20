@@ -21,6 +21,43 @@ public static class Launch
         using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 
+    /// <summary>
+    /// This PC, with every drive: in Directory Opus if it's running (through its own dopusrt.exe), or as
+    /// Windows opens it (Explorer, or the file manager that took its place).
+    /// </summary>
+    public static void ThisPC()
+    {
+        if (OpusCommands() is { } opus)
+        {
+            using var _ = Process.Start(new ProcessStartInfo(opus, "/cmd Go /mycomputer NEW") { UseShellExecute = false });
+        }
+        else Open("shell:::{20D04FE0-3AEA-1069-A2D8-08002B30309D}");
+    }
+
+    private static string? OpusCommands()
+    {
+        int session;
+        using (var own = Process.GetCurrentProcess()) session = own.SessionId;
+        string? found = null;
+        foreach (var opus in Process.GetProcessesByName("dopus"))
+        {
+            using (opus)
+            {
+                try
+                {
+                    if (found is not null || opus.SessionId != session || System.IO.Path.GetDirectoryName(opus.MainModule?.FileName) is not { } folder) continue;
+                    var commands = System.IO.Path.Combine(folder, "dopusrt.exe");
+                    if (System.IO.File.Exists(commands)) found = commands;
+                }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    // Closing, or run as administrator: Windows' way.
+                }
+            }
+        }
+        return found;
+    }
+
     /// <summary>Opens it as administrator: Windows asks first. Throws Win32Exception 1223 if the user says no.</summary>
     public static void OpenElevated(string path)
     {

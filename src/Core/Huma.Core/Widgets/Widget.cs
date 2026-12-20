@@ -54,6 +54,39 @@ public abstract class Widget : Border
     /// <summary>What the flyout shows; null: the widget has none.</summary>
     protected virtual FrameworkElement? Details() => null;
 
+    /// <summary>What a double click opens: the program or Windows' page the widget is about; null: nothing more than a click does.</summary>
+    protected virtual Action? Program => null;
+
+    private Action? _program;
+
+    // The first click opened the flyout; the second, the program in its place. On letting go, so what
+    // opens under the pointer (Task View) doesn't get the end of the click; and handled, so the host
+    // doesn't take it for a click or the start of a drag.
+    protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonDown(e);
+        _program = e.ClickCount == 2 && !OnPart(e.OriginalSource) ? Program : null;
+        if (_program is not null) e.Handled = true;
+    }
+
+    protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonUp(e);
+        if (_program is not { } program) return;
+        _program = null;
+        e.Handled = true;
+        WidgetFlyout.CloseNow();
+        Run(program);
+    }
+
+    /// <summary>Whether it's a part of the face with a click of its own (next song, a file): those have a pointer of their own.</summary>
+    private bool OnPart(object source)
+    {
+        for (var at = source as DependencyObject; at is not null && at != this; at = at is Visual ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at))
+            if (at is FrameworkElement { Cursor: not null }) return true;
+        return false;
+    }
+
     /// <summary>The widget's own entries, added at the top of the host's menu for it.</summary>
     public virtual void AddOptions(ItemsControl menu) { }
 
@@ -206,7 +239,17 @@ public abstract class Widget : Border
         }
     }
 
-    protected static void Open(string uriOrProgram) => Run(() => Launch.Open(uriOrProgram));
+    /// <summary>What <see cref="Open(string)"/> opens things with (replaced when tested).</summary>
+    internal static Action<string> Opener { get; set; } = Launch.Open;
+
+    protected static void Open(string uriOrProgram) => Run(() => Opener(uriOrProgram));
+
+    /// <summary>Opens <paramref name="address"/> if a program takes its kind ("ms-clock:"); null: none does.</summary>
+    protected static Action? Through(string address)
+    {
+        using var key = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(address[..address.IndexOf(':')]);
+        return key?.GetValue("URL Protocol") is null ? null : () => Open(address);
+    }
 
     protected static MenuItem Check(string key, bool on, Action<bool> set)
     {

@@ -46,6 +46,8 @@ internal sealed class VolumeWidget : Widget
 
     private static string Percent(float level) => Math.Round(level * 100) + "%";
 
+    protected override Action? Program => () => Open("ms-settings:sound");
+
     public override void AddOptions(ItemsControl menu)
     {
         menu.Items.Add(Entry(Loc.Get("WidgetSoundSettings"), () => Open("ms-settings:sound")));

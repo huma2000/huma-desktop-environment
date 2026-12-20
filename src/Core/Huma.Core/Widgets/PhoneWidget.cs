@@ -40,6 +40,8 @@ internal sealed class PhoneWidget : Widget
         SetFace(new Grid { Width = look.Size, Height = look.Size, Children = { _glyph, _badge } });
     }
 
+    protected override Action? Program => () => Open(PhoneLink.App);
+
     private static PhoneReading? Latest()
     {
         if (DateTime.UtcNow - _readAt >= TimeSpan.FromSeconds(3) && Interlocked.Exchange(ref _reading, 1) == 0)
@@ -56,6 +58,14 @@ internal sealed class PhoneWidget : Widget
             });
         }
         return _latest;
+    }
+
+    /// <summary>Out of the widget at once, and not back.</summary>
+    private static void MarkRead(IEnumerable<PhoneItem> items)
+    {
+        var read = items.ToList();
+        PhoneRead.Mark(read);
+        if (_latest is { } latest) _latest = latest with { Items = latest.Items.Except(read).ToList() };
     }
 
     protected override void Update() => Show(Latest());
@@ -155,11 +165,32 @@ internal sealed class PhoneWidget : Widget
         {
             var items = phone.Items.Where(i => i.Kind == kind).ToList();
             if (items.Count == 0) return;
-            panel.Children.Add(Heading($"{Loc.Get(key)} ({items.Count})"));
+            var heading = Heading($"{Loc.Get(key)} ({items.Count})");
+            panel.Children.Add(kind == PhoneItemKind.Message ? WithMark(heading, () => MarkRead(items)) : heading);
             if (countsOnly) return;
-            foreach (var item in items.Take(MostOfEach)) panel.Children.Add(Row(item.Title, item.Text, Moment(item.When), item.Url, null));
+            foreach (var item in items.Take(MostOfEach))
+                panel.Children.Add(Row(item.Title, item.Text, Moment(item.When), item.Url, null, kind == PhoneItemKind.Message ? () => MarkRead(PhoneRead.Conversation(item, items)) : null));
             if (items.Count > MostOfEach) panel.Children.Add(Row(Loc.Format("WidgetPhoneMore", items.Count - MostOfEach), "", "", all, null));
         }
+    }
+
+    /// <summary>Messages read on the phone or in Phone Link, which can't always be told: the user says so.</summary>
+    private static DockPanel WithMark(TextBlock heading, Action mark)
+    {
+        var link = new TextBlock { Text = Loc.Get("WidgetPhoneMarkRead"), Margin = heading.Margin, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Bottom };
+        link.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Accent");
+        link.MouseEnter += (_, _) => link.TextDecorations = TextDecorations.Underline;
+        link.MouseLeave += (_, _) => link.TextDecorations = null;
+        var row = new DockPanel { Children = { link, heading } };
+        DockPanel.SetDock(link, Dock.Right);
+        link.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            mark();
+            row.IsEnabled = false;
+            row.Opacity = 0.4; // until the flyout is filled again, within a second
+        };
+        return row;
     }
 
     private static TextBlock Below(TextBlock line, double top)
@@ -177,7 +208,7 @@ internal sealed class PhoneWidget : Widget
         Open(url);
     }
 
-    private static Border Row(string title, string text, string when, string url, ImageSource? picture)
+    private static Border Row(string title, string text, string when, string url, ImageSource? picture, Action? opened = null)
     {
         var top = new DockPanel();
         if (when.Length > 0)
@@ -209,6 +240,7 @@ internal sealed class PhoneWidget : Widget
         row.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
+            opened?.Invoke();
             Go(url);
         };
         return row;

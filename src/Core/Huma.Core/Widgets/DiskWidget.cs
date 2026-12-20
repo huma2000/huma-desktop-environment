@@ -112,6 +112,8 @@ internal sealed class DiskWidget : Widget
 
     private static string Title(DriveReading drive) => string.IsNullOrWhiteSpace(drive.Label) ? Short(drive.Name) : $"{drive.Label} ({Short(drive.Name)})";
 
+    protected override Action? Program => Launch.ThisPC;
+
     public override void AddOptions(ItemsControl menu)
     {
         var there = SystemReadings.Drives();

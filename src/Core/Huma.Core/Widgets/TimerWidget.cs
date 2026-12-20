@@ -184,6 +184,8 @@ internal sealed class TimerWidget : Widget
         timer.Start();
     }
 
+    protected override Action? Program => Through("ms-clock:");
+
     public override void AddOptions(ItemsControl menu)
     {
         var start = new MenuItem { Header = Loc.Get("WidgetTimerStart") };

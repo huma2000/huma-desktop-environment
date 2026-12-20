@@ -106,6 +106,8 @@ internal sealed class DesktopsWidget : Widget
         }
     }
 
+    protected override Action? Program => VirtualDesktopControl.TaskView;
+
     public override void AddOptions(ItemsControl menu)
     {
         menu.Items.Add(Check("WidgetDesktopsPreview", !Settings.NoPreview, on => { Settings.NoPreview = !on; Changed(); }));

@@ -7,7 +7,7 @@ namespace Huma.Core.Native;
 public enum PhoneItemKind { Message, Call, Notification }
 
 /// <summary>A message, call or app's notification Phone Link told of, and what opens it there.</summary>
-public sealed record PhoneItem(PhoneItemKind Kind, string Title, string Text, DateTime When, string Url);
+public sealed record PhoneItem(long Id, PhoneItemKind Kind, string Title, string Text, DateTime When, string Url);
 
 /// <summary>One of the recent things on Phone Link's card in the Start menu (a notification, a photo), with its picture (PNG or JPEG).</summary>
 public sealed record PhoneRecent(string Title, string Detail, string Url, byte[]? Picture);
@@ -25,7 +25,7 @@ public sealed record PhoneReading(bool Installed, PhoneCard? Card, int Unread, I
 /// databases are encrypted (HDE leaves them alone), so this is what it gives Windows to show: its
 /// notifications (while they're in Windows' list, <see cref="ToastStore"/>), the number on its taskbar
 /// button, and its card in the Start menu. Undocumented: whatever isn't there is left out. Nothing is
-/// kept or sent anywhere. Off the UI thread.
+/// sent anywhere, nor kept but which messages were read (<see cref="PhoneRead"/>). Off the UI thread.
 /// </summary>
 public static partial class PhoneLink
 {
@@ -43,10 +43,11 @@ public static partial class PhoneLink
     public static PhoneReading Read()
     {
         if (!Directory.Exists(Package)) return new PhoneReading(false, null, 0, []);
-        var of = string.Join("|", new[] { ToastStore.DatabasePath, ToastStore.DatabasePath + "-wal", CardPath }.Select(Stamp));
+        var of = string.Join("|", new[] { ToastStore.DatabasePath, ToastStore.DatabasePath + "-wal", CardPath }.Select(Stamp)) + "|" + PhoneRead.Version;
         if (_last is { } last && of == _lastOf) return last;
-        var items = ToastStore.Read(Family).Select(ToItem).OfType<PhoneItem>().OrderByDescending(i => i.When).ToList();
-        var read = new PhoneReading(true, ReadCard(), Math.Max(ToastStore.Badge(Family), items.Count), items);
+        var number = ToastStore.Badge(Family);
+        var items = PhoneRead.Unread(ToastStore.Read(Family).Select(ToItem).OfType<PhoneItem>().OrderByDescending(i => i.When).ToList(), number);
+        var read = new PhoneReading(true, ReadCard(), Math.Max(number?.Value ?? 0, items.Count), items);
         (_last, _lastOf) = (read, of);
         return read;
     }
@@ -66,7 +67,7 @@ public static partial class PhoneLink
         else if (name.StartsWith("YourPhoneCalling", StringComparison.OrdinalIgnoreCase)) kind = PhoneItemKind.Call;
         else if (name.StartsWith("YourPhoneNotifications", StringComparison.OrdinalIgnoreCase)) kind = PhoneItemKind.Notification;
         else return null;
-        return new PhoneItem(kind, toast.Title, string.Join("\n", toast.Body), toast.Arrived.ToLocalTime(),
+        return new PhoneItem(toast.Id, kind, toast.Title, string.Join("\n", toast.Body), toast.Arrived.ToLocalTime(),
             Own(toast.Launch) ?? (kind == PhoneItemKind.Message ? Messages : kind == PhoneItemKind.Call ? Calls : App));
     }
 

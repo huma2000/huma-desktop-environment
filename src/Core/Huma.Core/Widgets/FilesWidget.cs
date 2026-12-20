@@ -95,6 +95,8 @@ internal sealed class FilesWidget : Widget
         }
     }
 
+    protected override Action? Program => () => Open(Settings.Folder ?? RecentFolder);
+
     public override void AddOptions(ItemsControl menu)
     {
         menu.Items.Add(Entry(Loc.Get("WidgetFilesChoose"), () =>

@@ -522,4 +522,6 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WidgetPhoneRecent" xml:space="preserve"><value>Reciente</value></data>
   <data name="WidgetPhoneNothing" xml:space="preserve"><value>Ahora no hay notificaciones del teléfono en Windows.</value></data>
   <data name="WidgetPhoneMore" xml:space="preserve"><value>Y {0} más…</value></data>
+  <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Marcar como leídos</value></data>
+  <data name="WidgetTime" xml:space="preserve"><value>Mostrar la hora</value></data>
 </root>

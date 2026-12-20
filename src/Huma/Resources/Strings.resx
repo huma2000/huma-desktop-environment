@@ -522,4 +522,6 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WidgetPhoneRecent" xml:space="preserve"><value>Recent</value></data>
   <data name="WidgetPhoneNothing" xml:space="preserve"><value>No notifications from the phone in Windows now.</value></data>
   <data name="WidgetPhoneMore" xml:space="preserve"><value>And {0} more…</value></data>
+  <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="WidgetTime" xml:space="preserve"><value>Show the time</value></data>
 </root>
