@@ -119,47 +119,47 @@ internal static class ShellDuties
     /// <summary>The Windows-key shortcuts Explorer owns, which nobody owns without it.</summary>
     private static void TakeKeys()
     {
-        void Key(string keys, Action run, int id)
+        void Key(string keys, Action run)
         {
             var hotkey = new GlobalHotkey(keys, () =>
             {
                 try { run(); }
                 catch (Exception ex) { Log.Error($"{keys} failed", ex); }
-            }, keys + " (as the shell)", id);
+            }, keys + " (as the shell)");
             Keys.Add(hotkey);
         }
-        Key("Win+D", ShowDesktop.Toggle, 0x5344);
-        Key("Win+E", () => Launch.Explorer(""), 0x5345);
-        Key("Win+I", () => Launch.Open("ms-settings:"), 0x5349);
-        Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")), 0x5350);
-        Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"), 0x5353);
-        Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); }, 0x534E);
-        Key("Win+A", () => HumaActions.RunCommand(ShellPanels.QuickSettingsCommand), 0x5341); // the QuickSettings module's, if on
-        Key("Win+Tab", TaskSwitcher.Overview, 0x5354);
+        Key("Win+D", ShowDesktop.Toggle);
+        Key("Win+E", () => Launch.Explorer(""));
+        Key("Win+I", () => Launch.Open("ms-settings:"));
+        Key("Win+P", () => Launch.Open(System.IO.Path.Combine(Environment.SystemDirectory, "DisplaySwitch.exe")));
+        Key("Win+Shift+S", () => Launch.Open("ms-screenclip:"));
+        Key("Win+N", () => { if (WindowsNotifications.Running) NotificationCenter.Toggle(); });
+        Key("Win+A", () => HumaActions.RunCommand(ShellPanels.QuickSettingsCommand)); // the QuickSettings module's, if on
+        Key("Win+Tab", TaskSwitcher.Overview);
         // The input language switcher: Explorer's (to Windows' own input switcher if it still takes the keys first).
-        Key("Win+Space", () => LanguageSwitcher.Step(1), 0x5320);
-        Key("Win+Shift+Space", () => LanguageSwitcher.Step(-1), 0x5321);
+        Key("Win+Space", () => LanguageSwitcher.Step(1));
+        Key("Win+Shift+Space", () => LanguageSwitcher.Step(-1));
         if (_desktops)
         {
-            void Desktops(string keys, Action change, int id) => Key(keys, () =>
+            void Desktops(string keys, Action change) => Key(keys, () =>
             {
                 change();
                 KeyOverlay.ShowDesktop(HdeDesktops.Current, HdeDesktops.Count);
-            }, id);
-            Desktops("Win+Ctrl+D", HdeDesktops.Add, 0x5360);
-            Desktops("Win+Ctrl+F4", HdeDesktops.CloseCurrent, 0x5361);
-            Desktops("Win+Ctrl+Left", () => HdeDesktops.Step(-1), 0x5362);
-            Desktops("Win+Ctrl+Right", () => HdeDesktops.Step(1), 0x5363);
-            Desktops("Win+Ctrl+Shift+Left", () => HdeDesktops.MoveForeground(-1), 0x5364);
-            Desktops("Win+Ctrl+Shift+Right", () => HdeDesktops.MoveForeground(1), 0x5365);
+            });
+            Desktops("Win+Ctrl+D", HdeDesktops.Add);
+            Desktops("Win+Ctrl+F4", HdeDesktops.CloseCurrent);
+            Desktops("Win+Ctrl+Left", () => HdeDesktops.Step(-1));
+            Desktops("Win+Ctrl+Right", () => HdeDesktops.Step(1));
+            Desktops("Win+Ctrl+Shift+Left", () => HdeDesktops.MoveForeground(-1));
+            Desktops("Win+Ctrl+Shift+Right", () => HdeDesktops.MoveForeground(1));
             // Snap: Explorer's. FancyZones, if it takes these keys, gets them first (its hook runs before hotkeys).
-            Key("Win+Left", () => WindowSnap.Press(WindowSnap.Key.Left), 0x5370);
-            Key("Win+Right", () => WindowSnap.Press(WindowSnap.Key.Right), 0x5371);
-            Key("Win+Up", () => WindowSnap.Press(WindowSnap.Key.Up), 0x5372);
-            Key("Win+Down", () => WindowSnap.Press(WindowSnap.Key.Down), 0x5373);
+            Key("Win+Left", () => WindowSnap.Press(WindowSnap.Key.Left));
+            Key("Win+Right", () => WindowSnap.Press(WindowSnap.Key.Right));
+            Key("Win+Up", () => WindowSnap.Press(WindowSnap.Key.Up));
+            Key("Win+Down", () => WindowSnap.Press(WindowSnap.Key.Down));
         }
         // Run: HDE's Start search starts what's typed (no Explorer, no Run dialog of its own).
-        Key("Win+R", () => { if (HumaActions.Offers("magicstart.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "magicstart.search" }); }, 0x5352);
+        Key("Win+R", () => { if (HumaActions.Offers("magicstart.search")) HumaActions.Run(new HumaAction { Kind = HumaActionKind.Command, Target = "magicstart.search" }); });
     }
 
     private delegate void WinEventProc(IntPtr hook, uint type, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);

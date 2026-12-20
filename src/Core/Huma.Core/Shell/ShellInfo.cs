@@ -32,7 +32,9 @@ public static class ShellInfo
     private static readonly LinkedList<((int, int, int) Key, ImageSource Icon)> RecentlyUsed = new();
 
     private const uint SHGFI_USEFILEATTRIBUTES = 0x10;
-    private static BlockingCollection<(string Path, TaskCompletionSource<(string, string, int)> Done)>? _asked;
+    private static readonly BlockingCollection<(string Path, TaskCompletionSource<(string, string, int)> Done)> Asked = new();
+    private static int _answering, _open; // threads answering; questions without an answer yet
+    private const int MostAnswering = 6;
 
     /// <summary>
     /// Display name, type name and system image-list index (-1 if unknown). Safe on any thread: some
@@ -44,33 +46,50 @@ public static class ShellInfo
     {
         if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) return DescribeHere(path);
         var done = new TaskCompletionSource<(string, string, int)>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Asked().Add((path, done));
+        Ask(path, done);
         return done.Task.GetAwaiter().GetResult();
     }
 
-    /// <summary>The questions from worker threads, and (made with it) the threads that answer: two, so an item slow to answer doesn't hold up the rest.</summary>
-    private static BlockingCollection<(string Path, TaskCompletionSource<(string, string, int)> Done)> Asked()
+    /// <summary>
+    /// A question from a worker thread, for a thread that answers them: another one if they're all busy (an item
+    /// on a network drive that's gone takes many seconds, and the rest mustn't wait for it). They end when nothing is asked for a while.
+    /// </summary>
+    private static void Ask(string path, TaskCompletionSource<(string, string, int)> done)
     {
-        lock (ImageLists)
+        lock (Asked)
         {
-            if (_asked is not null) return _asked;
-            var asked = _asked = new();
-            for (var i = 0; i < 2; i++)
+            Asked.Add((path, done));
+            if (++_open <= _answering || _answering >= MostAnswering) return;
+            _answering++;
+        }
+        var thread = new Thread(Answer) { IsBackground = true, Name = "HUMA shell info" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+    }
+
+    private static void Answer()
+    {
+        while (true)
+        {
+            if (!Asked.TryTake(out var asked, TimeSpan.FromSeconds(20)))
             {
-                var thread = new Thread(() =>
+                lock (Asked)
                 {
-                    foreach (var (path, done) in asked.GetConsumingEnumerable())
+                    if (!Asked.TryTake(out asked)) // else: asked just as it was leaving, answered too
                     {
-                        try { done.SetResult(DescribeHere(path)); }
-                        catch (Exception ex) { done.SetException(ex); }
+                        _answering--;
+                        return;
                     }
-                }) { IsBackground = true, Name = "HUMA shell info" };
-                thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();
+                }
             }
-            return asked;
+            try { asked.Done.SetResult(DescribeHere(asked.Path)); }
+            catch (Exception ex) { asked.Done.SetException(ex); }
+            lock (Asked) _open--;
         }
     }
+
+    /// <summary>The threads answering now (for the tests).</summary>
+    internal static int Answering { get { lock (Asked) return _answering; } }
 
     /// <summary>The icon of a kind of file, by its extension, whatever the file.</summary>
     private static int KindIcon(string extension)
@@ -79,8 +98,24 @@ public static class ShellInfo
         return SHGetFileInfo("x" + extension, 0x80, ref info, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI_SYSICONINDEX | SHGFI_USEFILEATTRIBUTES) != IntPtr.Zero ? info.iIcon : -1;
     }
 
+    private static readonly object FirstAsk = new();
+    private static volatile bool _ready;
+
+    /// <summary>Windows gets its icon list ready at the first question, and fails any other asked meanwhile: asked once alone, about no file.</summary>
+    private static void GetReady()
+    {
+        if (_ready) return;
+        lock (FirstAsk)
+        {
+            if (_ready) return;
+            KindIcon(".txt");
+            _ready = true;
+        }
+    }
+
     private static (string DisplayName, string TypeName, int IconIndex) DescribeHere(string path)
     {
+        GetReady();
         var info = new SHFILEINFO();
         const uint flags = SHGFI_SYSICONINDEX | SHGFI_DISPLAYNAME | SHGFI_TYPENAME;
         bool ok;

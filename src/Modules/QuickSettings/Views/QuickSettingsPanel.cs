@@ -16,7 +16,7 @@ namespace QuickSettings.Views;
 /// HDE's quick settings (v0.34), Explorer's Win+A panel when it isn't there:
 /// - volume, mute and the sound output, through the widgets' Core Audio code;
 /// - brightness (<see cref="Brightness"/>);
-/// - Wi-Fi networks, connecting to saved ones (<see cref="WiFi"/>);
+/// - Wi-Fi networks, connecting to saved ones (<see cref="WiFiList"/>);
 /// - the battery;
 /// - buttons for what has no public switch (Bluetooth, night light, energy saver…), opening
 ///   Windows' Settings there.
@@ -62,7 +62,7 @@ public sealed class QuickSettingsPanel : Window
         stack.Children.Add(new TextBlock { Text = Loc.Get("QsTitle"), FontSize = Theme.Scaled(16), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
         AddVolume(stack);
         var brightness = Section(stack, Loc.Get("QsBrightness"));
-        var wifi = Section(stack, Loc.Get("QsWiFi"));
+        stack.Children.Add(new WiFiList(Close) { Margin = new Thickness(0, 0, 0, 12) });
         var battery = new TextBlock { Opacity = 0.75, Margin = new Thickness(0, 4, 0, 8), Visibility = Visibility.Collapsed };
         stack.Children.Add(battery);
         AddButtons(stack);
@@ -75,10 +75,9 @@ public sealed class QuickSettingsPanel : Window
         Content = panel;
 
         ShowBattery(battery);
-        // Brightness and Wi-Fi talk to hardware: read off the UI thread, shown when they answer.
-        brightness.Visibility = wifi.Visibility = Visibility.Collapsed;
+        // Brightness talks to hardware: read off the UI thread, shown when it answers.
+        brightness.Visibility = Visibility.Collapsed;
         Task.Run(Brightness.Get).ContinueWith(t => Dispatcher.BeginInvoke(() => { if (t.IsCompletedSuccessfully && t.Result is { } level) FillBrightness(brightness, level); }));
-        Task.Run(() => WiFi.Present() ? WiFi.Networks() : null).ContinueWith(t => Dispatcher.BeginInvoke(() => { if (t.IsCompletedSuccessfully && t.Result is { } networks) FillWiFi(wifi, networks); }));
         _brightnessLater.Tick += (_, _) =>
         {
             _brightnessLater.Stop();
@@ -168,43 +167,6 @@ public sealed class QuickSettingsPanel : Window
         row.Children.Add(slider);
         section.Children.Add(row);
         section.Visibility = Visibility.Visible;
-    }
-
-    private void FillWiFi(StackPanel section, List<WiFiNetwork> networks)
-    {
-        section.Visibility = Visibility.Visible;
-        if (networks.Count == 0)
-        {
-            var hidden = WiFi.LastError == 5;
-            section.Children.Add(new TextBlock { Text = Loc.Get(hidden ? "QsWiFiLocation" : "QsNoNetworks"), TextWrapping = TextWrapping.Wrap, Opacity = 0.8 });
-            if (hidden) section.Children.Add(LinkButton(Loc.Get("QsLocationSettings"), () => Launch.Open("ms-settings:privacy-location")));
-        }
-        foreach (var network in networks.Take(8))
-        {
-            var bars = network.Signal >= 75 ? "" : network.Signal >= 50 ? "" : network.Signal >= 25 ? "" : "";
-            var name = network.Name.Length > 0 ? network.Name : network.Profile;
-            var label = new TextBlock { Text = network.Connected ? $"{name}  ·  {Loc.Get("QsConnected")}" : name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
-            var icon = Glyph(bars);
-            icon.Margin = new Thickness(0, 0, 10, 0);
-            DockPanel.SetDock(icon, Dock.Left);
-            row.Children.Add(icon);
-            if (network.Connected || network.Saved)
-            {
-                var act = new Button { Content = Loc.Get(network.Connected ? "QsDisconnect" : "QsConnect"), Padding = new Thickness(8, 2, 8, 2) };
-                act.Click += (_, _) =>
-                {
-                    act.IsEnabled = false;
-                    var connected = network.Connected;
-                    Task.Run(() => connected ? WiFi.Disconnect() : WiFi.Connect(network.Profile));
-                };
-                DockPanel.SetDock(act, Dock.Right);
-                row.Children.Add(act);
-            }
-            row.Children.Add(label);
-            section.Children.Add(row);
-        }
-        section.Children.Add(LinkButton(Loc.Get("QsWiFiSettings"), () => Launch.Open("ms-settings:network-wifi")));
     }
 
     private static void ShowBattery(TextBlock line)

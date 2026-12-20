@@ -47,6 +47,13 @@ internal sealed class StartMenu : IDisposable
         public IReadOnlyList<InstalledApp> Searchable { get; set; } = Array.Empty<InstalledApp>();
         /// <summary>By app and size in pixels.</summary>
         public Dictionary<string, System.Windows.Media.ImageSource?> Icons { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Lets go of the icons of what isn't installed any more (it's kept as long as HDE runs).</summary>
+        public void KeepOnly(IEnumerable<InstalledApp> apps)
+        {
+            var ids = apps.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var key in Icons.Keys.Where(k => !ids.Contains(k[..k.LastIndexOf('|')])).ToList()) Icons.Remove(key);
+        }
     }
 
     internal Contents Memory { get; } = new();
@@ -110,7 +117,7 @@ internal sealed class StartMenu : IDisposable
         {
             LoneWinKey.AllowForeground();
             Toggle(null);
-        }, "Start", 0x5354 /* ST */);
+        }, "Start");
     }
 
     public void Save()
@@ -197,8 +204,8 @@ internal sealed class StartMenu : IDisposable
         ShowFull(origin);
     }
 
-    /// <summary>Opens as a cascading menu: chosen, or (automatic) the theme's decor is BeOS and Haiku's.</summary>
-    private bool Cascading => Settings.Style == StartStyle.Cascading || (Settings.Style == StartStyle.Automatic && Theme.Decor == ThemeDecor.Haiku);
+    /// <summary>Opens as a cascading menu: chosen, or (automatic) the theme's decor is BeOS's or the Classic one.</summary>
+    private bool Cascading => Settings.Style == StartStyle.Cascading || (Settings.Style == StartStyle.Automatic && Theme.Decor is ThemeDecor.Haiku or ThemeDecor.Classic);
 
     /// <summary>The full Start (also what the cascading menu's search opens).</summary>
     public void ShowFull(ActionOrigin? origin)

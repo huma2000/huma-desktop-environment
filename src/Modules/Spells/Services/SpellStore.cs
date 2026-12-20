@@ -6,7 +6,7 @@ using Spells.Models;
 namespace Spells.Services;
 
 /// <summary>Reads and writes gestures.json. A damaged file is kept aside and the usual gestures are used.</summary>
-internal sealed class SpellStore
+internal sealed class SpellStore : SettingsStore<SpellSettings>
 {
     internal static readonly JsonSerializerOptions Json = new()
     {
@@ -23,7 +23,7 @@ internal sealed class SpellStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "spells.json");
 
-    public SpellSettings Load()
+    protected override SpellSettings Read()
     {
         if (!File.Exists(FilePath)) return new SpellSettings().Normalize();
         try

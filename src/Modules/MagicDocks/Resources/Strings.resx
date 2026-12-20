@@ -189,4 +189,15 @@
   <data name="DockClockShown" xml:space="preserve"><value>Show a clock</value></data>
   <data name="DockThis" xml:space="preserve"><value>This dock</value></data>
   <data name="DockRemoveAsk" xml:space="preserve"><value>Remove this dock…</value></data>
+  <data name="DockMenuArrange" xml:space="preserve"><value>Rearrange the items</value></data>
+  <data name="DockArrangeHint" xml:space="preserve"><value>Drag the items to rearrange them. They open again when you finish.</value></data>
+  <data name="DockArrangeDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DockArrangeOnDock" xml:space="preserve"><value>Rearrange them on the dock</value></data>
+  <data name="DockItems" xml:space="preserve"><value>Items</value></data>
+  <data name="DockItemsHint" xml:space="preserve"><value>Drag them up or down to change their order: the dock follows.</value></data>
+  <data name="DockItemsNone" xml:space="preserve"><value>Nothing on it yet.</value></data>
+  <data name="DockItemSeparator" xml:space="preserve"><value>Separator</value></data>
+  <data name="DockItemStart" xml:space="preserve"><value>Start button</value></data>
+  <data name="DockItemEarlier" xml:space="preserve"><value>Earlier</value></data>
+  <data name="DockItemLater" xml:space="preserve"><value>Later</value></data>
 </root>

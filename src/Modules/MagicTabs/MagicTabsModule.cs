@@ -23,9 +23,14 @@ public sealed class MagicTabsModule : IHumaModule
 
     internal const string NextCommand = "magictabs.next", PreviousCommand = "magictabs.previous", UngroupCommand = "magictabs.ungroup", OpenCommand = "magictabs.open";
 
+    private TabsStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new TabsStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
-        var manager = _manager = new GroupManager(new TabsStore(), context.Ui);
+        var manager = _manager = new GroupManager(_store ??= new TabsStore(), context.Ui);
         manager.Start();
         HumaActions.Register(NextCommand, () => Loc.Get("TabsNextCommand"), () => manager.Step(1));
         HumaActions.Register(PreviousCommand, () => Loc.Get("TabsPreviousCommand"), () => manager.Step(-1));
@@ -75,7 +80,7 @@ public sealed class MagicTabsModule : IHumaModule
         };
         for (var i = 0; i < wanted.Length; i++)
             if (GlobalHotkey.Parse(wanted[i].Keys) is not null)
-                _keys[i] = new GlobalHotkey(wanted[i].Keys!, wanted[i].Run, wanted[i].What, 0x4750 + i /* GP */);
+                _keys[i] = new GlobalHotkey(wanted[i].Keys!, wanted[i].Run, wanted[i].What);
     }
 
     /// <summary>In HDE's welcome: grouping by dragging, the key to move without grouping, where the tabs go. Works whether the module runs yet or not.</summary>

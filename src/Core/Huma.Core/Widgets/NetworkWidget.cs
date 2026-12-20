@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace Huma.Core.Widgets;
 
-/// <summary>The connection, as the taskbar's icon shows it (and the speeds, if chosen); each adapter's use when clicked.</summary>
+/// <summary>The connection, as the taskbar's icon shows it (and the speeds, if chosen); the Wi-Fi networks in reach and each adapter's use when clicked.</summary>
 internal sealed class NetworkWidget : Widget
 {
     private readonly TextBlock _glyph, _down, _up, _warning;
@@ -72,6 +72,7 @@ internal sealed class NetworkWidget : Widget
         status.FontWeight = FontWeights.SemiBold;
         var adapters = new StackPanel();
         panel.Children.Add(status);
+        panel.Children.Add(new WiFiList(WidgetFlyout.CloseNow));
         panel.Children.Add(adapters);
         panel.Children.Add(Link(Loc.Get("WidgetNetworkSettings"), () => Launch.Open("ms-settings:network-status")));
         WidgetTicker.Follow(panel, () =>

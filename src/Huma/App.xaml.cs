@@ -11,6 +11,8 @@ public partial class App : Application
     private readonly IReadOnlyList<IHumaModule> _modules;
     private readonly HostSettings _settings;
     private readonly List<IHumaModule> _started = new();
+    private readonly Task<ThemeSpec>? _theme;
+    private readonly Task[] _ready;
     private Mutex? _mutex;
     private bool _ownsMutex;
     /// <summary>Start HUMA again once this one has closed (after turning modules on or off).</summary>
@@ -18,10 +20,14 @@ public partial class App : Application
     /// <summary>Shown while the modules start; null: turned off, or done.</summary>
     private Splash? _splash;
 
-    internal App(IReadOnlyList<IHumaModule> modules, HostSettings settings)
+    /// <param name="theme">The theme being read; null: read here.</param>
+    /// <param name="ready">Each module's <see cref="IHumaModule.Prepare"/>, going on; empty: none.</param>
+    internal App(IReadOnlyList<IHumaModule> modules, HostSettings settings, Task<ThemeSpec>? theme = null, Task[]? ready = null)
     {
         _modules = modules;
         _settings = settings;
+        _theme = theme;
+        _ready = ready ?? [];
     }
 
     /// <summary>Only for the Main WPF generates from App.xaml, which isn't used (Program.Main starts HUMA).</summary>
@@ -53,7 +59,7 @@ public partial class App : Application
             return;
         }
 
-        Theme.Initialize(ThemeSpec.Load()); // HUMA's look (theme.json), for every module
+        Theme.Initialize(_theme?.Result ?? ThemeSpec.Load()); // HUMA's look (theme.json), for every module
         Loc.SetLanguage(_settings.Language);
         if (_settings.SplashScreen && _modules.Count > 0) _splash = Splash.Show(_modules.Select(m => (m.Id, ModuleCatalog.NameOf(m.Id))).ToList());
 
@@ -105,6 +111,7 @@ public partial class App : Application
             _splash?.Starting(i);
             try
             {
+                if (i < _ready.Length) _ready[i].Wait();
                 module.Start(context);
                 _started.Add(module);
                 started = true;
@@ -152,7 +159,8 @@ public partial class App : Application
         HumaTray.Stop();
         if (_ownsMutex) _mutex?.ReleaseMutex();
         _mutex?.Dispose();
-        if (_restart && Environment.ProcessPath is { } exe)
+        if (_restart && ShellMode.Guarded) e.ApplicationExitCode = ShellGuard.RestartCode; // the guard starts it again, as the shell
+        else if (_restart && Environment.ProcessPath is { } exe)
         {
             try { using var _ = System.Diagnostics.Process.Start(exe); }
             catch (Exception ex) { Log.Error("Starting HUMA again failed", ex); }

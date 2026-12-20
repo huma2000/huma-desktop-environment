@@ -14,7 +14,7 @@ public class LastSessionTests
     public void Only_apps_that_open_by_themselves_are_waited_for(string file, string arguments, int seconds)
     {
         var item = new AppSetItem { Program = @"C:\Apps\Chat.exe" };
-        var startup = new[] { new StartupPrograms.Entry("Run", "x", file, arguments) };
+        var startup = LastSession.Programs([new StartupPrograms.Entry("Run", "x", file, arguments)]);
         Assert.Equal(TimeSpan.FromSeconds(seconds), LastSession.WaitFor(item, startup, restarts: false));
         Assert.Equal(TimeSpan.FromSeconds(Math.Max(seconds, 3)), LastSession.WaitFor(item, startup, restarts: true));
     }

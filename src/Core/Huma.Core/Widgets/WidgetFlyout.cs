@@ -31,7 +31,7 @@ public sealed class WidgetFlyout : Window
     public static bool IsOpen => _open is not null;
 
     /// <summary>The same, of a widget in <paramref name="window"/> (one dock among several).</summary>
-    public static bool IsOpenOn(Window window) => _open is { } open && GetWindow(open._anchor) == window;
+    public static bool IsOpenOn(Window window) => _open is { } open && GetWindow(open._anchor) == window || DesktopsPreview.IsOpenOn(window);
 
     /// <summary>A menu or dialog opened from the flyout keeps it open.</summary>
     public static bool Holding { get; set; }
@@ -40,6 +40,7 @@ public sealed class WidgetFlyout : Window
     /// <param name="keyboard">It takes the keyboard (a note typed in it): it's brought to the front, and closes when another window is.</param>
     public static WidgetFlyout? Toggle(FrameworkElement anchor, Func<FrameworkElement> content, bool horizontal = true, bool keyboard = false)
     {
+        DesktopsPreview.CloseNow();
         if (_open is { } open)
         {
             var same = open._anchor == anchor;
@@ -133,21 +134,18 @@ public sealed class WidgetFlyout : Window
         _wasDown = down;
     }
 
-    private static bool Over(IntPtr window)
+    private static bool Over(IntPtr window) => NativeMethods.GetWindowRect(window, out var r) && PointerIn(r);
+
+    private bool OverAnchor() => PointerIn(ScreenRect(_anchor));
+
+    /// <summary>Whether the pointer is there, asked of Windows (WPF's own idea can be stale).</summary>
+    internal static bool PointerIn(NativeMethods.RECT r)
     {
         NativeMethods.GetCursorPos(out var p);
-        NativeMethods.GetWindowRect(window, out var r);
         return p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
     }
 
-    private bool OverAnchor()
-    {
-        NativeMethods.GetCursorPos(out var p);
-        var r = ScreenRect(_anchor);
-        return p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
-    }
-
-    private static NativeMethods.RECT ScreenRect(FrameworkElement view)
+    internal static NativeMethods.RECT ScreenRect(FrameworkElement view)
     {
         var a = view.PointToScreen(new Point(0, 0));
         var b = view.PointToScreen(new Point(view.ActualWidth, view.ActualHeight));
@@ -160,14 +158,19 @@ public sealed class WidgetFlyout : Window
     /// <summary>Next to the widget, away from the screen edge it's nearest (a dock's edge), kept on its screen.</summary>
     private void Place()
     {
-        if (PresentationSource.FromVisual(_anchor) is null) return;
-        var anchor = ScreenRect(_anchor);
+        if (PresentationSource.FromVisual(_anchor) is not null) PlaceBeside(_handle, _anchor, _horizontal);
+    }
+
+    /// <summary>Puts a window next to a widget, as its flyout is.</summary>
+    internal static void PlaceBeside(IntPtr window, FrameworkElement widget, bool horizontal)
+    {
+        var anchor = ScreenRect(widget);
         var monitor = DisplaySetup.Current().FromRect(anchor);
         var work = monitor.Work;
-        NativeMethods.GetWindowRect(_handle, out var mine);
+        NativeMethods.GetWindowRect(window, out var mine);
         int w = mine.Width, h = mine.Height, gap = (int)Math.Round(Gap * monitor.Scale);
-        var (x, y) = FlyoutPlace(anchor, work, w, h, gap, _horizontal);
-        NativeMethods.SetWindowPos(_handle, new IntPtr(-1), x, y, 0, 0, 0x0001 | 0x0010); // topmost, no size, no activation
+        var (x, y) = FlyoutPlace(anchor, work, w, h, gap, horizontal);
+        NativeMethods.SetWindowPos(window, new IntPtr(-1), x, y, 0, 0, 0x0001 | 0x0010); // topmost, no size, no activation
     }
 
     /// <summary>

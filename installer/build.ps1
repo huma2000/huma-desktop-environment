@@ -7,6 +7,7 @@
 # 2. Turns LICENSE into the RTF the license page shows.
 # 3. Builds the MSI with the WiX Toolset (restored from NuGet; nothing to install).
 $ErrorActionPreference = 'Stop'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1' # the .NET SDK's own, about the commands run here (nothing of it is in HDE)
 $root = Split-Path $PSScriptRoot -Parent
 $project = Join-Path $root 'src\Huma\Huma.csproj'
 $publish = Join-Path $root 'artifacts\publish'

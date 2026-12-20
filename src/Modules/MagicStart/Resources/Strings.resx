@@ -6,7 +6,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="StartStyleLabel" xml:space="preserve"><value>Opens as</value></data>
-  <data name="StartStyleAutomatic" xml:space="preserve"><value>As the theme has it (a cascading menu with BeOS and Haiku controls)</value></data>
+  <data name="StartStyleAutomatic" xml:space="preserve"><value>As the theme has it (a cascading menu with BeOS or Classic controls)</value></data>
   <data name="StartStyleFull" xml:space="preserve"><value>The full menu</value></data>
   <data name="StartStyleCascading" xml:space="preserve"><value>A cascading menu, as the Deskbar's</value></data>
   <data name="StartLeafSearch" xml:space="preserve"><value>Search…</value></data>

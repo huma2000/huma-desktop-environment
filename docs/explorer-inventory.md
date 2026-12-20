@@ -164,9 +164,10 @@ way for another shell to provide them; how HDE can give each back is in
 2. In that account, Settings → HDE → turn on *HDE as this account's shell* (it asks first).
 3. Sign out and back in: HDE starts instead of Explorer. Add a dock with a notification area,
    open a folder (Explorer opens it as a window only), try the shortcuts and a program's balloon.
-4. To go back: switch it off and sign out. If HDE fails to start, press Ctrl+Alt+Delete → Task
-   Manager → *Run new task* → `explorer.exe`, then switch it off (or uninstall HDE, which deletes
-   the value too). From another account an administrator can also delete the value with
+4. To go back: switch it off and sign out. If HDE keeps crashing, its guard (`ShellGuard.cs`)
+   gives the place back by itself. By hand: Ctrl+Alt+Delete → Task Manager → *Run new task* →
+   `"C:\Program Files\HUMA\Huma.exe" --explorer` (`explorer.exe` alone only opens a folder window
+   while the value names HDE), or uninstall HDE, which deletes the value too. From another account an administrator can also delete the value with
    `reg delete "HKU\<the account's SID>\Software\Microsoft\Windows NT\CurrentVersion\Winlogon" /v Shell`.
 
 **Decision (v0.32):** HDE stays beside Explorer by default. Running as the shell is an

@@ -836,6 +836,21 @@ one, with a tab for each.
   desktop meanwhile); the items' icons are made on the worker threads that look them up, so drawing
   only takes them from the cache (`ShellInfo.Icon` is safe on any thread). The welcome opens before
   the modules start (in about 2 s), and they start behind it
+- [x] Each module's start measured, and a third off it (2026-12-20, the installer's precompiled build,
+  9 gardens and a dock, the computer busy; old and new in turns): every module started in 2.8 s, from
+  4.4, and the desktop drawn in 3.7, from 5.3. Gardens 1.5 s (2.3), docks 0.26 (0.61), Magic snap 0.03
+  (0.25), Start 0.01 (0.17), the wheel 0.05 (0.16). What took it: .NET working out how to read each settings file
+  (now read on other threads while the theme and the splash screen get ready, `IHumaModule.Prepare`),
+  a window for each shortcut (now one for all), the splash screen drawn 60 times a second (now 15),
+  Gardens' settings written again in the middle of the start, and garden windows made at one place
+  and then moved. Tried and left: JSON readers generated at build time and code compiled together with
+  the framework's (as much compiled at start, or nearly)
+- [x] Widgets and docks (2026-12-20): pointing at the virtual desktops' widget shows every desktop in
+  small, live (`DesktopsPreview`, DWM thumbnails); the disk widget shows several drives, removable
+  ones and discs too, and new ones by themselves if wanted (`DiskWidget`); the network widget lists
+  the Wi-Fi networks in reach, searches again and connects to saved ones, with Windows' own list for
+  new ones (`WiFiList`, also in the quick settings); a dock's items are unlocked to drag them in place, or
+  dragged in a list in the settings with the dock following (`ItemMover`)
 - [x] Every window's buttons, toggles (quick settings' tiles, mute), boxes and sliders take the
   theme's colors, so the dark theme has no light-gray Windows controls left
 - [x] **Fluent (Windows 11) controls** as a third look beside Modern and Haiku (Appearance →
@@ -1387,6 +1402,12 @@ gives them (those are marked; each needs checking on the test account first).
   - The same way (signed on the PC) would also work for the other things waiting for signing:
     a sparse package for the Windows 11 right-click menu and for package identity, and `uiAccess`
     (that one needs the certificate as a root on the PC, and a small helper program in Program Files)
+- [x] **Themes after earlier Windows and Macs**: Windows 3.1, 95, XP, 7, 8 and 10, Mac System 7, Mac OS 9,
+  Mac OS X and macOS, with two new decors (Classic, Glossy) and a frame of their own for HDE's windows
+- [x] **The network through one door** (`NetworkAccess.cs`): the computers each use may ask, checked on
+  every request and redirect; every other way .NET and WPF have is shut, and WPF's usage events are off
+  - checked: unit tests (a listening socket hears nothing from WPF's pictures, dictionaries, colour
+    profiles and fonts, nor from another `HttpClient`)
 - [ ] With signing: `uiAccess` so the radial menu and docks also work over programs running as
   administrator, and package identity where Windows needs it (calendar events, if v0.27 couldn't)
 

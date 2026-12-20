@@ -52,21 +52,12 @@ internal sealed class QuickLinkMenu
                 menu.Placement = PlacementMode.Top;
                 menu.PlacementRectangle = new Rect(area.Left + 8, area.Bottom, 1, 1);
             }
-            menu.Opened += (_, _) =>
-            {
-                if (PresentationSource.FromVisual(menu) is System.Windows.Interop.HwndSource source)
-                {
-                    LoneWinKey.AllowForeground();
-                    NativeMethods.SetForegroundWindow(source.Handle);
-                    menu.Focus();
-                }
-            };
             menu.Closed += (_, _) =>
             {
                 if (_open == menu) _open = null;
             };
             _open = menu;
-            menu.IsOpen = true;
+            MenuFront.Open(menu);
         }
         catch (Exception ex)
         {

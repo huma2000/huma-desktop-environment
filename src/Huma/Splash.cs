@@ -101,7 +101,7 @@ internal sealed class Splash
     public void Started(int index, bool ok) => Tell(() =>
     {
         MoveTo((index + 1.0) / _modules.Count, TimeSpan.FromMilliseconds(150));
-        if (ok) _icons[index].BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(250)));
+        if (ok) _icons[index].BeginAnimation(UIElement.OpacityProperty, Calm(new DoubleAnimation(1, TimeSpan.FromMilliseconds(250))));
     });
 
     /// <summary>HDE is ready: it fades away and its thread ends.</summary>
@@ -120,7 +120,17 @@ internal sealed class Splash
     private void Tell(Action what) => _dispatcher?.BeginInvoke(() => { if (_window is not null) what(); });
 
     private void MoveTo(double part, TimeSpan time) => _fill.BeginAnimation(FrameworkElement.WidthProperty,
-        new DoubleAnimation(Math.Clamp(part, 0, 1) * BarRoom, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        Calm(new DoubleAnimation(Math.Clamp(part, 0, 1) * BarRoom, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }));
+
+    /// <summary>
+    /// Few frames a second: each one draws the whole see-through window, and WPF's locks and drawing
+    /// thread are shared with the modules starting meanwhile (at 60 a second they took a tenth longer).
+    /// </summary>
+    private static T Calm<T>(T animation) where T : AnimationTimeline
+    {
+        Timeline.SetDesiredFrameRate(animation, 15);
+        return animation;
+    }
 
     private double BarRoom => Inner - 2; // inside the bar's edge
 

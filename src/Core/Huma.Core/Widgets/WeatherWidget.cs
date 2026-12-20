@@ -24,7 +24,7 @@ internal sealed record WeatherReport(double Temperature, double FeelsLike, doubl
 /// </summary>
 internal static class WeatherService
 {
-    private static readonly HttpClient Http = MakeClient();
+    private static readonly HttpClient Http = NetworkAccess.Client(NetworkUse.Weather, TimeSpan.FromSeconds(15)); // a forecast is a few kB
     private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(30), Retry = TimeSpan.FromMinutes(5);
 
     private sealed class Slot
@@ -35,13 +35,6 @@ internal static class WeatherService
     }
 
     private static readonly Dictionary<string, Slot> Slots = new();
-
-    private static HttpClient MakeClient()
-    {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 1 << 20 }; // a forecast is a few kB
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("HUMA-Desktop");
-        return http;
-    }
 
     internal static string PlacesUrl(string name, string language) =>
         "https://geocoding-api.open-meteo.com/v1/search?name=" + Uri.EscapeDataString(name.Trim()) + "&count=8&language=" + Uri.EscapeDataString(language) + "&format=json";

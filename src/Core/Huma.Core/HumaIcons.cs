@@ -93,7 +93,10 @@ public static class HumaIcons
         var icon = View(id, size);
         icon.Margin = new Thickness(0, 0, 10, 0);
         row.Children.Add(icon);
-        row.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
+        var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        // The row's colour, which changes when it's chosen (a theme's dark row has light text).
+        label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
+        row.Children.Add(label);
         return row;
     }
 

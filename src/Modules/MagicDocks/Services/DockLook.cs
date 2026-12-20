@@ -48,8 +48,7 @@ internal static class DockLook
     public static Color? Color(string? setting)
     {
         if (string.IsNullOrWhiteSpace(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase)) return null;
-        try { return (Color)ColorConverter.ConvertFromString(setting); }
-        catch (FormatException) { return null; }
+        return ThemeSpec.Parse(setting);
     }
 
     /// <summary>The room around an icon inside its button: less around small icons, so a small dock is thin too.</summary>

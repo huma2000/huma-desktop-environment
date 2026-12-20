@@ -39,6 +39,9 @@ internal sealed class DockManager : IDisposable
     /// <summary>A dock was added or removed (the settings page lists them again).</summary>
     public event Action? DocksChanged;
 
+    /// <summary>A dock changed (its items, for one): the settings' list of them follows.</summary>
+    public event Action<DockSettings>? DockChanged;
+
     /// <summary>Shows every dock, and follows changes of screens and of the work area.</summary>
     public void Start()
     {
@@ -414,6 +417,30 @@ internal sealed class DockManager : IDisposable
         FollowTaskbar(); // its screen, or whether it hides the taskbar, may have changed
         if (_windows.TryGetValue(dock.Id, out var window)) window.Refresh();
         FollowFullScreen(); // what it does then, or its screen, may have changed
+        DockChanged?.Invoke(dock);
+    }
+
+    /// <summary>A tab's items in another order. <paramref name="keep"/> false: only shown (they're still being dragged), not saved.</summary>
+    public void Reorder(DockSettings dock, DockTab tab, IReadOnlyList<DockItem> items, bool keep = true)
+    {
+        tab.Items.Clear();
+        tab.Items.AddRange(items);
+        if (keep) Changed(dock);
+        else if (tab == dock.Current && _windows.TryGetValue(dock.Id, out var window)) window.Refresh();
+    }
+
+    public void ShowTab(DockSettings dock, DockTab tab) => SwitchTab(dock, dock.Tabs.IndexOf(tab));
+
+    /// <summary>A dock in front of everything (a hidden one comes out) while its items are dragged in the settings.</summary>
+    public void BringForward(DockSettings dock, bool on)
+    {
+        if (_windows.TryGetValue(dock.Id, out var window)) window.BringForward(on);
+    }
+
+    /// <summary>Unlocks a dock's items, to drag them on the dock itself.</summary>
+    public void Arrange(DockSettings dock)
+    {
+        if (_windows.TryGetValue(dock.Id, out var window)) window.Rearrange(true);
     }
 
     /// <summary>A dock was dragged somewhere: kept there.</summary>
@@ -479,7 +506,7 @@ internal sealed class DockManager : IDisposable
         _bringForward?.Dispose();
         _bringForward = null;
         if (pause || GlobalHotkey.Parse(Config.BringForwardKeys) is not { } keys) return;
-        _bringForward = new GlobalHotkey(Config.BringForwardKeys, () => BringForward((int)keys.Key), "bringing the docks forward", 0x444B /* DK */);
+        _bringForward = new GlobalHotkey(Config.BringForwardKeys, () => BringForward((int)keys.Key), "bringing the docks forward");
     }
 
     /// <summary>Every dock in front until the key goes up. Windows only tells of the press, so the key is looked at meanwhile.</summary>

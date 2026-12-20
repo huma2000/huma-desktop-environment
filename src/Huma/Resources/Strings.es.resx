@@ -218,7 +218,6 @@
   <data name="WidgetDiskRead" xml:space="preserve"><value>Lectura: {0}</value></data>
   <data name="WidgetDiskWrite" xml:space="preserve"><value>Escritura: {0}</value></data>
   <data name="WidgetDriveFree" xml:space="preserve"><value>{0} libres de {1}</value></data>
-  <data name="WidgetDrive" xml:space="preserve"><value>Unidad</value></data>
   <data name="WidgetStorageSettings" xml:space="preserve"><value>Configuración de almacenamiento</value></data>
   <data name="WidgetNoSound" xml:space="preserve"><value>Ningún dispositivo de sonido</value></data>
   <data name="WidgetMuted" xml:space="preserve"><value>silenciado</value></data>
@@ -457,4 +456,50 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="SplashReady" xml:space="preserve"><value>Listo</value></data>
   <data name="HumaSplashHeading" xml:space="preserve"><value>Al iniciar HDE</value></data>
   <data name="HumaSplashOn" xml:space="preserve"><value>Mostrar una pantalla de inicio con el progreso</value></data>
+  <data name="HumaDecorClassic" xml:space="preserve"><value>Clásicos (Windows 95, los primeros Mac)</value></data>
+  <data name="HumaDecorGlossy" xml:space="preserve"><value>Brillantes (Windows XP y 7, Aqua)</value></data>
+  <data name="HumaFrame" xml:space="preserve"><value>Marco de las ventanas de HDE</value></data>
+  <data name="HumaFrameAutomatic" xml:space="preserve"><value>Como digan los controles</value></data>
+  <data name="HumaFrameWindows" xml:space="preserve"><value>El de Windows</value></data>
+  <data name="HumaFrameBeOS" xml:space="preserve"><value>La pestaña de BeOS</value></data>
+  <data name="HumaFrameWindows3" xml:space="preserve"><value>Estilo Windows 3.1</value></data>
+  <data name="HumaFrameWindows95" xml:space="preserve"><value>Estilo Windows 95</value></data>
+  <data name="HumaFrameWindowsXP" xml:space="preserve"><value>Estilo Windows XP</value></data>
+  <data name="HumaFrameWindows7" xml:space="preserve"><value>Estilo Windows 7</value></data>
+  <data name="HumaFrameWindows8" xml:space="preserve"><value>Estilo Windows 8</value></data>
+  <data name="HumaFrameSystem7" xml:space="preserve"><value>Estilo Mac System 7</value></data>
+  <data name="HumaFrameMacOS9" xml:space="preserve"><value>Estilo Mac OS 9</value></data>
+  <data name="HumaFrameMacOSX" xml:space="preserve"><value>Estilo Mac OS X</value></data>
+  <data name="HumaFrameMacOS" xml:space="preserve"><value>Estilo macOS</value></data>
+  <data name="ThemePresetWindows3" xml:space="preserve"><value>Estilo Windows 3.1</value></data>
+  <data name="ThemePresetWindows95" xml:space="preserve"><value>Estilo Windows 95</value></data>
+  <data name="ThemePresetWindowsXP" xml:space="preserve"><value>Estilo Windows XP</value></data>
+  <data name="ThemePresetWindows7" xml:space="preserve"><value>Estilo Windows 7</value></data>
+  <data name="ThemePresetWindows8" xml:space="preserve"><value>Estilo Windows 8</value></data>
+  <data name="ThemePresetSystem7" xml:space="preserve"><value>Estilo Mac System 7</value></data>
+  <data name="ThemePresetMacOS9" xml:space="preserve"><value>Estilo Mac OS 9</value></data>
+  <data name="ThemePresetMacOSX" xml:space="preserve"><value>Estilo Mac OS X</value></data>
+  <data name="ThemePresetMacOS" xml:space="preserve"><value>Estilo macOS</value></data>
+  <data name="ThemePresetWindows10" xml:space="preserve"><value>Estilo Windows 10</value></data>
+  <data name="FrameMinimize" xml:space="preserve"><value>Minimizar</value></data>
+  <data name="HumaShellGaveBack" xml:space="preserve"><value>HDE se ha cerrado varias veces seguidas como shell de esta cuenta, así que Explorer vuelve a ser el shell, ahora y en los próximos inicios de sesión.
+
+Tu configuración está como estaba. Lo que ha fallado está en el registro de HDE; puedes volver a activar HDE como shell en su configuración.</value></data>
+  <data name="WidgetDrives" xml:space="preserve"><value>Unidades que se muestran</value></data>
+  <data name="WidgetNewDrives" xml:space="preserve"><value>Mostrar automáticamente las unidades nuevas</value></data>
+  <data name="WidgetDesktopsPreview" xml:space="preserve"><value>Vista previa de los escritorios al señalar</value></data>
+  <data name="WiFiTitle" xml:space="preserve"><value>Redes Wi-Fi</value></data>
+  <data name="WiFiSearch" xml:space="preserve"><value>Buscar de nuevo</value></data>
+  <data name="WiFiNone" xml:space="preserve"><value>No se encontraron redes.</value></data>
+  <data name="WiFiLocation" xml:space="preserve"><value>Windows no deja que HDE muestre las redes Wi-Fi. Permite el acceso a la ubicación a las aplicaciones de escritorio y busca de nuevo, o usa la lista de Windows.</value></data>
+  <data name="WiFiLocationSettings" xml:space="preserve"><value>Configuración de ubicación…</value></data>
+  <data name="WiFiWindowsList" xml:space="preserve"><value>Lista de redes de Windows…</value></data>
+  <data name="WiFiConnected" xml:space="preserve"><value>Conectado</value></data>
+  <data name="WiFiConnecting" xml:space="preserve"><value>Conectando…</value></data>
+  <data name="WiFiOpen" xml:space="preserve"><value>Abierta</value></data>
+  <data name="WiFiConnect" xml:space="preserve"><value>Conectar</value></data>
+  <data name="WiFiDisconnect" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="WiFiConnectNew" xml:space="preserve"><value>Conectar…</value></data>
+  <data name="WiFiConnectNewTip" xml:space="preserve"><value>Abre la lista de Windows, donde se escribe la contraseña.</value></data>
+  <data name="WiFiWaiting" xml:space="preserve"><value>Esperando a Windows. La primera vez pregunta si HDE puede saber tu ubicación, ya que los nombres de las redes la revelan. HDE solo muestra las redes.</value></data>
 </root>

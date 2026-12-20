@@ -6,7 +6,7 @@ using Gardens.Models;
 
 namespace Gardens.Services;
 
-public sealed class ConfigStore
+public sealed class ConfigStore : SettingsStore<AppConfig>
 {
     public ConfigStore() { }
 
@@ -35,7 +35,7 @@ public sealed class ConfigStore
     /// The settings. If the file is there but can't be read (damaged, cut short), it's kept aside and the
     /// newest backup that reads is used, so a broken file never means starting over with no gardens.
     /// </summary>
-    public AppConfig Load()
+    protected override AppConfig Read()
     {
         if (!File.Exists(ConfigPath)) return new AppConfig { Desktop = DesktopLook.DrawnByHde }; // new settings: HDE's own desktop
         if (LoadFrom(ConfigPath) is { } config) return config;

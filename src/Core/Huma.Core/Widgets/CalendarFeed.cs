@@ -30,7 +30,7 @@ internal sealed record CalendarOccurrence(DateTime Start, DateTime End, bool All
 /// </summary>
 internal static class CalendarFeed
 {
-    private static readonly HttpClient Http = MakeClient();
+    private static readonly HttpClient Http = NetworkAccess.Client(NetworkUse.Calendar, TimeSpan.FromSeconds(30), MostBytes); // also when the size isn't said up front
     private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(30), Retry = TimeSpan.FromMinutes(5);
     private const int MostBytes = 8 * 1024 * 1024, MostText = 500, MostFound = 50_000, MostInStep = 64, MostInterval = 10_000;
     private static readonly TimeSpan MostTime = TimeSpan.FromSeconds(2);
@@ -43,13 +43,6 @@ internal static class CalendarFeed
     }
 
     private static readonly Dictionary<string, Slot> Slots = new();
-
-    private static HttpClient MakeClient()
-    {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = MostBytes }; // also when the size isn't said up front
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("HUMA-Desktop");
-        return http;
-    }
 
     /// <summary>webcal:// is https:// (as calendar apps take it).</summary>
     internal static string Address(string url) =>

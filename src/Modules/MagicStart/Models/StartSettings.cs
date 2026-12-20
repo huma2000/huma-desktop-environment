@@ -21,7 +21,7 @@ public enum StartView
 /// <summary>How Start opens.</summary>
 public enum StartStyle
 {
-    /// <summary>As the theme's decor has it: a cascading menu with the BeOS and Haiku decor, the full Start otherwise.</summary>
+    /// <summary>As the theme's decor has it: a cascading menu with the BeOS and Classic decors, the full Start otherwise.</summary>
     Automatic,
 
     /// <summary>The full Start: apps, search, account and power.</summary>

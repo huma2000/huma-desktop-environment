@@ -30,9 +30,12 @@ public sealed class MagicSnapModule : IHumaModule
 
     internal SnapSettings Settings { get; private set; } = new();
 
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new SnapStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
-        _store = new SnapStore();
+        _store ??= new SnapStore();
         Settings = _store.Load();
         foreach (var placement in Enum.GetValues<Placement>())
         {
@@ -95,11 +98,10 @@ public sealed class MagicSnapModule : IHumaModule
         _keys.Clear();
         _byId.Clear();
         if (_paused) return;
-        var id = 0x504C; // "PL"
         void Add(string command, string? keys, Action run)
         {
             if (GlobalHotkey.Parse(keys) is null) return;
-            var hotkey = new GlobalHotkey(keys!, run, command, id++);
+            var hotkey = new GlobalHotkey(keys!, run, command);
             _keys.Add(hotkey);
             _byId[command] = hotkey;
         }

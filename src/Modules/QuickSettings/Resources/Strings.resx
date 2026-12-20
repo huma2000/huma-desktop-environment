@@ -14,14 +14,6 @@
   <data name="QsMute" xml:space="preserve"><value>Mute</value></data>
   <data name="QsOutput" xml:space="preserve"><value>Sound output</value></data>
   <data name="QsBrightness" xml:space="preserve"><value>Brightness</value></data>
-  <data name="QsWiFi" xml:space="preserve"><value>Wi-Fi</value></data>
-  <data name="QsWiFiSettings" xml:space="preserve"><value>Wi-Fi settings…</value></data>
-  <data name="QsWiFiLocation" xml:space="preserve"><value>Windows lists Wi-Fi networks to programs only with location access for desktop apps.</value></data>
-  <data name="QsLocationSettings" xml:space="preserve"><value>Location settings…</value></data>
-  <data name="QsNoNetworks" xml:space="preserve"><value>No networks found.</value></data>
-  <data name="QsConnected" xml:space="preserve"><value>Connected</value></data>
-  <data name="QsConnect" xml:space="preserve"><value>Connect</value></data>
-  <data name="QsDisconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="QsBattery" xml:space="preserve"><value>Battery {0}%</value></data>
   <data name="QsCharging" xml:space="preserve"><value>Battery {0}%, charging</value></data>
   <data name="QsBluetooth" xml:space="preserve"><value>Bluetooth</value></data>

@@ -30,6 +30,10 @@
          runs as administrator with the user's variables. Debug keeps it, for Visual Studio. -->
     <StartupHookSupport Condition="'$(Configuration)' == 'Release'">false</StartupHookSupport>
 
+    <!-- No usage data from the framework: WPF counts which controls programs use and hands it to Windows'
+         diagnostics, which can send it to Microsoft. It goes through EventSource, which this turns off. -->
+    <EventSourceSupport>false</EventSourceSupport>
+
     <!-- Memory: HUMA sits idle most of the time, so favour a small footprint. -->
     <!-- No background GC thread (pauses are tiny with heaps this small). -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>

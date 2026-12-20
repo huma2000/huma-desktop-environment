@@ -29,10 +29,15 @@ public sealed class MagicDocksModule : IHumaModule
 
     public void Uninstall() => TaskbarHider.Recover();
 
+    private DocksStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new DocksStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
         TaskbarHider.Recover(); // HUMA ended before without giving it back (and its watchdog couldn't)
-        _manager = new DockManager(new DocksStore());
+        _manager = new DockManager(_store ??= new DocksStore());
         if (HumaPaths.FirstStart) _manager.AddFirstDock();
         _manager.Start();
         var manager = _manager;

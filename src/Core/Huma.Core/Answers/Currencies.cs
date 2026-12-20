@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.IO;
-using System.Net.Http;
 using System.Text.RegularExpressions;
 
 namespace Huma.Core.Answers;
@@ -127,8 +126,7 @@ public static partial class Currencies
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("HDE");
+            using var http = NetworkAccess.Client(NetworkUse.CurrencyRates, TimeSpan.FromSeconds(10));
             var xml = await http.GetStringAsync(Address);
             if (Parse(xml) is not { } fetched) throw new FormatException("No rates in the answer");
             (_rates, _day) = fetched;

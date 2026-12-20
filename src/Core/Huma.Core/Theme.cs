@@ -56,6 +56,7 @@ public static class Theme
             return;
         }
         _initialized = true;
+        TouchScroll.Start();
         _spec = spec.Copy().Normalize();
         // Every window's title bar in the theme (Windows draws it light unless told otherwise).
         // And its text in the theme's font, unless it chose one itself.
@@ -64,7 +65,7 @@ public static class Theme
             {
                 var window = (Window)sender;
                 TitleBar(window);
-                HaikuFrame.Update(window);
+                OwnFrame.Update(window);
                 if (window.ReadLocalValue(Control.FontFamilyProperty) == DependencyProperty.UnsetValue)
                     window.SetResourceReference(Control.FontFamilyProperty, "Huma.FontFamily");
             }));
@@ -121,7 +122,7 @@ public static class Theme
             foreach (Window window in app.Windows)
             {
                 if (darkChanged) TitleBar(window);
-                if (window.IsLoaded) HaikuFrame.Update(window); // the decor's frame, or Windows' again
+                if (window.IsLoaded) OwnFrame.Update(window); // the decor's frame, or Windows' again
             }
             TitleBarTint.Update(_spec.TintAppTitleBars);
             AppTabs.Update(_spec.TintAppTitleBars && _spec.AppTabs);
@@ -169,8 +170,8 @@ public static class Theme
     /// <summary>A font setting: "auto" (or none) is the theme's font.</summary>
     public static FontFamily FontOf(string? setting)
     {
-        if (string.IsNullOrWhiteSpace(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase)) return Font;
-        try { return new FontFamily(setting); }
+        if (ThemeSpec.FontName(setting) is not { } name || name.Equals("auto", StringComparison.OrdinalIgnoreCase)) return Font;
+        try { return new FontFamily(name); }
         catch (ArgumentException) { return Font; }
     }
 
@@ -179,6 +180,9 @@ public static class Theme
 
     /// <summary>How controls, menus and HUMA's window frames are drawn.</summary>
     public static ThemeDecor Decor => _spec.Decor;
+
+    /// <summary>The frame of HDE's own windows: the theme's, or its decor's.</summary>
+    public static ThemeFrame Frame => _spec.Frame != ThemeFrame.Automatic ? _spec.Frame : _spec.Decor == ThemeDecor.Haiku ? ThemeFrame.BeOS : ThemeFrame.Windows;
 
     /// <summary>
     /// A Haiku tint of <paramref name="c"/>: below 1 towards white (0 is white), above 1 towards
@@ -312,6 +316,62 @@ public static class Theme
         return brush;
     }
 
+    /// <summary>
+    /// The Classic decor's edges: two lines, white and black outside, the face and a grey inside (and
+    /// the other way round pressed). Without bevels, as on the first Macs: one plain line, and what's pressed turns grey.
+    /// </summary>
+    private static void ClassicBrushes(ResourceDictionary res)
+    {
+        var panel = Color(ThemeColor.Menu);
+        var (grey, dark) = (Tint(panel, 1.333), Tint(panel, 1.95));
+        var line = Brush(ThemeColor.MenuBorder);
+        Brush Edges(Color first, Color second, Brush flat) => _spec.Bevel ? Split(first, second) : flat;
+        res["Huma.Classic.Out"] = Edges(Colors.White, dark, line);
+        res["Huma.Classic.In"] = Edges(panel, grey, Brushes.Transparent);
+        res["Huma.Classic.OutPressed"] = Edges(dark, Colors.White, line);
+        res["Huma.Classic.InPressed"] = Edges(grey, panel, Brushes.Transparent);
+        res["Huma.Classic.Sunk"] = Edges(grey, Colors.White, line);
+        res["Huma.Classic.SunkIn"] = Edges(dark, panel, Brushes.Transparent);
+        res["Huma.Classic.Face"] = _spec.Bevel ? Frozen(panel) : Brush(ThemeColor.Input);
+        res["Huma.Classic.Pressed"] = _spec.Bevel ? Frozen(panel) : Brush(ThemeColor.Highlight);
+        res["Huma.Classic.Track"] = Frozen(Mix(panel, Luminance(panel) < 0.2 ? Colors.Black : Colors.White, 0.5));
+    }
+
+    /// <summary>The Glossy decor's gels: light at the top, a step in the middle, light again at the bottom.</summary>
+    private static void GlossBrushes(ResourceDictionary res)
+    {
+        var input = Color(ThemeColor.Input);
+        var menu = Color(ThemeColor.Menu);
+        var accent = Color(ThemeColor.Accent);
+        var dark = Luminance(menu) < 0.5;
+        var face = dark ? Mix(input, Colors.White, 0.08) : Mix(input, Colors.Black, 0.1);
+        res["Huma.Gloss.Face"] = Gel(face);
+        res["Huma.Gloss.FaceHover"] = Gel(Mix(face, accent, 0.28));
+        res["Huma.Gloss.FacePressed"] = Gel(Mix(face, accent, 0.55));
+        res["Huma.Gloss.Accent"] = Gel(accent);
+        res["Huma.Gloss.AccentAcross"] = Gel(accent, upright: true);
+        res["Huma.Gloss.Edge"] = Frozen(dark ? Mix(menu, Colors.White, 0.28) : Mix(menu, Colors.Black, 0.42));
+        res["Huma.Gloss.AccentEdge"] = Frozen(Tint(accent, 1.4));
+        // The row pointed at: the accent, or (Windows 7's) a pale glass.
+        var pale = _spec.Frame == ThemeFrame.Windows7;
+        res["Huma.Gloss.Row"] = pale ? Gel(Color(ThemeColor.Highlight)) : Gradient(Mix(accent, Colors.White, 0.15), accent);
+        res["Huma.Gloss.RowText"] = pale ? Brush(ThemeColor.Text) : Brush(ThemeColor.AccentText);
+    }
+
+    /// <summary>A colour as glass or gel: shining down to its middle, deeper from there, lit again at the far side. <paramref name="upright"/>: across instead of down.</summary>
+    public static LinearGradientBrush Gel(Color c, bool upright = false, double opacity = 1)
+    {
+        var light = Luminance(c) > 0.75 ? 1 : 0.8; // white glass shines whiter, a deep colour keeps its depth
+        Color At(double white)
+        {
+            var mixed = Mix(System.Windows.Media.Color.FromRgb(c.R, c.G, c.B), Colors.White, white * light);
+            return System.Windows.Media.Color.FromArgb((byte)Math.Round(c.A * opacity), mixed.R, mixed.G, mixed.B);
+        }
+        var b = new LinearGradientBrush(new GradientStopCollection { new(At(0.62), 0), new(At(0.25), 0.48), new(At(0), 0.52), new(At(0.4), 1) }, upright ? 0 : 90);
+        b.Freeze();
+        return b;
+    }
+
     /// <summary>An outline of the theme's: bevelled when the theme is, otherwise <paramref name="color"/>.</summary>
     public static Brush Outline(ThemeColor color) => _spec.Bevel ? Edge() : Brush(color);
 
@@ -443,6 +503,8 @@ public static class Theme
         res["Huma.EdgeSunken"] = Split(Tint(panel, Darken1), Tint(panel, LightenMax));
         res["Huma.EdgeSunkenInner"] = Split(Tint(panel, Darken4), panel);
         FluentBrushes(res);
+        ClassicBrushes(res);
+        GlossBrushes(res);
         ShowDecor(res);
         ThemeTextMenus();
         res["Huma.FontFamily"] = Font;

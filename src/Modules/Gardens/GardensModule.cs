@@ -69,13 +69,18 @@ public sealed class GardensModule : IHumaModule
 
     public void FollowTheme() => _manager?.FollowTheme();
 
+    private ConfigStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new ConfigStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
         _current = this;
         var args = context.Args;
         var dispatcher = context.Ui;
 
-        var store = new ConfigStore();
+        var store = _store ??= new ConfigStore();
         // No settings file yet: the very first run, which starts with the setup wizard.
         var firstRun = _firstRun = !System.IO.File.Exists(store.ConfigPath);
         var config = store.Load();

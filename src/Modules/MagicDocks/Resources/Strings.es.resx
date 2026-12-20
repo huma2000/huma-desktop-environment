@@ -189,4 +189,15 @@
   <data name="DockClockShown" xml:space="preserve"><value>Mostrar un reloj</value></data>
   <data name="DockThis" xml:space="preserve"><value>Este cajón</value></data>
   <data name="DockRemoveAsk" xml:space="preserve"><value>Quitar este cajón…</value></data>
+  <data name="DockMenuArrange" xml:space="preserve"><value>Reordenar los elementos</value></data>
+  <data name="DockArrangeHint" xml:space="preserve"><value>Arrastra los elementos para reordenarlos. Vuelven a abrirse al terminar.</value></data>
+  <data name="DockArrangeDone" xml:space="preserve"><value>Listo</value></data>
+  <data name="DockArrangeOnDock" xml:space="preserve"><value>Reordenarlos en el cajón</value></data>
+  <data name="DockItems" xml:space="preserve"><value>Elementos</value></data>
+  <data name="DockItemsHint" xml:space="preserve"><value>Arrástralos arriba o abajo para cambiar su orden: el cajón los sigue.</value></data>
+  <data name="DockItemsNone" xml:space="preserve"><value>Aún no tiene nada.</value></data>
+  <data name="DockItemSeparator" xml:space="preserve"><value>Separador</value></data>
+  <data name="DockItemStart" xml:space="preserve"><value>Botón de inicio</value></data>
+  <data name="DockItemEarlier" xml:space="preserve"><value>Antes</value></data>
+  <data name="DockItemLater" xml:space="preserve"><value>Después</value></data>
 </root>

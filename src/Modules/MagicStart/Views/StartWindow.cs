@@ -213,6 +213,7 @@ internal sealed class StartWindow : Window
         var changed = StartList.Track(_menu.Settings, apps);
         var same = apps.Count == _apps.Count && apps.Select(a => (a.Id, a.Name, a.Folder)).SequenceEqual(_apps.Select(a => (a.Id, a.Name, a.Folder)));
         _apps = apps;
+        if (!same) _menu.Memory.KeepOnly(apps);
         if (changed) _menu.Save();
         if (!same || changed) Fill();
         var searchable = await InstalledApps.SearchableAsync(apps);
@@ -466,7 +467,7 @@ internal sealed class StartWindow : Window
     private Button PaletteRow(BridgeItem item, string query)
     {
         FrameworkElement icon = item.Glyph is { Length: > 0 } glyph ? Glyph(glyph, 20) : new Image { Width = 20, Height = 20, VerticalAlignment = VerticalAlignment.Center };
-        if (icon is Image image && item.IconPath is { } path)
+        if (icon is Image image && LocalFile.Find(item.IconPath) is { } path) // another program says where: only a file on this PC
         {
             try
             {
@@ -742,6 +743,7 @@ internal sealed class StartWindow : Window
             _loading.RemoveAll(t => t.IsCompleted);
             _loading.Add(InstalledApps.IconAsync(id, pixels).ContinueWith(t =>
             {
+                if (t.Status != TaskStatus.RanToCompletion || t.Result is null) return; // asked again the next time it shows
                 _icons[key] = t.Result;
                 image.Source = t.Result;
             }, TaskScheduler.FromCurrentSynchronizationContext()));

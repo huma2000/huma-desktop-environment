@@ -6,7 +6,7 @@ using MagicDocks.Models;
 namespace MagicDocks.Services;
 
 /// <summary>Reads and writes docks.json. A damaged file is kept aside and the docks start empty.</summary>
-public sealed class DocksStore
+public sealed class DocksStore : SettingsStore<DocksConfig>
 {
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -40,7 +40,7 @@ public sealed class DocksStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "docks.json");
 
-    public DocksConfig Load()
+    protected override DocksConfig Read()
     {
         if (!File.Exists(FilePath)) return new DocksConfig();
         try

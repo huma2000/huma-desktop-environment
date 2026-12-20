@@ -1,16 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace QuickSettings.Services;
+namespace Huma.Core.Native;
 
 /// <summary>A Wi-Fi network in reach: its name, signal (0 to 100), whether it's secured, connected, and saved (a profile to connect with).</summary>
 public sealed record WiFiNetwork(string Name, string Profile, int Signal, bool Secured, bool Connected, bool Saved);
 
 /// <summary>
-/// Wi-Fi for HDE's quick settings (v0.34), through Windows' Native Wifi API (<c>wlanapi.dll</c>):
-/// the networks in reach, connecting to a saved one, disconnecting. New networks (a password to
-/// type) are left to Windows' Settings. Windows may hide networks' names from programs without
-/// location access; then only saved ones show by name. Slow calls: off the UI thread.
+/// Wi-Fi for HDE's quick settings and network widget, through Windows' Native Wifi API (<c>wlanapi.dll</c>):
+/// the networks in reach, looking for them again, connecting to a saved one, disconnecting. New
+/// networks (a password to type, a company's sign-in) are left to Windows' own list (<see cref="OpenWindowsList"/>).
+/// Windows may hide networks' names from programs without location access; then only saved ones show by name. Slow calls: off the UI thread.
 /// </summary>
 public static class WiFi
 {
@@ -56,6 +56,27 @@ public static class WiFi
         .Select(g => g.OrderByDescending(n => n.Connected).ThenByDescending(n => n.Saved).First() with { Signal = g.Max(n => n.Signal) })
         .OrderByDescending(n => n.Connected).ThenByDescending(n => n.Signal)
         .ToList();
+
+    /// <summary>Asks the adapters to look for networks again; what they find is in <see cref="Networks"/> some seconds later.</summary>
+    public static void Scan() => WithClient((client, interfaces) =>
+    {
+        foreach (var adapter in interfaces)
+        {
+            var id = adapter;
+            WlanScan(client, ref id, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        }
+        return true;
+    }, false);
+
+    /// <summary>
+    /// Windows' own list of networks, where a new one's password is typed: the taskbar's, which is
+    /// Explorer's; without Explorer (HDE as the shell), the Settings page.
+    /// </summary>
+    public static void OpenWindowsList() =>
+        Launch.Open(TrayService.ExplorerTray() != IntPtr.Zero ? "ms-availablenetworks:" : "ms-settings:network-wifi");
+
+    /// <summary>The glyph for a signal of 0 to 100.</summary>
+    public static string Glyph(int signal) => signal >= 75 ? "\uE701" : signal >= 50 ? "\uE874" : signal >= 25 ? "\uE873" : "\uE872";
 
     /// <summary>Connects with a saved profile; false if Windows refused.</summary>
     public static bool Connect(string profile) => WithClient((client, interfaces) =>
@@ -140,6 +161,7 @@ public static class WiFi
     [DllImport("wlanapi.dll")] private static extern int WlanEnumInterfaces(IntPtr client, IntPtr reserved, out IntPtr list);
     [DllImport("wlanapi.dll")] private static extern int WlanGetAvailableNetworkList(IntPtr client, ref Guid adapter, uint flags, IntPtr reserved, out IntPtr list);
     [DllImport("wlanapi.dll")] private static extern int WlanConnect(IntPtr client, ref Guid adapter, ref WLAN_CONNECTION_PARAMETERS parameters, IntPtr reserved);
+    [DllImport("wlanapi.dll")] private static extern int WlanScan(IntPtr client, ref Guid adapter, IntPtr ssid, IntPtr data, IntPtr reserved);
     [DllImport("wlanapi.dll")] private static extern int WlanDisconnect(IntPtr client, ref Guid adapter, IntPtr reserved);
     [DllImport("wlanapi.dll")] private static extern void WlanFreeMemory(IntPtr memory);
 }

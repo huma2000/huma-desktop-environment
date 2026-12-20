@@ -93,23 +93,13 @@ internal sealed class StartLeafMenu
                 menu.PlacementRectangle = from.Bounds; // on the screen: there's no target
             }
             else menu.Placement = PlacementMode.MousePoint;
-            // Opened from a dock (which never takes the focus): the menu takes it, for the keys.
-            menu.Opened += (_, _) =>
-            {
-                if (PresentationSource.FromVisual(menu) is System.Windows.Interop.HwndSource source)
-                {
-                    LoneWinKey.AllowForeground();
-                    NativeMethods.SetForegroundWindow(source.Handle);
-                    menu.Focus();
-                }
-            };
             menu.Closed += (_, _) =>
             {
                 if (_open == menu) _open = null;
                 Closed?.Invoke();
             };
             _open = menu;
-            menu.IsOpen = true;
+            MenuFront.Open(menu); // opened from a dock (which never takes the focus): the menu takes it, for the keys
         }
         catch (Exception ex)
         {

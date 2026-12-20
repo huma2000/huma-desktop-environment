@@ -18,9 +18,14 @@ public sealed class MagicStartModule : IHumaModule
 
     public string Id => "magicstart";
 
+    private StartStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new StartStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
-        _menu = new StartMenu(new StartStore(), context.Ui);
+        _menu = new StartMenu(_store ??= new StartStore(), context.Ui);
         _menu.Start();
         var menu = _menu;
         HumaShortcuts.Register(new HumaShortcut("magicstart.open", () => Loc.Get("StartPageTitle"), () => Loc.Get("StartShortcutTitle"),

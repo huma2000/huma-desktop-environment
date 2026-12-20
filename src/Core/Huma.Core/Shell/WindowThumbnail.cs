@@ -9,7 +9,7 @@ namespace Huma.Core.Native;
 /// </summary>
 public sealed class WindowThumbnail : IDisposable
 {
-    private const uint DWM_TNP_RECTDESTINATION = 0x1, DWM_TNP_OPACITY = 0x4, DWM_TNP_VISIBLE = 0x8, DWM_TNP_SOURCECLIENTAREAONLY = 0x10;
+    private const uint DWM_TNP_RECTDESTINATION = 0x1, DWM_TNP_RECTSOURCE = 0x2, DWM_TNP_OPACITY = 0x4, DWM_TNP_VISIBLE = 0x8, DWM_TNP_SOURCECLIENTAREAONLY = 0x10;
     private IntPtr _handle;
 
     /// <summary>Shows <paramref name="source"/> in <paramref name="destination"/> (a top-level window of HUMA's).</summary>
@@ -26,13 +26,14 @@ public sealed class WindowThumbnail : IDisposable
         IsValid && DwmQueryThumbnailSourceSize(_handle, out var size) == 0 ? (size.cx, size.cy) : (0, 0);
 
     /// <summary>Draws it into <paramref name="area"/>, in physical pixels from the destination's top-left corner.</summary>
-    public void Show(RECT area)
+    /// <param name="part">Only this part of the window, in its own pixels; null: all of it.</param>
+    public void Show(RECT area, RECT? part = null)
     {
         if (!IsValid) return;
         var properties = new ThumbnailProperties
         {
-            Flags = DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY | DWM_TNP_VISIBLE | DWM_TNP_SOURCECLIENTAREAONLY,
-            Destination = area, Opacity = 255, Visible = true, SourceClientAreaOnly = false,
+            Flags = DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY | DWM_TNP_VISIBLE | DWM_TNP_SOURCECLIENTAREAONLY | (part is null ? 0 : DWM_TNP_RECTSOURCE),
+            Destination = area, Source = part ?? default, Opacity = 255, Visible = true, SourceClientAreaOnly = false,
         };
         DwmUpdateThumbnailProperties(_handle, ref properties);
     }

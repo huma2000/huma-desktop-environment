@@ -44,7 +44,7 @@ internal static class LastSession
         _later = new DispatcherTimer(Settle, DispatcherPriority.Background, (_, _) =>
         {
             Stop();
-            var startup = StartupPrograms.List();
+            var startup = Programs(StartupPrograms.List());
             var restarts = WindowsRestartsApps();
             _ = AppSets.Open(session, goHome: false, item => WaitFor(item, startup, restarts));
         }, ui);
@@ -52,19 +52,27 @@ internal static class LastSession
     }
 
     /// <summary>How long an app is left to open by itself before it's started: nothing, unless something else starts it at sign-in.</summary>
-    internal static TimeSpan WaitFor(AppSetItem item, IReadOnlyList<StartupPrograms.Entry> startup, bool restarts) =>
-        startup.Any(e => Starts(e, item)) ? StartupWait : restarts ? RestartWait : TimeSpan.Zero;
+    internal static TimeSpan WaitFor(AppSetItem item, IReadOnlyList<StartupProgram> startup, bool restarts) =>
+        startup.Any(p => Starts(p, item)) ? StartupWait : restarts ? RestartWait : TimeSpan.Zero;
+
+    /// <summary>A program started at sign-in: its app ID (if its shortcut says one), its file and its arguments.</summary>
+    internal sealed record StartupProgram(string? AppId, string? File, string Arguments);
+
+    /// <summary>The startup programs, each shortcut read once (not again for every app of the session).</summary>
+    internal static List<StartupProgram> Programs(IEnumerable<StartupPrograms.Entry> entries) => entries.Select(e =>
+    {
+        var (appId, file) = e.File.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? Huma.Core.Native.WindowApps.Shortcut(e.File) : (null, e.File);
+        return new StartupProgram(appId, file, e.Arguments);
+    }).ToList();
 
     /// <summary>Whether a startup program is the app: the same program, a shortcut to it, or a starter given its name ("Update.exe --processStart App.exe").</summary>
-    internal static bool Starts(StartupPrograms.Entry entry, AppSetItem item)
+    internal static bool Starts(StartupProgram program, AppSetItem item)
     {
-        var (appId, target) = entry.File.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)
-            ? Huma.Core.Native.WindowApps.Shortcut(entry.File) : (null, entry.File);
-        if (appId is not null && string.Equals(appId, item.AppId, StringComparison.OrdinalIgnoreCase)) return true;
+        if (program.AppId is { } appId && string.Equals(appId, item.AppId, StringComparison.OrdinalIgnoreCase)) return true;
         if (string.IsNullOrEmpty(item.Program)) return false;
         var name = System.IO.Path.GetFileName(item.Program);
-        return string.Equals(System.IO.Path.GetFileName(target), name, StringComparison.OrdinalIgnoreCase)
-            || entry.Arguments.Contains(name, StringComparison.OrdinalIgnoreCase);
+        return string.Equals(System.IO.Path.GetFileName(program.File), name, StringComparison.OrdinalIgnoreCase)
+            || program.Arguments.Contains(name, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Windows' "save my restartable apps and restart them when I sign back in".</summary>

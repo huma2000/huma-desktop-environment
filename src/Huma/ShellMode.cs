@@ -17,7 +17,14 @@ internal static class ShellMode
     public static bool Active { get; private set; }
 
     /// <summary>Notes how HDE was started (its command line).</summary>
-    public static void Started(string[] args) => Active = args.Contains(Argument);
+    public static void Started(string[] args)
+    {
+        Active = args.Contains(Argument);
+        Guarded = args.Contains(ShellGuard.Argument);
+    }
+
+    /// <summary>The guard started it, and starts it again when it ends with <see cref="ShellGuard.RestartCode"/>.</summary>
+    public static bool Guarded { get; private set; }
 
     /// <summary>What Windows starts as the shell for this account; null: the machine's (Explorer).</summary>
     public static string? Configured()
@@ -31,6 +38,13 @@ internal static class ShellMode
 
     /// <summary>The value Windows runs: HDE, quoted, as the shell.</summary>
     public static string Command(string exe) => $"\"{exe}\" {Argument}";
+
+    /// <summary>Puts back the value that was there (Explorer had to find none while it started).</summary>
+    public static void Restore(string value)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(WinlogonKey, writable: true);
+        key.SetValue("Shell", value);
+    }
 
     /// <summary>Makes HDE this account's shell, or gives the place back to Explorer (only if it's HDE's: another program's is left alone).</summary>
     public static void Set(bool on)

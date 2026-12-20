@@ -185,6 +185,26 @@ forensics tools). Reading them gives the pins Explorer keeps. This is useful bes
 - Widgets board (Win+W): Explorer's; HDE's widgets stand in.
 - The Copilot key: starts its app.
 
+## What still limits HDE as the shell, and the way past each (2026-12-19)
+
+| Limit | Way past it | Effort, risk |
+|---|---|---|
+| **Nothing has been tried live without Explorer.** Everything below "done" is unit-tested and read-only checked | Windows Sandbox (a throwaway Windows, nothing of the account touched): HDE copied in, the `Shell` value set there, a checklist run by script with pictures of each step. Then a local test account | M; needs 2–3 GB of memory free |
+| ~~An empty screen if HDE crashes~~ | **Done:** the guard (`ShellGuard.cs`) | – |
+| ~~HDE restarting itself came back without its shell duties~~ | **Done:** the guard starts it again with `--shell` | – |
+| Store apps and Windows' Settings may not open: their windows are placed by the immersive shell, which Explorer provides | First to check in the sandbox. If they don't: HDE opens the Control Panel's pages and its own panels for the settings, and says so for Store apps | Unknown until tried |
+| Windows run as administrator stay on every one of HDE's desktops, and Win+arrows don't move them | The administrator helper already moves and shows such windows for groups: the same jobs asked for by `HdeDesktops` and `WindowSnap`, once the user lets it start | S–M, low |
+| Shortcuts aren't seen while an administrator's program is in front | `uiAccess` with a signed HDE (v1.0). Until then: `RegisterHotKey` for those Windows allows, which does work there | S; the rest waits for signing |
+| AutoPlay offers only *Open folder* and *Eject* | Windows lists the handlers in the registry (`AutoplayHandlers`); those with a command line can be started as they are, COM ones through `IHWEventHandler` | M, medium |
+| Win+V, Win+. and Win+H may do nothing | To check in the sandbox: they belong to the text-input host, not to Explorer. If not: HDE's own clipboard list (text and pictures, in memory only) | S to check, M to make |
+| No language indicator in the notification area | The switcher exists (`LanguageSwitcher.cs`): a dock button with the current language | S, low |
+| Night light, airplane mode and energy saver open Settings | Airplane mode: the radios' public API (`Windows.Devices.Radios`), each radio. Night light and energy saver have no public way | S for the radios |
+| Custom window previews and clips | Not read: programs give them to Explorer's process only. Live pictures stand in | Left as it is |
+| Programs that look for Explorer itself (some shell extensions, cloud drives' state icons) | Cloud states can be read from the files' attributes (`FILE_ATTRIBUTE_PINNED`, `RECALL_ON_DATA_ACCESS`). Extensions that need Explorer's process: none | S for the states |
+
+Order: the sandbox first (it decides what Store apps and the text-input keys need), then the
+administrator's windows, the language button, AutoPlay.
+
 ## Not planned
 - **Windows' own flyouts and panes** (Explorer's quick settings, notification center, Start,
   Search, widgets board): they can't be started without Explorer. HDE draws its own instead (above).

@@ -117,15 +117,42 @@ public static class SystemReadings
         return value;
     }
 
-    /// <summary>The fixed drives that are ready, and how full they are.</summary>
+    private static volatile IReadOnlyList<DriveReading>? _drives;
+    private static DateTime _drivesAt;
+    private static int _readingDrives;
+
+    /// <summary>
+    /// The drives on this computer that are ready (fixed, removable, and discs), and how full they are.
+    /// Asked on another thread and at most every two seconds, since one that sleeps takes seconds to
+    /// answer: this is the last answer. Network drives aren't asked: that would contact other computers.
+    /// </summary>
     public static IReadOnlyList<DriveReading> Drives()
+    {
+        // The first time, the fixed ones at once: nothing to show otherwise.
+        var known = _drives ??= ReadDrives(DriveType.Fixed);
+        if (DateTime.UtcNow - _drivesAt >= TimeSpan.FromSeconds(2) && Interlocked.Exchange(ref _readingDrives, 1) == 0)
+        {
+            Task.Run(() =>
+            {
+                try { _drives = ReadDrives(DriveType.Fixed, DriveType.Removable, DriveType.CDRom); }
+                finally
+                {
+                    _drivesAt = DateTime.UtcNow;
+                    Volatile.Write(ref _readingDrives, 0);
+                }
+            });
+        }
+        return known;
+    }
+
+    private static List<DriveReading> ReadDrives(params DriveType[] kinds)
     {
         var drives = new List<DriveReading>();
         foreach (var drive in DriveInfo.GetDrives())
         {
             try
             {
-                if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
+                if (!kinds.Contains(drive.DriveType) || !drive.IsReady) continue;
                 drives.Add(new DriveReading(drive.Name, drive.VolumeLabel, (ulong)drive.TotalSize, (ulong)drive.TotalFreeSpace));
             }
             catch (Exception)

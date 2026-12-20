@@ -6,7 +6,7 @@ using MagicSnap.Models;
 namespace MagicSnap.Services;
 
 /// <summary>Reads and writes placing.json. A damaged file is kept aside and the first settings used.</summary>
-internal sealed class SnapStore
+internal sealed class SnapStore : SettingsStore<SnapSettings>
 {
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -21,7 +21,7 @@ internal sealed class SnapStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "magicsnap.json");
 
-    public SnapSettings Load()
+    protected override SnapSettings Read()
     {
         if (!File.Exists(FilePath)) return new SnapSettings().Normalize();
         try

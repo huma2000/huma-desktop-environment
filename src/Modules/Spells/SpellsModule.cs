@@ -19,10 +19,15 @@ public sealed class SpellsModule : IHumaModule
 
     public string Id => "spells";
 
+    private SpellStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new SpellStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
         SpellCommands.Register();
-        _controller = new SpellController(new SpellStore(), context.Ui);
+        _controller = new SpellController(_store ??= new SpellStore(), context.Ui);
         _controller.Apply(save: false);
     }
 

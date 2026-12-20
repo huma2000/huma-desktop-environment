@@ -60,12 +60,12 @@ public class NotificationTests
         var file = Path.GetTempFileName();
         try
         {
-            Assert.Equal(file, ToastStore.LocalFile(new Uri(file).AbsoluteUri));
-            Assert.Equal(file, ToastStore.LocalFile(file));
-            Assert.Null(ToastStore.LocalFile("https://example.com/a.png"));
-            Assert.Null(ToastStore.LocalFile("ms-appx:///Assets/logo.png"));
-            Assert.Null(ToastStore.LocalFile(file + ".missing"));
-            Assert.Null(ToastStore.LocalFile(null));
+            Assert.Equal(file, LocalFile.Find(new Uri(file).AbsoluteUri));
+            Assert.Equal(file, LocalFile.Find(file));
+            Assert.Null(LocalFile.Find("https://example.com/a.png"));
+            Assert.Null(LocalFile.Find("ms-appx:///Assets/logo.png"));
+            Assert.Null(LocalFile.Find(file + ".missing"));
+            Assert.Null(LocalFile.Find(null));
         }
         finally
         {

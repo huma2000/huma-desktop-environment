@@ -245,8 +245,7 @@ internal static class Updates
 
     private static HttpClient MakeClient()
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("HDE-update-check");
+        var http = NetworkAccess.Client(NetworkUse.Updates, TimeSpan.FromMinutes(5)); // the installer is read as it comes, not kept in memory
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return http;
     }

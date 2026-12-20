@@ -41,6 +41,7 @@ public sealed class MagicLookWindow : Window
     {
         ".txt", ".md", ".markdown", ".log", ".json", ".jsonc", ".xml", ".csv", ".tsv", ".ini", ".cfg", ".conf", ".config", ".yaml", ".yml",
         ".toml", ".cs", ".xaml", ".csproj", ".sln", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".py", ".ps1", ".psm1", ".bat", ".cmd", ".sh",
+        ".html", ".htm", ".xhtml", ".shtml", ".mht", ".mhtml", // as text: Windows' preview would fetch their pictures from the internet
         ".css", ".scss", ".sql", ".c", ".h", ".cpp", ".hpp", ".java", ".kt", ".go", ".rs", ".rb", ".php", ".lua", ".r", ".swift",
         ".gitignore", ".editorconfig", ".reg", ".srt", ".vtt", ".nfo", ".tex", ".bib",
     };
@@ -189,7 +190,8 @@ public sealed class MagicLookWindow : Window
         var ext = Path.GetExtension(path);
         if (isShellItem || Directory.Exists(path) || !File.Exists(path)) ShowSummary(path, iconIndex, version);
         else if (PictureTypes.Contains(ext)) ShowPicture(path, iconIndex, version);
-        else if (MediaTypes.Contains(ext)) ShowMedia(path, iconIndex, version);
+        else if (MediaTypes.Contains(ext) && !GoesOnline(path)) ShowMedia(path, iconIndex, version);
+        else if (MediaTypes.Contains(ext)) ShowSummary(path, iconIndex, version);
         else if (TextTypes.Contains(ext)) ShowText(path, iconIndex, version);
         else if (FontTypes.Contains(ext) && ShowFont(path)) { /* shown */ }
         else if (PreviewHandlerHost.HasHandler(path))
@@ -204,6 +206,13 @@ public sealed class MagicLookWindow : Window
             else ShowWithHandler(path, iconIndex, version);
         }
         else ShowText(path, iconIndex, version, onlyIfText: true);
+    }
+
+    /// <summary>Whether playing the file could go on the internet (<see cref="LocalFile.MediaGoesOnline(string)"/>); one that can't be read isn't played.</summary>
+    private static bool GoesOnline(string path)
+    {
+        try { return LocalFile.MediaGoesOnline(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
     }
 
     private void ClearContent()

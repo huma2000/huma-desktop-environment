@@ -17,7 +17,7 @@ public sealed record WidgetLook(Brush Text, Brush Hover, double Size, bool Horiz
 /// </summary>
 public abstract class Widget : Border
 {
-    protected const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
+    protected internal const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
     protected Widget(WidgetSettings settings, WidgetLook look)
     {
@@ -73,6 +73,7 @@ public abstract class Widget : Border
         WidgetKind.NowPlaying => new NowPlayingWidget(settings, look),
         WidgetKind.Calendar => new CalendarWidget(settings, look),
         WidgetKind.Desktops => new DesktopsWidget(settings, look),
+        WidgetKind.Disk => new DiskWidget(settings, look),
         _ => new MeterWidget(settings, look),
     };
 

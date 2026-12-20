@@ -183,6 +183,8 @@ public sealed partial class GardenManager
             Config.IconsHiddenByGardens = false;
         }
 
+        // At once only if the watchdog must know: it would start Gardens again.
+        var saveNow = Config.RestartAfterSessionEnd;
         Config.RestartAfterSessionEnd = false;
         PruneMissingMembers();
 
@@ -196,7 +198,8 @@ public sealed partial class GardenManager
         if (Config.Gardens.Count == 0 && createDefaultGarden)
             AddGardenModel(Loc.Get("NewGarden"), GardenKind.Standard, null, _display.Primary, slot: 0);
         foreach (var f in Config.Gardens) OpenView(f);
-        SaveNow();
+        if (saveNow) SaveNow();
+        else RequestSave();
 
         CheckArrangeFlags(askToFix: !HumaPaths.FirstStart); // the very first start: HDE's welcome asks, on the gardens' page
         _changes.EnsureAttached(DesktopShell.FindListView());
@@ -615,6 +618,10 @@ public sealed partial class GardenManager
         w.Closed += (_, _) => OnWindowClosed(f, view);
         _views[f.Id] = view;
 
+        // Made where it goes, if every monitor has the same DPI (else Windows may rescale it on the way).
+        var p = PlacementFor(f);
+        var scale = _display.Primary.Scale;
+        if (_display.Monitors.All(m => m.Scale == scale)) w.StartAt(PlacementMath.ToPixels(p, w.HeightDipFor(p.Height), _display), scale);
         PlaceWindow(w);   // position before it becomes visible
         w.Show();
         PlaceWindow(w);   // Show() can nudge WPF's idea of the size; re-assert it

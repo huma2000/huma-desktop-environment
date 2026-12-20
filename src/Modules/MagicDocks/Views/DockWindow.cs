@@ -87,10 +87,12 @@ internal sealed partial class DockWindow : Window
         Width = Height = 1; // the real size comes from Place
 
         _content.Children.Add(_grip);
-        _content.Children.Add(_items);
+        _layer.Items = _items;
+        _content.Children.Add(new Grid { Children = { _items, _layer } });
         _bevel = new Border { Child = _content };
         _frame = new Border { BorderThickness = new Thickness(1), Child = _bevel };
         FollowDrag();
+        FollowArranging();
         _frame.MouseRightButtonUp += (_, e) => { OpenMenu(DockMenu()); e.Handled = true; };
         // The frame (with its tabs) sits on the dock's edge; the rest of the window is room for
         // zoomed icons, and clear (clicks go through it to whatever is underneath).
@@ -104,6 +106,7 @@ internal sealed partial class DockWindow : Window
         SourceInitialized += OnSourceInitialized;
         DragOver += OnDragOver;
         DragEnter += OnDragEnter;
+        DragLeave += (_, _) => ShowInsert(null);
         MouseEnter += OnMouseEnter;
         MouseLeave += OnMouseLeave;
         _hideTimer.Tick += (_, _) => HideNow();
@@ -117,6 +120,7 @@ internal sealed partial class DockWindow : Window
             DesktopLayer.Changed -= Settle;
             DesktopLayer.RemoveDock(_handle);
             _shown = false;
+            Rearrange(false);
             EndDrag(keep: false);
             _manager.TrayChanged -= OnTrayChanged;
             _trayArea?.Forget();
@@ -131,7 +135,8 @@ internal sealed partial class DockWindow : Window
     public void Refresh()
     {
         if (_dragging) return; // done when it's let go
-        _hidden = _dock.Stays == DockMode.AutoHide && !IsMouseOver;
+        LetGo(keep: false);
+        _hidden = _dock.Stays == DockMode.AutoHide && !IsMouseOver && !_arranging && !_broughtForward;
         Build();
         Place();
     }
@@ -151,6 +156,7 @@ internal sealed partial class DockWindow : Window
         }
         else
         {
+            Rearrange(false);
             _hideTimer.Stop();
             EndDrag(keep: false);
             WindowPreview.CloseNow();
@@ -203,9 +209,9 @@ internal sealed partial class DockWindow : Window
 
     /// <summary>
     /// Above windows now: unless it stays below them or a program is full screen. Always while
-    /// gardens are (peeking), as no garden covers a dock, while its keys are held, and while it's dragged.
+    /// gardens are (peeking), as no garden covers a dock, while its keys are held, and while it or its items are dragged.
     /// </summary>
-    private bool OnTop => (_dock.Stays != DockMode.Below && !_fullScreenApp) || DesktopLayer.Raised || _broughtForward || _dragging;
+    private bool OnTop => (_dock.Stays != DockMode.Below && !_fullScreenApp) || DesktopLayer.Raised || _broughtForward || _dragging || _arranging;
 
     /// <summary>A program fills the dock's screen now (or no longer): it steps behind, unless it stays in front of those.</summary>
     public void SetFullScreen(bool filled)
@@ -251,7 +257,7 @@ internal sealed partial class DockWindow : Window
     /// <summary>Puts the dock on its screen and edge, as long as its items need (or its share of the edge).</summary>
     public void Place()
     {
-        if (_handle == IntPtr.Zero || _placing || _dragging || !_shown) return;
+        if (_handle == IntPtr.Zero || _placing || _dragging || _moving is not null || !_shown) return;
         _placing = true; // reserving space changes the work area, which asks every dock to place itself again
         try
         {
@@ -522,7 +528,7 @@ internal sealed partial class DockWindow : Window
     private void HideNow()
     {
         _hideTimer.Stop();
-        if (_dock.Stays != DockMode.AutoHide || _hidden || _dragging || _broughtForward || IsMouseOver) return;
+        if (_dock.Stays != DockMode.AutoHide || _hidden || _dragging || _arranging || _broughtForward || IsMouseOver) return;
         // Something of this dock is open (another dock's doesn't matter), or an app on it asks for attention: looked at again in a moment.
         if (_menuOpen || _keyIndex >= 0 || WindowPreview.IsOpenOn(this) || TrayOverflow.IsOpenOn(this) || WidgetFlyout.IsOpenOn(this) || _attentionViews.Count > 0)
         {
@@ -576,6 +582,7 @@ internal sealed partial class DockWindow : Window
         _tabs.Children.Clear();
         if (ShowsTabs)
             for (var i = 0; i < _dock.Tabs.Count; i++) _tabs.Children.Add(TabView(i, horizontal));
+        if (_arranging) Dispatcher.InvokeAsync(ArrangedAgain, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     /// <summary>Tabs show once there are two, or the only one has a name.</summary>
@@ -596,7 +603,7 @@ internal sealed partial class DockWindow : Window
     {
         var active = index == _dock.ActiveTab;
         // In the BeOS decor the tab shown is a window's yellow one (unless it has a colour of its own).
-        var yellow = Haiku && active && DockLook.Color(_dock.Tabs[index].Color) is null;
+        var yellow = Raised && active && DockLook.Color(_dock.Tabs[index].Color) is null;
         var color = yellow ? Theme.Color(ThemeColor.TitleTab) : DockLook.TabColor(_dock, index, ThemeBackground);
         var text = new TextBlock
         {
@@ -750,6 +757,7 @@ internal sealed partial class DockWindow : Window
         entry.Items.Add(RunningEntry());
         entry.Items.Add(ClockEntry());
         entry.Items.Add(WidgetsEntry());
+        entry.Items.Add(ArrangeEntry());
         entry.Items.Add(new System.Windows.Controls.Separator());
         AddDockEntries(entry);
         return entry;
@@ -825,7 +833,7 @@ internal sealed partial class DockWindow : Window
             down = null;
             Zoom(null);
             // Dragged: along the dock (reordered) or onto another dock (moved there).
-            DragDrop.DoDragDrop(view, new DataObject(ItemFormat, $"{_dock.Id}|{_dock.Items.IndexOf(item)}"), DragDropEffects.Move);
+            DragItem(view, item);
         };
         view.MouseLeftButtonUp += (_, e) =>
         {
@@ -884,8 +892,9 @@ internal sealed partial class DockWindow : Window
     /// <summary>Open windows changed: the dock's buttons for them again, if what they show changed.</summary>
     public void RefreshRunning()
     {
-        if (!BuildRunning()) return;
+        if (_moving is not null || !BuildRunning()) return; // once it's let go
         Place();
+        if (_arranging) Dispatcher.InvokeAsync(ArrangedAgain, System.Windows.Threading.DispatcherPriority.Loaded);
         // A window asking for attention brings a hidden dock out until it's seen.
         if (_attentionViews.Count > 0) Reveal();
         else if (_dock.Stays == DockMode.AutoHide && !_hidden && !IsMouseOver) _hideTimer.Start();
@@ -1286,7 +1295,7 @@ internal sealed partial class DockWindow : Window
                 && Math.Abs(now.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
             down = null;
             WidgetFlyout.CloseNow();
-            DragDrop.DoDragDrop(widget, new DataObject(ItemFormat, $"{_dock.Id}|{_dock.Items.IndexOf(item)}"), DragDropEffects.Move);
+            DragItem(widget, item);
         };
         widget.MouseLeftButtonUp += (_, e) =>
         {
@@ -1321,6 +1330,7 @@ internal sealed partial class DockWindow : Window
             widget.AddOptions(menu);
             menu.Items.Add(new System.Windows.Controls.Separator());
             Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
+            menu.Items.Add(ArrangeEntry());
             menu.Items.Add(ThisDock());
             Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
             OpenMenu(menu);
@@ -1516,17 +1526,20 @@ internal sealed partial class DockWindow : Window
         if (!LabelsBeside) return;
         view.HorizontalAlignment = HorizontalAlignment.Stretch;
         view.Padding = new Thickness(4, 2, 4, 2);
-        if (Theme.Decor != ThemeDecor.Haiku) return;
+        if (!Raised) return;
         view.Margin = new Thickness(0);
         view.CornerRadius = new CornerRadius(0);
         view.BorderThickness = new Thickness(0, 0, 0, 1);
         view.BorderBrush = new SolidColorBrush(Theme.Tint(Theme.Color(ThemeColor.Menu), Theme.Darken1));
     }
 
-    private static bool Haiku => Theme.Decor == ThemeDecor.Haiku;
+    /// <summary>Docks of raised buttons: the BeOS decor's, and the Classic one's (with bevels: the first Macs had none).</summary>
+    private static bool Raised => Theme.Decor == ThemeDecor.Haiku || (Theme.Decor == ThemeDecor.Classic && Theme.Bevelled);
+
+    private static bool Glossy => Theme.Decor == ThemeDecor.Glossy;
 
     /// <summary>In the BeOS decor a dock's items are its raised grey buttons, the app in front's pressed (rows have their own look: <see cref="AsRow"/>).</summary>
-    private bool Buttons => Haiku && !LabelsBeside;
+    private bool Buttons => Raised && !LabelsBeside;
 
     private void AsButton(Border view)
     {
@@ -1552,7 +1565,7 @@ internal sealed partial class DockWindow : Window
             var along = active && group.Windows.Count == 1 ? Math.Min(12, _dock.IconSize * 0.6) : Math.Min(4, _dock.IconSize / 6.0);
             marks.Children.Add(new Border
             {
-                Width = horizontal ? along : MarkThickness, Height = horizontal ? MarkThickness : along, CornerRadius = new CornerRadius(Haiku ? 0 : MarkThickness / 2),
+                Width = horizontal ? along : MarkThickness, Height = horizontal ? MarkThickness : along, CornerRadius = new CornerRadius(Raised ? 0 : MarkThickness / 2),
                 Margin = horizontal ? new Thickness(along / 4, 0, along / 4, 0) : new Thickness(0, along / 4, 0, along / 4), Background = _text,
             });
         }
@@ -1605,12 +1618,15 @@ internal sealed partial class DockWindow : Window
         return new Grid { Width = size, Height = size, Children = { grid } };
     }
 
-    private ImageSource? ShellIcon(string target, int size)
+    private ImageSource? ShellIcon(string target, int size) => ShellPicture(target, size, VisualTreeHelper.GetDpi(this).DpiScaleX);
+
+    /// <summary>A file's, folder's or program's icon; null if it has none.</summary>
+    internal static ImageSource? ShellPicture(string target, int size, double scale)
     {
         if (string.IsNullOrWhiteSpace(target)) return null;
         try
         {
-            return ShellInfo.Icon(ShellInfo.Describe(target).IconIndex, size, VisualTreeHelper.GetDpi(this).DpiScaleX);
+            return ShellInfo.Icon(ShellInfo.Describe(target).IconIndex, size, scale);
         }
         catch (Exception)
         {
@@ -1637,7 +1653,7 @@ internal sealed partial class DockWindow : Window
             Width = horizontal ? 1 : _dock.IconSize * 0.7, Height = horizontal ? _dock.IconSize * 0.7 : 1,
             Margin = horizontal ? new Thickness(room, 0, room, 0) : new Thickness(0, room, 0, room),
         };
-        if (Haiku)
+        if (Raised)
         {
             // Etched: a dark line and a light one.
             var body = DockLook.Body(_dock, _dock.ActiveTab, ThemeBackground);
@@ -1716,6 +1732,7 @@ internal sealed partial class DockWindow : Window
         var fills = new MenuItem { Header = Loc.Get("DockMenuFullEdge"), IsCheckable = true, IsChecked = _dock.Fills };
         fills.Click += (_, _) => _manager.SetFullEdge(_dock, !_dock.Fills);
         menu.Items.Add(fills);
+        menu.Items.Add(ArrangeEntry());
         menu.Items.Add(MovableEntry());
         AddDockEntries(menu);
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
@@ -1756,6 +1773,7 @@ internal sealed partial class DockWindow : Window
         Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
         menu.Items.Add(new System.Windows.Controls.Separator());
         Add(menu, "DockMenuAdd", PickItems);
+        menu.Items.Add(ArrangeEntry());
         menu.Items.Add(MovableEntry());
         menu.Items.Add(ThisDock());
         Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
@@ -1798,10 +1816,12 @@ internal sealed partial class DockWindow : Window
             }
         }
         else WaitToBringForward(null, false);
+        var onto = outside ? ItemAt(at) : null; // files may open with the item they're on
         e.Effects = e.Data.GetDataPresent(RunningFormat) ? (InRunning(e.GetPosition(_items)) ? DragDropEffects.None : DragDropEffects.Link)
             : e.Data.GetDataPresent(TabFormat) || e.Data.GetDataPresent(ItemFormat) ? DragDropEffects.Move
             : !e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.None
-            : FileEffect(e.AllowedEffects, ItemAt(e.GetPosition(_items)) is { } target && DockManager.OpensFiles(target));
+            : FileEffect(e.AllowedEffects, onto is not null && DockManager.OpensFiles(onto));
+        ShowInsert(e.Effects == DragDropEffects.None || e.Data.GetDataPresent(TabFormat) || onto is not null && DockManager.OpensFiles(onto) ? null : InsertIndex(at));
         e.Handled = true;
     }
 
@@ -1819,6 +1839,7 @@ internal sealed partial class DockWindow : Window
 
     private void OnDrop(object sender, DragEventArgs e)
     {
+        ShowInsert(null);
         if (e.Data.GetDataPresent(RunningFormat))
         {
             // Among the items (or on another dock): pinned there. Back among the open apps: nothing.
@@ -1923,23 +1944,30 @@ internal sealed partial class DockWindow : Window
             DockEdge.Left => new Thickness(0, 0, 1, 0), _ => new Thickness(1, 0, 0, 0),
         };
         // The BeOS decor: a dark outline with a raised edge inside it, as its windows and menus have (in the padding's place).
-        _bevel.BorderThickness = new Thickness(Haiku ? 1 : 0);
+        _bevel.BorderThickness = new Thickness(Raised ? 1 : 0);
         _frame.Padding = new Thickness(0);
         _bevel.Padding = new Thickness(Math.Max(0, DockLook.FramePadding(_dock.IconSize) - _bevel.BorderThickness.Left));
-        _frame.Background = Paint(body, DockOpacity);
+        _frame.Background = Glossy ? Theme.Gel(body, upright: !horizontal, DockOpacity) : Paint(body, DockOpacity);
         _frame.BorderBrush = OutlineBrush();
-        if (Haiku)
+        if (Raised)
         {
             _face = Theme.Gradient(Theme.Tint(body, Theme.Lighten1), Theme.Tint(body, 1.02));
             _facePressed = Theme.Gradient(Theme.Tint(body, Theme.Darken2), Theme.Tint(body, Theme.Darken1));
             _raised = Theme.Split(Theme.Tint(body, Theme.Lighten2), Theme.Tint(body, Theme.Darken3));
             _sunken = Theme.Split(Theme.Tint(body, Theme.Darken4), Theme.Tint(body, Theme.Lighten1));
             _bevel.BorderBrush = Theme.Split(Theme.Tint(body, Theme.Lighten2), Theme.Tint(body, Theme.Darken2));
+            if (Theme.Decor == ThemeDecor.Classic) // flat faces, a harder edge; the app in front's lighter, as Windows 95's
+            {
+                (_face, _facePressed) = (Paint(body), Paint(Theme.Mix(body, Colors.White, 0.45)));
+                _raised = Theme.Split(Colors.White, Theme.Tint(body, 1.75));
+                _sunken = Theme.Split(Theme.Tint(body, 1.75), Colors.White);
+                _bevel.BorderBrush = Theme.Split(Colors.White, Theme.Tint(body, 1.333));
+            }
             if (DockLook.Color(_dock.BorderColor) is null && DockLook.Border(_dock.BorderColor, ThemeBorder) is not null) _frame.BorderBrush = Paint(Theme.Tint(body, Theme.Darken4));
         }
         _text = Paint(DockLook.Text(_dock.TextColor, body, Theme.Color(ThemeColor.Text)));
         AttentionBrush = MakeAttentionBrush();
-        _hover = Paint(DockLook.Luminance(body) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+        _hover = Glossy ? Theme.Gel(Colors.White, opacity: 0.45) : Paint(DockLook.Luminance(body) > 0.55 ? Color.FromArgb(0x26, 0, 0, 0) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
 
         // The dock on the screen's edge, its tabs along the side away from it (a little in from the
         // start, clear of the corner), over the outline so the tab shown joins the dock.
@@ -1982,12 +2010,12 @@ internal sealed partial class DockWindow : Window
     private static CornerRadius ButtonCorners => new(Theme.Corners.Small + 2);
 
     /// <summary>Its rounding: none when it fills its edge, nor in the BeOS decor, whose panels are all square.</summary>
-    private double Corners => _dock.Fills || Haiku ? 0 : Math.Max(0, _dock.Corners);
+    private double Corners => _dock.Fills || Raised ? 0 : Math.Max(0, _dock.Corners);
 
     private double DockOpacity => Math.Clamp(_dock.OpacityPercent, 0, 100) / 100.0;
 
     /// <summary>"Automatic": the theme's colours for docks, gardens and desktop widgets.</summary>
-    private static Color ThemeBackground => Theme.Color(Haiku ? ThemeColor.Menu : ThemeColor.Surface); // BeOS's panels, windows and menus are the same grey
+    private static Color ThemeBackground => Theme.Color(Raised ? ThemeColor.Menu : ThemeColor.Surface); // BeOS's panels, windows and menus are the same grey
 
     private static Color ThemeBorder => Theme.Color(ThemeColor.SurfaceBorder);
 

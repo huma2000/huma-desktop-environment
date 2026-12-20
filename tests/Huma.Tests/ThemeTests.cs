@@ -3,6 +3,7 @@ using System.Windows.Media;
 namespace Huma.Tests;
 
 /// <summary>HUMA's theme: one description of the whole look, kept, shared and kept within what works.</summary>
+[Collection("Theme")]
 public class ThemeTests
 {
     [Fact]

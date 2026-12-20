@@ -35,7 +35,7 @@ public class SecurityPassTests
     [InlineData("//attacker.invalid/share/a.png")]
     [InlineData("relative\\a.png")]
     public void Notification_pictures_never_come_from_another_computer(string source) =>
-        Assert.Null(ToastStore.LocalFile(source));
+        Assert.Null(LocalFile.Find(source));
 
     [Fact]
     public void Notification_xml_with_a_DTD_is_refused()

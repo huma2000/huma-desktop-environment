@@ -77,12 +77,11 @@ public static class AppSets
         foreach (var key in Keys.Values) key.Dispose();
         Keys.Clear();
         if (_paused) return;
-        var slot = 0;
         foreach (var set in DesktopPlans.Current.Sets)
         {
             var id = set.Id;
             if (GlobalHotkey.Parse(set.Keys) is not null)
-                Keys[id] = new GlobalHotkey(set.Keys!, () => _ = Open(id), "opening an app set", 0x4153 + 0x100 * slot++ /* AS */);
+                Keys[id] = new GlobalHotkey(set.Keys!, () => _ = Open(id), "opening an app set");
         }
     }
 

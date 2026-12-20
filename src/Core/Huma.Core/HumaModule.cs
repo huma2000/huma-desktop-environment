@@ -31,6 +31,12 @@ public interface IHumaModule
     /// </summary>
     bool RunTool(string[] args) => false;
 
+    /// <summary>
+    /// On a thread of its own while HDE gets ready, over before <see cref="Start"/>: what needn't be
+    /// done on the UI thread, such as reading the settings. No windows, nothing changed in Windows.
+    /// </summary>
+    void Prepare() { }
+
     /// <summary>On the UI thread, once HUMA is up and owns the single-instance lock.</summary>
     void Start(HumaContext context);
 

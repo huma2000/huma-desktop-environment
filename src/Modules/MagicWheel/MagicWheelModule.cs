@@ -19,9 +19,14 @@ public sealed class MagicWheelModule : IHumaModule
 
     public string Id => "magicwheel";
 
+    private WheelStore? _store;
+
+    /// <summary>The settings read while HDE gets ready.</summary>
+    public void Prepare() => (_store = new WheelStore()).ReadAhead();
+
     public void Start(HumaContext context)
     {
-        _menu = new WheelController(new WheelStore(), context.Ui);
+        _menu = new WheelController(_store ??= new WheelStore(), context.Ui);
         _menu.Start();
         var menu = _menu;
         HumaShortcuts.Register(new HumaShortcut("magicwheel.open", () => Loc.Get("WheelPageTitle"), () => Loc.Get("WheelShortcutTitle"),

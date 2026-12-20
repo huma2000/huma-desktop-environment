@@ -6,7 +6,7 @@ using MagicWheel.Models;
 namespace MagicWheel.Services;
 
 /// <summary>Reads and writes magicwheel.json, and menus exported to .humawheel files. A damaged file is kept aside and the defaults are used.</summary>
-public sealed class WheelStore
+public sealed class WheelStore : SettingsStore<WheelSettings>
 {
     internal static readonly JsonSerializerOptions Json = new()
     {
@@ -23,7 +23,7 @@ public sealed class WheelStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "magicwheel.json");
 
-    public WheelSettings Load()
+    protected override WheelSettings Read()
     {
         if (!File.Exists(FilePath)) return new WheelSettings().Normalize();
         try

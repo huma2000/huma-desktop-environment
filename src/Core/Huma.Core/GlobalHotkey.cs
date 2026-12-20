@@ -13,35 +13,55 @@ public sealed class GlobalHotkey : IDisposable
     private const int WM_HOTKEY = 0x0312;
     private const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_WIN = 0x8, MOD_NOREPEAT = 0x4000;
 
-    private readonly HwndSource _window;
-    private readonly Action _pressed;
+    /// <summary>
+    /// The window Windows tells of the shortcuts: one for all of a thread's (in practice the UI
+    /// thread's), message-only and kept. One for each shortcut cost 5 ms and its memory every time.
+    /// </summary>
+    [ThreadStatic] private static HwndSource? _window;
+    /// <summary>The thread's shortcuts that Windows took, by the number they were registered with.</summary>
+    [ThreadStatic] private static Dictionary<int, Action>? _taken;
+    private static int _lastId;
+
+    private readonly IntPtr _hwnd;
     private readonly int _id;
+    private bool _disposed;
 
     /// <summary>Registers <paramref name="text"/> for <paramref name="what"/> (its name in the log); check <see cref="Working"/>.</summary>
-    /// <param name="id">Different for each shortcut HUMA registers at once.</param>
-    public GlobalHotkey(string text, Action pressed, string what, int id)
+    public GlobalHotkey(string text, Action pressed, string what)
     {
-        _pressed = pressed;
-        _id = id;
-        // A message-only window: never shown, only told of the shortcut.
-        _window = new HwndSource(new HwndSourceParameters("HUMA hotkey: " + what) { ParentWindow = new IntPtr(-3), WindowStyle = 0 });
-        _window.AddHook(Hook);
-        if (Parse(text) is { } keys)
+        if (Parse(text) is not { } keys) return;
+        if (_window is null || _window.IsDisposed)
         {
-            Working = RegisterHotKey(_window.Handle, _id, keys.Modifiers | MOD_NOREPEAT, keys.Key);
-            if (!Working) Log.Error($"The shortcut {text} for {what} is taken by another program");
+            _window = new HwndSource(new HwndSourceParameters("HUMA hotkeys") { ParentWindow = new IntPtr(-3), WindowStyle = 0 });
+            _window.AddHook(Hook);
+            _taken = new Dictionary<int, Action>();
         }
+        _hwnd = _window.Handle;
+        _id = NextId();
+        Working = RegisterHotKey(_hwnd, _id, keys.Modifiers | MOD_NOREPEAT, keys.Key);
+        if (Working) _taken![_id] = pressed;
+        else Log.Error($"The shortcut {text} for {what} is taken by another program");
+    }
+
+    /// <summary>A number no shortcut of this thread has (Windows wants them from 1 to 0xBFFF).</summary>
+    private static int NextId()
+    {
+        int id;
+        do id = (Interlocked.Increment(ref _lastId) & 0x7FFFFFFF) % 0xBFFF + 1;
+        while (_taken!.ContainsKey(id));
+        return id;
     }
 
     /// <summary>Whether Windows took it (no other program has it).</summary>
     public bool Working { get; }
 
-    private IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    private static IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WM_HOTKEY && wParam.ToInt32() == _id)
+        // Not there: pressed right before it was given back.
+        if (msg == WM_HOTKEY && _taken?.TryGetValue(wParam.ToInt32(), out var pressed) == true)
         {
             handled = true;
-            _pressed();
+            pressed();
         }
         return IntPtr.Zero;
     }
@@ -95,8 +115,10 @@ public sealed class GlobalHotkey : IDisposable
 
     public void Dispose()
     {
-        UnregisterHotKey(_window.Handle, _id);
-        _window.Dispose();
+        if (!Working || _disposed) return;
+        _disposed = true;
+        UnregisterHotKey(_hwnd, _id);
+        _taken?.Remove(_id);
     }
 
     [DllImport("user32.dll", SetLastError = true)] private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);

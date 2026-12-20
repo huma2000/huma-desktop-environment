@@ -105,7 +105,7 @@ public static class ToastStore
             ?? toast.Element("visual")?.Elements("binding").FirstOrDefault();
         var texts = binding?.Elements("text").Where(t => (string?)t.Attribute("placement") != "attribution").Select(t => t.Value.Trim()).Where(t => t.Length > 0).ToList() ?? [];
         var attribution = binding?.Elements("text").FirstOrDefault(t => (string?)t.Attribute("placement") == "attribution")?.Value.Trim();
-        string? Picture(Func<XElement, bool> which) => binding?.Elements("image").FirstOrDefault(which) is { } image ? LocalFile((string?)image.Attribute("src")) : null;
+        string? Picture(Func<XElement, bool> which) => binding?.Elements("image").FirstOrDefault(which) is { } image ? LocalFile.Find((string?)image.Attribute("src")) : null;
 
         var actions = toast.Element("actions");
         var buttons = actions?.Elements("action")
@@ -126,25 +126,6 @@ public static class ToastStore
             Picture(i => (string?)i.Attribute("placement") is null or "inline" or "image"),
             (string?)toast.Attribute("launch") ?? "", (string?)toast.Attribute("activationType") ?? "foreground", (string?)toast.Attribute("scenario") ?? "default",
             buttons, inputs);
-    }
-
-    /// <summary>
-    /// A picture on this PC only (file paths and file: links); web and app-package addresses aren't
-    /// fetched. Network paths are refused before anything touches them: even asking whether such a
-    /// file exists would send this user's sign-in to that computer. Device paths (\\?\, \\.\) too.
-    /// </summary>
-    public static string? LocalFile(string? source)
-    {
-        if (string.IsNullOrWhiteSpace(source)) return null;
-        string path;
-        if (Uri.TryCreate(source, UriKind.Absolute, out var uri))
-        {
-            if (!uri.IsFile || uri.IsUnc) return null;
-            path = uri.LocalPath;
-        }
-        else path = source;
-        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(path)) return null;
-        return File.Exists(path) ? path : null;
     }
 
     [DllImport("winsqlite3.dll", CharSet = CharSet.Ansi)] private static extern int sqlite3_open_v2(string file, out IntPtr db, int flags, IntPtr vfs);

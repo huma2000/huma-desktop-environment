@@ -6,7 +6,7 @@ using MagicTabs.Models;
 namespace MagicTabs.Services;
 
 /// <summary>Reads and writes groups.json. A damaged file is kept aside and the defaults are used.</summary>
-public sealed class TabsStore
+public sealed class TabsStore : SettingsStore<TabsSettings>
 {
     internal static readonly JsonSerializerOptions Json = new()
     {
@@ -23,7 +23,7 @@ public sealed class TabsStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "magictabs.json");
 
-    public TabsSettings Load()
+    protected override TabsSettings Read()
     {
         if (!File.Exists(FilePath)) return new TabsSettings().Normalize();
         try

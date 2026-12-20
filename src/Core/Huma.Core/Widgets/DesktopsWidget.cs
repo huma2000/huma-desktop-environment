@@ -9,7 +9,8 @@ namespace Huma.Core.Widgets;
 /// Windows' virtual desktops: a box for each on the face, the one in use filled. The mouse wheel
 /// over it goes to the next or the previous; its flyout lists them by name to switch to, makes a
 /// new one, closes the one in use, or opens Task View. It follows Windows as desktops change
-/// (Explorer's registry key is watched, nothing polled).
+/// (Explorer's registry key is watched, nothing polled). Pointed at, it shows every desktop in small,
+/// live (<see cref="DesktopsPreview"/>).
 /// </summary>
 internal sealed class DesktopsWidget : Widget
 {
@@ -17,6 +18,7 @@ internal sealed class DesktopsWidget : Widget
     private readonly StackPanel _boxes;
     private VirtualDesktops.Watcher? _watcher;
     private string _shown = "";
+    private bool _hovered;
     private Action? _refreshFlyout;
 
     public DesktopsWidget(WidgetSettings settings, WidgetLook look) : base(settings, look)
@@ -36,7 +38,22 @@ internal sealed class DesktopsWidget : Widget
         {
             _watcher?.Dispose();
             _watcher = null;
+            if (_hovered) DesktopsPreview.CloseNow();
         };
+        MouseEnter += (_, e) =>
+        {
+            // Not while something is dragged over it.
+            if (Settings.NoPreview || e.LeftButton == MouseButtonState.Pressed) return;
+            _hovered = true;
+            DesktopsPreview.Hover(this, Look.Horizontal);
+        };
+        MouseLeave += (_, _) =>
+        {
+            _hovered = false;
+            DesktopsPreview.Leave();
+        };
+        PreviewMouseDown += (_, _) => DesktopsPreview.CloseNow(); // its flyout, its menu, or a drag
+        PreviewTouchDown += (_, _) => DesktopsPreview.CloseNow();
         PreviewMouseWheel += (_, e) =>
         {
             e.Handled = true;
@@ -50,7 +67,9 @@ internal sealed class DesktopsWidget : Widget
         var current = VirtualDesktopControl.CurrentIndex(desktops);
         var count = Math.Max(1, desktops.Count);
         var name = current >= 0 ? desktops[current].Name : Loc.Format("HumaVirtualDesktopNumber", 1);
-        ToolTip = Loc.Format("WidgetDesktopsTip", name, count);
+        var tip = Loc.Format("WidgetDesktopsTip", name, count);
+        ToolTip = Settings.NoPreview ? tip : null; // the preview says it
+        System.Windows.Automation.AutomationProperties.SetName(this, tip);
         var key = $"{count}/{current}/{Look.Size}";
         if (key == _shown) return;
         _shown = key;
@@ -89,6 +108,7 @@ internal sealed class DesktopsWidget : Widget
 
     public override void AddOptions(ItemsControl menu)
     {
+        menu.Items.Add(Check("WidgetDesktopsPreview", !Settings.NoPreview, on => { Settings.NoPreview = !on; Changed(); }));
         menu.Items.Add(Entry(Loc.Get("WidgetDesktopsNew"), VirtualDesktopControl.New));
         menu.Items.Add(Entry(Loc.Get("WidgetDesktopsTaskView"), VirtualDesktopControl.TaskView));
     }

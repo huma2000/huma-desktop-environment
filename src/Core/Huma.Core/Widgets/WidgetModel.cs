@@ -17,7 +17,7 @@ public enum WidgetKind
     Cpu,
     /// <summary>How much memory is in use.</summary>
     Memory,
-    /// <summary>How busy the disks are, and how full each drive is.</summary>
+    /// <summary>How full the chosen drives are; how busy the disks are when clicked.</summary>
     Disk,
     /// <summary>What's playing (Windows' media session): title, artist, cover, play/pause.</summary>
     NowPlaying,
@@ -53,6 +53,22 @@ public sealed class WidgetSettings
     /// <summary>Disk: the drive whose space is shown ("C:\"); null: Windows' drive.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Drive { get; set; }
+
+    /// <summary>Disk: the drives shown, side by side; null: <see cref="Drive"/> alone.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? Drives { get; set; }
+
+    /// <summary>Disk: every drive that's there is shown, new ones as they're plugged in, but those in <see cref="DrivesLeftOut"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NewDrives { get; set; }
+
+    /// <summary>Disk: the drives turned off while new ones show by themselves.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? DrivesLeftOut { get; set; }
+
+    /// <summary>Desktops: not shown in small when pointed at.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NoPreview { get; set; }
 
     /// <summary>Network: the speeds next to the icon (down and up).</summary>
     public bool Speeds { get; set; }
@@ -110,6 +126,7 @@ public sealed class WidgetSettings
         Kind = Kind, Seconds = Seconds, Date = Date, TimeZones = TimeZones?.ToList(), Drive = Drive, Speeds = Speeds,
         Text = Text, TimerSeconds = TimerSeconds, TimerEnds = TimerEnds, TimerLeft = TimerLeft, StopwatchSince = StopwatchSince,
         StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
-        Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl,
+        Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl, Drives = Drives?.ToList(), NewDrives = NewDrives,
+        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview,
     };
 }

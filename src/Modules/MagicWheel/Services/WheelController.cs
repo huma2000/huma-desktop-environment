@@ -114,7 +114,7 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
             _hotkey = null;
             _hotkeyText = hotkey;
             if (GlobalHotkey.Parse(hotkey) is not null)
-                _hotkey = new GlobalHotkey(hotkey!, OpenAtPointer, "the magic wheel", 0x5244 /* RD */);
+                _hotkey = new GlobalHotkey(hotkey!, OpenAtPointer, "the magic wheel");
         }
         // Copied text is only followed once the menu can be opened at all.
         if (Settings.Gamepad != WheelPadButton.None) (_pad ??= new Gamepad(_ui, this)).Opener = Settings.Gamepad;

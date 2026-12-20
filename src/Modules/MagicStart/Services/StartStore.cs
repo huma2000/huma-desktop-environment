@@ -6,7 +6,7 @@ using MagicStart.Models;
 namespace MagicStart.Services;
 
 /// <summary>Reads and writes start.json. A damaged file is kept aside and the defaults are used.</summary>
-public sealed class StartStore
+public sealed class StartStore : SettingsStore<StartSettings>
 {
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -23,7 +23,7 @@ public sealed class StartStore
     public string Folder { get; }
     public string FilePath => Path.Combine(Folder, "start.json");
 
-    public StartSettings Load()
+    protected override StartSettings Read()
     {
         if (!File.Exists(FilePath)) return new StartSettings();
         try

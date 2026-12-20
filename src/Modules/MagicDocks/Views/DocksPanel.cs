@@ -112,7 +112,7 @@ internal sealed class DocksPanel : ScrollViewer
                 var arrow = new Button
                 {
                     Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 10 },
-                    ToolTip = Loc.Get(tip), IsEnabled = enabled, Width = 28, Margin = new Thickness(2, 0, 0, 0),
+                    ToolTip = Loc.Get(tip), IsEnabled = enabled, Width = 28, MinHeight = 24, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0),
                     Visibility = place == TrayPlace.Shown ? Visibility.Visible : Visibility.Hidden,
                 };
                 arrow.Click += (_, _) => _manager.MoveTrayIcon(icon, by);
@@ -205,6 +205,7 @@ internal sealed class DocksPanel : ScrollViewer
             ((TextBlock)section.Children[0]).Text = dock.Name;
         };
         section.Children.Add(Row("DockName", name));
+        section.Children.Add(Row("DockItems", ItemLists(dock)));
 
         var screens = DisplaySetup.Current().Monitors;
         var screenChoices = new List<(string, object?)> { (Loc.Get("DockScreenPrimary"), null) };
@@ -467,6 +468,40 @@ internal sealed class DocksPanel : ScrollViewer
             box.SelectAll();
         };
         return new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, box } };
+    }
+
+    /// <summary>The dock's items (each tab's, if it has several), to drag into another order; and the same on the dock itself.</summary>
+    private FrameworkElement ItemLists(DockSettings dock)
+    {
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock { Text = Loc.Get("DockItemsHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+        var lists = new StackPanel();
+        panel.Children.Add(lists);
+        var arrange = new Button { Content = Loc.Get("DockArrangeOnDock"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), IsEnabled = _manager.ShowsNow(dock) };
+        arrange.Click += (_, _) => _manager.Arrange(dock);
+        panel.Children.Add(arrange);
+        string? shown = null;
+        void Fill(DockSettings changed)
+        {
+            if (changed != dock) return;
+            var tabs = string.Join("|", dock.Tabs.Select((t, i) => $"{t.GetHashCode()}{DockManager.TabName(dock, i)}"));
+            if (tabs == shown) return; // each list follows its own items
+            shown = tabs;
+            lists.Children.Clear();
+            for (var i = 0; i < dock.Tabs.Count; i++)
+            {
+                if (dock.Tabs.Count > 1) lists.Children.Add(new TextBlock { Text = DockManager.TabName(dock, i), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, i > 0 ? 8 : 0, 0, 2) });
+                lists.Children.Add(new DockItemList(_manager, dock, dock.Tabs[i]));
+            }
+        }
+        Fill(dock);
+        panel.Loaded += (_, _) =>
+        {
+            _manager.DockChanged += Fill;
+            Fill(dock);
+        };
+        panel.Unloaded += (_, _) => _manager.DockChanged -= Fill;
+        return panel;
     }
 
     private static FrameworkElement Row(string labelKey, FrameworkElement control)

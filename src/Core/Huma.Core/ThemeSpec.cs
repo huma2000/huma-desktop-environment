@@ -66,6 +66,31 @@ public enum ThemeDecor
 
     /// <summary>After Windows 11 (Microsoft's Fluent controls): soft fills, an accent pill on what's chosen.</summary>
     Fluent,
+
+    /// <summary>After Windows 95 and 3.1 (and, without bevels, the first Macs): grey buttons raised by two lines, square boxes, the accent on the menu row pointed at.</summary>
+    Classic,
+
+    /// <summary>After Windows XP and 7 and Mac OS X's Aqua: buttons of glass or gel, shining at the top.</summary>
+    Glossy,
+}
+
+/// <summary>The title bar and edges of HDE's own windows (settings, dialogs).</summary>
+public enum ThemeFrame
+{
+    /// <summary>The decor's own: BeOS's tab with its decor, Windows' frame with the others.</summary>
+    Automatic,
+    /// <summary>Windows' own.</summary>
+    Windows,
+    BeOS,
+    Windows3,
+    Windows95,
+    WindowsXP,
+    Windows7,
+    Windows8,
+    System7,
+    MacOS9,
+    MacOSX,
+    MacOS,
 }
 
 public enum ThemeAccent
@@ -138,6 +163,9 @@ public sealed class ThemeSpec
     /// <summary>How controls, menus and HUMA's window frames are drawn.</summary>
     public ThemeDecor Decor { get; set; }
 
+    /// <summary>The title bar and edges of HDE's own windows.</summary>
+    public ThemeFrame Frame { get; set; }
+
     /// <summary>
     /// Other apps' title bars in the tab colours too (the one in front in <see cref="ThemeColor.TitleTab"/>,
     /// the others grey, square corners), as far as Windows lets any app's frame be coloured.
@@ -168,15 +196,24 @@ public sealed class ThemeSpec
     public static Color? Parse(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
+        // Themes are shared: WPF's "ContextColor <address> …" would fetch a colour profile from wherever it says.
+        if (text.Contains("ContextColor", StringComparison.OrdinalIgnoreCase)) return null;
         try { return (Color)ColorConverter.ConvertFromString(text.Trim()); }
         catch (FormatException) { return null; }
         catch (NotSupportedException) { return null; }
     }
 
+    /// <summary>
+    /// A font setting as names of installed fonts; null if it says a place instead ("//server/fonts/#Name"):
+    /// WPF would load the font from there, and settings come in shared files.
+    /// </summary>
+    public static string? FontName(string? text) =>
+        string.IsNullOrWhiteSpace(text) || text.IndexOfAny(['#', '/', '\\', ':']) >= 0 ? null : text.Trim();
+
     public ThemeSpec Copy() => new()
     {
         Name = Name, Mode = Mode, AccentFrom = AccentFrom, Font = Font, FontSize = FontSize, Corners = Corners.Copy(),
-        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor, TintAppTitleBars = TintAppTitleBars, AppTabs = AppTabs,
+        Bevel = Bevel, TitleTabs = TitleTabs, Decor = Decor, Frame = Frame, TintAppTitleBars = TintAppTitleBars, AppTabs = AppTabs,
         Light = new Dictionary<ThemeColor, string>(Light), Dark = new Dictionary<ThemeColor, string>(Dark),
     };
 
@@ -184,7 +221,7 @@ public sealed class ThemeSpec
     public ThemeSpec Normalize()
     {
         Name = string.IsNullOrWhiteSpace(Name) ? "HDE" : Name.Trim()[..Math.Min(60, Name.Trim().Length)];
-        Font = string.IsNullOrWhiteSpace(Font) ? "Segoe UI" : Font.Trim();
+        Font = FontName(Font) ?? "Segoe UI";
         FontSize = double.IsFinite(FontSize) ? Math.Clamp(FontSize, 9, 20) : 12;
         Corners ??= new ThemeCorners();
         Corners.Small = Clamp(Corners.Small, 0, 12, 4);
@@ -192,6 +229,7 @@ public sealed class ThemeSpec
         Corners.Surface = Clamp(Corners.Surface, 0, 32, 10);
         Corners.Garden = Clamp(Corners.Garden, 0, 24, 8);
         if (!Enum.IsDefined(Decor)) Decor = ThemeDecor.Modern;
+        if (!Enum.IsDefined(Frame)) Frame = ThemeFrame.Automatic;
         Light = Clean(Light);
         Dark = Clean(Dark);
         return this;
@@ -282,7 +320,9 @@ public static class ThemePresets
     };
 
     /// <summary>The presets offered, by name (each a fresh copy).</summary>
-    public static IReadOnlyList<(string Key, Func<ThemeSpec> Make)> All { get; } = new (string, Func<ThemeSpec>)[]
+    public static IReadOnlyList<(string Key, Func<ThemeSpec> Make)> All => [.. Own, .. PeriodThemes.All];
+
+    private static readonly (string Key, Func<ThemeSpec> Make)[] Own =
     {
         ("ThemePresetHuma", Huma),
         ("ThemePresetWindows", () => new ThemeSpec

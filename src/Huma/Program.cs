@@ -12,6 +12,7 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        NetworkAccess.Lock(); // nothing but HDE's own few questions goes on the network
         Loc.AddStrings(new ResourceManager("Huma.Resources.Strings", typeof(Program).Assembly));
 
         // Waits for HUMA and gives other programs' windows their title bars back if it ends without doing it.
@@ -48,9 +49,21 @@ public static class Program
             return 0;
         }
 
+        // From Task Manager, when something's wrong with HDE as the shell.
+        if (args.Contains(ShellGuard.RescueArgument))
+        {
+            ShellMode.Set(false);
+            InstanceSignals.RequestExit(TimeSpan.FromSeconds(20));
+            ShellGuard.GiveBack(forGood: false);
+            return 0;
+        }
+
         // Started as administrator: started again with the user's ordinary rights (after the installer's
         // options above, which do run as the installer does).
         if (!Unelevated.Ensure(args)) return 0;
+
+        // As the shell: this process only looks after the HDE it starts (and Explorer takes over if that fails).
+        if (args.Contains(ShellMode.Argument) && !args.Contains(ShellGuard.Argument)) return ShellGuard.Run(args);
 
         HumaPaths.LookForFirstStart();
         var settings = HostSettings.Load();
@@ -82,7 +95,11 @@ public static class Program
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static int RunApp(IReadOnlyList<IHumaModule> modules, HostSettings settings)
     {
-        var app = new App(modules, settings);
+        // What needs no UI thread goes on meanwhile: the theme and each module's settings read.
+        var first = !InstanceSignals.Running();
+        var theme = first ? Task.Run(ThemeSpec.Load) : null;
+        var ready = first ? modules.Select(m => Task.Run(() => Safely(m, x => x.Prepare()))).ToArray() : [];
+        var app = new App(modules, settings, theme, ready);
         app.InitializeComponent();
         return app.Run();
     }

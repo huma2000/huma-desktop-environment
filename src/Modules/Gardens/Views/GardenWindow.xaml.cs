@@ -249,7 +249,10 @@ public partial class GardenWindow : Window
     private double CollapsedHeight => FullTitleDip + 2 + 2 * HitFrameDip;
 
     /// <summary>Height in DIPs the window should have right now (rolled up or not).</summary>
-    public double VisibleHeightDip => _collapsedView ? CollapsedHeight : ExpandedHeight;
+    public double VisibleHeightDip => HeightDipFor(ExpandedHeight);
+
+    /// <summary>As <see cref="VisibleHeightDip"/>, if it were this tall when not rolled up.</summary>
+    public double HeightDipFor(double expanded) => _collapsedView ? CollapsedHeight : expanded;
 
     public IntPtr Hwnd => new WindowInteropHelper(this).EnsureHandle();
 
@@ -269,10 +272,18 @@ public partial class GardenWindow : Window
     /// <summary>Height of the title bar (plus top border) in pixels: where the icons start.</summary>
     public int TitlePx => (int)Math.Round((TitleRowDip + 1) * Scale);
 
+    /// <summary>
+    /// Where the window will be, before it's made: made there, it needn't be moved or sized after, and
+    /// each of those waits for WPF's drawing thread. <paramref name="scale"/>: the monitor's.
+    /// </summary>
+    public void StartAt(RECT r, double scale) =>
+        (Left, Top, Width, Height) = (r.Left / scale, r.Top / scale, r.Width / scale, r.Height / scale);
+
     /// <summary>Positions the window in physical pixels (works across monitors with different DPI).</summary>
     public void Place(RECT r)
     {
         var hwnd = Hwnd;
+        if (GetWindowRect(hwnd, out var already) && already.Equals(r)) return;
         // Crossing onto a monitor with another DPI makes WPF rescale the window (WM_DPICHANGED),
         // so a second pass re-applies the exact size we want.
         for (var pass = 0; pass < 2; pass++)
@@ -747,13 +758,13 @@ public partial class GardenWindow : Window
             BodyFrame.BorderThickness = new Thickness(1);
             BodyFrame.CornerRadius = new CornerRadius(Model.TitleAlign == TitleAlignment.Left ? 0 : r, Model.TitleAlign == TitleAlignment.Right ? 0 : r, r, r);
             TitleBar.Background = new SolidColorBrush(Color.FromArgb(1, surface.R, surface.G, surface.B));
-            TitleTab.Background = Theme.Brush(ThemeColor.TitleTab);
+            TitleTab.Background = Theme.Decor == ThemeDecor.Glossy ? Theme.Gel(Theme.Color(ThemeColor.TitleTab)) : Theme.Brush(ThemeColor.TitleTab);
             TitleTab.BorderBrush = Theme.Bevelled ? Theme.Edge() : Theme.Brush(ThemeColor.SurfaceBorder);
             TitleTab.BorderThickness = new Thickness(1, 1, 1, 0);
             TitleTab.CornerRadius = new CornerRadius(Math.Min(r, 6), Math.Min(r, 6), 0, 0);
             TitleTab.Padding = new Thickness(10, 0, 10, 0);
             TitleContent.Margin = new Thickness(0);
-            if (Theme.Decor == ThemeDecor.Haiku)
+            if (Theme.Frame == ThemeFrame.BeOS)
             {
                 // Haiku's tab: a gradient from nearly white, framed dark, square, with its close box,
                 // which rolls the garden up (a garden isn't closed).
@@ -777,7 +788,7 @@ public partial class GardenWindow : Window
             TitleTab.Padding = new Thickness(0);
             TitleContent.Margin = new Thickness(10, 0, 10, 0);
         }
-        ShowTabBox(TitleTabbed && Theme.Decor == ThemeDecor.Haiku);
+        ShowTabBox(TitleTabbed && Theme.Frame == ThemeFrame.BeOS);
     }
 
     /// <summary>

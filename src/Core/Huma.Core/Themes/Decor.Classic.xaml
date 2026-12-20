@@ -1,0 +1,525 @@
+<!-- The Classic decor: controls and menus after Windows 95 and 3.1. Buttons are flat grey raised by two
+     lines, white and black outside; boxes are sunk; the row pointed at in a menu takes the accent;
+     scroll bars have arrow buttons and a raised block. In a theme without bevels every edge is one
+     plain line and buttons are rounded, after the first Macs. Its brushes: Theme.ClassicBrushes. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:Double x:Key="Huma.ScrollBarSize">16</sys:Double>
+
+    <!-- ============================================================ buttons -->
+    <ControlTemplate x:Key="Huma.T.Button" TargetType="Button">
+        <Border x:Name="Outer" BorderBrush="{DynamicResource Huma.Classic.Out}" BorderThickness="1"
+                CornerRadius="{DynamicResource Huma.CornerSmall}" Background="{DynamicResource Huma.Classic.Face}">
+            <Border x:Name="Lit" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}" CornerRadius="{DynamicResource Huma.CornerSmall}">
+                <Border x:Name="Shaded"
+                        CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="{TemplateBinding Padding}">
+                    <Grid>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        <Rectangle x:Name="Focus" Margin="-6,-2" Stroke="{DynamicResource Huma.MenuForeground}" StrokeThickness="1" StrokeDashArray="1,1" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsDefault" Value="True">
+                <Setter TargetName="Outer" Property="BorderThickness" Value="2" />
+                <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.MenuForeground}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+                <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.Classic.OutPressed}" />
+                <Setter TargetName="Lit" Property="BorderBrush" Value="{DynamicResource Huma.Classic.InPressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ check boxes: a sunk white box, a cross when on -->
+    <ControlTemplate x:Key="Huma.T.CheckBox" TargetType="CheckBox">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Edge" Width="15" Height="15" VerticalAlignment="Center" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Sunk}">
+                <Border x:Name="Box" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.SunkIn}" Background="{DynamicResource Huma.InputBackground}">
+                    <Grid Margin="2">
+                        <Path x:Name="Cross" Data="M0,3 L2.5,6 L7,0" Stretch="Fill" Stroke="{DynamicResource Huma.MenuForeground}" StrokeThickness="2"
+                              StrokeStartLineCap="Square" StrokeEndLineCap="Square" Visibility="Collapsed" />
+                        <Border x:Name="Dash" Height="2" VerticalAlignment="Center" Background="{DynamicResource Huma.MenuForeground}" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </Border>
+            <ContentPresenter Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Cross" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+                <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ option buttons: a sunk ring, a lit blue dot when chosen -->
+    <ControlTemplate x:Key="Huma.T.RadioButton" TargetType="RadioButton">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="15" Height="15" VerticalAlignment="Center">
+                <Ellipse Stroke="{DynamicResource Huma.Classic.Sunk}" StrokeThickness="1" />
+                <Ellipse x:Name="Ring" Margin="1" Fill="{DynamicResource Huma.InputBackground}" Stroke="{DynamicResource Huma.Classic.SunkIn}" StrokeThickness="1" />
+                <Grid x:Name="Dot" Width="7" Height="7" Visibility="Collapsed">
+                    <Ellipse Fill="{DynamicResource Huma.MenuForeground}" />
+                </Grid>
+            </Grid>
+            <ContentPresenter Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Huma.Accent}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ sliders: a sunk groove, filled up to a raised block thumb -->
+    <Style x:Key="Huma.SliderFill" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Background="Transparent">
+                        <Border Height="5" VerticalAlignment="Center" Background="{TemplateBinding Background}" Margin="{TemplateBinding Padding}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Huma.SliderThumb" TargetType="Thumb">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Outer" Width="12" Height="19" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.Classic.Face}">
+                        <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                            <Border>
+                                
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ControlTemplate x:Key="Huma.T.Slider" TargetType="Slider">
+        <Grid Background="Transparent" VerticalAlignment="Center">
+            <!-- Nested lines, not a split brush: on something this thin the split would slant. -->
+            <Border Height="7" VerticalAlignment="Center" Margin="5,0" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource Huma.Shade.Darken2}"
+                    Background="{DynamicResource Huma.Shade.Darken1}">
+                <Border BorderThickness="0,0,1,1" BorderBrush="{DynamicResource Huma.Shade.LightenMax}" />
+            </Border>
+            <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Huma.SliderFill}"
+                                  Background="{DynamicResource Huma.Accent}" Padding="6,0,0,0" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Huma.SliderFill}" Background="Transparent" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource Huma.SliderThumb}" />
+                </Track.Thumb>
+            </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ lists that drop down (Haiku's menu fields) -->
+    <!-- A button that stays on (mute, a quick-settings tile): pushed in while it's on. -->
+    <ControlTemplate x:Key="Huma.T.ToggleButton" TargetType="ToggleButton">
+        <Border x:Name="Outer" BorderBrush="{DynamicResource Huma.Classic.Out}" BorderThickness="1"
+                CornerRadius="{DynamicResource Huma.CornerSmall}" Background="{DynamicResource Huma.Classic.Face}">
+            <Border x:Name="Lit" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}" CornerRadius="{DynamicResource Huma.CornerSmall}">
+                <Border x:Name="Shaded"
+                        CornerRadius="{DynamicResource Huma.CornerSmall}" Padding="{TemplateBinding Padding}">
+                    <Grid>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        <Rectangle x:Name="Focus" Margin="-6,-2" Stroke="{DynamicResource Huma.MenuForeground}" StrokeThickness="1" StrokeDashArray="1,1" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+                <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.Classic.OutPressed}" />
+                <Setter TargetName="Lit" Property="BorderBrush" Value="{DynamicResource Huma.Classic.InPressed}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ComboBoxItem" TargetType="ComboBoxItem">
+        <Border x:Name="Bd" Background="Transparent" Padding="8,3">
+            <Border.Resources>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+            </Border.Resources>
+            <ContentPresenter />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Shade.Darken1}" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Huma.AccentText}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ComboBox" TargetType="ComboBox">
+        <Grid>
+            <ToggleButton Focusable="False" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Outer" BorderBrush="{DynamicResource Huma.Classic.Out}" BorderThickness="1"
+                                CornerRadius="{DynamicResource Huma.CornerSmall}" Background="{DynamicResource Huma.Classic.Face}">
+                            <Border x:Name="Lit" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                                <Border x:Name="Shaded">
+                                    <Path Data="M0,0 L8,0 L4,4 Z" Fill="{DynamicResource Huma.MenuForeground}"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                </Border>
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+                                <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.Classic.OutPressed}" />
+                                <Setter TargetName="Lit" Property="BorderBrush" Value="{DynamicResource Huma.Classic.InPressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              Margin="9,4,28,4" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.MenuBackground}"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                    <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                        <ScrollViewer CanContentScroll="True">
+                            <VirtualizingStackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                        </ScrollViewer>
+                    </Border>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ list rows -->
+    <ControlTemplate x:Key="Huma.T.ListBoxItem" TargetType="ListBoxItem">
+        <Border x:Name="Bd" Background="Transparent" Padding="10,5">
+            <ContentPresenter />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Shade.Lighten1}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Shade.Darken1}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ============================================================ tabs: raised; the front one is taller and joins its page -->
+    <ControlTemplate x:Key="Huma.T.TabItem" TargetType="TabItem">
+        <Border x:Name="Outer" Margin="0,3,-1,0" BorderThickness="1,1,1,0" BorderBrush="{DynamicResource Huma.Shade.Darken2}"
+                Background="{DynamicResource Huma.Shade.Darken1}">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                <Border x:Name="Bd" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Huma.Shade.Darken1}" Padding="12,5">
+                    <ContentPresenter ContentSource="Header" />
+                </Border>
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Panel.ZIndex" Value="1" />
+                <Setter TargetName="Outer" Property="Margin" Value="0,0,-1,-1" />
+                <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.MenuBackground}" />
+                <Setter TargetName="Bd" Property="Padding" Value="12,7,12,6" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Shade.Lighten1}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.TabControl" TargetType="TabControl">
+        <DockPanel>
+            <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="16,10,16,0" Panel.ZIndex="1" />
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Huma.Shade.Darken2}">
+                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Huma.Shade.LightenMax}">
+                    <!-- This name is how screen readers (UI Automation) find the selected tab's content. -->
+                    <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                </Border>
+            </Border>
+        </DockPanel>
+    </ControlTemplate>
+
+    <!-- ============================================================ scroll bars: arrow buttons at both ends, a raised knob with grips -->
+    <Style x:Key="Huma.Classic.ArrowButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border x:Name="Outer" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.Classic.Face}">
+                        <Border x:Name="Lit" BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                            <Border x:Name="Shaded">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Outer" Property="Background" Value="{DynamicResource Huma.Classic.Pressed}" />
+                            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource Huma.Classic.OutPressed}" />
+                            <Setter TargetName="Lit" Property="BorderBrush" Value="{DynamicResource Huma.Classic.InPressed}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Huma.Classic.PageButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Huma.Classic.KnobV" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.Classic.Face}">
+                        <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                            <Border>
+                                
+                            </Border>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Huma.Classic.KnobH" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.Classic.Face}">
+                        <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}">
+                            <Border>
+                                
+                            </Border>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="Huma.T.ScrollBar" TargetType="ScrollBar">
+        <Border BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Huma.MenuSeparator}" Background="{DynamicResource Huma.Classic.Track}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <RepeatButton Style="{StaticResource Huma.Classic.ArrowButton}" Command="ScrollBar.LineUpCommand" Height="{TemplateBinding ActualWidth}">
+                    <Path Data="M0,4 L3.5,0 L7,4 Z" Fill="{DynamicResource Huma.MenuForeground}" />
+                </RepeatButton>
+                <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Classic.PageButton}" Command="ScrollBar.PageUpCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Classic.PageButton}" Command="ScrollBar.PageDownCommand" />
+                    </Track.IncreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource Huma.Classic.KnobV}" MinHeight="16" />
+                    </Track.Thumb>
+                </Track>
+                <RepeatButton Grid.Row="2" Style="{StaticResource Huma.Classic.ArrowButton}" Command="ScrollBar.LineDownCommand" Height="{TemplateBinding ActualWidth}">
+                    <Path Data="M0,0 L7,0 L3.5,4 Z" Fill="{DynamicResource Huma.MenuForeground}" />
+                </RepeatButton>
+            </Grid>
+        </Border>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.ScrollBarH" TargetType="ScrollBar">
+        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Huma.MenuSeparator}" Background="{DynamicResource Huma.Classic.Track}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <RepeatButton Style="{StaticResource Huma.Classic.ArrowButton}" Command="ScrollBar.LineLeftCommand" Width="{TemplateBinding ActualHeight}">
+                    <Path Data="M4,0 L0,3.5 L4,7 Z" Fill="{DynamicResource Huma.MenuForeground}" />
+                </RepeatButton>
+                <Track x:Name="PART_Track" Grid.Column="1">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Classic.PageButton}" Command="ScrollBar.PageLeftCommand" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Style="{StaticResource Huma.Classic.PageButton}" Command="ScrollBar.PageRightCommand" />
+                    </Track.IncreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb Style="{StaticResource Huma.Classic.KnobH}" MinWidth="16" />
+                    </Track.Thumb>
+                </Track>
+                <RepeatButton Grid.Column="2" Style="{StaticResource Huma.Classic.ArrowButton}" Command="ScrollBar.LineRightCommand" Width="{TemplateBinding ActualHeight}">
+                    <Path Data="M0,0 L4,3.5 L0,7 Z" Fill="{DynamicResource Huma.MenuForeground}" />
+                </RepeatButton>
+            </Grid>
+        </Border>
+    </ControlTemplate>
+
+    <!-- ============================================================ menus: grey, square, framed; etched separators; solid arrows -->
+    <ControlTemplate x:Key="Huma.T.ContextMenu" TargetType="ContextMenu">
+        <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.MenuBackground}">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}" Padding="0,2">
+                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </Border>
+        </Border>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.Separator" TargetType="Separator">
+        <StackPanel Margin="1,3">
+            <Border Height="1" Background="{DynamicResource Huma.Shade.Darken2}" />
+            <Border Height="1" Background="{DynamicResource Huma.Shade.LightenMax}" />
+        </StackPanel>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Huma.T.MenuItem" TargetType="MenuItem">
+        <Grid>
+            <Border x:Name="Bd" Background="Transparent" Padding="4,3,8,3" MinWidth="180">
+                <Border.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                </Border.Resources>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="20" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Path x:Name="Check" Data="M0,4 L3,7 L9,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
+                          VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Hidden" />
+                    <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" VerticalAlignment="Center" />
+                    <Path x:Name="Arrow" Grid.Column="3" Data="M0,0 L4,4 L0,8 Z" Fill="{TemplateBinding Foreground}"
+                          Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <Popup x:Name="Sub" Placement="Right" HorizontalOffset="-3" VerticalOffset="-4"
+                   IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.Out}" Background="{DynamicResource Huma.MenuBackground}">
+                    <Border BorderThickness="1" BorderBrush="{DynamicResource Huma.Classic.In}" Padding="0,2">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Huma.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Huma.AccentText}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Huma.MenuDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- Text boxes: Windows' plain box in the theme's colours, its edge in the accent while typing. -->
+    <ControlTemplate x:Key="Huma.T.TextBox" TargetType="TextBox">
+        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.56" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Huma.Accent}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+</ResourceDictionary>
