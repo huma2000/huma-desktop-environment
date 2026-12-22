@@ -38,12 +38,14 @@ internal static class Program
                 var line = Marshal.PtrToStringUni(Native.GetCommandLineW())!;
                 var after = line.IndexOf(args[1], StringComparison.Ordinal) + args[1].Length + 1; // and its closing quote
                 return Runner.Run(args[1], after < line.Length ? line[after..].TrimStart() : "");
+            case "guard": // as SYSTEM, in the Sandbox tests
+                return Guard.Run(args[1], int.Parse(args[2]));
             case "hello":
                 return Hello.Test().GetAwaiter().GetResult();
             case "test":
                 return Tests.Run(args[1], args[2..]);
             default:
-                Console.WriteLine("setup <password> <master> | lock|state|recover <exe> | free <exe> <password> | reset <master or code> <password> | hello | test <folder>");
+                Console.WriteLine("setup <password> <master> | lock|state|recover <exe> | free <exe> <password> | reset <master or code> <password> | hello | test <folder> | guard <exe> <ms>");
                 return 2;
         }
     }
