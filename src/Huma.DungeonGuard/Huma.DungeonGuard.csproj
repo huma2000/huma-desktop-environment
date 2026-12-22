@@ -20,7 +20,7 @@
     <AssemblyName>Huma.DungeonGuard</AssemblyName>
     <RootNamespace>Huma.DungeonGuard</RootNamespace>
     <ApplicationIcon>..\Huma\Assets\huma.ico</ApplicationIcon>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <AssemblyTitle>HUMA Desktop Environment - Magic dungeons</AssemblyTitle>
     <Description>HUMA Desktop Environment - Magic dungeons</Description>
     <Product>HUMA Desktop Environment</Product>

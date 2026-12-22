@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicSnap</AssemblyName>
     <RootNamespace>MagicSnap</RootNamespace>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <Product>MagicSnap</Product>
     <Description>HUMA Desktop Environment's Magic snap: halves, thirds and quarters by keys, snapping by dragging to the edges, and layouts on the maximize button.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

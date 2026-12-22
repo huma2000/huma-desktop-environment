@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicWheel</AssemblyName>
     <RootNamespace>MagicWheel</RootNamespace>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <Product>MagicWheel</Product>
     <Description>HUMA Desktop Environment's Magic wheel: a ring of actions around the mouse pointer.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

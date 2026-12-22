@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>QuickSettings</AssemblyName>
     <RootNamespace>QuickSettings</RootNamespace>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <Product>QuickSettings</Product>
     <Description>HUMA Desktop Environment's quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

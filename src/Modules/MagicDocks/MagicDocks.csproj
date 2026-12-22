@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicDocks</AssemblyName>
     <RootNamespace>MagicDocks</RootNamespace>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <Product>MagicDocks</Product>
     <Description>HUMA Desktop Environment's Magic docks module: bars of programs, files and actions on the screen's edges.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>

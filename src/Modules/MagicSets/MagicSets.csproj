@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicSets</AssemblyName>
     <RootNamespace>MagicSets</RootNamespace>
-    <Version>0.36.8</Version>
+    <Version>0.37.0</Version>
     <Product>MagicSets</Product>
     <Description>HUMA Desktop Environment's Magic sets: apps opened together in their places, and the last session's apps reopened.</Description>
     <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
