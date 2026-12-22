@@ -1529,7 +1529,9 @@ approved); when Windows locks, locked programs are hidden until their prompt.
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the
   release workflow (`.github/workflows/release.yml`) is ready for SignPath Foundation (free for open
-  source; applied for, not yet approved; OSSign is the second choice). Meanwhile HDE goes out
+  source; not applied for yet: started 2026-12-15, the form never sent. Ready since 2026-12-22: every
+  file to sign named, and its product, maker, version and commit enforced; the code signing policy
+  linked from each release. OSSign is the second choice). Meanwhile HDE goes out
   through winget, unsigned. Signing also covers Huma.exe and the installer (no SmartScreen warning,
   and the only way past Smart App Control), and allows the Windows 11 right-click menu entries from
   v0.16 (a signed sparse package with an `IExplorerCommand`). Paid ones turned down: Azure Artifact

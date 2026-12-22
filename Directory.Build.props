@@ -11,4 +11,12 @@
     <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(MSBuildProjectName)' != 'Huma.CommandPalette' and '$(MSBuildProjectName)' != 'Huma.PaletteBridge' and '$(MSBuildProjectName)' != 'Huma.AdminHelper' and '$(MSBuildProjectName)' != 'Huma.DungeonGuard' and '$(MSBuildProjectName)' != 'Huma.DungeonLauncher'">true</RestoreLockedMode>
   </PropertyGroup>
 
+  <!-- HDE's name on every program and library it builds (the modules too): SignPath signs only files
+       that carry it (.signpath/artifact-configuration.xml). -->
+  <PropertyGroup>
+    <Product>HUMA Desktop Environment</Product>
+    <Company>huma2000</Company>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+  </PropertyGroup>
+
 </Project>

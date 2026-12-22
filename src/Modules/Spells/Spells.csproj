@@ -8,9 +8,7 @@
     <AssemblyName>Spells</AssemblyName>
     <RootNamespace>Spells</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>Spells</Product>
     <Description>HUMA Desktop Environment's Spells: signs drawn with the mouse, three- and four-finger touchpad swipes and taps, and screen corners and edges.</Description>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>

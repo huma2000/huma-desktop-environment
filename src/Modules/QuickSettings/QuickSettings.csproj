@@ -8,9 +8,7 @@
     <AssemblyName>QuickSettings</AssemblyName>
     <RootNamespace>QuickSettings</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>QuickSettings</Product>
     <Description>HUMA Desktop Environment's quick settings: volume, sound output, brightness, Wi-Fi and the battery in one panel.</Description>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>

@@ -79,6 +79,10 @@ jobs:
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 21000   # the manual approval may take hours
           output-artifact-directory: artifacts/signed
+          # What every signed file must say it is (.signpath/artifact-configuration.xml)
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+            commit: ${{ toJSON(github.sha) }}
 
       - name: Use the signed installer
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
@@ -119,4 +123,5 @@ jobs:
         shell: pwsh
         run: |
           gh release create $env:GITHUB_REF_NAME "artifacts/HUMA-$env:VERSION-x64.msi" `
-            --draft --verify-tag --title "HUMA Desktop Environment $env:VERSION" --generate-notes
+            --draft --verify-tag --title "HUMA Desktop Environment $env:VERSION" --generate-notes `
+            --notes "[Code signing policy](https://github.com/$env:GH_REPO#code-signing-policy)"

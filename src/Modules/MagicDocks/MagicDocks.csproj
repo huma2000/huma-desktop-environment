@@ -8,9 +8,7 @@
     <AssemblyName>MagicDocks</AssemblyName>
     <RootNamespace>MagicDocks</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>MagicDocks</Product>
     <Description>HUMA Desktop Environment's Magic docks module: bars of programs, files and actions on the screen's edges.</Description>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>

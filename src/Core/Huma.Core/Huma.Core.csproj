@@ -14,8 +14,6 @@
     <AssemblyName>Huma.Core</AssemblyName>
     <RootNamespace>Huma.Core</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>HUMA Desktop Environment</Product>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>

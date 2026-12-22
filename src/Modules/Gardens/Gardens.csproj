@@ -8,9 +8,7 @@
     <AssemblyName>Gardens</AssemblyName>
     <RootNamespace>Gardens</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>Gardens</Product>
     <Description>HUMA Desktop Environment's Gardens module: desktop icons organized into gardens.</Description>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- Only ship the satellite resources for languages Gardens is translated into. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>

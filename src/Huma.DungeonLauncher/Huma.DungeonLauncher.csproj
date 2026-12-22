@@ -16,8 +16,6 @@
     <AssemblyName>Launcher</AssemblyName>
     <RootNamespace>Huma.DungeonLauncher</RootNamespace>
     <Version>0.37.1</Version>
-    <Product>HUMA Desktop Environment</Product>
-    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <IsAotCompatible>true</IsAotCompatible>
     <InvariantGlobalization>true</InvariantGlobalization>

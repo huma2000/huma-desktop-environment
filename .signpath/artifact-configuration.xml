@@ -7,11 +7,19 @@
      Magic dungeons' Launcher.exe is left unsigned on purpose: it never runs itself, it's only the
      pattern each locked program's launcher is copied from, and every copy is changed (the locked
      program's icon and version texts, a mark at its end), which would break a signature: "not
-     valid" is worse than none. Kept in step by tests/Huma.Tests/SecurityTests.cs. -->
+     valid" is worse than none.
+     Every file signed must say it's HDE (its product, its maker: Directory.Build.props) of the version
+     and commit the release workflow built; the installer too (installer/Package.wxs). Kept in step
+     by tests/Huma.Tests/SecurityTests.cs. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true"/>
+    <parameter name="commit" required="true"/>
+  </parameters>
   <zip-file>
-    <msi-file path="HUMA-*-x64.msi">
-      <pe-file-set>
+    <msi-file path="HUMA-${version}-x64.msi" subject="HUMA Desktop Environment" author="huma2000">
+      <pe-file-set product-name="HUMA Desktop Environment" company-name="huma2000"
+                   product-version="${version}+${commit}" file-version="${version}.0">
         <include path="**/Huma.exe"/>
         <include path="**/Huma.CommandPalette.exe"/>
         <include path="**/Huma.PaletteBridge.exe"/>

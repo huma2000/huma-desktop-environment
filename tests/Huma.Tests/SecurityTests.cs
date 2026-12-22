@@ -219,6 +219,25 @@ public class SecurityTests
         Assert.Empty(built.Except(signed));
         Assert.DoesNotContain(signed, file => !built.Contains(file) && !file.EndsWith(".resources.dll")); // nothing named that isn't built
         Assert.DoesNotContain("Launcher.exe", signed);
+
+        // What each file must say it is: HDE, its maker, the version and commit built (SignPath's metadata restrictions).
+        var configuration = Source(".signpath", "artifact-configuration.xml");
+        var props = System.Xml.Linq.XDocument.Parse(Source("Directory.Build.props"));
+        string Set(string name) => props.Descendants(name).Single().Value;
+        Assert.Contains($@"product-name=""{Set("Product")}"" company-name=""{Set("Company")}""", configuration);
+        Assert.Contains(@"product-version=""${version}+${commit}"" file-version=""${version}.0""", configuration);
+        foreach (var project in Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.csproj", SearchOption.AllDirectories))
+        {
+            var xml = System.Xml.Linq.XDocument.Load(project);
+            Assert.Empty(xml.Descendants("Product").Concat(xml.Descendants("Company")));
+        }
+        var package = Source("installer", "Package.wxs");
+        Assert.Contains($@"<Package Name=""{Set("Product")}""", package);
+        Assert.Contains($@"Manufacturer=""{Set("Company")}""", package);
+        Assert.Contains($@"subject=""{Set("Product")}"" author=""{Set("Company")}""", configuration);
+        var workflow = Source(".github", "workflows", "release.yml");
+        Assert.Contains("version: ${{ toJSON(steps.version.outputs.version) }}", workflow);
+        Assert.Contains("commit: ${{ toJSON(github.sha) }}", workflow);
     }
 
     [Theory]
