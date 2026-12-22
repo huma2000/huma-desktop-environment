@@ -6,14 +6,6 @@ namespace Huma.DungeonGuard;
 
 internal static class Native
 {
-    /// <summary>Puts <paramref name="with"/> in <paramref name="place"/> and what was there in <paramref name="aside"/>; works while what was there runs.</summary>
-    public static void Swap(string place, string with, string aside)
-    {
-        if (ReplaceFile(place, with, aside, 0x2 /* REPLACEFILE_IGNORE_MERGE_ERRORS */, 0, 0)) return;
-        var error = Marshal.GetLastWin32Error();
-        throw new Win32Exception(error, $"Couldn't put {with} in its place: {new Win32Exception(error).Message}");
-    }
-
     public const uint QueryLimited = 0x1000, Suspend = 0x800, SetQuota = 0x100, Terminate = 0x1, Synchronize = 0x100000;
 
     /// <summary>The numbers of the processes running now: cheap, unlike asking for their details. <paramref name="ids"/> is reused, and grown if need be.</summary>
@@ -101,7 +93,6 @@ internal static class Native
     [DllImport("kernel32.dll")] private static extern nint GetCurrentProcess();
     [DllImport("advapi32.dll")] private static extern unsafe bool GetTokenInformation(nint token, int kind, byte* info, int size, out int needed);
     [DllImport("advapi32.dll")] private static extern bool IsWellKnownSid(nint sid, int type);
-    [DllImport("kernel32.dll", EntryPoint = "ReplaceFileW", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool ReplaceFile(string replaced, string with, string backup, uint flags, nint a, nint b);
     [DllImport("kernel32.dll", EntryPoint = "K32EnumProcesses")] private static extern bool EnumProcesses([Out] int[] ids, int size, out int needed);
     [DllImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(nint process, uint flags, [Out] char[] path, ref int length);
     [DllImport("ntdll.dll")] private static extern int NtQueryInformationProcess(nint process, int kind, [Out] nint[] info, int size, out int written);

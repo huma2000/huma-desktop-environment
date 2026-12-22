@@ -21,6 +21,7 @@
   <data name="DungeonsEmpty" xml:space="preserve"><value>Type both passwords, each twice.</value></data>
   <data name="DungeonsMismatch" xml:space="preserve"><value>A password and its repetition don't match.</value></data>
   <data name="DungeonsSame" xml:space="preserve"><value>The master password must be different from the everyday one.</value></data>
+  <data name="DungeonsShort" xml:space="preserve"><value>Each password needs at least {0} characters.</value></data>
   <data name="DungeonsRecoveryHeading" xml:space="preserve"><value>The recovery code</value></data>
   <data name="DungeonsRecoveryText" xml:space="preserve"><value>If both passwords are forgotten, this code changes the everyday password. Write it down or keep it somewhere safe: it's shown only now.</value></data>
   <data name="DungeonsCopy" xml:space="preserve"><value>Copy</value></data>

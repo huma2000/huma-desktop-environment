@@ -83,14 +83,25 @@ public class DungeonsPageTests
     }
 
     [Fact]
-    public void Setting_up_needs_both_passwords_twice_and_different()
+    public void Setting_up_needs_both_passwords_twice_long_enough_and_different()
     {
         Assert.Equal("DungeonsEmpty", DungeonsPage.SetupProblem("", "", "m", "m"));
         Assert.Equal("DungeonsEmpty", DungeonsPage.SetupProblem("e", "e", "", ""));
         Assert.Equal("DungeonsMismatch", DungeonsPage.SetupProblem("e", "x", "m", "m"));
         Assert.Equal("DungeonsMismatch", DungeonsPage.SetupProblem("e", "e", "m", "x"));
-        Assert.Equal("DungeonsSame", DungeonsPage.SetupProblem("same", "same", "same", "same"));
-        Assert.Null(DungeonsPage.SetupProblem("every day", "every day", "master", "master"));
+        Assert.Equal("DungeonsShort", DungeonsPage.SetupProblem("every day", "every day", "master", "master")); // the guard refuses fewer than 8
+        Assert.Equal("DungeonsShort", DungeonsPage.SetupProblem("   short    ", "   short    ", "the master one", "the master one"));
+        Assert.Equal("DungeonsSame", DungeonsPage.SetupProblem("the same one", "the same one", "the same one", "the same one"));
+        Assert.Null(DungeonsPage.SetupProblem("every day", "every day", "the master one", "the master one"));
+    }
+
+    [Fact]
+    public void Long_waits_are_told_in_minutes()
+    {
+        Assert.Equal("45 s", DungeonPrompt.WaitLength(45));
+        Assert.Equal("2 min", DungeonPrompt.WaitLength(120));
+        Assert.Equal("14 min 59 s", DungeonPrompt.WaitLength(899));
+        Assert.Equal("15 min", DungeonPrompt.WaitLength(900));
     }
 
     [Fact]

@@ -74,6 +74,8 @@ try {
 
     Say "`nSetting up"
     Check 'the guard runs only once asked for' ((Service) -eq 'Stopped')
+    $r = Ask $ana 'setup' @('ana everyday', 'ana master')
+    Check 'a standard user can''t set it up first (she''d hold the master password)' ($r.Exit -ne 0 -and $r.Said -match 'administrator') $r.Said
     $r = Ask $null 'setup' @($pass, $master)
     Check 'setup gives the recovery code' ($r.Exit -eq 0 -and $r.Said -match 'Recovery code') $r.Said
     $code = ($r.Said -replace '.*: ', '').Trim()
@@ -195,12 +197,28 @@ try {
     Remove-Item $apps; StopGuard
     Check 'deleted while the guard was stopped: put back when it starts' ((State $apps) -eq 'Locked' -and (Test-Path $apps))
 
+    Say "`nA junction in the folder's place (the guard is SYSTEM: it must do nothing through it)"
+    $victim = 'C:\Victim'
+    New-Item -ItemType Directory -Force $victim | Out-Null
+    Set-Content "$victim\app.exe.opening" 'keep' -Encoding ascii
+    Set-Content "$victim\app.exe.leaving-1" 'keep' -Encoding ascii
+    icacls $victim /inheritance:r /grant 'Administrators:(OI)(CI)F' 'SYSTEM:(OI)(CI)F' | Out-Null
+    $r = Run $ana "move C:\Apps\T C:\Apps\T-moved && mklink /J C:\Apps\T $victim"
+    Check 'ana puts a junction in her program''s folder''s place' ($r.Exit -eq 0) $r.Said
+    Check 'told as missing' ((State $apps) -eq 'Missing') (State $apps)
+    Start-Sleep 65 # the guard looks at every locked program once a minute
+    $left = (Get-ChildItem $victim -Force).Name -join ','
+    Check 'a minute later, nothing behind the junction was deleted, written or added' ($left -eq 'app.exe.leaving-1,app.exe.opening' -and (Get-Content "$victim\app.exe.opening") -eq 'keep') $left
+    $r = Run $ana "rmdir C:\Apps\T && move C:\Apps\T-moved C:\Apps\T"
+    Wait { (State $apps) -eq 'Locked' } 5000
+    Check 'the folder back: locked as before' ((State $apps) -eq 'Locked') "$(State $apps): $($r.Said)"
+
     Say "`nPasswords"
-    $r = Ask $ana 'reset' @($pass, 'new one')
+    $r = Ask $ana 'reset' @($pass, 'a new one')
     Check 'the everyday password can''t reset itself' ($r.Exit -ne 0) $r.Said
-    $r = Ask $ana 'reset' @($master, 'new one')
+    $r = Ask $ana 'reset' @($master, 'a new one')
     Check 'the master password resets it' ($r.Exit -eq 0) $r.Said
-    Answers @('new one')
+    Answers @('a new one')
     $r = Run $ana "`"$apps`" version"
     Check 'the new one opens' ($r.Exit -eq 7) "exit $($r.Exit)"
     $r = Ask $ana 'reset' @($code.ToLower().Replace('-', ' '), $pass)

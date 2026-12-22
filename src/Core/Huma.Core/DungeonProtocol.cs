@@ -99,6 +99,15 @@ public static class DungeonProtocol
     /// <summary>To <see cref="FreeAll"/>: some are open, each path a field.</summary>
     public const string Busy = "busy";
 
+    /// <summary>
+    /// The fewest characters a new password (the everyday one or the master one) may have, spaces
+    /// around it aside: the guard refuses shorter ones, and HDE's page says so before asking.
+    /// </summary>
+    public const int ShortestPassword = 8;
+
+    /// <summary>Whether a new password is long enough (<see cref="ShortestPassword"/>).</summary>
+    public static bool LongEnough(string password) => password.Trim().Length >= ShortestPassword;
+
     /// <summary>The longest line either end reads.</summary>
     public const int LongestLine = 65536;
 

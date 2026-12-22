@@ -19,6 +19,13 @@ internal static class Sealed
     public static void Write(string from, string to, RSA open)
     {
         using var source = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Write(source, to, open);
+    }
+
+    /// <summary>Encrypts what <paramref name="source"/> holds (from its start) to <paramref name="to"/>.</summary>
+    public static void Write(Stream source, string to, RSA open)
+    {
+        source.Position = 0;
         var header = new byte[HeaderSize];
         Magic.CopyTo(header, 0);
         BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(9), source.Length);
@@ -45,11 +52,17 @@ internal static class Sealed
     /// <summary>Decrypts to <paramref name="to"/> (null: only checks it all). Throws if anything in it was changed.</summary>
     public static void Read(string from, string? to, RSA key)
     {
+        using var target = to is null ? null : new FileStream(to, FileMode.Create, FileAccess.Write, FileShare.None);
+        Read(from, target, key);
+    }
+
+    /// <summary>Decrypts into <paramref name="target"/> (null: only checks it all). Throws if anything in it was changed.</summary>
+    public static void Read(string from, Stream? target, RSA key)
+    {
         using var source = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read);
         var header = ReadHeader(source);
         if (source.Length != HeaderSize + header.Length + (long)Pieces(header.Length) * Tag) throw new CryptographicException("It isn't whole");
         using var aes = new AesGcm(key.Decrypt(header.Key, RSAEncryptionPadding.OaepSHA256), Tag);
-        using var target = to is null ? null : new FileStream(to, FileMode.Create, FileAccess.Write, FileShare.None);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] plain = new byte[Piece], cipher = new byte[Piece], tag = new byte[Tag];
         var left = header.Length;
@@ -62,10 +75,11 @@ internal static class Sealed
             hash.AppendData(plain, 0, size);
             target?.Write(plain, 0, size);
             left -= size;
-            if (n == 0 && to is not null) Fault.At("half-decrypted");
+            if (n == 0 && target is not null) Fault.At("half-decrypted");
         }
         if (!hash.GetHashAndReset().AsSpan().SequenceEqual(header.Hash)) throw new CryptographicException("It isn't what was locked");
-        target?.Flush(flushToDisk: true);
+        if (target is FileStream file) file.Flush(flushToDisk: true);
+        else target?.Flush();
     }
 
     public static Header ReadHeader(string path)

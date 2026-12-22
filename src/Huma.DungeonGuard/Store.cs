@@ -97,4 +97,5 @@ internal sealed class Store
 
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(Vault.Contents))]
+[JsonSerializable(typeof(Dictionary<string, Throttle.Count>))]
 internal sealed partial class StoreJson : JsonSerializerContext;

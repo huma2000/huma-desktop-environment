@@ -172,6 +172,7 @@ internal sealed class DungeonsPage : ScrollViewer
     {
         if (everyday.Length == 0 || master.Length == 0) return "DungeonsEmpty";
         if (everyday != everydayAgain || master != masterAgain) return "DungeonsMismatch";
+        if (!P.LongEnough(everyday) || !P.LongEnough(master)) return "DungeonsShort";
         if (everyday == master) return "DungeonsSame";
         return null;
     }
@@ -191,7 +192,7 @@ internal sealed class DungeonsPage : ScrollViewer
         {
             if (SetupProblem(everyday.Password, everydayAgain.Password, master.Password, masterAgain.Password) is { } problem)
             {
-                Say(said, Loc.Get(problem));
+                Say(said, Loc.Format(problem, P.ShortestPassword));
                 return;
             }
             setUp.IsEnabled = false;
@@ -346,6 +347,11 @@ internal sealed class DungeonsPage : ScrollViewer
                 Say(said, Loc.Get(everyday.Password.Length == 0 ? "DungeonsEmpty" : "DungeonsMismatch"));
                 return null;
             }
+            if (!P.LongEnough(everyday.Password))
+            {
+                Say(said, Loc.Format("DungeonsShort", P.ShortestPassword));
+                return null;
+            }
             return everyday.Password;
         }
         async Task SendAsync(Func<Answer> send)
@@ -362,7 +368,7 @@ internal sealed class DungeonsPage : ScrollViewer
                 return;
             }
             Say(said, answer.Verb == P.Wrong
-                ? Loc.Get("DungeonsWrongMaster") + (answer.Wait > 0 ? " " + Loc.Format("DungeonWait", answer.Wait) : "")
+                ? Loc.Get("DungeonsWrongMaster") + (answer.Wait > 0 ? " " + DungeonPrompt.WaitText(answer.Wait) : "")
                 : answer.Why);
         }
 

@@ -14,6 +14,11 @@ internal static class Launchers
     public static bool IsOne(string path)
     {
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        return IsOne(file);
+    }
+
+    public static bool IsOne(Stream file)
+    {
         if (file.Length < Mark.Length) return false;
         file.Seek(-Mark.Length, SeekOrigin.End);
         var end = new byte[Mark.Length];
@@ -21,7 +26,10 @@ internal static class Launchers
         return Encoding.ASCII.GetString(end) == Mark;
     }
 
-    /// <summary>A launcher made from <paramref name="template"/> at <paramref name="to"/>, looking like <paramref name="like"/> (null: plain).</summary>
+    /// <summary>
+    /// A launcher made from <paramref name="template"/> at <paramref name="to"/>, looking like <paramref name="like"/>
+    /// (null: plain). Both in the guard's own store: the program is copied there first, never read where it is.
+    /// </summary>
     public static void Make(string template, string? like, string to)
     {
         var fresh = to + "-new";
@@ -34,9 +42,12 @@ internal static class Launchers
                 using var other = new FileStream(like, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 other.Position = SubsystemAt(other);
                 int low = other.ReadByte(), high = other.ReadByte();
-                file.Position = SubsystemAt(file);
-                file.WriteByte((byte)low);
-                file.WriteByte((byte)high);
+                if (low is 2 or 3 && high == 0) // a window's program or a console's: anything else isn't a program's to copy
+                {
+                    file.Position = SubsystemAt(file);
+                    file.WriteByte((byte)low);
+                    file.WriteByte((byte)high);
+                }
             }
             file.Seek(0, SeekOrigin.End);
             file.Write(Encoding.ASCII.GetBytes(Mark));
@@ -50,7 +61,9 @@ internal static class Launchers
         var four = new byte[4];
         exe.Position = 0x3C;
         exe.ReadExactly(four);
-        return BitConverter.ToInt32(four) + 4 + 20 + 68;
+        var at = (long)BitConverter.ToUInt32(four) + 4 + 20 + 68;
+        return at + 2 <= exe.Length ? at : exe.Length; // past its end: read as nothing
+
     }
 
     private static void Dress(string launcher, string like)

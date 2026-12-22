@@ -174,8 +174,12 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
         {
             case (P.Setup, 2):
                 if (Vault.Exists(store)) { client.Write(P.No, "There's a vault already"); return; }
+                // Whoever makes the vault holds the master password: not anyone who's signed in and asks first.
+                if (!client.IsAdministrator) { client.Write(P.No, "Only an administrator's account can set up Magic dungeons"); return; }
+                if ((Weak(fields[0]) ?? Weak(fields[1])) is { } weak) { client.Write(P.No, weak); return; }
                 lock (guard.Gate)
                 {
+                    if (Vault.Exists(store)) { client.Write(P.No, "There's a vault already"); return; }
                     var (_, code) = Vault.Create(store, fields[0], fields[1]);
                     store.Note($"vault made by {user}");
                     client.Write(P.Ok, code);
@@ -201,10 +205,10 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                 }
                 return;
             case (P.State, 1):
-                client.Write(P.Ok, Normal(fields[0]) is { } path ? new Cell(store, path).State().ToString() : nameof(CellState.NotLocked));
+                client.Write(P.Ok, Normal(fields[0]) is { } path ? StateOf(path).ToString() : nameof(CellState.NotLocked));
                 return;
             case (P.List, 0):
-                client.Write(P.Ok, [.. store.Programs().SelectMany(p => new[] { p, new Cell(store, p).State().ToString() })]);
+                client.Write(P.Ok, [.. store.Programs().SelectMany(p => new[] { p, StateOf(p).ToString() })]);
                 return;
             case (P.Status, 0):
                 {
@@ -238,6 +242,17 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                 return;
         }
     }
+
+    /// <summary>A program's state as told to clients: one that can't be looked at (its folder became a link, say) is missing.</summary>
+    private CellState StateOf(string path)
+    {
+        try { return new Cell(store, path).State(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return CellState.Missing; }
+    }
+
+    /// <summary>Why a new password isn't taken (guessing is slowed, never stopped: a short one falls); null if it is.</summary>
+    internal static string? Weak(string password) =>
+        P.LongEnough(password) ? null : $"A password needs at least {P.ShortestPassword} characters";
 
     /// <summary>From a launcher: the key, then the program opened, then the process it started let in.</summary>
     private void RunProgram(IClient client, string user, string claimed)
@@ -276,7 +291,8 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
     /// <summary>Locks a program, or sets it free: with the password, for an administrator's account or someone who could change it anyway.</summary>
     private void Change(IClient client, string user, string verb, string claimed)
     {
-        if (Normal(claimed) is not { } path || !File.Exists(path) || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || Forbidden(path))
+        if (Normal(claimed) is not { } path || path.IndexOf(':', 2) >= 0 /* a file's hidden stream */ || !File.Exists(path)
+            || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || Forbidden(path))
         {
             client.Write(P.No, "Not a program that can be locked");
             return;
@@ -376,6 +392,11 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
     private void Reset(IClient client, string user, string[] fields)
     {
         var byHello = fields is [_, _, P.Hello];
+        if (Weak(fields[1]) is { } weak)
+        {
+            client.Write(P.No, weak);
+            return;
+        }
         if (byHello && !client.IsAdministrator)
         {
             client.Write(P.No, "Only an administrator's Windows Hello can reset the password");

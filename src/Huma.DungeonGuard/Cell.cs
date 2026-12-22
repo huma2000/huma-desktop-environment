@@ -10,6 +10,12 @@ internal enum CellState { NotLocked, Locked, Open, Updated, Missing }
 /// launcher back. At every moment there's a whole original, encrypted or not, and <see cref="Recover"/>
 /// tells from the files alone what was going on, whatever the moment it stopped.
 /// </summary>
+/// <remarks>
+/// The program's folder may be one its users can change (a program installed for one account), and
+/// the guard is SYSTEM: everything there is done through <see cref="ProgramFolder"/>, which follows no
+/// link. What's built from the program (its launcher) is built in the store, from a copy, and only
+/// then copied beside it.
+/// </remarks>
 internal sealed class Cell(Store store, string program)
 {
     public string Program { get; } = Path.GetFullPath(program);
@@ -17,39 +23,62 @@ internal sealed class Cell(Store store, string program)
     private string SealedNew => SealedPath + "-new";
     private string SealedBefore => SealedPath + "-before";
     private string Spare => store.SpareOf(Program);
-    // Beside the program, as the swaps need the same disk.
-    private string Opening => Program + ".opening";
+    private string Folder => Path.GetDirectoryName(Program)!;
+    private string Name => Path.GetFileName(Program);
+    // Names beside the program, as the swaps need the same disk.
+    private string Opening => Name + ".opening";
     /// <summary>A copy of the launcher, to be put back: a running one can be moved away, not put back.</summary>
-    private string Launcher => Program + ".launcher";
+    private string Launcher => Name + ".launcher";
     /// <summary>Launchers moved away while running: deleted the next time.</summary>
     private const string Ended = ".ended-";
     /// <summary>The program itself, moved away on closing: deleted at once, or as soon as what still runs of it ends.</summary>
     private const string Left = ".leaving-";
 
+    private ProgramFolder OpenFolder() => ProgramFolder.Open(Folder);
+
+    /// <summary>
+    /// What it is now. Missing also when what has its name is a link (put there by someone: it's
+    /// replaced). Throws <see cref="RedirectedException"/> if the folder is reached through a link.
+    /// </summary>
     public CellState State()
     {
         if (!File.Exists(SealedPath)) return CellState.NotLocked;
-        if (!File.Exists(Program)) return CellState.Missing;
-        if (Launchers.IsOne(Program)) return CellState.Locked;
-        return HashOf(Program).AsSpan().SequenceEqual(Sealed.ReadHeader(SealedPath).Hash) ? CellState.Open : CellState.Updated;
+        ProgramFolder folder;
+        try { folder = OpenFolder(); }
+        catch (DirectoryNotFoundException) { return CellState.Missing; }
+        using (folder) return StateIn(folder);
+    }
+
+    private CellState StateIn(ProgramFolder folder)
+    {
+        if (!File.Exists(SealedPath)) return CellState.NotLocked;
+        if (!folder.Exists(Name) || folder.IsLinked(Name)) return CellState.Missing;
+        using var file = folder.OpenRead(Name);
+        if (Launchers.IsOne(file)) return CellState.Locked;
+        file.Position = 0;
+        return SHA256.HashData(file).AsSpan().SequenceEqual(Sealed.ReadHeader(SealedPath).Hash) ? CellState.Open : CellState.Updated;
     }
 
     public void Lock(Vault vault)
     {
-        if (Launchers.IsOne(Program)) throw new InvalidOperationException("It's locked already");
+        using var folder = OpenFolder(); // first: refused if it's reached through a link, before anything is noted
+        using (var file = folder.OpenRead(Name))
+            if (Launchers.IsOne(file)) throw new InvalidOperationException("It's locked already");
         store.Add(Program); // first: so whatever happens next is found by Recover
-        Seal(vault);
-        MakeLauncher();
+        Seal(folder, vault);
+        MakeLauncher(folder);
         Fault.At("launcher-made");
-        Close();
+        Close(folder);
     }
 
     /// <summary>The program encrypted, and only then under its name.</summary>
-    private void Seal(Vault vault)
+    private void Seal(ProgramFolder folder, Vault vault)
     {
-        using (var key = vault.PublicKey()) Sealed.Write(Program, SealedNew, key);
+        using (var key = vault.PublicKey())
+        using (var source = folder.OpenRead(Name))
+            Sealed.Write(source, SealedNew, key);
         Fault.At("encrypted");
-        if (!HashOf(Program).AsSpan().SequenceEqual(Sealed.ReadHeader(SealedNew).Hash)) throw new IOException("The program changed while it was being locked");
+        if (!HashIn(folder).AsSpan().SequenceEqual(Sealed.ReadHeader(SealedNew).Hash)) throw new IOException("The program changed while it was being locked");
         if (File.Exists(SealedPath)) File.Move(SealedPath, SealedBefore, overwrite: true); // an update: the last version is kept
         Fault.At("last-version-kept");
         File.Move(SealedNew, SealedPath, overwrite: true);
@@ -62,31 +91,42 @@ internal sealed class Cell(Store store, string program)
     /// </summary>
     public void Open(RSA key, IEnumerable<string> users)
     {
-        var dacl = Acl.OpenProgram(users);
-        File.WriteAllBytes(Opening, []);
-        Acl.Set(Opening, dacl);
-        Sealed.Read(SealedPath, Opening, key); // into the same file: its permissions stay
+        using var folder = OpenFolder();
+        folder.Delete(Opening); // whatever was left there goes, as a name
+        using (var target = folder.Create(Opening, Acl.OpenProgram(users)))
+            Sealed.Read(SealedPath, target, key);
         Fault.At("decrypted");
-        File.Copy(Program, Launcher + "-new", overwrite: true);
-        Acl.Set(Launcher + "-new", Acl.GuardOnly);
-        File.Move(Launcher + "-new", Launcher, overwrite: true);
+        folder.Delete(Launcher + "-new");
+        using (var from = folder.OpenRead(Name))
+        using (var to = folder.Create(Launcher + "-new", Acl.GuardOnly))
+            from.CopyTo(to);
+        folder.Move(Launcher + "-new", Launcher, replace: true);
         Fault.At("launcher-kept");
-        Acl.Set(Program, dacl); // the swap gives the new file the permissions of the one it replaces
-        Native.Swap(Program, Opening, Program + Ended + Guid.NewGuid().ToString("N"));
+        folder.Swap(Name, Opening, Name + Ended + Guid.NewGuid().ToString("N")); // each keeps its own permissions
         Fault.At("opened");
     }
 
     /// <summary>Who may read and run it while it's open.</summary>
-    public void Allow(IEnumerable<string> users) => Acl.Set(Program, Acl.OpenProgram(users));
+    public void Allow(IEnumerable<string> users)
+    {
+        using var folder = OpenFolder();
+        folder.SetDacl(Name, Acl.OpenProgram(users));
+    }
 
     /// <summary>The launcher back in the program's place. Nothing is encrypted again: it already is.</summary>
     public void Close()
     {
-        if (!File.Exists(Launcher)) MakeLauncher();
-        Native.Swap(Program, Launcher, Program + Left + Guid.NewGuid().ToString("N"));
+        using var folder = OpenFolder();
+        Close(folder);
+    }
+
+    private void Close(ProgramFolder folder)
+    {
+        if (!folder.Exists(Launcher)) MakeLauncher(folder);
+        folder.Swap(Name, Launcher, Name + Left + Guid.NewGuid().ToString("N"));
         Fault.At("launcher-back");
-        Acl.Inherit(Program);
-        for (var tries = 0; !Sweep() && tries < 10; tries++) Thread.Sleep(50); // just closed: let go of in a moment
+        folder.Inherit(Name);
+        for (var tries = 0; !Sweep(folder) && tries < 10; tries++) Thread.Sleep(50); // just closed: let go of in a moment
     }
 
     /// <summary>After a crash, a power cut or an update: locked again, without any password.</summary>
@@ -100,43 +140,83 @@ internal sealed class Cell(Store store, string program)
             was = State();
         }
         File.Delete(SealedNew);
-        File.Delete(Opening);
-        File.Delete(Launcher + "-new");
-        Sweep();
-        if (was is CellState.Locked or CellState.NotLocked) File.Delete(Launcher);
-        if (was is CellState.Locked) Acl.Inherit(Program); // stopped while opening: the launcher had been closed to others
-        if (was is CellState.NotLocked) store.Remove(Program); // stopped before anything was locked
-        if (was is CellState.Missing)
+        ProgramFolder folder;
+        try { folder = OpenFolder(); }
+        catch (DirectoryNotFoundException) when (was == CellState.NotLocked)
         {
-            if (!File.Exists(Launcher) && File.Exists(Spare)) File.Copy(Spare, Launcher);
-            if (!File.Exists(Launcher)) Launchers.Make(store.Template, null, Launcher);
-            File.Move(Launcher, Program);
-            Acl.Inherit(Program);
+            store.Remove(Program); // stopped before anything was locked, and its folder has gone since
+            return was;
         }
-        if (was is CellState.Updated)
+        using (folder)
         {
-            Seal(vault);
-            File.Delete(Launcher); // the icon may be another
+            folder.Delete(Opening);
+            folder.Delete(Launcher + "-new");
+            Sweep(folder);
+            if (was is CellState.Locked or CellState.NotLocked) folder.Delete(Launcher);
+            if (was is CellState.Locked) folder.Inherit(Name); // stopped while opening: the launcher had been closed to others
+            if (was is CellState.NotLocked) store.Remove(Program); // stopped before anything was locked
+            if (was is CellState.Missing)
+            {
+                if (folder.IsLinked(Name)) folder.Delete(Name); // a link put in its name goes, as a name
+                if (!folder.Exists(Launcher))
+                {
+                    if (!File.Exists(Spare)) Launchers.Make(store.Template, null, Spare);
+                    CopySpare(folder);
+                }
+                folder.Move(Launcher, Name);
+                folder.Inherit(Name);
+            }
+            if (was is CellState.Updated)
+            {
+                Seal(folder, vault);
+                folder.Delete(Launcher); // the icon may be another
+            }
+            if (was is CellState.Open or CellState.Updated) Close(folder);
         }
-        if (was is CellState.Open or CellState.Updated) Close();
         return was;
     }
 
-    private void MakeLauncher()
+    /// <summary>A launcher looking like the program: made in the store from a copy of it, kept there as the spare, and copied beside it.</summary>
+    private void MakeLauncher(ProgramFolder folder)
     {
-        Launchers.Make(store.Template, Program, Launcher);
-        Acl.Set(Launcher, Acl.GuardOnly);
-        File.Copy(Launcher, Spare, overwrite: true);
+        var like = Path.ChangeExtension(Spare, null) + "-like.exe";
+        try
+        {
+            using (var from = folder.OpenRead(Name))
+            using (var to = new FileStream(like, FileMode.Create, FileAccess.Write, FileShare.None))
+                from.CopyTo(to);
+            Launchers.Make(store.Template, like, Spare);
+        }
+        finally { File.Delete(like); }
+        CopySpare(folder);
+    }
+
+    /// <summary>The spare launcher beside the program, closed to all but the guard and administrators.</summary>
+    private void CopySpare(ProgramFolder folder)
+    {
+        folder.Delete(Launcher + "-new");
+        using (var from = new FileStream(Spare, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var to = folder.Create(Launcher + "-new", Acl.GuardOnly))
+            from.CopyTo(to);
+        folder.Move(Launcher + "-new", Launcher, replace: true);
     }
 
     /// <summary>Deletes what was moved away; false if any of the program itself is still in use.</summary>
     public bool Sweep()
     {
+        ProgramFolder folder;
+        try { folder = OpenFolder(); }
+        catch (DirectoryNotFoundException) { return true; }
+        using (folder) return Sweep(folder);
+    }
+
+    private bool Sweep(ProgramFolder folder)
+    {
         var all = true;
         foreach (var (kind, matters) in new[] { (Ended, false), (Left, true) })
-            foreach (var file in Directory.GetFiles(Path.GetDirectoryName(Program)!, Path.GetFileName(Program) + kind + "*"))
+            foreach (var name in folder.Names(Name + kind))
             {
-                try { File.Delete(file); }
+                try { folder.Delete(name); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { all &= !matters; }
             }
         return all;
@@ -146,15 +226,17 @@ internal sealed class Cell(Store store, string program)
     public void Free(RSA key, IEnumerable<string> users)
     {
         if (State() != CellState.Open) Open(key, users);
-        foreach (var left in new[] { SealedPath, SealedBefore, Launcher, Spare }) File.Delete(left);
-        Acl.Inherit(Program);
-        Sweep();
+        using var folder = OpenFolder();
+        foreach (var left in new[] { SealedPath, SealedBefore, Spare }) File.Delete(left);
+        folder.Delete(Launcher);
+        folder.Inherit(Name);
+        Sweep(folder);
         store.Remove(Program);
     }
 
-    public static byte[] HashOf(string path)
+    private byte[] HashIn(ProgramFolder folder)
     {
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        using var file = folder.OpenRead(Name);
         return SHA256.HashData(file);
     }
 }

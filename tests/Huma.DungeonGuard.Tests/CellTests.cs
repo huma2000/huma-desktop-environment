@@ -70,10 +70,10 @@ public class CellTests
             var bad = (byte[])good.Clone();
             bad[changed] ^= 1;
             File.WriteAllBytes(cipher, bad);
-            Assert.ThrowsAny<CryptographicException>(() => Sealed.Read(cipher, null, openKey));
+            Assert.ThrowsAny<CryptographicException>(() => Sealed.Read(cipher, (string?)null, openKey));
         }
         File.WriteAllBytes(cipher, good[..^((1 << 20) + 16)]);
-        Assert.ThrowsAny<CryptographicException>(() => Sealed.Read(cipher, null, openKey));
+        Assert.ThrowsAny<CryptographicException>(() => Sealed.Read(cipher, (string?)null, openKey));
     }
 
     [Fact]
@@ -93,6 +93,9 @@ public class CellTests
         var bytes = File.ReadAllBytes(cell.SealedPath);
         Assert.True(bytes.AsSpan().IndexOf("This program cannot be run"u8) < 0);
         Assert.DoesNotContain("P;", Kit.Dacl(app).Split('(')[0]); // the launcher's permissions are the folder's
+        var fresh = kit.In("apps\\fresh.txt");
+        File.WriteAllBytes(fresh, []);
+        Assert.Equal(Kit.Dacl(fresh)[Kit.Dacl(fresh).IndexOf('(')..], Kit.Dacl(app)[Kit.Dacl(app).IndexOf('(')..]); // exactly what a file put there gets
     }
 
     [Fact]

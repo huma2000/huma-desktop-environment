@@ -36,11 +36,11 @@ public class ServerTests
     }
 
     [Fact]
-    public void Setup_only_while_there_is_no_vault()
+    public void Setup_only_while_there_is_no_vault_and_only_by_an_administrators_account()
     {
         using var kit = new Kit();
         var (server, _) = Make(kit);
-        var again = new Script(1, Line(P.Setup, "a", "b"));
+        var again = new Script(1, Line(P.Setup, "everyday one", "master one")) { IsAdministrator = true };
         server.Handle(again);
         Assert.Equal(P.No, again.Last);
         var status = new Script(1, Line(P.Status));
@@ -51,7 +51,19 @@ public class ServerTests
         status = new Script(1, Line(P.Status));
         server.Handle(status);
         Assert.Equal([P.Not, P.Not], status.Answers[0].Fields);
-        var first = new Script(1, Line(P.Setup, "a", "b"));
+
+        // Not whoever is signed in and asks first: they'd hold the master password.
+        var standard = new Script(1, Line(P.Setup, "everyday one", "master one"));
+        server.Handle(standard);
+        Assert.Equal(P.No, standard.Last);
+        Assert.False(Vault.Exists(kit.Store));
+
+        var weak = new Script(1, Line(P.Setup, "short", "master one")) { IsAdministrator = true };
+        server.Handle(weak);
+        Assert.Equal(P.No, weak.Last);
+        Assert.False(Vault.Exists(kit.Store));
+
+        var first = new Script(1, Line(P.Setup, "everyday one", "master one")) { IsAdministrator = true };
         server.Handle(first);
         Assert.Equal(P.Ok, first.Last);
         Assert.Matches("^([A-Z2-9]{4}-){7}[A-Z2-9]{4}$", first.Answers[0].Fields[0]);
@@ -121,24 +133,40 @@ public class ServerTests
     }
 
     [Fact]
-    public void Wrong_secrets_make_everyone_wait_longer()
+    public void Wrong_secrets_make_that_account_wait_longer_even_after_a_restart()
     {
+        using var kit = new Kit();
+        var path = kit.In("throttle.json");
         var now = DateTime.UtcNow;
-        var throttle = new Throttle { Now = () => now };
-        for (var i = 0; i < 3; i++) throttle.Tried(false);
-        Assert.Equal(0, throttle.Wait);
+        var throttle = new Throttle(path) { Now = () => now };
+        const string other = "S-1-5-21-1-2-3-1001";
+        for (var i = 0; i < 3; i++) throttle.Tried(Kit.Me, false);
+        Assert.Equal(0, throttle.Wait(Kit.Me));
         var waits = new List<int>();
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < 12; i++)
         {
-            throttle.Tried(false);
-            waits.Add(throttle.Wait);
+            throttle.Tried(Kit.Me, false);
+            waits.Add(throttle.Wait(Kit.Me));
         }
-        Assert.Equal([1, 2, 4, 8, 16, 30, 30, 30], waits);
-        now = now.AddSeconds(31);
-        Assert.Equal(0, throttle.Wait);
-        throttle.Tried(true);
-        throttle.Tried(false);
-        Assert.Equal(0, throttle.Wait);
+        Assert.Equal([1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 900, 900], waits);
+        Assert.Equal(0, throttle.Wait(other)); // one account's wrong guesses don't keep another out
+
+        // Kept: the guard started again still makes it wait.
+        var restarted = new Throttle(path) { Now = () => now };
+        Assert.Equal(900, restarted.Wait(Kit.Me));
+
+        now = now.AddSeconds(901);
+        Assert.Equal(0, restarted.Wait(Kit.Me));
+        restarted.Tried(Kit.Me, false);
+        Assert.Equal(900, restarted.Wait(Kit.Me)); // still counted: the next wrong one waits as long
+        restarted.Tried(Kit.Me, true);
+        restarted.Tried(Kit.Me, false);
+        Assert.Equal(0, restarted.Wait(Kit.Me)); // the right one starts it again
+
+        for (var i = 0; i < 5; i++) restarted.Tried(other, false);
+        now = now.AddDays(1).AddSeconds(1);
+        restarted.Tried(other, false);
+        Assert.Equal(0, restarted.Wait(other)); // a day without a wrong one: forgotten
     }
 
     [Fact]
@@ -159,13 +187,16 @@ public class ServerTests
     {
         using var kit = new Kit();
         var (server, _) = Make(kit);
-        var wrong = new Script(1, Line(P.Reset, Kit.Pass, "new"));
+        var wrong = new Script(1, Line(P.Reset, Kit.Pass, "new password"));
         server.Handle(wrong);
         Assert.Equal(P.Wrong, wrong.Last);
-        var right = new Script(1, Line(P.Reset, kit.Recovery, "new"));
+        var weak = new Script(1, Line(P.Reset, kit.Recovery, "new"));
+        server.Handle(weak);
+        Assert.Equal(P.No, weak.Last);
+        var right = new Script(1, Line(P.Reset, kit.Recovery, "new password"));
         server.Handle(right);
         Assert.Equal(P.Ok, right.Last);
-        Assert.NotNull(kit.Vault.Open("new", P.Password));
+        Assert.NotNull(kit.Vault.Open("new password", P.Password));
     }
 
     [Fact]
@@ -371,13 +402,13 @@ public class ServerTests
         server.Handle(locking);
         Assert.Equal(P.Ok, locking.Last);
 
-        var notAdmin = new Script(1, Line(P.Reset, signature, "new", P.Hello));
+        var notAdmin = new Script(1, Line(P.Reset, signature, "new password", P.Hello));
         server.Handle(notAdmin);
         Assert.Equal(P.No, notAdmin.Last);
-        var admin = new Script(1, Line(P.Reset, signature, "new", P.Hello)) { IsAdministrator = true };
+        var admin = new Script(1, Line(P.Reset, signature, "new password", P.Hello)) { IsAdministrator = true };
         server.Handle(admin);
         Assert.Equal(P.Ok, admin.Last);
-        Assert.NotNull(kit.Vault.Open("new", P.Password));
+        Assert.NotNull(kit.Vault.Open("new password", P.Password));
 
         var remove = new Script(1, Line(P.HelloRemove));
         server.Handle(remove);

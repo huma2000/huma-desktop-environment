@@ -116,6 +116,13 @@ public sealed class DungeonPrompt : Window
         _said.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>"Wait 45 s before trying again", or "Wait 14 min 20 s…" (a wrong one can make it wait up to a quarter of an hour).</summary>
+    public static string WaitText(int seconds) => string.Format(Loc.Get("DungeonWait"), WaitLength(seconds));
+
+    /// <summary>"45 s", "2 min", "14 min 20 s".</summary>
+    public static string WaitLength(int seconds) =>
+        seconds < 60 ? $"{seconds} s" : seconds % 60 == 0 ? $"{seconds / 60} min" : $"{seconds / 60} min {seconds % 60} s";
+
     /// <summary>Open can't be used for <paramref name="seconds"/>; typing can.</summary>
     private void WaitFor(int seconds)
     {
@@ -131,7 +138,7 @@ public sealed class DungeonPrompt : Window
         if (!first) _wait--;
         if (_wait > 0)
         {
-            Say(Loc.Get("DungeonWrong") + " " + string.Format(Loc.Get("DungeonWait"), _wait));
+            Say(Loc.Get("DungeonWrong") + " " + WaitText(_wait));
             return;
         }
         _countdown.Stop();
@@ -463,7 +470,7 @@ public sealed class DungeonPrompt : Window
                     return;
                 case P.Wrong:
                     prompt._box.Clear();
-                    prompt.Say(Loc.Get("DungeonWrongMaster") + (wait > 0 ? " " + string.Format(Loc.Get("DungeonWait"), wait) : ""));
+                    prompt.Say(Loc.Get("DungeonWrongMaster") + (wait > 0 ? " " + WaitText(wait) : ""));
                     break;
                 case null:
                     prompt.Say(null); // given up at Windows' own question

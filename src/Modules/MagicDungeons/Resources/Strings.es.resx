@@ -21,6 +21,7 @@
   <data name="DungeonsEmpty" xml:space="preserve"><value>Escribe las dos contraseñas, cada una dos veces.</value></data>
   <data name="DungeonsMismatch" xml:space="preserve"><value>Una contraseña y su repetición no coinciden.</value></data>
   <data name="DungeonsSame" xml:space="preserve"><value>La contraseña maestra tiene que ser distinta de la de cada día.</value></data>
+  <data name="DungeonsShort" xml:space="preserve"><value>Cada contraseña necesita al menos {0} caracteres.</value></data>
   <data name="DungeonsRecoveryHeading" xml:space="preserve"><value>El código de recuperación</value></data>
   <data name="DungeonsRecoveryText" xml:space="preserve"><value>Si se olvidan las dos contraseñas, este código cambia la de cada día. Apúntalo o guárdalo en un lugar seguro: solo se muestra ahora.</value></data>
   <data name="DungeonsCopy" xml:space="preserve"><value>Copiar</value></data>

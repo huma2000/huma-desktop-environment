@@ -533,7 +533,7 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="DungeonOpen" xml:space="preserve"><value>Abrir</value></data>
   <data name="DungeonHello" xml:space="preserve"><value>Windows Hello</value></data>
   <data name="DungeonWrong" xml:space="preserve"><value>Esa no es la contraseña.</value></data>
-  <data name="DungeonWait" xml:space="preserve"><value>Espera {0} s antes de volver a intentarlo.</value></data>
+  <data name="DungeonWait" xml:space="preserve"><value>Espera {0} antes de volver a intentarlo.</value></data>
   <data name="DungeonHelloAsking" xml:space="preserve"><value>Esperando a Windows Hello…</value></data>
   <data name="DungeonHelloFailed" xml:space="preserve"><value>Windows Hello no lo abrió: escribe la contraseña.</value></data>
   <data name="DungeonApproveTitle" xml:space="preserve"><value>Windows Hello para los programas bajo llave</value></data>
