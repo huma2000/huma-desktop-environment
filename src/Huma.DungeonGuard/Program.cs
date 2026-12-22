@@ -32,7 +32,8 @@ public static class Program
                 server?.Stop();
                 if (store is not null && Vault.Exists(store)) guard?.Stop();
                 store?.Note("stopped");
-            });
+            },
+            session => guard?.Locked(session));
         return asService ? 0 : Client.Run(args);
     }
 

@@ -21,8 +21,13 @@ public sealed class DungeonPrompt : Window
     private readonly TextBlock _said = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
     private readonly Button _ok = new() { MinWidth = 90, Padding = new Thickness(8, 3, 8, 3), IsDefault = true };
     private readonly Button _hello = new() { Content = Loc.Get("DungeonHello"), MinWidth = 110, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
+    private readonly Button _cancel = new() { Content = Loc.Get("HumaCancel"), MinWidth = 90, Padding = new Thickness(8, 3, 8, 3), IsCancel = true };
     private readonly DispatcherTimer _countdown = new() { Interval = TimeSpan.FromSeconds(1) };
     private int _wait;
+    /// <summary>What a secret line (typed or Hello's) is given to.</summary>
+    private Func<string, Task> _submit = _ => Task.CompletedTask;
+    /// <summary>A hidden program's prompt can only be put away, until it's answered (or no longer needed).</summary>
+    private bool _keep;
 
     /// <summary>What's sent: a secret line (asking), or the master password (approving).</summary>
     public string? Answer { get; private set; }
@@ -74,7 +79,7 @@ public sealed class DungeonPrompt : Window
         _ok.Margin = new Thickness(0, 0, 8, 0);
         buttons.Children.Add(_hello);
         buttons.Children.Add(_ok);
-        buttons.Children.Add(new Button { Content = Loc.Get("HumaCancel"), MinWidth = 90, Padding = new Thickness(8, 3, 8, 3), IsCancel = true });
+        buttons.Children.Add(_cancel);
         panel.Children.Add(buttons);
         Content = panel;
 
@@ -85,6 +90,12 @@ public sealed class DungeonPrompt : Window
             _box.Focus();
         };
         Closed += (_, _) => _countdown.Stop();
+        Closing += (_, e) =>
+        {
+            if (!_keep) return;
+            e.Cancel = true;
+            WindowState = WindowState.Minimized;
+        };
     }
 
     private static async Task SetIconAsync(Image icon, string program)
@@ -143,28 +154,36 @@ public sealed class DungeonPrompt : Window
         var salt = HelloSalt();
 
         var prompt = new DungeonPrompt(string.Format(Loc.Get("DungeonLocked"), Path.GetFileNameWithoutExtension(program)), program, program, Loc.Get("DungeonPassword"));
-        prompt._ok.Content = Loc.Get("DungeonOpen");
-        prompt._ok.Click += (_, _) =>
+        prompt._submit = line =>
         {
-            if (prompt._box.Password.Length == 0) return;
-            prompt.Answer = P.Line(P.Secret, P.Password, prompt._box.Password).TrimEnd('\n');
+            prompt.Answer = line;
             prompt.DialogResult = true;
+            return Task.CompletedTask;
         };
-        if (salt is not null)
-        {
-            prompt._hello.Visibility = Visibility.Visible;
-            prompt._hello.Click += async (_, _) => await prompt.UseHelloAsync(salt);
-        }
+        prompt.ForKey(salt, helloAtOnce: again is null); // not after a wrong try: Hello may be what failed
         if (again is { } wait) prompt.WaitFor(wait);
         if (again is not null && again <= 0) prompt.Say(Loc.Get("DungeonWrong"));
-        // Hello at once, as Windows' own sign-in does; not after a wrong try (it may be what failed).
-        if (salt is not null && again is null) prompt.Loaded += async (_, _) => await prompt.UseHelloAsync(salt);
 
         if (prompt.ShowDialog() != true || prompt.Answer is null) return 1;
         using var output = Console.OpenStandardOutput();
         output.Write(System.Text.Encoding.UTF8.GetBytes(prompt.Answer + "\n"));
         output.Flush();
         return 0;
+    }
+
+    /// <summary>Open (and Windows Hello, where this account has it: at once if <paramref name="helloAtOnce"/>, as Windows' own sign-in does) give their line to <see cref="_submit"/>.</summary>
+    private void ForKey(byte[]? salt, bool helloAtOnce)
+    {
+        _ok.Content = Loc.Get("DungeonOpen");
+        _ok.Click += async (_, _) =>
+        {
+            if (_box.Password.Length == 0) return;
+            await _submit(P.Line(P.Secret, P.Password, _box.Password).TrimEnd('\n'));
+        };
+        if (salt is null) return;
+        _hello.Visibility = Visibility.Visible;
+        _hello.Click += async (_, _) => await UseHelloAsync(salt);
+        if (helloAtOnce) Loaded += async (_, _) => await UseHelloAsync(salt);
     }
 
     private async Task UseHelloAsync(byte[] salt)
@@ -175,8 +194,8 @@ public sealed class DungeonPrompt : Window
         _hello.IsEnabled = true;
         if (outcome == HelloKey.Outcome.Signed && signature is not null)
         {
-            Answer = P.Line(P.Secret, P.Hello, Convert.ToBase64String(signature)).TrimEnd('\n');
-            DialogResult = true;
+            Say(null);
+            await _submit(P.Line(P.Secret, P.Hello, Convert.ToBase64String(signature)).TrimEnd('\n'));
             return;
         }
         Say(outcome == HelloKey.Outcome.Cancelled ? null : Loc.Get("DungeonHelloFailed"));
@@ -196,6 +215,74 @@ public sealed class DungeonPrompt : Window
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or FormatException or System.ComponentModel.Win32Exception)
         {
             return null;
+        }
+    }
+
+    // ------------------------------------------------------------ a program hidden while Windows was locked
+
+    /// <summary>
+    /// A hidden program's prompt, shown now (not as a dialog: there may be several): the guard checks
+    /// what's given, and <paramref name="shown"/> runs once it's right. Later only puts it away.
+    /// </summary>
+    internal static DungeonPrompt ForHidden(string program, Action shown)
+    {
+        var prompt = new DungeonPrompt(string.Format(Loc.Get("DungeonHidden"), Path.GetFileNameWithoutExtension(program)), program, program, Loc.Get("DungeonPassword")) { _keep = true };
+        prompt._cancel.Content = Loc.Get("DungeonLater");
+        prompt._cancel.Click += (_, _) => prompt.WindowState = WindowState.Minimized;
+        prompt._submit = async line =>
+        {
+            prompt._ok.IsEnabled = false;
+            var (answer, wait) = await Task.Run(() => CheckShown(program, line));
+            prompt._ok.IsEnabled = true;
+            switch (answer)
+            {
+                case P.Ok:
+                    prompt.CloseForGood();
+                    shown();
+                    return;
+                case P.Wrong:
+                    prompt._box.Clear();
+                    prompt.Say(Loc.Get("DungeonWrong"));
+                    prompt.WaitFor(wait);
+                    break;
+                default:
+                    prompt.Say(Loc.Get("DungeonNoGuard"));
+                    break;
+            }
+            prompt.Activate();
+            prompt._box.Focus();
+        };
+        prompt.ForKey(HelloSalt(), helloAtOnce: true);
+        prompt.Show();
+        return prompt;
+    }
+
+    /// <summary>Closed: answered, or no longer needed.</summary>
+    internal void CloseForGood()
+    {
+        _keep = false;
+        Close();
+    }
+
+    /// <summary>The guard's word on a secret for a hidden program: ok, or wrong with the wait, or no.</summary>
+    private static (string Answer, int Wait) CheckShown(string program, string line)
+    {
+        try
+        {
+            using var pipe = P.Connect();
+            P.Write(pipe, P.Show, program);
+            if (P.Read(pipe) is not (P.Ask, _) || P.Parse(line) is not var (verb, fields)) return (P.No, 0);
+            P.Write(pipe, verb, fields);
+            return P.Read(pipe) switch
+            {
+                (P.Ok, _) => (P.Ok, 0),
+                (P.Wrong, [var wait]) => (P.Wrong, int.TryParse(wait, out var s) ? s : 0),
+                _ => (P.No, 0),
+            };
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return (P.No, 0);
         }
     }
 

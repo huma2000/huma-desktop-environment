@@ -18,6 +18,7 @@ public class ServerTests
         public string? User { get; init; } = Kit.Me;
         public bool Writable { get; init; } = true;
         public bool IsAdministrator { get; init; }
+        public int Session { get; init; } = Native.SessionOf(Environment.ProcessId);
         public (string Verb, string[] Fields)? Read() => _lines.Count > 0 ? _lines.Dequeue() : Then?.Invoke();
         public void Write(string verb, params string[] fields) => Answers.Add((verb, fields));
         public bool CouldChange(string path) => Writable;
@@ -266,6 +267,62 @@ public class ServerTests
             guard.Stop();
         }
         Assert.Equal(CellState.Locked, cell.State());
+    }
+
+    [Fact]
+    public void When_Windows_locks_the_hider_is_started_once_and_told_what_is_open_and_what_may_be_shown()
+    {
+        using var kit = new Kit();
+        var (server, guard) = Make(kit);
+        var app = kit.Program();
+        var cell = new Cell(kit.Store, app);
+        cell.Lock(kit.Vault);
+        var here = Native.SessionOf(Environment.ProcessId);
+        var (oldPrompter, oldHider) = (Guard.Prompter, Guard.Hider);
+        var hidersStarted = new List<int>();
+        Guard.Prompter = (_, _, _) => P.Line(P.Secret, P.Password, Kit.Pass).TrimEnd('\n');
+        Guard.Hider = session =>
+        {
+            lock (hidersStarted) hidersStarted.Add(session);
+            return Native.OpenProcess(Native.Synchronize, false, Environment.ProcessId); // a hider that's still running
+        };
+        try
+        {
+            guard.Locked(here);
+            Assert.Empty(hidersStarted); // nothing open: nothing to hide
+
+            using (var key = kit.Key) guard.Open(cell, key, Kit.Me, 4);
+            using var running = Kit.Begin(app, "wait 8000"); // held, asked, let in: its own session
+            var deadline = Stopwatch.StartNew();
+            while (guard.OpenIn(here).Count == 0 && deadline.ElapsedMilliseconds < 5000) Thread.Sleep(20);
+            Assert.Contains(running.Id, guard.OpenIn(here)[app]); // with its console's host, which Windows starts in its job
+            Assert.Empty(guard.OpenIn(here + 1000)); // not in another Windows session
+
+            guard.Locked(here);
+            guard.Locked(here); // the hider is still running: not started again
+            Assert.Equal([here], hidersStarted);
+
+            var asked = new Script(1, Line(P.Hidden));
+            server.Handle(asked);
+            Assert.Equal(P.Ok, asked.Answers[0].Verb);
+            Assert.Equal(app, asked.Answers[0].Fields[0]);
+            Assert.Contains(running.Id.ToString(), asked.Answers[0].Fields[1].Split(','));
+
+            var show = new Script(1, Line(P.Show, app), Secret("wrong"), Secret(Kit.Pass));
+            server.Handle(show);
+            Assert.Equal([P.Ask, P.Wrong, P.Ok], show.Answers.Select(a => a.Verb));
+
+            var elsewhere = new Script(1, Line(P.Show, app), Secret(Kit.Pass)) { Session = here + 1000 };
+            server.Handle(elsewhere);
+            Assert.Equal(P.No, elsewhere.Last);
+
+            running.Kill();
+        }
+        finally
+        {
+            (Guard.Prompter, Guard.Hider) = (oldPrompter, oldHider);
+            guard.Stop();
+        }
     }
 
     [Fact]

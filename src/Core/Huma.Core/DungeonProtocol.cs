@@ -59,6 +59,15 @@ public static class DungeonProtocol
     public const string HelloSalt = "hello-salt";
     /// <summary><c>hello-add &lt;master&gt; &lt;salt&gt; &lt;signature&gt;</c> (Base64 both): this account's Hello allowed. <c>hello-remove</c>: no longer.</summary>
     public const string HelloAdd = "hello-add", HelloRemove = "hello-remove";
+    /// <summary>
+    /// <c>Huma.exe --dungeon-hide</c>: started by the guard, as the user, when Windows locks a session
+    /// with a locked program open in it; hides their windows until their prompt.
+    /// </summary>
+    public const string HideOption = "--dungeon-hide";
+    /// <summary><c>hidden</c>: the open locked programs with processes in the asker's Windows session, each <c>&lt;path&gt; &lt;pid,pid…&gt;</c>.</summary>
+    public const string Hidden = "hidden";
+    /// <summary><c>show &lt;program&gt;</c>, answered <see cref="Ask"/>, then <see cref="Secret"/>: whether a hidden program may be shown again.</summary>
+    public const string Show = "show";
     /// <summary><c>state &lt;program&gt;</c>, or <c>list</c>: what's locked, each <c>&lt;path&gt; &lt;state&gt;</c>.</summary>
     public const string State = "state", List = "list";
 

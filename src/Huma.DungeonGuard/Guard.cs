@@ -11,6 +11,7 @@ namespace Huma.DungeonGuard;
 /// start of an open program from outside its sessions is held, suspended in a job of its own, while
 /// whoever started it is asked for the password (as a launcher would have asked): given, it goes on;
 /// if not, it's ended. When a program's last session ends, it's closed: the launcher is put back.
+/// When Windows locks, the open programs' windows in that session are hidden until their prompt.
 /// </summary>
 /// <remarks>
 /// Windows can tell a service about new processes (ETW), but in batches, a second or more late, and a
@@ -194,9 +195,59 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
         finally { Native.CloseHandle(process); }
     }
 
+    // ------------------------------------------------------------ hidden while Windows is locked
+
+    /// <summary>Starts HDE's hider in a Windows session, as its user: its process handle, or 0. Replaced in tests.</summary>
+    public static Func<int, nint> Hider = UserPrompt.Hide;
+
+    private readonly Dictionary<int, nint> _hiders = [];
+
+    /// <summary>The open programs (let in, not still asked for) with processes in a Windows session: each one's process numbers there.</summary>
+    public Dictionary<string, List<int>> OpenIn(int windowsSession)
+    {
+        lock (Gate)
+        {
+            var open = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var session in _sessions.Where(s => !s.Pending && !s.Asking))
+            {
+                var there = Native.ProcessesOf(session.Job).Where(id => Native.SessionOf(id) == windowsSession).ToList();
+                if (there.Count == 0) continue;
+                if (open.TryGetValue(session.Cell.Program, out var known)) known.AddRange(there);
+                else open[session.Cell.Program] = there;
+            }
+            return open;
+        }
+    }
+
+    /// <summary>
+    /// Windows locked a session: if a locked program is open in it, HDE's hider is started there (once:
+    /// one still running hides them again itself), which hides their windows until their prompt.
+    /// </summary>
+    public void Locked(int windowsSession)
+    {
+        if (_stopping || OpenIn(windowsSession).Count == 0) return;
+        lock (Gate)
+        {
+            if (_hiders.TryGetValue(windowsSession, out var running))
+            {
+                if (Native.WaitForSingleObject(running, 0) != 0) return; // still there
+                Native.CloseHandle(running);
+                _hiders.Remove(windowsSession);
+            }
+            var hider = Hider(windowsSession);
+            if (hider != 0) _hiders[windowsSession] = hider;
+            store.Note(hider != 0 ? $"session {windowsSession} locked: hiding its locked programs" : $"session {windowsSession} locked, and its locked programs couldn't be hidden");
+        }
+    }
+
     public void Stop()
     {
         _stopping = true;
+        lock (Gate)
+        {
+            foreach (var hider in _hiders.Values) Native.CloseHandle(hider);
+            _hiders.Clear();
+        }
         _checker?.Dispose();
         lock (Gate) foreach (var watcher in _folders.Values) watcher.Dispose();
         _watcher?.Join(5000);

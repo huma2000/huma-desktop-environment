@@ -105,11 +105,14 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
         bool CouldChange(string path);
         /// <summary>Whether this user is one of the PC's administrators (elevated now or not).</summary>
         bool IsAdministrator { get; }
+        /// <summary>The Windows session the asking process runs in.</summary>
+        int Session { get; }
     }
 
     private sealed class PipeClient(NamedPipeServerStream pipe, int pid) : IClient
     {
         public int Pid => pid;
+        public int Session => Native.SessionOf(pid);
 
         public string? User
         {
@@ -202,6 +205,17 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                 return;
             case (P.List, 0):
                 client.Write(P.Ok, [.. store.Programs().SelectMany(p => new[] { p, new Cell(store, p).State().ToString() })]);
+                return;
+            case (P.Hidden, 0):
+                client.Write(P.Ok, [.. guard.OpenIn(client.Session).SelectMany(p => new[] { p.Key, string.Join(",", p.Value) })]);
+                return;
+            case (P.Show, 1):
+                if (Normal(fields[0]) is not { } shown || !guard.OpenIn(client.Session).ContainsKey(shown))
+                {
+                    client.Write(P.No, "Not open here");
+                    return;
+                }
+                using (var key = AskKey(client, user)) if (key is not null) client.Write(P.Ok);
                 return;
             case (P.Run, 1):
                 RunProgram(client, user, fields[0]);

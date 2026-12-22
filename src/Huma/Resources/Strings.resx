@@ -544,4 +544,6 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="DungeonApproved" xml:space="preserve"><value>Windows Hello opens locked programs on this account now.</value></data>
   <data name="DungeonNoHello" xml:space="preserve"><value>Windows Hello isn't set up on this account.</value></data>
   <data name="DungeonNoGuard" xml:space="preserve"><value>Magic dungeons isn't answering.</value></data>
+  <data name="DungeonHidden" xml:space="preserve"><value>{0} was hidden when Windows locked</value></data>
+  <data name="DungeonLater" xml:space="preserve"><value>Later</value></data>
 </root>

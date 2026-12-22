@@ -544,4 +544,6 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="DungeonApproved" xml:space="preserve"><value>Ahora Windows Hello abre los programas bajo llave en esta cuenta.</value></data>
   <data name="DungeonNoHello" xml:space="preserve"><value>Windows Hello no está configurado en esta cuenta.</value></data>
   <data name="DungeonNoGuard" xml:space="preserve"><value>Mazmorras mágicas no responde.</value></data>
+  <data name="DungeonHidden" xml:space="preserve"><value>{0} se ocultó al bloquearse Windows</value></data>
+  <data name="DungeonLater" xml:space="preserve"><value>Más tarde</value></data>
 </root>

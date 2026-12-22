@@ -1432,7 +1432,23 @@ approved); when Windows locks, locked programs are hidden until their prompt.
     Windows Sandbox, 46 checks: ana, bea and the elevated account are asked while it's open, and go
     on with the password or are ended without it; cai refused. Not tried: Hello signing with a
     person at the PC (the Sandbox has no Hello)
-- [ ] **3. Hiding** locked programs' windows when Windows locks, until their prompt
+- [x] **3. Hiding** locked programs' windows when Windows locks, until their prompt
+  (`Huma.Core/DungeonHider.cs`)
+  - the guard is told by Windows when a session locks (the service accepts session changes) and, if
+    a locked program is open there, starts `Huma.exe --dungeon-hide` as that session's user (once:
+    one still running hides everything again itself when Windows locks again)
+  - the hider asks the guard what's open in its session (`hidden`: each program and its job's
+    processes there) and hides their windows at once, behind the lock screen, new ones too; HDE's
+    theme is loaded only after that
+  - once Windows is unlocked (its own session state: a UAC prompt isn't a lock), each hidden program
+    has its prompt, which stands in for it in the taskbar: Windows Hello at once where allowed, the
+    password checked by the guard (`show`, throttled as everything else); Later only puts it away.
+    Right, its windows come back in the order they were hidden. A program closed meanwhile is let go
+  - only what it is: a program that shows its own windows again, or a tool that shows any window,
+    gets past it; windows of programs run as administrator can't be hidden by the user's hider
+  - checked: unit tests (started once, what's open told per Windows session, shown only with the
+    password and only in its own session; the session's lock state read right). By hand: Windows
+    locked with a locked program open
 - [ ] **4. The settings and the welcome**: turning it on (making the service, through the
   administrator helper) and off, setup and the recovery code, what's locked, resetting the password
 - Still to settle: uninstalling HDE leaves locked programs locked (the encrypted copies stay; the

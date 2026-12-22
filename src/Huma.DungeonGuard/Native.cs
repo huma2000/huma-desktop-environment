@@ -58,6 +58,20 @@ internal static class Native
         return QueryInformationJobObject(job, 1, info, info.Length * 8, out _) ? (int)(info[5] & 0xFFFFFFFF) : 0;
     }
 
+    /// <summary>The numbers of a job's processes (the first 1024).</summary>
+    public static List<int> ProcessesOf(nint job)
+    {
+        var info = new long[1025]; // JOBOBJECT_BASIC_PROCESS_ID_LIST: two ints, then one process number a pointer
+        if (!QueryInformationJobObject(job, 3, info, info.Length * 8, out _)) return [];
+        var count = (int)Math.Min(info[0] >> 32, info.Length - 1);
+        return [.. info.Skip(1).Take(count).Select(id => (int)id)];
+    }
+
+    /// <summary>The Windows session a process runs in; -1 if it can't be told.</summary>
+    public static int SessionOf(int pid) => ProcessIdToSessionId(pid, out var session) ? session : -1;
+
+    [DllImport("kernel32.dll")] private static extern bool ProcessIdToSessionId(int pid, out int session);
+
     /// <summary>
     /// Whether whoever this thread is (the client, while impersonating) is in the Administrators group,
     /// counting it also where it's only for denying (an administrator not elevated now).

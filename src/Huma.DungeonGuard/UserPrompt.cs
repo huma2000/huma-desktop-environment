@@ -9,6 +9,7 @@ namespace Huma.DungeonGuard;
 /// HDE's prompt, started by the guard for a start it's holding (the program was already open): as the
 /// user who started it, in their session and on their desktop, with their environment. Its answer is
 /// one line on its output. Nothing is asked of a start with no desktop to ask on (a service's).
+/// Also HDE's hider, when Windows locks a session with a locked program open in it.
 /// </summary>
 internal static class UserPrompt
 {
@@ -63,6 +64,35 @@ internal static class UserPrompt
             Marshal.FreeHGlobal(desktop);
         }
     }
+
+    /// <summary>
+    /// HDE's hider (<c>Huma.exe --dungeon-hide</c>) in a Windows session, as the user signed in there:
+    /// its process handle, or 0 (no one signed in, or no HDE).
+    /// </summary>
+    public static nint Hide(int windowsSession)
+    {
+        if (!File.Exists(Hde) || windowsSession == 0) return 0;
+        if (!WTSQueryUserToken(windowsSession, out var token)) return 0;
+        nint environment = 0, desktop = Marshal.StringToHGlobalUni(@"winsta0\default");
+        try
+        {
+            if (!CreateEnvironmentBlock(out environment, token, false)) environment = 0;
+            var startup = new Startup { Size = Marshal.SizeOf<Startup>(), Desktop = desktop };
+            var line = $"\"{Hde}\" {P.HideOption}\0".ToCharArray();
+            if (!CreateProcessAsUserW(token, Hde, line, 0, 0, false, 0x400 /* CREATE_UNICODE_ENVIRONMENT */, environment, Path.GetDirectoryName(Hde), ref startup, out var made))
+                return 0;
+            CloseHandle(made.Thread);
+            return made.Process;
+        }
+        finally
+        {
+            CloseHandle(token);
+            if (environment != 0) DestroyEnvironmentBlock(environment);
+            Marshal.FreeHGlobal(desktop);
+        }
+    }
+
+    [DllImport("wtsapi32.dll")] private static extern bool WTSQueryUserToken(int session, out nint token);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SecurityAttributes
