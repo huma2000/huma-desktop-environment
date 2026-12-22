@@ -193,6 +193,34 @@ public class SecurityTests
         Assert.Contains("**/Huma.AdminHelper.exe", Source(".signpath", "artifact-configuration.xml"));
     }
 
+    /// <summary>
+    /// Every program and library HDE builds is signed (SignPath fails a release whose files don't match), but
+    /// Magic dungeons' launcher: only a pattern, every copy of it changed, which would break a signature.
+    /// </summary>
+    [Fact]
+    public void SignPath_signs_every_program_and_library_of_HDEs_own()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root!.FullName, "Huma.sln"))) root = root.Parent;
+        var signed = System.Text.RegularExpressions.Regex.Matches(Source(".signpath", "artifact-configuration.xml"), @"<include path=""\*\*/([^""]+)""")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+
+        var built = new List<string>();
+        foreach (var project in Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.csproj", SearchOption.AllDirectories))
+        {
+            var xml = System.Xml.Linq.XDocument.Load(project);
+            string? Property(string name) => xml.Descendants(name).FirstOrDefault()?.Value;
+            var name = Property("AssemblyName") ?? Path.GetFileNameWithoutExtension(project);
+            if (name == "Launcher") continue;
+            var library = Property("OutputType") is null or "Library";
+            if (!library) built.Add(name + ".exe"); // the helpers are each one file
+            if (library || name == "Huma") built.AddRange([name + ".dll", name + ".resources.dll"]);
+        }
+        Assert.Empty(built.Except(signed));
+        Assert.DoesNotContain(signed, file => !built.Contains(file) && !file.EndsWith(".resources.dll")); // nothing named that isn't built
+        Assert.DoesNotContain("Launcher.exe", signed);
+    }
+
     [Theory]
     [InlineData(1, true, "Run")] // UAC off: no ordinary rights to go back to
     [InlineData(3, false, "Run")]

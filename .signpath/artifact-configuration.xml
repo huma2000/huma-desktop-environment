@@ -3,7 +3,11 @@
      Paste it into the SignPath project's artifact configuration. The GitHub artifact is a zip
      holding HUMA-<version>-x64.msi: HDE's own programs, libraries and their translations inside
      the MSI are signed first, then the MSI itself. The .NET runtime and other libraries that come
-     with it are someone else's (already signed by Microsoft) and are left as they are. -->
+     with it are someone else's (already signed by Microsoft) and are left as they are.
+     Magic dungeons' Launcher.exe is left unsigned on purpose: it never runs itself, it's only the
+     pattern each locked program's launcher is copied from, and every copy is changed (the locked
+     program's icon and version texts, a mark at its end), which would break a signature: "not
+     valid" is worse than none. Kept in step by tests/Huma.Tests/SecurityTests.cs. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
     <msi-file path="HUMA-*-x64.msi">
@@ -12,32 +16,35 @@
         <include path="**/Huma.CommandPalette.exe"/>
         <include path="**/Huma.PaletteBridge.exe"/>
         <include path="**/Huma.AdminHelper.exe"/>
+        <include path="**/Huma.DungeonGuard.exe"/>
         <include path="**/Huma.dll"/>
         <include path="**/Huma.Core.dll"/>
-        <include path="**/MagicDesktops.dll"/>
-        <include path="**/MagicSets.dll"/>
-        <include path="**/Docks.dll"/>
-        <include path="**/Spells.dll"/>
-        <include path="**/MagicTabs.dll"/>
         <include path="**/Gardens.dll"/>
+        <include path="**/MagicDesktops.dll"/>
+        <include path="**/MagicDocks.dll"/>
+        <include path="**/MagicDungeons.dll"/>
+        <include path="**/MagicSets.dll"/>
         <include path="**/MagicSnap.dll"/>
-        <include path="**/QuickSettings.dll"/>
+        <include path="**/MagicStart.dll"/>
+        <include path="**/MagicTabs.dll"/>
         <include path="**/MagicWheel.dll"/>
+        <include path="**/QuickSettings.dll"/>
         <include path="**/Shell.dll"/>
-        <include path="**/Start.dll"/>
+        <include path="**/Spells.dll"/>
         <include path="**/Huma.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Huma.Core.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/MagicDesktops.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/MagicSets.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Docks.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Spells.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/MagicTabs.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Gardens.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicDesktops.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicDocks.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicDungeons.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicSets.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/MagicSnap.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/QuickSettings.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicStart.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/MagicTabs.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/MagicWheel.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/QuickSettings.resources.dll" min-matches="0" max-matches="unbounded"/>
         <include path="**/Shell.resources.dll" min-matches="0" max-matches="unbounded"/>
-        <include path="**/Start.resources.dll" min-matches="0" max-matches="unbounded"/>
+        <include path="**/Spells.resources.dll" min-matches="0" max-matches="unbounded"/>
         <for-each>
           <authenticode-sign/>
         </for-each>

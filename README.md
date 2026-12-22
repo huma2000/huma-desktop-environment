@@ -386,8 +386,9 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 Only HDE's own programs and libraries, built from this repository by the
 [release workflow](.github/workflows/release.yml) on GitHub's own machines, are signed
 ([what is signed](.signpath/artifact-configuration.xml)); the .NET runtime that comes in the
-installer is Microsoft's, signed by Microsoft. Every release is approved by hand before it's
-signed.
+installer is Microsoft's, signed by Microsoft. One of HDE's own is left unsigned on purpose: the
+pattern Magic dungeons copies for each locked program, since every copy is changed, which would
+break a signature. Every release is approved by hand before it's signed.
 
 ### Privacy policy
 
