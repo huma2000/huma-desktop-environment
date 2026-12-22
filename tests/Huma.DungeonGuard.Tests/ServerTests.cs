@@ -68,7 +68,7 @@ public class ServerTests
     }
 
     [Fact]
-    public void Locking_needs_the_password_and_a_program_the_asker_could_change()
+    public void Locking_needs_the_password_and_a_program_the_asker_could_change_or_an_administrators_account()
     {
         using var kit = new Kit();
         var (server, _) = Make(kit);
@@ -78,6 +78,17 @@ public class ServerTests
         server.Handle(cannot);
         Assert.Equal(P.No, cannot.Last);
         Assert.False(Launchers.IsOne(app));
+
+        // Program Files: an administrator's account, not elevated, can't write there, and may lock it all the same.
+        var other = kit.Program("other.exe");
+        var admin = new Script(1, Line(P.Lock, other), Secret(Kit.Pass)) { Writable = false, IsAdministrator = true };
+        server.Handle(admin);
+        Assert.Equal(P.Ok, admin.Last);
+        Assert.True(Launchers.IsOne(other));
+        var freed = new Script(1, Line(P.Free, other), Secret(Kit.Pass)) { Writable = false, IsAdministrator = true };
+        server.Handle(freed);
+        Assert.Equal(P.Ok, freed.Last);
+        Assert.True(Kit.Same(other, Kit.Ping));
 
         var wrong = new Script(1, Line(P.Lock, app), Secret("nope"));
         server.Handle(wrong);
@@ -387,6 +398,42 @@ public class ServerTests
         Assert.Equal(P.No, free.Last);
         guard.Stop();
         Assert.Equal(CellState.Locked, cell.State());
+    }
+
+    [Fact]
+    public void For_the_uninstall_everything_is_set_free_once_nothing_is_open_and_only_by_the_master_password_the_code_or_Hello()
+    {
+        using var kit = new Kit();
+        var (server, guard) = Make(kit);
+        var none = new Script(1, Line(P.FreeAll));
+        server.Handle(none);
+        Assert.Equal([P.Ok], none.Answers.Select(a => a.Verb)); // nothing locked: nothing asked
+
+        var app = kit.Program();
+        var other = kit.Program("other.exe");
+        var gone = kit.Program("gone.exe");
+        foreach (var program in new[] { app, other, gone }) new Cell(kit.Store, program).Lock(kit.Vault);
+        File.Delete(gone); // its launcher deleted: still set free, from its encrypted original
+
+        var cell = new Cell(kit.Store, app);
+        using (var key = kit.Key) guard.Open(cell, key, Kit.Me, Environment.ProcessId);
+        var busy = new Script(1, Line(P.FreeAll), Secret(Kit.MasterPass));
+        server.Handle(busy);
+        Assert.Equal(P.Busy, busy.Answers[0].Verb); // named, and nothing asked
+        Assert.Equal([app], busy.Answers[0].Fields);
+        guard.Stop();
+
+        var everyday = new Script(1, Line(P.FreeAll), Secret(Kit.Pass)); // the everyday password isn't enough
+        server.Handle(everyday);
+        Assert.Equal([P.Ask, P.Wrong], everyday.Answers.Select(a => a.Verb));
+        Assert.Equal(3, kit.Store.Programs().Count);
+
+        var code = new Script(1, Line(P.FreeAll), Secret(kit.Recovery.ToLowerInvariant().Replace("-", " "))) { Writable = false };
+        server.Handle(code);
+        Assert.Equal([P.Ask, P.Ok], code.Answers.Select(a => a.Verb));
+        Assert.Empty(kit.Store.Programs());
+        foreach (var program in new[] { app, other, gone }) Assert.True(Kit.Same(program, Kit.Ping), program);
+        Assert.Empty(Directory.GetFiles(kit.In("store\\cells")));
     }
 
     [Fact]

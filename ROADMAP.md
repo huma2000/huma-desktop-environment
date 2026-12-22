@@ -1393,8 +1393,9 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   - one pipe for launchers, HDE and its command line; owned by SYSTEM, which is how clients tell it's
     the guard (users can't ask which program a SYSTEM process runs; where they can, that's checked
     too). Who asks is what Windows says: a launcher must be running from the locked program's place;
-    locking or setting free needs the password and a program the asker could change themselves (so
-    Program Files needs an administrator, Windows' own programs never)
+    locking or setting free needs the password and, from a standard account, a program it could
+    change itself; an administrator's account may lock any, elevated or not, so Program Files works
+    from HDE's page (Windows' own programs never)
   - wrong passwords make everyone wait: none for three, then 1, 2, 4… up to 30 seconds
   - opening: decrypted by the guard, readable only by those who gave the password (others can't copy
     it, link to it or even start it); the launcher starts it suspended and the guard takes it into a
@@ -1471,11 +1472,30 @@ approved); when Windows locks, locked programs are hidden until their prompt.
     for; the helper's guard path and its jobs taking nothing more); Windows Sandbox, 54 checks: the
     helper makes the service (its permissions, on demand, again changes nothing), off refused while
     something is locked, and the service gone once nothing is
-- Still to settle: uninstalling HDE leaves locked programs locked (the encrypted copies stay; the
-  launchers can't start a guard that isn't there): the page says to set them free first, the
-  installer doesn't stop it yet; locking a program in Program Files needs the guard's command line
-  as administrator (the page says so); Windows Sandbox again with UAC on; the module's own steps
-  by hand in HDE (only drawn in tests so far)
+- [x] **5. Uninstalling sets them free** (the guard's `free-all`, `Huma.exe --dungeon-free-all`)
+  - first of all in the uninstall (an installer step that's checked): if anything is locked, HDE's
+    prompt names it and asks for the master password, the recovery code or Windows Hello (the
+    everyday password isn't enough to undo every lock), and the guard sets each one free as it was
+    (a deleted or updated launcher set right first). Open ones are named until they're closed.
+    Giving up stops the uninstall before anything is removed: without the guard nothing locked
+    could be opened again. If the guard can't be reached, the user may uninstall anyway. Never
+    turned on: nothing is asked
+  - then, as SYSTEM, the guard's folder in SYSTEM's profile (the vault, its log) is deleted, only
+    once nothing is locked. Found from Windows' profile list, not the known folder: as SYSTEM inside
+    Windows Installer, that's the installing user's (the Sandbox showed it); the guard finds it the
+    same way
+  - if they stay locked, Windows Installer says so in its own message (its text for a checked step
+    that failed: this is the only one), and HDE stays installed
+  - checked: unit tests (nothing asked when nothing is locked; open ones named first; the everyday
+    password refused; the recovery code frees all, a deleted launcher too; the vault kept while
+    anything is locked; the guard's folder whoever asks); Windows Sandbox with the real installer
+    (`tools/DungeonsSandbox/uninstall.sh`, 19 checks, the prompt answered through UI Automation):
+    giving up stops the uninstall (1603, HDE still there, both programs locked), the everyday
+    password refused, the master password frees both (one in Program Files) byte for byte and the
+    uninstall goes on, then no service, no HDE, no vault. The guard's own Sandbox again: 54 checks
+- Still to settle: Windows Sandbox again with UAC on; the module's own steps by hand in HDE (only
+  drawn in tests so far); a silent uninstall still shows the prompt (nobody there to answer it
+  waits)
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

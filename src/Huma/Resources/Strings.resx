@@ -546,5 +546,14 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="DungeonNoGuard" xml:space="preserve"><value>Magic dungeons isn't answering.</value></data>
   <data name="DungeonHidden" xml:space="preserve"><value>{0} was hidden when Windows locked</value></data>
   <data name="DungeonLater" xml:space="preserve"><value>Later</value></data>
+  <data name="DungeonFreeAllTitle" xml:space="preserve"><value>Uninstalling HDE sets the locked programs free</value></data>
+  <data name="DungeonFreeAllText" xml:space="preserve"><value>Without HDE's guard they couldn't be opened again: {0}. Type the master password or the recovery code, or use Windows Hello.</value></data>
+  <data name="DungeonMasterOrCode" xml:space="preserve"><value>Master password or recovery code</value></data>
+  <data name="DungeonWrongMasterOrCode" xml:space="preserve"><value>That isn't the master password or the recovery code.</value></data>
+  <data name="DungeonFreeAllAct" xml:space="preserve"><value>Set free</value></data>
+  <data name="DungeonFreeAllBusy" xml:space="preserve"><value>Close these first, then try again: {0}.</value></data>
+  <data name="DungeonTryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="DungeonFreeAllNoGuard" xml:space="preserve"><value>Magic dungeons' guard isn't answering, so the locked programs can't be set free. Uninstalled anyway, they couldn't be opened again.</value></data>
+  <data name="DungeonUninstallAnyway" xml:space="preserve"><value>Uninstall anyway</value></data>
   <data name="HumaModuleMagicDungeons" xml:space="preserve"><value>Magic dungeons: programs locked behind a password or Windows Hello, for everyone on this PC</value></data>
 </root>

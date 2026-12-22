@@ -39,6 +39,13 @@ public static class DungeonProtocol
     /// <summary><c>Huma.exe --dungeon-hello</c>: lets this account's Windows Hello open locked programs, with the master password.</summary>
     public const string HelloOption = "--dungeon-hello";
 
+    /// <summary>
+    /// <c>Huma.exe --dungeon-free-all</c>: run by the installer before HDE is uninstalled. Every locked
+    /// program set free (with the master password, the recovery code or Windows Hello), or exit 1 and
+    /// the uninstall stops: without the guard nothing locked could be opened again.
+    /// </summary>
+    public const string FreeAllOption = "--dungeon-free-all";
+
     // Requests.
     /// <summary>From a launcher: <c>run &lt;its own path&gt;</c>, answered <see cref="Ask"/>; then <see cref="Secret"/>.</summary>
     public const string Run = "run";
@@ -70,6 +77,12 @@ public static class DungeonProtocol
     public const string Show = "show";
     /// <summary><c>state &lt;program&gt;</c>, or <c>list</c>: what's locked, each <c>&lt;path&gt; &lt;state&gt;</c>.</summary>
     public const string State = "state", List = "list";
+    /// <summary>
+    /// <c>free-all</c>: every locked program set free, for HDE's uninstall. <see cref="Ok"/> at once if
+    /// nothing is locked; <see cref="Busy"/> with the open ones' paths (closed first, then asked again);
+    /// else <see cref="Ask"/>, then <see cref="Secret"/>: the master password, the recovery code or Windows Hello.
+    /// </summary>
+    public const string FreeAll = "free-all";
     /// <summary><c>status</c>: whether there's a vault, and whether the asker's Windows Hello opens it (each <c>yes</c> or <c>no</c>).</summary>
     public const string Status = "status";
     public const string Yes = "yes", Not = "no";
@@ -83,6 +96,8 @@ public static class DungeonProtocol
 
     // Answers.
     public const string Ok = "ok", Ask = "ask", Wrong = "wrong", No = "no";
+    /// <summary>To <see cref="FreeAll"/>: some are open, each path a field.</summary>
+    public const string Busy = "busy";
 
     /// <summary>The longest line either end reads.</summary>
     public const int LongestLine = 65536;
@@ -127,6 +142,18 @@ public static class DungeonProtocol
             line.Add((byte)next);
         }
         return null;
+    }
+
+    /// <summary>
+    /// The guard's own folder: in SYSTEM's profile, as Windows lists it (HKLM). Not the known folder of
+    /// whoever runs: as SYSTEM inside Windows Installer, that's the installing user's.
+    /// </summary>
+    public static string StoreFolder()
+    {
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-18");
+        var profile = key?.GetValue("ProfileImagePath") is string path ? Environment.ExpandEnvironmentVariables(path)
+            : Path.Combine(Environment.SystemDirectory, "config", "systemprofile");
+        return Path.Combine(profile, "AppData", "Local", "HUMA", Folder);
     }
 
     /// <summary>

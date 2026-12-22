@@ -13,7 +13,8 @@ namespace Huma.Core;
 /// Magic dungeons' prompt, in HDE's theme. <see cref="Ask"/>: a locked program's key, typed or by
 /// Windows Hello (started at once where this account has it), for its launcher or the guard, as one
 /// line on the output. <see cref="Approve"/>: this account's Windows Hello allowed, by the master
-/// password. The password itself is checked by the guard, never here.
+/// password. <see cref="FreeAll"/>: every locked program set free before HDE is uninstalled. The
+/// password itself is checked by the guard, never here.
 /// </summary>
 public sealed class DungeonPrompt : Window
 {
@@ -225,9 +226,12 @@ public sealed class DungeonPrompt : Window
     /// (locking a program, setting it free): asked until it's right (Done), the user gives up (neither),
     /// or the guard says why not (Why). <paramref name="owner"/>: the window it belongs to.
     /// </summary>
-    public static (bool Done, string? Why) Converse(Stream pipe, string heading, string? program, Window? owner)
+    /// <remarks>Uninstalling (<see cref="FreeAll"/>) asks with its own <paramref name="detail"/>, field <paramref name="label"/>,
+    /// <paramref name="wrong"/> text and <paramref name="act"/> button.</remarks>
+    public static (bool Done, string? Why) Converse(Stream pipe, string heading, string? program, Window? owner,
+        string? detail = null, string? label = null, string? wrong = null, string? act = null)
     {
-        var prompt = new DungeonPrompt(heading, program, program, Loc.Get("DungeonPassword"));
+        var prompt = new DungeonPrompt(heading, detail ?? program, program, label ?? Loc.Get("DungeonPassword"));
         if (owner is not null)
         {
             prompt.Owner = owner;
@@ -257,12 +261,15 @@ public sealed class DungeonPrompt : Window
                     return;
                 case (P.Wrong, var wait):
                     prompt._box.Clear();
-                    prompt.Say(Loc.Get("DungeonWrong"));
                     prompt.WaitFor(wait is [var s] && int.TryParse(s, out var seconds) ? seconds : 0);
+                    if (prompt._wait <= 0) prompt.Say(wrong ?? Loc.Get("DungeonWrong"));
                     prompt._box.Focus();
                     return;
                 case (P.No, [var reason]):
                     why = reason;
+                    break;
+                case (P.Busy, var open):
+                    why = string.Format(Loc.Get("DungeonFreeAllBusy"), Names(open));
                     break;
                 default:
                     why = Loc.Get("DungeonNoGuard");
@@ -271,8 +278,89 @@ public sealed class DungeonPrompt : Window
             prompt.DialogResult = false;
         };
         prompt.ForKey(HelloSalt(), helloAtOnce: false);
+        if (act is not null) prompt._ok.Content = act;
         var done = prompt.ShowDialog() == true;
         return (done, why);
+    }
+
+    // ------------------------------------------------------------ uninstalling HDE
+
+    /// <summary>
+    /// <c>--dungeon-free-all</c>, from the installer before HDE is uninstalled: every locked program set
+    /// free (0), or 1 and the uninstall stops, as without the guard nothing locked could be opened
+    /// again. Open ones are named until they're closed; if the guard can't be reached, the user may
+    /// uninstall anyway.
+    /// </summary>
+    public static int FreeAll()
+    {
+        while (true)
+        {
+            System.IO.Pipes.NamedPipeClientStream pipe;
+            try { pipe = P.Connect(); }
+            catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                Log.Error("Magic dungeons' guard, at uninstall", ex);
+                return Confirm(Loc.Get("DungeonFreeAllNoGuard"), Loc.Get("DungeonUninstallAnyway")) ? 0 : 1;
+            }
+            string? why;
+            using (pipe)
+            {
+                var locked = Locked();
+                P.Write(pipe, P.FreeAll);
+                switch (P.Read(pipe))
+                {
+                    case (P.Ok, _):
+                        return 0;
+                    case (P.Busy, var open):
+                        why = string.Format(Loc.Get("DungeonFreeAllBusy"), Names(open));
+                        break;
+                    case (P.Ask, _):
+                        (var done, why) = Converse(pipe, Loc.Get("DungeonFreeAllTitle"), null, null,
+                            detail: string.Format(Loc.Get("DungeonFreeAllText"), Names(locked)),
+                            label: Loc.Get("DungeonMasterOrCode"), wrong: Loc.Get("DungeonWrongMasterOrCode"), act: Loc.Get("DungeonFreeAllAct"));
+                        if (done) return 0;
+                        if (why is null) return Kept(); // given up
+                        break;
+                    case (P.No, [var reason]):
+                        why = reason;
+                        break;
+                    default:
+                        why = Loc.Get("DungeonNoGuard");
+                        break;
+                }
+            }
+            if (!Confirm(why, Loc.Get("DungeonTryAgain"))) return Kept();
+        }
+    }
+
+    /// <summary>What's locked now, by its paths (asked apart, as the request that sets them free doesn't say).</summary>
+    private static string[] Locked()
+    {
+        try
+        {
+            using var pipe = P.Connect();
+            P.Write(pipe, P.List);
+            return P.Read(pipe) is (P.Ok, var fields) ? [.. fields.Where((_, i) => i % 2 == 0)] : [];
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Programs by their names, as they're known: "Notepad++, Steam".</summary>
+    private static string Names(IEnumerable<string> paths) => string.Join(", ", paths.Select(Path.GetFileNameWithoutExtension));
+
+    /// <summary>The uninstall stopped: Windows Installer says why (the installer's own text for a step that failed).</summary>
+    private static int Kept() => 1;
+
+    /// <summary>Something to say, and a button to go on (true) or Cancel.</summary>
+    private static bool Confirm(string text, string act)
+    {
+        var asked = new DungeonPrompt(Loc.Get("DungeonFreeAllTitle"), text, null, "");
+        asked._ok.Content = act;
+        asked._ok.Click += (_, _) => asked.DialogResult = true;
+        return asked.ShowDialog() == true;
     }
 
     // ------------------------------------------------------------ a program hidden while Windows was locked
@@ -397,6 +485,7 @@ public sealed class DungeonPrompt : Window
     {
         var told = new DungeonPrompt(Loc.Get("DungeonApproveTitle"), text, null, "");
         told._ok.Content = Loc.Get("HumaOK");
+        told._cancel.Visibility = Visibility.Collapsed; // only something said: nothing to cancel
         told._ok.Click += (_, _) => told.DialogResult = true;
         told.ShowDialog();
     }

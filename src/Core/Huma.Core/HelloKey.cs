@@ -45,11 +45,12 @@ public static unsafe class HelloKey
     /// <summary>
     /// <paramref name="data"/> signed by this account's key (made first, replacing any other, when
     /// <paramref name="create"/>): Windows asks the user. Always the same signature for the same data.
+    /// <paramref name="key"/>: another key's name, only for tests (never the account's real one).
     /// </summary>
-    public static (Outcome Outcome, byte[]? Signature) Sign(byte[] data, bool create = false) => OnThread(() =>
+    public static (Outcome Outcome, byte[]? Signature) Sign(byte[] data, bool create = false, string key = Name) => OnThread(() =>
     {
         var statics = Factory(ManagerClass, IID_ManagerStatics);
-        var name = HString(Name);
+        var name = HString(key);
         nint retrieval = 0, credential = 0, buffer = 0, result = 0, signature = 0;
         try
         {

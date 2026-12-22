@@ -546,5 +546,14 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="DungeonNoGuard" xml:space="preserve"><value>Mazmorras mágicas no responde.</value></data>
   <data name="DungeonHidden" xml:space="preserve"><value>{0} se ocultó al bloquearse Windows</value></data>
   <data name="DungeonLater" xml:space="preserve"><value>Más tarde</value></data>
+  <data name="DungeonFreeAllTitle" xml:space="preserve"><value>Al desinstalar HDE se liberan los programas bajo llave</value></data>
+  <data name="DungeonFreeAllText" xml:space="preserve"><value>Sin el guardián de HDE no podrían volver a abrirse: {0}. Escribe la contraseña maestra o el código de recuperación, o usa Windows Hello.</value></data>
+  <data name="DungeonMasterOrCode" xml:space="preserve"><value>Contraseña maestra o código de recuperación</value></data>
+  <data name="DungeonWrongMasterOrCode" xml:space="preserve"><value>Esa no es la contraseña maestra ni el código de recuperación.</value></data>
+  <data name="DungeonFreeAllAct" xml:space="preserve"><value>Liberar</value></data>
+  <data name="DungeonFreeAllBusy" xml:space="preserve"><value>Ciérralos primero y vuelve a intentarlo: {0}.</value></data>
+  <data name="DungeonTryAgain" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="DungeonFreeAllNoGuard" xml:space="preserve"><value>El guardián de Mazmorras mágicas no responde, así que los programas bajo llave no se pueden liberar. Si se desinstala de todos modos, no podrían volver a abrirse.</value></data>
+  <data name="DungeonUninstallAnyway" xml:space="preserve"><value>Desinstalar de todos modos</value></data>
   <data name="HumaModuleMagicDungeons" xml:space="preserve"><value>Mazmorras mágicas: programas bajo llave, con contraseña o Windows Hello, para todos en este equipo</value></data>
 </root>

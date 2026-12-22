@@ -93,7 +93,16 @@
     <CustomAction Id="UninstallHuma" Directory="InstallFolder" Execute="immediate" Return="ignore"
                   ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --uninstall" />
     <!--
-      Uninstall: the certificates HDE made to sign its Command Palette extension on this PC go from
+      Uninstall, first of all: every program Magic dungeons locked is set free (Huma.exe asks for the
+      master password, the recovery code or Windows Hello; nothing at all if it was never turned on).
+      Checked: if they aren't, the uninstall stops before anything is removed, as without the guard
+      they couldn't be opened again.
+    -->
+    <CustomAction Id="FreeDungeons" Directory="InstallFolder" Execute="immediate" Return="check"
+                  ExeCommand="&quot;[InstallFolder]Huma.exe&quot; --dungeon-free-all" />
+    <!--
+      Uninstall: Magic dungeons' vault goes from SYSTEM's profile once nothing is locked, and the
+      certificates HDE made to sign its Command Palette extension on this PC go from
       the machine's Trusted People (their keys were thrown away when they were made, so they could
       never sign anything else). Deferred and not impersonated: changing the machine's store needs
       the installer's rights. HDE's administrator helper does it (native code), not PowerShell,
@@ -104,6 +113,8 @@
     <InstallExecuteSequence>
       <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
+      <Custom Action="FreeDungeons" Before="UninstallHuma"
+              Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="UninstallHuma" Before="InstallValidate"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveExtensionCertificates" Before="RemoveFiles"
@@ -120,6 +131,8 @@
     <Property Id="WixShellExecTarget" Value="[#HumaExe]" />
     <CustomAction Id="LaunchHuma" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
     <UI>
+      <!-- What Windows Installer says when a checked program fails: only FreeDungeons is one. -->
+      <Error Id="1722" Message="HUMA Desktop Environment wasn't uninstalled: Magic dungeons still has programs locked, and without HDE they couldn't be opened again. Uninstall it again and set them free with the master password, the recovery code or Windows Hello (or set them free in Settings, Magic dungeons, first)." />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchHuma"
                Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>

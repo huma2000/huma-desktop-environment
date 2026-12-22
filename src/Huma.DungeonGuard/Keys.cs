@@ -15,8 +15,9 @@ internal sealed class Keys(Store store)
     /// The private key if <paramref name="secret"/> opens the vault for <paramref name="user"/>: a typed
     /// password (the everyday one or the master one) or what their Windows Hello signed. Else null, and
     /// how many seconds to wait before the next try (also when it's asked too soon, without trying).
+    /// <paramref name="typed"/>: which typed ones are taken (the everyday and the master one, unless said).
     /// </summary>
-    public (RSA? Key, int Wait) Try(string user, string kind, string secret)
+    public (RSA? Key, int Wait) Try(string user, string kind, string secret, string[]? typed = null)
     {
         if (Throttle.Wait is var wait and > 0) return (null, wait);
         var vault = Vault.Load(store);
@@ -26,7 +27,7 @@ internal sealed class Keys(Store store)
             try { key = vault.OpenHello(user, Convert.FromBase64String(secret)); }
             catch (FormatException) { key = null; }
         }
-        else key = vault.Open(secret, P.Password, P.Master);
+        else key = vault.Open(secret, typed ?? [P.Password, P.Master]);
         Throttle.Tried(key is not null);
         if (key is null) store.Note($"a wrong {(kind == P.Hello ? "Windows Hello" : "password")} from {user}");
         return (key, Throttle.Wait);

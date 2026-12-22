@@ -78,6 +78,30 @@ internal static class DungeonsJob
         finally { CloseServiceHandle(manager); }
     }
 
+    /// <summary>
+    /// At HDE's uninstall (deferred, as SYSTEM, the guard already stopped): the guard's own folder in
+    /// SYSTEM's profile, the vault and its log, deleted once nothing is locked. If anything still is
+    /// (the installer asks to set them all free first), it stays: without the vault they'd be lost.
+    /// </summary>
+    public static void Forget(string? root = null)
+    {
+        root ??= P.StoreFolder(); // not this process's known folder: inside Windows Installer it's the user's
+        try
+        {
+            if (!Directory.Exists(root)) return;
+            var cells = Path.Combine(root, "cells.json");
+            if (File.Exists(cells))
+            {
+                using var list = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cells));
+                if (list.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array || list.RootElement.GetArrayLength() > 0) return;
+            }
+            Directory.Delete(root, recursive: true);
+            var parent = Path.GetDirectoryName(root)!;
+            if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { /* kept: nothing's lost by that */ }
+    }
+
     private static int Close(nint service, int result)
     {
         CloseServiceHandle(service);

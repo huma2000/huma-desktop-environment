@@ -32,7 +32,7 @@ internal sealed class Store
     /// <summary>The service's store, closed to all but SYSTEM.</summary>
     public static Store ForService()
     {
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HUMA", "Dungeons");
+        var root = Huma.Core.DungeonProtocol.StoreFolder(); // where HDE's uninstall looks for it too
         var store = new Store(root, Path.Combine(AppContext.BaseDirectory, Huma.Core.DungeonProtocol.Launcher));
         Acl.Set(root, "D:P(A;OICI;FA;;;SY)");
         return store;

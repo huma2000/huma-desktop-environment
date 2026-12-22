@@ -11,7 +11,7 @@ namespace Huma.DungeonGuard;
 /// The guard's pipe: every user's launchers, HDE and the guard's own command line ask here. Nothing
 /// that's asked is trusted: who asks is what Windows says (the process at the other end, and the user
 /// it runs as, by impersonating them), a launcher must really be the locked program's launcher, and a
-/// program is locked or set free only for someone who could change it themselves.
+/// program is locked or set free only for an administrator's account or someone who could change it.
 /// </summary>
 internal sealed class Server(Store store, Guard guard, Keys keys, string pipeName = P.Pipe)
 {
@@ -230,6 +230,9 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             case (P.Lock or P.Free, 1):
                 Change(client, user, verb, fields[0]);
                 return;
+            case (P.FreeAll, 0):
+                FreeAll(client, user);
+                return;
             default:
                 client.Write(P.No, "Not a request");
                 return;
@@ -270,7 +273,7 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
         else client.Write(P.No, "That isn't the program");
     }
 
-    /// <summary>Locks a program, or sets it free: with the password, and only if the asker could change it anyway.</summary>
+    /// <summary>Locks a program, or sets it free: with the password, for an administrator's account or someone who could change it anyway.</summary>
     private void Change(IClient client, string user, string verb, string claimed)
     {
         if (Normal(claimed) is not { } path || !File.Exists(path) || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || Forbidden(path))
@@ -278,7 +281,9 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             client.Write(P.No, "Not a program that can be locked");
             return;
         }
-        if (!client.CouldChange(path))
+        // An administrator's account may change any program (Windows only asks them to confirm), so the
+        // password is enough for theirs, elevated or not; a standard user's, only what they could change.
+        if (!client.IsAdministrator && !client.CouldChange(path))
         {
             client.Write(P.No, "You can't change that program yourself: ask an administrator");
             return;
@@ -310,14 +315,57 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
         }
     }
 
-    /// <summary>Asks for the secret until it's right (the key), or the client gives up or asks too often (null).</summary>
-    private RSA? AskKey(IClient client, string user)
+    /// <summary>
+    /// For HDE's uninstall: every locked program set free, as the asker could themselves see them free
+    /// (no check of who could change them: the master password, the recovery code or Hello is the PC's
+    /// own word). Open ones first closed: they're named, and nothing is asked until they are.
+    /// </summary>
+    private void FreeAll(IClient client, string user)
+    {
+        if (!Vault.Exists(store) || store.Programs().Count == 0) { client.Write(P.Ok); return; }
+        if (store.Programs().Where(guard.IsOpen).ToArray() is { Length: > 0 } open) { client.Write(P.Busy, open); return; }
+        using var key = AskKey(client, user, [P.Master, P.Recovery]);
+        if (key is null) return;
+        var busy = new List<string>();
+        string? failed = null;
+        lock (guard.Gate)
+        {
+            var vault = Vault.Load(store);
+            foreach (var path in store.Programs())
+            {
+                if (guard.IsOpen(path)) { busy.Add(path); continue; } // opened while it was asked
+                var cell = new Cell(store, path);
+                try
+                {
+                    cell.Recover(vault); // a deleted or updated launcher set right first: what's freed is the original
+                    cell.Free(key, [user]);
+                    store.Note($"set free {path}, by {user}, for HDE's uninstall");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    store.Note($"couldn't set free {path}: {ex.Message}");
+                    try { cell.Recover(vault); } catch (Exception again) when (again is IOException or UnauthorizedAccessException or CryptographicException) { }
+                    failed ??= $"{Path.GetFileName(path)}: {ex.Message}";
+                }
+            }
+            guard.WatchFiles();
+        }
+        if (busy.Count > 0) client.Write(P.Busy, [.. busy]);
+        else if (failed is not null) client.Write(P.No, failed);
+        else client.Write(P.Ok);
+    }
+
+    /// <summary>
+    /// Asks for the secret until it's right (the key), or the client gives up or asks too often (null).
+    /// <paramref name="typed"/>: which typed ones are taken, if not the everyday and the master one.
+    /// </summary>
+    private RSA? AskKey(IClient client, string user, string[]? typed = null)
     {
         client.Write(P.Ask);
         for (var tries = 0; tries < 20; tries++)
         {
             if (client.Read() is not (P.Secret, [var kind, var secret])) return null;
-            var (key, wait) = keys.Try(user, kind, secret);
+            var (key, wait) = keys.Try(user, kind, secret, typed);
             if (key is not null) return key;
             client.Write(P.Wrong, wait.ToString());
         }

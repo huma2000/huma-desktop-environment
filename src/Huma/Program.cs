@@ -24,7 +24,10 @@ public static class Program
         // Magic dungeons' prompt, asked for by a locked program's launcher (or by the guard, for a start
         // while the program was open); and this account's Windows Hello allowed to open them.
         // When Windows locks, the guard has the open ones hidden until their prompt.
-        if (args.Contains(DungeonProtocol.AskOption) || args.Contains(DungeonProtocol.HelloOption) || args.Contains(DungeonProtocol.HideOption)) return RunDungeonPrompt(args);
+        // Before HDE is uninstalled (run by the installer), every locked program set free.
+        if (args.Contains(DungeonProtocol.FreeAllOption) && DungeonProtocol.InstalledGuard() is null) return 0; // never turned on: nothing locked
+        if (args.Contains(DungeonProtocol.AskOption) || args.Contains(DungeonProtocol.HelloOption) || args.Contains(DungeonProtocol.HideOption)
+            || args.Contains(DungeonProtocol.FreeAllOption)) return RunDungeonPrompt(args);
 
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
@@ -100,6 +103,7 @@ public static class Program
         }
         if (args.Contains(DungeonProtocol.HideOption)) return DungeonHider.Run(Prepare); // hides first, prepares only to ask
         Prepare();
+        if (args.Contains(DungeonProtocol.FreeAllOption)) return DungeonPrompt.FreeAll();
         return args.Contains(DungeonProtocol.HelloOption) ? DungeonPrompt.Approve() : DungeonPrompt.Ask(args);
     }
 

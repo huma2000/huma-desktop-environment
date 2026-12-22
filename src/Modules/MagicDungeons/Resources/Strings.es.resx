@@ -26,7 +26,7 @@
   <data name="DungeonsCopy" xml:space="preserve"><value>Copiar</value></data>
   <data name="DungeonsKept" xml:space="preserve"><value>Ya lo he guardado</value></data>
   <data name="DungeonsLockedHeading" xml:space="preserve"><value>Programas bajo llave</value></data>
-  <data name="DungeonsLockedHint" xml:space="preserve"><value>Solo se puede poner bajo llave un programa que podrías cambiar tú, y ninguno de Windows. Para uno de Archivos de programa, un administrador ejecuta Huma.DungeonGuard.exe lock "&lt;programa&gt;" como administrador (en la carpeta Dungeons de HDE).</value></data>
+  <data name="DungeonsLockedHint" xml:space="preserve"><value>Desde una cuenta de administrador se puede poner bajo llave cualquier programa, pero ninguno de los de Windows; desde una cuenta estándar, solo uno que esa cuenta podría cambiar (no los de Archivos de programa).</value></data>
   <data name="DungeonsNoneLocked" xml:space="preserve"><value>Aún no hay nada bajo llave.</value></data>
   <data name="DungeonsLock" xml:space="preserve"><value>Poner un programa bajo llave…</value></data>
   <data name="DungeonsChoose" xml:space="preserve"><value>Elige un programa para ponerlo bajo llave</value></data>
@@ -51,7 +51,7 @@
   <data name="DungeonsChanged" xml:space="preserve"><value>La contraseña de cada día ha cambiado.</value></data>
   <data name="DungeonsWrongMaster" xml:space="preserve"><value>Esa no es la contraseña maestra ni el código de recuperación.</value></data>
   <data name="DungeonsOffHeading" xml:space="preserve"><value>Desactivarlo</value></data>
-  <data name="DungeonsOffHint" xml:space="preserve"><value>Quita el guardián de este equipo (Windows pide un administrador). Libera antes todos los programas: sin el guardián no se puede abrir nada de lo que está bajo llave. Desinstalar HDE también quita el guardián, así que libéralos también antes.</value></data>
+  <data name="DungeonsOffHint" xml:space="preserve"><value>Quita el guardián de este equipo (Windows pide un administrador). Libera antes todos los programas: sin el guardián no se puede abrir nada de lo que está bajo llave. Al desinstalar HDE se liberan todos antes, con la contraseña maestra, el código de recuperación o Windows Hello.</value></data>
   <data name="DungeonsTurnOff" xml:space="preserve"><value>Desactivar para este equipo</value></data>
   <data name="DungeonsStillLocked" xml:space="preserve"><value>Libera antes todos los programas.</value></data>
   <data name="DungeonsWelcome" xml:space="preserve"><value>Mazmorras mágicas pone programas bajo llave, con una contraseña o Windows Hello, para todos en este equipo. Cuando HDE se haya reiniciado, configúralo en Configuración → Mazmorras mágicas: Windows pide un administrador una vez, para instalar su guardián.</value></data>

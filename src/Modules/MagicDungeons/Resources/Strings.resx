@@ -26,7 +26,7 @@
   <data name="DungeonsCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="DungeonsKept" xml:space="preserve"><value>I've kept it</value></data>
   <data name="DungeonsLockedHeading" xml:space="preserve"><value>Locked programs</value></data>
-  <data name="DungeonsLockedHint" xml:space="preserve"><value>Only a program you could change yourself can be locked, and none of Windows'. For one in Program Files, an administrator runs Huma.DungeonGuard.exe lock "&lt;program&gt;" as administrator (in HDE's Dungeons folder).</value></data>
+  <data name="DungeonsLockedHint" xml:space="preserve"><value>Any program can be locked from an administrator's account, but none of Windows' own; from a standard account, only a program it could change itself (not those in Program Files).</value></data>
   <data name="DungeonsNoneLocked" xml:space="preserve"><value>Nothing is locked yet.</value></data>
   <data name="DungeonsLock" xml:space="preserve"><value>Lock a program…</value></data>
   <data name="DungeonsChoose" xml:space="preserve"><value>Choose a program to lock</value></data>
@@ -51,7 +51,7 @@
   <data name="DungeonsChanged" xml:space="preserve"><value>The everyday password is changed.</value></data>
   <data name="DungeonsWrongMaster" xml:space="preserve"><value>That isn't the master password or the recovery code.</value></data>
   <data name="DungeonsOffHeading" xml:space="preserve"><value>Turning it off</value></data>
-  <data name="DungeonsOffHint" xml:space="preserve"><value>Removes the guard from this PC (Windows asks for an administrator). Set every program free first: without the guard, nothing locked can be opened. Uninstalling HDE removes the guard too, so set them free before that as well.</value></data>
+  <data name="DungeonsOffHint" xml:space="preserve"><value>Removes the guard from this PC (Windows asks for an administrator). Set every program free first: without the guard, nothing locked can be opened. Uninstalling HDE sets them all free first, with the master password, the recovery code or Windows Hello.</value></data>
   <data name="DungeonsTurnOff" xml:space="preserve"><value>Turn off for this PC</value></data>
   <data name="DungeonsStillLocked" xml:space="preserve"><value>Set every program free first.</value></data>
   <data name="DungeonsWelcome" xml:space="preserve"><value>Magic dungeons locks programs behind a password or Windows Hello, for everyone on this PC. Once HDE has started again, set it up in Settings → Magic dungeons: Windows asks for an administrator once, to install its guard.</value></data>

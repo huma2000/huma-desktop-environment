@@ -20,7 +20,8 @@ public class HelloKeyTests
     [Fact]
     public void A_key_that_does_not_exist_signs_nothing()
     {
-        var (outcome, signature) = HelloKey.Sign([1, 2, 3]);
+        // A name no account has: Magic dungeons' own key may well be there (and Windows would ask for it).
+        var (outcome, signature) = HelloKey.Sign([1, 2, 3], key: "HUMA tests - " + Guid.NewGuid().ToString("N"));
         Assert.Null(signature);
         Assert.NotEqual(HelloKey.Outcome.Signed, outcome);
         if (HelloKey.IsSupported()) Assert.Equal(HelloKey.Outcome.NotFound, outcome);
