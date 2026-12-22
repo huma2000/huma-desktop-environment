@@ -1396,7 +1396,9 @@ approved); when Windows locks, locked programs are hidden until their prompt.
     locking or setting free needs the password and, from a standard account, a program it could
     change itself; an administrator's account may lock any, elevated or not, so Program Files works
     from HDE's page (Windows' own programs never)
-  - wrong passwords make everyone wait: none for three, then 1, 2, 4… up to 30 seconds
+  - wrong passwords make everyone wait: none for three, then 1, 2, 4… up to 30 seconds (since
+    the security review: each account waits on its own, up to 15 minutes, and the count survives a
+    restart)
   - opening: decrypted by the guard, readable only by those who gave the password (others can't copy
     it, link to it or even start it); the launcher starts it suspended and the guard takes it into a
     job of its own; while open, any other start of it is stopped within some 10 ms, other accounts'
@@ -1524,6 +1526,23 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   under it, with nothing to click
 - [x] Exiting HDE with the Gardens setup wizard open no longer crashes (it tried to open the first
   garden's window while closing; the next start makes it as usual)
+
+### After 0.37.1: security review
+- [x] Magic dungeons' guard follows no link: every change in a locked program's folder (a folder its
+  user can write) is made relative to a handle on the folder, whose real path is checked, and refuses
+  junctions, symbolic links and hard links in it, so a link can't turn the guard's SYSTEM rights on
+  another file. The guard also takes Windows' redirection-trust mitigation
+- [x] Only an administrator can set the guard up (anyone could make the vault first), passwords need
+  8 characters, and wrong passwords are counted per account, kept across restarts: none for three,
+  then 1, 2, 4… up to 15 minutes
+- [x] A locked program's prompt takes the everyday password or Hello, never the master password, and
+  the setup page says never to type the master password in someone else's account. (Still to do,
+  bigger: the prompt on the secure desktop, as Windows' own consent prompt is)
+- [x] Notification links: Office's, Windows setup's and directories' addresses are refused too
+- [x] The updater takes a signed installer only if it is HDE's own (its UpgradeCode and maker), not
+  just signed by SignPath Foundation, which signs many projects
+- [x] The release's signing is a job of its own, the only one with SignPath's token; it runs none of
+  the repository's code
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
