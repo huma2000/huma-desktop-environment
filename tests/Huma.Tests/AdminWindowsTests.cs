@@ -53,7 +53,7 @@ public class AdminWindowsTests
     [Theory]
     [InlineData(true, 0)]
     [InlineData(false, 2)]
-    public void The_helper_obeys_only_the_HDE_that_started_it(bool rightPid, int exit)
+    public async Task The_helper_obeys_only_the_HDE_that_started_it(bool rightPid, int exit)
     {
         var name = "HUMA-admin-test-" + Guid.NewGuid().ToString("N");
         using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1);
@@ -68,8 +68,7 @@ public class AdminWindowsTests
             server.Flush();
         }
         server.Disconnect(); // HDE gone: the helper ends
-        Assert.True(helper.Wait(TimeSpan.FromSeconds(10)));
-        Assert.Equal(exit, helper.Result);
+        Assert.Equal(exit, await helper.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [Fact]
@@ -85,14 +84,13 @@ public class AdminWindowsTests
 
     /// <summary>The right process number isn't enough: it must be the Huma.exe next to the helper (here: a test program).</summary>
     [Fact]
-    public void The_helper_obeys_no_other_program()
+    public async Task The_helper_obeys_no_other_program()
     {
         var name = AdminProtocol.PipePrefix + "test-" + Guid.NewGuid().ToString("N");
         using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1);
         var helper = Task.Run(() => Jobs.Run([AdminProtocol.Windows, name, Environment.ProcessId.ToString()]));
         server.WaitForConnection();
-        Assert.True(helper.Wait(TimeSpan.FromSeconds(10)));
-        Assert.Equal(AdminProtocol.NotHde, helper.Result);
+        Assert.Equal(AdminProtocol.NotHde, await helper.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [Fact]
