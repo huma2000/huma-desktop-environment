@@ -35,6 +35,7 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="InstallFolder" Name="HUMA">
         <Directory Id="AdminHelperFolder" Name="AdminHelper" />
+        <Directory Id="DungeonsFolder" Name="Dungeons" />
       </Directory>
     </StandardDirectory>
 
@@ -50,6 +51,16 @@
       <!-- The administrator helper: named here because uninstalling runs it. -->
       <Component Id="AdminHelper" Directory="AdminHelperFolder">
         <File Id="AdminHelperExe" Name="Huma.AdminHelper.exe" Source="!(bindpath.publish)AdminHelper\Huma.AdminHelper.exe" KeyPath="yes" />
+      </Component>
+      <!--
+        Magic dungeons' guard. Only its files: the service is made when the module is turned on (and
+        deleted when it's turned off), so an upgrade, which reinstalls what the installer made, can't
+        turn it off or on. Stopped before its files change (the programs open then are locked again;
+        the next launcher starts it); removed on uninstall.
+      -->
+      <Component Id="DungeonGuard" Directory="DungeonsFolder">
+        <File Id="DungeonGuardExe" Name="Huma.DungeonGuard.exe" Source="!(bindpath.publish)Dungeons\Huma.DungeonGuard.exe" KeyPath="yes" />
+        <ServiceControl Id="DungeonGuardService" Name="HumaDungeons" Stop="both" Remove="uninstall" Wait="yes" />
       </Component>
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
@@ -67,6 +78,7 @@
       <Files Include="!(bindpath.publish)**">
         <Exclude Files="!(bindpath.publish)Huma.exe" />
         <Exclude Files="!(bindpath.publish)AdminHelper\Huma.AdminHelper.exe" />
+        <Exclude Files="!(bindpath.publish)Dungeons\Huma.DungeonGuard.exe" />
       </Files>
     </ComponentGroup>
 

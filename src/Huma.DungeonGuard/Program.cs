@@ -1,0 +1,39 @@
+using System.Runtime.InteropServices;
+
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+
+namespace Huma.DungeonGuard;
+
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        // Libraries come from Windows' own folder only, whatever the current folder or PATH.
+        SetDefaultDllDirectories(0x800 /* LOAD_LIBRARY_SEARCH_SYSTEM32 */);
+        if (args.Length > 0) return Client.Run(args);
+
+        Store? store = null;
+        Guard? guard = null;
+        Server? server = null;
+        var asService = ServiceHost.Run(
+            () =>
+            {
+                store = Store.ForService();
+                guard = new Guard(store, () => Vault.Load(store));
+                if (Vault.Exists(store)) guard.RecoverAll();
+                guard.WatchFiles();
+                server = new Server(store, guard);
+                server.Start();
+                store.Note("started");
+            },
+            () =>
+            {
+                server?.Stop();
+                if (store is not null && Vault.Exists(store)) guard?.Stop();
+                store?.Note("stopped");
+            });
+        return asService ? 0 : Client.Run(args);
+    }
+
+    [DllImport("kernel32.dll")] private static extern bool SetDefaultDllDirectories(uint flags);
+}

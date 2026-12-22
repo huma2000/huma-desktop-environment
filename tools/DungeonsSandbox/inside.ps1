@@ -1,0 +1,203 @@
+# Runs inside Windows Sandbox (see sandbox.sh): Magic dungeons' guard as a real service, used by two
+# standard users (ana, cai), a second administrator (bea) and the Sandbox's own administrator. C:\Kit is the
+# build (read only); everything is written to C:\Results. Shuts the Sandbox down when it's done.
+$ErrorActionPreference = 'Continue'
+$results = 'C:\Results'; $report = "$results\results.txt"
+$hde = 'C:\Program Files\HUMA'; $guard = "$hde\Dungeons\Huma.DungeonGuard.exe"
+$shared = 'C:\Shared'
+$store = 'C:\Windows\System32\config\systemprofile\AppData\Local\HUMA\Dungeons'
+$pass = 'correct horse'; $master = 'the master one'
+$script:passed = 0; $script:failed = 0
+
+function Say($text) { Add-Content $report $text -Encoding utf8 }
+function Check($what, $good, $detail = '') {
+    if ($good) { $script:passed++ } else { $script:failed++ }
+    Say ("  {0} {1}{2}" -f ($(if ($good) { 'ok  ' } else { 'FAIL' })), $what, $(if ($detail) { "  [$detail]" } else { '' }))
+}
+function Answers([string[]]$lines) { if ($lines) { Set-Content "$shared\answers.txt" $lines -Encoding ascii } else { Set-Content "$shared\answers.txt" @() -Encoding ascii } }
+function Credential($name, $password) { New-Object PSCredential($name, (ConvertTo-SecureString $password -AsPlainText -Force)) }
+
+# A command line, through cmd, as someone (no credential: this account): its output and exit code.
+function Run($credential, $line, [switch]$Background) {
+    $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
+    $out = "$shared\$id.out"
+    Set-Content "$shared\$id.cmd" "@echo off`r`n(whoami) > $out`r`n$line >> $out 2>&1`r`n>> $out echo exit=%errorlevel%" -Encoding ascii
+    $how = @{ FilePath = 'cmd.exe'; ArgumentList = "/c $shared\$id.cmd"; WorkingDirectory = $shared; PassThru = $true; WindowStyle = 'Hidden' }
+    if ($credential) { $how.Credential = $credential }
+    $p = Start-Process @how
+    if ($Background) { return @{ Process = $p; Out = $out } }
+    $p.WaitForExit()
+    Result $out
+}
+function Result($out) {
+    $text = @(Get-Content $out)
+    $exit = ($text | Where-Object { $_ -like 'exit=*' } | Select-Object -Last 1) -replace 'exit=', ''
+    @{ Who = $text[0]; Exit = $(if ($exit) { [int]$exit } else { -1 }); Said = (($text | Select-Object -Skip 1 | Where-Object { $_ -notlike 'exit=*' }) -join ' | ') }
+}
+# The guard's command line, as someone, with lines for its input.
+function Ask($credential, $arguments, [string[]]$lines = @()) {
+    $in = "$shared\in-$([guid]::NewGuid().ToString('N').Substring(0, 6)).txt"
+    Set-Content $in $lines -Encoding ascii
+    Run $credential "`"$guard`" $arguments < $in"
+}
+function State($exe) { (Ask $null "state `"$exe`"").Said }
+function Wait($until, $ms) { $w = [Diagnostics.Stopwatch]::StartNew(); while ($w.ElapsedMilliseconds -lt $ms -and -not (& $until)) { Start-Sleep -Milliseconds 50 } }
+function Size($file) { if (Test-Path $file) { (Get-Item $file).Length } else { 0 } }
+function Service { (Get-Service HumaDungeons).Status.ToString() }
+function StopGuard { Stop-Service HumaDungeons -Force; Wait { (Service) -eq 'Stopped' } 10000 }
+
+try {
+    New-Item -ItemType Directory -Force $results, $shared, "$hde\Dungeons" | Out-Null
+    icacls $shared /grant 'Everyone:(OI)(CI)F' | Out-Null
+    $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    Say "Magic dungeons' guard in Windows Sandbox, $(Get-Date -Format 'yyyy-MM-dd HH:mm'), build $($os.CurrentBuild).$($os.UBR), UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA)"
+    Copy-Item C:\Kit\Huma.exe $hde
+    Copy-Item C:\Kit\Dungeons\* "$hde\Dungeons"
+    net user ana 'Ana-pass-1234' /add | Out-Null
+    net user bea 'Bea-pass-1234' /add | Out-Null
+    net localgroup Administrators bea /add | Out-Null
+    net user cai 'Cai-pass-1234' /add | Out-Null
+    $ana = Credential 'ana' 'Ana-pass-1234'; $bea = Credential 'bea' 'Bea-pass-1234'; $cai = Credential 'cai' 'Cai-pass-1234'
+
+    # As the module will when it's turned on (DungeonProtocol.ServiceAccess: every signed-in user may start it).
+    New-Service -Name HumaDungeons -BinaryPathName "`"$guard`"" -StartupType Manual -DisplayName 'HUMA Desktop Environment - Magic dungeons' | Out-Null
+    sc.exe sdset HumaDungeons 'D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;AU)' | Out-Null
+
+    Say "`nSetting up"
+    Check 'the guard runs only once asked for' ((Service) -eq 'Stopped')
+    $r = Ask $null 'setup' @($pass, $master)
+    Check 'setup gives the recovery code' ($r.Exit -eq 0 -and $r.Said -match 'Recovery code') $r.Said
+    $code = ($r.Said -replace '.*: ', '').Trim()
+    Check 'asking started the guard' ((Service) -eq 'Running')
+    $r = Ask $ana 'setup' @('mine', 'mine too')
+    Check 'a second setup is refused' ($r.Exit -ne 0) $r.Said
+    $r = Run $ana "type `"$store\vault.json`""
+    Check 'ana can''t read the store' ($r.Exit -ne 0) $r.Said
+    $r = Run $null "type `"$store\vault.json`""
+    Check 'nor can an administrator, without taking it over' ($r.Exit -ne 0) $r.Said
+
+    Say "`nLocking"
+    $apps = 'C:\Apps\T\app.exe'; $pf = 'C:\Program Files\T\app.exe'
+    foreach ($exe in $apps, $pf) { New-Item -ItemType Directory -Force (Split-Path $exe) | Out-Null; Copy-Item C:\Kit\v1.exe $exe }
+    $r = Ask $ana "lock `"$apps`"" @('wrong')
+    Check 'ana, a wrong password: not locked' ($r.Exit -ne 0 -and (State $apps) -eq 'NotLocked') $r.Said
+    $r = Ask $ana "lock `"$apps`"" @($pass)
+    Check 'ana locks a program she could change herself' ($r.Exit -eq 0 -and (State $apps) -eq 'Locked') $r.Said
+    $r = Ask $ana "lock `"$pf`"" @($pass)
+    Check 'not one in Program Files' ($r.Exit -ne 0 -and (State $pf) -eq 'NotLocked') $r.Said
+    $r = Ask $ana "lock C:\Windows\notepad.exe" @($pass)
+    Check 'nor one of Windows''' ($r.Exit -ne 0) $r.Said
+    $r = Ask $bea "lock `"$pf`"" @($pass)
+    Check 'an administrator locks the one in Program Files' ($r.Exit -eq 0 -and (State $pf) -eq 'Locked') $r.Said
+    Check 'only the launcher is left beside it' (((Get-ChildItem (Split-Path $pf)).Name -join ',') -eq 'app.exe') ((Get-ChildItem (Split-Path $pf)).Name -join ',')
+
+    Say "`nOpening"
+    StopGuard
+    Answers @($pass)
+    $r = Run $ana "`"$apps`" version"
+    Check 'ana, the password: it runs (the launcher started the guard)' ($r.Exit -eq 7 -and $r.Said -match 'version one') "exit $($r.Exit): $($r.Said)"
+    Wait { (State $apps) -eq 'Locked' } 5000
+    Check 'locked again after' ((State $apps) -eq 'Locked')
+    Answers @()
+    $r = Run $ana "`"$apps`" version"
+    Check 'no password: not run' ($r.Exit -eq 1223) "exit $($r.Exit)"
+    Remove-Item "$shared\asked.txt" -ErrorAction SilentlyContinue
+    Answers @('wrong', $pass)
+    $r = Run $ana "`"$apps`" version"
+    Check 'a wrong one, then the right one: asked again, and it runs' ($r.Exit -eq 7 -and (Get-Content "$shared\asked.txt") -match '--again 0') ((Get-Content "$shared\asked.txt") -join ' / ')
+    Answers @($pass)
+    $r = Run $ana "echo from outside| `"$apps`" echo `"two words`" x"
+    Check 'arguments, input and output arrive as given' ($r.Exit -eq 3 -and $r.Said -match '\[two words\] \| \[x\] \| in:from outside') "exit $($r.Exit): $($r.Said)"
+    foreach ($who in @(@{ Name = 'ana (standard)'; Cred = $ana }, @{ Name = 'bea (administrator)'; Cred = $bea }, @{ Name = 'this account (elevated)'; Cred = $null })) {
+        Answers @($pass)
+        $r = Run $who.Cred "`"$pf`" version"
+        Check "$($who.Name), the one in Program Files: runs" ($r.Exit -eq 7 -and $r.Said -match 'version one') "exit $($r.Exit): $($r.Said)"
+        Wait { (State $pf) -eq 'Locked' } 5000 # until the prompt comes, a start while it's still open is stopped
+    }
+    Wait { (State $pf) -eq 'Locked' } 5000
+    Check 'locked again after' ((State $pf) -eq 'Locked')
+    Copy-Item $apps "$shared\copy.exe"
+    Answers @($pass)
+    $r = Run $ana "`"$shared\copy.exe`" version"
+    Check 'a copy of the launcher elsewhere opens nothing' ($r.Exit -eq 5) "exit $($r.Exit): $($r.Said)"
+
+    Say "`nWhile ana has it open"
+    Answers @($pass)
+    $first = Run $ana "`"$pf`" work $shared\first.txt 15000" -Background
+    Wait { (Size "$shared\first.txt") -gt 0 } 15000
+    Check 'ana has it open' ((Size "$shared\first.txt") -gt 0)
+    Answers @($pass, $pass, $pass, $pass)
+    foreach ($who in @(@{ Name = 'ana again'; Cred = $ana; File = 'ana2' }, @{ Name = 'cai (standard)'; Cred = $cai; File = 'cai' }, @{ Name = 'bea (administrator)'; Cred = $bea; File = 'bea' }, @{ Name = 'this account (elevated)'; Cred = $null; File = 'admin' })) {
+        $r = Run $who.Cred "`"$pf`" work $shared\$($who.File).txt 2000"
+        $wrote = Size "$shared\$($who.File).txt"
+        Check "$($who.Name) starts it: stopped (asking comes with the prompt)" ($wrote -lt 20 -and $r.Exit -ne 0) "exit $($r.Exit), wrote $wrote bytes; $($r.Said)"
+    }
+    $r = Run $cai "copy `"$pf`" $shared\cai-copy.exe"
+    Check 'cai can''t copy the open program' ($r.Exit -ne 0) $r.Said
+    $r = Run $bea "copy `"$pf`" $shared\bea-copy.exe"
+    Say "  (an administrator copying it: exit $($r.Exit); expected to work, administrators can always)"
+    $first.Process.WaitForExit()
+    Wait { (State $pf) -eq 'Locked' } 8000
+    Check 'ana closes it: locked' ((State $pf) -eq 'Locked')
+    Answers @()
+    $r = Run $bea "`"$pf`" version"
+    Check 'and the launcher is everyone''s again (bea is asked, not refused)' ($r.Exit -eq 1223) "exit $($r.Exit): $($r.Said)"
+
+    Say "`nWrong passwords"
+    Remove-Item "$shared\asked.txt" -ErrorAction SilentlyContinue
+    Answers @('w1', 'w2', 'w3', 'w4')
+    $r = Run $ana "`"$apps`" version"
+    $asked = (Get-Content "$shared\asked.txt") -join ' / '
+    Check 'after the fourth, a wait is asked for' ($r.Exit -eq 1223 -and $asked -match '--again 1') $asked
+    Start-Sleep 2
+
+    Say "`nUpdates, crashes, the guard stopped"
+    Copy-Item C:\Kit\v2.exe $pf -Force
+    $w = [Diagnostics.Stopwatch]::StartNew()
+    Wait { (State $pf) -eq 'Locked' } 10000
+    Check 'an update over the launcher: locked by the guard within seconds' ((State $pf) -eq 'Locked') "$($w.ElapsedMilliseconds) ms"
+    Answers @($pass)
+    $r = Run $ana "`"$pf`" version"
+    Check 'opened, it''s the new version' ($r.Exit -eq 7 -and $r.Said -match 'version two') $r.Said
+    Wait { (State $pf) -eq 'Locked' } 5000
+    Check 'and locked' ((State $pf) -eq 'Locked')
+    Answers @($pass)
+    $open = Run $ana "`"$pf`" work $shared\stopped.txt 6000" -Background
+    Wait { (Size "$shared\stopped.txt") -gt 0 } 15000
+    StopGuard
+    $before = Size "$shared\stopped.txt"; Start-Sleep 1
+    Check 'the guard stopped while it''s open: it goes on running' ((Size "$shared\stopped.txt") -gt $before)
+    Check '…and it''s locked again (asking starts the guard)' ((State $pf) -eq 'Locked')
+    $open.Process.WaitForExit()
+    Remove-Item $apps
+    Wait { Test-Path $apps } 10000
+    Check 'the launcher deleted: put back by the guard within seconds' ((State $apps) -eq 'Locked' -and (Test-Path $apps))
+    Remove-Item $apps; StopGuard
+    Check 'deleted while the guard was stopped: put back when it starts' ((State $apps) -eq 'Locked' -and (Test-Path $apps))
+
+    Say "`nPasswords"
+    $r = Ask $ana 'reset' @($pass, 'new one')
+    Check 'the everyday password can''t reset itself' ($r.Exit -ne 0) $r.Said
+    $r = Ask $ana 'reset' @($master, 'new one')
+    Check 'the master password resets it' ($r.Exit -eq 0) $r.Said
+    Answers @('new one')
+    $r = Run $ana "`"$apps`" version"
+    Check 'the new one opens' ($r.Exit -eq 7) "exit $($r.Exit)"
+    $r = Ask $ana 'reset' @($code.ToLower().Replace('-', ' '), $pass)
+    Check 'so does the recovery code, typed any way' ($r.Exit -eq 0) $r.Said
+    $r = Ask $ana "free `"$apps`"" @($pass)
+    Check 'ana sets hers free: the original, as it was' ($r.Exit -eq 0 -and (Get-FileHash $apps).Hash -eq (Get-FileHash C:\Kit\v1.exe).Hash) $r.Said
+    $r = Ask $null 'list'
+    Say "  (what's locked now: $($r.Said))"
+}
+catch { Say "STOPPED: $_ $($_.ScriptStackTrace)" }
+finally {
+    Say "`n$script:passed passed, $script:failed failed"
+    # The guard's log is SYSTEM's only: copied out by a task run as SYSTEM.
+    schtasks /create /tn CopyLog /ru SYSTEM /sc once /st 23:59 /f /tr "cmd /c copy `"$store\log.txt`" $results\guard-log.txt" | Out-Null
+    schtasks /run /tn CopyLog | Out-Null
+    Start-Sleep 3
+    Copy-Item "$shared\*.out" $results -ErrorAction SilentlyContinue
+    Set-Content "$results\done.txt" 'done'
+    if (-not (Test-Path C:\Kit\keep-open)) { shutdown /s /t 5 }
+}

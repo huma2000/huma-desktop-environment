@@ -84,3 +84,4 @@ offline (here every user can: ProgramData's default), so the service should be t
   account approved with the master password. Hello only works in approved accounts, and can be turned off.
 - When Windows locks, locked programs are hidden, and shown again only after their prompt.
 - Order: the guard service and the vault; the prompt and Hello; hiding; the settings and the welcome.
+  The first is done (2026-12-22): see ROADMAP.md, *Magic dungeons*.

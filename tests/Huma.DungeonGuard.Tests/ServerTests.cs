@@ -1,0 +1,313 @@
+using System.Diagnostics;
+using P = Huma.Core.DungeonProtocol;
+
+namespace Huma.DungeonGuard.Tests;
+
+/// <summary>The guard's requests, as a client sends them, and the guard stopping starts that didn't come through a launcher.</summary>
+[Collection("Guard")]
+public class ServerTests
+{
+    /// <summary>A client that says what it's given, one line at a time, and keeps what it's answered.</summary>
+    private sealed class Script(int pid, params (string, string[])[] lines) : Server.IClient
+    {
+        private readonly Queue<(string, string[])> _lines = new(lines);
+        public List<(string Verb, string[] Fields)> Answers { get; } = [];
+        public Func<(string, string[])?>? Then; // asked once the lines run out, after seeing the answers
+        public int Pid => pid;
+        public string? User { get; init; } = Kit.Me;
+        public bool Writable { get; init; } = true;
+        public (string Verb, string[] Fields)? Read() => _lines.Count > 0 ? _lines.Dequeue() : Then?.Invoke();
+        public void Write(string verb, params string[] fields) => Answers.Add((verb, fields));
+        public bool CouldChange(string path) => Writable;
+        public string Last => Answers[^1].Verb;
+    }
+
+    private static (string, string[]) Line(string verb, params string[] fields) => (verb, fields);
+    private static (string, string[]) Secret(string text) => (P.Secret, [P.Password, text]);
+
+    private static (Server Server, Guard Guard) Make(Kit kit)
+    {
+        var guard = new Guard(kit.Store, () => kit.Vault);
+        return (new Server(kit.Store, guard, "unused"), guard);
+    }
+
+    [Fact]
+    public void Setup_only_while_there_is_no_vault()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var again = new Script(1, Line(P.Setup, "a", "b"));
+        server.Handle(again);
+        Assert.Equal(P.No, again.Last);
+
+        File.Delete(kit.Store.VaultPath);
+        var first = new Script(1, Line(P.Setup, "a", "b"));
+        server.Handle(first);
+        Assert.Equal(P.Ok, first.Last);
+        Assert.Matches("^([A-Z2-9]{4}-){7}[A-Z2-9]{4}$", first.Answers[0].Fields[0]);
+    }
+
+    [Fact]
+    public void Nobody_unidentified_is_answered()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var client = new Script(1, Line(P.List)) { User = null };
+        server.Handle(client);
+        Assert.Equal(P.No, client.Last);
+    }
+
+    [Fact]
+    public void Locking_needs_the_password_and_a_program_the_asker_could_change()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var app = kit.Program();
+
+        var cannot = new Script(1, Line(P.Lock, app), Secret(Kit.Pass)) { Writable = false };
+        server.Handle(cannot);
+        Assert.Equal(P.No, cannot.Last);
+        Assert.False(Launchers.IsOne(app));
+
+        var wrong = new Script(1, Line(P.Lock, app), Secret("nope"));
+        server.Handle(wrong);
+        Assert.Equal([P.Ask, P.Wrong], wrong.Answers.Select(a => a.Verb));
+        Assert.False(Launchers.IsOne(app));
+
+        foreach (var forbidden in new[] { Path.Combine(Environment.SystemDirectory, "notepad.exe"), "relative.exe", @"\\server\share\x.exe", kit.In("store\\vault.json") })
+        {
+            var refused = new Script(1, Line(P.Lock, forbidden), Secret(Kit.Pass));
+            server.Handle(refused);
+            Assert.Equal(P.No, refused.Last);
+        }
+
+        var right = new Script(1, Line(P.Lock, app), Secret(Kit.Pass));
+        server.Handle(right);
+        Assert.Equal(P.Ok, right.Last);
+        Assert.True(Launchers.IsOne(app));
+
+        var state = new Script(1, Line(P.State, app));
+        server.Handle(state);
+        Assert.Equal("Locked", state.Answers[0].Fields[0]);
+        var list = new Script(1, Line(P.List));
+        server.Handle(list);
+        Assert.Equal([app, "Locked"], list.Answers[0].Fields);
+
+        var free = new Script(1, Line(P.Free, app), Secret(Kit.MasterPass)); // the master password does too
+        server.Handle(free);
+        Assert.Equal(P.Ok, free.Last);
+        Assert.True(Kit.Same(app, Kit.Ping));
+    }
+
+    [Fact]
+    public void Wrong_secrets_make_everyone_wait_longer()
+    {
+        var now = DateTime.UtcNow;
+        var throttle = new Throttle { Now = () => now };
+        for (var i = 0; i < 3; i++) throttle.Tried(false);
+        Assert.Equal(0, throttle.Wait);
+        var waits = new List<int>();
+        for (var i = 0; i < 8; i++)
+        {
+            throttle.Tried(false);
+            waits.Add(throttle.Wait);
+        }
+        Assert.Equal([1, 2, 4, 8, 16, 30, 30, 30], waits);
+        now = now.AddSeconds(31);
+        Assert.Equal(0, throttle.Wait);
+        throttle.Tried(true);
+        throttle.Tried(false);
+        Assert.Equal(0, throttle.Wait);
+    }
+
+    [Fact]
+    public void While_waiting_a_secret_is_not_even_tried()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var app = kit.Program();
+        var client = new Script(1, Line(P.Lock, app), Secret("1"), Secret("2"), Secret("3"), Secret("4"), Secret(Kit.Pass));
+        server.Handle(client);
+        Assert.Equal([P.Ask, P.Wrong, P.Wrong, P.Wrong, P.Wrong, P.Wrong], client.Answers.Select(a => a.Verb));
+        Assert.Equal("1", client.Answers[4].Fields[0]); // the fourth wrong one: a second's wait
+        Assert.False(Launchers.IsOne(app)); // the right one came too soon
+    }
+
+    [Fact]
+    public void Reset_needs_the_master_password_or_the_recovery_code()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var wrong = new Script(1, Line(P.Reset, Kit.Pass, "new"));
+        server.Handle(wrong);
+        Assert.Equal(P.Wrong, wrong.Last);
+        var right = new Script(1, Line(P.Reset, kit.Recovery, "new"));
+        server.Handle(right);
+        Assert.Equal(P.Ok, right.Last);
+        Assert.NotNull(kit.Vault.Open("new", P.Password));
+    }
+
+    [Fact]
+    public void Only_a_locked_programs_own_launcher_is_answered()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var app = kit.Program();
+        new Cell(kit.Store, app).Lock(kit.Vault);
+        // This test process isn't the launcher.
+        var impostor = new Script(Environment.ProcessId, Line(P.Run, app));
+        server.Handle(impostor);
+        Assert.Equal(P.No, impostor.Last);
+        // A copy of the launcher elsewhere opens nothing.
+        var copy = Path.Combine(Directory.CreateDirectory(kit.In("elsewhere")).FullName, "app.exe");
+        File.Copy(app, copy);
+        using var copied = Kit.Begin(copy, "wait 5000");
+        var elsewhere = new Script(copied.Id, Line(P.Run, copy));
+        server.Handle(elsewhere);
+        Assert.Equal(P.No, elsewhere.Last);
+    }
+
+    [Fact]
+    public void A_launcher_with_the_password_opens_it_and_any_other_start_is_stopped_until_it_is_closed()
+    {
+        using var kit = new Kit();
+        var (server, guard) = Make(kit);
+        var stopped = new List<(int Pid, double Ms)>();
+        guard.Stopped += (_, pid, _, ms) => { lock (stopped) stopped.Add((pid, ms)); };
+        var app = kit.Program();
+        new Cell(kit.Store, app).Lock(kit.Vault);
+
+        // The launcher, running from the program's place: the guard sees it's that program's.
+        using var launcher = Kit.Begin(app, "wait 30000");
+        var opening = new Script(launcher.Id, Line(P.Run, app), Secret("wrong"), Secret(Kit.Pass));
+        // It can't hand over a process that isn't its child.
+        opening.Then = () => opening.Answers.Count(a => a.Verb == P.Ok) == 1 ? Line(P.Started, Environment.ProcessId.ToString()) : null;
+        var old = Guard.PendingLimit;
+        Guard.PendingLimit = TimeSpan.FromSeconds(3);
+        try
+        {
+            server.Handle(opening);
+            Assert.Equal([P.Ask, P.Wrong, P.Ok, P.No], opening.Answers.Select(a => a.Verb));
+            Assert.Equal(CellState.Open, new Cell(kit.Store, app).State());
+            Assert.True(guard.IsOpen(app));
+
+            // Started from outside while open: stopped at once.
+            var times = new List<long>();
+            for (var i = 0; i < 3; i++)
+            {
+                try
+                {
+                    using var outside = Kit.Begin(app, "wait 10000");
+                    Assert.True(outside.WaitForExit(3000));
+                    Assert.Equal(1223, outside.ExitCode);
+                }
+                catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 5) { } // Windows' answer to who started it, when it's ended that soon
+            }
+            Kit.Wait(() => { lock (stopped) return stopped.Count == 3; });
+            lock (stopped) Assert.Equal(3, stopped.Count);
+            lock (stopped) Assert.All(stopped, s => Assert.True(s.Ms < 500, $"stopped after {s.Ms} ms"));
+
+            // The program never handed over: after the time allowed, it's closed and locked again.
+            Kit.Wait(() => !guard.IsOpen(app), 8000);
+            Assert.False(guard.IsOpen(app));
+            Kit.Wait(() => new Cell(kit.Store, app).State() == CellState.Locked);
+            Assert.Equal(CellState.Locked, new Cell(kit.Store, app).State());
+            Assert.True(kit.Whole(app, Kit.Ping));
+        }
+        finally { Guard.PendingLimit = old; }
+    }
+
+    [Fact]
+    public void A_program_open_can_not_be_set_free()
+    {
+        using var kit = new Kit();
+        var (server, guard) = Make(kit);
+        var app = kit.Program();
+        var cell = new Cell(kit.Store, app);
+        cell.Lock(kit.Vault);
+        using (var key = kit.Key) guard.Open(cell, key, Kit.Me, Environment.ProcessId);
+        var free = new Script(1, Line(P.Free, app), Secret(Kit.Pass));
+        server.Handle(free);
+        Assert.Equal(P.No, free.Last);
+        guard.Stop();
+        Assert.Equal(CellState.Locked, cell.State());
+    }
+
+    [Fact]
+    public void A_launcher_updated_or_deleted_is_set_right_within_seconds()
+    {
+        using var kit = new Kit();
+        var app = kit.Program();
+        new Cell(kit.Store, app).Lock(kit.Vault);
+        var guard = new Guard(kit.Store, () => kit.Vault);
+        var old = Guard.Settle;
+        Guard.Settle = TimeSpan.FromMilliseconds(300);
+        try
+        {
+            guard.WatchFiles();
+            File.Copy(Kit.Whoami, app, overwrite: true); // an installer, over the launcher
+            Kit.Wait(() => Launchers.IsOne(app), 6000);
+            Assert.True(Launchers.IsOne(app));
+            Assert.True(kit.Whole(app, Kit.Whoami));
+
+            File.Delete(app);
+            Kit.Wait(() => File.Exists(app), 6000);
+            Assert.Equal(CellState.Locked, new Cell(kit.Store, app).State());
+        }
+        finally
+        {
+            guard.Stop();
+            Guard.Settle = old;
+        }
+    }
+
+    [Fact]
+    public void After_a_restart_everything_is_locked_again()
+    {
+        using var kit = new Kit();
+        var app = kit.Program();
+        var cell = new Cell(kit.Store, app);
+        cell.Lock(kit.Vault);
+        using (var key = kit.Key) cell.Open(key, [Kit.Me]);
+        new Guard(kit.Store, () => kit.Vault).RecoverAll();
+        Assert.Equal(CellState.Locked, cell.State());
+    }
+
+    [Fact]
+    public void Who_could_change_a_file_is_told_by_its_permissions()
+    {
+        using var kit = new Kit();
+        var mine = kit.In("mine.exe");
+        File.WriteAllBytes(mine, [1]);
+        Assert.True(Server.CouldChange(mine));
+        using (File.Open(mine, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.True(Server.CouldChange(mine)); // busy, but allowed
+        var closed = kit.In("closed.exe");
+        File.WriteAllBytes(closed, [1]);
+        Acl.Set(closed, $"D:P(A;;{Acl.ReadAndRun};;;{Kit.Me})");
+        Assert.False(Server.CouldChange(closed));
+        Assert.False(Server.CouldChange(kit.In("missing.exe")));
+    }
+
+    [Fact]
+    public void Paths_are_full_and_long_and_never_on_the_network()
+    {
+        Assert.Null(Server.Normal("app.exe"));
+        Assert.Null(Server.Normal(@"\\server\share\app.exe"));
+        Assert.Equal(Environment.SystemDirectory + @"\PING.EXE", Server.Normal(Environment.SystemDirectory + @"\.\PING.EXE"), StringComparer.OrdinalIgnoreCase);
+        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        Assert.Equal(programFiles, Server.Normal(@"C:\PROGRA~1"), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Lines_carry_any_text()
+    {
+        var line = P.Line(P.Secret, P.Password, "tab\there\nnewline é 🗝");
+        Assert.Single(line, c => c == '\n');
+        var (verb, fields) = P.Parse(line.TrimEnd('\n'))!.Value;
+        Assert.Equal(P.Secret, verb);
+        Assert.Equal([P.Password, "tab\there\nnewline é 🗝"], fields);
+        Assert.Null(P.Parse("verb\tnot base64!"));
+        using var stream = new MemoryStream(new byte[P.LongestLine + 10]);
+        Assert.Null(P.Read(stream)); // no end of line in time
+    }
+}

@@ -66,6 +66,16 @@ if ($LASTEXITCODE -ne 0) { throw 'Publishing the administrator helper failed' }
 Get-ChildItem $adminFolder -Filter *.pdb | Remove-Item
 if ((Get-ChildItem $adminFolder).Name -ne 'Huma.AdminHelper.exe') { throw 'The administrator helper was not compiled to a single native program' }
 
+# 1e. Magic dungeons' guard (a service, as SYSTEM) and its launchers' template, in Dungeons\. Native,
+#     for the same reason as the administrator helper; nothing else may be in the folder.
+$dungeons = Join-Path $publish 'Dungeons'
+foreach ($part in 'Huma.DungeonGuard', 'Huma.DungeonLauncher') {
+    dotnet publish (Join-Path $root "src\$part\$part.csproj") -c Release -r win-x64 -p:PublishAot=true -p:SelfContained=true -o $dungeons -p:DebugType=none -p:DebugSymbols=false
+    if ($LASTEXITCODE -ne 0) { throw "Publishing $part failed" }
+}
+Get-ChildItem $dungeons -Filter *.pdb | Remove-Item
+if (((Get-ChildItem $dungeons).Name -join ',') -ne 'Huma.DungeonGuard.exe,Launcher.exe') { throw "Magic dungeons' folder holds something besides its two native programs" }
+
 # 2. License page: plain text into a minimal RTF (escaping \ { }).
 $license = Get-Content (Join-Path $root 'LICENSE') -Raw
 $escaped = $license.Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -replace "`r?`n", "\par`r`n"

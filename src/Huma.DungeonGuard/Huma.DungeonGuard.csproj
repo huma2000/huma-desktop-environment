@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Magic dungeons' guard: a Windows service running as SYSTEM, the only part of the module that
+    touches locked programs or their keys. It keeps the vault and the encrypted programs where only
+    SYSTEM can read them, opens a program for whoever gives the password, and stops any start of an
+    open program that didn't come through its launcher. Installed disabled: the module is off until
+    turned on. Run by a user with arguments, it's a client of itself (setup, lock, free…).
+
+    Compiled to native code by the installer's build, like the administrator helper, and for the same
+    reason: nothing but this folder and the protocol files goes into it. Ships in Dungeons\.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Huma.DungeonGuard</AssemblyName>
+    <RootNamespace>Huma.DungeonGuard</RootNamespace>
+    <ApplicationIcon>..\Huma\Assets\huma.ico</ApplicationIcon>
+    <Version>0.36.8</Version>
+    <AssemblyTitle>HUMA Desktop Environment - Magic dungeons</AssemblyTitle>
+    <Description>HUMA Desktop Environment - Magic dungeons</Description>
+    <Product>HUMA Desktop Environment</Product>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EventSourceSupport>false</EventSourceSupport>
+    <StartupHookSupport>false</StartupHookSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Core\Huma.Core\AdminProtocol.cs" Link="AdminProtocol.cs" />
+    <Compile Include="..\Core\Huma.Core\DungeonProtocol.cs" Link="DungeonProtocol.cs" />
+  </ItemGroup>
+
+</Project>

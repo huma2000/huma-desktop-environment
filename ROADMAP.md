@@ -1374,6 +1374,53 @@ gives them (those are marked; each needs checking on the test account first).
 - [x] Which open windows a dock shows (all, this virtual desktop's, this screen's) is in its menu too; a window moved to another
   screen by keys, or by a screen plugged in or out, goes to that screen's dock at once
 
+### Magic dungeons (Mazmorras mágicas): programs locked behind a password
+Programs encrypted in place, opened only with a password or Windows Hello, for everyone on the PC.
+Tried first as a prototype (`prototypes/MagicDungeons`, its README has the results, the Sandbox's
+too). Off at first, until it's tried in Windows Sandbox. Decided: locks and passwords belong to the
+PC, not to an account; it asks every time, with no grace period; the everyday password is reset with
+the master password or the recovery code (or Hello from an administrator account the master password
+approved); when Windows locks, locked programs are hidden until their prompt.
+- [x] **1. The guard and the vault** (`src/Huma.DungeonGuard`, `src/Huma.DungeonLauncher`,
+  `Huma.Core/DungeonProtocol.cs`). The prototype's Sandbox run showed that a guard running as the user
+  can neither open programs in Program Files for standard users nor stop other accounts, so it's a
+  service as SYSTEM, the only part that touches the programs or their keys. Native code, no packages
+  (like the administrator helper), in `Dungeons\` with the launchers' template
+  - the vault, the encrypted programs, spare launchers and the list of what's locked are in SYSTEM's
+    own folder (`systemprofile\AppData\Local\HUMA\Dungeons`), closed to all but SYSTEM: no user can
+    make it first, read the vault to guess passwords offline, or delete an encrypted program (in the
+    prototype it sat beside the program, where users could)
+  - one pipe for launchers, HDE and its command line; owned by SYSTEM, which is how clients tell it's
+    the guard (users can't ask which program a SYSTEM process runs; where they can, that's checked
+    too). Who asks is what Windows says: a launcher must be running from the locked program's place;
+    locking or setting free needs the password and a program the asker could change themselves (so
+    Program Files needs an administrator, Windows' own programs never)
+  - wrong passwords make everyone wait: none for three, then 1, 2, 4… up to 30 seconds
+  - opening: decrypted by the guard, readable only by those who gave the password (others can't copy
+    it, link to it or even start it); the launcher starts it suspended and the guard takes it into a
+    job of its own; while open, any other start of it is stopped within some 10 ms, other accounts'
+    and administrators' too (checking ten times a second only while something is open: Windows'
+    own notice, ETW, comes in batches too late); the launcher put back when the job is empty
+  - an update over a launcher, or a deleted launcher, is set right within seconds (the folders are
+    watched, and everything looked at every minute); after a crash or restart, all locked again
+  - the service isn't installed by the installer, only its files: turning the module on will make it
+    (start on demand, every user may start it: `DungeonProtocol.ServiceAccess`), so upgrades can't
+    turn it off or on; the installer stops it before changing files and removes it on uninstall
+  - Huma.exe answers the launchers' `--dungeon-ask` with nothing until the prompt exists
+  - checked: unit tests (vault, encryption, crashes at every step, updates, the requests, the
+    throttle, stopping starts, watching); in Windows Sandbox as a real service
+    (`tools/DungeonsSandbox`, 43 checks): two standard users, a second administrator and an elevated
+    one; Program Files opens for standard users now; other accounts' starts stopped in 2–11 ms; an
+    update locked 2.5 s after it was copied in; the guard stopped while a program is open
+- [ ] **2. The prompt and Hello**: `Huma.exe --dungeon-ask` (theme, tries and waits, Windows Hello as
+  a key, from the prototype); a start stopped while the program is open is asked for, not ended
+- [ ] **3. Hiding** locked programs' windows when Windows locks, until their prompt
+- [ ] **4. The settings and the welcome**: turning it on (making the service, through the
+  administrator helper) and off, setup and the recovery code, what's locked, resetting the password
+- Still to settle: uninstalling HDE leaves locked programs locked (the encrypted copies stay; the
+  launchers can't start a guard that isn't there): set them free first, or warn; Windows Sandbox
+  again with UAC on
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the

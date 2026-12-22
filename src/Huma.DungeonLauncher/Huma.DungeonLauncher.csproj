@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Magic dungeons' launcher: what stands in a locked program's place, with its icon and name (the
+    guard copies it from this template and dresses it). Started, it asks the guard to open the
+    program, gets the password from HDE's prompt, starts the program and waits for it, with its
+    arguments, input, output and exit code. It holds no key and touches no file. Native code, small.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Launcher</AssemblyName>
+    <RootNamespace>Huma.DungeonLauncher</RootNamespace>
+    <Version>0.36.8</Version>
+    <Product>HUMA Desktop Environment</Product>
+    <Copyright>Copyright (c) 2026 huma2000. BSD 3-Clause License.</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EventSourceSupport>false</EventSourceSupport>
+    <StartupHookSupport>false</StartupHookSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StackTraceSupport>false</StackTraceSupport>
+    <OptimizationPreference>Size</OptimizationPreference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Core\Huma.Core\AdminProtocol.cs" Link="AdminProtocol.cs" />
+    <Compile Include="..\Core\Huma.Core\DungeonProtocol.cs" Link="DungeonProtocol.cs" />
+  </ItemGroup>
+
+</Project>

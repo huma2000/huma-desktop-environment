@@ -7,8 +7,8 @@
   <PropertyGroup>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RuntimeIdentifiers Condition="'$(MSBuildProjectExtension)' == '.csproj'">win-x64</RuntimeIdentifiers>
-    <!-- Not the three compiled to native code: the .NET SDK adds compiler packages of its own version to them. -->
-    <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(MSBuildProjectName)' != 'Huma.CommandPalette' and '$(MSBuildProjectName)' != 'Huma.PaletteBridge' and '$(MSBuildProjectName)' != 'Huma.AdminHelper'">true</RestoreLockedMode>
+    <!-- Not the five compiled to native code: the .NET SDK adds compiler packages of its own version to them. -->
+    <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(MSBuildProjectName)' != 'Huma.CommandPalette' and '$(MSBuildProjectName)' != 'Huma.PaletteBridge' and '$(MSBuildProjectName)' != 'Huma.AdminHelper' and '$(MSBuildProjectName)' != 'Huma.DungeonGuard' and '$(MSBuildProjectName)' != 'Huma.DungeonLauncher'">true</RestoreLockedMode>
   </PropertyGroup>
 
 </Project>

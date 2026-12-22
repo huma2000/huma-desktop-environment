@@ -21,6 +21,10 @@ public static class Program
         // HDE as the shell: the system's own tray icons (volume, battery…), in a process of their own.
         if (args.Contains(ModuleCatalog.ShellServicesArgument)) return ModuleCatalog.RunShellServices(args);
 
+        // Magic dungeons' prompt, asked for by a locked program's launcher. Not made yet (the module's
+        // next step): until then nothing is answered, which the launcher takes for giving up.
+        if (args.Contains(DungeonProtocol.AskOption)) return 1;
+
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
         // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).

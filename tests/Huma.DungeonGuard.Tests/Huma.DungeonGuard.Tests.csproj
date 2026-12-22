@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of Magic dungeons' guard: its own code (all but its entry point), run in this process as
+    whoever runs the tests, standing in for SYSTEM. What only shows as a real service, with other
+    accounts, is tried in Windows Sandbox (tools/DungeonsSandbox).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Huma.DungeonGuard.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Huma.DungeonGuard\*.cs" Exclude="..\..\src\Huma.DungeonGuard\Program.cs" LinkBase="Guard" />
+    <Compile Include="..\..\src\Core\Huma.Core\AdminProtocol.cs" Link="Guard\AdminProtocol.cs" />
+    <Compile Include="..\..\src\Core\Huma.Core\DungeonProtocol.cs" Link="Guard\DungeonProtocol.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
