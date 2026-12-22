@@ -205,9 +205,14 @@ internal static class Updates
         }
     }
 
+    /// <summary>HDE's installer, whatever its version (installer/Package.wxs: kept in step by a test).</summary>
+    public const string UpgradeCode = "{6E0B5E7C-3C59-4B7C-9D8E-2B1A4F8C5D31}", Manufacturer = "huma2000";
+
     /// <summary>
     /// The downloaded installer, open so that others can only read it, if it's the release's: its
-    /// SHA-256, and, when this HDE is signed (<paramref name="signer"/>), signed by the same. Null if not.
+    /// SHA-256, and, when this HDE is signed (<paramref name="signer"/>), signed by the same and HDE's
+    /// own installer (its upgrade code and maker). A signer's name isn't enough alone: the SignPath
+    /// Foundation's, which signs HDE, signs other projects' installers too. Null if not.
     /// </summary>
     internal static FileStream? OpenChecked(string file, string sha256, string? signer)
     {
@@ -215,8 +220,8 @@ internal static class Updates
         try
         {
             var actual = Convert.ToHexString(SHA256.HashData(stream));
-            if (actual.Equals(sha256, StringComparison.OrdinalIgnoreCase) && (signer is null || Signature.SignerOf(file) == signer)) return stream;
-            Log.Error("The new version's installer isn't the release's, or isn't signed as this HDE is; it wasn't started");
+            if (actual.Equals(sha256, StringComparison.OrdinalIgnoreCase) && (signer is null || (Signature.SignerOf(file) == signer && IsHdes(file)))) return stream;
+            Log.Error("The new version's installer isn't the release's, or isn't signed as this HDE is, or isn't HDE's; it wasn't started");
         }
         catch
         {
@@ -226,6 +231,11 @@ internal static class Updates
         stream.Dispose();
         return null;
     }
+
+    /// <summary>Whether an installer says it's HDE's: its upgrade code and its maker.</summary>
+    internal static bool IsHdes(string msi) =>
+        string.Equals(Signature.InstallerProperty(msi, "UpgradeCode"), UpgradeCode, StringComparison.OrdinalIgnoreCase)
+        && Signature.InstallerProperty(msi, "Manufacturer") == Manufacturer;
 
     private static async Task LetGo(System.Diagnostics.Process? installer, FileStream held)
     {

@@ -309,6 +309,59 @@ public class SecurityTests
     }
 
     [Fact]
+    public void A_signed_HDE_takes_only_HDEs_own_installer()
+    {
+        // The installer's own identity, as Package.wxs gives it.
+        var package = Source("installer", "Package.wxs");
+        Assert.Contains($@"UpgradeCode=""{Updates.UpgradeCode}""", package);
+        Assert.Contains($@"Manufacturer=""{Updates.Manufacturer}""", package);
+
+        var folder = NewFolder();
+        try
+        {
+            string hdes = Path.Combine(folder, "hde.msi"), others = Path.Combine(folder, "other.msi"), plain = Path.Combine(folder, "plain.msi");
+            Installer(hdes, Updates.UpgradeCode.ToLowerInvariant(), Updates.Manufacturer);
+            Installer(others, "{00000000-1111-2222-3333-444444444444}", Updates.Manufacturer);
+            File.WriteAllText(plain, "not an installer");
+            Assert.True(Updates.IsHdes(hdes));
+            Assert.False(Updates.IsHdes(others)); // signed by the same foundation, say, but someone else's
+            Assert.False(Updates.IsHdes(plain));
+            Assert.Equal(Updates.Manufacturer, Signature.InstallerProperty(hdes, "Manufacturer"));
+            Assert.Null(Signature.InstallerProperty(hdes, "ProductName"));
+            Assert.Throws<ArgumentException>(() => Signature.InstallerProperty(hdes, "x' OR '1'='1"));
+        }
+        finally { HumaPaths.DeleteFolder(folder); }
+    }
+
+    /// <summary>A Windows Installer database with only a Property table.</summary>
+    private static void Installer(string path, string upgradeCode, string manufacturer)
+    {
+        Assert.Equal(0u, MsiOpenDatabaseW(path, 3 /* MSIDBOPEN_CREATE */, out var database));
+        try
+        {
+            foreach (var query in new[]
+            {
+                "CREATE TABLE `Property` (`Property` CHAR(72) NOT NULL, `Value` CHAR(0) NOT NULL LOCALIZABLE PRIMARY KEY `Property`)",
+                $"INSERT INTO `Property` (`Property`, `Value`) VALUES ('UpgradeCode', '{upgradeCode}')",
+                $"INSERT INTO `Property` (`Property`, `Value`) VALUES ('Manufacturer', '{manufacturer}')",
+            })
+            {
+                Assert.Equal(0u, MsiDatabaseOpenViewW(database, query, out var view));
+                Assert.Equal(0u, MsiViewExecute(view, 0));
+                MsiCloseHandle(view);
+            }
+            Assert.Equal(0u, MsiDatabaseCommit(database));
+        }
+        finally { MsiCloseHandle(database); }
+    }
+
+    [System.Runtime.InteropServices.DllImport("msi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] private static extern uint MsiOpenDatabaseW(string path, nint persist, out nint database);
+    [System.Runtime.InteropServices.DllImport("msi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] private static extern uint MsiDatabaseOpenViewW(nint database, string query, out nint view);
+    [System.Runtime.InteropServices.DllImport("msi.dll")] private static extern uint MsiViewExecute(nint view, nint record);
+    [System.Runtime.InteropServices.DllImport("msi.dll")] private static extern uint MsiDatabaseCommit(nint database);
+    [System.Runtime.InteropServices.DllImport("msi.dll")] private static extern uint MsiCloseHandle(nint handle);
+
+    [Fact]
     public void Who_signed_a_file_is_told_only_while_it_is_as_signed()
     {
         var runtime = Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "coreclr.dll");

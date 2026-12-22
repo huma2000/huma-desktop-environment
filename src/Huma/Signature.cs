@@ -3,7 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace Huma;
 
-/// <summary>Who signed a file (Authenticode), if Windows trusts the signature and the file is as it was signed.</summary>
+/// <summary>Who signed a file (Authenticode), if Windows trusts the signature and the file is as it was signed; and what an installer says it is.</summary>
 internal static class Signature
 {
     /// <summary>The signer's name ("CN=…, O=…"); null: not signed, changed since, or not trusted.</summary>
@@ -36,6 +36,39 @@ internal static class Signature
             Marshal.FreeCoTaskMem(name);
         }
     }
+
+    /// <summary>A property of a Windows Installer package (its Property table: UpgradeCode, Manufacturer…); null if it has none or isn't one.</summary>
+    public static string? InstallerProperty(string msi, string name)
+    {
+        if (name.Any(c => !char.IsAsciiLetterOrDigit(c))) throw new ArgumentException("Not a property's name", nameof(name));
+        if (MsiOpenDatabaseW(msi, IntPtr.Zero /* MSIDBOPEN_READONLY */, out var database) != 0) return null;
+        try
+        {
+            if (MsiDatabaseOpenViewW(database, $"SELECT `Value` FROM `Property` WHERE `Property`='{name}'", out var view) != 0) return null;
+            try
+            {
+                if (MsiViewExecute(view, IntPtr.Zero) != 0 || MsiViewFetch(view, out var record) != 0) return null;
+                try
+                {
+                    var size = 0;
+                    var empty = new char[1];
+                    if (MsiRecordGetStringW(record, 1, empty, ref size) is not (0 or 234 /* ERROR_MORE_DATA */)) return null;
+                    var value = new char[++size];
+                    return MsiRecordGetStringW(record, 1, value, ref size) == 0 ? new string(value, 0, size) : null;
+                }
+                finally { MsiCloseHandle(record); }
+            }
+            finally { MsiCloseHandle(view); }
+        }
+        finally { MsiCloseHandle(database); }
+    }
+
+    [DllImport("msi.dll", CharSet = CharSet.Unicode)] private static extern uint MsiOpenDatabaseW(string path, IntPtr persist, out IntPtr database);
+    [DllImport("msi.dll", CharSet = CharSet.Unicode)] private static extern uint MsiDatabaseOpenViewW(IntPtr database, string query, out IntPtr view);
+    [DllImport("msi.dll")] private static extern uint MsiViewExecute(IntPtr view, IntPtr record);
+    [DllImport("msi.dll")] private static extern uint MsiViewFetch(IntPtr view, out IntPtr record);
+    [DllImport("msi.dll", CharSet = CharSet.Unicode)] private static extern uint MsiRecordGetStringW(IntPtr record, uint field, [Out] char[] value, ref int size);
+    [DllImport("msi.dll")] private static extern uint MsiCloseHandle(IntPtr handle);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct WINTRUST_FILE_INFO
