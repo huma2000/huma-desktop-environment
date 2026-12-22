@@ -21,9 +21,9 @@ public static class Program
         // HDE as the shell: the system's own tray icons (volume, battery…), in a process of their own.
         if (args.Contains(ModuleCatalog.ShellServicesArgument)) return ModuleCatalog.RunShellServices(args);
 
-        // Magic dungeons' prompt, asked for by a locked program's launcher. Not made yet (the module's
-        // next step): until then nothing is answered, which the launcher takes for giving up.
-        if (args.Contains(DungeonProtocol.AskOption)) return 1;
+        // Magic dungeons' prompt, asked for by a locked program's launcher (or by the guard, for a start
+        // while the program was open); and this account's Windows Hello allowed to open them.
+        if (args.Contains(DungeonProtocol.AskOption) || args.Contains(DungeonProtocol.HelloOption)) return RunDungeonPrompt(args);
 
         // Run by the installer before it replaces or removes the program's files: every module
         // cleans up, also those that are off (they may have been on before). Uninstalling leaves
@@ -84,6 +84,17 @@ public static class Program
             modules = ModuleCatalog.Load(e => ModuleCatalog.Wanted(e, settings));
         }
         return RunApp(modules, settings);
+    }
+
+    /// <summary>Magic dungeons' prompt: HDE's theme and language, without the rest of HDE (its own method, as <see cref="RunApp"/>).</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int RunDungeonPrompt(string[] args)
+    {
+        var app = new App(); // only for the theme's resources: never run
+        app.InitializeComponent();
+        Theme.Initialize(ThemeSpec.Load());
+        Loc.SetLanguage(HostSettings.Load().Language);
+        return args.Contains(DungeonProtocol.HelloOption) ? DungeonPrompt.Approve() : DungeonPrompt.Ask(args);
     }
 
     internal static void Safely(IHumaModule module, Action<IHumaModule> call)

@@ -36,6 +36,9 @@ public static class DungeonProtocol
     /// </summary>
     public const string AskOption = "--dungeon-ask", AgainOption = "--again";
 
+    /// <summary><c>Huma.exe --dungeon-hello</c>: lets this account's Windows Hello open locked programs, with the master password.</summary>
+    public const string HelloOption = "--dungeon-hello";
+
     // Requests.
     /// <summary>From a launcher: <c>run &lt;its own path&gt;</c>, answered <see cref="Ask"/>; then <see cref="Secret"/>.</summary>
     public const string Run = "run";
@@ -47,13 +50,24 @@ public static class DungeonProtocol
     public const string Setup = "setup";
     /// <summary><c>lock|free &lt;program&gt;</c>, then <see cref="Secret"/>: only for a program the asker could change themselves.</summary>
     public const string Lock = "lock", Free = "free";
-    /// <summary><c>reset &lt;master password or recovery code&gt; &lt;new password&gt;</c>.</summary>
+    /// <summary>
+    /// <c>reset &lt;master password or recovery code&gt; &lt;new password&gt;</c>, or <c>reset &lt;Hello's signature&gt;
+    /// &lt;new password&gt; hello</c> from an administrator's account whose Hello was allowed.
+    /// </summary>
     public const string Reset = "reset";
+    /// <summary><c>hello-salt</c>: what this account's Windows Hello signs (Base64), or <see cref="No"/> if it has none.</summary>
+    public const string HelloSalt = "hello-salt";
+    /// <summary><c>hello-add &lt;master&gt; &lt;salt&gt; &lt;signature&gt;</c> (Base64 both): this account's Hello allowed. <c>hello-remove</c>: no longer.</summary>
+    public const string HelloAdd = "hello-add", HelloRemove = "hello-remove";
     /// <summary><c>state &lt;program&gt;</c>, or <c>list</c>: what's locked, each <c>&lt;path&gt; &lt;state&gt;</c>.</summary>
     public const string State = "state", List = "list";
 
-    /// <summary>The kinds of secret: the everyday password, the master password, the recovery code.</summary>
-    public const string Password = "password", Master = "master", Recovery = "recovery";
+    /// <summary>
+    /// The kinds of secret: the everyday password, the master password, the recovery code, and what an
+    /// account's Windows Hello signed (Base64). A typed password is sent as <see cref="Password"/> (the
+    /// master password is taken too where it's allowed).
+    /// </summary>
+    public const string Password = "password", Master = "master", Recovery = "recovery", Hello = "hello";
 
     // Answers.
     public const string Ok = "ok", Ask = "ask", Wrong = "wrong", No = "no";

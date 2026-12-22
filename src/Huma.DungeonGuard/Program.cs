@@ -19,10 +19,11 @@ public static class Program
             () =>
             {
                 store = Store.ForService();
-                guard = new Guard(store, () => Vault.Load(store));
+                var keys = new Keys(store);
+                guard = new Guard(store, () => Vault.Load(store), keys);
                 if (Vault.Exists(store)) guard.RecoverAll();
                 guard.WatchFiles();
-                server = new Server(store, guard);
+                server = new Server(store, guard, keys);
                 server.Start();
                 store.Note("started");
             },

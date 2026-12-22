@@ -1,5 +1,5 @@
-// Stands in for Huma.exe in the Sandbox tests, until HDE's own prompt exists (Magic dungeons' next
-// step): Huma.exe --dungeon-ask "<program>" [--again <seconds>] answers with the first line of
+// Stands in for Huma.exe in the Sandbox tests (HDE's own prompt needs a person at the screen), whether
+// the launcher or the guard started it: Huma.exe --dungeon-ask "<program>" [--again <seconds>] answers with the first line of
 // C:\Shared\answers.txt (taken away), as the secret line the guard expects; nothing if there's none.
 // Every time it's asked is written to C:\Shared\asked.txt. Compiled with .NET Framework's csc.
 using System;

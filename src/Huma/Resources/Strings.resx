@@ -527,4 +527,21 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Show the time</value></data>
   <data name="WidgetVolumeSound" xml:space="preserve"><value>Play a sound when the volume changes</value></data>
+  <data name="DungeonTitle" xml:space="preserve"><value>Magic dungeons</value></data>
+  <data name="DungeonLocked" xml:space="preserve"><value>{0} is locked</value></data>
+  <data name="DungeonPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="DungeonOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="DungeonHello" xml:space="preserve"><value>Windows Hello</value></data>
+  <data name="DungeonWrong" xml:space="preserve"><value>That isn't the password.</value></data>
+  <data name="DungeonWait" xml:space="preserve"><value>Wait {0} s before trying again.</value></data>
+  <data name="DungeonHelloAsking" xml:space="preserve"><value>Waiting for Windows Hello…</value></data>
+  <data name="DungeonHelloFailed" xml:space="preserve"><value>Windows Hello didn't open it: type the password.</value></data>
+  <data name="DungeonApproveTitle" xml:space="preserve"><value>Windows Hello for locked programs</value></data>
+  <data name="DungeonApproveText" xml:space="preserve"><value>Type the master password to let this account's Windows Hello open locked programs. Windows will ask for your face, finger or PIN after.</value></data>
+  <data name="DungeonMaster" xml:space="preserve"><value>Master password</value></data>
+  <data name="DungeonAllow" xml:space="preserve"><value>Allow</value></data>
+  <data name="DungeonWrongMaster" xml:space="preserve"><value>That isn't the master password.</value></data>
+  <data name="DungeonApproved" xml:space="preserve"><value>Windows Hello opens locked programs on this account now.</value></data>
+  <data name="DungeonNoHello" xml:space="preserve"><value>Windows Hello isn't set up on this account.</value></data>
+  <data name="DungeonNoGuard" xml:space="preserve"><value>Magic dungeons isn't answering.</value></data>
 </root>

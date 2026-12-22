@@ -1406,14 +1406,32 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   - the service isn't installed by the installer, only its files: turning the module on will make it
     (start on demand, every user may start it: `DungeonProtocol.ServiceAccess`), so upgrades can't
     turn it off or on; the installer stops it before changing files and removes it on uninstall
-  - Huma.exe answers the launchers' `--dungeon-ask` with nothing until the prompt exists
   - checked: unit tests (vault, encryption, crashes at every step, updates, the requests, the
     throttle, stopping starts, watching); in Windows Sandbox as a real service
     (`tools/DungeonsSandbox`, 43 checks): two standard users, a second administrator and an elevated
     one; Program Files opens for standard users now; other accounts' starts stopped in 2–11 ms; an
     update locked 2.5 s after it was copied in; the guard stopped while a program is open
-- [ ] **2. The prompt and Hello**: `Huma.exe --dungeon-ask` (theme, tries and waits, Windows Hello as
-  a key, from the prototype); a start stopped while the program is open is asked for, not ended
+- [x] **2. The prompt and Hello** (`Huma.Core/DungeonPrompt.cs`, `HelloKey.cs`; the guard's
+  `Keys.cs`, `UserPrompt.cs`)
+  - `Huma.exe --dungeon-ask <program> [--again <seconds>]`: HDE's theme and language, the program's
+    icon, the password, the wait after wrong ones counted down; writes the secret line for the
+    launcher or the guard, and nothing if cancelled. It starts without HDE's app (no settings read
+    but the theme and language)
+  - Windows Hello as a key: a Hello key of its own signs a salt the guard keeps per account, and the
+    signature (through HKDF) opens a slot of the vault, so the guard never trusts the client's word
+    that Hello said yes. An account gets one only with the master password (`Huma.exe
+    --dungeon-hello`); reset by Hello only from an administrator's account. WinRT is called by hand
+    (raw interfaces, as `MediaSessions` does), not through the 25 MB projection
+  - a start while the program is open is held suspended, in a job of its own, and the guard starts
+    the prompt as that user, on their desktop (from their own token, never in session 0): the right
+    answer lets it go on (and lets that user read it), a wrong one asks again with the wait, cancel
+    ends it. A standard user who never gave the password is still refused by Windows, not asked:
+    a start they could make, they could hold suspended and read the program out of while asked
+  - checked: unit tests (Hello's slot, held starts asked and resumed or ended, reset by Hello only
+    for administrators; on this PC, Hello reported as supported, a missing key reported as such);
+    Windows Sandbox, 46 checks: ana, bea and the elevated account are asked while it's open, and go
+    on with the password or are ended without it; cai refused. Not tried: Hello signing with a
+    person at the PC (the Sandbox has no Hello)
 - [ ] **3. Hiding** locked programs' windows when Windows locks, until their prompt
 - [ ] **4. The settings and the welcome**: turning it on (making the service, through the
   administrator helper) and off, setup and the recovery code, what's locked, resetting the password

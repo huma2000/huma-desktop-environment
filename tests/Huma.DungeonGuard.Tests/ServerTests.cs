@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using P = Huma.Core.DungeonProtocol;
 
 namespace Huma.DungeonGuard.Tests;
@@ -16,6 +17,7 @@ public class ServerTests
         public int Pid => pid;
         public string? User { get; init; } = Kit.Me;
         public bool Writable { get; init; } = true;
+        public bool IsAdministrator { get; init; }
         public (string Verb, string[] Fields)? Read() => _lines.Count > 0 ? _lines.Dequeue() : Then?.Invoke();
         public void Write(string verb, params string[] fields) => Answers.Add((verb, fields));
         public bool CouldChange(string path) => Writable;
@@ -27,8 +29,9 @@ public class ServerTests
 
     private static (Server Server, Guard Guard) Make(Kit kit)
     {
-        var guard = new Guard(kit.Store, () => kit.Vault);
-        return (new Server(kit.Store, guard, "unused"), guard);
+        var keys = new Keys(kit.Store);
+        var guard = new Guard(kit.Store, () => kit.Vault, keys);
+        return (new Server(kit.Store, guard, keys, "unused"), guard);
     }
 
     [Fact]
@@ -173,7 +176,7 @@ public class ServerTests
         using var kit = new Kit();
         var (server, guard) = Make(kit);
         var stopped = new List<(int Pid, double Ms)>();
-        guard.Stopped += (_, pid, _, ms) => { lock (stopped) stopped.Add((pid, ms)); };
+        guard.Held += (_, pid, _, ms) => { lock (stopped) stopped.Add((pid, ms)); };
         var app = kit.Program();
         new Cell(kit.Store, app).Lock(kit.Vault);
 
@@ -218,6 +221,93 @@ public class ServerTests
     }
 
     [Fact]
+    public void A_start_while_it_is_open_is_held_and_its_user_asked()
+    {
+        using var kit = new Kit();
+        var (_, guard) = Make(kit);
+        var app = kit.Program();
+        var cell = new Cell(kit.Store, app);
+        cell.Lock(kit.Vault);
+        var asked = new List<string?>();
+        var answers = new Queue<string?>();
+        var old = Guard.Prompter;
+        Guard.Prompter = (_, program, again) =>
+        {
+            lock (asked) asked.Add(again);
+            Assert.Equal(app, program);
+            lock (answers) return answers.Count > 0 ? answers.Dequeue() : null;
+        };
+        try
+        {
+            using (var key = kit.Key) guard.Open(cell, key, Kit.Me, 4); // a launcher that isn't this test (whose starts it would take for its own)
+
+            // The right password: it goes on, as if its launcher had asked.
+            answers.Enqueue(P.Line(P.Secret, P.Password, "wrong").TrimEnd('\n'));
+            answers.Enqueue(P.Line(P.Secret, P.Password, Kit.Pass).TrimEnd('\n'));
+            using (var allowed = Kit.Begin(app, "wait 800"))
+            {
+                Assert.True(allowed.WaitForExit(10000));
+                Assert.Equal(0, allowed.ExitCode);
+            }
+            lock (asked) Assert.Equal([null, "0"], asked); // asked again after the wrong one
+
+            // Given up: ended.
+            asked.Clear();
+            using (var refused = Kit.Begin(app, "wait 5000"))
+            {
+                Assert.True(refused.WaitForExit(10000));
+                Assert.Equal(1223, refused.ExitCode);
+            }
+            lock (asked) Assert.Single(asked);
+        }
+        finally
+        {
+            Guard.Prompter = old;
+            guard.Stop();
+        }
+        Assert.Equal(CellState.Locked, cell.State());
+    }
+
+    [Fact]
+    public void Windows_Hello_is_allowed_by_the_master_password_and_resets_only_for_administrators()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        string salt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)), signature = Convert.ToBase64String(RandomNumberGenerator.GetBytes(256));
+        var none = new Script(1, Line(P.HelloSalt));
+        server.Handle(none);
+        Assert.Equal(P.No, none.Last);
+
+        var wrong = new Script(1, Line(P.HelloAdd, Kit.Pass, salt, signature));
+        server.Handle(wrong);
+        Assert.Equal(P.Wrong, wrong.Last);
+        var add = new Script(1, Line(P.HelloAdd, Kit.MasterPass, salt, signature));
+        server.Handle(add);
+        Assert.Equal(P.Ok, add.Last);
+        var some = new Script(1, Line(P.HelloSalt));
+        server.Handle(some);
+        Assert.Equal(salt, some.Answers[0].Fields[0]);
+
+        // A launcher's key, by Hello.
+        var app = kit.Program();
+        var locking = new Script(1, Line(P.Lock, app), (P.Secret, [P.Hello, signature]));
+        server.Handle(locking);
+        Assert.Equal(P.Ok, locking.Last);
+
+        var notAdmin = new Script(1, Line(P.Reset, signature, "new", P.Hello));
+        server.Handle(notAdmin);
+        Assert.Equal(P.No, notAdmin.Last);
+        var admin = new Script(1, Line(P.Reset, signature, "new", P.Hello)) { IsAdministrator = true };
+        server.Handle(admin);
+        Assert.Equal(P.Ok, admin.Last);
+        Assert.NotNull(kit.Vault.Open("new", P.Password));
+
+        var remove = new Script(1, Line(P.HelloRemove));
+        server.Handle(remove);
+        Assert.Null(kit.Vault.HelloSalt(Kit.Me));
+    }
+
+    [Fact]
     public void A_program_open_can_not_be_set_free()
     {
         using var kit = new Kit();
@@ -239,7 +329,7 @@ public class ServerTests
         using var kit = new Kit();
         var app = kit.Program();
         new Cell(kit.Store, app).Lock(kit.Vault);
-        var guard = new Guard(kit.Store, () => kit.Vault);
+        var guard = new Guard(kit.Store, () => kit.Vault, new Keys(kit.Store));
         var old = Guard.Settle;
         Guard.Settle = TimeSpan.FromMilliseconds(300);
         try
@@ -269,7 +359,7 @@ public class ServerTests
         var cell = new Cell(kit.Store, app);
         cell.Lock(kit.Vault);
         using (var key = kit.Key) cell.Open(key, [Kit.Me]);
-        new Guard(kit.Store, () => kit.Vault).RecoverAll();
+        new Guard(kit.Store, () => kit.Vault, new Keys(kit.Store)).RecoverAll();
         Assert.Equal(CellState.Locked, cell.State());
     }
 

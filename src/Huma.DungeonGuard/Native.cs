@@ -58,6 +58,35 @@ internal static class Native
         return QueryInformationJobObject(job, 1, info, info.Length * 8, out _) ? (int)(info[5] & 0xFFFFFFFF) : 0;
     }
 
+    /// <summary>
+    /// Whether whoever this thread is (the client, while impersonating) is in the Administrators group,
+    /// counting it also where it's only for denying (an administrator not elevated now).
+    /// </summary>
+    public static unsafe bool InAdministrators()
+    {
+        if (!OpenThreadToken(GetCurrentThread(), 0x8 /* query */, true, out var token) && !OpenProcessToken(GetCurrentProcess(), 0x8, out token)) return false;
+        try
+        {
+            GetTokenInformation(token, 2 /* TokenGroups */, null, 0, out var size);
+            var buffer = new byte[size];
+            fixed (byte* groups = buffer)
+            {
+                if (!GetTokenInformation(token, 2, groups, size, out _)) return false;
+                var count = *(int*)groups;
+                var entries = (nint*)(groups + nint.Size); // SID_AND_ATTRIBUTES: a pointer and a DWORD, padded to two pointers
+                for (var i = 0; i < count; i++)
+                    if (IsWellKnownSid(entries[i * 2], 26 /* WinBuiltinAdministratorsSid */)) return true;
+            }
+            return false;
+        }
+        finally { CloseHandle(token); }
+    }
+
+    [DllImport("advapi32.dll")] private static extern bool OpenThreadToken(nint thread, uint access, bool asSelf, out nint token);
+    [DllImport("kernel32.dll")] private static extern nint GetCurrentThread();
+    [DllImport("kernel32.dll")] private static extern nint GetCurrentProcess();
+    [DllImport("advapi32.dll")] private static extern unsafe bool GetTokenInformation(nint token, int kind, byte* info, int size, out int needed);
+    [DllImport("advapi32.dll")] private static extern bool IsWellKnownSid(nint sid, int type);
     [DllImport("kernel32.dll", EntryPoint = "ReplaceFileW", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool ReplaceFile(string replaced, string with, string backup, uint flags, nint a, nint b);
     [DllImport("kernel32.dll", EntryPoint = "K32EnumProcesses")] private static extern bool EnumProcesses([Out] int[] ids, int size, out int needed);
     [DllImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(nint process, uint flags, [Out] char[] path, ref int length);
@@ -72,5 +101,7 @@ internal static class Native
     [DllImport("kernel32.dll")] public static extern bool IsProcessInJob(nint process, nint job, out bool inside);
     [DllImport("kernel32.dll")] public static extern bool TerminateProcess(nint process, uint code);
     [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(nint process);
+    [DllImport("ntdll.dll")] public static extern int NtResumeProcess(nint process);
+    [DllImport("kernel32.dll")] public static extern bool TerminateJobObject(nint job, uint code);
     [DllImport("kernel32.dll")] public static extern uint WaitForSingleObject(nint handle, uint ms);
 }

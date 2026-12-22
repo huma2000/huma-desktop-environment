@@ -8,9 +8,14 @@ namespace Huma.DungeonGuard;
 /// <summary>
 /// The keys: a pair (the public half in the clear, for locking), its private half encrypted with a
 /// random key, and that one once for each thing that opens it: the everyday password, the master
-/// password, the recovery code (and, from the module's next step, each Windows Hello). No password is
-/// kept, nor anything to compare it with but whether it opens its slot.
+/// password, the recovery code, and each account's Windows Hello. No password is kept, nor anything
+/// to compare it with but whether it opens its slot.
 /// </summary>
+/// <remarks>
+/// Windows Hello is a key, not a yes or no that any program could fake: a key only Hello uses (in the
+/// security chip) signs the slot's random bytes, always with the same result (RSA, PKCS #1), and what
+/// it signs is what opens the slot. The master password allows each account's.
+/// </remarks>
 internal sealed class Vault
 {
     private const int HashRounds = 600_000;
@@ -80,6 +85,49 @@ internal sealed class Vault
         Save();
         return true;
     }
+
+    /// <summary>The bytes an account's Windows Hello signs; null if it has none.</summary>
+    public byte[]? HelloSalt(string who) => Data.Slots.FirstOrDefault(s => s.Kind == P.Hello && s.Who == who)?.Salt;
+
+    /// <summary>Lets an account's Windows Hello (what it signed of <paramref name="salt"/>) open the vault; the master password allows it.</summary>
+    public bool AddHello(string master, string who, byte[] salt, byte[] signature)
+    {
+        if (salt.Length < 32 || signature.Length < 128 || KeyFrom(master, [P.Master]) is not { } key) return false;
+        Data.Slots.RemoveAll(s => s.Kind == P.Hello && s.Who == who);
+        Data.Slots.Add(new Slot(P.Hello, who, salt, 0, Wrap(FromSignature(signature, salt), key)));
+        CryptographicOperations.ZeroMemory(key);
+        Save();
+        return true;
+    }
+
+    public bool RemoveHello(string who)
+    {
+        if (Data.Slots.RemoveAll(s => s.Kind == P.Hello && s.Who == who) == 0) return false;
+        Save();
+        return true;
+    }
+
+    public RSA? OpenHello(string who, byte[] signature) => HelloKey(who, signature) is { } key ? PrivateKey(key) : null;
+
+    /// <summary>A new everyday password, by an account's Windows Hello (the guard checks it's an administrator's).</summary>
+    public bool ResetByHello(string who, byte[] signature, string password)
+    {
+        if (HelloKey(who, signature) is not { } key) return false;
+        Data.Slots.RemoveAll(s => s.Kind == P.Password);
+        Data.Slots.Add(MakeSlot(P.Password, password, key));
+        CryptographicOperations.ZeroMemory(key);
+        Save();
+        return true;
+    }
+
+    private byte[]? HelloKey(string who, byte[] signature)
+    {
+        if (Data.Slots.FirstOrDefault(s => s.Kind == P.Hello && s.Who == who) is not { } slot) return null;
+        try { return Unwrap(FromSignature(signature, slot.Salt), slot.Key); }
+        catch (AuthenticationTagMismatchException) { return null; }
+    }
+
+    private static byte[] FromSignature(byte[] signature, byte[] salt) => HKDF.DeriveKey(HashAlgorithmName.SHA256, signature, 32, salt, "Magic dungeons, Windows Hello"u8.ToArray());
 
     private static Slot MakeSlot(string kind, string secret, byte[] key)
     {

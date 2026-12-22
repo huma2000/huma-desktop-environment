@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using P = Huma.Core.DungeonProtocol;
 
 namespace Huma.DungeonGuard;
 
@@ -7,15 +8,16 @@ namespace Huma.DungeonGuard;
 /// The open programs and who opened them. Each opening is a session: a job holding the process its
 /// launcher started and all it starts itself. While any program is open, every new process is looked
 /// at (only then can one get past the launcher: while closed, what's there is the launcher), and a
-/// start of an open program from outside its sessions is stopped. When a program's last session ends,
-/// it's closed: the launcher is put back.
+/// start of an open program from outside its sessions is held, suspended in a job of its own, while
+/// whoever started it is asked for the password (as a launcher would have asked): given, it goes on;
+/// if not, it's ended. When a program's last session ends, it's closed: the launcher is put back.
 /// </summary>
 /// <remarks>
 /// Windows can tell a service about new processes (ETW), but in batches, a second or more late, and a
 /// stopped start must not get to run that long. Asking only for the processes' numbers, a hundred times
 /// a second, stops them within some 10 ms; and it's done only while something is open.
 /// </remarks>
-internal sealed class Guard(Store store, Func<Vault> vault)
+internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
 {
     internal sealed class Session(Cell cell, nint job, int launcher, string user)
     {
@@ -25,6 +27,8 @@ internal sealed class Guard(Store store, Func<Vault> vault)
         public string User { get; } = user;
         /// <summary>Until the launcher has handed over the process it started.</summary>
         public bool Pending { get; set; } = true;
+        /// <summary>A start held while its user is asked.</summary>
+        public bool Asking { get; set; }
         public Stopwatch Age { get; } = Stopwatch.StartNew();
     }
 
@@ -39,8 +43,11 @@ internal sealed class Guard(Store store, Func<Vault> vault)
     private Thread? _watcher;
     private volatile bool _stopping;
 
-    /// <summary>What was stopped: (program, process number, user, ms after it started). For tests.</summary>
-    public event Action<string, int, string?, double>? Stopped;
+    /// <summary>A start held: (program, process number, user, ms after it started). For tests.</summary>
+    public event Action<string, int, string?, double>? Held;
+
+    /// <summary>Asks the user who started a held process (its handle) for the key: the prompt's line, or null. Replaced in tests.</summary>
+    public static Func<nint, string, string?, string?> Prompter = UserPrompt.Ask;
 
     public int OpenCount { get { lock (Gate) return _sessions.Count; } }
 
@@ -195,7 +202,11 @@ internal sealed class Guard(Store store, Func<Vault> vault)
         _watcher?.Join(5000);
         lock (Gate)
         {
-            foreach (var session in _sessions) Native.CloseHandle(session.Job);
+            foreach (var session in _sessions)
+            {
+                if (session.Asking) Native.TerminateJobObject(session.Job, 1223); // nobody to let them in any more
+                Native.CloseHandle(session.Job);
+            }
             _sessions.Clear();
         }
         RecoverAll();
@@ -239,11 +250,12 @@ internal sealed class Guard(Store store, Func<Vault> vault)
         }
     }
 
-    /// <summary>A new process: if it's an open program and none of its sessions', it's stopped.</summary>
+    /// <summary>A new process: if it's an open program and none of its sessions', it's held and its user asked.</summary>
     private void Look(int id, List<Session> sessions)
     {
-        var process = Native.OpenProcess(Native.QueryLimited | Native.Suspend | Native.Terminate, false, id);
+        var process = Native.OpenProcess(Native.QueryLimited | Native.Suspend | Native.SetQuota | Native.Terminate, false, id);
         if (process == 0) return;
+        var kept = false;
         try
         {
             if (Native.PathOf(process) is not { } path) return;
@@ -256,9 +268,66 @@ internal sealed class Guard(Store store, Func<Vault> vault)
             Native.NtSuspendProcess(process);
             var after = (DateTime.Now - DateTime.FromFileTime(Native.CreatedOf(process))).TotalMilliseconds;
             var user = Native.UserOf(process);
-            Native.TerminateProcess(process, 1223 /* ERROR_CANCELLED */);
-            store.Note($"stopped a start of {path} by {user ?? "?"}, {after:0} ms after it began");
-            Stopped?.Invoke(path, id, user, after);
+            store.Note($"held a start of {path} by {user ?? "?"}, {after:0} ms after it began");
+            Held?.Invoke(path, id, user, after);
+            kept = user is not null && Hold(theirs[0].Cell, process, user);
+            if (!kept) Native.TerminateProcess(process, 1223 /* ERROR_CANCELLED */);
+        }
+        finally { if (!kept) Native.CloseHandle(process); }
+    }
+
+    /// <summary>The held process in a session of its own (so its program stays open), and its user asked, on a thread of its own.</summary>
+    private bool Hold(Cell cell, nint process, string user)
+    {
+        Session session;
+        lock (Gate)
+        {
+            var job = Native.CreateJobObject(0, 0);
+            if (!Native.AssignProcessToJobObject(job, process))
+            {
+                Native.CloseHandle(job);
+                return false;
+            }
+            session = new Session(cell, job, 0, user) { Pending = false, Asking = true };
+            _sessions.Add(session);
+        }
+        new Thread(() => AskFor(session, process)) { IsBackground = true, Name = "Magic dungeons' question" }.Start();
+        return true;
+    }
+
+    private void AskFor(Session session, nint process)
+    {
+        var program = session.Cell.Program;
+        try
+        {
+            string? again = null;
+            for (var tries = 0; tries < 10 && !_stopping; tries++)
+            {
+                if (P.Parse(Prompter(process, program, again)) is not (P.Secret, [var kind, var secret])) break;
+                var (key, wait) = keys.Try(session.User, kind, secret);
+                if (key is null)
+                {
+                    again = wait.ToString();
+                    continue;
+                }
+                key.Dispose();
+                lock (Gate)
+                {
+                    if (_stopping) break;
+                    session.Asking = false;
+                    session.Cell.Allow(_sessions.Where(s => s.Cell.Program == program).Select(s => s.User).Distinct());
+                }
+                Native.NtResumeProcess(process);
+                store.Note($"let in a start of {program} by {session.User}");
+                return;
+            }
+            Native.TerminateProcess(process, 1223);
+            store.Note($"ended a start of {program} by {session.User}: not opened");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or CryptographicException)
+        {
+            Native.TerminateProcess(process, 1223);
+            store.Note($"ended a start of {program} by {session.User}: {ex.Message}");
         }
         finally { Native.CloseHandle(process); }
     }

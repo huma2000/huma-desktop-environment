@@ -1,0 +1,284 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Huma.Core.Native;
+using P = Huma.Core.DungeonProtocol;
+
+namespace Huma.Core;
+
+/// <summary>
+/// Magic dungeons' prompt, in HDE's theme. <see cref="Ask"/>: a locked program's key, typed or by
+/// Windows Hello (started at once where this account has it), for its launcher or the guard, as one
+/// line on the output. <see cref="Approve"/>: this account's Windows Hello allowed, by the master
+/// password. The password itself is checked by the guard, never here.
+/// </summary>
+public sealed class DungeonPrompt : Window
+{
+    private readonly PasswordBox _box = new() { Padding = new Thickness(4), Margin = new Thickness(0, 12, 0, 0) };
+    private readonly TextBlock _said = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly Button _ok = new() { MinWidth = 90, Padding = new Thickness(8, 3, 8, 3), IsDefault = true };
+    private readonly Button _hello = new() { Content = Loc.Get("DungeonHello"), MinWidth = 110, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
+    private readonly DispatcherTimer _countdown = new() { Interval = TimeSpan.FromSeconds(1) };
+    private int _wait;
+
+    /// <summary>What's sent: a secret line (asking), or the master password (approving).</summary>
+    public string? Answer { get; private set; }
+
+    private DungeonPrompt(string heading, string? detail, string? program, string label)
+    {
+        Title = Loc.Get("DungeonTitle");
+        Width = 420;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        ResizeMode = ResizeMode.NoResize;
+        Topmost = true;
+        ShowInTaskbar = true; // it may come up behind: it's found in the taskbar
+        SetResourceReference(BackgroundProperty, "Huma.DialogBackground");
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
+        SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+
+        var top = new DockPanel();
+        if (program is not null)
+        {
+            var icon = new Image { Width = 40, Height = 40, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top };
+            DockPanel.SetDock(icon, Dock.Left);
+            top.Children.Add(icon);
+            _ = SetIconAsync(icon, program);
+        }
+        var words = new StackPanel();
+        var title = new TextBlock { Text = heading, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+        title.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeLarge");
+        words.Children.Add(title);
+        if (detail is not null) words.Children.Add(new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, Margin = new Thickness(0, 4, 0, 0) });
+        top.Children.Add(words);
+
+        var panel = new StackPanel { Margin = new Thickness(18) };
+        panel.Children.Add(top);
+        var name = new TextBlock { Text = label, Margin = new Thickness(0, 14, 0, 0), Opacity = 0.85 };
+        panel.Children.Add(name);
+        if (label.Length == 0) name.Visibility = _box.Visibility = Visibility.Collapsed; // only something to say
+        _box.Margin = new Thickness(0, 4, 0, 0);
+        _box.SetResourceReference(BackgroundProperty, "Huma.InputBackground");
+        _box.SetResourceReference(ForegroundProperty, "Huma.MenuForeground");
+        _box.SetResourceReference(PasswordBox.CaretBrushProperty, "Huma.MenuForeground");
+        _box.SetResourceReference(BorderBrushProperty, "Huma.InputBorder");
+        System.Windows.Automation.AutomationProperties.SetName(_box, label);
+        panel.Children.Add(_box);
+        _said.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Error");
+        panel.Children.Add(_said);
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        _ok.Margin = new Thickness(0, 0, 8, 0);
+        buttons.Children.Add(_hello);
+        buttons.Children.Add(_ok);
+        buttons.Children.Add(new Button { Content = Loc.Get("HumaCancel"), MinWidth = 90, Padding = new Thickness(8, 3, 8, 3), IsCancel = true });
+        panel.Children.Add(buttons);
+        Content = panel;
+
+        _countdown.Tick += (_, _) => Count();
+        Loaded += (_, _) =>
+        {
+            Activate();
+            _box.Focus();
+        };
+        Closed += (_, _) => _countdown.Stop();
+    }
+
+    private static async Task SetIconAsync(Image icon, string program)
+    {
+        // The window is built before its dispatcher runs, so the await may come back elsewhere.
+        try
+        {
+            var source = await InstalledApps.ItemIconAsync(program, 48);
+            await icon.Dispatcher.InvokeAsync(() => icon.Source = source);
+        }
+        catch (Exception ex) { Log.Error("The locked program's icon", ex); }
+    }
+
+    private void Say(string? text)
+    {
+        _said.Text = text ?? "";
+        _said.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>Open can't be used for <paramref name="seconds"/>; typing can.</summary>
+    private void WaitFor(int seconds)
+    {
+        _wait = seconds;
+        if (_wait <= 0) return;
+        _ok.IsEnabled = false;
+        Count(first: true);
+        _countdown.Start();
+    }
+
+    private void Count(bool first = false)
+    {
+        if (!first) _wait--;
+        if (_wait > 0)
+        {
+            Say(Loc.Get("DungeonWrong") + " " + string.Format(Loc.Get("DungeonWait"), _wait));
+            return;
+        }
+        _countdown.Stop();
+        _ok.IsEnabled = true;
+        Say(Loc.Get("DungeonWrong"));
+    }
+
+    // ------------------------------------------------------------ asking for a locked program
+
+    /// <summary>
+    /// <c>--dungeon-ask "&lt;program&gt;" [--again &lt;seconds&gt;]</c>: the key's line on the output (exit 0),
+    /// or nothing (exit 1) if the user gave up.
+    /// </summary>
+    public static int Ask(string[] args)
+    {
+        var at = Array.IndexOf(args, P.AskOption);
+        if (at < 0 || at + 1 >= args.Length) return 2;
+        var program = args[at + 1];
+        var againAt = Array.IndexOf(args, P.AgainOption);
+        int? again = againAt >= 0 && againAt + 1 < args.Length && int.TryParse(args[againAt + 1], out var seconds) ? seconds : null;
+        var salt = HelloSalt();
+
+        var prompt = new DungeonPrompt(string.Format(Loc.Get("DungeonLocked"), Path.GetFileNameWithoutExtension(program)), program, program, Loc.Get("DungeonPassword"));
+        prompt._ok.Content = Loc.Get("DungeonOpen");
+        prompt._ok.Click += (_, _) =>
+        {
+            if (prompt._box.Password.Length == 0) return;
+            prompt.Answer = P.Line(P.Secret, P.Password, prompt._box.Password).TrimEnd('\n');
+            prompt.DialogResult = true;
+        };
+        if (salt is not null)
+        {
+            prompt._hello.Visibility = Visibility.Visible;
+            prompt._hello.Click += async (_, _) => await prompt.UseHelloAsync(salt);
+        }
+        if (again is { } wait) prompt.WaitFor(wait);
+        if (again is not null && again <= 0) prompt.Say(Loc.Get("DungeonWrong"));
+        // Hello at once, as Windows' own sign-in does; not after a wrong try (it may be what failed).
+        if (salt is not null && again is null) prompt.Loaded += async (_, _) => await prompt.UseHelloAsync(salt);
+
+        if (prompt.ShowDialog() != true || prompt.Answer is null) return 1;
+        using var output = Console.OpenStandardOutput();
+        output.Write(System.Text.Encoding.UTF8.GetBytes(prompt.Answer + "\n"));
+        output.Flush();
+        return 0;
+    }
+
+    private async Task UseHelloAsync(byte[] salt)
+    {
+        _hello.IsEnabled = false;
+        Say(Loc.Get("DungeonHelloAsking"));
+        var (outcome, signature) = await Task.Run(() => HelloKey.Sign(salt));
+        _hello.IsEnabled = true;
+        if (outcome == HelloKey.Outcome.Signed && signature is not null)
+        {
+            Answer = P.Line(P.Secret, P.Hello, Convert.ToBase64String(signature)).TrimEnd('\n');
+            DialogResult = true;
+            return;
+        }
+        Say(outcome == HelloKey.Outcome.Cancelled ? null : Loc.Get("DungeonHelloFailed"));
+        Activate();
+        _box.Focus();
+    }
+
+    /// <summary>What this account's Windows Hello signs, from the guard; null if it has none (or the guard didn't answer).</summary>
+    private static byte[]? HelloSalt()
+    {
+        try
+        {
+            using var pipe = P.Connect();
+            P.Write(pipe, P.HelloSalt);
+            return P.Read(pipe) is (P.Ok, [var salt]) ? Convert.FromBase64String(salt) : null;
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or FormatException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    // ------------------------------------------------------------ allowing this account's Windows Hello
+
+    /// <summary>
+    /// <c>--dungeon-hello</c>: asks for the master password, makes this account's Hello key (Windows asks
+    /// the user), and has the guard allow what it signs. 0 when allowed.
+    /// </summary>
+    public static int Approve()
+    {
+        if (!HelloKey.IsSupported())
+        {
+            Tell(Loc.Get("DungeonNoHello"));
+            return 1;
+        }
+        var prompt = new DungeonPrompt(Loc.Get("DungeonApproveTitle"), Loc.Get("DungeonApproveText"), null, Loc.Get("DungeonMaster"));
+        prompt._ok.Content = Loc.Get("DungeonAllow");
+        var allowed = false;
+        prompt._ok.Click += async (_, _) =>
+        {
+            var master = prompt._box.Password;
+            if (master.Length == 0) return;
+            prompt._ok.IsEnabled = false;
+            prompt.Say(Loc.Get("DungeonHelloAsking"));
+            var (answer, wait) = await Task.Run(() => AllowHello(master));
+            prompt._ok.IsEnabled = true;
+            switch (answer)
+            {
+                case P.Ok:
+                    allowed = true;
+                    prompt.DialogResult = true;
+                    return;
+                case P.Wrong:
+                    prompt._box.Clear();
+                    prompt.Say(Loc.Get("DungeonWrongMaster") + (wait > 0 ? " " + string.Format(Loc.Get("DungeonWait"), wait) : ""));
+                    break;
+                case null:
+                    prompt.Say(null); // given up at Windows' own question
+                    break;
+                default:
+                    prompt.Say(answer);
+                    break;
+            }
+            prompt.Activate();
+            prompt._box.Focus();
+        };
+        prompt.ShowDialog();
+        if (allowed) Tell(Loc.Get("DungeonApproved"));
+        return allowed ? 0 : 1;
+    }
+
+    /// <summary>Something to say, and OK.</summary>
+    private static void Tell(string text)
+    {
+        var told = new DungeonPrompt(Loc.Get("DungeonApproveTitle"), text, null, "");
+        told._ok.Content = Loc.Get("HumaOK");
+        told._ok.Click += (_, _) => told.DialogResult = true;
+        told.ShowDialog();
+    }
+
+    /// <summary>The guard's answer (ok, wrong, or why not; null if the user gave up at Hello), and any wait.</summary>
+    private static (string? Answer, int Wait) AllowHello(string master)
+    {
+        var salt = RandomNumberGenerator.GetBytes(32);
+        var (outcome, signature) = HelloKey.Sign(salt, create: true);
+        if (outcome == HelloKey.Outcome.Cancelled) return (null, 0);
+        if (signature is null) return (Loc.Get("DungeonNoHello"), 0);
+        try
+        {
+            using var pipe = P.Connect();
+            P.Write(pipe, P.HelloAdd, master, Convert.ToBase64String(salt), Convert.ToBase64String(signature));
+            return P.Read(pipe) switch
+            {
+                (P.Ok, _) => (P.Ok, 0),
+                (P.Wrong, [var wait]) => (P.Wrong, int.TryParse(wait, out var s) ? s : 0),
+                (P.No, [var why]) => (why, 0),
+                _ => (Loc.Get("DungeonNoGuard"), 0),
+            };
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return (Loc.Get("DungeonNoGuard"), 0);
+        }
+    }
+}

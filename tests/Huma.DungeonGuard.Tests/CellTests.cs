@@ -28,6 +28,30 @@ public class CellTests
     }
 
     [Fact]
+    public void Windows_Hello_opens_it_once_the_master_password_allowed_it()
+    {
+        using var kit = new Kit();
+        var salt = RandomNumberGenerator.GetBytes(32);
+        var signature = RandomNumberGenerator.GetBytes(256); // what the account's Hello key signs of the salt
+        Assert.Null(kit.Vault.HelloSalt(Kit.Me));
+        Assert.False(kit.Vault.AddHello(Kit.Pass, Kit.Me, salt, signature)); // the everyday password doesn't allow it
+        Assert.True(kit.Vault.AddHello(Kit.MasterPass, Kit.Me, salt, signature));
+        Assert.Equal(salt, kit.Vault.HelloSalt(Kit.Me));
+        Assert.NotNull(kit.Vault.OpenHello(Kit.Me, signature));
+        Assert.Null(kit.Vault.OpenHello(Kit.Me, RandomNumberGenerator.GetBytes(256)));
+        Assert.Null(kit.Vault.OpenHello("S-1-5-21-1-2-3-1001", signature)); // only for its own account
+        Assert.DoesNotContain(Convert.ToBase64String(signature), File.ReadAllText(kit.Store.VaultPath));
+
+        Assert.True(kit.Vault.ResetByHello(Kit.Me, signature, "by hello"));
+        Assert.NotNull(kit.Vault.Open("by hello", P.Password));
+        Assert.False(kit.Vault.ResetByHello(Kit.Me, RandomNumberGenerator.GetBytes(256), "no"));
+
+        Assert.True(kit.Vault.RemoveHello(Kit.Me));
+        Assert.Null(kit.Vault.OpenHello(Kit.Me, signature));
+        Assert.False(kit.Vault.AddHello(Kit.MasterPass, Kit.Me, salt[..8], signature)); // too little to sign
+    }
+
+    [Fact]
     public void Encrypted_files_come_back_whole_and_refuse_changes()
     {
         using var kit = new Kit();

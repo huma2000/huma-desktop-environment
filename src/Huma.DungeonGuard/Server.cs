@@ -13,7 +13,7 @@ namespace Huma.DungeonGuard;
 /// it runs as, by impersonating them), a launcher must really be the locked program's launcher, and a
 /// program is locked or set free only for someone who could change it themselves.
 /// </summary>
-internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
+internal sealed class Server(Store store, Guard guard, Keys keys, string pipeName = P.Pipe)
 {
     /// <summary>
     /// Owned by SYSTEM, which is how clients tell it's the guard's. Users may talk, not make instances
@@ -24,7 +24,6 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
     /// <summary>Ended by the guard if a client keeps it longer (a launcher waits while its prompt is open).</summary>
     public static TimeSpan ConnectionLimit = TimeSpan.FromMinutes(10);
 
-    private readonly Throttle _throttle = new();
     private volatile bool _stopping;
     private Thread? _listener;
     private NamedPipeServerStream? _waiting;
@@ -104,6 +103,8 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
         void Write(string verb, params string[] fields);
         /// <summary>Whether this user could open <paramref name="path"/> to change it themselves.</summary>
         bool CouldChange(string path);
+        /// <summary>Whether this user is one of the PC's administrators (elevated now or not).</summary>
+        bool IsAdministrator { get; }
     }
 
     private sealed class PipeClient(NamedPipeServerStream pipe, int pid) : IClient
@@ -118,6 +119,17 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
                 try { pipe.RunAsClient(() => user = WindowsIdentity.GetCurrent().User?.Value); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 return user;
+            }
+        }
+
+        public bool IsAdministrator
+        {
+            get
+            {
+                var admin = false;
+                try { pipe.RunAsClient(() => admin = Native.InAdministrators()); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                return admin;
             }
         }
 
@@ -166,15 +178,23 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
                     client.Write(P.Ok, code);
                 }
                 return;
-            case (P.Reset, 2):
+            case (P.Reset, 2 or 3):
                 if (!Vault.Exists(store)) { client.Write(P.No, "There's no vault"); return; }
-                if (_throttle.Wait is var wait and > 0) { client.Write(P.Wrong, wait.ToString()); return; }
+                Reset(client, user, fields);
+                return;
+            case (P.HelloSalt, 0):
+                if (Vault.Exists(store) && Vault.Load(store).HelloSalt(user) is { } salt) client.Write(P.Ok, Convert.ToBase64String(salt));
+                else client.Write(P.No, "Windows Hello isn't allowed for this account");
+                return;
+            case (P.HelloAdd, 3):
+                AddHello(client, user, fields);
+                return;
+            case (P.HelloRemove, 0):
                 lock (guard.Gate)
                 {
-                    var done = Vault.Load(store).Reset(fields[0], fields[1]);
-                    _throttle.Tried(done);
-                    store.Note(done ? $"password reset by {user}" : $"a wrong master password or code from {user}");
-                    if (done) client.Write(P.Ok); else client.Write(P.Wrong, _throttle.Wait.ToString());
+                    var removed = Vault.Exists(store) && Vault.Load(store).RemoveHello(user);
+                    if (removed) store.Note($"Windows Hello no longer allowed for {user}");
+                    client.Write(P.Ok);
                 }
                 return;
             case (P.State, 1):
@@ -214,7 +234,7 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
             client.Write(P.No, "Not locked");
             return;
         }
-        using var key = AskKey(client, user, [P.Password, P.Master]);
+        using var key = AskKey(client, user);
         if (key is null) return;
         Guard.Session session;
         try { session = guard.Open(cell, key, user, client.Pid); }
@@ -248,7 +268,7 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
         if (verb == P.Lock && state != CellState.NotLocked) { client.Write(P.No, "It's locked already"); return; }
         if (verb == P.Free && state == CellState.NotLocked) { client.Write(P.No, "It isn't locked"); return; }
         if (guard.IsOpen(path)) { client.Write(P.No, "It's open: close it first"); return; }
-        using var key = AskKey(client, user, [P.Password, P.Master]);
+        using var key = AskKey(client, user);
         if (key is null) return;
         lock (guard.Gate)
         {
@@ -270,24 +290,54 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
     }
 
     /// <summary>Asks for the secret until it's right (the key), or the client gives up or asks too often (null).</summary>
-    private RSA? AskKey(IClient client, string user, string[] kinds)
+    private RSA? AskKey(IClient client, string user)
     {
         client.Write(P.Ask);
         for (var tries = 0; tries < 20; tries++)
         {
-            if (client.Read() is not (P.Secret, [_, var secret])) return null;
-            if (_throttle.Wait is var wait and > 0)
-            {
-                client.Write(P.Wrong, wait.ToString());
-                continue;
-            }
-            var key = Vault.Load(store).Open(secret, kinds);
-            _throttle.Tried(key is not null);
+            if (client.Read() is not (P.Secret, [var kind, var secret])) return null;
+            var (key, wait) = keys.Try(user, kind, secret);
             if (key is not null) return key;
-            store.Note($"a wrong password from {user}");
-            client.Write(P.Wrong, _throttle.Wait.ToString());
+            client.Write(P.Wrong, wait.ToString());
         }
         return null;
+    }
+
+    /// <summary>A new everyday password: by the master password or the recovery code, or by Hello from an administrator's account.</summary>
+    private void Reset(IClient client, string user, string[] fields)
+    {
+        var byHello = fields is [_, _, P.Hello];
+        if (byHello && !client.IsAdministrator)
+        {
+            client.Write(P.No, "Only an administrator's Windows Hello can reset the password");
+            return;
+        }
+        lock (guard.Gate)
+        {
+            var (right, wait) = keys.TryMaster(user, vault =>
+            {
+                if (!byHello) return vault.Reset(fields[0], fields[1]);
+                try { return vault.ResetByHello(user, Convert.FromBase64String(fields[0]), fields[1]); }
+                catch (FormatException) { return false; }
+            });
+            if (right) store.Note($"password reset by {user}{(byHello ? ", with Windows Hello" : "")}");
+            if (right) client.Write(P.Ok); else client.Write(P.Wrong, wait.ToString());
+        }
+    }
+
+    /// <summary>This account's Windows Hello allowed to open the vault, with the master password.</summary>
+    private void AddHello(IClient client, string user, string[] fields)
+    {
+        if (!Vault.Exists(store)) { client.Write(P.No, "There's no vault"); return; }
+        byte[] salt, signature;
+        try { (salt, signature) = (Convert.FromBase64String(fields[1]), Convert.FromBase64String(fields[2])); }
+        catch (FormatException) { client.Write(P.No, "Not a request"); return; }
+        lock (guard.Gate)
+        {
+            var (right, wait) = keys.TryMaster(user, vault => vault.AddHello(fields[0], user, salt, signature));
+            if (right) store.Note($"Windows Hello allowed for {user}");
+            if (right) client.Write(P.Ok); else client.Write(P.Wrong, wait.ToString());
+        }
     }
 
     /// <summary>A full, long path (as Windows names a running program); null if it isn't a local file's.</summary>
@@ -315,33 +365,4 @@ internal sealed class Server(Store store, Guard guard, string pipeName = P.Pipe)
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     private static extern uint GetLongPathNameW(string shortPath, [System.Runtime.InteropServices.Out] char[] longPath, int size);
-}
-
-/// <summary>
-/// Wrong secrets make the next try wait: none for the first three, then 1, 2, 4… up to 30 seconds,
-/// for everyone (the guard is the only way to the vault, so it's the only place to slow guessing).
-/// </summary>
-internal sealed class Throttle
-{
-    private int _wrong;
-    private DateTime _until = DateTime.MinValue;
-    public Func<DateTime> Now = () => DateTime.UtcNow;
-
-    /// <summary>Seconds still to wait before the next try.</summary>
-    public int Wait { get { lock (this) return Math.Max(0, (int)Math.Ceiling((_until - Now()).TotalSeconds)); } }
-
-    public void Tried(bool right)
-    {
-        lock (this)
-        {
-            if (right)
-            {
-                _wrong = 0;
-                _until = DateTime.MinValue;
-                return;
-            }
-            _wrong++;
-            if (_wrong > 3) _until = Now().AddSeconds(Math.Min(30, 1 << Math.Min(_wrong - 4, 5)));
-        }
-    }
 }

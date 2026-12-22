@@ -527,4 +527,21 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Marcar como leídos</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Mostrar la hora</value></data>
   <data name="WidgetVolumeSound" xml:space="preserve"><value>Reproducir un sonido al cambiar el volumen</value></data>
+  <data name="DungeonTitle" xml:space="preserve"><value>Mazmorras mágicas</value></data>
+  <data name="DungeonLocked" xml:space="preserve"><value>{0} está bajo llave</value></data>
+  <data name="DungeonPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="DungeonOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="DungeonHello" xml:space="preserve"><value>Windows Hello</value></data>
+  <data name="DungeonWrong" xml:space="preserve"><value>Esa no es la contraseña.</value></data>
+  <data name="DungeonWait" xml:space="preserve"><value>Espera {0} s antes de volver a intentarlo.</value></data>
+  <data name="DungeonHelloAsking" xml:space="preserve"><value>Esperando a Windows Hello…</value></data>
+  <data name="DungeonHelloFailed" xml:space="preserve"><value>Windows Hello no lo abrió: escribe la contraseña.</value></data>
+  <data name="DungeonApproveTitle" xml:space="preserve"><value>Windows Hello para los programas bajo llave</value></data>
+  <data name="DungeonApproveText" xml:space="preserve"><value>Escribe la contraseña maestra para que el Windows Hello de esta cuenta abra los programas bajo llave. Después Windows pedirá tu cara, tu huella o tu PIN.</value></data>
+  <data name="DungeonMaster" xml:space="preserve"><value>Contraseña maestra</value></data>
+  <data name="DungeonAllow" xml:space="preserve"><value>Permitir</value></data>
+  <data name="DungeonWrongMaster" xml:space="preserve"><value>Esa no es la contraseña maestra.</value></data>
+  <data name="DungeonApproved" xml:space="preserve"><value>Ahora Windows Hello abre los programas bajo llave en esta cuenta.</value></data>
+  <data name="DungeonNoHello" xml:space="preserve"><value>Windows Hello no está configurado en esta cuenta.</value></data>
+  <data name="DungeonNoGuard" xml:space="preserve"><value>Mazmorras mágicas no responde.</value></data>
 </root>

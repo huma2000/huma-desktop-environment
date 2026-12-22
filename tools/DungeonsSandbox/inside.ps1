@@ -123,14 +123,25 @@ try {
 
     Say "`nWhile ana has it open"
     Answers @($pass)
-    $first = Run $ana "`"$pf`" work $shared\first.txt 15000" -Background
+    $first = Run $ana "`"$pf`" work $shared\first.txt 45000" -Background
     Wait { (Size "$shared\first.txt") -gt 0 } 15000
     Check 'ana has it open' ((Size "$shared\first.txt") -gt 0)
-    Answers @($pass, $pass, $pass, $pass)
-    foreach ($who in @(@{ Name = 'ana again'; Cred = $ana; File = 'ana2' }, @{ Name = 'cai (standard)'; Cred = $cai; File = 'cai' }, @{ Name = 'bea (administrator)'; Cred = $bea; File = 'bea' }, @{ Name = 'this account (elevated)'; Cred = $null; File = 'admin' })) {
+    # cai never gave the password, so the open program doesn't let her run it (nor read it): a start she
+    # could make, she could hold suspended and read the program out of while she's asked.
+    Answers @($pass)
+    $r = Run $cai "`"$pf`" work $shared\cai.txt 2000"
+    Check 'cai (standard, never gave the password) starts it: refused by Windows' ((Size "$shared\cai.txt") -eq 0 -and $r.Exit -eq 5) "exit $($r.Exit); $($r.Said)"
+    foreach ($who in @(@{ Name = 'ana again'; Cred = $ana; File = 'ana2' }, @{ Name = 'bea (administrator)'; Cred = $bea; File = 'bea' }, @{ Name = 'this account (elevated)'; Cred = $null; File = 'admin' })) {
+        Remove-Item "$shared\asked.txt" -ErrorAction SilentlyContinue
+        Answers @($pass)
         $r = Run $who.Cred "`"$pf`" work $shared\$($who.File).txt 2000"
         $wrote = Size "$shared\$($who.File).txt"
-        Check "$($who.Name) starts it: stopped (asking comes with the prompt)" ($wrote -lt 20 -and $r.Exit -ne 0) "exit $($r.Exit), wrote $wrote bytes; $($r.Said)"
+        $asked = (Get-Content "$shared\asked.txt" -ErrorAction SilentlyContinue) -join ' / '
+        Check "$($who.Name) starts it: held, asked, and with the password it goes on" ($wrote -ge 20 -and $r.Exit -eq 0 -and $asked -match '--dungeon-ask') "exit $($r.Exit), wrote $wrote bytes; asked: $asked; $($r.Said)"
+        Answers @()
+        $r = Run $who.Cred "`"$pf`" work $shared\$($who.File)-no.txt 2000"
+        $wrote = Size "$shared\$($who.File)-no.txt"
+        Check "$($who.Name) starts it without the password: ended before it ran" ($wrote -lt 20 -and $r.Exit -eq 1223) "exit $($r.Exit), wrote $wrote bytes; $($r.Said)"
     }
     $r = Run $cai "copy `"$pf`" $shared\cai-copy.exe"
     Check 'cai can''t copy the open program' ($r.Exit -ne 0) $r.Said

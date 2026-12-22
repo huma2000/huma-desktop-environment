@@ -63,6 +63,7 @@ internal static class Program
             start.ArgumentList.Add(P.AgainOption);
             start.ArgumentList.Add(again);
         }
+        AllowSetForegroundWindow(-1 /* ASFW_ANY */); // the user just started the program: the prompt may come to the front
         using var prompt = Process.Start(start)!;
         var line = prompt.StandardOutput.ReadLine();
         prompt.WaitForExit();
@@ -145,6 +146,7 @@ internal static class Program
     [DllImport("kernel32.dll")] private static extern bool GetExitCodeProcess(nint process, out uint code);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
     [DllImport("kernel32.dll")] private static extern nint GetStdHandle(int which);
+    [DllImport("user32.dll")] private static extern bool AllowSetForegroundWindow(int process);
     [DllImport("kernel32.dll")] private static extern bool WriteFile(nint handle, byte[] bytes, int size, out int written, nint overlapped);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int MessageBoxW(nint owner, string text, string title, uint type);
 }
