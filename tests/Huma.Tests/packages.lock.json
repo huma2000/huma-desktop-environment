@@ -138,25 +138,25 @@
       "gardens": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "huma": {
         "type": "Project",
         "dependencies": {
-          "Gardens": "[0.37.1, )",
-          "Huma.Core": "[0.37.1, )",
-          "MagicDesktops": "[0.37.1, )",
-          "MagicDocks": "[0.37.1, )",
-          "MagicDungeons": "[0.37.1, )",
-          "MagicSets": "[0.37.1, )",
-          "MagicSnap": "[0.37.1, )",
-          "MagicStart": "[0.37.1, )",
-          "MagicTabs": "[0.37.1, )",
-          "MagicWheel": "[0.37.1, )",
-          "QuickSettings": "[0.37.1, )",
-          "Shell": "[0.37.1, )",
-          "Spells": "[0.37.1, )"
+          "Gardens": "[0.37.2, )",
+          "Huma.Core": "[0.37.2, )",
+          "MagicDesktops": "[0.37.2, )",
+          "MagicDocks": "[0.37.2, )",
+          "MagicDungeons": "[0.37.2, )",
+          "MagicSets": "[0.37.2, )",
+          "MagicSnap": "[0.37.2, )",
+          "MagicStart": "[0.37.2, )",
+          "MagicTabs": "[0.37.2, )",
+          "MagicWheel": "[0.37.2, )",
+          "QuickSettings": "[0.37.2, )",
+          "Shell": "[0.37.2, )",
+          "Spells": "[0.37.2, )"
         }
       },
       "huma.core": {
@@ -165,68 +165,68 @@
       "magicdesktops": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicdocks": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicdungeons": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicsets": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicsnap": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicstart": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )",
+          "Huma.Core": "[0.37.2, )",
           "System.Data.OleDb": "[11.0.1, )"
         }
       },
       "magictabs": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "magicwheel": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "quicksettings": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "shell": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       },
       "spells": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.1, )"
+          "Huma.Core": "[0.37.2, )"
         }
       }
     },

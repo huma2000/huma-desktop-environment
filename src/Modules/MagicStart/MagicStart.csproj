@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicStart</AssemblyName>
     <RootNamespace>MagicStart</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment's Magic start module: a menu of the installed apps, search, power and account.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>

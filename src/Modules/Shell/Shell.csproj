@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>Shell</AssemblyName>
     <RootNamespace>Shell</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment as the shell, in Explorer's place: its duties at sign-in, notifications, desktops, Win-key shortcuts, AutoPlay, the wallpaper slideshow.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>

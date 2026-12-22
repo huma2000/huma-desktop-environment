@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicTabs</AssemblyName>
     <RootNamespace>MagicTabs</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment's Magic tabs: windows of different programs as tabs of one window.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>

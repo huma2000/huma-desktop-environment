@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>MagicDungeons</AssemblyName>
     <RootNamespace>MagicDungeons</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment's Magic dungeons: programs locked behind a password or Windows Hello.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>

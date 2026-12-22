@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Gardens</AssemblyName>
     <RootNamespace>Gardens</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment's Gardens module: desktop icons organized into gardens.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- Only ship the satellite resources for languages Gardens is translated into. -->

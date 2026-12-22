@@ -17,7 +17,7 @@
     <StartupObject>Huma.Program</StartupObject>
     <!-- Made by tools/make_icon.ps1. Also used for the tray icon (loaded from the exe at the system's small-icon size). -->
     <ApplicationIcon>Assets\huma.ico</ApplicationIcon>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <Description>HUMA Desktop Environment: gardens, docks and more for the Windows desktop.</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- Only ship the satellite resources for languages HUMA is translated into. -->

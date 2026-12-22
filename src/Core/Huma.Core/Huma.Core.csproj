@@ -13,7 +13,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Huma.Core</AssemblyName>
     <RootNamespace>Huma.Core</RootNamespace>
-    <Version>0.37.1</Version>
+    <Version>0.37.2</Version>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>
