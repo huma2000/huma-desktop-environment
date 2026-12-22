@@ -236,7 +236,7 @@ public class SecurityTests
         Assert.Contains($@"Manufacturer=""{Set("Company")}""", package);
         Assert.Contains($@"subject=""{Set("Product")}"" author=""{Set("Company")}""", configuration);
         var workflow = Source(".github", "workflows", "release.yml");
-        Assert.Contains("version: ${{ toJSON(steps.version.outputs.version) }}", workflow);
+        Assert.Contains("version: ${{ toJSON(needs.build.outputs.version) }}", workflow);
         Assert.Contains("commit: ${{ toJSON(github.sha) }}", workflow);
     }
 
@@ -479,6 +479,19 @@ public class SecurityTests
         Assert.NotEmpty(uses);
         Assert.All(uses, l => Assert.Matches("@[0-9a-f]{40} # v", l));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(workflow, @":\s*write\b"));
+    }
+
+    [Fact]
+    public void Only_the_sign_job_has_the_signing_token_and_it_runs_none_of_the_code()
+    {
+        var workflow = Source(".github", "workflows", "release.yml").Replace("\r\n", "\n");
+        var jobs = System.Text.RegularExpressions.Regex.Split(workflow[workflow.IndexOf("\njobs:\n")..], @"\n(?=  [a-z]+:\n)")
+            .Skip(1).ToDictionary(j => j.TrimStart()[..j.TrimStart().IndexOf(':')]);
+        Assert.Equal(["build", "sign", "release"], jobs.Keys);
+        Assert.All(jobs, j => Assert.Equal(j.Key == "sign", j.Value.Contains("secrets.")));
+        Assert.DoesNotContain("checkout", jobs["sign"]);
+        Assert.DoesNotContain("run: ./", jobs["sign"]);
+        Assert.DoesNotContain("dotnet", jobs["sign"]);
     }
 
     [Fact]
