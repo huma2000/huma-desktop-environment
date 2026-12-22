@@ -33,10 +33,16 @@ public static class ToastActivation
         return activationType == "background" ? Way.Nothing : Way.Start;
     }
 
-    /// <summary>Addresses that start programs or reach other computers' files when opened.</summary>
+    /// <summary>
+    /// Addresses that start programs or reach other computers' files when opened: Windows' own, and
+    /// Office's (<c>ms-word:ofe|u|https://…</c> opens a document from anywhere, as the attacks through
+    /// ms-msdt began), Windows setup's, and directories' (which hand the computer's sign-in to whoever answers).
+    /// </summary>
     private static readonly HashSet<string> RefusedSchemes = new(StringComparer.OrdinalIgnoreCase)
     {
         "file", "shell", "search", "search-ms", "ms-msdt", "ms-officecmd", "ms-appinstaller", "javascript", "vbscript", "res", "its", "mk", "ms-its", "hcp",
+        "ms-word", "ms-excel", "ms-powerpoint", "ms-visio", "ms-access", "ms-project", "ms-publisher", "ms-spd", "ms-infopath", "ms-onenote",
+        "ms-cxh", "ms-cxh-full", "ldap", "ldaps", "jnlp",
     };
 
     /// <summary>

@@ -19,6 +19,10 @@ public class SecurityPassTests
     [InlineData("search-ms:query=x&crumb=location:\\\\attacker.invalid\\s", false)]
     [InlineData("shell:startup", false)]
     [InlineData("javascript:alert(1)", false)]
+    [InlineData("ms-word:ofe|u|https://attacker.invalid/doc.docx", false)]
+    [InlineData("MS-EXCEL:ofv|u|\\\\attacker.invalid\\s\\book.xlsx", false)]
+    [InlineData("ldap://attacker.invalid/", false)]
+    [InlineData("ms-settings:display", true)]
     [InlineData("not a link", false)]
     public void Notification_clicks_open_only_addresses_that_cant_start_programs(string address, bool opened) =>
         Assert.Equal(opened, ToastActivation.SafeAddress(address));
