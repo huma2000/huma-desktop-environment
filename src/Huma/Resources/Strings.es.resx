@@ -546,4 +546,5 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="DungeonNoGuard" xml:space="preserve"><value>Mazmorras mágicas no responde.</value></data>
   <data name="DungeonHidden" xml:space="preserve"><value>{0} se ocultó al bloquearse Windows</value></data>
   <data name="DungeonLater" xml:space="preserve"><value>Más tarde</value></data>
+  <data name="HumaModuleMagicDungeons" xml:space="preserve"><value>Mazmorras mágicas: programas bajo llave, con contraseña o Windows Hello, para todos en este equipo</value></data>
 </root>

@@ -55,6 +55,7 @@
     <ProjectReference Include="..\Modules\MagicStart\MagicStart.csproj" />
     <ProjectReference Include="..\Modules\MagicWheel\MagicWheel.csproj" />
     <ProjectReference Include="..\Modules\MagicTabs\MagicTabs.csproj" />
+    <ProjectReference Include="..\Modules\MagicDungeons\MagicDungeons.csproj" />
     <ProjectReference Include="..\Modules\MagicDesktops\MagicDesktops.csproj" />
     <ProjectReference Include="..\Modules\MagicSets\MagicSets.csproj" />
     <ProjectReference Include="..\Modules\QuickSettings\QuickSettings.csproj" />

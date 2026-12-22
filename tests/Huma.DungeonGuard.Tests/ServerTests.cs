@@ -43,8 +43,14 @@ public class ServerTests
         var again = new Script(1, Line(P.Setup, "a", "b"));
         server.Handle(again);
         Assert.Equal(P.No, again.Last);
+        var status = new Script(1, Line(P.Status));
+        server.Handle(status);
+        Assert.Equal([P.Yes, P.Not], status.Answers[0].Fields);
 
         File.Delete(kit.Store.VaultPath);
+        status = new Script(1, Line(P.Status));
+        server.Handle(status);
+        Assert.Equal([P.Not, P.Not], status.Answers[0].Fields);
         var first = new Script(1, Line(P.Setup, "a", "b"));
         server.Handle(first);
         Assert.Equal(P.Ok, first.Last);
@@ -344,6 +350,9 @@ public class ServerTests
         var some = new Script(1, Line(P.HelloSalt));
         server.Handle(some);
         Assert.Equal(salt, some.Answers[0].Fields[0]);
+        var status = new Script(1, Line(P.Status));
+        server.Handle(status);
+        Assert.Equal([P.Yes, P.Yes], status.Answers[0].Fields);
 
         // A launcher's key, by Hello.
         var app = kit.Program();

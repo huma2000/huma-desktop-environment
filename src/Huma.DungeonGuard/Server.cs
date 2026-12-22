@@ -206,6 +206,13 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             case (P.List, 0):
                 client.Write(P.Ok, [.. store.Programs().SelectMany(p => new[] { p, new Cell(store, p).State().ToString() })]);
                 return;
+            case (P.Status, 0):
+                {
+                    var exists = Vault.Exists(store);
+                    var hello = exists && Vault.Load(store).HelloSalt(user) is not null;
+                    client.Write(P.Ok, exists ? P.Yes : P.Not, hello ? P.Yes : P.Not);
+                }
+                return;
             case (P.Hidden, 0):
                 client.Write(P.Ok, [.. guard.OpenIn(client.Session).SelectMany(p => new[] { p.Key, string.Join(",", p.Value) })]);
                 return;

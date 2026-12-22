@@ -38,12 +38,6 @@
         "resolved": "11.0.1",
         "contentHash": "+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA=="
       },
-      "magicdocks": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.8, )"
-        }
-      },
       "gardens": {
         "type": "Project",
         "dependencies": {
@@ -59,6 +53,18 @@
           "Huma.Core": "[0.36.8, )"
         }
       },
+      "magicdocks": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.8, )"
+        }
+      },
+      "magicdungeons": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.8, )"
+        }
+      },
       "magicsets": {
         "type": "Project",
         "dependencies": {
@@ -69,6 +75,13 @@
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.8, )"
+        }
+      },
+      "magicstart": {
+        "type": "Project",
+        "dependencies": {
+          "Huma.Core": "[0.36.8, )",
+          "System.Data.OleDb": "[11.0.1, )"
         }
       },
       "magictabs": {
@@ -99,13 +112,6 @@
         "type": "Project",
         "dependencies": {
           "Huma.Core": "[0.36.8, )"
-        }
-      },
-      "magicstart": {
-        "type": "Project",
-        "dependencies": {
-          "Huma.Core": "[0.36.8, )",
-          "System.Data.OleDb": "[11.0.1, )"
         }
       }
     },

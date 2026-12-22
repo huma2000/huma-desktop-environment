@@ -1449,11 +1449,33 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   - checked: unit tests (started once, what's open told per Windows session, shown only with the
     password and only in its own session; the session's lock state read right). By hand: Windows
     locked with a locked program open
-- [ ] **4. The settings and the welcome**: turning it on (making the service, through the
-  administrator helper) and off, setup and the recovery code, what's locked, resetting the password
+- [x] **4. The settings and the welcome** (`src/Modules/MagicDungeons`, the administrator helper's
+  `DungeonsJob.cs`)
+  - a module of its own, off at first (Settings → HDE → Modules): only its page and its part of the
+    welcome. Locking is the PC's: the guard, the launchers and Huma.exe's prompt work whether the
+    module is on or off, and nothing of it runs in the background
+  - its page, as things stand (the guard's new `status`: is there a vault, does this account's Hello
+    open it): turning it on for this PC, the passwords (each twice, the master one different) and
+    then the recovery code alone on the page until it's kept, the locked programs (by name, open
+    ones said so; lock one with a file chooser, set one free: the password in HDE's prompt, by Hello
+    too), this account's Windows Hello (allowed with the master password, or stopped: its key
+    deleted too), changing the everyday password (master password or recovery code; Hello for an
+    administrator), and turning it off
+  - on and off through the administrator helper (`dungeons-on`, `dungeons-off`; no pipe: they take
+    nothing from HDE): the guard made a service from the helper's own install, never a path from
+    anyone (start on demand, `DungeonProtocol.ServiceAccess`, a description); an older install's
+    pointed at this one. Off is refused while anything is locked (the helper asks the guard itself):
+    without the guard nothing locked could be opened
+  - the welcome says what it is and that it's set up in its page (Windows asks for an administrator there)
+  - checked: unit tests (the page in each state, drawn; the setup rules; only what's there asked
+    for; the helper's guard path and its jobs taking nothing more); Windows Sandbox, 54 checks: the
+    helper makes the service (its permissions, on demand, again changes nothing), off refused while
+    something is locked, and the service gone once nothing is
 - Still to settle: uninstalling HDE leaves locked programs locked (the encrypted copies stay; the
-  launchers can't start a guard that isn't there): set them free first, or warn; Windows Sandbox
-  again with UAC on
+  launchers can't start a guard that isn't there): the page says to set them free first, the
+  installer doesn't stop it yet; locking a program in Program Files needs the guard's command line
+  as administrator (the page says so); Windows Sandbox again with UAC on; the module's own steps
+  by hand in HDE (only drawn in tests so far)
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold

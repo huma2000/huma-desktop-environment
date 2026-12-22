@@ -28,6 +28,7 @@ internal static class ModuleCatalog
         new("magicsnap", "MagicSnap", "HumaModuleMagicSnap"), // before the spells: its placements are commands for them
         new("spells", "Spells", "HumaModuleSpells"), // after the modules whose commands its spells run
         new("magictabs", "MagicTabs", "HumaModuleMagicTabs", OffAtFirst: true), // it changes how other programs' windows behave: only when asked
+        new("magicdungeons", "MagicDungeons", "HumaModuleMagicDungeons", OffAtFirst: true), // its settings page; locking is the PC's (its guard), whether this is on or off
         new("shell", "Shell", "HumaModuleShell", AsShell: true), // last: the docks take Win+number, Win+T and Win+B before its keys
     };
 

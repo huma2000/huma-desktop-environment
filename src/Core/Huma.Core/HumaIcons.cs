@@ -56,6 +56,9 @@ public static class HumaIcons
         ["magictabs"] = new("#EFBE2B", "#C08405",
             new("M10,21 V14.5 A2.5,2.5 0 0 1 12.5,12 H18 A2.5,2.5 0 0 1 20.5,14.5 V19 H35.5 A2.5,2.5 0 0 1 38,21.5 V33.5 A2.5,2.5 0 0 1 35.5,36 H12.5 A2.5,2.5 0 0 1 10,33.5 Z"),
             new(Box(22, 12, 7, 5.5, 1.8), 0.6), new(Box(31, 12, 7, 5.5, 1.8), 0.6)),
+        // A dungeon's arched door, and its keyhole.
+        ["magicdungeons"] = new("#C46A3E", "#86361A",
+            new("M14,37 V23 A10,10 0 0 1 34,23 V37 Z", Line: 2.6), new("M24,17 V37", 0.55, 2), new(Dot(24, 26, 3)), new("M22.6,27 L21.8,32.5 H26.2 L25.4,27 Z")),
         // The screen itself, waiting for orders.
         ["shell"] = new("#56657B", "#1F2A3A",
             new("M13,11 H35 A3,3 0 0 1 38,14 V28 A3,3 0 0 1 35,31 H13 A3,3 0 0 1 10,28 V14 A3,3 0 0 1 13,11 Z", Line: 2.6),

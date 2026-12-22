@@ -16,6 +16,8 @@ internal static class Jobs
     public static int Run(string[] args, Func<uint, bool>? isHde = null)
     {
         if (args is [AdminProtocol.Forget]) return CertificateJob.Forget();
+        if (args is [AdminProtocol.DungeonsOn]) return DungeonsJob.TurnOn();
+        if (args is [AdminProtocol.DungeonsOff]) return DungeonsJob.TurnOff();
         if (args is not [AdminProtocol.Windows or AdminProtocol.Trust, var name, var number]
             || !uint.TryParse(number, out var hde)
             || !name.StartsWith(AdminProtocol.PipePrefix, StringComparison.Ordinal)

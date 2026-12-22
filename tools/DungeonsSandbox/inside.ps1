@@ -44,6 +44,8 @@ function State($exe) { (Ask $null "state `"$exe`"").Said }
 function Wait($until, $ms) { $w = [Diagnostics.Stopwatch]::StartNew(); while ($w.ElapsedMilliseconds -lt $ms -and -not (& $until)) { Start-Sleep -Milliseconds 50 } }
 function Size($file) { if (Test-Path $file) { (Get-Item $file).Length } else { 0 } }
 function Service { (Get-Service HumaDungeons).Status.ToString() }
+# The administrator helper's job (a program with a window of its own: waited for): its exit code.
+function Helper($job) { (Start-Process "$hde\AdminHelper\Huma.AdminHelper.exe" -ArgumentList $job -Wait -PassThru).ExitCode }
 function StopGuard { Stop-Service HumaDungeons -Force; Wait { (Service) -eq 'Stopped' } 10000 }
 
 try {
@@ -53,15 +55,22 @@ try {
     Say "Magic dungeons' guard in Windows Sandbox, $(Get-Date -Format 'yyyy-MM-dd HH:mm'), build $($os.CurrentBuild).$($os.UBR), UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA)"
     Copy-Item C:\Kit\Huma.exe $hde
     Copy-Item C:\Kit\Dungeons\* "$hde\Dungeons"
+    New-Item -ItemType Directory -Force "$hde\AdminHelper" | Out-Null
+    Copy-Item C:\Kit\AdminHelper\* "$hde\AdminHelper"
     net user ana 'Ana-pass-1234' /add | Out-Null
     net user bea 'Bea-pass-1234' /add | Out-Null
     net localgroup Administrators bea /add | Out-Null
     net user cai 'Cai-pass-1234' /add | Out-Null
     $ana = Credential 'ana' 'Ana-pass-1234'; $bea = Credential 'bea' 'Bea-pass-1234'; $cai = Credential 'cai' 'Cai-pass-1234'
 
-    # As the module will when it's turned on (DungeonProtocol.ServiceAccess: every signed-in user may start it).
-    New-Service -Name HumaDungeons -BinaryPathName "`"$guard`"" -StartupType Manual -DisplayName 'HUMA Desktop Environment - Magic dungeons' | Out-Null
-    sc.exe sdset HumaDungeons 'D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;AU)' | Out-Null
+    Say "`nTurning it on (the administrator helper, as the module's page does)"
+    $on = Helper 'dungeons-on'
+    $image = (Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\HumaDungeons -ErrorAction SilentlyContinue).ImagePath
+    Check 'the helper makes the guard a service' ($on -eq 0 -and $image -eq "`"$guard`"") "exit $on, $image"
+    $sd = (sc.exe sdshow HumaDungeons) -join ''
+    Check 'every signed-in user may start it, nothing more' ($sd -match '\(A;;CCLCSWRPLOCRRC;;;AU\)') $sd
+    Check 'it starts on demand' ((Get-Service HumaDungeons).StartType -eq 'Manual')
+    Check 'turning it on again changes nothing' ((Helper 'dungeons-on') -eq 0)
 
     Say "`nSetting up"
     Check 'the guard runs only once asked for' ((Service) -eq 'Stopped')
@@ -200,6 +209,15 @@ try {
     Check 'ana sets hers free: the original, as it was' ($r.Exit -eq 0 -and (Get-FileHash $apps).Hash -eq (Get-FileHash C:\Kit\v1.exe).Hash) $r.Said
     $r = Ask $null 'list'
     Say "  (what's locked now: $($r.Said))"
+
+    Say "`nTurning it off"
+    Check 'refused while something is locked' ((Helper 'dungeons-off') -eq 3 -and (Get-Service HumaDungeons -ErrorAction SilentlyContinue))
+    $r = Ask $null "free `"$pf`"" @($pass)
+    Check 'the administrator sets the one in Program Files free' ($r.Exit -eq 0) $r.Said
+    $off = Helper 'dungeons-off'
+    Wait { -not (Get-Service HumaDungeons -ErrorAction SilentlyContinue) } 5000
+    Check 'with nothing locked, the service is gone' ($off -eq 0 -and -not (Get-Service HumaDungeons -ErrorAction SilentlyContinue)) "exit $off"
+    Check 'and a launcher''s asking finds no guard' (-not (Get-Process Huma.DungeonGuard -ErrorAction SilentlyContinue))
 }
 catch { Say "STOPPED: $_ $($_.ScriptStackTrace)" }
 finally {

@@ -5,6 +5,7 @@
     python tools/make_resx.py src/Modules/MagicDocks/Resources docks the Magic docks module (table DOCKS)
     python tools/make_resx.py src/Modules/MagicStart/Resources start the Magic start module (table START)
     python tools/make_resx.py src/Modules/Spells/Resources spells  the Spells module (table SPELLS)
+    python tools/make_resx.py src/Modules/MagicDungeons/Resources magicdungeons  the Magic dungeons module (table MAGICDUNGEONS)
 """
 import sys
 from xml.sax.saxutils import escape
@@ -593,6 +594,7 @@ HOST = [
     ("HumaModuleSpells", "Spells: signs drawn with the mouse, three- and four-finger touchpad swipes (as the shell), screen corners and edges", "Hechizos: signos dibujados con el ratón, deslizamientos de tres y cuatro dedos en el panel táctil (como shell), esquinas y bordes de la pantalla"),
     ("HumaModuleMagicSnap", "Magic snap: halves, thirds and quarters by keys, snapping by dragging to the edges, layouts on the maximize button", "Ajuste mágico: mitades, tercios y cuartos con teclas, ajustar arrastrando a los bordes, distribuciones en el botón de maximizar"),
     ("HumaModuleMagicTabs", "Magic tabs: windows of different programs as tabs of one window", "Pestañas mágicas: ventanas de distintos programas como pestañas de una sola"),
+    ("HumaModuleMagicDungeons", "Magic dungeons: programs locked behind a password or Windows Hello, for everyone on this PC", "Mazmorras mágicas: programas bajo llave, con contraseña o Windows Hello, para todos en este equipo"),
     ("HumaModuleStart", "Magic start: a menu of the installed apps, with search, power and account", "Inicio mágico: un menú de las aplicaciones instaladas, con búsqueda, apagado y cuenta"),
     ("ThemePresetHuma", "HDE", "HDE"),
     ("ThemePresetWindows", "Like Windows", "Como Windows"),
@@ -1049,6 +1051,25 @@ HOST = [
     ("ThemePresetWindows10", "Windows 10 style", "Estilo Windows 10"),
     ("FrameMinimize", "Minimize", "Minimizar"),
     ("HumaShellGaveBack", "HDE stopped several times in a row as this account's shell, so Explorer is the shell again, now and at your next sign-ins.\n\nYour settings are as they were. What went wrong is in HDE's log; you can turn HDE as the shell on again in its settings.", "HDE se ha cerrado varias veces seguidas como shell de esta cuenta, así que Explorer vuelve a ser el shell, ahora y en los próximos inicios de sesión.\n\nTu configuración está como estaba. Lo que ha fallado está en el registro de HDE; puedes volver a activar HDE como shell en su configuración."),
+    ("DungeonTitle", "Magic dungeons", "Mazmorras mágicas"),
+    ("DungeonLocked", "{0} is locked", "{0} está bajo llave"),
+    ("DungeonPassword", "Password", "Contraseña"),
+    ("DungeonOpen", "Open", "Abrir"),
+    ("DungeonHello", "Windows Hello", "Windows Hello"),
+    ("DungeonWrong", "That isn't the password.", "Esa no es la contraseña."),
+    ("DungeonWait", "Wait {0} s before trying again.", "Espera {0} s antes de volver a intentarlo."),
+    ("DungeonHelloAsking", "Waiting for Windows Hello…", "Esperando a Windows Hello…"),
+    ("DungeonHelloFailed", "Windows Hello didn't open it: type the password.", "Windows Hello no lo abrió: escribe la contraseña."),
+    ("DungeonApproveTitle", "Windows Hello for locked programs", "Windows Hello para los programas bajo llave"),
+    ("DungeonApproveText", "Type the master password to let this account's Windows Hello open locked programs. Windows will ask for your face, finger or PIN after.", "Escribe la contraseña maestra para que el Windows Hello de esta cuenta abra los programas bajo llave. Después Windows pedirá tu cara, tu huella o tu PIN."),
+    ("DungeonMaster", "Master password", "Contraseña maestra"),
+    ("DungeonAllow", "Allow", "Permitir"),
+    ("DungeonWrongMaster", "That isn't the master password.", "Esa no es la contraseña maestra."),
+    ("DungeonApproved", "Windows Hello opens locked programs on this account now.", "Ahora Windows Hello abre los programas bajo llave en esta cuenta."),
+    ("DungeonNoHello", "Windows Hello isn't set up on this account.", "Windows Hello no está configurado en esta cuenta."),
+    ("DungeonNoGuard", "Magic dungeons isn't answering.", "Mazmorras mágicas no responde."),
+    ("DungeonHidden", "{0} was hidden when Windows locked", "{0} se ocultó al bloquearse Windows"),
+    ("DungeonLater", "Later", "Más tarde"),
 ]
 
 
@@ -1755,6 +1776,60 @@ MAGICSNAP = [
 ]
 
 
+# The Magic dungeons module. Keys start with "Dungeons" (HDE's own prompt's start with "Dungeon").
+MAGICDUNGEONS = [
+    ("DungeonsPageTitle", "Magic dungeons", "Mazmorras mágicas"),
+    ("DungeonsIntro", "Programs locked behind a password or Windows Hello. A locked program is encrypted where it is and opens only after its prompt; it's locked again once it closes. Locks and passwords belong to this PC: they hold for every account on it, administrators too.", "Programas bajo llave, con una contraseña o Windows Hello. Un programa bajo llave se cifra donde está y solo se abre después de su pregunta; vuelve a quedar bajo llave al cerrarse. Las llaves y las contraseñas son de este equipo: valen para todas sus cuentas, también las de administrador."),
+    ("DungeonsPcHeading", "For this PC", "Para este equipo"),
+    ("DungeonsNotOn", "Magic dungeons isn't on for this PC yet. Turning it on installs its guard, a Windows service that alone opens locked programs; Windows asks for an administrator.", "Mazmorras mágicas aún no está activado en este equipo. Al activarlo se instala su guardián, un servicio de Windows que es el único que abre los programas bajo llave; Windows pide un administrador."),
+    ("DungeonsTurnOn", "Turn on for this PC", "Activar para este equipo"),
+    ("DungeonsNoPermission", "Windows' prompt said no: nothing changed.", "La pregunta de Windows dijo que no: no ha cambiado nada."),
+    ("DungeonsFailed", "That didn't work ({0}).", "No ha funcionado ({0})."),
+    ("DungeonsSetupHeading", "The passwords", "Las contraseñas"),
+    ("DungeonsSetupHint", "The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself. They can't be the same.", "La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti. No pueden ser la misma."),
+    ("DungeonsEveryday", "Everyday password", "Contraseña de cada día"),
+    ("DungeonsAgain", "Again", "Otra vez"),
+    ("DungeonsMaster", "Master password", "Contraseña maestra"),
+    ("DungeonsSetUp", "Set up", "Configurar"),
+    ("DungeonsEmpty", "Type both passwords, each twice.", "Escribe las dos contraseñas, cada una dos veces."),
+    ("DungeonsMismatch", "A password and its repetition don't match.", "Una contraseña y su repetición no coinciden."),
+    ("DungeonsSame", "The master password must be different from the everyday one.", "La contraseña maestra tiene que ser distinta de la de cada día."),
+    ("DungeonsRecoveryHeading", "The recovery code", "El código de recuperación"),
+    ("DungeonsRecoveryText", "If both passwords are forgotten, this code changes the everyday password. Write it down or keep it somewhere safe: it's shown only now.", "Si se olvidan las dos contraseñas, este código cambia la de cada día. Apúntalo o guárdalo en un lugar seguro: solo se muestra ahora."),
+    ("DungeonsCopy", "Copy", "Copiar"),
+    ("DungeonsKept", "I've kept it", "Ya lo he guardado"),
+    ("DungeonsLockedHeading", "Locked programs", "Programas bajo llave"),
+    ("DungeonsLockedHint", "Only a program you could change yourself can be locked, and none of Windows'. For one in Program Files, an administrator runs Huma.DungeonGuard.exe lock \"<program>\" as administrator (in HDE's Dungeons folder).", "Solo se puede poner bajo llave un programa que podrías cambiar tú, y ninguno de Windows. Para uno de Archivos de programa, un administrador ejecuta Huma.DungeonGuard.exe lock \"<programa>\" como administrador (en la carpeta Dungeons de HDE)."),
+    ("DungeonsNoneLocked", "Nothing is locked yet.", "Aún no hay nada bajo llave."),
+    ("DungeonsLock", "Lock a program…", "Poner un programa bajo llave…"),
+    ("DungeonsChoose", "Choose a program to lock", "Elige un programa para ponerlo bajo llave"),
+    ("DungeonsPrograms", "Programs", "Programas"),
+    ("DungeonsLockTitle", "Lock {0}", "Poner {0} bajo llave"),
+    ("DungeonsFree", "Set free", "Liberar"),
+    ("DungeonsFreeTitle", "Set {0} free", "Liberar {0}"),
+    ("DungeonsOpenNow", "open now", "abierto ahora"),
+    ("DungeonsFixing", "being locked again", "volviendo a quedar bajo llave"),
+    ("DungeonsHelloHeading", "Windows Hello", "Windows Hello"),
+    ("DungeonsHelloOn", "Windows Hello opens locked programs on this account.", "Windows Hello abre los programas bajo llave en esta cuenta."),
+    ("DungeonsHelloOff", "Let this account's Windows Hello open locked programs too: the master password allows it.", "Deja que el Windows Hello de esta cuenta también abra los programas bajo llave: la contraseña maestra lo permite."),
+    ("DungeonsHelloUse", "Use Windows Hello…", "Usar Windows Hello…"),
+    ("DungeonsHelloStop", "Stop using Windows Hello", "Dejar de usar Windows Hello"),
+    ("DungeonsHelloMissing", "Windows Hello isn't set up on this account (Windows' Settings → Accounts → Sign-in options).", "Windows Hello no está configurado en esta cuenta (Configuración de Windows → Cuentas → Opciones de inicio de sesión)."),
+    ("DungeonsChangeHeading", "Changing the everyday password", "Cambiar la contraseña de cada día"),
+    ("DungeonsChangeHint", "With the master password or the recovery code. An administrator's account whose Windows Hello is allowed can change it with Hello.", "Con la contraseña maestra o el código de recuperación. La cuenta de un administrador cuyo Windows Hello esté permitido puede cambiarla con Hello."),
+    ("DungeonsMasterOrCode", "Master password or recovery code", "Contraseña maestra o código de recuperación"),
+    ("DungeonsNewEveryday", "New everyday password", "Nueva contraseña de cada día"),
+    ("DungeonsChange", "Change", "Cambiar"),
+    ("DungeonsChangeWithHello", "Change with Windows Hello", "Cambiar con Windows Hello"),
+    ("DungeonsChanged", "The everyday password is changed.", "La contraseña de cada día ha cambiado."),
+    ("DungeonsWrongMaster", "That isn't the master password or the recovery code.", "Esa no es la contraseña maestra ni el código de recuperación."),
+    ("DungeonsOffHeading", "Turning it off", "Desactivarlo"),
+    ("DungeonsOffHint", "Removes the guard from this PC (Windows asks for an administrator). Set every program free first: without the guard, nothing locked can be opened. Uninstalling HDE removes the guard too, so set them free before that as well.", "Quita el guardián de este equipo (Windows pide un administrador). Libera antes todos los programas: sin el guardián no se puede abrir nada de lo que está bajo llave. Desinstalar HDE también quita el guardián, así que libéralos también antes."),
+    ("DungeonsTurnOff", "Turn off for this PC", "Desactivar para este equipo"),
+    ("DungeonsStillLocked", "Set every program free first.", "Libera antes todos los programas."),
+    ("DungeonsWelcome", "Magic dungeons locks programs behind a password or Windows Hello, for everyone on this PC. Once HDE has started again, set it up in Settings → Magic dungeons: Windows asks for an administrator once, to install its guard.", "Mazmorras mágicas pone programas bajo llave, con una contraseña o Windows Hello, para todos en este equipo. Cuando HDE se haya reiniciado, configúralo en Configuración → Mazmorras mágicas: Windows pide un administrador una vez, para instalar su guardián."),
+]
+
 def write(path, col, table):
     keys = [s[0] for s in table]
     assert len(keys) == len(set(keys)), "duplicate key"
@@ -1766,7 +1841,7 @@ def write(path, col, table):
 
 
 out = sys.argv[1]
-table = {"host": HOST, "docks": DOCKS, "start": START, "magicwheel": MAGICWHEEL, "magictabs": MAGICTABS, "magicdesktops": MAGICDESKTOPS, "magicsets": MAGICSETS, "quicksettings": QUICKSETTINGS, "shell": SHELL, "spells": SPELLS, "magicsnap": MAGICSNAP}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
+table = {"host": HOST, "docks": DOCKS, "start": START, "magicwheel": MAGICWHEEL, "magictabs": MAGICTABS, "magicdesktops": MAGICDESKTOPS, "magicsets": MAGICSETS, "quicksettings": QUICKSETTINGS, "shell": SHELL, "spells": SPELLS, "magicsnap": MAGICSNAP, "magicdungeons": MAGICDUNGEONS}.get(sys.argv[2] if len(sys.argv) > 2 else "", S)
 write(out + "/Strings.resx", 1, table)
 write(out + "/Strings.es.resx", 2, table)
 print(len(table), "strings")

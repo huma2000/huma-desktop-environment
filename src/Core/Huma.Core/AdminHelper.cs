@@ -17,6 +17,22 @@ internal static class AdminHelper
     public static string Program => Path.Combine(AppContext.BaseDirectory, AdminProtocol.Folder, AdminProtocol.Program);
 
     /// <summary>
+    /// A job that takes nothing from HDE (<see cref="AdminProtocol.DungeonsOn"/>, <see cref="AdminProtocol.DungeonsOff"/>):
+    /// Windows asks, the helper runs, and its exit code is the result. A
+    /// <see cref="System.ComponentModel.Win32Exception"/> with 1223: Windows' prompt said no.
+    /// </summary>
+    public static async Task<int> RunAsync(string job)
+    {
+        using var helper = Process.Start(new ProcessStartInfo(Program)
+        {
+            UseShellExecute = true, Verb = "runas", WorkingDirectory = Environment.SystemDirectory, ArgumentList = { job },
+        })!;
+        using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        await helper.WaitForExitAsync(wait.Token);
+        return helper.ExitCode;
+    }
+
+    /// <summary>
     /// Windows asks, then the helper runs and is connected; the caller disposes both. Null: something
     /// else opened the pipe. A <see cref="System.ComponentModel.Win32Exception"/> with 1223: Windows' prompt said no.
     /// </summary>

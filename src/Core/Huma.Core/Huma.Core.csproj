@@ -28,6 +28,8 @@
     <InternalsVisibleTo Include="MagicStart.Tests" />
     <InternalsVisibleTo Include="MagicWheel.Tests" />
     <InternalsVisibleTo Include="MagicTabs.Tests" />
+    <InternalsVisibleTo Include="MagicDungeons" />
+    <InternalsVisibleTo Include="MagicDungeons.Tests" />
     <InternalsVisibleTo Include="MagicDesktops" />
     <InternalsVisibleTo Include="MagicDesktops.Tests" />
     <InternalsVisibleTo Include="MagicSets" />

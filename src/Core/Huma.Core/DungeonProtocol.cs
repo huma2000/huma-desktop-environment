@@ -70,6 +70,9 @@ public static class DungeonProtocol
     public const string Show = "show";
     /// <summary><c>state &lt;program&gt;</c>, or <c>list</c>: what's locked, each <c>&lt;path&gt; &lt;state&gt;</c>.</summary>
     public const string State = "state", List = "list";
+    /// <summary><c>status</c>: whether there's a vault, and whether the asker's Windows Hello opens it (each <c>yes</c> or <c>no</c>).</summary>
+    public const string Status = "status";
+    public const string Yes = "yes", Not = "no";
 
     /// <summary>
     /// The kinds of secret: the everyday password, the master password, the recovery code, and what an

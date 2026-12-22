@@ -546,4 +546,5 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="DungeonNoGuard" xml:space="preserve"><value>Magic dungeons isn't answering.</value></data>
   <data name="DungeonHidden" xml:space="preserve"><value>{0} was hidden when Windows locked</value></data>
   <data name="DungeonLater" xml:space="preserve"><value>Later</value></data>
+  <data name="HumaModuleMagicDungeons" xml:space="preserve"><value>Magic dungeons: programs locked behind a password or Windows Hello, for everyone on this PC</value></data>
 </root>

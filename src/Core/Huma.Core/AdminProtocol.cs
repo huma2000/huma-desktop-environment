@@ -15,9 +15,11 @@ internal static class AdminProtocol
     /// <summary>
     /// The jobs, each a start of its own with its own question from Windows: agreeing to one never
     /// allows another. Windows run as administrator (for the session); the Command Palette
-    /// extension's certificate trusted; and those certificates removed (by the installer).
+    /// extension's certificate trusted; and those certificates removed (by the installer). Magic
+    /// dungeons' guard made a service, or the service removed (only once nothing is locked): these
+    /// two take nothing from HDE, so they need no pipe.
     /// </summary>
-    public const string Windows = "windows", Trust = "trust", Forget = "forget";
+    public const string Windows = "windows", Trust = "trust", Forget = "forget", DungeonsOn = "dungeons-on", DungeonsOff = "dungeons-off";
 
     public const string PipePrefix = "HUMA-admin-";
 

@@ -3,12 +3,13 @@
   <!--
     HDE's administrator helper: the only part of HDE that ever runs as administrator, and only when
     the user agrees. It moves and restyles windows of programs run as administrator, trusts the
-    certificate HDE made for its Command Palette extension, and removes those on uninstall.
+    certificate HDE made for its Command Palette extension, and removes those on uninstall; it
+    also makes Magic dungeons' guard a service, and removes it.
 
     The installer's build compiles it to native code (Native AOT), which matters here: .NET obeys
     environment variables that load a library into the program (CORECLR_PROFILER, DOTNET_GCPath,
     DOTNET_STARTUP_HOOKS…), and any of the user's programs can set those. Native code doesn't.
-    Nothing but this folder and AdminProtocol.cs goes into it: no packages, no Huma.Core, no log.
+    Nothing but this folder, AdminProtocol.cs and DungeonProtocol.cs goes into it: no packages, no Huma.Core, no log.
     Ships next to Huma.exe, in AdminHelper\.
   -->
   <PropertyGroup>
@@ -39,6 +40,7 @@
 
   <ItemGroup>
     <Compile Include="..\Core\Huma.Core\AdminProtocol.cs" Link="AdminProtocol.cs" />
+    <Compile Include="..\Core\Huma.Core\DungeonProtocol.cs" Link="DungeonProtocol.cs" />
   </ItemGroup>
 
 </Project>

@@ -218,6 +218,63 @@ public sealed class DungeonPrompt : Window
         }
     }
 
+    // ------------------------------------------------------------ a request that asks for the password
+
+    /// <summary>
+    /// The secret for a request the guard has answered <see cref="P.Ask"/> on <paramref name="pipe"/>
+    /// (locking a program, setting it free): asked until it's right (Done), the user gives up (neither),
+    /// or the guard says why not (Why). <paramref name="owner"/>: the window it belongs to.
+    /// </summary>
+    public static (bool Done, string? Why) Converse(Stream pipe, string heading, string? program, Window? owner)
+    {
+        var prompt = new DungeonPrompt(heading, program, program, Loc.Get("DungeonPassword"));
+        if (owner is not null)
+        {
+            prompt.Owner = owner;
+            prompt.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            prompt.Topmost = false;
+            prompt.ShowInTaskbar = false;
+        }
+        string? why = null;
+        prompt._submit = async line =>
+        {
+            prompt._ok.IsEnabled = false;
+            var answer = await Task.Run(() =>
+            {
+                try
+                {
+                    if (P.Parse(line) is not var (verb, fields)) return null;
+                    P.Write(pipe, verb, fields);
+                    return P.Read(pipe);
+                }
+                catch (IOException) { return null; }
+            });
+            prompt._ok.IsEnabled = true;
+            switch (answer)
+            {
+                case (P.Ok, _):
+                    prompt.DialogResult = true;
+                    return;
+                case (P.Wrong, var wait):
+                    prompt._box.Clear();
+                    prompt.Say(Loc.Get("DungeonWrong"));
+                    prompt.WaitFor(wait is [var s] && int.TryParse(s, out var seconds) ? seconds : 0);
+                    prompt._box.Focus();
+                    return;
+                case (P.No, [var reason]):
+                    why = reason;
+                    break;
+                default:
+                    why = Loc.Get("DungeonNoGuard");
+                    break;
+            }
+            prompt.DialogResult = false;
+        };
+        prompt.ForKey(HelloSalt(), helloAtOnce: false);
+        var done = prompt.ShowDialog() == true;
+        return (done, why);
+    }
+
     // ------------------------------------------------------------ a program hidden while Windows was locked
 
     /// <summary>

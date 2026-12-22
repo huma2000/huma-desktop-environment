@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DungeonsPageTitle" xml:space="preserve"><value>Magic dungeons</value></data>
+  <data name="DungeonsIntro" xml:space="preserve"><value>Programs locked behind a password or Windows Hello. A locked program is encrypted where it is and opens only after its prompt; it's locked again once it closes. Locks and passwords belong to this PC: they hold for every account on it, administrators too.</value></data>
+  <data name="DungeonsPcHeading" xml:space="preserve"><value>For this PC</value></data>
+  <data name="DungeonsNotOn" xml:space="preserve"><value>Magic dungeons isn't on for this PC yet. Turning it on installs its guard, a Windows service that alone opens locked programs; Windows asks for an administrator.</value></data>
+  <data name="DungeonsTurnOn" xml:space="preserve"><value>Turn on for this PC</value></data>
+  <data name="DungeonsNoPermission" xml:space="preserve"><value>Windows' prompt said no: nothing changed.</value></data>
+  <data name="DungeonsFailed" xml:space="preserve"><value>That didn't work ({0}).</value></data>
+  <data name="DungeonsSetupHeading" xml:space="preserve"><value>The passwords</value></data>
+  <data name="DungeonsSetupHint" xml:space="preserve"><value>The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself. They can't be the same.</value></data>
+  <data name="DungeonsEveryday" xml:space="preserve"><value>Everyday password</value></data>
+  <data name="DungeonsAgain" xml:space="preserve"><value>Again</value></data>
+  <data name="DungeonsMaster" xml:space="preserve"><value>Master password</value></data>
+  <data name="DungeonsSetUp" xml:space="preserve"><value>Set up</value></data>
+  <data name="DungeonsEmpty" xml:space="preserve"><value>Type both passwords, each twice.</value></data>
+  <data name="DungeonsMismatch" xml:space="preserve"><value>A password and its repetition don't match.</value></data>
+  <data name="DungeonsSame" xml:space="preserve"><value>The master password must be different from the everyday one.</value></data>
+  <data name="DungeonsRecoveryHeading" xml:space="preserve"><value>The recovery code</value></data>
+  <data name="DungeonsRecoveryText" xml:space="preserve"><value>If both passwords are forgotten, this code changes the everyday password. Write it down or keep it somewhere safe: it's shown only now.</value></data>
+  <data name="DungeonsCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="DungeonsKept" xml:space="preserve"><value>I've kept it</value></data>
+  <data name="DungeonsLockedHeading" xml:space="preserve"><value>Locked programs</value></data>
+  <data name="DungeonsLockedHint" xml:space="preserve"><value>Only a program you could change yourself can be locked, and none of Windows'. For one in Program Files, an administrator runs Huma.DungeonGuard.exe lock "&lt;program&gt;" as administrator (in HDE's Dungeons folder).</value></data>
+  <data name="DungeonsNoneLocked" xml:space="preserve"><value>Nothing is locked yet.</value></data>
+  <data name="DungeonsLock" xml:space="preserve"><value>Lock a program…</value></data>
+  <data name="DungeonsChoose" xml:space="preserve"><value>Choose a program to lock</value></data>
+  <data name="DungeonsPrograms" xml:space="preserve"><value>Programs</value></data>
+  <data name="DungeonsLockTitle" xml:space="preserve"><value>Lock {0}</value></data>
+  <data name="DungeonsFree" xml:space="preserve"><value>Set free</value></data>
+  <data name="DungeonsFreeTitle" xml:space="preserve"><value>Set {0} free</value></data>
+  <data name="DungeonsOpenNow" xml:space="preserve"><value>open now</value></data>
+  <data name="DungeonsFixing" xml:space="preserve"><value>being locked again</value></data>
+  <data name="DungeonsHelloHeading" xml:space="preserve"><value>Windows Hello</value></data>
+  <data name="DungeonsHelloOn" xml:space="preserve"><value>Windows Hello opens locked programs on this account.</value></data>
+  <data name="DungeonsHelloOff" xml:space="preserve"><value>Let this account's Windows Hello open locked programs too: the master password allows it.</value></data>
+  <data name="DungeonsHelloUse" xml:space="preserve"><value>Use Windows Hello…</value></data>
+  <data name="DungeonsHelloStop" xml:space="preserve"><value>Stop using Windows Hello</value></data>
+  <data name="DungeonsHelloMissing" xml:space="preserve"><value>Windows Hello isn't set up on this account (Windows' Settings → Accounts → Sign-in options).</value></data>
+  <data name="DungeonsChangeHeading" xml:space="preserve"><value>Changing the everyday password</value></data>
+  <data name="DungeonsChangeHint" xml:space="preserve"><value>With the master password or the recovery code. An administrator's account whose Windows Hello is allowed can change it with Hello.</value></data>
+  <data name="DungeonsMasterOrCode" xml:space="preserve"><value>Master password or recovery code</value></data>
+  <data name="DungeonsNewEveryday" xml:space="preserve"><value>New everyday password</value></data>
+  <data name="DungeonsChange" xml:space="preserve"><value>Change</value></data>
+  <data name="DungeonsChangeWithHello" xml:space="preserve"><value>Change with Windows Hello</value></data>
+  <data name="DungeonsChanged" xml:space="preserve"><value>The everyday password is changed.</value></data>
+  <data name="DungeonsWrongMaster" xml:space="preserve"><value>That isn't the master password or the recovery code.</value></data>
+  <data name="DungeonsOffHeading" xml:space="preserve"><value>Turning it off</value></data>
+  <data name="DungeonsOffHint" xml:space="preserve"><value>Removes the guard from this PC (Windows asks for an administrator). Set every program free first: without the guard, nothing locked can be opened. Uninstalling HDE removes the guard too, so set them free before that as well.</value></data>
+  <data name="DungeonsTurnOff" xml:space="preserve"><value>Turn off for this PC</value></data>
+  <data name="DungeonsStillLocked" xml:space="preserve"><value>Set every program free first.</value></data>
+  <data name="DungeonsWelcome" xml:space="preserve"><value>Magic dungeons locks programs behind a password or Windows Hello, for everyone on this PC. Once HDE has started again, set it up in Settings → Magic dungeons: Windows asks for an administrator once, to install its guard.</value></data>
+</root>

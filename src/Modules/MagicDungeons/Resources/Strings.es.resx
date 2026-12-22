@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from one table so every language has the same keys. Edit the values freely. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DungeonsPageTitle" xml:space="preserve"><value>Mazmorras mágicas</value></data>
+  <data name="DungeonsIntro" xml:space="preserve"><value>Programas bajo llave, con una contraseña o Windows Hello. Un programa bajo llave se cifra donde está y solo se abre después de su pregunta; vuelve a quedar bajo llave al cerrarse. Las llaves y las contraseñas son de este equipo: valen para todas sus cuentas, también las de administrador.</value></data>
+  <data name="DungeonsPcHeading" xml:space="preserve"><value>Para este equipo</value></data>
+  <data name="DungeonsNotOn" xml:space="preserve"><value>Mazmorras mágicas aún no está activado en este equipo. Al activarlo se instala su guardián, un servicio de Windows que es el único que abre los programas bajo llave; Windows pide un administrador.</value></data>
+  <data name="DungeonsTurnOn" xml:space="preserve"><value>Activar para este equipo</value></data>
+  <data name="DungeonsNoPermission" xml:space="preserve"><value>La pregunta de Windows dijo que no: no ha cambiado nada.</value></data>
+  <data name="DungeonsFailed" xml:space="preserve"><value>No ha funcionado ({0}).</value></data>
+  <data name="DungeonsSetupHeading" xml:space="preserve"><value>Las contraseñas</value></data>
+  <data name="DungeonsSetupHint" xml:space="preserve"><value>La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti. No pueden ser la misma.</value></data>
+  <data name="DungeonsEveryday" xml:space="preserve"><value>Contraseña de cada día</value></data>
+  <data name="DungeonsAgain" xml:space="preserve"><value>Otra vez</value></data>
+  <data name="DungeonsMaster" xml:space="preserve"><value>Contraseña maestra</value></data>
+  <data name="DungeonsSetUp" xml:space="preserve"><value>Configurar</value></data>
+  <data name="DungeonsEmpty" xml:space="preserve"><value>Escribe las dos contraseñas, cada una dos veces.</value></data>
+  <data name="DungeonsMismatch" xml:space="preserve"><value>Una contraseña y su repetición no coinciden.</value></data>
+  <data name="DungeonsSame" xml:space="preserve"><value>La contraseña maestra tiene que ser distinta de la de cada día.</value></data>
+  <data name="DungeonsRecoveryHeading" xml:space="preserve"><value>El código de recuperación</value></data>
+  <data name="DungeonsRecoveryText" xml:space="preserve"><value>Si se olvidan las dos contraseñas, este código cambia la de cada día. Apúntalo o guárdalo en un lugar seguro: solo se muestra ahora.</value></data>
+  <data name="DungeonsCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="DungeonsKept" xml:space="preserve"><value>Ya lo he guardado</value></data>
+  <data name="DungeonsLockedHeading" xml:space="preserve"><value>Programas bajo llave</value></data>
+  <data name="DungeonsLockedHint" xml:space="preserve"><value>Solo se puede poner bajo llave un programa que podrías cambiar tú, y ninguno de Windows. Para uno de Archivos de programa, un administrador ejecuta Huma.DungeonGuard.exe lock "&lt;programa&gt;" como administrador (en la carpeta Dungeons de HDE).</value></data>
+  <data name="DungeonsNoneLocked" xml:space="preserve"><value>Aún no hay nada bajo llave.</value></data>
+  <data name="DungeonsLock" xml:space="preserve"><value>Poner un programa bajo llave…</value></data>
+  <data name="DungeonsChoose" xml:space="preserve"><value>Elige un programa para ponerlo bajo llave</value></data>
+  <data name="DungeonsPrograms" xml:space="preserve"><value>Programas</value></data>
+  <data name="DungeonsLockTitle" xml:space="preserve"><value>Poner {0} bajo llave</value></data>
+  <data name="DungeonsFree" xml:space="preserve"><value>Liberar</value></data>
+  <data name="DungeonsFreeTitle" xml:space="preserve"><value>Liberar {0}</value></data>
+  <data name="DungeonsOpenNow" xml:space="preserve"><value>abierto ahora</value></data>
+  <data name="DungeonsFixing" xml:space="preserve"><value>volviendo a quedar bajo llave</value></data>
+  <data name="DungeonsHelloHeading" xml:space="preserve"><value>Windows Hello</value></data>
+  <data name="DungeonsHelloOn" xml:space="preserve"><value>Windows Hello abre los programas bajo llave en esta cuenta.</value></data>
+  <data name="DungeonsHelloOff" xml:space="preserve"><value>Deja que el Windows Hello de esta cuenta también abra los programas bajo llave: la contraseña maestra lo permite.</value></data>
+  <data name="DungeonsHelloUse" xml:space="preserve"><value>Usar Windows Hello…</value></data>
+  <data name="DungeonsHelloStop" xml:space="preserve"><value>Dejar de usar Windows Hello</value></data>
+  <data name="DungeonsHelloMissing" xml:space="preserve"><value>Windows Hello no está configurado en esta cuenta (Configuración de Windows → Cuentas → Opciones de inicio de sesión).</value></data>
+  <data name="DungeonsChangeHeading" xml:space="preserve"><value>Cambiar la contraseña de cada día</value></data>
+  <data name="DungeonsChangeHint" xml:space="preserve"><value>Con la contraseña maestra o el código de recuperación. La cuenta de un administrador cuyo Windows Hello esté permitido puede cambiarla con Hello.</value></data>
+  <data name="DungeonsMasterOrCode" xml:space="preserve"><value>Contraseña maestra o código de recuperación</value></data>
+  <data name="DungeonsNewEveryday" xml:space="preserve"><value>Nueva contraseña de cada día</value></data>
+  <data name="DungeonsChange" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="DungeonsChangeWithHello" xml:space="preserve"><value>Cambiar con Windows Hello</value></data>
+  <data name="DungeonsChanged" xml:space="preserve"><value>La contraseña de cada día ha cambiado.</value></data>
+  <data name="DungeonsWrongMaster" xml:space="preserve"><value>Esa no es la contraseña maestra ni el código de recuperación.</value></data>
+  <data name="DungeonsOffHeading" xml:space="preserve"><value>Desactivarlo</value></data>
+  <data name="DungeonsOffHint" xml:space="preserve"><value>Quita el guardián de este equipo (Windows pide un administrador). Libera antes todos los programas: sin el guardián no se puede abrir nada de lo que está bajo llave. Desinstalar HDE también quita el guardián, así que libéralos también antes.</value></data>
+  <data name="DungeonsTurnOff" xml:space="preserve"><value>Desactivar para este equipo</value></data>
+  <data name="DungeonsStillLocked" xml:space="preserve"><value>Libera antes todos los programas.</value></data>
+  <data name="DungeonsWelcome" xml:space="preserve"><value>Mazmorras mágicas pone programas bajo llave, con una contraseña o Windows Hello, para todos en este equipo. Cuando HDE se haya reiniciado, configúralo en Configuración → Mazmorras mágicas: Windows pide un administrador una vez, para instalar su guardián.</value></data>
+</root>
