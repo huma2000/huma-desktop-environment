@@ -110,7 +110,10 @@ public class CellTests
         Assert.DoesNotContain(";BU)", open);
         Assert.DoesNotContain(";AU)", open);
         Assert.DoesNotContain(";WD)", open);
-        Assert.Equal(["BA", Kit.Me], open.Split('(').Skip(1).Select(ace => ace.TrimEnd(')').Split(';')[^1]).Order()); // here the guard is the user too
+        // Here the guard is the user too. Compared as SIDs: Windows writes some accounts short (the built-in
+        // administrator, as on GitHub's runners, is LA).
+        Assert.Equal(new[] { "S-1-5-32-544", Kit.Me }.Order(),
+            open.Split('(').Skip(1).Select(ace => new System.Security.Principal.SecurityIdentifier(ace.TrimEnd(')').Split(';')[^1]).Value).Order());
         Assert.EndsWith($"(A;;0x1200a9;;;{Kit.Me})(A;;0x1200a9;;;S-1-5-21-1)", Acl.OpenProgram([Kit.Me, "S-1-5-21-1"]));
         Assert.Equal("app.exe, app.exe.launcher", Kit.Names(app));
 
