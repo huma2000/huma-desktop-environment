@@ -41,7 +41,7 @@
       "gardens": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "huma.core": {
@@ -50,68 +50,68 @@
       "magicdesktops": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicdocks": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicdungeons": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicsets": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicsnap": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicstart": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )",
+          "Huma.Core": "[0.37.1, )",
           "System.Data.OleDb": "[11.0.1, )"
         }
       },
       "magictabs": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "magicwheel": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "quicksettings": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "shell": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       },
       "spells": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.0, )"
+          "Huma.Core": "[0.37.1, )"
         }
       }
     },
