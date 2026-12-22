@@ -22,6 +22,21 @@ public static class Log
         lock (Gate) _stopped = true;
     }
 
+    /// <summary>With HUMA_TIMINGS=1 (tools/MemorySandbox sets it): how long things take, in the log. Off otherwise.</summary>
+    public static readonly bool Timings = Environment.GetEnvironmentVariable("HUMA_TIMINGS") == "1";
+
+    /// <summary>How long <paramref name="what"/> took, when <see cref="Timings"/> are on.</summary>
+    public static void Time(string what, TimeSpan took)
+    {
+        if (Timings) Error($"time: {what}: {took.TotalMilliseconds:N0} ms");
+    }
+
+    /// <summary>How long since the process started, until <paramref name="what"/>, when <see cref="Timings"/> are on.</summary>
+    public static void Since(string what)
+    {
+        if (Timings) Time(what, DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime);
+    }
+
     public static void Error(string message, Exception? ex = null)
     {
         try

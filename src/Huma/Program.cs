@@ -12,6 +12,7 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        Log.Since("Main");
         NetworkAccess.Lock(); // nothing but HDE's own few questions goes on the network
         Loc.AddStrings(new ResourceManager("Huma.Resources.Strings", typeof(Program).Assembly));
 
@@ -76,9 +77,15 @@ public static class Program
         HumaPaths.LookForFirstStart();
         var settings = HostSettings.Load();
         ShellMode.Started(args); // as the shell: the Shell module is loaded
-        var modules = ModuleCatalog.Load(e => ModuleCatalog.Wanted(e, settings));
-        foreach (var module in modules)
+        // A module's helper process (a watchdog) stops at its module: the others aren't even loaded.
+        var loaded = new List<IHumaModule>();
+        foreach (var module in ModuleCatalog.Each(e => ModuleCatalog.Wanted(e, settings)))
+        {
             if (module.RunWithoutUi(args) is { } code) return code;
+            loaded.Add(module);
+        }
+        IReadOnlyList<IHumaModule> modules = loaded;
+        Log.Since("modules loaded");
 
         // Settings loaded from a file in the settings window take their place now, before any
         // module reads its own (and only in the one HUMA that runs).
@@ -126,6 +133,7 @@ public static class Program
         var ready = first ? modules.Select(m => Task.Run(() => Safely(m, x => x.Prepare()))).ToArray() : [];
         var app = new App(modules, settings, theme, ready);
         app.InitializeComponent();
+        Log.Since("the app made");
         return app.Run();
     }
 }

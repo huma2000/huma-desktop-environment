@@ -58,27 +58,25 @@ internal static class ModuleCatalog
     public static bool OffAtFirst(string id) => Known.FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase))?.OffAtFirst == true;
 
     /// <summary>Loads the modules <paramref name="include"/> picks (all of them by default).</summary>
-    public static IReadOnlyList<IHumaModule> Load(Func<Entry, bool>? include = null)
+    public static IReadOnlyList<IHumaModule> Load(Func<Entry, bool>? include = null) => Each(include).ToList();
+
+    /// <summary>The modules, each loaded only once it's asked for: a helper process stops at the module it belongs to.</summary>
+    public static IEnumerable<IHumaModule> Each(Func<Entry, bool>? include = null)
     {
-        var modules = new List<IHumaModule>();
         foreach (var entry in Known.Where(e => include?.Invoke(e) ?? true))
         {
+            IHumaModule? module = null;
             try
             {
                 var assembly = System.Reflection.Assembly.Load(new AssemblyName(entry.Assembly));
-                if (assembly.GetCustomAttribute<HumaModuleAttribute>() is not { } mark
-                    || Activator.CreateInstance(mark.ModuleType) is not IHumaModule module)
-                {
-                    Log.Error($"{entry.Assembly} isn't a HUMA module");
-                    continue;
-                }
-                modules.Add(module);
+                if (assembly.GetCustomAttribute<HumaModuleAttribute>() is { } mark && Activator.CreateInstance(mark.ModuleType) is IHumaModule made) module = made;
+                else Log.Error($"{entry.Assembly} isn't a HUMA module");
             }
             catch (Exception ex)
             {
                 Log.Error($"Loading the {entry.Id} module failed", ex);
             }
+            if (module is not null) yield return module;
         }
-        return modules;
     }
 }

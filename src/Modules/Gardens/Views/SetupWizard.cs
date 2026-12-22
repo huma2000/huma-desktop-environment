@@ -67,7 +67,9 @@ public sealed class SetupWizard : Window
         Closed += (_, _) =>
         {
             _open = null;
-            if (!_done) _setup.Skipped();
+            // Closed by HDE exiting, not by the person: no window can be made now,
+            // and the next start makes the first garden as usual.
+            if (!_done && !Dispatcher.HasShutdownStarted) _setup.Skipped();
             MemoryTrim.Soon(TimeSpan.FromSeconds(3));
         };
     }

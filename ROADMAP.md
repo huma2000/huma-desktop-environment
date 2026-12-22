@@ -1497,6 +1497,34 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   drawn in tests so far); a silent uninstall still shows the prompt (nobody there to answer it
   waits)
 
+### After 0.37.0: third optimization pass
+- [x] Measured in Windows Sandbox (`tools/MemorySandbox/measure.sh`: Release, self-contained,
+  ReadyToRun, one screen 2736×1111, a standard user, the Gardens question answered Yes). The
+  modules on at first, then every module:
+
+  | | Modules on at first | Every module |
+  |---|---|---|
+  | Working set 8 s after start | 168 MB | (started earlier) |
+  | Idle, after the trim at 20 s: working set / private | 22 / 56 MB | 23 / 53 MB |
+  | Idle, 90 s in | 35 MB | 34 MB |
+  | Threads / handles, idle | 33 / 917 | 27 / 805 |
+  | Processor time over a minute idle | 125 ms | 141 ms |
+  | Watchdog: working set / private | 6–16 / 9 MB | 6 / 9 MB |
+  | From the start to ready | (waits for the question) | 1.06 s |
+
+  Idle processor time is mostly the clock's tick on the UI thread; every other timer already
+  runs only when there's something to do
+- [x] Starting faster: the tray icon is added in the background, retried every 2 s up to 5 times,
+  instead of waiting on the taskbar (Windows waits up to about half a second, then fails, when the
+  taskbar is busy or not yet there: the Sandbox's always was); modules load one by one, so a helper
+  process such as Gardens' watchdog stops at its own module instead of loading them all (about
+  160 ms each time it starts). From the start to ready with every module: 1.06 s, was 1.14–1.26
+- [x] `HUMA_TIMINGS=1` writes the time to each step of starting (and each module's start) to the log
+- [x] The splash stepped aside for HDE's own windows: the Gardens question at first run was hidden
+  under it, with nothing to click
+- [x] Exiting HDE with the Gardens setup wizard open no longer crashes (it tried to open the first
+  garden's window while closing; the next start makes it as usual)
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the

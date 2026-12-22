@@ -119,21 +119,50 @@ public static class HumaTray
                 Height = 0,
             });
             _window.AddHook(WndProc);
-            AddIcon();
+            _hwnd = _window.Handle; // for the thread that adds the icon
+            // Not on the way of HDE's start: Windows waits on Explorer's taskbar to add an icon, which at
+            // sign-in may be busy (in the Sandbox, 425 ms and then a failure).
+            _adding = Task.Run(AddIcon);
         }
 
+        private readonly object _gate = new();
+        private readonly IntPtr _hwnd;
+        private Task? _adding;
+        private bool _disposed;
+
+        /// <summary>
+        /// The icon in the notification area, tried a few times while the taskbar doesn't answer (its own
+        /// "TaskbarCreated" adds it again whenever Explorer starts). Any thread.
+        /// </summary>
         private void AddIcon()
         {
-            var data = NewData(NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP);
-            if (!Shell_NotifyIcon(NIM_ADD, ref data)) Log.Error("Adding the tray icon failed (the taskbar may not be ready yet).");
-            data.uVersion = NOTIFYICON_VERSION_4; // right-click arrives as WM_CONTEXTMENU, with the click position
-            Shell_NotifyIcon(NIM_SETVERSION, ref data);
+            for (var tries = 1; ; tries++)
+            {
+                lock (_gate)
+                {
+                    if (_disposed) return;
+                    var data = NewData(NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP);
+                    // A try that timed out may still have added it: then it's there to be changed.
+                    if (Shell_NotifyIcon(NIM_ADD, ref data) || Shell_NotifyIcon(NIM_MODIFY, ref data))
+                    {
+                        data.uVersion = NOTIFYICON_VERSION_4; // right-click arrives as WM_CONTEXTMENU, with the click position
+                        Shell_NotifyIcon(NIM_SETVERSION, ref data);
+                        return;
+                    }
+                }
+                if (tries == 5)
+                {
+                    Log.Error("Adding the tray icon failed (the taskbar didn't answer).");
+                    return;
+                }
+                Thread.Sleep(2000);
+            }
         }
 
         private NOTIFYICONDATA NewData(uint flags) => new()
         {
             cbSize = Marshal.SizeOf<NOTIFYICONDATA>(),
-            hWnd = _window.Handle,
+            hWnd = _hwnd,
             uID = 1,
             uFlags = flags,
             uCallbackMessage = WM_APP_TRAY,
@@ -145,6 +174,7 @@ public static class HumaTray
 
         public void ShowBalloon(string text)
         {
+            _adding?.Wait(TimeSpan.FromSeconds(1)); // after the icon, if it's being added
             var data = NewData(NIF_INFO);
             data.szInfo = text.Length > 255 ? text[..255] : text;
             data.szInfoTitle = "HUMA Desktop Environment";
@@ -177,7 +207,7 @@ public static class HumaTray
             }
             else if (msg == _taskbarCreated)
             {
-                AddIcon(); // Explorer restarted: the notification area is new and empty
+                _adding = Task.Run(AddIcon); // Explorer restarted: the notification area is new and empty
             }
             return IntPtr.Zero;
         }
@@ -218,6 +248,7 @@ public static class HumaTray
 
         public void Dispose()
         {
+            lock (_gate) _disposed = true; // a try going on ends first; none after
             var data = NewData(0);
             Shell_NotifyIcon(NIM_DELETE, ref data);
             if (_menu is not null) _menu.IsOpen = false;

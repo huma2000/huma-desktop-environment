@@ -59,9 +59,12 @@ public partial class App : Application
             return;
         }
 
+        Log.Since("the app started");
         Theme.Initialize(_theme?.Result ?? ThemeSpec.Load()); // HUMA's look (theme.json), for every module
         Loc.SetLanguage(_settings.Language);
+        Log.Since("the theme ready");
         if (_settings.SplashScreen && _modules.Count > 0) _splash = Splash.Show(_modules.Select(m => (m.Id, ModuleCatalog.NameOf(m.Id))).ToList());
+        Log.Since("the splash shown");
 
         TitleBarRecord.Repair(); // windows a HUMA that ended without cleaning up left without their title bars
         StartupRegistration.Refresh(); // the program may have moved
@@ -72,9 +75,11 @@ public partial class App : Application
         InstanceSignals.Listen(Dispatcher, Shutdown, () => HumaSettings.Open());
         // HUMA's icon in the notification area, before the modules: they add their part of its menu.
         HumaTray.Start();
+        Log.Since("before the modules start");
         try
         {
             StartModules(e.Args);
+            Log.Since("the modules started");
             KeepLanguage();
             // The very first start: the welcome, with every module there to ask its questions.
             if (HumaPaths.FirstStart && _modules.Count > 0) WelcomeWindow.Show(_started, _settings, Restart);
@@ -96,6 +101,7 @@ public partial class App : Application
 
     private void CloseSplash()
     {
+        if (_splash is not null) Log.Time("from the start to ready", DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime);
         _splash?.Close();
         _splash = null;
     }
@@ -112,7 +118,9 @@ public partial class App : Application
             try
             {
                 if (i < _ready.Length) _ready[i].Wait();
+                var clock = System.Diagnostics.Stopwatch.StartNew();
                 module.Start(context);
+                Log.Time($"starting {module.Id}", clock.Elapsed);
                 _started.Add(module);
                 started = true;
             }

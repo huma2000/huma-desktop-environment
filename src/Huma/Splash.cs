@@ -14,7 +14,10 @@ namespace Huma;
 ///
 /// Modules start on the UI thread and keep it busy, so this has a thread of its own: it shows at
 /// once and keeps moving. Everything it needs of the theme is taken before that thread starts.
-/// It never takes the focus, and what opens meanwhile (a question of a module's) goes over it.
+/// It never takes the focus, and what opens meanwhile (a question of a module's) goes over it: while
+/// one of HDE's own windows is open, the splash steps aside (started with Windows, HDE may not bring its
+/// windows to the front, and a question left behind the splash held HDE up unseen). Windows doesn't
+/// tell of a message box showing, so it looks: a few times a second, only while HDE starts.
 /// </summary>
 internal sealed class Splash
 {
@@ -35,6 +38,8 @@ internal sealed class Splash
 
     // The splash thread's: made there, not here.
     private Window? _window;
+    private IntPtr _handle;
+    private DispatcherTimer? _aside;
     private readonly List<Image> _icons = new();
     private Border _fill = null!;
     private TextBlock _status = null!, _count = null!;
@@ -80,6 +85,7 @@ internal sealed class Splash
             _window = MakeWindow();
             _window.Show();
             _window.Topmost = false; // in front of what was open, but under what opens from now on
+            _aside = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => StepAside(), _dispatcher);
             Dispatcher.Run();
         }
         catch (Exception ex)
@@ -111,6 +117,7 @@ internal sealed class Splash
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(200)) { BeginTime = TimeSpan.FromMilliseconds(150) };
         fade.Completed += (_, _) =>
         {
+            _aside?.Stop();
             _window?.Close();
             Dispatcher.CurrentDispatcher.BeginInvokeShutdown(DispatcherPriority.Background);
         };
@@ -149,8 +156,28 @@ internal sealed class Splash
             var handle = new WindowInteropHelper(window).Handle;
             const int exStyle = -20, toolWindow = 0x80, noActivate = 0x08000000;
             NativeMethods.SetWindowLongPtr(handle, exStyle, NativeMethods.GetWindowLongPtr(handle, exStyle) | toolWindow | noActivate);
+            _handle = handle;
         };
         return window;
+    }
+
+    /// <summary>Hidden while HDE has a window of its own open (not a tool window or one on top of everything: docks, gardens), shown again after.</summary>
+    private void StepAside()
+    {
+        if (_window is null) return;
+        var asking = false;
+        NativeMethods.EnumWindows((hwnd, _) =>
+        {
+            if (hwnd == _handle || !NativeMethods.IsWindowVisible(hwnd)) return true;
+            NativeMethods.GetWindowThreadProcessId(hwnd, out var pid);
+            if (pid != Environment.ProcessId) return true;
+            const long topmost = 0x8, toolWindow = 0x80, noActivate = 0x08000000, transparent = 0x20;
+            if ((NativeMethods.GetWindowLongPtr(hwnd, -20).ToInt64() & (topmost | toolWindow | noActivate | transparent)) != 0) return true;
+            asking = true;
+            return false;
+        }, IntPtr.Zero);
+        var shown = asking ? Visibility.Hidden : Visibility.Visible;
+        if (_window.Visibility != shown) _window.Visibility = shown;
     }
 
     internal FrameworkElement MakeContent()
