@@ -13,7 +13,7 @@
   <data name="DungeonsNoPermission" xml:space="preserve"><value>Windows' prompt said no: nothing changed.</value></data>
   <data name="DungeonsFailed" xml:space="preserve"><value>That didn't work ({0}).</value></data>
   <data name="DungeonsSetupHeading" xml:space="preserve"><value>The passwords</value></data>
-  <data name="DungeonsSetupHint" xml:space="preserve"><value>The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself. They can't be the same.</value></data>
+  <data name="DungeonsSetupHint" xml:space="preserve"><value>The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself, and never type it in someone else's account (a program running there could see it; locked programs don't take it). They can't be the same, and each needs at least 8 characters.</value></data>
   <data name="DungeonsEveryday" xml:space="preserve"><value>Everyday password</value></data>
   <data name="DungeonsAgain" xml:space="preserve"><value>Again</value></data>
   <data name="DungeonsMaster" xml:space="preserve"><value>Master password</value></data>

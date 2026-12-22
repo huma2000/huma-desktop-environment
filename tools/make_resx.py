@@ -1839,7 +1839,7 @@ MAGICDUNGEONS = [
     ("DungeonsNoPermission", "Windows' prompt said no: nothing changed.", "La pregunta de Windows dijo que no: no ha cambiado nada."),
     ("DungeonsFailed", "That didn't work ({0}).", "No ha funcionado ({0})."),
     ("DungeonsSetupHeading", "The passwords", "Las contraseñas"),
-    ("DungeonsSetupHint", "The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself. They can't be the same.", "La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti. No pueden ser la misma."),
+    ("DungeonsSetupHint", "The everyday password opens locked programs. The master password changes the everyday one and lets an account's Windows Hello open them: keep it to yourself, and never type it in someone else's account (a program running there could see it; locked programs don't take it). They can't be the same, and each needs at least 8 characters.", "La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti y no la escribas nunca en la cuenta de otra persona (un programa que se ejecute allí podría verla; los programas bajo llave no la aceptan). No pueden ser la misma, y cada una necesita al menos 8 caracteres."),
     ("DungeonsEveryday", "Everyday password", "Contraseña de cada día"),
     ("DungeonsAgain", "Again", "Otra vez"),
     ("DungeonsMaster", "Master password", "Contraseña maestra"),

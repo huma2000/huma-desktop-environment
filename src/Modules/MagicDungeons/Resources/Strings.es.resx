@@ -13,7 +13,7 @@
   <data name="DungeonsNoPermission" xml:space="preserve"><value>La pregunta de Windows dijo que no: no ha cambiado nada.</value></data>
   <data name="DungeonsFailed" xml:space="preserve"><value>No ha funcionado ({0}).</value></data>
   <data name="DungeonsSetupHeading" xml:space="preserve"><value>Las contraseñas</value></data>
-  <data name="DungeonsSetupHint" xml:space="preserve"><value>La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti. No pueden ser la misma.</value></data>
+  <data name="DungeonsSetupHint" xml:space="preserve"><value>La contraseña de cada día abre los programas bajo llave. La contraseña maestra cambia la de cada día y deja que el Windows Hello de una cuenta los abra: guárdatela para ti y no la escribas nunca en la cuenta de otra persona (un programa que se ejecute allí podría verla; los programas bajo llave no la aceptan). No pueden ser la misma, y cada una necesita al menos 8 caracteres.</value></data>
   <data name="DungeonsEveryday" xml:space="preserve"><value>Contraseña de cada día</value></data>
   <data name="DungeonsAgain" xml:space="preserve"><value>Otra vez</value></data>
   <data name="DungeonsMaster" xml:space="preserve"><value>Contraseña maestra</value></data>

@@ -355,7 +355,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
             for (var tries = 0; tries < 10 && !_stopping; tries++)
             {
                 if (P.Parse(Prompter(process, program, again)) is not (P.Secret, [var kind, var secret])) break;
-                var (key, wait) = keys.Try(session.User, kind, secret);
+                var (key, wait) = keys.Try(session.User, kind, secret, Server.Opening);
                 if (key is null)
                 {
                     again = wait.ToString();

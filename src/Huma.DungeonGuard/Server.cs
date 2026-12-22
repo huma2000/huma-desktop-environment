@@ -226,7 +226,7 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                     client.Write(P.No, "Not open here");
                     return;
                 }
-                using (var key = AskKey(client, user)) if (key is not null) client.Write(P.Ok);
+                using (var key = AskKey(client, user, Opening)) if (key is not null) client.Write(P.Ok);
                 return;
             case (P.Run, 1):
                 RunProgram(client, user, fields[0]);
@@ -242,6 +242,13 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                 return;
         }
     }
+
+    /// <summary>
+    /// What opens a locked program, or shows one hidden: the everyday password (or Hello), never the
+    /// master one. Its prompt is in the account of whoever started the program, where anything running
+    /// could see what's typed: there, only what the master password can change again.
+    /// </summary>
+    internal static readonly string[] Opening = [P.Password];
 
     /// <summary>A program's state as told to clients: one that can't be looked at (its folder became a link, say) is missing.</summary>
     private CellState StateOf(string path)
@@ -273,7 +280,7 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             client.Write(P.No, "Not locked");
             return;
         }
-        using var key = AskKey(client, user);
+        using var key = AskKey(client, user, Opening);
         if (key is null) return;
         Guard.Session session;
         try { session = guard.Open(cell, key, user, client.Pid); }

@@ -231,7 +231,8 @@ public class ServerTests
 
         // The launcher, running from the program's place: the guard sees it's that program's.
         using var launcher = Kit.Begin(app, "wait 30000");
-        var opening = new Script(launcher.Id, Line(P.Run, app), Secret("wrong"), Secret(Kit.Pass));
+        // The master password isn't taken: typed in whoever started it's account, where anything running could see it.
+        var opening = new Script(launcher.Id, Line(P.Run, app), Secret(Kit.MasterPass), Secret(Kit.Pass));
         // It can't hand over a process that isn't its child.
         opening.Then = () => opening.Answers.Count(a => a.Verb == P.Ok) == 1 ? Line(P.Started, Environment.ProcessId.ToString()) : null;
         var old = Guard.PendingLimit;
@@ -291,7 +292,7 @@ public class ServerTests
             using (var key = kit.Key) guard.Open(cell, key, Kit.Me, 4); // a launcher that isn't this test (whose starts it would take for its own)
 
             // The right password: it goes on, as if its launcher had asked.
-            answers.Enqueue(P.Line(P.Secret, P.Password, "wrong").TrimEnd('\n'));
+            answers.Enqueue(P.Line(P.Secret, P.Password, Kit.MasterPass).TrimEnd('\n')); // nor here
             answers.Enqueue(P.Line(P.Secret, P.Password, Kit.Pass).TrimEnd('\n'));
             using (var allowed = Kit.Begin(app, "wait 800"))
             {
@@ -356,7 +357,7 @@ public class ServerTests
             Assert.Equal(app, asked.Answers[0].Fields[0]);
             Assert.Contains(running.Id.ToString(), asked.Answers[0].Fields[1].Split(','));
 
-            var show = new Script(1, Line(P.Show, app), Secret("wrong"), Secret(Kit.Pass));
+            var show = new Script(1, Line(P.Show, app), Secret(Kit.MasterPass), Secret(Kit.Pass)); // nor here
             server.Handle(show);
             Assert.Equal([P.Ask, P.Wrong, P.Ok], show.Answers.Select(a => a.Verb));
 
