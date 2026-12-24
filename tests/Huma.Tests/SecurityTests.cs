@@ -190,54 +190,6 @@ public class SecurityTests
         // Native code or nothing: .NET obeys variables that load a library into the program.
         Assert.Contains("$adminHelper -c Release -r win-x64 -p:PublishAot=true", Source("installer", "build.ps1"));
         Assert.DoesNotContain("PackageReference", Source("src", "Huma.AdminHelper", "Huma.AdminHelper.csproj"));
-        Assert.Contains("**/Huma.AdminHelper.exe", Source(".signpath", "artifact-configuration.xml"));
-    }
-
-    /// <summary>
-    /// Every program and library HDE builds is signed (SignPath fails a release whose files don't match), but
-    /// Magic dungeons' launcher: only a pattern, every copy of it changed, which would break a signature.
-    /// </summary>
-    [Fact]
-    public void SignPath_signs_every_program_and_library_of_HDEs_own()
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(root!.FullName, "Huma.sln"))) root = root.Parent;
-        var signed = System.Text.RegularExpressions.Regex.Matches(Source(".signpath", "artifact-configuration.xml"), @"<include path=""\*\*/([^""]+)""")
-            .Select(m => m.Groups[1].Value).ToHashSet();
-
-        var built = new List<string>();
-        foreach (var project in Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.csproj", SearchOption.AllDirectories))
-        {
-            var xml = System.Xml.Linq.XDocument.Load(project);
-            string? Property(string name) => xml.Descendants(name).FirstOrDefault()?.Value;
-            var name = Property("AssemblyName") ?? Path.GetFileNameWithoutExtension(project);
-            if (name == "Launcher") continue;
-            var library = Property("OutputType") is null or "Library";
-            if (!library) built.Add(name + ".exe"); // the helpers are each one file
-            if (library || name == "Huma") built.AddRange([name + ".dll", name + ".resources.dll"]);
-        }
-        Assert.Empty(built.Except(signed));
-        Assert.DoesNotContain(signed, file => !built.Contains(file) && !file.EndsWith(".resources.dll")); // nothing named that isn't built
-        Assert.DoesNotContain("Launcher.exe", signed);
-
-        // What each file must say it is: HDE, its maker, the version and commit built (SignPath's metadata restrictions).
-        var configuration = Source(".signpath", "artifact-configuration.xml");
-        var props = System.Xml.Linq.XDocument.Parse(Source("Directory.Build.props"));
-        string Set(string name) => props.Descendants(name).Single().Value;
-        Assert.Contains($@"product-name=""{Set("Product")}"" company-name=""{Set("Company")}""", configuration);
-        Assert.Contains(@"product-version=""${version}+${commit}"" file-version=""${version}.0""", configuration);
-        foreach (var project in Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.csproj", SearchOption.AllDirectories))
-        {
-            var xml = System.Xml.Linq.XDocument.Load(project);
-            Assert.Empty(xml.Descendants("Product").Concat(xml.Descendants("Company")));
-        }
-        var package = Source("installer", "Package.wxs");
-        Assert.Contains($@"<Package Name=""{Set("Product")}""", package);
-        Assert.Contains($@"Manufacturer=""{Set("Company")}""", package);
-        Assert.Contains($@"subject=""{Set("Product")}"" author=""{Set("Company")}""", configuration);
-        var workflow = Source(".github", "workflows", "release.yml");
-        Assert.Contains("version: ${{ toJSON(needs.build.outputs.version) }}", workflow);
-        Assert.Contains("commit: ${{ toJSON(github.sha) }}", workflow);
     }
 
     [Theory]
@@ -482,16 +434,13 @@ public class SecurityTests
     }
 
     [Fact]
-    public void Only_the_sign_job_has_the_signing_token_and_it_runs_none_of_the_code()
+    public void The_release_workflow_holds_no_secret()
     {
         var workflow = Source(".github", "workflows", "release.yml").Replace("\r\n", "\n");
         var jobs = System.Text.RegularExpressions.Regex.Split(workflow[workflow.IndexOf("\njobs:\n")..], @"\n(?=  [a-z]+:\n)")
-            .Skip(1).ToDictionary(j => j.TrimStart()[..j.TrimStart().IndexOf(':')]);
-        Assert.Equal(["build", "sign", "release"], jobs.Keys);
-        Assert.All(jobs, j => Assert.Equal(j.Key == "sign", j.Value.Contains("secrets.")));
-        Assert.DoesNotContain("checkout", jobs["sign"]);
-        Assert.DoesNotContain("run: ./", jobs["sign"]);
-        Assert.DoesNotContain("dotnet", jobs["sign"]);
+            .Skip(1).Select(j => j.TrimStart()[..j.TrimStart().IndexOf(':')]);
+        Assert.Equal(["build", "release"], jobs);
+        Assert.DoesNotContain("secrets.", workflow);
     }
 
     [Fact]

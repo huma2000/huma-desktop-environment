@@ -211,8 +211,8 @@ internal static class Updates
     /// <summary>
     /// The downloaded installer, open so that others can only read it, if it's the release's: its
     /// SHA-256, and, when this HDE is signed (<paramref name="signer"/>), signed by the same and HDE's
-    /// own installer (its upgrade code and maker). A signer's name isn't enough alone: the SignPath
-    /// Foundation's, which signs HDE, signs other projects' installers too. Null if not.
+    /// own installer (its upgrade code and maker). A signer's name isn't enough alone: a certificate
+    /// that signs for many projects signs other projects' installers too. Null if not.
     /// </summary>
     internal static FileStream? OpenChecked(string file, string sha256, string? signer)
     {

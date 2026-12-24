@@ -311,13 +311,13 @@ Gardens module is on; HDE's page works whichever modules are on.
 
 ## Install
 
-Download `HUMA-<version>-x64.msi` from the [releases](https://github.com/huma2000/huma-desktop-environment/releases) and run it (see the [code signing policy](#code-signing-policy)). It installs for all users to
+Download `HUMA-<version>-x64.msi` from the [releases](https://github.com/huma2000/huma-desktop-environment/releases) and run it. It installs for all users to
 `C:\Program Files\HUMA` (Windows asks for permission once), adds HDE to the Start menu
 and offers to start it right away. The folder can't be changed: in Program Files only administrators
 can write, so no other program can alter HDE's files. It needs 64-bit Windows 10 or 11; .NET is included, nothing
 else to install.
 
-- **Not signed yet:** until the [code signing](#code-signing-policy) is in place, Windows shows
+- **Not signed:** HDE isn't code-signed, so Windows shows
   *Windows protected your PC* for a downloaded installer (*More info* → *Run anyway*) and an
   *Unknown publisher* when it asks for permission. Windows 11's **Smart App Control**, where it's
   on, blocks unsigned programs altogether and lets no one make an exception: HDE can't run there
@@ -375,22 +375,7 @@ the running HDE the normal way, and `Huma.exe --uninstall` also removes everythi
 for this user (as above). `Huma.exe --setup` opens Gardens' setup wizard (starting HDE if
 it isn't running), and starting HDE while it runs opens its settings.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-- Committers and reviewers: [huma2000](https://github.com/huma2000)
-- Approvers: [huma2000](https://github.com/huma2000)
-
-Only HDE's own programs and libraries, built from this repository by the
-[release workflow](.github/workflows/release.yml) on GitHub's own machines, are signed
-([what is signed](.signpath/artifact-configuration.xml)); the .NET runtime that comes in the
-installer is Microsoft's, signed by Microsoft. One of HDE's own is left unsigned on purpose: the
-pattern Magic dungeons copies for each locked program, since every copy is changed, which would
-break a signature. Every release is approved by hand before it's signed.
-
-### Privacy policy
+## Privacy policy
 
 HDE collects nothing about you and sends nothing about you anywhere: no telemetry, no crash
 reports, no usage counts. It goes on the network only for these, and only to the places named:

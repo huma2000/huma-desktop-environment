@@ -1540,18 +1540,14 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   bigger: the prompt on the secure desktop, as Windows' own consent prompt is)
 - [x] Notification links: Office's, Windows setup's and directories' addresses are refused too
 - [x] The updater takes a signed installer only if it is HDE's own (its UpgradeCode and maker), not
-  just signed by SignPath Foundation, which signs many projects
-- [x] The release's signing is a job of its own, the only one with SignPath's token; it runs none of
-  the repository's code
+  just signed by a certificate that signs many projects
 
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
-- [ ] **Code signing:** free, no Store (decided 2026-12-15). The repository is public and the
-  release workflow (`.github/workflows/release.yml`) is ready for SignPath Foundation (free for open
-  source; not applied for yet: started 2026-12-15, the form never sent. Ready since 2026-12-22: every
-  file to sign named, and its product, maker, version and commit enforced; the code signing policy
-  linked from each release. OSSign is the second choice). Meanwhile HDE goes out
-  through winget, unsigned. Signing also covers Huma.exe and the installer (no SmartScreen warning,
+- [ ] **Code signing:** free, no Store (decided 2026-12-15). The free signing for open source
+  that was tried refused HDE (2026-12-24), so the release workflow
+  (`.github/workflows/release.yml`) makes the installer unsigned; OSSign is still to try.
+  Meanwhile HDE goes out through winget, unsigned. Signing also covers Huma.exe and the installer (no SmartScreen warning,
   and the only way past Smart App Control), and allows the Windows 11 right-click menu entries from
   v0.16 (a signed sparse package with an `IExplorerCommand`). Paid ones turned down: Azure Artifact
   Signing (and individuals only in the US or Canada), Certum, the Microsoft Store

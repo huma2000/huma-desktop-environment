@@ -1,15 +1,9 @@
-# Builds, tests and (once SignPath is set up) signs the installer.
+# Builds and tests HDE and makes its installer.
 #
 # - A pushed tag vX.Y.Z (matching <Version> in src/Huma/Huma.csproj) builds the installer and
 #   puts it in a draft release; publishing the draft is done by hand on GitHub.
 # - Run by hand (Actions → Release → Run workflow) it only builds, tests and keeps the installer
 #   as a workflow artifact.
-#
-# Signing is done by SignPath (free for open source, certificate by SignPath Foundation). It
-# runs only when the repository variables SIGNPATH_ORGANIZATION_ID and SIGNPATH_PROJECT_SLUG
-# and the secret SIGNPATH_API_TOKEN are set; until then the installer is left unsigned. Every
-# signing request waits for a manual approval in SignPath. What is signed, inside and out:
-# .signpath/artifact-configuration.xml.
 name: Release
 
 on:
@@ -25,15 +19,13 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 
 jobs:
-  # Builds and tests the code; holds no secret, so nothing it runs (the code, its packages, its tests)
-  # can reach the signing token.
+  # Builds and tests the code; holds no secret and can't write to the repository.
   build:
     runs-on: windows-latest
     permissions:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
-      artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,77 +53,24 @@ jobs:
         shell: pwsh
         run: ./installer/build.ps1
 
-      - name: Keep the unsigned installer
-        id: unsigned
+      - name: Keep the installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: HUMA-${{ steps.version.outputs.version }}-x64-unsigned
+          name: HUMA-${{ steps.version.outputs.version }}-x64
           path: artifacts/HUMA-${{ steps.version.outputs.version }}-x64.msi
-          if-no-files-found: error
-
-      - name: Hand the unsigned installer to the release
-        if: ${{ github.ref_type == 'tag' && (vars.SIGNPATH_ORGANIZATION_ID == '' || vars.SIGNPATH_PROJECT_SLUG == '') }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-installer
-          path: artifacts/HUMA-${{ steps.version.outputs.version }}-x64.msi
-          if-no-files-found: error
-
-  # The only job with the signing token. It checks out nothing and runs none of the repository's code:
-  # it hands the built installer to SignPath and checks what comes back.
-  sign:
-    if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
-    needs: build
-    runs-on: windows-latest
-    permissions:
-      actions: read     # SignPath reads the uploaded artifact
-    steps:
-      - name: Sign with SignPath
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
-          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 21000   # the manual approval may take hours
-          output-artifact-directory: artifacts/signed
-          # What every signed file must say it is (.signpath/artifact-configuration.xml)
-          parameters: |
-            version: ${{ toJSON(needs.build.outputs.version) }}
-            commit: ${{ toJSON(github.sha) }}
-
-      - name: Check the signature
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          $msi = "artifacts/signed/HUMA-$env:VERSION-x64.msi"
-          $signature = Get-AuthenticodeSignature $msi
-          if ($signature.Status -ne 'Valid') { throw "The installer's signature isn't valid: $($signature.Status)" }
-          Write-Host "Signed by $($signature.SignerCertificate.Subject)"
-
-      - name: Hand the signed installer to the release
-        if: ${{ github.ref_type == 'tag' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-installer
-          path: artifacts/signed/HUMA-${{ needs.build.outputs.version }}-x64.msi
           if-no-files-found: error
 
   # The only job that can write to the repository; it runs none of the code that's built, nor any package's.
   release:
-    # Signed when SignPath is set up, otherwise unsigned (sign is then skipped).
-    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
-    needs: [build, sign]
+    if: ${{ github.ref_type == 'tag' }}
+    needs: build
     runs-on: windows-latest
     permissions:
       contents: write   # the draft release
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-installer
+          name: HUMA-${{ needs.build.outputs.version }}-x64
           path: artifacts
 
       - name: Draft release
@@ -142,5 +81,4 @@ jobs:
         shell: pwsh
         run: |
           gh release create $env:GITHUB_REF_NAME "artifacts/HUMA-$env:VERSION-x64.msi" `
-            --draft --verify-tag --title "HUMA Desktop Environment $env:VERSION" --generate-notes `
-            --notes "[Code signing policy](https://github.com/$env:GH_REPO#code-signing-policy)"
+            --draft --verify-tag --title "HUMA Desktop Environment $env:VERSION" --generate-notes
