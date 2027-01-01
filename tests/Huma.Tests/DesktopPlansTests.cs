@@ -56,4 +56,54 @@ public class DesktopPlansTests
             File.Delete(file);
         }
     }
+
+    [Fact]
+    public void A_file_that_cant_be_read_is_kept_aside_before_it_is_saved_over()
+    {
+        var path = DesktopPlans.FilePath;
+        var folder = Directory.CreateTempSubdirectory("huma-desktops-").FullName;
+        try
+        {
+            DesktopPlans.FilePath = Path.Combine(folder, "desktops.json");
+            File.WriteAllText(DesktopPlans.FilePath, "{ \"Rules\": [ { \"State\": \"FromAFutureVersion\" ");
+            DesktopPlans.Reset();
+            Assert.Empty(DesktopPlans.Current.Rules);
+            DesktopPlans.Current.HdeNames = ["Home"];
+            DesktopPlans.Save();
+            var aside = Assert.Single(Directory.GetFiles(folder, "desktops.unread *.json"));
+            Assert.Contains("FromAFutureVersion", File.ReadAllText(aside));
+            Assert.Equal(["Home"], DesktopPlans.Load().HdeNames);
+        }
+        finally
+        {
+            DesktopPlans.FilePath = path;
+            DesktopPlans.Reset();
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void A_file_held_by_another_program_is_never_saved_over()
+    {
+        var path = DesktopPlans.FilePath;
+        var folder = Directory.CreateTempSubdirectory("huma-desktops-").FullName;
+        try
+        {
+            DesktopPlans.FilePath = Path.Combine(folder, "desktops.json");
+            File.WriteAllText(DesktopPlans.FilePath, "{ \"HdeNames\": [ \"Mine\" ] }");
+            using (new FileStream(DesktopPlans.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                DesktopPlans.Reset();
+                Assert.Empty(DesktopPlans.Current.HdeNames);
+                DesktopPlans.Save();
+            }
+            Assert.Equal(["Mine"], DesktopPlans.Load().HdeNames);
+        }
+        finally
+        {
+            DesktopPlans.FilePath = path;
+            DesktopPlans.Reset();
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

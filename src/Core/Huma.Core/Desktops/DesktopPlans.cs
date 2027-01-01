@@ -130,17 +130,58 @@ public sealed class DesktopPlans
     /// <summary>Something was changed and saved: rules, sets or names.</summary>
     public static event Action? Changed;
 
+    /// <summary>
+    /// The plans in the file, or none. A file that's there but can't be read (held by another program
+    /// past a few tries, or written by another version) is kept: the next save first copies it aside,
+    /// and doesn't write while it can't, so one bad read never wipes the user's rules, sets and names.
+    /// </summary>
     public static DesktopPlans Load()
     {
+        _unread = false;
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                if (!File.Exists(FilePath)) return new DesktopPlans();
+                if (JsonSerializer.Deserialize<DesktopPlans>(File.ReadAllText(FilePath), Json) is { } loaded) return loaded;
+                return new DesktopPlans(); // "null": nothing in it
+            }
+            catch (IOException) when (tries < 5)
+            {
+                Thread.Sleep(100 * tries); // most likely a scan or a sync holding it for a moment
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Could not read {FilePath}", ex);
+                _unread = true;
+                return new DesktopPlans();
+            }
+        }
+    }
+
+    /// <summary>The file was there and couldn't be read: it's copied aside before anything is written over it.</summary>
+    private static bool _unread;
+
+    /// <summary>The unread file copied aside, beside it; false if it couldn't be (so nothing may be written over it).</summary>
+    private static bool PutAside()
+    {
+        if (!_unread) return true;
         try
         {
-            if (File.Exists(FilePath) && JsonSerializer.Deserialize<DesktopPlans>(File.ReadAllText(FilePath), Json) is { } loaded) return loaded;
+            if (File.Exists(FilePath))
+            {
+                var aside = Path.Combine(Path.GetDirectoryName(FilePath)!, $"desktops.unread {DateTime.Now:yyyy-MM-dd HHmmss}.json");
+                File.Copy(FilePath, aside, overwrite: true);
+                Log.Error($"{FilePath} couldn't be read; kept as {aside}");
+            }
+            _unread = false;
+            return true;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error($"Could not read {FilePath}", ex);
+            Log.Error($"{FilePath} couldn't be read or kept, so it isn't saved over", ex);
+            return false;
         }
-        return new DesktopPlans();
     }
 
     /// <summary>Saves the current plans and tells whoever follows them.</summary>
@@ -148,9 +189,13 @@ public sealed class DesktopPlans
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath + ".tmp", JsonSerializer.Serialize(Current, Json));
-            File.Move(FilePath + ".tmp", FilePath, overwrite: true);
+            _ = Current;
+            if (PutAside())
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+                File.WriteAllText(FilePath + ".tmp", JsonSerializer.Serialize(Current, Json));
+                File.Move(FilePath + ".tmp", FilePath, overwrite: true);
+            }
         }
         catch (Exception ex)
         {
@@ -160,7 +205,11 @@ public sealed class DesktopPlans
     }
 
     /// <summary>For tests: forget what was read.</summary>
-    internal static void Reset(DesktopPlans? plans = null) => _current = plans;
+    internal static void Reset(DesktopPlans? plans = null)
+    {
+        _current = plans;
+        _unread = false;
+    }
 
     /// <summary>A desktop as saved, found among those there are now: by ID, else by name; -1 if neither.</summary>
     public static int Resolve(IReadOnlyList<VirtualDesktops.Desktop> desktops, Guid? id, string? name)
