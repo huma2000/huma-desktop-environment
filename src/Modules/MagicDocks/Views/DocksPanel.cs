@@ -80,10 +80,16 @@ internal sealed partial class DocksPanel : Grid
         };
     }
 
+    /// <summary>
+    /// Asked for a dock with the page already made: <see cref="_selected"/> names it already (set for a
+    /// page made now), so it's shown whatever was showing.
+    /// </summary>
     private void OnAsked(string? dock)
     {
         GoToWanted();
-        if (dock is not null) Select(dock);
+        if (dock is null) return;
+        _selected = dock;
+        Build();
     }
 
     private void GoToWanted()
