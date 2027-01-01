@@ -694,6 +694,8 @@ public partial class GardenWindow : Window
         _flashTimer?.Stop();
         _returnHome?.Stop();
         _columnsChanged?.Stop();
+        _scrollbarWatch?.Stop();
+        _portalRetry?.Stop();
         DropBlurBuffers();
         _items.Clear();
         base.OnClosed(e);
@@ -1805,6 +1807,7 @@ public partial class GardenWindow : Window
             _scrollbarWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
             _scrollbarWatch.Tick += (_, _) =>
             {
+                if (_closed) { _scrollbarWatch.Stop(); return; }
                 if (ScrollTrack.IsMouseCaptured || (GetCursorPos(out var p) && GardenRectPx is { } r
                     && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom)) return;
                 _scrollbarWatch.Stop();
@@ -2596,7 +2599,8 @@ public partial class GardenWindow : Window
             _portalRetry = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
             _portalRetry.Tick += (_, _) =>
             {
-                if (_closed || !Directory.Exists(CurrentFolder)) return;
+                if (_closed) { _portalRetry.Stop(); return; }
+                if (!Directory.Exists(CurrentFolder)) return;
                 _portalRetry.Stop();
                 RefreshItems();
                 SetupPortalWatcher();
