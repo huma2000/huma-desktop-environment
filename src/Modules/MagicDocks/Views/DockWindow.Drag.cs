@@ -19,6 +19,9 @@ internal sealed partial class DockWindow
 
     /// <summary>The dock itself (without the room for grown icons) where it was last placed, and the band it keeps clear.</summary>
     private NativeMethods.RECT _frameAt;
+
+    /// <summary>Where the dock is on the screen now (physical pixels), without room for zoomed icons; null while it isn't shown.</summary>
+    internal NativeMethods.RECT? Frame => _shown && _handle != IntPtr.Zero ? _frameAt : null;
     private NativeMethods.RECT? _band;
     /// <summary>The length its items need, in device-independent pixels.</summary>
     private double _needAlong;

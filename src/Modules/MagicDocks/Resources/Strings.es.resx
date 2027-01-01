@@ -200,4 +200,22 @@
   <data name="DockItemStart" xml:space="preserve"><value>Botón de inicio</value></data>
   <data name="DockItemEarlier" xml:space="preserve"><value>Antes</value></data>
   <data name="DockItemLater" xml:space="preserve"><value>Después</value></data>
+  <data name="DockTabDocks" xml:space="preserve"><value>Cajones</value></data>
+  <data name="DockCommon" xml:space="preserve"><value>Todos los cajones</value></data>
+  <data name="DockMapHint" xml:space="preserve"><value>Dónde están tus cajones en tus pantallas. Haz clic en un cajón, aquí o en su tarjeta de abajo, para editarlo; los cambios se ven en él al hacerlos.</value></data>
+  <data name="DockCardFloating" xml:space="preserve"><value>Flotante</value></data>
+  <data name="DockOptionsOf" xml:space="preserve"><value>Configuración de {0}</value></data>
+  <data name="DockEditorOf" xml:space="preserve"><value>Qué hay en {0}</value></data>
+  <data name="DockHiddenNow" xml:space="preserve"><value>Ahora no se muestra: está configurado para mostrarse solo en otras páginas del escritorio o escritorios virtuales (Comportamiento → Cuándo se muestra).</value></data>
+  <data name="DockTabPlace" xml:space="preserve"><value>Lugar</value></data>
+  <data name="DockTabBehavior" xml:space="preserve"><value>Comportamiento</value></data>
+  <data name="DockTabLook" xml:space="preserve"><value>Aspecto</value></data>
+  <data name="DockGroupWhere" xml:space="preserve"><value>Dónde va</value></data>
+  <data name="DockGroupWindows" xml:space="preserve"><value>Con las ventanas</value></data>
+  <data name="DockGroupShows" xml:space="preserve"><value>Cuándo se muestra</value></data>
+  <data name="DockGroupSize" xml:space="preserve"><value>Tamaño y nombres</value></data>
+  <data name="DockGroupColors" xml:space="preserve"><value>Colores</value></data>
+  <data name="DockGroupShape" xml:space="preserve"><value>Forma</value></data>
+  <data name="DockEdgeRow" xml:space="preserve"><value>Borde</value></data>
+  <data name="DockAddTo" xml:space="preserve"><value>Añadir al cajón</value></data>
 </root>

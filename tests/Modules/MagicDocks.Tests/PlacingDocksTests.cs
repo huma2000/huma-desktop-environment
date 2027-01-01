@@ -170,4 +170,12 @@ public class PlacingDocksTests
         Assert.True(chosen.StaysOverFullScreen);
         Assert.False(new DockSettings { OverFullScreen = false }.StaysOverFullScreen);
     }
+
+    [Theory]
+    [InlineData(@"\\.\DISPLAY2", 2)]
+    [InlineData(@"\\.\DISPLAY12", 12)]
+    [InlineData(@"\\.\DISPLAY", null)]
+    [InlineData("", null)]
+    public void Screens_go_by_the_number_Windows_gives_them(string device, int? number) =>
+        Assert.Equal(number, MagicDocks.Views.DockPlaces.WindowsNumber(device));
 }

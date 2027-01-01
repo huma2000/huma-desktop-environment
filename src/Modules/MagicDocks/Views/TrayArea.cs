@@ -231,7 +231,7 @@ internal sealed class TrayArea : StackPanel
             Add("DockTrayLater", at >= 0 && at < shown.Count - 1, () => _manager.MoveTrayIcon(icon, +1));
         }
         menu.Items.Add(new Separator());
-        Add("DockMenuSettings", true, () => HumaSettings.Open(DocksPanel.PageId));
+        Add("DockMenuSettings", true, DocksPanel.OpenTray);
         return menu;
     }
 

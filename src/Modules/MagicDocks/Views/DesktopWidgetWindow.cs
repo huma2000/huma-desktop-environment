@@ -163,7 +163,7 @@ internal sealed class DesktopWidgetWindow : Window
         menu.Items.Add(remove);
         menu.Items.Add(new Separator());
         var settings = new MenuItem { Header = Loc.Get("DockMenuSettings") };
-        settings.Click += (_, _) => HumaSettings.Open(DocksPanel.PageId);
+        settings.Click += (_, _) => DocksPanel.OpenWidgets();
         menu.Items.Add(settings);
         return menu;
     }

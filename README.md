@@ -599,6 +599,7 @@ src/Modules/MagicDocks/           the Magic docks module: a library Huma.exe loa
   Services/DockLayout.cs     where a dock goes on its screen and edge, or floating
   Services/DockDrag.cs       where a dragged dock stays: an edge, how far along it, or floating
   Services/AppBar.cs         reserving an edge, as the taskbar does
+  Services/EdgeBand.cs       one reserved band per screen edge, shared by the docks there
   Services/FullScreenPrograms.cs which screens a game or a video fills
   Services/TaskbarHider.cs   hiding Windows' taskbar where a dock takes over, and always giving it back
   Services/WinKeys.cs        the taskbar's shortcuts (Win+number, Win+T, Win+B) for the docks
@@ -616,7 +617,9 @@ src/Modules/MagicDocks/           the Magic docks module: a library Huma.exe loa
   Views/WindowPreview.cs     previews of an app's open windows, and a window's own menu
   Views/BalloonToast.cs      programs' balloon notifications, shown when there's no Explorer to show them
   Views/MenuFocus.cs         menus of windows that never take the focus, usable from the keyboard
-  Views/DocksPanel.cs        its page in HDE's settings window
+  Views/DocksPanel.cs        its page in HDE's settings window: tabs for docks, desktop widgets, notification area
+  Views/DocksPanel.Docks.cs  the docks tab: all docks, a card per dock, its settings in tabs, what's on it
+  Views/DockScreenMap.cs     the screens drawn small, with the docks where they are
   Views/FirstDockPage.cs     the first dock's page in the welcome
   Views/DockPlaces.cs        where a new dock goes: "Add a dock"'s choices
 src/Modules/MagicStart/           the Magic start module: HDE's Start menu, a library Huma.exe loads

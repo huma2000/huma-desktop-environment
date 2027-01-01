@@ -200,4 +200,22 @@
   <data name="DockItemStart" xml:space="preserve"><value>Start button</value></data>
   <data name="DockItemEarlier" xml:space="preserve"><value>Earlier</value></data>
   <data name="DockItemLater" xml:space="preserve"><value>Later</value></data>
+  <data name="DockTabDocks" xml:space="preserve"><value>Docks</value></data>
+  <data name="DockCommon" xml:space="preserve"><value>All docks</value></data>
+  <data name="DockMapHint" xml:space="preserve"><value>Where your docks are on your screens. Click a dock, here or on its card below, to edit it; changes show on it as you make them.</value></data>
+  <data name="DockCardFloating" xml:space="preserve"><value>Floating</value></data>
+  <data name="DockOptionsOf" xml:space="preserve"><value>Settings of {0}</value></data>
+  <data name="DockEditorOf" xml:space="preserve"><value>What's on {0}</value></data>
+  <data name="DockHiddenNow" xml:space="preserve"><value>It isn't showing now: it's set to show only on other desktop pages or virtual desktops (Behavior → When it shows).</value></data>
+  <data name="DockTabPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="DockTabBehavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="DockTabLook" xml:space="preserve"><value>Look</value></data>
+  <data name="DockGroupWhere" xml:space="preserve"><value>Where it goes</value></data>
+  <data name="DockGroupWindows" xml:space="preserve"><value>With windows</value></data>
+  <data name="DockGroupShows" xml:space="preserve"><value>When it shows</value></data>
+  <data name="DockGroupSize" xml:space="preserve"><value>Size and names</value></data>
+  <data name="DockGroupColors" xml:space="preserve"><value>Colors</value></data>
+  <data name="DockGroupShape" xml:space="preserve"><value>Shape</value></data>
+  <data name="DockEdgeRow" xml:space="preserve"><value>Edge</value></data>
+  <data name="DockAddTo" xml:space="preserve"><value>Add to the dock</value></data>
 </root>

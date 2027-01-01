@@ -21,10 +21,24 @@ internal static class DockPlaces
         var listed = screens.Select(s => (Screen: s, Number: ++number)).OrderBy(s => s.Screen.IsPrimary ? 0 : 1).ToList();
         foreach (var (screen, n) in listed)
         {
-            var item = new MenuItem { Header = screen.IsPrimary ? Loc.Get("DockScreenPrimary") : Loc.Format("DockScreenN", n) };
+            var item = new MenuItem { Header = ScreenName(screen, n) };
             FillScreen(item, manager, screen.IsPrimary ? null : screen.Device);
             menu.Items.Add(item);
         }
+    }
+
+    /// <summary>
+    /// What a screen is called: the main one by that, the others by Windows' number for them (the one
+    /// Windows' display settings show, from the device's name), else by their place in the list.
+    /// </summary>
+    public static string ScreenName(MonitorInfo screen, int place) =>
+        screen.IsPrimary ? Loc.Get("DockScreenPrimary") : Loc.Format("DockScreenN", WindowsNumber(screen.Device) ?? place);
+
+    /// <summary>The number at the end of a screen's device name (\\.\DISPLAY2: 2).</summary>
+    internal static int? WindowsNumber(string device)
+    {
+        var digits = new string(device.Reverse().TakeWhile(char.IsDigit).Reverse().ToArray());
+        return int.TryParse(digits, out var n) && n > 0 ? n : null;
     }
 
     private static void FillScreen(ItemsControl menu, DockManager manager, string? monitor)

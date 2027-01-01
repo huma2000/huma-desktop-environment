@@ -181,6 +181,9 @@ internal sealed class DockManager : IDisposable
             if (dock != except) dock.PlaceSoon();
     }
 
+    /// <summary>Where <paramref name="dock"/> is on the screen now (physical pixels); null while it isn't shown.</summary>
+    internal NativeMethods.RECT? FrameOf(DockSettings dock) => _windows.TryGetValue(dock.Id, out var window) ? window.Frame : null;
+
     /// <summary>How far a dock at <paramref name="edge"/> of <paramref name="device"/> moves out over the hidden taskbar's band.</summary>
     public int TaskbarOffset(string device, DockEdge edge) => _taskbar?.Offset(device, edge) ?? 0;
 

@@ -1092,7 +1092,7 @@ internal sealed partial class DockWindow : Window
         AddWindows(menu, group);
         if (group.WindowGroup is null) Add(menu, "DockPin", () => _manager.Pin(_dock, group)); // a window group isn't one app
         menu.Items.Add(new System.Windows.Controls.Separator());
-        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+        Add(menu, "DockMenuSettings", () => DocksPanel.Open(_dock));
         return menu;
     }
 
@@ -1319,7 +1319,7 @@ internal sealed partial class DockWindow : Window
             Add(menu, "DockMenuRemoveItem", () => _manager.RemoveItem(_dock, item));
             menu.Items.Add(ArrangeEntry());
             menu.Items.Add(ThisDock());
-            Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+            Add(menu, "DockMenuSettings", () => DocksPanel.Open(_dock));
             OpenMenu(menu);
         }
     }
@@ -1728,7 +1728,7 @@ internal sealed partial class DockWindow : Window
         menu.Items.Add(ArrangeEntry());
         menu.Items.Add(MovableEntry());
         AddDockEntries(menu);
-        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+        Add(menu, "DockMenuSettings", () => DocksPanel.Open(_dock));
         return menu;
     }
 
@@ -1769,7 +1769,7 @@ internal sealed partial class DockWindow : Window
         menu.Items.Add(ArrangeEntry());
         menu.Items.Add(MovableEntry());
         menu.Items.Add(ThisDock());
-        Add(menu, "DockMenuSettings", () => HumaSettings.Open(DocksPanel.PageId));
+        Add(menu, "DockMenuSettings", () => DocksPanel.Open(_dock));
         return menu;
     }
 

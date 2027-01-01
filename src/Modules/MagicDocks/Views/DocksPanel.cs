@@ -1,65 +1,112 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Markup;
 using System.Windows.Media;
 using MagicDocks.Models;
 using MagicDocks.Services;
 
 namespace MagicDocks.Views;
 
-/// <summary>The Docks page in HUMA's settings: every dock, where it goes and how it looks.</summary>
-internal sealed class DocksPanel : ScrollViewer
+/// <summary>
+/// The Magic docks page in HUMA's settings, in three tabs: the docks (what applies to all of them,
+/// then one dock at a time: its settings and what's on it), widgets on the desktop, and the
+/// notification area. Every change shows at once.
+/// </summary>
+internal sealed partial class DocksPanel : Grid
 {
     public const string PageId = "magicdocks";
+    private const string IconFont = "Segoe Fluent Icons, Segoe MDL2 Assets";
 
     private readonly DockManager _manager;
-    private readonly StackPanel _list = new();
+    private readonly TabControl _pages = new();
+
+    /// <summary>The dock being edited, kept while HDE runs (the page is made again each time the settings open).</summary>
+    private static string? _selected;
+
+    /// <summary>A dock's menu asked for its settings, or the notification area's for the icons', with the page already made.</summary>
+    private static event Action<string?>? Asked;
+
+    /// <summary>The settings, on <paramref name="dock"/>'s.</summary>
+    public static void Open(DockSettings dock)
+    {
+        _selected = dock.Id;
+        _wantedPage = 0;
+        HumaSettings.Open(PageId);
+        Asked?.Invoke(dock.Id);
+    }
+
+    /// <summary>The settings, on the notification area's tab.</summary>
+    public static void OpenTray() => OpenPage(2);
+
+    /// <summary>The settings, on the tab of widgets on the desktop.</summary>
+    public static void OpenWidgets() => OpenPage(1);
+
+    private static void OpenPage(int page)
+    {
+        _wantedPage = page;
+        HumaSettings.Open(PageId);
+        Asked?.Invoke(null);
+    }
+
+    private static int? _wantedPage;
 
     public DocksPanel(DockManager manager)
     {
         _manager = manager;
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Huma.Core;component/Themes/Controls.xaml") });
-        var panel = new StackPanel { Margin = new Thickness(24, 8, 24, 20) };
-        Content = panel;
-        panel.Children.Add(new TextBlock { Text = Loc.Get("DocksHeading"), Style = (Style)FindResource("Heading") });
-        panel.Children.Add(new TextBlock { Text = Loc.Get("DocksHint"), Style = (Style)FindResource("Hint") });
-        var add = new Button { Content = Loc.Get("DockAddAsk"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 8) };
-        add.Click += (_, _) =>
-        {
-            var places = new ContextMenu { PlacementTarget = add, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-            DockPlaces.Fill(places, _manager);
-            places.IsOpen = true;
-        };
-        var deskbar = new Button { Content = Loc.Get("DockAddDeskbar"), ToolTip = Loc.Get("DockAddDeskbarTip"), Margin = new Thickness(0, 8, 0, 8) };
-        deskbar.Click += (_, _) => _manager.AddDeskbar();
-        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { add, deskbar } });
-        var reports = new CheckBox { Content = Loc.Get("DockAppReports"), IsChecked = _manager.Config.AppReports, Margin = new Thickness(0, 4, 0, 0) };
-        RoutedEventHandler reportsChanged = (_, _) => _manager.SetAppReports(reports.IsChecked == true);
-        reports.Checked += reportsChanged;
-        reports.Unchecked += reportsChanged;
-        panel.Children.Add(reports);
-        panel.Children.Add(new TextBlock { Text = Loc.Get("DockAppReportsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 8) });
-        panel.Children.Add(_tray);
-        panel.Children.Add(_widgets);
-        panel.Children.Add(_list);
+        _pages.Items.Add(new TabItem { Header = Loc.Get("DockTabDocks"), Content = Scrolled(DocksTab()) });
+        _pages.Items.Add(new TabItem { Header = Loc.Get("DockDesktopWidgets"), Content = Scrolled(_widgets) });
+        _pages.Items.Add(new TabItem { Header = Loc.Get("DockNotificationArea"), Content = Scrolled(_tray) });
+        Children.Add(_pages);
+        GoToWanted();
 
-        Fill();
-        FillTray();
-        FillWidgets();
-        _manager.DocksChanged += Fill;
-        _manager.DocksChanged += FillWidgets;
-        _manager.TrayChanged += FillTray;
+        Loaded += (_, _) =>
+        {
+            _manager.DocksChanged += OnDocksChanged;
+            _manager.DockChanged += OnDockChanged;
+            _manager.TrayChanged += FillTray;
+            Asked += OnAsked;
+            OnDocksChanged();
+            _trayShown = null;
+            FillTray();
+        };
         Unloaded += (_, _) =>
         {
-            _manager.DocksChanged -= Fill;
-            _manager.DocksChanged -= FillWidgets;
+            _manager.DocksChanged -= OnDocksChanged;
+            _manager.DockChanged -= OnDockChanged;
             _manager.TrayChanged -= FillTray;
+            Asked -= OnAsked;
         };
+    }
+
+    private void OnAsked(string? dock)
+    {
+        GoToWanted();
+        if (dock is not null) Select(dock);
+    }
+
+    private void GoToWanted()
+    {
+        if (_wantedPage is { } page) _pages.SelectedIndex = page;
+        _wantedPage = null;
+    }
+
+    private void OnDocksChanged()
+    {
+        FillDocks();
+        FillWidgets();
+    }
+
+    private static ScrollViewer Scrolled(FrameworkElement content)
+    {
+        content.Margin = new Thickness(24, 8, 24, 20);
+        return new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
     }
 
     // ------------------------------------------------------------ the notification area
 
-    private readonly StackPanel _tray = new() { Margin = new Thickness(0, 4, 0, 12) };
+    private readonly StackPanel _tray = new();
     private string? _trayShown;
 
     /// <summary>
@@ -76,7 +123,6 @@ internal sealed class DocksPanel : ScrollViewer
         _trayShown = shown;
 
         _tray.Children.Clear();
-        _tray.Children.Add(new TextBlock { Text = Loc.Get("DockNotificationArea"), Style = (Style)FindResource("Heading") });
         if (_manager.Tray is null)
         {
             _tray.Children.Add(new TextBlock { Text = Loc.Get("DockTrayNone"), Style = (Style)FindResource("Hint") });
@@ -111,15 +157,16 @@ internal sealed class DocksPanel : ScrollViewer
             {
                 var arrow = new Button
                 {
-                    Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 10 },
+                    Content = new TextBlock { Text = glyph, FontFamily = new FontFamily(IconFont), FontSize = 10 },
                     ToolTip = Loc.Get(tip), IsEnabled = enabled, Width = 28, MinHeight = 24, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0),
                     Visibility = place == TrayPlace.Shown ? Visibility.Visible : Visibility.Hidden,
                 };
+                System.Windows.Automation.AutomationProperties.SetName(arrow, Loc.Get(tip));
                 arrow.Click += (_, _) => _manager.MoveTrayIcon(icon, by);
                 return arrow;
             }
-            buttons.Children.Add(Arrow(Glyph(0xE70E), "DockTrayEarlier", at > 0, -1));
-            buttons.Children.Add(Arrow(Glyph(0xE70D), "DockTrayLater", at < shownCount - 1, +1));
+            buttons.Children.Add(Arrow("\uE70E", "DockTrayEarlier", at > 0, -1));
+            buttons.Children.Add(Arrow("\uE70D", "DockTrayLater", at < shownCount - 1, +1));
             row.Children.Add(buttons);
 
             row.Children.Add(new TextBlock { Text = DockManager.TrayName(icon), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -127,17 +174,14 @@ internal sealed class DocksPanel : ScrollViewer
         }
     }
 
-    private static string Glyph(int code) => char.ConvertFromUtf32(code);
-
     // ------------------------------------------------------------ widgets on the desktop
 
-    private readonly StackPanel _widgets = new() { Margin = new Thickness(0, 4, 0, 12) };
+    private readonly StackPanel _widgets = new();
 
     /// <summary>Widgets on their own on the desktop: added here, each with its size, where it shows, and a way to remove it.</summary>
     private void FillWidgets()
     {
         _widgets.Children.Clear();
-        _widgets.Children.Add(new TextBlock { Text = Loc.Get("DockDesktopWidgets"), Style = (Style)FindResource("Heading") });
         _widgets.Children.Add(new TextBlock { Text = Loc.Get("DockDesktopWidgetsHint"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 0, 0, 6) });
         var add = new ComboBox { MinWidth = 200, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
         add.Items.Add(new ComboBoxItem { Content = Loc.Get("DockAddWidget"), IsEnabled = false });
@@ -183,337 +227,71 @@ internal sealed class DocksPanel : ScrollViewer
         }
     }
 
-    private void Fill()
+    // ------------------------------------------------------------ pieces
+
+    /// <summary>Which sections are open (by key), kept while HDE runs.</summary>
+    private static readonly Dictionary<string, bool> Opened = new();
+
+    private static readonly ControlTemplate FlatToggle = (ControlTemplate)XamlReader.Parse(
+        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='ToggleButton'>" +
+        "<Border Background='Transparent' Padding='0,4'><ContentPresenter /></Border></ControlTemplate>");
+
+    /// <summary>
+    /// A section that folds open and closed by its title (a click, or Space with the keyboard on it).
+    /// <paramref name="big"/>: a page's section (a heading), else a group within a tab.
+    /// </summary>
+    private FrameworkElement Section(string key, string title, FrameworkElement content, bool big, bool openAtFirst = true)
     {
-        _list.Children.Clear();
-        if (_manager.Config.Docks.Count == 0)
-            _list.Children.Add(new TextBlock { Text = Loc.Get("DockNone"), Style = (Style)FindResource("Hint") });
-        foreach (var dock in _manager.Config.Docks) _list.Children.Add(DockSection(dock));
-    }
-
-    private FrameworkElement DockSection(DockSettings dock)
-    {
-        var section = new StackPanel { Margin = new Thickness(0, 12, 0, 4) };
-        section.Children.Add(new TextBlock { Text = dock.Name, Style = (Style)FindResource("Heading") });
-
-        var name = new TextBox { Text = dock.Name, Width = 220, HorizontalAlignment = HorizontalAlignment.Left };
-        name.LostFocus += (_, _) =>
+        var open = Opened.TryGetValue(key, out var was) ? was : openAtFirst;
+        var chevron = new TextBlock { FontFamily = new FontFamily(IconFont), FontSize = big ? 12 : 10, Width = 18, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        if (big) text.SetResourceReference(TextBlock.FontSizeProperty, "Huma.FontSizeHeading");
+        var header = new ToggleButton
         {
-            if (string.IsNullOrWhiteSpace(name.Text) || name.Text == dock.Name) return;
-            dock.Name = name.Text.Trim();
-            _manager.Changed(dock);
-            ((TextBlock)section.Children[0]).Text = dock.Name;
+            Template = FlatToggle, IsChecked = open, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+            Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, big ? 14 : 6, 0, 2),
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { chevron, text } },
         };
-        section.Children.Add(Row("DockName", name));
-        section.Children.Add(Row("DockItems", ItemLists(dock)));
-
-        var screens = DisplaySetup.Current().Monitors;
-        var screenChoices = new List<(string, object?)> { (Loc.Get("DockScreenPrimary"), null) };
-        for (var i = 0; i < screens.Count; i++)
-            if (!screens[i].IsPrimary) screenChoices.Add((Loc.Format("DockScreenN", i + 1), screens[i].Device));
-        if (dock.Monitor is { } missing && !screenChoices.Any(c => Equals(c.Item2, missing)))
-            screenChoices.Add((Loc.Format("DockScreenN", "?"), missing)); // not connected now: kept
-        section.Children.Add(Row("DockScreen", Combo(screenChoices, dock.Monitor, v => dock.Monitor = (string?)v, dock)));
-
-        // What it does with a program full screen: until chosen, it follows how the dock stays.
-        ComboBox? fullScreen = null;
-        var following = false;
-        // Only docks on an edge have a length and a position on it (one that fills it, no position).
-        FrameworkElement? align = null, length = null;
-        void onAnEdge()
+        System.Windows.Automation.AutomationProperties.SetName(header, title);
+        content.Margin = new Thickness(18, 0, 0, big ? 4 : 2);
+        void Show()
         {
-            align!.IsEnabled = !dock.Floating && !dock.FullEdge;
-            length!.IsEnabled = !dock.Floating;
-            foreach (var row in new[] { align, length }) row.Opacity = row.IsEnabled ? 1 : 0.4;
+            var on = header.IsChecked == true;
+            chevron.Text = on ? "\uE70D" : "\uE76C";
+            content.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            Opened[key] = on;
         }
-        section.Children.Add(Row("DockEdge", Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockEdgeBottom"), DockEdge.Bottom), (Loc.Get("DockEdgeTop"), DockEdge.Top),
-            (Loc.Get("DockEdgeLeft"), DockEdge.Left), (Loc.Get("DockEdgeRight"), DockEdge.Right),
-            (Loc.Get("DockFloatAcross"), "across"), (Loc.Get("DockFloatUpright"), "upright"),
-        }, !dock.Floating ? dock.Edge : DockLayout.IsHorizontal(dock.Edge) ? "across" : "upright", v =>
-        {
-            dock.Floating = v is string;
-            dock.Edge = v switch
-            {
-                DockEdge edge => edge,
-                "across" => dock.Y < 0.5 ? DockEdge.Top : DockEdge.Bottom, // its outer side: the nearest one
-                _ => dock.X < 0.5 ? DockEdge.Left : DockEdge.Right,
-            };
-            onAnEdge();
-            onMode();
-        }, dock)));
-
-        var movable = new CheckBox { Content = Loc.Get("DockMovable"), IsChecked = dock.Movable };
-        RoutedEventHandler movableChanged = (_, _) =>
-        {
-            dock.Movable = movable.IsChecked == true;
-            _manager.Changed(dock);
-        };
-        movable.Checked += movableChanged;
-        movable.Unchecked += movableChanged;
-        var moving = new StackPanel();
-        moving.Children.Add(movable);
-        moving.Children.Add(new TextBlock { Text = Loc.Get("DockMovableHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        section.Children.Add(Row("DockMoving", moving));
-
-        var places = new List<(string, object?)>
-        {
-            (Loc.Get("DockAlignStart"), DockAlign.Start), (Loc.Get("DockAlignCenter"), DockAlign.Center), (Loc.Get("DockAlignEnd"), DockAlign.End),
-        };
-        if (dock.Along is not null) places.Add((Loc.Get("DockAlignDragged"), dock.Along));
-        section.Children.Add(Row("DockAlign", align = Combo(places, dock.Along is { } at ? at : dock.Align, v =>
-        {
-            if (v is DockAlign chosen) (dock.Align, dock.Along) = (chosen, null);
-            else dock.Along = v as double?;
-        }, dock)));
-
-        var lengths = new List<(string, object?)> { (Loc.Get("DockLengthItems"), null) };
-        lengths.AddRange(new[] { 25, 50, 75 }.Select(p => (Loc.Format("DockLengthPercent", p), (object?)p)));
-        lengths.Add((Loc.Get("DockLengthFull"), 100));
-        lengths.Add((Loc.Get("DockLengthTaskbar"), "taskbar"));
-        section.Children.Add(Row("DockLength", length = Combo(lengths, dock.FullEdge ? "taskbar" : dock.LengthPercent, v =>
-        {
-            dock.FullEdge = v is string;
-            if (!dock.FullEdge) dock.LengthPercent = v as int?;
-            onAnEdge();
-        }, dock)));
-        onAnEdge();
-
-        section.Children.Add(Row("DockIconSize", SizeChoice(_manager, dock)));
-
-        section.Children.Add(Row("DockMode", Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockModeFloat"), DockMode.Float), (Loc.Get("DockModeReserve"), DockMode.Reserve),
-            (Loc.Get("DockModeAutoHide"), DockMode.AutoHide), (Loc.Get("DockModeBelow"), DockMode.Below),
-        }, dock.Mode, v =>
-        {
-            dock.Mode = (DockMode)v!;
-            onMode();
-        }, dock)));
-
-        fullScreen = Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockFullScreenOver"), true), (Loc.Get("DockFullScreenBehind"), false),
-        }, dock.StaysOverFullScreen, v =>
-        {
-            if (!following) dock.OverFullScreen = (bool)v!;
-        }, dock);
-        void onMode()
-        {
-            if (fullScreen is null) return;
-            following = true;
-            fullScreen.SelectedIndex = dock.StaysOverFullScreen ? 0 : 1;
-            following = false;
-            fullScreen.IsEnabled = dock.Mode != DockMode.Below; // it's behind windows anyway
-            fullScreen.Opacity = fullScreen.IsEnabled ? 1 : 0.4;
-        }
-        onMode();
-        section.Children.Add(Row("DockFullScreen", fullScreen));
-
-        section.Children.Add(Row("DockZoom", Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockZoomOff"), 100), ("125 %", 125), ("150 %", 150), ("200 %", 200),
-        }, dock.ZoomPercent, v => dock.ZoomPercent = (int)v!, dock)));
-
-        var labels = new CheckBox { Content = Loc.Get("DockShowLabels"), IsChecked = dock.ShowLabels };
-        // Checked/Unchecked rather than Click: also ticked by the keyboard and by accessibility tools.
-        RoutedEventHandler labelsChanged = (_, _) =>
-        {
-            dock.ShowLabels = labels.IsChecked == true;
-            _manager.Changed(dock);
-        };
-        labels.Checked += labelsChanged;
-        labels.Unchecked += labelsChanged;
-        section.Children.Add(Row("DockLabels", labels));
-        var beside = new CheckBox { Content = Loc.Get("DockLabelsBeside"), IsChecked = dock.LabelsBeside };
-        RoutedEventHandler besideChanged = (_, _) =>
-        {
-            dock.LabelsBeside = beside.IsChecked == true;
-            _manager.Changed(dock);
-        };
-        beside.Checked += besideChanged;
-        beside.Unchecked += besideChanged;
-        section.Children.Add(Row("DockLabelsBesideRow", beside));
-
-        var clock = new CheckBox { Content = Loc.Get("DockClockShown"), IsChecked = DockManager.HasClock(dock) };
-        RoutedEventHandler clockChanged = (_, _) => _manager.SetClock(dock, clock.IsChecked == true);
-        clock.Checked += clockChanged;
-        clock.Unchecked += clockChanged;
-        section.Children.Add(Row("DockClock", clock));
-
-        var running = new StackPanel();
-        running.Children.Add(Combo(DockManager.RunningChoices.Select(c => (Loc.Get(c.Key), (object?)c.Which)).ToArray(), dock.RunningWindows, v => dock.RunningWindows = (DockWindows)v!, dock));
-        running.Children.Add(new TextBlock { Text = Loc.Get("DockRunningHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        var combine = new CheckBox { Content = Loc.Get("DockCombine"), IsChecked = dock.CombineWindows, Margin = new Thickness(0, 6, 0, 0) };
-        RoutedEventHandler combineChanged = (_, _) =>
-        {
-            dock.CombineWindows = combine.IsChecked == true;
-            _manager.Changed(dock);
-        };
-        combine.Checked += combineChanged;
-        combine.Unchecked += combineChanged;
-        running.Children.Add(combine);
-        section.Children.Add(Row("DockRunning", running));
-
-        var taskbar = new StackPanel();
-        var hideTaskbar = new CheckBox { Content = Loc.Get("DockHideTaskbar"), IsChecked = dock.HideTaskbar };
-        RoutedEventHandler hideTaskbarChanged = (_, _) =>
-        {
-            dock.HideTaskbar = hideTaskbar.IsChecked == true;
-            _manager.Changed(dock);
-        };
-        hideTaskbar.Checked += hideTaskbarChanged;
-        hideTaskbar.Unchecked += hideTaskbarChanged;
-        taskbar.Children.Add(hideTaskbar);
-        taskbar.Children.Add(new TextBlock { Text = Loc.Get("DockHideTaskbarHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        section.Children.Add(Row("DockTaskbar", taskbar));
-
-        // Colors, as for gardens: a palette, or any color picked from the screen or typed.
-        section.Children.Add(Row("DockBackground", ColorChoice(dock.Background, new[] { ("DockColorAuto", (string?)"auto") }, v =>
-        {
-            dock.Background = v ?? "auto";
-            _manager.Changed(dock);
-        })));
-        section.Children.Add(Row("DockBorder", ColorChoice(dock.BorderColor, new[] { ("DockBorderAuto", (string?)"auto"), ("DockBorderNone", "none") }, v =>
-        {
-            dock.BorderColor = v ?? "auto";
-            _manager.Changed(dock);
-        })));
-        section.Children.Add(Row("DockText", ColorChoice(dock.TextColor, new[] { ("DockTextAuto", (string?)"auto") }, v =>
-        {
-            dock.TextColor = v ?? "auto";
-            _manager.Changed(dock);
-        })));
-        var tabColors = new StackPanel();
-        for (var i = 0; i < dock.Tabs.Count; i++)
-        {
-            var index = i;
-            var line = new System.Windows.Controls.DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-            var tabName = new TextBlock { Text = DockManager.TabName(dock, i), Width = 120, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            System.Windows.Controls.DockPanel.SetDock(tabName, System.Windows.Controls.Dock.Left);
-            line.Children.Add(tabName);
-            line.Children.Add(ColorChoice(dock.Tabs[i].Color, new[] { ("DockTabColorSame", (string?)null) }, v => _manager.SetTabColor(dock, index, v)));
-            tabColors.Children.Add(line);
-        }
-        section.Children.Add(Row("DockTabColors", tabColors));
-
-        section.Children.Add(Row("DockOpacity", Combo(new[] { 100, 90, 75, 50, 25 }.Select(p => ($"{p} %", (object?)p)),
-            dock.OpacityPercent, v => dock.OpacityPercent = (int)v!, dock)));
-
-        section.Children.Add(Row("DockCorners", Combo(new (string, object?)[]
-        {
-            (Loc.Get("DockCornersSquare"), 0), (Loc.Get("DockCornersSoft"), 4), (Loc.Get("DockCornersRound"), 10), (Loc.Get("DockCornersPill"), 999),
-        }, dock.Corners, v => dock.Corners = (int)v!, dock)));
-
-        // Like gardens: only on some desktop pages, or some virtual desktops (rows only when there's a choice).
-        if (DesktopPages.Names.Count > 1)
-            section.Children.Add(Row("DockPages", Choices(
-                DesktopPages.Names.Select((n, i) => (n, i)).ToList(), dock.Pages,
-                chosen => _manager.SetShowOn(dock, chosen, dock.VirtualDesktops))));
-        if (VirtualDesktops.List() is { Count: > 1 } desktops)
-            section.Children.Add(Row("DockVirtualDesktops", Choices(
-                desktops.Select(d => (d.Name, d.Id)).ToList(), dock.VirtualDesktops,
-                chosen => _manager.SetShowOn(dock, dock.Pages, chosen))));
-
-        var remove = new Button { Content = Loc.Get("DockRemove"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
-        remove.Click += (_, _) =>
-        {
-            if (MessageBox.Show(Window.GetWindow(this)!, Loc.Format("DockConfirmRemove", dock.Name), Loc.Get("DocksHeading"),
-                    MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
-                _manager.RemoveDock(dock);
-        };
-        section.Children.Add(remove);
+        header.Checked += (_, _) => Show();
+        header.Unchecked += (_, _) => Show();
+        Show();
+        var section = new StackPanel { Children = { header, content } };
+        section.Tag = text; // its title, renamed with the dock
         return section;
     }
 
-    /// <summary>
-    /// The icon size: a slider that goes one by one, and a box with the number to type another. The
-    /// dock follows while the slider moves (a few times a second at most: each change is saved).
-    /// </summary>
-    internal static FrameworkElement SizeChoice(DockManager manager, DockSettings dock)
-    {
-        var slider = new Slider
-        {
-            Minimum = DockSettings.MinIconSize, Maximum = DockSettings.MaxIconSize, Value = dock.IconSize, Width = 220,
-            TickFrequency = 1, IsSnapToTickEnabled = true, SmallChange = 1, LargeChange = 4, VerticalAlignment = VerticalAlignment.Center,
-        };
-        var range = Loc.Format("DockIconSizeRange", DockSettings.MinIconSize, DockSettings.MaxIconSize);
-        var box = new TextBox { Text = $"{dock.IconSize}", Width = 48, MaxLength = 3, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = range };
-        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("DockIconSize"));
-        System.Windows.Automation.AutomationProperties.SetName(box, $"{Loc.Get("DockIconSize")}, {range}");
-        var soon = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
-        soon.Tick += (_, _) =>
-        {
-            soon.Stop();
-            if (manager.Config.Docks.Contains(dock)) manager.Changed(dock); // not if it was removed meanwhile
-        };
-        slider.ValueChanged += (_, e) =>
-        {
-            dock.IconSize = (int)Math.Round(e.NewValue);
-            box.Text = $"{dock.IconSize}";
-            if (!soon.IsEnabled) soon.Start();
-        };
-        void Typed()
-        {
-            if (int.TryParse(box.Text.Trim(), out var size)) slider.Value = Math.Clamp(size, DockSettings.MinIconSize, DockSettings.MaxIconSize);
-            box.Text = $"{dock.IconSize}"; // as it was kept (not a number, or out of range)
-        }
-        box.LostFocus += (_, _) => Typed();
-        box.KeyDown += (_, e) =>
-        {
-            if (e.Key != System.Windows.Input.Key.Enter) return;
-            e.Handled = true;
-            Typed();
-            box.SelectAll();
-        };
-        return new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, box } };
-    }
+    private static FrameworkElement Row(string labelKey, FrameworkElement control) => LabeledRow(Loc.Get(labelKey), control);
 
-    /// <summary>The dock's items (each tab's, if it has several), to drag into another order; and the same on the dock itself.</summary>
-    private FrameworkElement ItemLists(DockSettings dock)
-    {
-        var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = Loc.Get("DockItemsHint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
-        var lists = new StackPanel();
-        panel.Children.Add(lists);
-        var arrange = new Button { Content = Loc.Get("DockArrangeOnDock"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), IsEnabled = _manager.ShowsNow(dock) };
-        arrange.Click += (_, _) => _manager.Arrange(dock);
-        panel.Children.Add(arrange);
-        string? shown = null;
-        void Fill(DockSettings changed)
-        {
-            if (changed != dock) return;
-            var tabs = string.Join("|", dock.Tabs.Select((t, i) => $"{t.GetHashCode()}{DockManager.TabName(dock, i)}"));
-            if (tabs == shown) return; // each list follows its own items
-            shown = tabs;
-            lists.Children.Clear();
-            for (var i = 0; i < dock.Tabs.Count; i++)
-            {
-                if (dock.Tabs.Count > 1) lists.Children.Add(new TextBlock { Text = DockManager.TabName(dock, i), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, i > 0 ? 8 : 0, 0, 2) });
-                lists.Children.Add(new DockItemList(_manager, dock, dock.Tabs[i]));
-            }
-        }
-        Fill(dock);
-        panel.Loaded += (_, _) =>
-        {
-            _manager.DockChanged += Fill;
-            Fill(dock);
-        };
-        panel.Unloaded += (_, _) => _manager.DockChanged -= Fill;
-        return panel;
-    }
-
-    private static FrameworkElement Row(string labelKey, FrameworkElement control)
+    private static FrameworkElement LabeledRow(string label, FrameworkElement control)
     {
         var row = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };
-        var label = new TextBlock { Text = Loc.Get(labelKey), TextWrapping = TextWrapping.Wrap, Padding = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        label.SetResourceReference(WidthProperty, "Huma.LabelWidth");
-        DockPanel.SetDock(label, System.Windows.Controls.Dock.Left);
-        row.Children.Add(label);
+        var text = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        text.SetResourceReference(WidthProperty, "Huma.LabelWidth");
+        DockPanel.SetDock(text, System.Windows.Controls.Dock.Left);
+        row.Children.Add(text);
         row.Children.Add(control);
+        if (!string.IsNullOrEmpty(label)) System.Windows.Automation.AutomationProperties.SetName(control, label);
         return row;
     }
+
+    /// <summary>A control with a line of explanation under it.</summary>
+    private static FrameworkElement WithHint(FrameworkElement control, string hintKey) => new StackPanel
+    {
+        Children =
+        {
+            control,
+            new TextBlock { Text = Loc.Get(hintKey), Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) },
+        },
+    };
 
     /// <summary>
     /// A box to tick per choice; none ticked means all. Values ticked but not offered now (a page or
@@ -541,13 +319,22 @@ internal sealed class DocksPanel : ScrollViewer
         return panel;
     }
 
+    /// <summary>A check box; <paramref name="set"/> when ticked or not (by the mouse, the keyboard or accessibility tools).</summary>
+    private static CheckBox Check(string key, bool on, Action<bool> set)
+    {
+        var box = new CheckBox { Content = Loc.Get(key), IsChecked = on };
+        box.Checked += (_, _) => set(true);
+        box.Unchecked += (_, _) => set(false);
+        return box;
+    }
+
     private static readonly object PickTag = new();
 
     /// <summary>
     /// A color choice: <paramref name="first"/> (automatic and the like), the palette with swatches,
     /// a color set before that isn't in it, then "Pick from the screen…" and "Enter a color…".
     /// </summary>
-    private ComboBox ColorChoice(string? current, (string Key, string? Value)[] first, Action<string?> set)
+    private static ComboBox ColorChoice(string? current, (string Key, string? Value)[] first, Action<string?> set)
     {
         var box = new ComboBox { MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
         var filling = false;
@@ -604,7 +391,8 @@ internal sealed class DocksPanel : ScrollViewer
         return box;
     }
 
-    private ComboBox Combo(IEnumerable<(string Text, object? Value)> choices, object? current, Action<object?> set, DockSettings dock)
+    /// <summary>A list of choices; <paramref name="set"/> with the value of the one chosen.</summary>
+    private static ComboBox Combo(IEnumerable<(string Text, object? Value)> choices, object? current, Action<object?> set)
     {
         var box = new ComboBox { MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
         foreach (var (text, value) in choices)
@@ -615,10 +403,51 @@ internal sealed class DocksPanel : ScrollViewer
         }
         box.SelectionChanged += (_, _) =>
         {
-            if (box.SelectedItem is not ComboBoxItem chosen) return;
-            set(chosen.Tag);
-            _manager.Changed(dock);
+            if (box.SelectedItem is ComboBoxItem chosen) set(chosen.Tag);
         };
         return box;
+    }
+
+    /// <summary>
+    /// The icon size: a slider that goes one by one, and a box with the number to type another. The
+    /// dock follows while the slider moves (a few times a second at most: each change is saved).
+    /// </summary>
+    internal static FrameworkElement SizeChoice(DockManager manager, DockSettings dock)
+    {
+        var slider = new Slider
+        {
+            Minimum = DockSettings.MinIconSize, Maximum = DockSettings.MaxIconSize, Value = dock.IconSize, Width = 220,
+            TickFrequency = 1, IsSnapToTickEnabled = true, SmallChange = 1, LargeChange = 4, VerticalAlignment = VerticalAlignment.Center,
+        };
+        var range = Loc.Format("DockIconSizeRange", DockSettings.MinIconSize, DockSettings.MaxIconSize);
+        var box = new TextBox { Text = $"{dock.IconSize}", Width = 48, MaxLength = 3, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = range };
+        System.Windows.Automation.AutomationProperties.SetName(slider, Loc.Get("DockIconSize"));
+        System.Windows.Automation.AutomationProperties.SetName(box, $"{Loc.Get("DockIconSize")}, {range}");
+        var soon = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        soon.Tick += (_, _) =>
+        {
+            soon.Stop();
+            if (manager.Config.Docks.Contains(dock)) manager.Changed(dock); // not if it was removed meanwhile
+        };
+        slider.ValueChanged += (_, e) =>
+        {
+            dock.IconSize = (int)Math.Round(e.NewValue);
+            box.Text = $"{dock.IconSize}";
+            if (!soon.IsEnabled) soon.Start();
+        };
+        void Typed()
+        {
+            if (int.TryParse(box.Text.Trim(), out var size)) slider.Value = Math.Clamp(size, DockSettings.MinIconSize, DockSettings.MaxIconSize);
+            box.Text = $"{dock.IconSize}"; // as it was kept (not a number, or out of range)
+        }
+        box.LostFocus += (_, _) => Typed();
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Enter) return;
+            e.Handled = true;
+            Typed();
+            box.SelectAll();
+        };
+        return new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, box } };
     }
 }
