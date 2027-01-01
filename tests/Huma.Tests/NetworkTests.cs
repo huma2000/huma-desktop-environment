@@ -160,6 +160,8 @@ public class NetworkTests
     [InlineData("//server/share/icon.png")]
     [InlineData("file://server/share/icon.png")]
     [InlineData(@"\\?\C:\Windows\explorer.exe")]
+    [InlineData(@"\??\UNC\server\share\icon.png")]
+    [InlineData(@"\??\C:\Windows\explorer.exe")]
     [InlineData("icon.png")]
     public void Files_others_name_are_only_looked_for_on_this_pc(string? path) => Assert.Null(LocalFile.Find(path));
 

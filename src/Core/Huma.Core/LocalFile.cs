@@ -21,7 +21,8 @@ public static class LocalFile
             path = uri.LocalPath;
         }
         else path = source;
-        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal) || !Path.IsPathFullyQualified(path)) return null;
+        // Only a drive's path: anything else full (\\host, //host, \\?\, \??\UNC\host…) may reach another computer.
+        if (path.Length < 3 || !char.IsAsciiLetter(path[0]) || path[1] != ':' || path[2] is not ('\\' or '/')) return null;
         return File.Exists(path) ? path : null;
     }
 
