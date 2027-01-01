@@ -374,6 +374,7 @@ internal sealed class DockManager : IDisposable
         while (floating && dock.Y < 0.9 && Config.Docks.Any(d => d.Floating && d.Monitor == monitor && Math.Abs(d.X - dock.X) < 0.05 && Math.Abs(d.Y - dock.Y) < 0.05)) dock.Y += 0.1; // not on top of another
         Config.Docks.Add(dock);
         Save();
+        FollowWindows(); // what it shows (running apps, the tray) started before it's made
         Show(dock);
         FollowFullScreen();
         DocksChanged?.Invoke();
@@ -457,6 +458,7 @@ internal sealed class DockManager : IDisposable
         if (_windows.Remove(dock.Id, out var window)) window.Close();
         Config.Docks.Remove(dock);
         Save();
+        FollowWindows(); // the window tracker, the tray and the taskbar reports stop if no dock needs them now
         FollowTaskbar();
         FollowFullScreen();
         DocksChanged?.Invoke();
