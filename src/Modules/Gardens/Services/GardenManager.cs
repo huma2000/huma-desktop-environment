@@ -145,6 +145,9 @@ public sealed partial class GardenManager
     /// <summary>Raised when the desktop page changes (for the page indicator).</summary>
     public event Action? PageChanged;
 
+    /// <summary>Raised when the settings were changed and are to be saved: from anywhere (menus, dragging, the settings page).</summary>
+    public event Action? ConfigChanged;
+
     /// <summary>Raised when peeking starts or stops.</summary>
     public event Action<bool>? PeekChanged;
 
@@ -2471,6 +2474,7 @@ public sealed partial class GardenManager
     {
         _saveTimer.Stop();
         _saveTimer.Start();
+        ConfigChanged?.Invoke();
     }
 
     public void SaveNow()

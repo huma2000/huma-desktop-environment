@@ -43,6 +43,54 @@ public partial class SettingsPanel : UserControl
         _open = this;
         HumaSettings.Activated += OnWindowActivated;
         HumaSettings.Closed += OnWindowClosed;
+        _manager.ConfigChanged += OnConfigChanged;
+        _shown = Shown();
+    }
+
+    /// <summary>The settings as this page's controls show them (written when they were filled or written back).</summary>
+    private string _shown;
+    private bool _refreshing;
+
+    private static void Later(Action act)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            act();
+        };
+        timer.Start();
+    }
+
+    private string Shown() => System.Text.Json.JsonSerializer.Serialize(_manager.Config);
+
+    /// <summary>
+    /// The settings changed: if not by this page (a garden's menu, a double-click on its title…), the
+    /// General tab and the garden shown are filled again, so the next edit here never writes back values
+    /// from before. Gardens don't activate the settings window, so <see cref="OnWindowActivated"/> misses them.
+    /// </summary>
+    private void OnConfigChanged()
+    {
+        if (_refreshing) return;
+        _refreshing = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            _refreshing = false;
+            if (_open != this) return;
+            // Dragging a slider or a list open here, or typing in a box that's written when left: after.
+            if (Mouse.Captured is not null || Keyboard.FocusedElement is TextBox box && box != TitleBox && IsAncestorOf(box))
+            {
+                Later(OnConfigChanged);
+                return;
+            }
+            var now = Shown();
+            if (now == _shown) return;
+            var was = _loading;
+            LoadGeneral();
+            LoadGarden(_garden);
+            _loading = was;
+            _shown = Shown();
+        });
     }
 
     /// <summary>Gardens, pages or rules may have changed meanwhile (menus, drawing a garden…).</summary>
@@ -57,6 +105,7 @@ public partial class SettingsPanel : UserControl
 
     private void OnWindowClosed()
     {
+        _manager.ConfigChanged -= OnConfigChanged;
         HumaSettings.Activated -= OnWindowActivated;
         HumaSettings.Closed -= OnWindowClosed;
         if (_open == this) _open = null;
@@ -596,6 +645,12 @@ public partial class SettingsPanel : UserControl
     private void OnGeneralChanged(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
+        WriteGeneral();
+        _shown = Shown(); // this page's own change: nothing to fill again
+    }
+
+    private void WriteGeneral()
+    {
         var c = _manager.Config;
 
         if (Selected<string>(LanguageBox) is { } language && language != c.Language)
@@ -880,6 +935,12 @@ public partial class SettingsPanel : UserControl
     private void OnGardenChanged(object sender, RoutedEventArgs e)
     {
         if (_loading || _garden is not { } g) return;
+        WriteGarden(sender, g);
+        _shown = Shown(); // this page's own change: nothing to fill again
+    }
+
+    private void WriteGarden(object sender, GardenModel g)
+    {
 
         if (!string.IsNullOrWhiteSpace(TitleBox.Text) && TitleBox.Text.Trim() != g.Title)
         {
