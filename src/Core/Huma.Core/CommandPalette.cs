@@ -143,8 +143,36 @@ public static class CommandPalette
         File.Exists(SignedExtensionPackage) || File.Exists(UnsignedExtensionPackage) || File.Exists(ExtensionManifest);
 
     /// <summary>Installing it signs it on this PC first, which asks for permission once.</summary>
-    public static bool InstallSignsHere =>
-        !File.Exists(SignedExtensionPackage) && !(File.Exists(ExtensionManifest) && DeveloperMode) && File.Exists(UnsignedExtensionPackage);
+    public static bool InstallSignsHere => Way == ExtensionWay.SignHere;
+
+    /// <summary>How the extension gets installed here, if it can be.</summary>
+    internal enum ExtensionWay { None, Signed, Files, SignHere }
+
+    private static ExtensionWay Way => ChooseWay(File.Exists(SignedExtensionPackage), File.Exists(UnsignedExtensionPackage),
+        File.Exists(ExtensionManifest) && DeveloperMode && CanWrite(ExtensionFolder));
+
+    /// <summary>
+    /// The signed package first; then the loose files, but only with developer mode and where this user can
+    /// write, since Windows keeps the registration's files next to them (not in Program Files, where HDE is
+    /// installed: "Creating the package metadata directory … failed", 0x80070005); else signed on this PC.
+    /// </summary>
+    internal static ExtensionWay ChooseWay(bool signed, bool unsigned, bool files) =>
+        signed ? ExtensionWay.Signed : files ? ExtensionWay.Files : unsigned ? ExtensionWay.SignHere : ExtensionWay.None;
+
+    /// <summary>This user can make files in <paramref name="folder"/>.</summary>
+    internal static bool CanWrite(string folder)
+    {
+        try
+        {
+            using var probe = new FileStream(Path.Combine(folder, $".huma-write-{Guid.NewGuid():N}"), FileMode.CreateNew,
+                FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// Windows' developer mode is on: unsigned packages can be registered from their files. Needed
@@ -167,21 +195,20 @@ public static class CommandPalette
     }
 
     /// <summary>The extension can be installed here: signed, signed on this PC, or (with developer mode) as files.</summary>
-    public static bool CanInstallExtension =>
-        File.Exists(SignedExtensionPackage) || File.Exists(UnsignedExtensionPackage) || (File.Exists(ExtensionManifest) && DeveloperMode);
+    public static bool CanInstallExtension => Way != ExtensionWay.None;
 
     /// <summary>
     /// Installs the extension for this user: the signed package if there is one; with developer mode,
-    /// its files are registered; otherwise its package is signed on this PC first (asking for
+    /// its files are registered where they can be; otherwise its package is signed on this PC first (asking for
     /// permission once, see <see cref="ExtensionSigning"/>). Runs Windows PowerShell's Appx commands,
     /// which wait for Windows to finish; the result is the error text, or null when it worked.
     /// </summary>
-    public static Task<string?> InstallExtensionAsync() =>
-        File.Exists(SignedExtensionPackage)
-            ? RunPowerShellAsync("Add-AppxPackage -Path $env:HUMA_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage)
-            : File.Exists(ExtensionManifest) && DeveloperMode
-                ? RunPowerShellAsync("Add-AppxPackage -Register $env:HUMA_PACKAGE -ForceApplicationShutdown", ExtensionManifest)
-                : InstallSignedHereAsync(UnsignedExtensionPackage);
+    public static Task<string?> InstallExtensionAsync() => Way switch
+    {
+        ExtensionWay.Signed => RunPowerShellAsync("Add-AppxPackage -Path $env:HUMA_PACKAGE -ForceApplicationShutdown", SignedExtensionPackage),
+        ExtensionWay.Files => RunPowerShellAsync("Add-AppxPackage -Register $env:HUMA_PACKAGE -ForceApplicationShutdown", ExtensionManifest),
+        _ => InstallSignedHereAsync(UnsignedExtensionPackage),
+    };
 
     /// <summary>Signs a copy of the package on this PC, trusts its certificate, installs it and deletes the copy.</summary>
     internal static async Task<string?> InstallSignedHereAsync(string unsignedPackage)
