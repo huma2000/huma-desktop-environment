@@ -43,37 +43,62 @@ public static class WallpaperSlideshow
         _timer = null;
     }
 
+    /// <summary>A change being worked out: the next tick waits for it.</summary>
+    private static volatile bool _busy;
+
     private static void Tick()
     {
-        if (DesktopWallpapers.ShowingOwn) return; // a desktop's own picture is shown: the slideshow waits
+        if (DesktopWallpapers.ShowingOwn || _busy) return; // a desktop's own picture is shown: the slideshow waits
         try
         {
             using var wallpapers = Registry.CurrentUser.OpenSubKey(WallpapersKey);
             var type = wallpapers?.GetValue("BackgroundType");
             if (type is 3)
             {
-                Spotlight();
+                Spotlight(); // its pictures looked for once a day
                 return;
             }
             if (type is not 2) return; // a picture or a colour
             using var slideshow = Registry.CurrentUser.OpenSubKey(SlideshowKey);
             var interval = IntervalOf(slideshow?.GetValue("Interval") as int?);
             if (DateTime.UtcNow - _changed < interval) return;
-            var folder = Folder();
-            if (folder is null || !Directory.Exists(folder)) return;
-            var pictures = PicturesIn(folder);
-            var next = Next(pictures, _current, slideshow?.GetValue("Shuffle") is 1, Chance);
-            if (next is null) return;
+            var shuffle = slideshow?.GetValue("Shuffle") is 1;
+            // A folder gone or empty waits a whole interval too, not a minute: it's asked again only then.
             _changed = DateTime.UtcNow;
-            _current = next;
-            // No SPIF_UPDATEINIFILE: for this session only, so Windows' setting stays a slideshow.
-            if (!SystemParametersInfoW(0x0014 /* SPI_SETDESKWALLPAPER */, 0, next, 0))
-                Log.Error("Changing the wallpaper failed", new System.ComponentModel.Win32Exception());
+            Away(() =>
+            {
+                var folder = Folder();
+                if (folder is null || !Directory.Exists(folder)) return;
+                var next = Next(PicturesIn(folder), _current, shuffle, Chance);
+                if (next is null) return;
+                _current = next;
+                // No SPIF_UPDATEINIFILE: for this session only, so Windows' setting stays a slideshow.
+                if (!SystemParametersInfoW(0x0014 /* SPI_SETDESKWALLPAPER */, 0, next, 0))
+                    Log.Error("Changing the wallpaper failed", new System.ComponentModel.Win32Exception());
+            });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             Log.Error("The wallpaper slideshow failed", ex);
         }
+    }
+
+    /// <summary>
+    /// The folders read and the picture set away from the shell's thread: a folder on an unplugged
+    /// drive or a computer that's gone, or a big tree of them, would freeze the docks and the desktop.
+    /// </summary>
+    private static void Away(Action work)
+    {
+        _busy = true;
+        Task.Run(() =>
+        {
+            try { work(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                Log.Error("The wallpaper slideshow failed", ex);
+            }
+            finally { _busy = false; }
+        });
     }
 
     /// <summary>Today's Spotlight picture, set if it isn't already.</summary>
