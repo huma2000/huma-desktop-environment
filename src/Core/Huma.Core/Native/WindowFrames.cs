@@ -8,7 +8,10 @@ namespace Huma.Core.Native;
 /// </summary>
 public static class WindowFrames
 {
-    /// <summary>The window's visible frame put on <paramref name="to"/>: its invisible resize borders added around.</summary>
+    /// <summary>
+    /// The window's visible frame put on <paramref name="to"/>: its invisible resize borders added around.
+    /// Another program's window is moved without waiting for it (a program that's stuck mustn't stop HDE).
+    /// </summary>
     public static void Place(IntPtr hwnd, RECT to)
     {
         GetWindowRect(hwnd, out var outer);
@@ -17,8 +20,22 @@ public static class WindowFrames
             to.Left - (frame.Left - outer.Left), to.Top - (frame.Top - outer.Top),
             to.Right - to.Left + (frame.Left - outer.Left) + (outer.Right - frame.Right),
             to.Bottom - to.Top + (frame.Top - outer.Top) + (outer.Bottom - frame.Bottom),
-            0x0004 | 0x0010 /* SWP_NOZORDER | SWP_NOACTIVATE */);
+            0x0004 | 0x0010 /* SWP_NOZORDER | SWP_NOACTIVATE */ | NoWait(hwnd));
     }
+
+    /// <summary>SWP_ASYNCWINDOWPOS for a window of another thread: moved when it gets to it, not waited for.</summary>
+    public static uint NoWait(IntPtr hwnd) => GetWindowThreadProcessId(hwnd, out _) == GetCurrentThreadId() ? 0u : 0x4000u;
+
+    /// <summary>
+    /// A maximized or minimized window restored before this returns (so its frame can be measured and
+    /// placed), waiting a second at most, and not at all for a program that's stuck. False if it didn't answer.
+    /// </summary>
+    public static bool RestoreWithin(IntPtr hwnd, uint ms = 1000) =>
+        SendMessageTimeoutW(hwnd, 0x0112 /* WM_SYSCOMMAND */, (IntPtr)0xF120 /* SC_RESTORE */, IntPtr.Zero, 0x2 /* SMTO_ABORTIFHUNG */, ms, out _) != IntPtr.Zero;
+
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] private static extern IntPtr SendMessageTimeoutW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);
 
     /// <summary>What's seen of the window (DWM's frame, without the invisible borders).</summary>
     public static RECT Frame(IntPtr hwnd)

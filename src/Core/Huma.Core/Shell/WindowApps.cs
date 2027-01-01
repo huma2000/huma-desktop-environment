@@ -316,7 +316,7 @@ public static class WindowApps
     /// </summary>
     public static void RestoreNow(IntPtr hwnd)
     {
-        if (IsZoomed(hwnd) || IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+        if (IsZoomed(hwnd) || IsIconic(hwnd)) WindowFrames.RestoreWithin(hwnd);
         SetForegroundWindow(hwnd);
     }
 
@@ -424,6 +424,5 @@ public static class WindowApps
     [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
-    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int cmd);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
 }

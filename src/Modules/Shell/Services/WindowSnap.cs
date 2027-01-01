@@ -33,12 +33,12 @@ public static class WindowSnap
         switch (key)
         {
             case Key.Up:
-                ShowWindow(hwnd, 3 /* SW_MAXIMIZE */);
+                ShowWindowAsync(hwnd, 3 /* SW_MAXIMIZE */); // never waiting for another program
                 return;
             case Key.Down:
-                if (zoomed) ShowWindow(hwnd, 9 /* SW_RESTORE */);
+                if (zoomed) ShowWindowAsync(hwnd, 9 /* SW_RESTORE */);
                 else if (Before.Remove(hwnd, out var was)) Place(hwnd, was);
-                else ShowWindow(hwnd, 6 /* SW_MINIMIZE */);
+                else ShowWindowAsync(hwnd, 6 /* SW_MINIMIZE */);
                 return;
         }
         var left = key == Key.Left;
@@ -98,7 +98,7 @@ public static class WindowSnap
     private static void Snap(IntPtr hwnd, RECT to, bool zoomed, RECT frame)
     {
         if (!Before.ContainsKey(hwnd) && !zoomed) Before[hwnd] = frame;
-        if (zoomed) ShowWindow(hwnd, 9);
+        if (zoomed && !RestoreWithin(hwnd)) return; // restored before it's measured and placed; a stuck program is left alone
         Place(hwnd, to);
         foreach (var gone in Before.Keys.Where(h => !IsWindow(h)).ToList()) Before.Remove(gone);
     }
@@ -137,7 +137,7 @@ public static class WindowSnap
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
     [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
-    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorProc proc, IntPtr data);

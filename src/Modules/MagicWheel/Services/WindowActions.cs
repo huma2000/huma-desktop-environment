@@ -52,7 +52,7 @@ internal static class WindowActions
     private static void ToggleOnTop(IntPtr hwnd)
     {
         var onTop = (GetWindowLongPtr(hwnd, -20).ToInt64() & 0x8) != 0;
-        SetWindowPos(hwnd, onTop ? new IntPtr(-2) : new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // NOTOPMOST / TOPMOST; NOSIZE NOMOVE NOACTIVATE
+        SetWindowPos(hwnd, onTop ? new IntPtr(-2) : new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | Huma.Core.Native.WindowFrames.NoWait(hwnd)); // NOTOPMOST / TOPMOST; NOSIZE NOMOVE NOACTIVATE; not waiting for another program
     }
 
     /// <summary>To the next or previous virtual desktop (past the last: a new one), switching there with it.</summary>
@@ -88,7 +88,7 @@ internal static class WindowActions
         var index = screens.FindIndex(s => s.Equals(here.Work));
         var to = screens[(index + 1) % screens.Count];
         var zoomed = IsZoomed(hwnd);
-        if (zoomed) ShowWindow(hwnd, 9); // restored first, or Windows puts it back where it was
+        if (zoomed && !Huma.Core.Native.WindowFrames.RestoreWithin(hwnd)) return; // restored first, or Windows puts it back where it was; a stuck program is left alone
         GetWindowRect(hwnd, out var r);
         var from = here.Work;
         var (fw, fh, tw, th) = (Math.Max(1, from.Right - from.Left), Math.Max(1, from.Bottom - from.Top), to.Right - to.Left, to.Bottom - to.Top);
@@ -98,8 +98,8 @@ internal static class WindowActions
         var y = to.Top + (int)((long)(r.Top - from.Top) * th / fh);
         x = Math.Clamp(x, to.Left, to.Right - w);
         y = Math.Clamp(y, to.Top, to.Bottom - h);
-        SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, 0x0004 | 0x0010); // NOZORDER NOACTIVATE
-        if (zoomed) ShowWindow(hwnd, 3);
+        SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, 0x0004 | 0x0010 | Huma.Core.Native.WindowFrames.NoWait(hwnd)); // NOZORDER NOACTIVATE
+        if (zoomed) ShowWindowAsync(hwnd, 3);
     }
 
     /// <summary>The program of a window, as a file name ("notepad.exe"); null if Windows won't say (a program run as administrator, say).</summary>
@@ -138,7 +138,6 @@ internal static class WindowActions
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
-    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Rect32 rect);
