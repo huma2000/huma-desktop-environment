@@ -11,11 +11,19 @@ internal sealed class CalendarEvent
     public string Uid = "";
     public string Title = "";
     public string? Location;
+    /// <summary>When it starts and ends, in local time.</summary>
     public DateTime Start, End;
+    /// <summary>
+    /// Its start as the clocks of its own <see cref="Zone"/> show it (UTC's, a TZID's, or the computer's
+    /// for one given without either, and for dates): a rule repeats it there, as iCalendar says.
+    /// </summary>
+    public DateTime ZoneStart;
+    public TimeZoneInfo Zone = TimeZoneInfo.Local;
     public bool AllDay;
     public string? Rule;
+    /// <summary>Occurrences left out, by when they'd start (UTC).</summary>
     public HashSet<DateTime> Except = new();
-    /// <summary>This one replaces the occurrence of its <see cref="Uid"/> that started then.</summary>
+    /// <summary>This one replaces the occurrence of its <see cref="Uid"/> that started then (UTC).</summary>
     public DateTime? ReplacesStart;
 }
 
@@ -160,9 +168,11 @@ internal static class CalendarFeed
                 case "STATUS": cancelled = value.Equals("CANCELLED", StringComparison.OrdinalIgnoreCase); break;
                 case "RRULE": e.Rule = value; break;
                 case "DTSTART":
-                    if (When(value, parameters) is { } start)
+                    if (WhenIn(value, parameters) is { } start)
                     {
-                        e.Start = start.Time;
+                        e.ZoneStart = start.Wall;
+                        e.Zone = start.Zone;
+                        e.Start = Local(start.Wall, start.Zone);
                         e.AllDay = start.Date;
                     }
                     break;
@@ -174,10 +184,10 @@ internal static class CalendarFeed
                     break;
                 case "EXDATE":
                     foreach (var one in value.Split(','))
-                        if (When(one, parameters) is { } except) e.Except.Add(except.Time);
+                        if (WhenIn(one, parameters) is { } except && Utc(except.Wall, except.Zone) is { } at) e.Except.Add(at);
                     break;
                 case "RECURRENCE-ID":
-                    if (When(value, parameters) is { } replaces) e.ReplacesStart = replaces.Time;
+                    if (WhenIn(value, parameters) is { } replaces) e.ReplacesStart = Utc(replaces.Wall, replaces.Zone);
                     break;
             }
         }
@@ -228,26 +238,57 @@ internal static class CalendarFeed
     /// A date or time in local time: "20261209" (a date), "20261209T140000Z" (UTC),
     /// "20261209T140000" with TZID=… (that zone's) or without (the computer's).
     /// </summary>
-    internal static (DateTime Time, bool Date)? When(string value, string parameters)
+    internal static (DateTime Time, bool Date)? When(string value, string parameters) =>
+        WhenIn(value, parameters) is { } when ? (when.Date ? when.Wall : Local(when.Wall, when.Zone), when.Date) : null;
+
+    /// <summary>A date or time as its own clocks show it, and whose clocks: UTC's, a TZID's, or the computer's.</summary>
+    private static (DateTime Wall, TimeZoneInfo Zone, bool Date)? WhenIn(string value, string parameters)
     {
         value = value.Trim();
         if (value.Length == 8 && DateTime.TryParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-            return (date, true);
+            return (date, TimeZoneInfo.Local, true);
         var utc = value.EndsWith('Z');
         if (!DateTime.TryParseExact(utc ? value[..^1] : value, "yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)) return null;
-        if (utc) return (DateTime.SpecifyKind(time, DateTimeKind.Utc).ToLocalTime(), false);
-        if (Parameter(parameters, "TZID") is { } zoneId && Zone(zoneId) is { } zone)
+        if (utc) return (time, TimeZoneInfo.Utc, false);
+        if (Parameter(parameters, "TZID") is { } zoneId && Zone(zoneId) is { } zone) return (time, zone, false);
+        return (time, TimeZoneInfo.Local, false);
+    }
+
+    /// <summary>A time on <paramref name="zone"/>'s clocks as UTC; null past the dates there are. One the clocks skip counts as an hour later.</summary>
+    private static DateTime? Utc(DateTime wall, TimeZoneInfo zone)
+    {
+        try
         {
-            try
-            {
-                return (TimeZoneInfo.ConvertTime(DateTime.SpecifyKind(time, DateTimeKind.Unspecified), zone, TimeZoneInfo.Local), false);
-            }
-            catch (ArgumentException)
-            {
-                // A time that zone skips (the clocks going forward): taken as the computer's.
-            }
+            wall = DateTime.SpecifyKind(wall, DateTimeKind.Unspecified);
+            if (zone.IsInvalidTime(wall)) wall = wall.AddHours(1);
+            return TimeZoneInfo.ConvertTimeToUtc(wall, zone);
         }
-        return (DateTime.SpecifyKind(time, DateTimeKind.Local), false);
+        catch (ArgumentException) { return null; } // out of range as well
+    }
+
+    /// <summary>A time on <paramref name="zone"/>'s clocks on this computer's.</summary>
+    private static DateTime Local(DateTime wall, TimeZoneInfo zone)
+    {
+        if (zone == TimeZoneInfo.Local) return DateTime.SpecifyKind(wall, DateTimeKind.Local);
+        return Utc(wall, zone) is { } at ? TimeZoneInfo.ConvertTimeFromUtc(at, TimeZoneInfo.Local) : DateTime.SpecifyKind(wall, DateTimeKind.Local);
+    }
+
+    /// <summary>A time on one zone's clocks on another's (an end given in UTC, for a rule repeated in a TZID).</summary>
+    private static DateTime OnClocks(DateTime wall, TimeZoneInfo from, TimeZoneInfo to)
+    {
+        if (from == to) return wall;
+        return Utc(wall, from) is { } at ? DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(at, to), DateTimeKind.Unspecified) : wall;
+    }
+
+    /// <summary>A time on this computer's clocks on <paramref name="zone"/>'s (the dates there are kept to).</summary>
+    private static DateTime InZone(DateTime local, TimeZoneInfo zone)
+    {
+        if (zone == TimeZoneInfo.Local) return local;
+        try
+        {
+            return DateTime.SpecifyKind(TimeZoneInfo.ConvertTime(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), TimeZoneInfo.Local, zone), DateTimeKind.Unspecified);
+        }
+        catch (ArgumentException) { return local; } // at the ends of time, or skipped here: near enough for a bound
     }
 
     private static string? Parameter(string parameters, string name)
@@ -331,9 +372,13 @@ internal static class CalendarFeed
                 break;
             }
             var length = e.End - e.Start;
-            foreach (var start in Starts(e, Plus(from, -length), to))
+            // Repeated on the event's own clocks; left out and moved ones matched by the moment; shown on the computer's.
+            foreach (var inZone in Starts(e, InZone(Plus(from, -length), e.Zone), InZone(to, e.Zone)))
             {
-                if (e.ReplacesStart is null && (e.Except.Contains(start) || replaced.Contains((e.Uid, start)))) continue;
+                var at = Utc(inZone, e.Zone);
+                if (at is null) continue;
+                if (e.ReplacesStart is null && (e.Except.Contains(at.Value) || replaced.Contains((e.Uid, at.Value)))) continue;
+                var start = Local(inZone, e.Zone);
                 var end = Plus(start, length);
                 if (end <= from || start >= to) continue;
                 found.Add(new CalendarOccurrence(start, end, e.AllDay, e.Title.Length > 0 ? e.Title : "—", e.Location));
@@ -350,9 +395,10 @@ internal static class CalendarFeed
     /// </summary>
     private static IEnumerable<DateTime> Starts(CalendarEvent e, DateTime since, DateTime until)
     {
+        var origin = e.ZoneStart; // on the event's own clocks, as everything here
         if (e.Rule is null || e.ReplacesStart is not null)
         {
-            yield return e.Start;
+            yield return origin;
             yield break;
         }
         var rule = e.Rule.Split(';', StringSplitOptions.RemoveEmptyEntries)
@@ -362,33 +408,35 @@ internal static class CalendarFeed
         var interval = int.TryParse(rule.GetValueOrDefault("INTERVAL"), out var n) && n > 0 ? Math.Min(n, MostInterval) : 1;
         int? count = int.TryParse(rule.GetValueOrDefault("COUNT"), out var c) && c > 0 ? c : null;
         // A date as the end takes in all of that day.
-        var last = rule.GetValueOrDefault("UNTIL") is { } u && When(u, "") is { } untilTime ? (untilTime.Date ? Plus(untilTime.Time, TimeSpan.FromDays(1) - TimeSpan.FromTicks(1)) : untilTime.Time) : DateTime.MaxValue;
+        var last = rule.GetValueOrDefault("UNTIL") is { } u && WhenIn(u, "") is { } untilTime
+            ? (untilTime.Date ? Plus(untilTime.Wall, TimeSpan.FromDays(1) - TimeSpan.FromTicks(1)) : OnClocks(untilTime.Wall, untilTime.Zone, e.Zone))
+            : DateTime.MaxValue;
         if (until < last) last = until;
         var days = rule.GetValueOrDefault("BYDAY")?.Split(',').Distinct().Take(MostInStep).ToArray() ?? Array.Empty<string>();
         var monthDays = rule.GetValueOrDefault("BYMONTHDAY")?.Split(',').Select(d => int.TryParse(d, out var v) ? v : 0).Where(v => v != 0).Distinct().Take(MostInStep).ToArray() ?? Array.Empty<int>();
         if (frequency is not ("DAILY" or "WEEKLY" or "MONTHLY" or "YEARLY"))
         {
-            yield return e.Start; // a rule not read: the first time only
+            yield return origin; // a rule not read: the first time only
             yield break;
         }
         // Straight to the steps that matter, one early to be sure; with a count they're all gone through.
         var first = 0;
-        if (count is null && since > e.Start)
+        if (count is null && since > origin)
             first = Math.Max(0, (frequency switch
             {
-                "DAILY" => (int)(since - e.Start).TotalDays,
-                "WEEKLY" => (int)(since - e.Start).TotalDays / 7,
-                "MONTHLY" => (since.Year - e.Start.Year) * 12 + since.Month - e.Start.Month,
-                _ => since.Year - e.Start.Year,
+                "DAILY" => (int)(since - origin).TotalDays,
+                "WEEKLY" => (int)(since - origin).TotalDays / 7,
+                "MONTHLY" => (since.Year - origin.Year) * 12 + since.Month - origin.Month,
+                _ => since.Year - origin.Year,
             }) / interval - 1);
         var given = 0;
         // Enough steps for years of daily events, never forever.
         for (var step = first; step < first + 20000; step++)
         {
-            if (Step(e.Start, frequency, step * (long)interval, days, monthDays) is not { } inStep || inStep.From > last) yield break;
+            if (Step(origin, frequency, step * (long)interval, days, monthDays) is not { } inStep || inStep.From > last) yield break;
             foreach (var start in inStep.Starts)
             {
-                if (start < e.Start) continue;
+                if (start < origin) continue;
                 if (start > last) yield break;
                 yield return start;
                 if (count is { } most && ++given >= most) yield break;

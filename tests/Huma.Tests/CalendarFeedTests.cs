@@ -27,6 +27,33 @@ public class CalendarFeedTests
     }
 
     [Fact]
+    public void A_rule_in_UTC_repeats_in_UTC_across_a_change_of_the_clocks()
+    {
+        // Weekly at 16:00 UTC from October to December, the 12th of November cancelled and the 19th's
+        // moved: wherever the tests run, each is at 16:00 UTC, the clocks changed there or not.
+        var ics = Ics(
+            "UID:w\nSUMMARY:Weekly\nDTSTART:20261001T160000Z\nDTEND:20261001T170000Z\nRRULE:FREQ=WEEKLY;COUNT=10\nEXDATE:20261112T160000Z",
+            "UID:w\nSUMMARY:Moved\nRECURRENCE-ID:20261119T160000Z\nDTSTART:20261119T180000Z\nDTEND:20261119T190000Z");
+        var shown = CalendarFeed.Between(CalendarFeed.Parse(ics), new DateTime(2026, 9, 28), new DateTime(2026, 12, 31));
+        var weekly = Enumerable.Range(0, 10).Select(k => new DateTime(2026, 10, 1, 16, 0, 0, DateTimeKind.Utc).AddDays(7 * k))
+            .Where(t => t.Day is not (12 or 19) || t.Month != 11).Select(t => ("Weekly", t.ToLocalTime()));
+        var expected = weekly.Append(("Moved", new DateTime(2026, 11, 19, 18, 0, 0, DateTimeKind.Utc).ToLocalTime())).OrderBy(x => x.Item2);
+        Assert.Equal(expected.Select(x => $"{x.Item2:yyyy-MM-dd HH:mm} {x.Item1}"), shown.Select(o => $"{o.Start:yyyy-MM-dd HH:mm} {o.Title}"));
+    }
+
+    [Fact]
+    public void A_rule_in_a_zone_repeats_on_that_zones_clocks()
+    {
+        // 09:00 in New York every week through October and November: its clocks change a week after
+        // Europe's, so seen from Europe that week is an hour off if it were repeated on the computer's.
+        var ics = Ics("UID:ny\nSUMMARY:Stand-up\nDTSTART;TZID=America/New_York:20261015T090000\nDTEND;TZID=America/New_York:20261015T093000\nRRULE:FREQ=WEEKLY;UNTIL=20261126T235959Z");
+        var shown = CalendarFeed.Between(CalendarFeed.Parse(ics), new DateTime(2026, 10, 1), new DateTime(2026, 12, 31));
+        var newYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var expected = Enumerable.Range(0, 7).Select(k => TimeZoneInfo.ConvertTime(new DateTime(2026, 10, 15, 9, 0, 0).AddDays(7 * k), newYork, TimeZoneInfo.Local));
+        Assert.Equal(expected.Select(t => $"{t:yyyy-MM-dd HH:mm}"), shown.Select(o => $"{o.Start:yyyy-MM-dd HH:mm}"));
+    }
+
+    [Fact]
     public void Times_in_UTC_and_in_a_zone_come_to_local_time()
     {
         var utc = CalendarFeed.When("20260701T120000Z", "")!.Value.Time;
