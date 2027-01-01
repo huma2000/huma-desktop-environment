@@ -367,7 +367,7 @@ internal sealed partial class DockWindow : Window
         {
             if (child is Border view && _keyActions.TryGetValue(view, out var actions))
             {
-                if (!appsOnly || view.Tag is RunningTag || view.Tag is DockItem { Kind: not DockItemKind.Widget }) list.Add((view, actions));
+                if (!appsOnly || view.Tag is RunningTag || view.Tag is DockItem { Kind: DockItemKind.Action } /* as Windows: pinned and open apps, not Start, Search and the like */) list.Add((view, actions));
             }
             else if (!appsOnly && child is Border { Child: TrayArea tray })
             {
