@@ -226,12 +226,24 @@ internal sealed class WheelWindow : Window
             if (label is not null) dc.DrawText(label, new Point(p.X - label.MaxTextWidth / 2, top + icon + 2));
         }
 
+        /// <summary>Icons looked up meanwhile (on another computer) drawn now.</summary>
+        private void Reread()
+        {
+            foreach (var (_, slices) in menu.Rings)
+                foreach (var slice in slices)
+                    if (slice.Icon is null && slice.IconOf is not null) slice.IconRead = false;
+            InvalidateVisual();
+        }
+
         private ImageSource? ShellIcon(string target, int size)
         {
             if (string.IsNullOrWhiteSpace(target) || target.Contains("://")) return null;
             try
             {
-                return ShellInfo.Icon(ShellInfo.Describe(target).IconIndex, size, VisualTreeHelper.GetDpi(this).DpiScaleX);
+                // One on another computer is drawn once it's known: the wheel swallows clicks while it's
+                // open, so its thread must never wait for a computer that's gone.
+                return ShellInfo.IconIndexSoon(target, () => Dispatcher.InvokeAsync(Reread)) is { } index
+                    ? ShellInfo.Icon(index, size, VisualTreeHelper.GetDpi(this).DpiScaleX) : null;
             }
             catch (Exception)
             {

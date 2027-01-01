@@ -128,8 +128,15 @@ internal sealed class WheelMouseHook : IDisposable
     public bool Open
     {
         get => _open;
-        set => _open = value;
+        set
+        {
+            _open = value;
+            Interlocked.Exchange(ref _unanswered, 0);
+        }
     }
+
+    /// <summary>When a click posted to HDE's thread while the menu was open was posted, if it hasn't been taken yet (0: none).</summary>
+    private long _unanswered;
 
     public void Install()
     {
@@ -227,7 +234,20 @@ internal sealed class WheelMouseHook : IDisposable
             if (_pending && !trigger) return _swallowUp[b] = true;
             if (_open)
             {
-                Post(() => _listener.Clicked(info.pt, button == WheelButton.None));
+                // Every click is the menu's while it's open, and only HDE's thread closes it: if that thread
+                // hasn't taken a click for a second and a half, it's stuck, and clicks are the user's again.
+                var waiting = Interlocked.Read(ref _unanswered);
+                if (waiting != 0 && Environment.TickCount64 - waiting > 1500)
+                {
+                    _open = false;
+                    return false;
+                }
+                if (waiting == 0) Interlocked.Exchange(ref _unanswered, Environment.TickCount64);
+                Post(() =>
+                {
+                    Interlocked.Exchange(ref _unanswered, 0);
+                    _listener.Clicked(info.pt, button == WheelButton.None);
+                });
                 return _swallowUp[b] = true;
             }
             if (_penTouch && button == WheelButton.Right && FromPenOrTouch(info.dwExtraInfo))

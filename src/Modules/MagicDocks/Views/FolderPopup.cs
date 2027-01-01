@@ -191,10 +191,20 @@ internal static class FolderPopup
 
     private static FrameworkElement Icon(string path, int size, double scale)
     {
-        ImageSource? image = null;
-        try { image = ShellInfo.Icon(ShellInfo.Describe(path).IconIndex, size, scale); }
+        var view = new Image { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        void Show(int index)
+        {
+            try { view.Source = ShellInfo.Icon(index, size, scale); }
+            catch (Exception) { /* no icon: the space stays */ }
+        }
+        try
+        {
+            // A folder on another computer: its icons come when they're known, not holding up the shell.
+            if (ShellInfo.IconIndexSoon(path, () => view.Dispatcher.InvokeAsync(() => { if (ShellInfo.IconIndexSoon(path, () => { }) is { } later) Show(later); })) is { } index)
+                Show(index);
+        }
         catch (Exception) { /* no icon: the space stays */ }
-        return new Image { Source = image, Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        return view;
     }
 
     private static TextBlock Label(string path, TextAlignment align, double width, Thickness margin)

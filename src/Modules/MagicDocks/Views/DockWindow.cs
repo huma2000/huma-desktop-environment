@@ -1611,15 +1611,19 @@ internal sealed partial class DockWindow : Window
         return new Grid { Width = size, Height = size, Children = { grid } };
     }
 
-    private ImageSource? ShellIcon(string target, int size) => ShellPicture(target, size, VisualTreeHelper.GetDpi(this).DpiScaleX);
+    private ImageSource? ShellIcon(string target, int size) =>
+        ShellPicture(target, size, VisualTreeHelper.GetDpi(this).DpiScaleX, () => Dispatcher.InvokeAsync(Refresh));
 
-    /// <summary>A file's, folder's or program's icon; null if it has none.</summary>
-    internal static ImageSource? ShellPicture(string target, int size, double scale)
+    /// <summary>
+    /// A file's, folder's or program's icon; null if it has none. One on another computer is null until
+    /// it's been looked up away from the shell's thread; <paramref name="known"/> runs then (on a worker).
+    /// </summary>
+    internal static ImageSource? ShellPicture(string target, int size, double scale, Action? known = null)
     {
         if (string.IsNullOrWhiteSpace(target)) return null;
         try
         {
-            return ShellInfo.Icon(ShellInfo.Describe(target).IconIndex, size, scale);
+            return ShellInfo.IconIndexSoon(target, known ?? (() => { })) is { } index ? ShellInfo.Icon(index, size, scale) : null;
         }
         catch (Exception)
         {

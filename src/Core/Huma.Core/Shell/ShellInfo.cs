@@ -42,6 +42,44 @@ public static class ShellInfo
     /// apartment (internet shortcuts: elsewhere they come out as a blank page), so a worker thread's
     /// question is answered on a thread of that kind.
     /// </summary>
+    /// <summary>
+    /// A path on another computer: \\server\share, a drive mapped to one, or a device path. Told
+    /// without touching it (a drive's kind is known locally).
+    /// </summary>
+    public static bool Remote(string path)
+    {
+        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal)) return true;
+        return path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && GetDriveTypeW(path[..2] + "\\") == 4 /* DRIVE_REMOTE */;
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> RemoteIcons = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> RemoteAsked = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The icon number for something shown on the shell's thread (a dock's or the wheel's item). On this
+    /// computer: at once. On another: null the first time, and asked on a worker, since a computer that's
+    /// gone takes many seconds to say so; <paramref name="known"/> runs (on that worker) once it's known,
+    /// and from then on it's given at once. -1: it has none.
+    /// </summary>
+    public static int? IconIndexSoon(string path, Action known)
+    {
+        if (!Remote(path)) return Describe(path).IconIndex;
+        if (RemoteIcons.TryGetValue(path, out var index)) return index;
+        if (RemoteAsked.TryAdd(path, 0))
+            Task.Run(() =>
+            {
+                int found;
+                try { found = Describe(path).IconIndex; }
+                catch (Exception) { found = -1; }
+                RemoteIcons[path] = found;
+                RemoteAsked.TryRemove(path, out _);
+                known();
+            });
+        return null;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern uint GetDriveTypeW(string root);
+
     public static (string DisplayName, string TypeName, int IconIndex) Describe(string path)
     {
         if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) return DescribeHere(path);
