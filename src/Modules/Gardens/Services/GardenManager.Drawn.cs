@@ -101,7 +101,13 @@ public sealed partial class GardenManager
         hiding.ContinueWith(t => ui.InvokeAsync(() =>
         {
             if (ReferenceEquals(_hidingElsewhere, hiding)) _hidingElsewhere = null;
-            if (_shuttingDown || !Config.DesktopDrawn) return;
+            if (_shuttingDown || !Config.DesktopDrawn)
+            {
+                // Finished after HDE stopped drawing the desktop (or is ending): Explorer's icons
+                // back, or the desktop would stay empty.
+                if (t.IsCompletedSuccessfully && t.Result) DesktopIcons.Elsewhere(icons => { icons.ShowAfterHde(); return true; });
+                return;
+            }
             if (!(t.IsCompletedSuccessfully && t.Result)) Log.Error("Explorer's desktop icons couldn't be switched off");
             StartHideCheck();
         }), TaskScheduler.Default);
@@ -190,9 +196,17 @@ public sealed partial class GardenManager
     {
         if (!Config.ExplorerIconsOffForHde) return;
         // Still being switched off (the first look's, on a thread of its own): that comes first, or it would undo this.
-        try { _hidingElsewhere?.Wait(TimeSpan.FromSeconds(5)); }
+        var stillHiding = false;
+        try { stillHiding = _hidingElsewhere is { } hiding && !hiding.Wait(TimeSpan.FromSeconds(5)); }
         catch (Exception) { /* failed: nothing to undo */ }
         _icons.ShowAfterHde();
+        if (stillHiding)
+        {
+            // It may still switch them off after this: kept recorded, so the next start (or the
+            // watchdog, if HDE ends) shows them again.
+            Log.Error("Explorer's desktop icons were still being switched off; shown again at the next start if needed");
+            return;
+        }
         Config.ExplorerIconsOffForHde = false;
         SaveNow();
     }
@@ -206,7 +220,8 @@ public sealed partial class GardenManager
         // Explorer restarted (it draws its icons again), or "Show desktop icons" was used.
         var hideAfter = _hideAfterDrawing;
         _hideAfterDrawing = false;
-        if (!hideAfter && _icons.ExplorerDraws() == true && DesktopShell.AreIconsVisible())
+        // Not while they're still being switched off elsewhere: that isn't Explorer taking them back.
+        if (!hideAfter && _hidingElsewhere is null && _icons.ExplorerDraws() == true && DesktopShell.AreIconsVisible())
         {
             if (ExplorerWontKeepThemOff()) return; // the gardens arrange Explorer's icons from now on
             HideExplorerIcons();

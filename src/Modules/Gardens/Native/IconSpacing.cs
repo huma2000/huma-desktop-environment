@@ -9,8 +9,23 @@ namespace Gardens.Native;
 internal static class IconSpacing
 {
     private const uint SPI_ICONHORIZONTALSPACING = 0x000D, SPI_ICONVERTICALSPACING = 0x0018, SPIF_UPDATEINIFILE = 0x1;
-    /// <summary>The range Windows accepts, and its default (pixels at 100% scaling).</summary>
-    public const int Min = 32, Max = 182, Default = 75;
+    /// <summary>The range Windows accepts, and its default, in pixels at 100% scaling.</summary>
+    private const int Min96 = 32, Max96 = 182, Default96 = 75;
+
+    /// <summary>
+    /// The same in pixels at the system DPI, the unit Windows gets and sets the spacing in (its
+    /// default of -1125 twips is 75 px at 100% and about 113 px at 150%).
+    /// </summary>
+    public static int Min => Scaled(Min96);
+    public static int Max => Scaled(Max96);
+    public static int Default => Scaled(Default96);
+
+    private static int Scaled(int pixels)
+    {
+        uint dpi;
+        try { dpi = GetDpiForSystem(); } catch (EntryPointNotFoundException) { dpi = 96; }
+        return (int)Math.Round(pixels * (dpi == 0 ? 96 : dpi) / 96.0);
+    }
 
     public static (int Horizontal, int Vertical)? Get()
     {
@@ -34,6 +49,7 @@ internal static class IconSpacing
         return ok;
     }
 
+    [DllImport("user32.dll")] private static extern uint GetDpiForSystem();
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint flags);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint flags);
 }

@@ -413,6 +413,12 @@ public sealed class GardenModel
     /// <summary>Makes sure there's at least one tab and the active one exists.</summary>
     public void Normalize()
     {
+        // A hand-edited file can hold nulls where lists belong.
+        Tabs ??= new();
+        Tabs.RemoveAll(t => t is null);
+        foreach (var t in Tabs) t.Items ??= new();
+        Placements ??= new();
+        FolderViews ??= new();
         if (Tabs.Count == 0)
         {
             Tabs.Add(new GardenTab { Items = LegacyItems ?? new() });
@@ -742,6 +748,11 @@ public sealed class AppConfig
     /// <summary>Fills in what older config files lack and keeps indexes in range.</summary>
     public void Normalize()
     {
+        Pages ??= new();
+        Gardens ??= new();
+        Gardens.RemoveAll(g => g is null);
+        Rules ??= new();
+        Rules.RemoveAll(r => r is null);
         if (Pages.Count == 0) Pages.Add("");
         Desktop ??= DesktopLook.ExplorerIcons;
         LooseSpots = LooseSpots is null ? new(StringComparer.OrdinalIgnoreCase) : new(LooseSpots.Where(p => p.Value is not null), StringComparer.OrdinalIgnoreCase);

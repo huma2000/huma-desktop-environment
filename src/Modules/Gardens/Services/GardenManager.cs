@@ -2455,6 +2455,10 @@ public sealed partial class GardenManager
         foreach (var f in Config.Gardens) OpenView(f);
         if (wasDrawn != Config.DesktopDrawn) ApplyDesktopLook(wasDrawn);
         UpdateWallpaper();
+        // Its pages may be others (their names, how many, which shows): the docks and other modules are told.
+        PublishPages();
+        PageChanged?.Invoke();
+        PublishGardenRects();
         if (everything)
         {
             // The app-wide preferences that something applies, not just reads when needed.

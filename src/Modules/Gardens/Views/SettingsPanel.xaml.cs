@@ -725,6 +725,8 @@ public partial class SettingsPanel : UserControl
     {
         var was = _loading;
         _loading = true;
+        SpacingHSlider.Minimum = SpacingVSlider.Minimum = IconSpacing.Min;
+        SpacingHSlider.Maximum = SpacingVSlider.Maximum = IconSpacing.Max;
         var (h, v) = _manager.IconSpacingNow ?? (IconSpacing.Default, IconSpacing.Default);
         SpacingHSlider.Value = Math.Clamp(h, IconSpacing.Min, IconSpacing.Max);
         SpacingVSlider.Value = Math.Clamp(v, IconSpacing.Min, IconSpacing.Max);

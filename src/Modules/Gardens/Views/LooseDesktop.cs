@@ -24,8 +24,8 @@ internal sealed partial class LooseDesktop
     /// <summary>One item and its cell (screen pixels) on a monitor.</summary>
     public sealed record Item(string Path, MonitorInfo Monitor, RECT Cell);
 
-    /// <summary>What the shell calls an item and its icon (looked up once, off the UI thread).</summary>
-    private sealed record Look(string Name, int IconIndex);
+    /// <summary>What the shell calls an item and its icon (looked up off the UI thread, again when the file changes).</summary>
+    private sealed record Look(string Name, int IconIndex, DateTime Stamp);
 
     /// <summary>Marks a drag that started here (the items may not be files: Recycle Bin, This PC…).</summary>
     internal const string DragFormat = "HdeLooseItems";
@@ -96,7 +96,11 @@ internal sealed partial class LooseDesktop
     /// size and on the screen they're shown on, so drawing them only takes them from the cache.</summary>
     private void DescribeMissing(IReadOnlyList<Item> items)
     {
-        var missing = items.Where(i => !_looks.ContainsKey(i.Path) && _describing.Add(i.Path)).Select(i => (i.Path, Scale: i.Monitor.Scale > 0 ? i.Monitor.Scale : 1)).ToList();
+        // Items no longer shown are forgotten; one replaced in place (a shortcut now to another
+        // program, a folder given a new icon) is looked up again.
+        var shown = items.Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in _looks.Keys.Where(p => !shown.Contains(p)).ToList()) _looks.Remove(p);
+        var missing = items.Where(i => (!_looks.TryGetValue(i.Path, out var look) || look.Stamp != StampOf(i.Path)) && _describing.Add(i.Path)).Select(i => (i.Path, Scale: i.Monitor.Scale > 0 ? i.Monitor.Scale : 1)).ToList();
         if (missing.Count == 0) return;
         var ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
         var iconSize = _iconSize;
@@ -107,14 +111,15 @@ internal sealed partial class LooseDesktop
             {
                 try
                 {
+                    var stamp = StampOf(p);
                     var (name, _, icon) = ShellInfo.Describe(p.StartsWith("::", StringComparison.Ordinal) ? "shell:" + p : p);
-                    found.Add((p, new Look(string.IsNullOrEmpty(name) ? Path.GetFileName(p) : name, icon)));
+                    found.Add((p, new Look(string.IsNullOrEmpty(name) ? Path.GetFileName(p) : name, icon, stamp)));
                     ShellInfo.Icon(icon, iconSize, scale); // made now, taken from the cache when drawn
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Describing a desktop item failed", ex);
-                    found.Add((p, new Look(Path.GetFileName(p), -1)));
+                    found.Add((p, new Look(Path.GetFileName(p), -1, StampOf(p))));
                 }
             }
             return found;
@@ -125,6 +130,23 @@ internal sealed partial class LooseDesktop
             foreach (var (p, look) in t.Result) _looks[p] = look;
             foreach (var l in _layers.Values) l.Redraw();
         }), TaskScheduler.Default);
+    }
+
+    /// <summary>When the item last changed (a folder's desktop.ini counts, for its icon); none for shell items.</summary>
+    private static DateTime StampOf(string path)
+    {
+        if (path.StartsWith("::", StringComparison.Ordinal)) return default;
+        try
+        {
+            var stamp = File.GetLastWriteTimeUtc(path);
+            var ini = Path.Combine(path, "desktop.ini");
+            if (Directory.Exists(path) && File.Exists(ini) && File.GetLastWriteTimeUtc(ini) is var i && i > stamp) stamp = i;
+            return stamp;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return default;
+        }
     }
 
     // ------------------------------------------------------------ what the items do
@@ -580,7 +602,10 @@ internal sealed partial class LooseDesktop
                 if (how != DragDropEffects.None)
                 {
                     if (e.Data.GetDataPresent(DragFormat)) _owner._droppedInFolder = true;
-                    if (into == RecycleBin) _owner.Remember(new Undo.Recycled(Services.RecycleBin.Recycle(all)));
+                    // After the drop returns: the drag source (often Explorer) waits for it, and
+                    // recycling many files, with its error dialogs, takes a while.
+                    if (into == RecycleBin)
+                        Dispatcher.BeginInvoke(() => _owner.Remember(new Undo.Recycled(Services.RecycleBin.Recycle(all))));
                     else
                     {
                         var moved = Landing(all, into); // what was there already isn't undone
