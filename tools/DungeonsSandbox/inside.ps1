@@ -80,6 +80,12 @@ try {
     Check 'setup gives the recovery code' ($r.Exit -eq 0 -and $r.Said -match 'Recovery code') $r.Said
     $code = ($r.Said -replace '.*: ', '').Trim()
     Check 'asking started the guard' ((Service) -eq 'Running')
+    # Its pipe under Windows' protected names, which no standard user can make first; the old name too, for old launchers.
+    $pipes = [IO.Directory]::GetFiles('\\.\pipe\')
+    Check 'the guard''s pipe has the protected name' ($pipes -contains '\\.\pipe\ProtectedPrefix\Administrators\HUMA-dungeons') (($pipes -like '*HUMA*') -join ', ')
+    Check 'and the old one still' ($pipes -contains '\\.\pipe\HUMA-dungeons')
+    $r = Run $ana 'powershell -NoProfile -Command "try { $null = [IO.Pipes.NamedPipeServerStream]::new(''ProtectedPrefix\Administrators\HUMA-squat''); ''made'' } catch { ''refused'' }"'
+    Check 'a standard user can''t make a pipe there' ($r.Said -match 'refused') $r.Said
     $r = Ask $ana 'setup' @('mine', 'mine too')
     Check 'a second setup is refused' ($r.Exit -ne 0) $r.Said
     $r = Run $ana "type `"$store\vault.json`""
