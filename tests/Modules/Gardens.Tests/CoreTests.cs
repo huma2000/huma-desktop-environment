@@ -8,7 +8,9 @@ public class CoreTests
     [Fact]
     public void Text_comes_from_whichever_module_registered_it()
     {
-        // The Gardens module registered its strings when it loaded.
+        // The Gardens module registers its strings when it loads (made sure of here: run alone,
+        // no other test has loaded it yet).
+        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(typeof(Gardens.Services.GardenManager).Module.ModuleHandle);
         Assert.Equal("By label", Loc.Get("SortByLabel"));
         Assert.Equal("NoModuleHasThisKey", Loc.Get("NoModuleHasThisKey"));
 

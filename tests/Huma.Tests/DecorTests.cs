@@ -5,6 +5,7 @@ using System.Xml.Linq;
 namespace Huma.Tests;
 
 /// <summary>Decors: how controls and menus are drawn, swapped as a whole with the theme.</summary>
+[Collection("Theme")]
 public class DecorTests
 {
     [Fact]

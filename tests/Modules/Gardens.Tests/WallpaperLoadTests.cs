@@ -53,9 +53,16 @@ public class WallpaperLoadTests
         using var temp = new TempFolder();
         var path = MakePicture(temp, "wall.png", 400, 300, Drawing.Imaging.ImageFormat.Png);
         var loaded = WallpaperBlur.Load(path, WallpaperBlur.ReadSize(path)!.Value, 1.0);
-        loaded!.Image.Dispose();
-        File.Delete(path); // would fail if the decoder still held the file
-        Assert.False(File.Exists(path));
+        try
+        {
+            // While the picture is still in use: nobody else may hold the file (FileShare.None
+            // fails if any handle is open; a delete could succeed with one open for sharing).
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        }
+        finally
+        {
+            loaded!.Image.Dispose();
+        }
     }
 
     [Fact]

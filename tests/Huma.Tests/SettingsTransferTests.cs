@@ -8,12 +8,16 @@ public class SettingsTransferTests
     private static string NewFolder() => Path.Combine(Path.GetTempPath(), "huma-transfer-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void A_file_that_unpacks_to_more_than_it_says_stops_at_what_it_says()
+    public void A_settings_file_that_unpacks_to_more_than_it_says_gives_only_what_it_says()
     {
-        var file = NewFolder() + ".zip";
-        var to = file + ".out";
+        var folder = NewFolder();
+        var file = folder + ".humasettings";
+        var before = SettingsTransfer.Folder;
+        SettingsTransfer.Folder = folder;
         try
         {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":1}");
             using (var zip = ZipFile.Open(file, ZipArchiveMode.Create))
             using (var s = zip.CreateEntry("huma.json").Open())
                 s.Write(new byte[1 << 20]); // a megabyte of zeros: a few kB packed
@@ -24,20 +28,17 @@ public class SettingsTransferTests
             BitConverter.GetBytes(10).CopyTo(bytes, central + 24);
             File.WriteAllBytes(file, bytes);
 
-            using (var zip = ZipFile.OpenRead(file))
-            {
-                var entry = zip.Entries.Single();
-                Assert.Equal(10, entry.Length);
-                // What loading a settings file uses: .NET stops at the stated size, and Valid() counts those.
-                try { entry.ExtractToFile(to, overwrite: true); }
-                catch (InvalidDataException) { }
-            }
-            Assert.True(!File.Exists(to) || new FileInfo(to).Length <= 10);
+            // Loaded as the app loads it: the size check counts the 10 bytes stated, and unpacking
+            // stops there, so the megabyte never reaches the disk.
+            SettingsTransfer.Stage(file);
+            Assert.True(SettingsTransfer.ApplyPending());
+            Assert.Equal(10, new FileInfo(Path.Combine(folder, "huma.json")).Length);
         }
         finally
         {
+            SettingsTransfer.Folder = before;
             File.Delete(file);
-            File.Delete(to);
+            HumaPaths.DeleteFolder(folder);
         }
     }
 

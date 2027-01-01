@@ -4,6 +4,7 @@ using System.Windows.Media;
 
 namespace Huma.Tests;
 
+[Collection("Theme")]
 public class SplashTests
 {
     private static void OnSta(Action work)
