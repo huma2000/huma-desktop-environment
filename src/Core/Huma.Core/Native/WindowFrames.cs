@@ -28,6 +28,27 @@ public static class WindowFrames
         return frame;
     }
 
+    /// <summary>
+    /// A window's outer rectangle as it would be when restored (as Windows gives it for a maximized or
+    /// minimized window) made its visible frame: the invisible resize borders taken off. They can't be
+    /// measured while it isn't restored, so they're worked out as Windows draws a standard frame: the
+    /// sizing border less the one pixel seen, at the sides and the bottom (none at the top).
+    /// </summary>
+    public static RECT Visible(IntPtr hwnd, RECT outer)
+    {
+        var style = GetWindowLongPtrW(hwnd, -16 /* GWL_STYLE */).ToInt64();
+        if ((style & 0x00040000 /* WS_THICKFRAME */) == 0 || (style & 0x00C00000 /* WS_CAPTION */) != 0x00C00000) return outer;
+        var dpi = GetDpiForWindow(hwnd);
+        if (dpi == 0) dpi = 96;
+        var border = GetSystemMetricsForDpi(32 /* SM_CXSIZEFRAME */, dpi) + GetSystemMetricsForDpi(92 /* SM_CXPADDEDBORDER */, dpi) - 1;
+        if (border <= 0) return outer;
+        return new RECT { Left = outer.Left + border, Top = outer.Top, Right = outer.Right - border, Bottom = outer.Bottom - border };
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr GetWindowLongPtrW(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT
     {

@@ -89,7 +89,9 @@ public static class OpenWindows
         var (monitor, work) = ScreenAt(MonitorFromRect(ref r, 2));
         var dx = work.Left - monitor.Left;
         var dy = work.Top - monitor.Top;
-        return (new ScreenRect(r.Left + dx, r.Top + dy, r.Right + dx, r.Bottom + dy), state);
+        // Its outer rectangle; a normal window's frame is what's seen of it, and is placed as that.
+        var seen = Huma.Core.Native.WindowFrames.Visible(hwnd, new Huma.Core.Native.WindowFrames.RECT { Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom });
+        return (new ScreenRect(seen.Left + dx, seen.Top + dy, seen.Right + dx, seen.Bottom + dy), state);
     }
 
     /// <summary>The screen a window is on: its device name ("\\.\DISPLAY1") and work area.</summary>
