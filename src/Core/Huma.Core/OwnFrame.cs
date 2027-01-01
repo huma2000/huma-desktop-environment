@@ -29,6 +29,22 @@ public abstract class OwnFrame : Panel
         _window.Activated += OnActive;
         _window.Deactivated += OnActive;
         _titleProperty.AddValueChanged(_window, Relayout);
+        _window.Closed += OnClosed;
+    }
+
+    /// <summary>
+    /// Let go of the window once it's closed: the title's watch is kept by WPF for good (the property's
+    /// descriptor is shared), and would keep the window and everything in it alive after it closes.
+    /// </summary>
+    private void OnClosed(object? sender, EventArgs e) => Unhook();
+
+    private void Unhook()
+    {
+        _window.Closed -= OnClosed;
+        _window.Activated -= OnActive;
+        _window.Deactivated -= OnActive;
+        _titleProperty.RemoveValueChanged(_window, Relayout);
+        _source?.RemoveHook(WndProc);
     }
 
     private protected Window Owner => _window;
@@ -77,10 +93,7 @@ public abstract class OwnFrame : Panel
 
     private void Remove()
     {
-        _window.Activated -= OnActive;
-        _window.Deactivated -= OnActive;
-        _titleProperty.RemoveValueChanged(_window, Relayout);
-        _source?.RemoveHook(WndProc);
+        Unhook();
         _window.Content = null;
         Children.Remove(_content);
         _window.Content = _content;
