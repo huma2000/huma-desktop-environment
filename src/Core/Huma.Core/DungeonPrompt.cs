@@ -90,7 +90,11 @@ public sealed class DungeonPrompt : Window
             Activate();
             _box.Focus();
         };
-        Closed += (_, _) => _countdown.Stop();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _countdown.Stop();
+        };
         Closing += (_, e) =>
         {
             if (!_keep) return;
@@ -186,13 +190,27 @@ public sealed class DungeonPrompt : Window
         _ok.Click += async (_, _) =>
         {
             if (_box.Password.Length == 0) return;
-            await _submit(P.Line(P.Secret, P.Password, _box.Password).TrimEnd('\n'));
+            await Submit(P.Line(P.Secret, P.Password, _box.Password).TrimEnd('\n'));
         };
         if (salt is null) return;
         _hello.Visibility = Visibility.Visible;
         _hello.Click += async (_, _) => await UseHelloAsync(salt);
         if (helloAtOnce) Loaded += async (_, _) => await UseHelloAsync(salt);
     }
+
+    /// <summary>
+    /// One answer at a time: a password typed while Windows Hello is still asking (or the other way
+    /// round) waits its turn, never talking to the guard on the same pipe at once. Nothing once closed.
+    /// </summary>
+    private async Task Submit(string line)
+    {
+        if (_busy || _closed) return;
+        _busy = true;
+        try { await _submit(line); }
+        finally { _busy = false; }
+    }
+
+    private bool _busy, _closed;
 
     private async Task UseHelloAsync(byte[] salt)
     {
@@ -203,7 +221,7 @@ public sealed class DungeonPrompt : Window
         if (outcome == HelloKey.Outcome.Signed && signature is not null)
         {
             Say(null);
-            await _submit(P.Line(P.Secret, P.Hello, Convert.ToBase64String(signature)).TrimEnd('\n'));
+            await Submit(P.Line(P.Secret, P.Hello, Convert.ToBase64String(signature)).TrimEnd('\n'));
             return;
         }
         Say(outcome == HelloKey.Outcome.Cancelled ? null : Loc.Get("DungeonHelloFailed"));
@@ -258,9 +276,10 @@ public sealed class DungeonPrompt : Window
                     P.Write(pipe, verb, fields);
                     return P.Read(pipe);
                 }
-                catch (IOException) { return null; }
+                catch (Exception ex) when (ex is IOException or ObjectDisposedException) { return null; }
             });
             prompt._ok.IsEnabled = true;
+            if (prompt._closed) return; // given up meanwhile
             switch (answer)
             {
                 case (P.Ok, _):

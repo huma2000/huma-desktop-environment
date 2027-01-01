@@ -133,6 +133,33 @@ public class ServerTests
     }
 
     [Fact]
+    public void A_program_updated_while_locked_is_set_free_as_the_update()
+    {
+        using var kit = new Kit();
+        var (server, _) = Make(kit);
+        var app = kit.Program();
+        new Cell(kit.Store, app).Lock(kit.Vault);
+        File.Copy(Kit.Whoami, app, overwrite: true); // an installer, over the launcher
+
+        var free = new Script(1, Line(P.Free, app), Secret(Kit.Pass));
+        server.Handle(free);
+
+        Assert.Equal(P.Ok, free.Last);
+        Assert.True(Kit.Same(app, Kit.Whoami)); // not the version from before the update
+    }
+
+    [Fact]
+    public void Guesses_sent_all_at_once_are_counted_one_by_one()
+    {
+        using var kit = new Kit();
+        var keys = new Keys(kit.Store);
+        Parallel.For(0, 12, new ParallelOptions { MaxDegreeOfParallelism = 12 }, i => keys.Try(Kit.Me, P.Password, $"guess {i}"));
+        // Four tried (the fourth makes the next wait) and the rest turned away: not twelve counted,
+        // which would make it a minute's wait, all tried before the first was counted.
+        Assert.InRange(keys.Throttle.Wait(Kit.Me), 1, 4);
+    }
+
+    [Fact]
     public void Wrong_secrets_make_that_account_wait_longer_even_after_a_restart()
     {
         using var kit = new Kit();
@@ -530,8 +557,15 @@ public class ServerTests
         Assert.Null(Server.Normal(@"\\server\share\app.exe"));
         Assert.Equal(Environment.SystemDirectory + @"\PING.EXE", Server.Normal(Environment.SystemDirectory + @"\.\PING.EXE"), StringComparer.OrdinalIgnoreCase);
         var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        Assert.Equal(programFiles, Server.Normal(@"C:\PROGRA~1"), StringComparer.OrdinalIgnoreCase);
+        var buffer = new char[260];
+        var length = GetShortPathNameW(programFiles, buffer, buffer.Length);
+        var shortName = new string(buffer, 0, (int)length);
+        if (length > 0 && !shortName.Equals(programFiles, StringComparison.OrdinalIgnoreCase)) // a drive may keep no short names
+            Assert.Equal(programFiles, Server.Normal(shortName), StringComparer.OrdinalIgnoreCase);
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern uint GetShortPathNameW(string path, char[] shortPath, int size);
 
     [Fact]
     public void Lines_carry_any_text()

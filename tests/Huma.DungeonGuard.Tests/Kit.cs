@@ -21,10 +21,22 @@ internal sealed class Kit : IDisposable
     private static string Compiled(string version)
     {
         var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "huma-dungeons-programs")).FullName;
-        var exe = Path.Combine(folder, version + ".exe");
+        // Kept between runs, named by what it's made from: a changed program is compiled again.
+        var hash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Source)))[..12];
+        var exe = Path.Combine(folder, $"{version}-{hash}.exe");
         if (File.Exists(exe)) return exe;
-        var source = Path.Combine(folder, "target.cs");
-        File.WriteAllText(source, """
+        var source = Path.Combine(folder, $"target-{hash}.cs");
+        File.WriteAllText(source, Source);
+        var csc = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
+        using var compile = Process.Start(new ProcessStartInfo(csc, $"/nologo {(version == "v2" ? "/define:V2 " : "")}/out:\"{exe}.new\" \"{source}\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+        var said = compile.StandardOutput.ReadToEnd();
+        compile.WaitForExit();
+        if (compile.ExitCode != 0) throw new InvalidOperationException($"Compiling the test program failed ({compile.ExitCode}): {said}");
+        File.Move(exe + ".new", exe, overwrite: true);
+        return exe;
+    }
+
+    private const string Source = """
             using System; using System.Threading;
             [assembly: System.Reflection.AssemblyTitle("Dungeon test program")]
             static class Target
@@ -40,14 +52,7 @@ internal sealed class Kit : IDisposable
                     return 7;
                 }
             }
-            """);
-        var csc = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Microsoft.NET\Framework64\v4.0.30319\csc.exe");
-        using var compile = Process.Start(new ProcessStartInfo(csc, $"/nologo {(version == "v2" ? "/define:V2 " : "")}/out:\"{exe}.new\" \"{source}\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
-        compile.StandardOutput.ReadToEnd();
-        compile.WaitForExit();
-        File.Move(exe + ".new", exe, overwrite: true);
-        return exe;
-    }
+            """;
 
     public string Folder { get; } = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "huma-dungeons-" + Guid.NewGuid().ToString("N")[..8])).FullName;
     public Store Store { get; }

@@ -52,6 +52,9 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
 
     public int OpenCount { get { lock (Gate) return _sessions.Count; } }
 
+    /// <summary>The same program: paths are compared as Windows does, ignoring case.</summary>
+    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
     public bool IsOpen(string program) { lock (Gate) return _sessions.Any(s => string.Equals(s.Cell.Program, program, StringComparison.OrdinalIgnoreCase)); }
 
     // ------------------------------------------------------------ locked programs changed from outside
@@ -155,7 +158,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
     {
         lock (Gate)
         {
-            var users = _sessions.Where(s => s.Cell.Program == cell.Program).Select(s => s.User).Append(user).Distinct().ToList();
+            var users = _sessions.Where(s => Same(s.Cell.Program, cell.Program)).Select(s => s.User).Append(user).Distinct().ToList();
             var state = cell.State();
             if (state is CellState.Missing or CellState.Updated)
             {
@@ -366,7 +369,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
                 {
                     if (_stopping) break;
                     session.Asking = false;
-                    session.Cell.Allow(_sessions.Where(s => s.Cell.Program == program).Select(s => s.User).Distinct());
+                    session.Cell.Allow(_sessions.Where(s => Same(s.Cell.Program, program)).Select(s => s.User).Distinct());
                 }
                 Native.NtResumeProcess(process);
                 store.Note($"let in a start of {program} by {session.User}");
@@ -393,7 +396,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
             {
                 _sessions.Remove(session);
                 Native.CloseHandle(session.Job);
-                if (_sessions.Any(s => s.Cell.Program == session.Cell.Program)) continue;
+                if (_sessions.Any(s => Same(s.Cell.Program, session.Cell.Program))) continue;
                 try
                 {
                     var was = session.Cell.Recover(vault()); // closed; an update while open is locked too
@@ -408,7 +411,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
             }
             foreach (var program in _toSweep.ToList())
             {
-                if (_sessions.Any(s => s.Cell.Program == program)) continue;
+                if (_sessions.Any(s => Same(s.Cell.Program, program))) continue;
                 var cell = new Cell(store, program);
                 try
                 {

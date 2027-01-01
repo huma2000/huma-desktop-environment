@@ -25,7 +25,14 @@ public static class DungeonProtocol
     /// The service is made to start on demand: it runs only once something asks for it.
     /// </summary>
     public const string ServiceAccess = "D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;AU)";
-    public const string Pipe = "HUMA-dungeons";
+    /// <summary>
+    /// The guard's pipe, under Windows' protected names: only administrators and SYSTEM may make a pipe
+    /// there, so no user's program can take the name first and keep the guard from being reached.
+    /// </summary>
+    public const string Pipe = @"ProtectedPrefix\Administrators\HUMA-dungeons";
+
+    /// <summary>Its first name, still served for the launchers made before it changed (they're in the locked programs' places).</summary>
+    public const string OldPipe = "HUMA-dungeons";
 
     /// <summary>The guard and the launchers' template, in a folder of their own next to Huma.exe.</summary>
     public const string Folder = "Dungeons", Guard = "Huma.DungeonGuard.exe", Launcher = "Launcher.exe", Hde = "Huma.exe";
@@ -204,28 +211,38 @@ public static class DungeonProtocol
     /// </summary>
     public static System.IO.Pipes.NamedPipeClientStream Connect()
     {
-        for (var attempt = 0; ; attempt++)
+        // Not running (it starts on demand): started, then waited for. The old name only if the guard
+        // couldn't make the protected one; whatever answers there must still be the guard.
+        var pipe = Open(Pipe, 300);
+        if (pipe is null)
         {
-            var pipe = new System.IO.Pipes.NamedPipeClientStream(".", Pipe, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.None,
-                System.Security.Principal.TokenImpersonationLevel.Impersonation); // the guard acts as the user to check what they may change
-            try
-            {
-                pipe.Connect(attempt == 0 ? 300 : 10000);
-            }
-            catch (TimeoutException) when (attempt == 0)
-            {
-                pipe.Dispose();
-                StartGuard();
-                continue;
-            }
-            catch
-            {
-                pipe.Dispose();
-                throw;
-            }
-            if (IsGuard(pipe.SafePipeHandle)) return pipe;
+            StartGuard();
+            pipe = Open(Pipe, 8000) ?? Open(OldPipe, 2000) ?? throw new TimeoutException("Magic dungeons' guard didn't answer");
+        }
+        if (IsGuard(pipe.SafePipeHandle)) return pipe;
+        pipe.Dispose();
+        throw new UnauthorizedAccessException("What answered isn't Magic dungeons' guard");
+    }
+
+    /// <summary>A pipe connected to <paramref name="name"/>, or null if nothing answered in time.</summary>
+    private static System.IO.Pipes.NamedPipeClientStream? Open(string name, int wait)
+    {
+        var pipe = new System.IO.Pipes.NamedPipeClientStream(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.None,
+            System.Security.Principal.TokenImpersonationLevel.Impersonation); // the guard acts as the user to check what they may change
+        try
+        {
+            pipe.Connect(wait);
+            return pipe;
+        }
+        catch (TimeoutException)
+        {
             pipe.Dispose();
-            throw new UnauthorizedAccessException("What answered isn't Magic dungeons' guard");
+            return null;
+        }
+        catch
+        {
+            pipe.Dispose();
+            throw;
         }
     }
 

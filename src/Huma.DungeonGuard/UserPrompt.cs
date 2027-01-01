@@ -16,6 +16,8 @@ internal static class UserPrompt
     /// <summary>How long the user has to answer.</summary>
     public static TimeSpan Limit = TimeSpan.FromMinutes(3);
 
+    private static readonly object Making = new();
+
     /// <summary>Huma.exe, beside the guard's folder.</summary>
     private static string Hde => Path.Combine(Path.GetDirectoryName(AppContext.BaseDirectory.TrimEnd('\\'))!, P.Hde);
 
@@ -30,17 +32,28 @@ internal static class UserPrompt
             if (!DuplicateTokenEx(token, 0x02000000 /* MAXIMUM_ALLOWED */, 0, 2 /* impersonation */, 1 /* primary */, out primary)) return null;
             if (!GetTokenInformation(primary, 12 /* TokenSessionId */, out var session, 4, out _) || session == 0) return null;
             if (!CreateEnvironmentBlock(out environment, primary, false)) environment = 0;
-            var inherit = new SecurityAttributes { Length = Marshal.SizeOf<SecurityAttributes>(), Inherit = 1 };
-            if (!CreatePipe(out read, out write, ref inherit, 0)) return null;
-            SetHandleInformation(read, 0x1 /* HANDLE_FLAG_INHERIT */, 0); // only the prompt's end goes to it
+            var plain = new SecurityAttributes { Length = Marshal.SizeOf<SecurityAttributes>() };
+            if (!CreatePipe(out read, out write, ref plain, 0)) return null;
 
             var startup = new Startup { Size = Marshal.SizeOf<Startup>(), Desktop = desktop, Flags = 0x100 /* STARTF_USESTDHANDLES */, Out = write, Error = write };
             var line = ($"\"{Hde}\" {P.AskOption} \"{program}\"" + (again is null ? "" : $" {P.AgainOption} {again}") + "\0").ToCharArray(); // Windows may write in it
-            if (!CreateProcessAsUserW(primary, Hde, line, 0, 0, true, 0x400 /* CREATE_UNICODE_ENVIRONMENT */, environment, Path.GetDirectoryName(Hde), ref startup, out var made))
-                throw new Win32Exception();
+            ProcessInfo made;
+            // Everything inheritable goes to a new process, so only this prompt's end may be, and only
+            // while its prompt is made: two users' prompts made at once never get each other's answers.
+            lock (Making)
+            {
+                SetHandleInformation(write, 0x1 /* HANDLE_FLAG_INHERIT */, 0x1);
+                if (!CreateProcessAsUserW(primary, Hde, line, 0, 0, true, 0x400 /* CREATE_UNICODE_ENVIRONMENT */, environment, Path.GetDirectoryName(Hde), ref startup, out made))
+                {
+                    var error = new Win32Exception();
+                    CloseHandle(write);
+                    write = 0;
+                    throw error;
+                }
+                CloseHandle(write);
+                write = 0;
+            }
             CloseHandle(made.Thread);
-            CloseHandle(write);
-            write = 0;
             try
             {
                 using var output = new FileStream(new SafeFileHandle(read, ownsHandle: true), FileAccess.Read);

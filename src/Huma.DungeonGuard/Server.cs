@@ -13,7 +13,7 @@ namespace Huma.DungeonGuard;
 /// it runs as, by impersonating them), a launcher must really be the locked program's launcher, and a
 /// program is locked or set free only for an administrator's account or someone who could change it.
 /// </summary>
-internal sealed class Server(Store store, Guard guard, Keys keys, string pipeName = P.Pipe)
+internal sealed class Server(Store store, Guard guard, Keys keys, string pipeName = P.Pipe, string? oldPipeName = P.OldPipe)
 {
     /// <summary>
     /// Owned by SYSTEM, which is how clients tell it's the guard's. Users may talk, not make instances
@@ -24,28 +24,45 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
     /// <summary>Ended by the guard if a client keeps it longer (a launcher waits while its prompt is open).</summary>
     public static TimeSpan ConnectionLimit = TimeSpan.FromMinutes(10);
 
+    /// <summary>
+    /// Connections one Windows session may hold at once: a user's programs can't take every one the
+    /// guard has and keep the other users out. Far more than a user's launchers and HDE ever need.
+    /// </summary>
+    public const int PerSession = 16;
+
+    private readonly Dictionary<int, int> _held = new();
+
     private volatile bool _stopping;
-    private Thread? _listener;
-    private NamedPipeServerStream? _waiting;
+    private readonly List<Thread> _listeners = new();
+    private readonly NamedPipeServerStream?[] _waiting = new NamedPipeServerStream?[2];
 
     public void Start()
     {
-        _listener = new Thread(Listen) { IsBackground = true, Name = "Magic dungeons' pipe" };
-        _listener.Start();
+        string?[] names = [pipeName, oldPipeName];
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (names[i] is not { } name) continue;
+            var slot = i;
+            var listener = new Thread(() => Listen(name, slot)) { IsBackground = true, Name = "Magic dungeons' pipe" };
+            _listeners.Add(listener);
+            listener.Start();
+        }
     }
 
     public void Stop()
     {
         _stopping = true;
-        try { _waiting?.Dispose(); } catch (IOException) { }
-        _listener?.Join(2000);
+        foreach (var waiting in _waiting)
+            try { waiting?.Dispose(); } catch (IOException) { }
+        foreach (var listener in _listeners) listener.Join(2000);
     }
 
-    private void Listen()
+    private void Listen(string name, int slot)
     {
         var security = new PipeSecurity();
         security.SetSecurityDescriptorSddlForm(PipeAccess);
         var first = true;
+        var noted = false;
         while (!_stopping)
         {
             NamedPipeServerStream pipe;
@@ -53,45 +70,112 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             {
                 // The first one must be the first of its name: if a program took the name before the guard
                 // started, it's noted (clients don't talk to it anyway: it isn't the installed guard).
-                pipe = NamedPipeServerStreamAcl.Create(pipeName, PipeDirection.InOut, 32, PipeTransmissionMode.Byte,
+                pipe = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte,
                     first ? PipeOptions.FirstPipeInstance : PipeOptions.None, 0, 0, security);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                store.Note($"couldn't make the pipe ({(first ? "someone else had made it first" : ex.Message)})");
+                if (!noted) store.Note($"couldn't make the pipe {name} ({(first ? "someone else had made it first" : ex.Message)})"); // once, not every second
+                noted = true;
                 first = false;
                 Thread.Sleep(1000);
                 continue;
             }
-            first = false;
-            _waiting = pipe;
+            first = noted = false;
+            _waiting[slot] = pipe;
             try { pipe.WaitForConnection(); }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException)
             {
                 pipe.Dispose();
                 continue;
             }
-            new Thread(() => Serve(pipe)) { IsBackground = true }.Start();
+            var session = AdminProtocol.GetNamedPipeClientProcessId(pipe.SafePipeHandle, out var pid) ? Take(Native.SessionOf((int)pid)) : -1;
+            if (session < 0) // gone already, or its session holds as many as it may
+            {
+                Drop(pipe);
+                continue;
+            }
+            new Thread(() => Serve(pipe, (int)pid, session)) { IsBackground = true }.Start();
         }
     }
 
-    private void Serve(NamedPipeServerStream pipe)
+    /// <summary>One more connection for <paramref name="session"/>: the session, or -1 if it holds as many as it may.</summary>
+    private int Take(int session)
     {
-        using var limit = new Timer(_ => pipe.Dispose(), null, ConnectionLimit, Timeout.InfiniteTimeSpan);
+        if (session < 0) return -1;
+        lock (_held)
+        {
+            var held = _held.GetValueOrDefault(session);
+            if (held >= PerSession) return -1;
+            _held[session] = held + 1;
+            return session;
+        }
+    }
+
+    private void Let(int session)
+    {
+        lock (_held)
+            if (_held.TryGetValue(session, out var held)) _held[session] = held - 1;
+    }
+
+    /// <summary>
+    /// Ends a connection from any thread, also while it's being read or written: disposing alone
+    /// doesn't end a read another thread is waiting in, so a client that sent nothing would keep it.
+    /// </summary>
+    private static void Drop(NamedPipeServerStream pipe)
+    {
         try
         {
-            using (pipe)
-            {
-                if (!AdminProtocol.GetNamedPipeClientProcessId(pipe.SafePipeHandle, out var pid)) return;
-                Handle(new PipeClient(pipe, (int)pid));
-            }
+            var handle = pipe.SafePipeHandle;
+            CancelIoEx(handle, 0);
+            DisconnectNamedPipe(handle);
         }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { /* the client let go */ }
+        catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { }
+        try { pipe.Dispose(); } catch (IOException) { }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool CancelIoEx(Microsoft.Win32.SafeHandles.SafePipeHandle file, nint overlapped);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool DisconnectNamedPipe(Microsoft.Win32.SafeHandles.SafePipeHandle pipe);
+
+    private void Serve(NamedPipeServerStream pipe, int pid, int session)
+    {
+        // The pipe is read synchronously on this thread: past the limit that read is cancelled here.
+        var me = OpenThread(0x0001 /* THREAD_TERMINATE: what cancelling its I/O needs */, false, GetCurrentThreadId());
+        var done = false;
+        var limit = new Timer(_ =>
+        {
+            lock (pipe)
+            {
+                if (done) return;
+                if (me != 0) CancelSynchronousIo(me);
+                Drop(pipe);
+            }
+        }, null, ConnectionLimit, Timeout.InfiniteTimeSpan);
+        try
+        {
+            using (pipe) Handle(new PipeClient(pipe, pid));
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException or OperationCanceledException) { /* the client let go */ }
         catch (Exception ex)
         {
             store.Note($"a request failed: {ex.GetType().Name}: {ex.Message}");
         }
+        finally
+        {
+            lock (pipe)
+            {
+                done = true;
+                limit.Dispose();
+                if (me != 0) CloseHandle(me);
+            }
+            Let(session);
+        }
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern nint OpenThread(uint access, bool inherit, uint id);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool CancelSynchronousIo(nint thread);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
 
     /// <summary>The other end of a connection: what it says, who it is.</summary>
     internal interface IClient
@@ -274,6 +358,7 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             client.Write(P.No, "Not a locked program's launcher");
             return;
         }
+        path = store.Programs().First(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)); // as it was locked, however it was started
         var cell = new Cell(store, path);
         if (!Vault.Exists(store) || cell.State() == CellState.NotLocked)
         {
@@ -324,7 +409,11 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
             try
             {
                 if (verb == P.Lock) cell.Lock(Vault.Load(store));
-                else cell.Free(key, [user]);
+                else
+                {
+                    cell.Recover(Vault.Load(store)); // an update or a deleted launcher set right first: what's freed is the newest
+                    cell.Free(key, [user]);
+                }
                 store.Note($"{(verb == P.Lock ? "locked" : "set free")} {path}, by {user}");
                 guard.WatchFiles();
                 client.Write(P.Ok);
