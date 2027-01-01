@@ -132,6 +132,7 @@ internal sealed class GroupManager : IDisposable
         foreach (var g in _groups) g.Strip?.CloseQuietly();
         _groups.Clear();
         _of.Clear();
+        _pids.Clear();
         WindowGroupInfo.Lookup = null;
         WindowGroupInfo.RaiseChanged();
         HumaSearch.RemoveSource("magictabs");
@@ -204,7 +205,17 @@ internal sealed class GroupManager : IDisposable
         if (at is { } i) g.Members.Insert(i, hwnd);
         else g.Members.Add(hwnd);
         _of[hwnd] = g;
-        Watch(Win.ProcessOf(hwnd));
+        var pid = Win.ProcessOf(hwnd);
+        _pids[hwnd] = pid;
+        Watch(pid);
+    }
+
+    /// <summary>Each member's program, noted when it joined: once a window is gone, Windows can't say whose it was.</summary>
+    private readonly Dictionary<IntPtr, int> _pids = new();
+
+    private void Unwatch(IntPtr member)
+    {
+        if (_pids.Remove(member, out var pid)) Unwatch(pid);
     }
 
     /// <summary>
@@ -217,7 +228,7 @@ internal sealed class GroupManager : IDisposable
         var front = GroupLogic.FrontAfterRemoving(g.Members, hwnd, g.Front);
         g.Members.Remove(hwnd);
         _of.Remove(hwnd);
-        Unwatch(Win.ProcessOf(hwnd));
+        Unwatch(hwnd);
         if (aside && Win.IsWindow(hwnd) && !Win.IsIconic(hwnd))
         {
             var r = Win.WindowRect(hwnd);
@@ -240,7 +251,7 @@ internal sealed class GroupManager : IDisposable
         foreach (var m in g.Members)
         {
             _of.Remove(m);
-            Unwatch(Win.ProcessOf(m));
+            Unwatch(m);
         }
         g.Members.Clear();
         g.Strip?.CloseQuietly();
