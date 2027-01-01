@@ -51,16 +51,8 @@ internal static class DesktopWallpapers
         Apply();
     }
 
-    /// <summary>
-    /// A screen came or went while each screen has its own desktops: every window shown again (one
-    /// hidden on a screen that's gone could otherwise not be reached).
-    /// </summary>
-    private static void ScreensChanged(object? sender, EventArgs e)
-    {
-        if (!HdeDesktops.PerScreen) return;
-        HdeDesktops.ShowEverything();
-        Apply();
-    }
+    /// <summary>A screen came or went: see <see cref="HdeDesktops.ScreensChanged"/> (its Changed shows the picture).</summary>
+    private static void ScreensChanged(object? sender, EventArgs e) => HdeDesktops.ScreensChanged();
 
     /// <summary>The picture of the desktop in use, if it has one; else the wallpaper from before.</summary>
     private static void Apply()

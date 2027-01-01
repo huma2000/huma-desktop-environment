@@ -612,6 +612,7 @@ internal sealed class DockManager : IDisposable
         }
         else if (!needed && _tracker is not null)
         {
+            WindowGroupInfo.Changed -= RunningChanged;
             _tracker.Dispose();
             _tracker = null;
         }

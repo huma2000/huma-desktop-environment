@@ -286,7 +286,7 @@ public static class PowerToysWorkspaces
             var file = Path.Combine(Folder, "workspaces.json");
             return File.Exists(file) ? Parse(File.ReadAllText(file)) : [];
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return []; // being written: read again when it's done
         }
@@ -297,9 +297,14 @@ public static class PowerToysWorkspaces
         try
         {
             using var doc = System.Text.Json.JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("workspaces", out var all) || all.ValueKind != System.Text.Json.JsonValueKind.Array) return [];
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object
+                || !doc.RootElement.TryGetProperty("workspaces", out var all) || all.ValueKind != System.Text.Json.JsonValueKind.Array) return [];
+            // Only what has the expected shape: anything else in the file is passed over, not thrown on.
+            static string? Text(System.Text.Json.JsonElement w, string key) =>
+                w.TryGetProperty(key, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() : null;
             return all.EnumerateArray()
-                .Select(w => (Id: w.TryGetProperty("id", out var id) ? id.GetString() : null, Name: w.TryGetProperty("name", out var name) ? name.GetString() : null))
+                .Where(w => w.ValueKind == System.Text.Json.JsonValueKind.Object)
+                .Select(w => (Id: Text(w, "id"), Name: Text(w, "name")))
                 .Where(w => !string.IsNullOrEmpty(w.Id))
                 .Select(w => (w.Id!, string.IsNullOrWhiteSpace(w.Name) ? w.Id! : w.Name!)).ToList();
         }

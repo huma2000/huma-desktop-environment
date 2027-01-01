@@ -111,15 +111,6 @@ internal sealed class MagicDesktopsPage : ScrollViewer
         }
     }
 
-    private ComboBox DesktopPicker(List<VirtualDesktops.Desktop> desktops, int selected)
-    {
-        var pick = new ComboBox { Width = 200, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        foreach (var d in desktops) pick.Items.Add(d.Name);
-        pick.SelectedIndex = selected >= 0 && selected < desktops.Count ? selected : -1;
-        System.Windows.Automation.AutomationProperties.SetName(pick, Loc.Get("DesktopsDesktop"));
-        return pick;
-    }
-
     private void AddRules(List<VirtualDesktops.Desktop> desktops)
     {
         var plans = DesktopPlans.Current;

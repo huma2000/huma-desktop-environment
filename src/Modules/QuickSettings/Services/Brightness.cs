@@ -17,26 +17,69 @@ public static class Brightness
     /// <summary>The brightness, 0 to 100: of the built-in screen, else of the first external one that answers; null if none can be set.</summary>
     public static int? Get()
     {
-        if (Builtin() is { } builtin) return builtin;
-        foreach (var (monitor, _) in External())
+        lock (Screens)
         {
-            using (monitor)
-                if (GetMonitorBrightness(monitor.Handle, out var min, out var current, out var max) && max > min)
-                    return (int)Math.Round(100.0 * (current - min) / (max - min));
+            if (Builtin() is { } builtin) return builtin;
+            var external = External();
+            try
+            {
+                foreach (var (monitor, _) in external)
+                    if (GetMonitorBrightness(monitor.Handle, out var min, out var current, out var max) && max > min)
+                        return (int)Math.Round(100.0 * (current - min) / (max - min));
+                return null;
+            }
+            finally
+            {
+                foreach (var (monitor, _) in external) monitor.Dispose(); // all of them, not just those asked
+            }
         }
-        return null;
     }
 
     /// <summary>Sets every screen that can be set to <paramref name="percent"/> (0 to 100).</summary>
     public static void Set(int percent)
     {
         percent = Math.Clamp(percent, 0, 100);
-        SetBuiltin(percent);
-        foreach (var (monitor, _) in External())
+        lock (Screens)
         {
-            using (monitor)
-                if (GetMonitorBrightness(monitor.Handle, out var min, out _, out var max) && max > min)
-                    SetMonitorBrightness(monitor.Handle, (uint)(min + Math.Round((max - min) * percent / 100.0)));
+            SetBuiltin(percent);
+            foreach (var (monitor, _) in External())
+            {
+                using (monitor)
+                    if (GetMonitorBrightness(monitor.Handle, out var min, out _, out var max) && max > min)
+                        SetMonitorBrightness(monitor.Handle, (uint)(min + Math.Round((max - min) * percent / 100.0)));
+            }
+        }
+    }
+
+    /// <summary>One talk with the screens at a time.</summary>
+    private static readonly object Screens = new();
+    private static int _wanted = -1, _setting;
+
+    /// <summary>
+    /// <see cref="Set"/> off the calling thread, by one worker that applies only the latest value
+    /// asked for: sets asked for while one is running can't finish out of order and leave the screen
+    /// at an older value.
+    /// </summary>
+    public static void SetSoon(int percent)
+    {
+        Volatile.Write(ref _wanted, Math.Clamp(percent, 0, 100));
+        if (Interlocked.Exchange(ref _setting, 1) == 0) Task.Run(SetLatest);
+    }
+
+    private static void SetLatest()
+    {
+        while (true)
+        {
+            var wanted = Interlocked.Exchange(ref _wanted, -1);
+            if (wanted < 0)
+            {
+                Volatile.Write(ref _setting, 0);
+                // Asked for again just now: keep going, unless another worker took it.
+                if (Volatile.Read(ref _wanted) < 0 || Interlocked.Exchange(ref _setting, 1) != 0) return;
+                continue;
+            }
+            try { Set(wanted); }
+            catch (Exception ex) { Huma.Core.Log.Error("Setting the brightness failed", ex); }
         }
     }
 

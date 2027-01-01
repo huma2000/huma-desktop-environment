@@ -86,8 +86,7 @@ public sealed class QuickSettingsPanel : Window
         _brightnessLater.Tick += (_, _) =>
         {
             _brightnessLater.Stop();
-            var wanted = _brightnessWanted;
-            Task.Run(() => Brightness.Set(wanted));
+            Brightness.SetSoon(_brightnessWanted);
         };
 
         SizeChanged += (_, _) => Place();

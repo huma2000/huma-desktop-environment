@@ -53,8 +53,12 @@ internal static class StartList
     /// </summary>
     public static string Letter(string name)
     {
-        var first = name.TrimStart().Normalize(NormalizationForm.FormD).FirstOrDefault();
-        if (first == default || !char.IsLetter(first)) return Symbols;
+        // Only the first character is taken apart: normalizing the whole name throws on a lone
+        // surrogate anywhere in it (and a surrogate is never a letter on its own).
+        var trimmed = name.TrimStart();
+        if (trimmed.Length == 0 || char.IsSurrogate(trimmed[0])) return Symbols;
+        var first = trimmed[0].ToString().Normalize(NormalizationForm.FormD)[0];
+        if (!char.IsLetter(first)) return Symbols;
         return char.ToUpper(first, CultureInfo.CurrentCulture).ToString();
     }
 

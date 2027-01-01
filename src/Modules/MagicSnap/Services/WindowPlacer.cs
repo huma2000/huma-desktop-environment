@@ -43,14 +43,14 @@ internal static class WindowPlacer
         {
             case Placement.Maximize:
                 Remember(hwnd, frame, zoomed);
-                ShowWindow(hwnd, zoomed ? 9 /* SW_RESTORE */ : 3 /* SW_MAXIMIZE */);
+                if (zoomed) WindowFrames.RestoreWithin(hwnd); else ShowWindowAsync(hwnd, 3 /* SW_MAXIMIZE: not waiting for a program that may hang */);
                 return;
             case Placement.Restore:
-                if (zoomed) ShowWindow(hwnd, 9);
+                if (zoomed) WindowFrames.RestoreWithin(hwnd);
                 if (Before.Remove(hwnd, out var was)) WindowFrames.Place(hwnd, was);
                 return;
         }
-        if (IsIconic(hwnd) || zoomed) ShowWindow(hwnd, 9);
+        if (IsIconic(hwnd) || zoomed) WindowFrames.RestoreWithin(hwnd);
         var size = Before.TryGetValue(hwnd, out var earlier) ? (earlier.Right - earlier.Left, earlier.Bottom - earlier.Top) : (frame.Right - frame.Left, frame.Bottom - frame.Top);
         if (Placements.Frame(placement, screen.Work, size) is not { } to) return;
         Remember(hwnd, frame, zoomed);
@@ -75,5 +75,5 @@ internal static class WindowPlacer
     [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
-    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
 }

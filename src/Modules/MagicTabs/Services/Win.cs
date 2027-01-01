@@ -63,16 +63,23 @@ internal static class Win
     /// <summary>The process runs as administrator (or HDE can't tell): its windows can't be moved from here.</summary>
     public static bool Elevated(uint pid)
     {
+        // By process id and when the process started: Windows gives a process id to a new process
+        // once the old one is gone, and the new one may not be elevated (or may be).
+        var process = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, pid);
+        if (process == IntPtr.Zero) return true;
+        long born;
+        try { born = GetProcessTimes(process, out var created, out _, out _, out _) ? created : 0; }
+        finally { CloseHandle(process); }
         lock (ElevatedKnown)
         {
-            if (ElevatedKnown.TryGetValue(pid, out var known)) return known;
-            if (ElevatedKnown.Count > 256) ElevatedKnown.Clear(); // process ids are used again in time
-            return ElevatedKnown[pid] = AskElevated(pid);
+            if (ElevatedKnown.TryGetValue((pid, born), out var known)) return known;
+            if (ElevatedKnown.Count > 256) ElevatedKnown.Clear();
+            return ElevatedKnown[(pid, born)] = AskElevated(pid);
         }
     }
 
-    /// <summary>What <see cref="Elevated"/> found, by process (asked once: it opens the process and its token).</summary>
-    private static readonly Dictionary<uint, bool> ElevatedKnown = new();
+    /// <summary>What <see cref="Elevated"/> found, by process (asked once: it opens the process's token).</summary>
+    private static readonly Dictionary<(uint Pid, long Born), bool> ElevatedKnown = new();
 
     private static bool AskElevated(uint pid)
     {
@@ -308,6 +315,7 @@ internal static class Win
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder text, int max);
     [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll")] private static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder path, ref int size);
     [DllImport("advapi32.dll")] private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
     [DllImport("advapi32.dll")] private static extern bool GetTokenInformation(IntPtr token, int kind, out int value, int size, out int returned);

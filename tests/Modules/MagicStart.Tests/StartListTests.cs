@@ -25,6 +25,13 @@ public class StartListTests
         Assert.Equal(letter, StartList.Letter(name));
 
     [Fact]
+    public void A_name_with_a_broken_character_still_gets_a_heading()
+    {
+        Assert.Equal("G", StartList.Letter("Game \ud800 launcher")); // a lone surrogate further on
+        Assert.Equal("#", StartList.Letter("\udc00 tool")); // one first
+    }
+
+    [Fact]
     public void Alphabetical_is_All_then_hash_then_letters_with_folders_among_the_apps()
     {
         var apps = new[] { App("Word"), App("7-Zip"), App("Calculator"), App("Visual Studio", "Visual Studio 2026"), App("Blend", "Visual Studio 2026"), App("Access"), App("Ábaco") };

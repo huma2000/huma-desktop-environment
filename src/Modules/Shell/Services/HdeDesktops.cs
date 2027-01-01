@@ -136,6 +136,7 @@ public static class HdeDesktops
         if (_started) return;
         _started = true;
         ShowRecorded(); // windows a killed HDE left hidden
+        _screens = Monitors.All();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => ShowEverything();
         AppDomain.CurrentDomain.UnhandledException += (_, _) => ShowEverything();
         Changed += OwnDesktops.RaiseChanged;
@@ -328,6 +329,24 @@ public static class HdeDesktops
         if (Focus.TryGetValue((screen, index), out var focus) && IsWindow(focus) && IsWindowVisible(focus)) WindowApps.Activate(focus);
     }
 
+    private static HashSet<string>? _screens;
+
+    /// <summary>
+    /// The display settings changed. When a screen came or went while each screen has its own
+    /// desktops, every window is shown again, on one desktop (one hidden on a screen that's gone
+    /// could otherwise not be reached), and that is announced. A new resolution or scaling alone
+    /// changes nothing.
+    /// </summary>
+    public static void ScreensChanged()
+    {
+        var now = Monitors.All();
+        if (_screens is not null && _screens.SetEquals(now)) return;
+        _screens = now;
+        if (!_perScreen) return;
+        ShowEverything();
+        Changed?.Invoke();
+    }
+
     /// <summary>Every hidden window shown (HDE stopping, ending, or a desktop setting turned off).</summary>
     public static void ShowEverything()
     {
@@ -399,6 +418,17 @@ public static class HdeDesktops
 /// <summary>Screens by their device name ("\\.\DISPLAY2"), which stays the same while the screen stays connected.</summary>
 internal static class Monitors
 {
+    /// <summary>The device names of the screens connected now.</summary>
+    public static HashSet<string> All()
+    {
+        var all = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (monitor, _, _, _) => { all.Add(DeviceOf(monitor)); return true; }, IntPtr.Zero);
+        return all;
+    }
+
+    private delegate bool MonitorProc(IntPtr monitor, IntPtr dc, IntPtr rect, IntPtr data);
+    [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorProc proc, IntPtr data);
+
     public static string DeviceOf(IntPtr monitor)
     {
         var info = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };

@@ -49,6 +49,10 @@ internal sealed class RunningApps
             _opened.Remove(gone);
             _active.Remove(gone);
         }
+        // Windows never listed (dialogs, menus, the Start menu) are forgotten too, all but the one in
+        // front last, which may just not be listed yet.
+        var last = _active.Count > 0 ? _active.Values.Max() : 0;
+        foreach (var h in _active.Where(a => !open.Contains(a.Key) && a.Value != last).Select(a => a.Key).ToList()) _active.Remove(h);
         foreach (var w in windows) if (!_opened.ContainsKey(w.Handle)) _opened[w.Handle] = ++_clock;
 
         // A window group's windows are one button, whatever their apps.
