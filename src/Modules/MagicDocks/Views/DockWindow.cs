@@ -42,8 +42,6 @@ internal sealed partial class DockWindow : Window
     private readonly Border _bevel;
     private Brush _face = Brushes.Transparent, _facePressed = Brushes.Transparent, _raised = Brushes.Transparent, _sunken = Brushes.Transparent;
     private IntPtr _handle;
-    private AppBar? _appBar;
-    private NativeMethods.RECT? _placedAt;
     private bool _placing, _hidden = true, _fullScreenApp, _menuOpen, _shown;
     /// <summary>How much of a hidden dock shows at the edge, in device-independent pixels.</summary>
     private const int PeekPixels = 3;
@@ -125,7 +123,7 @@ internal sealed partial class DockWindow : Window
             _manager.TrayChanged -= OnTrayChanged;
             _trayArea?.Forget();
             TrayOverflow.CloseNow();
-            _appBar?.Dispose(); // the space goes back to windows
+            _manager.LeaveBand(this); // the space goes back to windows
         };
         Drop += OnDrop;
         Build();
@@ -160,7 +158,7 @@ internal sealed partial class DockWindow : Window
             _hideTimer.Stop();
             EndDrag(keep: false);
             WindowPreview.CloseNow();
-            _appBar?.Release();
+            _manager.LeaveBand(this);
             Hide();
         }
     }
@@ -184,22 +182,6 @@ internal sealed partial class DockWindow : Window
                 return MA_NOACTIVATE;
             case WM_SETTINGCHANGE when (int)wParam == SPI_SETWORKAREA: // what's kept free of the screen changed (heard here: WPF's own event doesn't come)
                 Dispatcher.InvokeAsync(Place);
-                break;
-            case var _ when msg == AppBar.TaskbarCreated:
-                _appBar?.Forget(); // a new Explorer: the band is asked for again
-                Dispatcher.InvokeAsync(Place);
-                break;
-            case var _ when msg == AppBar.CallbackMessage:
-                if ((int)wParam == AppBar.ABN_POSCHANGED)
-                {
-                    _appBar?.Invalidate();
-                    Dispatcher.InvokeAsync(Place);
-                }
-                else if ((int)wParam == AppBar.ABN_FULLSCREENAPP)
-                {
-                    // A program went full screen somewhere, or no longer is: which screens, and what each dock does, is seen to there.
-                    Dispatcher.InvokeAsync(_manager.CheckFullScreen);
-                }
                 break;
             case WM_WINDOWPOSCHANGING when !OnTop:
                 // Below windows: whatever moves it in the stack, it goes back down, just above the gardens.
@@ -246,7 +228,7 @@ internal sealed partial class DockWindow : Window
     private bool _placeSoon;
 
     /// <summary><see cref="Place"/> once the layout settles (however many items changed meanwhile).</summary>
-    private void PlaceSoon()
+    internal void PlaceSoon()
     {
         if (_placeSoon) return;
         _placeSoon = true;
@@ -283,7 +265,7 @@ internal sealed partial class DockWindow : Window
 
             NativeMethods.RECT r;
             _band = null;
-            if (_dock.Stays == DockMode.Reserve && (_appBar ??= new AppBar(_handle)).Reserve(monitor.Bounds, _dock.Edge, across) is { } band)
+            if (_dock.Stays == DockMode.Reserve && _manager.Band(this, monitor, _dock.Edge, across) is { } band)
             {
                 _band = band;
                 // Windows keeps the hidden taskbar's band out of app bars: the dock goes over it, to the edge
@@ -292,7 +274,7 @@ internal sealed partial class DockWindow : Window
             }
             else
             {
-                _appBar?.Release();
+                _manager.LeaveBand(this);
                 r = DockLayout.Place(monitor, _dock, along, across);
                 if (_dock.Stays == DockMode.AutoHide && _hidden)
                     r = DockLayout.Hidden(r, _dock.Edge, Math.Max(2, (int)Math.Round(PeekPixels * monitor.Scale)));
@@ -321,9 +303,6 @@ internal sealed partial class DockWindow : Window
             var onTop = OnTop;
             Topmost = onTop; // if it isn't: just above the gardens (see WindowHook)
             NativeMethods.SetWindowPos(_handle, onTop ? HWND_TOPMOST : HWND_BOTTOM, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
-            // Windows' app bar bookkeeping only needs to hear of a real move.
-            if (_placedAt is not { } was || was.Left != r.Left || was.Top != r.Top || was.Right != r.Right || was.Bottom != r.Bottom) _appBar?.Moved();
-            _placedAt = r;
             if (_trayArea is { } tray) Dispatcher.InvokeAsync(tray.Publish, System.Windows.Threading.DispatcherPriority.Loaded);
         }
         finally
@@ -360,6 +339,10 @@ internal sealed partial class DockWindow : Window
         // Items just changed are only marked on themselves: everything around them is marked too, or the
         // dock keeps its old size (one button too short, cut at both ends) until something else changes.
         MarkUp(_items, _body);
+        // So is what changed in the notification area: its icons, the button for the others, the note
+        // that it's unavailable (else the dock kept the note's length once the icons came, with none to show).
+        if (_trayArea is { } tray)
+            foreach (var part in tray.Parts) MarkUp(part, _body);
         _tabs.InvalidateMeasure();
         _body.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return _body.DesiredSize;
@@ -1368,7 +1351,7 @@ internal sealed partial class DockWindow : Window
     {
         if (_trayArea is not { } tray) return;
         tray.Refresh();
-        if (tray.CountChanged) Place(); // more or fewer icons: the dock's length changes
+        if (tray.LengthChanged) Place(); // more or fewer icons, or the note gone: the dock's length changes
     }
 
     // ------------------------------------------------------------ progress and badges

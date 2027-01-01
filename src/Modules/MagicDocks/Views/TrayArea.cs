@@ -140,7 +140,7 @@ internal sealed class TrayArea : StackPanel
     public void Refresh()
     {
         var icons = _manager.Tray is null ? new List<NotificationIcon>() : _manager.TrayIcons(TrayPlace.Shown).ToList();
-        var before = _shown.Count;
+        var before = (_icons.Children.Count, _chevron.Visibility, _icons.Children.OfType<TextBlock>().Any());
         foreach (var gone in _shown.Where(b => !icons.Any(i => i.Key == b.Icon.Key)).ToList()) _manager.TrayIconAt(gone.Icon.Key, null);
         Sync(_icons, icons, icon => new TrayButton(icon, IconSize, this));
         _shown.Clear();
@@ -152,11 +152,18 @@ internal sealed class TrayArea : StackPanel
             _icons.Children.Add(new TextBlock { Text = Loc.Get("DockTrayUnavailable"), Foreground = Text, Opacity = 0.6, Margin = new Thickness(6, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
         TrayOverflow.Refresh(this);
         Dispatcher.InvokeAsync(Publish, DispatcherPriority.Loaded);
-        CountChanged = _shown.Count != before;
+        // The note that the area is unavailable goes too when HUMA gets it, even with no icon to show.
+        LengthChanged = before != (_icons.Children.Count, _chevron.Visibility, _icons.Children.OfType<TextBlock>().Any());
     }
 
-    /// <summary>Whether the last refresh showed more or fewer icons (the dock's length changes).</summary>
-    public bool CountChanged { get; private set; }
+    /// <summary>Its parts whose size changes: the icons, and the button for the others.</summary>
+    public IEnumerable<UIElement> Parts => [_icons, _chevron];
+
+    /// <summary>
+    /// Whether the last refresh showed more or fewer icons, the button for the others or the note
+    /// that the area is unavailable: the dock's length changes.
+    /// </summary>
+    public bool LengthChanged { get; private set; }
 
     /// <summary>The panel shows these icons, in this order: buttons kept (updated) where they can be.</summary>
     public static void Sync(Panel panel, IReadOnlyList<NotificationIcon> icons, Func<NotificationIcon, TrayButton> make)

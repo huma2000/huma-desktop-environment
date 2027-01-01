@@ -13,7 +13,7 @@ namespace MagicDocks.Services;
 /// </summary>
 internal sealed class AppBar : IDisposable
 {
-    private const int ABM_NEW = 0, ABM_REMOVE = 1, ABM_QUERYPOS = 2, ABM_SETPOS = 3, ABM_WINDOWPOSCHANGED = 9;
+    private const int ABM_NEW = 0, ABM_REMOVE = 1, ABM_QUERYPOS = 2, ABM_SETPOS = 3;
     /// <summary>Notifications (the wParam of <see cref="CallbackMessage"/>).</summary>
     public const int ABN_POSCHANGED = 1, ABN_FULLSCREENAPP = 2;
 
@@ -41,7 +41,13 @@ internal sealed class AppBar : IDisposable
     private (RECT Bounds, DockEdge Edge, int Thickness, RECT Given)? _last;
 
     /// <summary>Windows moved the app bars around (ABN_POSCHANGED): the next <see cref="Reserve"/> asks again.</summary>
-    public void Invalidate() => _last = null;
+    public void Invalidate() => _stale = true;
+
+    /// <summary>
+    /// The band is asked for again, but set only if Windows' answer changed: setting it tells every
+    /// other app bar that app bars moved, and they ask again too, which told this one…
+    /// </summary>
+    private bool _stale;
 
     /// <summary>
     /// Asks for <paramref name="thickness"/> pixels along <paramref name="edge"/> of a screen
@@ -50,7 +56,9 @@ internal sealed class AppBar : IDisposable
     /// </summary>
     public RECT? Reserve(RECT bounds, DockEdge edge, int thickness)
     {
-        if (_registered && _last is { } last && last.Edge == edge && last.Thickness == thickness && Same(last.Bounds, bounds)) return last.Given;
+        var same = _registered && _last is { } last && last.Edge == edge && last.Thickness == thickness && Same(last.Bounds, bounds);
+        if (same && !_stale) return _last!.Value.Given;
+        _stale = false;
         if (_ownArea || Huma.Core.Native.TrayService.ExplorerTray() == IntPtr.Zero)
         {
             // No Explorer to keep app bars (HDE as the shell): the docks keep the work area themselves.
@@ -70,6 +78,7 @@ internal sealed class AppBar : IDisposable
         data.rc = DockLayout.Band(bounds, edge, thickness);
         SHAppBarMessage(ABM_QUERYPOS, ref data);
         data.rc = DockLayout.Fit(data.rc, edge, thickness);
+        if (same && Same(data.rc, _last!.Value.Given)) return data.rc;
         SHAppBarMessage(ABM_SETPOS, ref data);
         _last = (bounds, edge, thickness, data.rc);
         return data.rc;
@@ -78,14 +87,6 @@ internal sealed class AppBar : IDisposable
     private static int Abe(DockEdge edge) => edge switch { DockEdge.Left => 0, DockEdge.Top => 1, DockEdge.Right => 2, _ => 3 };
 
     private static bool Same(RECT a, RECT b) => a.Left == b.Left && a.Top == b.Top && a.Right == b.Right && a.Bottom == b.Bottom;
-
-    /// <summary>The window moved or was resized: Windows wants to know, for its app bar bookkeeping.</summary>
-    public void Moved()
-    {
-        if (!_registered || _ownArea) return;
-        var data = Data();
-        SHAppBarMessage(ABM_WINDOWPOSCHANGED, ref data);
-    }
 
     /// <summary>Gives the band back (the dock changed mode, or closes).</summary>
     public void Release()
@@ -97,7 +98,7 @@ internal sealed class AppBar : IDisposable
             var data = Data();
             SHAppBarMessage(ABM_REMOVE, ref data);
         }
-        _registered = _ownArea = false;
+        _registered = _ownArea = _stale = false;
         _last = null;
     }
 

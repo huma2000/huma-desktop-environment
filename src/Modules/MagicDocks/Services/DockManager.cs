@@ -130,6 +130,57 @@ internal sealed class DockManager : IDisposable
         }
     }
 
+    // ------------------------------------------------------------ the space kept clear
+
+    /// <summary>One band per screen edge, shared by the docks there that keep their edge clear.</summary>
+    private readonly Dictionary<(string Device, DockEdge Edge), EdgeBand> _bands = new();
+
+    /// <summary>
+    /// The band <paramref name="dock"/> sits in at <paramref name="edge"/> of <paramref name="monitor"/>,
+    /// <paramref name="thickness"/> pixels deep or more (a thicker dock shares it): null if Windows refused.
+    /// </summary>
+    internal NativeMethods.RECT? Band(DockWindow dock, MonitorInfo monitor, DockEdge edge, int thickness)
+    {
+        var key = (monitor.Device.ToUpperInvariant(), edge);
+        LeaveBand(dock, key);
+        if (!_bands.TryGetValue(key, out var band))
+        {
+            band = new EdgeBand(edge);
+            var added = band;
+            band.Changed += () => PlaceBand(added, null);
+            band.FullScreen += CheckFullScreen;
+            _bands[key] = band;
+        }
+        var given = band.Reserve(dock, monitor.Bounds, thickness, out var changed);
+        if (changed) PlaceBand(band, dock);
+        return given;
+    }
+
+    /// <summary><paramref name="dock"/> keeps no space now (hidden, floating, elsewhere, closed).</summary>
+    internal void LeaveBand(DockWindow dock) => LeaveBand(dock, null);
+
+    private void LeaveBand(DockWindow dock, (string, DockEdge)? except)
+    {
+        foreach (var (key, band) in _bands.ToList())
+        {
+            if (key.Equals(except)) continue;
+            var changed = band.Leave(dock);
+            if (band.IsEmpty)
+            {
+                band.Dispose();
+                _bands.Remove(key);
+            }
+            else if (changed) PlaceBand(band, dock);
+        }
+    }
+
+    /// <summary>The docks on a band that moved place themselves again (but <paramref name="except"/>, placing itself now).</summary>
+    private static void PlaceBand(EdgeBand band, DockWindow? except)
+    {
+        foreach (var dock in band.Docks.OfType<DockWindow>().ToList())
+            if (dock != except) dock.PlaceSoon();
+    }
+
     /// <summary>How far a dock at <paramref name="edge"/> of <paramref name="device"/> moves out over the hidden taskbar's band.</summary>
     public int TaskbarOffset(string device, DockEdge edge) => _taskbar?.Offset(device, edge) ?? 0;
 
@@ -1306,5 +1357,7 @@ internal sealed class DockManager : IDisposable
         _windows.Clear();
         foreach (var window in _widgetWindows.Values) window.Close();
         _widgetWindows.Clear();
+        foreach (var band in _bands.Values) band.Dispose();
+        _bands.Clear();
     }
 }
