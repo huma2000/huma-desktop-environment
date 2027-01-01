@@ -181,15 +181,7 @@ internal static class SettingsTransfer
                 }
             }
             ForgetLastSession(staging);
-            // Everything there now goes (but the log, which keeps telling what happened, and the backups,
-            // which may be what's being loaded), then the new settings move in.
-            foreach (var dir in Directory.EnumerateDirectories(Folder))
-                if (!Path.GetFileName(dir).Equals(BackupsFolderName, StringComparison.OrdinalIgnoreCase)) HumaPaths.DeleteFolder(dir);
-            foreach (var path in Directory.EnumerateFiles(Folder))
-                if (!path.EndsWith(".log", StringComparison.OrdinalIgnoreCase) && !path.Equals(PendingPath, StringComparison.OrdinalIgnoreCase))
-                    File.Delete(path);
-            foreach (var dir in Directory.EnumerateDirectories(staging)) Directory.Move(dir, Path.Combine(Folder, Path.GetFileName(dir)));
-            foreach (var path in Directory.EnumerateFiles(staging)) File.Move(path, Path.Combine(Folder, Path.GetFileName(path)), overwrite: true);
+            Replace(staging);
             return true;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -203,5 +195,62 @@ internal static class SettingsTransfer
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Error("Removing the loaded settings file failed", ex); }
             HumaPaths.DeleteFolder(staging);
         }
+    }
+
+    /// <summary>
+    /// What's in the folder moves aside, then what's in <paramref name="staging"/> moves in; the old goes
+    /// only once all the new is in. Anything failing partway puts the old back, so the settings are
+    /// always either the old ones or the new ones. The log (which keeps telling what happened) and the
+    /// backups (which may be what's being loaded) stay where they are.
+    /// </summary>
+    private static void Replace(string staging)
+    {
+        var aside = $"{Folder.TrimEnd('\\')}.replaced {DateTime.Now:yyyy-MM-dd HHmmss}";
+        var movedOut = new List<string>();
+        var movedIn = new List<string>();
+        try
+        {
+            Directory.CreateDirectory(aside);
+            foreach (var path in Directory.EnumerateFileSystemEntries(Folder).ToList())
+            {
+                var name = Path.GetFileName(path);
+                if (Stays(path)) continue;
+                Move(path, Path.Combine(aside, name));
+                movedOut.Add(name);
+            }
+            foreach (var path in Directory.EnumerateFileSystemEntries(staging).ToList())
+            {
+                var name = Path.GetFileName(path);
+                Move(path, Path.Combine(Folder, name));
+                movedIn.Add(name);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Replacing the settings failed partway; the old ones are put back", ex);
+            try
+            {
+                foreach (var name in movedIn) Move(Path.Combine(Folder, name), Path.Combine(staging, name));
+                foreach (var name in movedOut) Move(Path.Combine(aside, name), Path.Combine(Folder, name));
+                HumaPaths.DeleteFolder(aside);
+            }
+            catch (Exception again) when (again is IOException or UnauthorizedAccessException)
+            {
+                Log.Error($"Putting the old settings back failed too; they're kept in {aside}", again);
+            }
+            throw;
+        }
+        HumaPaths.DeleteFolder(aside);
+    }
+
+    private static bool Stays(string path) =>
+        Directory.Exists(path)
+            ? Path.GetFileName(path).Equals(BackupsFolderName, StringComparison.OrdinalIgnoreCase)
+            : path.EndsWith(".log", StringComparison.OrdinalIgnoreCase) || path.Equals(PendingPath, StringComparison.OrdinalIgnoreCase);
+
+    private static void Move(string from, string to)
+    {
+        if (Directory.Exists(from)) Directory.Move(from, to);
+        else File.Move(from, to, overwrite: true);
     }
 }

@@ -81,6 +81,43 @@ public class SettingsTransferTests
     }
 
     [Fact]
+    public void A_load_that_fails_partway_leaves_the_old_settings_whole()
+    {
+        var folder = NewFolder();
+        var file = folder + ".humasettings";
+        var before = SettingsTransfer.Folder;
+        SettingsTransfer.Folder = folder;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "Gardens"));
+            File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":1}");
+            File.WriteAllText(Path.Combine(folder, "Gardens", "config.json"), "gardens");
+            SettingsTransfer.Export(file);
+            File.WriteAllText(Path.Combine(folder, "huma.json"), "{\"a\":2}");
+            File.WriteAllText(Path.Combine(folder, "Spells.json"), "mine");
+            SettingsTransfer.Stage(file);
+
+            // A program still holding one of the current files: its folder can't move aside.
+            Directory.CreateDirectory(Path.Combine(folder, "Widgets")); // last, so the others have moved aside by then
+            File.WriteAllText(Path.Combine(folder, "Widgets", "notes.json"), "notes");
+            using (new FileStream(Path.Combine(folder, "Widgets", "notes.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.False(SettingsTransfer.ApplyPending());
+
+            Assert.Equal("{\"a\":2}", File.ReadAllText(Path.Combine(folder, "huma.json")));
+            Assert.Equal("mine", File.ReadAllText(Path.Combine(folder, "Spells.json")));
+            Assert.Equal("gardens", File.ReadAllText(Path.Combine(folder, "Gardens", "config.json")));
+            Assert.Equal("notes", File.ReadAllText(Path.Combine(folder, "Widgets", "notes.json")));
+            Assert.DoesNotContain(Directory.GetDirectories(Path.GetDirectoryName(folder)!), d => d.StartsWith(folder + ".", StringComparison.OrdinalIgnoreCase)); // nothing left aside
+        }
+        finally
+        {
+            SettingsTransfer.Folder = before;
+            HumaPaths.DeleteFolder(folder);
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
     public void A_file_that_would_write_outside_HUMAs_folder_or_isnt_HUMAs_is_refused()
     {
         var folder = NewFolder();
