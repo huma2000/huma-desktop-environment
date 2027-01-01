@@ -47,7 +47,9 @@ public sealed class HumaSearchServer : IDisposable
             try
             {
                 await using var pipe = NewPipe();
+                PipeCheck.MustOwn(pipe); // another user made the name first: not served (the wait grows below)
                 await pipe.WaitForConnectionAsync(stop);
+                if (!PipeCheck.ClientIsMe(pipe)) continue; // only this user's programs are answered
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
                 limit.CancelAfter(TimeSpan.FromSeconds(10));
                 var request = await HumaProtocol.ReadAsync<HumaRequest>(pipe, limit.Token);

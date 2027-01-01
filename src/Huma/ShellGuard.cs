@@ -96,7 +96,8 @@ internal static class ShellGuard
         }
         finally
         {
-            if (!forGood && kept is not null) ShellMode.Restore(kept);
+            // Not after uninstalling took HDE off as the shell (meanwhile, while Explorer started).
+            if (!forGood && kept is not null && !ShellMode.Uninstalling) ShellMode.Restore(kept);
         }
         if (forGood) MessageBoxW(IntPtr.Zero, Loc.Get("HumaShellGaveBack"), "HDE", 0x40 | 0x10000 /* information, in front */);
     }

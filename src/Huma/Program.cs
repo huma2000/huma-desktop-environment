@@ -38,8 +38,15 @@ public static class Program
         // nothing behind: no settings, no registry keys, no menu entries (see Uninstall).
         if (args.Contains("--exit") || args.Contains("--uninstall"))
         {
-            InstanceSignals.RequestExit(TimeSpan.FromSeconds(20));
             var uninstall = args.Contains("--uninstall");
+            if (uninstall)
+            {
+                // Before HDE is asked to end: its shell guard then gives Explorer the shell without
+                // putting HDE back as the shell afterwards.
+                try { ShellMode.MarkUninstalling(); }
+                catch (Exception ex) { Log.Error("Marking the uninstall for the shell guard failed", ex); }
+            }
+            InstanceSignals.RequestExit(TimeSpan.FromSeconds(20));
             if (uninstall)
             {
                 try { StartupRegistration.Set(false); }
