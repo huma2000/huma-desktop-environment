@@ -263,7 +263,8 @@ public static class AppTabs
             if (type == EVENT_SYSTEM_FOREGROUND)
             {
                 foreach (var tab in Tabs.Values) tab.Window?.Repaint(); // which tab is in front
-                Consider(hwnd);
+                if (Tabs.TryGetValue(hwnd, out var front)) Follow(front); // its tab comes up with it
+                else Consider(hwnd);
                 return;
             }
             if (!Tabs.TryGetValue(hwnd, out var known))
@@ -530,7 +531,9 @@ internal sealed class AppTab : Window
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
         };
         Content = new Grid { Children = { _face, _close, _zoom } };
-        new WindowInteropHelper(this).Owner = tab.Hwnd; // above its window always, minimized and gone with it
+        // Not owned by its window: a window owned by another program's attaches the two threads' input,
+        // so a program that hung would freeze HDE's docks, Start and desktop with it. It's kept just above
+        // its window instead (see PlaceAt), and hidden and closed with it by AppTabs' following.
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;
@@ -617,8 +620,22 @@ internal sealed class AppTab : Window
         var y = frame.Top - h >= screenTop ? frame.Top - h : frame.Top;
         if (!IsVisible) Show();
         var hwnd = new WindowInteropHelper(this).Handle;
-        SetWindowPos(hwnd, IntPtr.Zero, frame.Left, y, w, h, 0x0004 | 0x0010 | 0x0040 /* NOZORDER NOACTIVATE SHOWWINDOW */);
+        SetWindowPos(hwnd, Above(hwnd), frame.Left, y, w, h, 0x0010 | 0x0040 /* NOACTIVATE SHOWWINDOW */ | (Above(hwnd) == Keep ? 0x0004u /* NOZORDER */ : 0));
         Repaint();
+    }
+
+    private static readonly IntPtr Keep = new(-99);
+
+    /// <summary>
+    /// Where the tab goes in the windows' order: just above its window (after the one above that), or to
+    /// the top of the ordinary windows; <see cref="Keep"/> if it's there already.
+    /// </summary>
+    private IntPtr Above(IntPtr tab)
+    {
+        var over = GetWindow(_tab.Hwnd, 3 /* GW_HWNDPREV */);
+        if (over == tab) return Keep;
+        if (over == IntPtr.Zero || (GetWindowLongPtr(over, -20).ToInt64() & 0x8 /* WS_EX_TOPMOST */) != 0) return IntPtr.Zero; // HWND_TOP: never made always-on-top itself
+        return over;
     }
 
     public void CloseQuietly()
@@ -645,4 +662,5 @@ internal sealed class AppTab : Window
     [DllImport("user32.dll")] private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint command);
 }
