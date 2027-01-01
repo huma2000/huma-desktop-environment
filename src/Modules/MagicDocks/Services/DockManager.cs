@@ -65,14 +65,15 @@ internal sealed class DockManager : IDisposable
 
     // ------------------------------------------------------------ Windows' taskbar
 
-    /// <summary>Windows' taskbar hidden on the screens of the shown docks that ask for it, and back on the others.</summary>
+    /// <summary>
+    /// Windows' taskbar hidden on every screen while a shown dock asks for it (with more than one screen,
+    /// Windows has a taskbar on each), and back on all of them when none does.
+    /// </summary>
     private void FollowTaskbar()
     {
-        var setup = DisplaySetup.Current();
-        var screens = Config.Docks
-            .Where(d => d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
-            .Select(d => ((d.Monitor is { } device ? setup.ByDevice(device) : null) ?? setup.Primary).Device)
-            .ToList();
+        var screens = Config.Docks.Any(d => d.HideTaskbar && _windows.ContainsKey(d.Id) && ShowsNow(d))
+            ? DisplaySetup.Current().Monitors.Select(m => m.Device).ToList()
+            : [];
         // Without Explorer (HDE as the shell) nobody owns the taskbar's shortcuts: any shown dock takes them.
         var noTaskbar = TrayService.ExplorerTray() == IntPtr.Zero && Config.Docks.Any(d => _windows.ContainsKey(d.Id) && ShowsNow(d));
         if (screens.Count == 0 && !noTaskbar)

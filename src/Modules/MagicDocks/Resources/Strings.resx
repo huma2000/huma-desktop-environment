@@ -53,7 +53,7 @@
   <data name="DockFullScreenBehind" xml:space="preserve"><value>Steps behind it (only on its own screen)</value></data>
   <data name="WelcomeDockHeading" xml:space="preserve"><value>Your first dock</value></data>
   <data name="WelcomeDockText" xml:space="preserve"><value>A dock is a bar on an edge of the screen with the start button, your open programs, the notification area and a clock, like a taskbar. It follows your choices here as you make them. You can add more docks, items, tabs and widgets later: right-click a dock.</value></data>
-  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Use it instead of Windows' taskbar (hidden on its screen while the dock shows)</value></data>
+  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Use it instead of Windows' taskbar (hidden on every screen while the dock shows)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Add a program or file…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Add a separator</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Dock settings…</value></data>
@@ -133,7 +133,7 @@
   <data name="DockBalloonClose" xml:space="preserve"><value>Close</value></data>
   <data name="DockCombine" xml:space="preserve"><value>One button per app (otherwise one per window)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Windows taskbar</value></data>
-  <data name="DockHideTaskbar" xml:space="preserve"><value>Hide it on this dock's screen while the dock shows</value></data>
+  <data name="DockHideTaskbar" xml:space="preserve"><value>Hide it on every screen while this dock shows</value></data>
   <data name="DockHideTaskbarHint" xml:space="preserve"><value>Its space goes to windows, and Win+number, Win+T and Win+B go to the dock. Your taskbar settings don't change, and the taskbar comes back when HDE stops, even if it stops abruptly.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restore all windows</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimize all windows</value></data>

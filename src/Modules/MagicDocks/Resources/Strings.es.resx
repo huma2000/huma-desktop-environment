@@ -53,7 +53,7 @@
   <data name="DockFullScreenBehind" xml:space="preserve"><value>Pasa detrás (solo en su propia pantalla)</value></data>
   <data name="WelcomeDockHeading" xml:space="preserve"><value>Tu primer cajón</value></data>
   <data name="WelcomeDockText" xml:space="preserve"><value>Un cajón es una barra en un borde de la pantalla con el botón de inicio, los programas abiertos, el área de notificación y un reloj, como una barra de tareas. Aquí sigue tus elecciones según las haces. Más adelante puedes añadir más cajones, elementos, pestañas y widgets: haz clic derecho en un cajón.</value></data>
-  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Usarlo en lugar de la barra de tareas de Windows (oculta en su pantalla mientras se muestra el cajón)</value></data>
+  <data name="WelcomeDockTaskbar" xml:space="preserve"><value>Usarlo en lugar de la barra de tareas de Windows (oculta en todas las pantallas mientras se muestra el cajón)</value></data>
   <data name="DockMenuAdd" xml:space="preserve"><value>Añadir un programa o archivo…</value></data>
   <data name="DockAddSeparator" xml:space="preserve"><value>Añadir un separador</value></data>
   <data name="DockMenuSettings" xml:space="preserve"><value>Configuración de los cajones…</value></data>
@@ -133,7 +133,7 @@
   <data name="DockBalloonClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="DockCombine" xml:space="preserve"><value>Un botón por aplicación (si no, uno por ventana)</value></data>
   <data name="DockTaskbar" xml:space="preserve"><value>Barra de tareas de Windows</value></data>
-  <data name="DockHideTaskbar" xml:space="preserve"><value>Ocultarla en la pantalla de este cajón mientras se muestra</value></data>
+  <data name="DockHideTaskbar" xml:space="preserve"><value>Ocultarla en todas las pantallas mientras se muestra este cajón</value></data>
   <data name="DockHideTaskbarHint" xml:space="preserve"><value>Su espacio pasa a las ventanas, y Win+número, Win+T y Win+B van al cajón. Tus ajustes de la barra de tareas no cambian, y la barra vuelve cuando HDE se detiene, aunque sea de golpe.</value></data>
   <data name="DockRestoreAll" xml:space="preserve"><value>Restaurar todas las ventanas</value></data>
   <data name="DockMinimizeAll" xml:space="preserve"><value>Minimizar todas las ventanas</value></data>
