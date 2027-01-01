@@ -157,6 +157,25 @@ public static class DungeonProtocol
     /// The guard's own folder: in SYSTEM's profile, as Windows lists it (HKLM). Not the known folder of
     /// whoever runs: as SYSTEM inside Windows Installer, that's the installing user's.
     /// </summary>
+    /// <summary>
+    /// Whether the guard's folder (<paramref name="root"/>, <see cref="StoreFolder"/>) says programs are
+    /// locked: its list of them has any, or can't be read (then they may be: never taken for none).
+    /// </summary>
+    public static bool HasLocked(string root)
+    {
+        var cells = Path.Combine(root, "cells.json");
+        try
+        {
+            if (!File.Exists(cells)) return false;
+            using var list = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cells));
+            return list.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array || list.RootElement.GetArrayLength() > 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return true;
+        }
+    }
+
     public static string StoreFolder()
     {
         using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-18");

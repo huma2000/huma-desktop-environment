@@ -22,6 +22,7 @@ internal static class Jobs
         }
         if (args is [AdminProtocol.DungeonsOn]) return DungeonsJob.TurnOn();
         if (args is [AdminProtocol.DungeonsOff]) return DungeonsJob.TurnOff();
+        if (args is [AdminProtocol.DungeonsKeep]) return DungeonsJob.Keep();
         if (args is not [AdminProtocol.Windows or AdminProtocol.Trust, var name, var number]
             || !uint.TryParse(number, out var hde)
             || !name.StartsWith(AdminProtocol.PipePrefix, StringComparison.Ordinal)

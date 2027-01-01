@@ -19,7 +19,7 @@ internal static class AdminProtocol
     /// dungeons' guard made a service, or the service removed (only once nothing is locked): these
     /// two take nothing from HDE, so they need no pipe.
     /// </summary>
-    public const string Windows = "windows", Trust = "trust", Forget = "forget", DungeonsOn = "dungeons-on", DungeonsOff = "dungeons-off";
+    public const string Windows = "windows", Trust = "trust", Forget = "forget", DungeonsOn = "dungeons-on", DungeonsOff = "dungeons-off", DungeonsKeep = "dungeons-keep";
 
     public const string PipePrefix = "HUMA-admin-";
 

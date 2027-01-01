@@ -54,13 +54,15 @@
       </Component>
       <!--
         Magic dungeons' guard. Only its files: the service is made when the module is turned on (and
-        deleted when it's turned off), so an upgrade, which reinstalls what the installer made, can't
-        turn it off or on. Stopped before its files change (the programs open then are locked again;
-        the next launcher starts it); removed on uninstall.
+        deleted when it's turned off). Stopped before its files change (the programs open then are
+        locked again; the next launcher starts it). Not removed here: an upgrade uninstalls the old
+        version first, and that would delete the service with it, every locked program then unable to
+        open. HDE's administrator helper deletes it at a real uninstall (RemoveExtensionCertificates),
+        and makes it again at an install or upgrade if programs are still locked (KeepDungeons).
       -->
       <Component Id="DungeonGuard" Directory="DungeonsFolder">
         <File Id="DungeonGuardExe" Name="Huma.DungeonGuard.exe" Source="!(bindpath.publish)Dungeons\Huma.DungeonGuard.exe" KeyPath="yes" />
-        <ServiceControl Id="DungeonGuardService" Name="HumaDungeons" Stop="both" Remove="uninstall" Wait="yes" />
+        <ServiceControl Id="DungeonGuardService" Name="HumaDungeons" Stop="both" Wait="yes" />
       </Component>
       <!-- The Start menu shortcut (its own component, as Windows Installer wants for shortcuts). -->
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
@@ -110,6 +112,13 @@
     -->
     <CustomAction Id="RemoveExtensionCertificates" FileRef="AdminHelperExe" Execute="deferred" Impersonate="no" Return="ignore"
                   ExeCommand="forget" />
+    <!--
+      Install or upgrade, the new files in place: Magic dungeons' guard made a service again if programs
+      are still locked and it's gone (upgrades up to 0.37.7 deleted it). Deferred and not impersonated:
+      making a service needs the installer's rights.
+    -->
+    <CustomAction Id="KeepDungeons" FileRef="AdminHelperExe" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="dungeons-keep" />
     <InstallExecuteSequence>
       <Custom Action="CloseHuma" Before="InstallValidate"
               Condition="(Installed OR WIX_UPGRADE_DETECTED) AND NOT (REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE)" />
@@ -119,6 +128,7 @@
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveExtensionCertificates" Before="RemoveFiles"
               Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="KeepDungeons" After="InstallFiles" Condition="NOT REMOVE=&quot;ALL&quot;" />
     </InstallExecuteSequence>
 
     <!-- Wizard: license (BSD 3-Clause) and install, finish. No folder to choose (see InstallFolder). -->

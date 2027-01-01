@@ -64,6 +64,23 @@ internal static class DungeonsJob
         {
             return AdminProtocol.Failed;
         }
+        return RemoveService();
+    }
+
+    /// <summary>
+    /// At HDE's install or upgrade (deferred, as SYSTEM, its files in place): the guard made a service
+    /// again if programs are still locked and it's gone. Upgrades up to 0.37.7 deleted it with the old
+    /// version, leaving every locked program unable to open.
+    /// </summary>
+    public static int Keep(string? root = null)
+    {
+        if (P.InstalledGuard() is not null || !P.HasLocked(root ?? P.StoreFolder())) return AdminProtocol.Done;
+        return TurnOn();
+    }
+
+    /// <summary>The guard's service stopped and deleted (none: done).</summary>
+    private static int RemoveService()
+    {
         var manager = OpenSCManagerW(null, null, 0x1);
         if (manager == 0) return AdminProtocol.Failed;
         try
@@ -79,22 +96,18 @@ internal static class DungeonsJob
     }
 
     /// <summary>
-    /// At HDE's uninstall (deferred, as SYSTEM, the guard already stopped): the guard's own folder in
-    /// SYSTEM's profile, the vault and its log, deleted once nothing is locked. If anything still is
-    /// (the installer asks to set them all free first), it stays: without the vault they'd be lost.
+    /// At HDE's uninstall, and only then (deferred, as SYSTEM, the guard already stopped): the guard's
+    /// service deleted (not by the installer, which would delete it at an upgrade too), and its own
+    /// folder in SYSTEM's profile, the vault and its log, once nothing is locked. If anything still is
+    /// (the installer asks to set them all free first), the folder stays: without the vault they'd be lost.
     /// </summary>
-    public static void Forget(string? root = null)
+    public static void Forget(string? root = null, bool service = true)
     {
+        if (service) RemoveService();
         root ??= P.StoreFolder(); // not this process's known folder: inside Windows Installer it's the user's
         try
         {
-            if (!Directory.Exists(root)) return;
-            var cells = Path.Combine(root, "cells.json");
-            if (File.Exists(cells))
-            {
-                using var list = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cells));
-                if (list.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array || list.RootElement.GetArrayLength() > 0) return;
-            }
+            if (!Directory.Exists(root) || P.HasLocked(root)) return;
             Directory.Delete(root, recursive: true);
             var parent = Path.GetDirectoryName(root)!;
             if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);

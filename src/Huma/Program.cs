@@ -26,7 +26,10 @@ public static class Program
         // while the program was open); and this account's Windows Hello allowed to open them.
         // When Windows locks, the guard has the open ones hidden until their prompt.
         // Before HDE is uninstalled (run by the installer), every locked program set free.
-        if (args.Contains(DungeonProtocol.FreeAllOption) && DungeonProtocol.InstalledGuard() is null) return 0; // never turned on: nothing locked
+        // No guard, nothing locked: never turned on (or turned off). No guard but programs locked (its
+        // service lost): the uninstall stops, or they could never be opened again.
+        if (args.Contains(DungeonProtocol.FreeAllOption) && DungeonProtocol.InstalledGuard() is null)
+            return DungeonProtocol.HasLocked(DungeonProtocol.StoreFolder()) ? 1 : 0;
         if (args.Contains(DungeonProtocol.AskOption) || args.Contains(DungeonProtocol.HelloOption) || args.Contains(DungeonProtocol.HideOption)
             || args.Contains(DungeonProtocol.FreeAllOption)) return RunDungeonPrompt(args);
 
