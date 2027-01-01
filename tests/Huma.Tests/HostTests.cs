@@ -1,6 +1,7 @@
 namespace Huma.Tests;
 
 /// <summary>v0.20: HUMA's program: which modules are on, and loading them.</summary>
+[Collection("Alone")] // switches the language and the settings folder, which every other class reads
 public class HostTests
 {
     [Fact]
@@ -130,3 +131,7 @@ public class HostTests
         }
     }
 }
+
+/// <summary>Tests that change what the whole process reads (the language, the settings folder): run once the others are done, on their own.</summary>
+[CollectionDefinition("Alone", DisableParallelization = true)]
+public class AloneCollection;
