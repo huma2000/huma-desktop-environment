@@ -69,14 +69,44 @@ internal sealed class FilesWidget : Widget
             ? Path.GetFileNameWithoutExtension(item.Name) : item.Name;
 
     private DateTime _shownAt;
+    private bool _reading;
+
+    /// <summary>
+    /// The folder read away from the shell's thread (a big, slow or offline one would freeze the
+    /// docks and the desktop), with each entry's icon number; <paramref name="then"/> on this thread after.
+    /// </summary>
+    private void Read(int count, Action<List<(FileSystemInfo Item, int Icon)>> then)
+    {
+        var folder = Settings.Folder;
+        var ui = Dispatcher;
+        Task.Run(() => Newest(folder, count).Select(i => (i, IconOf(i.FullName))).ToList())
+            .ContinueWith(t => ui.InvokeAsync(() => then(t.Result)), TaskScheduler.Default);
+    }
+
+    private static int IconOf(string path)
+    {
+        try { return ShellInfo.Describe(path).IconIndex; }
+        catch (Exception) { return -1; } // no icon: the space stays
+    }
 
     protected override void Update()
     {
         // Looked at again every half minute while shown, not every second.
-        if (_list is null || DateTime.UtcNow - _shownAt < TimeSpan.FromSeconds(30)) return;
+        if (_list is null || _reading || DateTime.UtcNow - _shownAt < TimeSpan.FromSeconds(30)) return;
         _shownAt = DateTime.UtcNow;
+        _reading = true;
+        Read(5, found =>
+        {
+            _reading = false;
+            ShowOnFace(found.Select(f => f.Item));
+        });
+    }
+
+    private void ShowOnFace(IEnumerable<FileSystemInfo> items)
+    {
+        if (_list is null) return;
         _list.Children.Clear();
-        foreach (var item in Newest(Settings.Folder, 5))
+        foreach (var item in items)
         {
             var line = FaceText();
             line.FontSize = Math.Round(FaceFont * 0.8);
@@ -119,15 +149,25 @@ internal sealed class FilesWidget : Widget
     {
         var panel = new StackPanel { Width = 320 };
         panel.Children.Add(Line(Title(Settings), 0.7));
-        var items = Newest(Settings.Folder, Listed);
-        if (items.Count == 0) panel.Children.Add(Line(Loc.Get(Settings.Folder is null ? "WidgetNoRecent" : "WidgetFolderEmpty"), 0.6));
+        var rows = new StackPanel();
+        panel.Children.Add(rows);
+        var folder = Settings.Folder ?? RecentFolder;
+        panel.Children.Add(Link(Loc.Get("WidgetOpenFolder"), () => Launch.Open(folder)));
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        foreach (var item in items)
+        Read(Listed, found => Fill(rows, found, scale));
+        return panel;
+    }
+
+    private void Fill(StackPanel rows, List<(FileSystemInfo Item, int Icon)> found, double scale)
+    {
+        if (found.Count == 0) rows.Children.Add(Line(Loc.Get(Settings.Folder is null ? "WidgetNoRecent" : "WidgetFolderEmpty"), 0.6));
+        foreach (var (item, index) in found)
         {
             var path = item.FullName;
             var icon = new Image { Width = 20, Height = 20, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            try { icon.Source = ShellInfo.Icon(ShellInfo.Describe(path).IconIndex, 20, scale); }
-            catch (Exception) { /* no icon: the space stays */ }
+            if (index >= 0)
+                try { icon.Source = ShellInfo.Icon(index, 20, scale); }
+                catch (Exception) { /* no icon: the space stays */ }
             var name = new TextBlock { Text = Shown(item), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             var row = Rounded(new Border
             {
@@ -142,10 +182,7 @@ internal sealed class FilesWidget : Widget
                 WidgetFlyout.CloseNow();
                 Run(() => Launch.Open(path));
             };
-            panel.Children.Add(row);
+            rows.Children.Add(row);
         }
-        var folder = Settings.Folder ?? RecentFolder;
-        panel.Children.Add(Link(Loc.Get("WidgetOpenFolder"), () => Launch.Open(folder)));
-        return panel;
     }
 }
