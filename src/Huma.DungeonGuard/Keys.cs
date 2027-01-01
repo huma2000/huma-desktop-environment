@@ -13,12 +13,25 @@ internal sealed class Keys(Store store)
     public Throttle Throttle { get; } = new(Path.Combine(store.Root, "throttle.json"));
 
     /// <summary>
+    /// One try at a time for each account, from asking whether it may try to counting the answer: else
+    /// guesses sent over many connections at once would all be let through before any was counted.
+    /// </summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> _turns = new(StringComparer.OrdinalIgnoreCase);
+
+    private object Turn(string user) => _turns.GetOrAdd(user, _ => new object());
+
+    /// <summary>
     /// The private key if <paramref name="secret"/> opens the vault for <paramref name="user"/>: a typed
     /// password (the everyday one or the master one) or what their Windows Hello signed. Else null, and
     /// how many seconds to wait before the next try (also when it's asked too soon, without trying).
     /// <paramref name="typed"/>: which typed ones are taken (the everyday and the master one, unless said).
     /// </summary>
     public (RSA? Key, int Wait) Try(string user, string kind, string secret, string[]? typed = null)
+    {
+        lock (Turn(user)) return TryNow(user, kind, secret, typed);
+    }
+
+    private (RSA? Key, int Wait) TryNow(string user, string kind, string secret, string[]? typed)
     {
         if (Throttle.Wait(user) is var wait and > 0) return (null, wait);
         var vault = Vault.Load(store);
@@ -37,11 +50,14 @@ internal sealed class Keys(Store store)
     /// <summary>A check by the master password or the recovery code (<paramref name="then"/> tries it), counted with the rest: whether it was right, and the wait.</summary>
     public (bool Right, int Wait) TryMaster(string user, Func<Vault, bool> then)
     {
-        if (Throttle.Wait(user) is var wait and > 0) return (false, wait);
-        var right = then(Vault.Load(store));
-        Throttle.Tried(user, right);
-        if (!right) store.Note($"a wrong master password or code from {user}");
-        return (right, Throttle.Wait(user));
+        lock (Turn(user))
+        {
+            if (Throttle.Wait(user) is var wait and > 0) return (false, wait);
+            var right = then(Vault.Load(store));
+            Throttle.Tried(user, right);
+            if (!right) store.Note($"a wrong master password or code from {user}");
+            return (right, Throttle.Wait(user));
+        }
     }
 }
 
