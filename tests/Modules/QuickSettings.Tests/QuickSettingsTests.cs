@@ -1,4 +1,9 @@
+using System.Windows;
+using System.Windows.Controls;
+using Huma.Core;
+using Huma.Core.Native;
 using QuickSettings.Services;
+using QuickSettings.Views;
 
 namespace QuickSettings.Tests;
 
@@ -28,5 +33,27 @@ public class QuickSettingsTests
         Assert.Equal(["Work", "Home", "Cafe", ""], tidy.Select(n => n.Name));
         Assert.Equal((90, true), (tidy[1].Signal, tidy[1].Saved));
         Assert.Equal("Office", tidy[3].Profile);
+    }
+
+    private static readonly NativeMethods.RECT Screen = new() { Left = 0, Top = 0, Right = 3440, Bottom = 1440 };
+
+    [Theory]
+    [InlineData(Dock.Bottom, 1500, 1378, 1520 - 190, 1378 - 600)] // above the button, centred on it
+    [InlineData(Dock.Top, 1500, 0, 1520 - 190, 62)] // below it
+    [InlineData(Dock.Left, 0, 700, 62, 720 - 300)] // to its right
+    [InlineData(Dock.Right, 3378, 700, 3378 - 380, 720 - 300)] // to its left
+    public void It_opens_beside_the_dock_button_away_from_the_edge(Dock edge, double left, double top, double x, double y)
+    {
+        var button = new Rect(left, top, edge is Dock.Left or Dock.Right ? 62 : 40, edge is Dock.Left or Dock.Right ? 40 : 62);
+        Assert.Equal((x, y), QuickSettingsPanel.Beside(new ActionOrigin(button, edge), Screen, 380, 600));
+    }
+
+    [Fact]
+    public void Near_a_corner_it_stays_on_the_screen()
+    {
+        var corner = new ActionOrigin(new Rect(3400, 1378, 40, 62), Dock.Bottom);
+        Assert.Equal((3440 - 380.0, 1378 - 600.0), QuickSettingsPanel.Beside(corner, Screen, 380, 600));
+        var tall = new ActionOrigin(new Rect(0, 100, 62, 40), Dock.Left);
+        Assert.Equal((62.0, 0.0), QuickSettingsPanel.Beside(tall, Screen, 380, 600));
     }
 }

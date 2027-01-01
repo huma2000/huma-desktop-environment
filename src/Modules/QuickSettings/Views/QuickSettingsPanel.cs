@@ -20,13 +20,17 @@ namespace QuickSettings.Views;
 /// - the battery;
 /// - buttons for what has no public switch (Bluetooth, night light, energy saver…), opening
 ///   Windows' Settings there.
-/// In the main screen's bottom right corner; closes when something else is clicked, or with Esc.
+/// Beside the dock button it was opened from (or, by a key, a dock's quick settings button), away from
+/// the dock's edge; with no button, in the main screen's bottom right corner. Closes when something else
+/// is clicked, or with Esc.
 /// </summary>
 public sealed class QuickSettingsPanel : Window
 {
     private static QuickSettingsPanel? _open;
     private readonly DispatcherTimer _brightnessLater = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private int _brightnessWanted = -1;
+    /// <summary>The dock button it was opened from, if any (see <see cref="HumaActions.Origin"/>).</summary>
+    private readonly ActionOrigin? _origin;
 
     public static bool IsOpen => _open is not null;
 
@@ -37,7 +41,7 @@ public sealed class QuickSettingsPanel : Window
             open.Close();
             return;
         }
-        _open = new QuickSettingsPanel();
+        _open = new QuickSettingsPanel(HumaActions.Origin ?? HumaActions.FindButton?.Invoke(ShellPanels.QuickSettingsCommand));
         ShellPanels.QuickSettingsOpen = true;
         _open.Show();
         _open.Activate();
@@ -45,8 +49,9 @@ public sealed class QuickSettingsPanel : Window
 
     public static void CloseNow() => _open?.Close();
 
-    private QuickSettingsPanel()
+    private QuickSettingsPanel(ActionOrigin? origin)
     {
+        _origin = origin;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
@@ -93,9 +98,42 @@ public sealed class QuickSettingsPanel : Window
 
     private void Place()
     {
-        var area = SystemParameters.WorkArea;
-        Left = area.Right - ActualWidth;
-        Top = area.Bottom - ActualHeight;
+        if (_origin is not { } origin)
+        {
+            var area = SystemParameters.WorkArea;
+            Left = area.Right - ActualWidth;
+            Top = area.Bottom - ActualHeight;
+            return;
+        }
+        // In pixels, on the button's screen: moved there with its size at that screen's scale.
+        var button = origin.Bounds;
+        var screen = DisplaySetup.Current().FromRect(new NativeMethods.RECT { Left = (int)button.Left, Top = (int)button.Top, Right = (int)Math.Max(button.Left + 1, button.Right), Bottom = (int)Math.Max(button.Top + 1, button.Bottom) });
+        var (x, y) = Beside(origin, screen.Work, ActualWidth * screen.Scale, ActualHeight * screen.Scale);
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
+        NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, (int)Math.Round(x), (int)Math.Round(y), 0, 0, 0x0001 | 0x0004 | 0x0010); // NOSIZE | NOZORDER | NOACTIVATE
+    }
+
+    /// <summary>
+    /// Where the panel goes (its top-left corner, in pixels) beside the button: away from the dock's edge,
+    /// centred on the button along it, and kept in the screen's work area.
+    /// </summary>
+    internal static (double X, double Y) Beside(ActionOrigin origin, NativeMethods.RECT work, double width, double height)
+    {
+        var at = origin.Bounds;
+        var x = origin.Edge switch
+        {
+            Dock.Left => at.Right,
+            Dock.Right => at.Left - width,
+            _ => at.Left + (at.Width - width) / 2,
+        };
+        var y = origin.Edge switch
+        {
+            Dock.Top => at.Bottom,
+            Dock.Bottom => at.Top - height,
+            _ => at.Top + (at.Height - height) / 2,
+        };
+        return (Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - width)),
+            Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - height)));
     }
 
     private static StackPanel Section(StackPanel parent, string heading)

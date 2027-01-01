@@ -873,6 +873,7 @@ internal sealed partial class DockWindow : Window
                 }
             }
             else if (item.Kind == DockItemKind.Start && ScreenRect(view) is { } at) HumaActions.Run(DockManager.StartAction(), new ActionOrigin(at, Side)); // HUMA's Start opens next to it
+            else if (ScreenRect(view) is { } from) HumaActions.Run(action, new ActionOrigin(from, Side)); // what it opens (quick settings…) can appear next to it
             else HumaActions.Run(action);
         }
         view.MouseRightButtonUp += (_, e) =>
@@ -1600,11 +1601,17 @@ internal sealed partial class DockWindow : Window
     private Dock Side => _dock.Edge switch { DockEdge.Top => Dock.Top, DockEdge.Left => Dock.Left, DockEdge.Right => Dock.Right, _ => Dock.Bottom };
 
     /// <summary>The dock's start button on the screen; null if it has none (or the dock is out of sight).</summary>
-    internal ActionOrigin? StartButton()
+    internal ActionOrigin? StartButton() => Button(item => item.Kind == DockItemKind.Start);
+
+    /// <summary>The dock's button that runs <paramref name="command"/> on the screen; null if it has none (or the dock is out of sight).</summary>
+    internal ActionOrigin? CommandButton(string command) => Button(item => item.Kind == DockItemKind.Action
+        && item.Action is { Kind: HumaActionKind.Command } action && string.Equals(action.Target, command, StringComparison.OrdinalIgnoreCase));
+
+    private ActionOrigin? Button(Func<DockItem, bool> which)
     {
         if (!IsVisible) return null;
         foreach (var (item, (view, _)) in _itemViews)
-            if (item.Kind == DockItemKind.Start && ScreenRect(view) is { } rect) return new ActionOrigin(rect, Side);
+            if (which(item) && ScreenRect(view) is { } rect) return new ActionOrigin(rect, Side);
         return null;
     }
 

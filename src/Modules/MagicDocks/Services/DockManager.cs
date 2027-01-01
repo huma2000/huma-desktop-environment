@@ -1003,13 +1003,13 @@ internal sealed class DockManager : IDisposable
         : new() { Kind = HumaActionKind.Keys, Target = "Win", Title = Loc.Get("DockStart") };
 
     /// <summary>
-    /// For <see cref="HumaActions.FindButton"/>: a shown start button, the one on the screen the
-    /// user works on (the window in front's) first, then the main screen's.
+    /// For <see cref="HumaActions.FindButton"/>: a shown button that runs the command (for Start, a start
+    /// button), the one on the screen the user works on (the window in front's) first, then the main screen's.
     /// </summary>
     private ActionOrigin? FindButton(string command)
     {
-        if (!command.Equals(StartCommand, StringComparison.OrdinalIgnoreCase)) return null;
-        var buttons = _windows.Values.Select(w => w.StartButton()).OfType<ActionOrigin>().ToList();
+        var start = command.Equals(StartCommand, StringComparison.OrdinalIgnoreCase);
+        var buttons = _windows.Values.Select(w => start ? w.StartButton() : w.CommandButton(command)).OfType<ActionOrigin>().ToList();
         if (buttons.Count == 0) return null;
         var setup = DisplaySetup.Current();
         NativeMethods.GetWindowRect(NativeMethods.GetForegroundWindow(), out var front);
