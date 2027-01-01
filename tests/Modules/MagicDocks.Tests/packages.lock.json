@@ -102,7 +102,7 @@
       "magicdocks": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.3, )"
+          "Huma.Core": "[0.37.4, )"
         }
       },
       "huma.core": {
