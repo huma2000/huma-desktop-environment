@@ -137,4 +137,37 @@ public class BackupTests
         Assert.Null(store.RecoveredFrom);
         Assert.Empty(Directory.GetFiles(temp.Path, "config.broken *.json"));
     }
+
+    [Fact]
+    public void A_settings_file_held_by_another_program_is_never_saved_over()
+    {
+        using var temp = new TempFolder();
+        var store = new ConfigStore(temp.Path);
+        Directory.CreateDirectory(store.BackupFolder);
+        store.SaveTo(store.BackupPath(Day.AddDays(-1)), WithGardens("Yesterday"));
+        store.SaveTo(store.ConfigPath, WithGardens("Today"));
+
+        using (new FileStream(store.ConfigPath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var loaded = store.Load();
+            store.Save(loaded); // what the module does after a recovery
+        }
+
+        Assert.Equal("Today", Assert.Single(new ConfigStore(temp.Path).Load().Gardens).Title);
+    }
+
+    [Fact]
+    public void Once_a_held_file_is_let_go_it_is_kept_aside_then_saved_over()
+    {
+        using var temp = new TempFolder();
+        var store = new ConfigStore(temp.Path);
+        store.SaveTo(store.ConfigPath, WithGardens("Today"));
+        using (new FileStream(store.ConfigPath, FileMode.Open, FileAccess.Read, FileShare.None)) store.Load();
+
+        store.Save(WithGardens("Later"));
+
+        Assert.Equal("Later", Assert.Single(new ConfigStore(temp.Path).Load().Gardens).Title);
+        var kept = Assert.Single(Directory.GetFiles(temp.Path, "config.broken *.json"));
+        Assert.Contains("Today", File.ReadAllText(kept));
+    }
 }

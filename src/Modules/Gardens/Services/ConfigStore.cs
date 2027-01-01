@@ -32,24 +32,39 @@ public sealed class ConfigStore : SettingsStore<AppConfig>
     public DateTime? RecoveredFrom { get; private set; }
 
     /// <summary>
+    /// The settings file was there and couldn't be read or copied aside (held by another program): nothing
+    /// is saved over it until it's been kept, so settings that may be fine are never replaced by a backup.
+    /// </summary>
+    private bool _unkept;
+
+    /// <summary>
     /// The settings. If the file is there but can't be read (damaged, cut short), it's kept aside and the
-    /// newest backup that reads is used, so a broken file never means starting over with no gardens.
+    /// newest backup that reads is used, so a broken file never means starting over with no gardens. One
+    /// held by another program is tried again for a moment first.
     /// </summary>
     protected override AppConfig Read()
     {
         if (!File.Exists(ConfigPath)) return new AppConfig { Desktop = DesktopLook.DrawnByHde }; // new settings: HDE's own desktop
-        if (LoadFrom(ConfigPath) is { } config) return config;
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                if (JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(ConfigPath), Json) is { } config) return config;
+                break;
+            }
+            catch (IOException) when (tries < 5)
+            {
+                Thread.Sleep(100 * tries); // most likely a scan or a sync holding it for a moment
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Could not read {ConfigPath}", ex);
+                break;
+            }
+        }
 
-        try
-        {
-            var broken = Path.Combine(Folder, $"config.broken {DateTime.Now:yyyy-MM-dd HH-mm-ss}.json");
-            File.Copy(ConfigPath, broken, overwrite: true);
-            Log.Error($"The settings file could not be read; it was kept as {broken}.");
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Could not keep the unreadable settings file", ex);
-        }
+        _unkept = true;
+        KeepUnread();
 
         foreach (var backup in ListBackups())
         {
@@ -75,7 +90,34 @@ public sealed class ConfigStore : SettingsStore<AppConfig>
         }
     }
 
-    public void Save(AppConfig config) => SaveTo(ConfigPath, config);
+    /// <summary>Saves the settings, unless the file that couldn't be read can't be kept aside yet.</summary>
+    public void Save(AppConfig config)
+    {
+        if (!KeepUnread()) return;
+        SaveTo(ConfigPath, config);
+    }
+
+    /// <summary>The file that couldn't be read, copied aside; false while it can't be (nothing may be written over it).</summary>
+    private bool KeepUnread()
+    {
+        if (!_unkept) return true;
+        try
+        {
+            if (File.Exists(ConfigPath))
+            {
+                var broken = Path.Combine(Folder, $"config.broken {DateTime.Now:yyyy-MM-dd HH-mm-ss}.json");
+                File.Copy(ConfigPath, broken, overwrite: true);
+                Log.Error($"The settings file could not be read; it was kept as {broken}.");
+            }
+            _unkept = false;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Could not keep the unreadable settings file, so it isn't saved over", ex);
+            return false;
+        }
+    }
 
     public void SaveTo(string path, AppConfig config)
     {
