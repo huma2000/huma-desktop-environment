@@ -120,6 +120,8 @@ public static partial class JumpLists
         }
     }
 
+    private static readonly Guid ShellLinkClass = new("00021401-0000-0000-C000-000000000046"), ShellItemClass = new("9AC9FBE1-E0A2-4AD6-B4EE-E212013EA917");
+
     /// <summary>A category's entries, from its count on; null if one can't be read (the rest can't be found then).</summary>
     private static List<JumpTask>? Items(byte[] data, IStream stream, ref int position)
     {
@@ -133,6 +135,9 @@ public static partial class JumpLists
             if (position + 16 > data.Length) return null;
             var clsid = new Guid(data.AsSpan(position, 16));
             position += 16;
+            // Only what Windows writes there: a shortcut or a shell item. The file is the user's to
+            // change, and any other class named in it would be made, and given its data, inside HDE.
+            if (clsid != ShellLinkClass && clsid != ShellItemClass) return null;
             if (Type.GetTypeFromCLSID(clsid) is not { } type) return null;
             object? item = null;
             try

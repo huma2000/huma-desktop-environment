@@ -268,15 +268,20 @@ public sealed class MagicLookWindow : Window
     internal static BitmapSource LoadPicture(string path, int maxPixels)
     {
         var uri = new Uri(path);
-        var frame = BitmapFrame.Create(uri, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
-        var (width, height) = (frame.PixelWidth, frame.PixelHeight);
-        var rotation = 0;
-        try
+        int width, height, rotation = 0;
+        // Its size and how it was held, read from a file closed right after (a frame made from the
+        // address would keep it open until the garbage collector came by).
+        using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
         {
-            if (frame.Metadata is BitmapMetadata metadata && metadata.GetQuery("System.Photo.Orientation") is ushort orientation)
-                rotation = orientation switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 };
+            var frame = BitmapFrame.Create(file, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
+            (width, height) = (frame.PixelWidth, frame.PixelHeight);
+            try
+            {
+                if (frame.Metadata is BitmapMetadata metadata && metadata.GetQuery("System.Photo.Orientation") is ushort orientation)
+                    rotation = orientation switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 };
+            }
+            catch (Exception) { /* no readable metadata */ }
         }
-        catch (Exception) { /* no readable metadata */ }
 
         var image = new BitmapImage();
         image.BeginInit();

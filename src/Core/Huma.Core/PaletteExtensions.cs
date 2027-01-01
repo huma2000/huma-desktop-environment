@@ -17,7 +17,8 @@ public static class PaletteExtensions
     private static readonly object Gate = new();
     private static Process? _bridge;
     private static int _seq;
-    private static readonly ConcurrentDictionary<int, TaskCompletionSource<BridgeResponse?>> Waiting = new();
+    /// <summary>Requests waiting for their answer, with the bridge each was sent to: one that ends fails only its own.</summary>
+    private static readonly ConcurrentDictionary<int, (TaskCompletionSource<BridgeResponse?> Answer, Process To)> Waiting = new();
     private static (long At, bool Dark, IReadOnlyList<BridgeItem> Items)? _listed;
     /// <summary>The extensions' own commands are asked again after this long (an extension may have changed them).</summary>
     private const long ListKeptFor = 60_000;
@@ -80,7 +81,7 @@ public static class PaletteExtensions
                 var bridge = Bridge();
                 if (bridge is null) return null;
                 request.Seq = ++_seq;
-                Waiting[request.Seq] = answer;
+                Waiting[request.Seq] = (answer, bridge);
                 bridge.StandardInput.WriteLine(JsonSerializer.Serialize(request, BridgeProtocolJson.Default.BridgeRequest));
                 bridge.StandardInput.Flush();
             }
@@ -135,13 +136,13 @@ public static class PaletteExtensions
                 BridgeResponse? response;
                 try { response = JsonSerializer.Deserialize(line, BridgeProtocolJson.Default.BridgeResponse); }
                 catch (JsonException) { continue; }
-                if (response is not null && Waiting.TryRemove(response.Seq, out var waiting)) waiting.TrySetResult(response);
+                if (response is not null && Waiting.TryRemove(response.Seq, out var waiting)) waiting.Answer.TrySetResult(response);
             }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ObjectDisposedException) { }
-        // It ended: whoever is still waiting has no answer coming.
-        foreach (var seq in Waiting.Keys.ToList())
-            if (Waiting.TryRemove(seq, out var waiting)) waiting.TrySetResult(null);
+        // It ended: whoever is still waiting on it has no answer coming (a bridge started since answers its own).
+        foreach (var (seq, waiting) in Waiting.ToList())
+            if (waiting.To == process && Waiting.TryRemove(seq, out _)) waiting.Answer.TrySetResult(null);
     }
 
     /// <summary>What the bridge reports going wrong (an extension that didn't start), into HUMA's log.</summary>

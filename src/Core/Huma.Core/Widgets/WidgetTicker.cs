@@ -57,11 +57,17 @@ public static class WidgetTicker
             _wasQuiet = true;
             return;
         }
-        // Battery saver: on the minute only (and right after a pause, to catch up).
-        if (BatterySaverNow() && DateTime.Now.Second != 0 && !_wasQuiet) return;
+        // Battery saver: once a minute (and right after a pause, to catch up). Told by the minute having
+        // changed, not by the second being 0: the timer drifts, and now and then skips a second.
+        var minute = DateTime.Now.Ticks / TimeSpan.TicksPerMinute;
+        if (BatterySaverNow() && minute == _lastMinute && !_wasQuiet) return;
+        _lastMinute = minute;
         _wasQuiet = false;
         foreach (var tick in Listeners.ToList()) Safe(tick);
     }
+
+    /// <summary>The minute the widgets were last updated in.</summary>
+    private static long _lastMinute;
 
     private static void Safe(Action tick)
     {

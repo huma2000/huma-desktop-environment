@@ -16,7 +16,7 @@ public static class TitleBarTint
 {
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34, DWMWA_CAPTION_COLOR = 35, DWMWA_TEXT_COLOR = 36;
     private const uint DWMWA_COLOR_DEFAULT = 0xFFFFFFFF;
-    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003, EVENT_OBJECT_SHOW = 0x8002, WINEVENT_OUTOFCONTEXT = 0;
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003, EVENT_OBJECT_DESTROY = 0x8001, EVENT_OBJECT_SHOW = 0x8002, WINEVENT_OUTOFCONTEXT = 0;
     private const int OBJID_WINDOW = 0;
 
     private static readonly HashSet<IntPtr> Tinted = new();
@@ -49,7 +49,7 @@ public static class TitleBarTint
         if (On) return;
         On = true;
         _proc = OnEvent;
-        foreach (var type in new[] { EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_SHOW })
+        foreach (var type in new[] { EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_DESTROY, EVENT_OBJECT_SHOW })
         {
             var hook = SetWinEventHook(type, type, IntPtr.Zero, _proc, 0, 0, WINEVENT_OUTOFCONTEXT);
             if (hook == IntPtr.Zero) Log.Error("Following windows for their title bars isn't possible");
@@ -99,7 +99,12 @@ public static class TitleBarTint
         if (hwnd == IntPtr.Zero || idObject != OBJID_WINDOW || idChild != 0) return;
         try
         {
-            if (type == EVENT_SYSTEM_FOREGROUND)
+            if (type == EVENT_OBJECT_DESTROY)
+            {
+                // Forgotten once it's gone, here and in the record: its number may be a new window's later.
+                if (Tinted.Remove(hwnd)) TitleBarRecord.Remove(hwnd);
+            }
+            else if (type == EVENT_SYSTEM_FOREGROUND)
             {
                 // The event can name another window than the one Windows has in front by the time it
                 // arrives (and the other way round): what Windows says now is what counts.

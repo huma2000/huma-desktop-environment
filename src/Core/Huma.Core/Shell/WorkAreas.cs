@@ -34,24 +34,24 @@ public static class WorkAreas
     /// </summary>
     public static RECT Reserve(IntPtr window, uint callback, RECT monitor, int edge, int thickness)
     {
-        RECT area, mine;
+        RECT mine;
         RECT? left = null;
         List<(IntPtr, uint)> moved;
         lock (Lock)
         {
             var order = Bands.TryGetValue(window, out var known) ? known.Order : ++_order;
             Bands[window] = new Band(window, callback, monitor, edge, thickness, order);
-            moved = Relayout(monitor, window, out area);
+            moved = Relayout(monitor, window, out _);
             // Moved to another screen: the one it left gets its band back.
             if (known is not null && !Same(known.Monitor, monitor))
             {
-                moved.AddRange(Relayout(known.Monitor, window, out var oldArea));
-                left = oldArea;
+                moved.AddRange(Relayout(known.Monitor, window, out _));
+                left = known.Monitor;
             }
             mine = Given[window];
         }
         if (left is { } before) Apply(before);
-        Apply(area);
+        Apply(monitor);
         Tell(moved);
         return mine;
     }
@@ -72,15 +72,16 @@ public static class WorkAreas
     /// <summary>Gives the band back; the bars whose band moves are told.</summary>
     public static void Release(IntPtr window)
     {
-        RECT area;
+        RECT monitor;
         List<(IntPtr, uint)> moved;
         lock (Lock)
         {
             if (!Bands.Remove(window, out var gone)) return;
             Given.Remove(window);
-            moved = Relayout(gone.Monitor, window, out area);
+            moved = Relayout(gone.Monitor, window, out _);
+            monitor = gone.Monitor;
         }
-        Apply(area);
+        Apply(monitor);
         Tell(moved);
     }
 
@@ -167,7 +168,25 @@ public static class WorkAreas
 
     private static bool Same(RECT a, RECT b) => a.Left == b.Left && a.Top == b.Top && a.Right == b.Right && a.Bottom == b.Bottom;
 
-    private static void Apply(RECT area)
+    private static readonly object Applying = new();
+
+    /// <summary>
+    /// The screen's work area as its bands make it now. One at a time, worked out when it's set: the
+    /// docks (on HDE's thread) and other programs' bars (on the tray's) may change bands at once, and
+    /// an area worked out earlier mustn't be set after a newer one.
+    /// </summary>
+    private static void Apply(RECT monitor)
+    {
+        lock (Applying)
+        {
+            RECT area;
+            lock (Lock)
+                Layout(monitor, Bands.Values.Where(b => Same(b.Monitor, monitor)).OrderBy(b => b.Order).Select(b => (b.Window, b.Edge, b.Thickness)).ToList(), out area);
+            SetArea(area);
+        }
+    }
+
+    private static void SetArea(RECT area)
     {
         // As it is already: a bar asking for the same place again and again announces nothing to anyone.
         var info = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };

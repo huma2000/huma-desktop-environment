@@ -267,6 +267,7 @@ public static class AppTabs
                 else Consider(hwnd);
                 return;
             }
+            if (type == EVENT_OBJECT_DESTROY) Refused.Remove(hwnd); // its number may be a new window's later
             if (!Tabs.TryGetValue(hwnd, out var known))
             {
                 if (type is EVENT_OBJECT_SHOW or EVENT_SYSTEM_MINIMIZEEND or EVENT_OBJECT_UNCLOAKED) Consider(hwnd);

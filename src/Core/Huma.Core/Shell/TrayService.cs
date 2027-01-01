@@ -258,6 +258,11 @@ public sealed partial class TrayService : IDisposable
                         Marshal.WriteInt32(lParam, IntPtr.Size * 2 + 16, (int)(flags & ~SWP_SHOWWINDOW));
                     }
                     return IntPtr.Zero;
+                case WM_CLOSE when hwnd == _window && !_stopping:
+                    // Another program's, meant for the taskbar (this window is the first of its class): Explorer's,
+                    // not a reason for HDE's notification area to end.
+                    if (_explorer != IntPtr.Zero && IsWindow(_explorer)) PostMessage(_explorer, (int)WM_CLOSE, wParam, lParam);
+                    return IntPtr.Zero;
                 case WM_CLOSE when hwnd == _window:
                     RemoveProp(_window, TaskbandProperty);
                     DestroyWindow(_window);
@@ -571,8 +576,12 @@ public sealed partial class TrayService : IDisposable
         ? ((IntPtr)(int)(((ushort)(short)y << 16) | (ushort)(short)x), (IntPtr)(int)((icon.Id << 16) | (message & 0xFFFF)))
         : ((IntPtr)(int)icon.Id, (IntPtr)(int)message);
 
+    /// <summary>Set by <see cref="Dispose"/>: the close that follows is HDE's own.</summary>
+    private volatile bool _stopping;
+
     public void Dispose()
     {
+        _stopping = true;
         if (_window != IntPtr.Zero) PostMessage(_window, (int)WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
         else if (_threadId != 0) PostThreadMessage(_threadId, 0x12, IntPtr.Zero, IntPtr.Zero);
         _thread.Join(TimeSpan.FromSeconds(2));

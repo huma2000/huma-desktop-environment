@@ -109,6 +109,13 @@ public static class TaskSwitcher
             _ui?.BeginInvoke(() => Open(back ? -1 : 1, sticky: false));
             return true;
         }
+        if (mode == Mode.Alt && down && vk is not (VK_MENU or VK_LMENU or VK_RMENU) && !Held(VK_MENU))
+        {
+            // Alt was let go where the hook didn't see it (the screen locked, a secure desktop):
+            // closed, and the key goes through, instead of keys being kept from everyone.
+            Post(Cancel);
+            return false;
+        }
         switch (vk)
         {
             case VK_TAB:

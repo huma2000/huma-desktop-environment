@@ -135,8 +135,10 @@ public abstract class OwnFrame : Panel
                 if (_window.WindowState == WindowState.Maximized)
                 {
                     var p = Marshal.PtrToStructure<NcCalcSizeParams>(lParam);
-                    var x = GetSystemMetrics(32 /* SM_CXFRAME */) + GetSystemMetrics(92 /* SM_CXPADDEDBORDER */);
-                    var y = GetSystemMetrics(33 /* SM_CYFRAME */) + GetSystemMetrics(92);
+                    // As Windows hangs it for the window's screen's DPI, not the main screen's.
+                    var dpi = GetDpiForWindow(hwnd) is var d and > 0 ? d : 96u;
+                    var x = GetSystemMetricsForDpi(32 /* SM_CXFRAME */, dpi) + GetSystemMetricsForDpi(92 /* SM_CXPADDEDBORDER */, dpi);
+                    var y = GetSystemMetricsForDpi(33 /* SM_CYFRAME */, dpi) + GetSystemMetricsForDpi(92, dpi);
                     p.Left += x; p.Top += y; p.Right -= x; p.Bottom -= y;
                     Marshal.StructureToPtr(p, lParam, false);
                 }
@@ -190,5 +192,7 @@ public abstract class OwnFrame : Panel
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out Rect32 rect);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr hWnd, IntPtr region, bool redraw);
 }

@@ -39,9 +39,18 @@ public static class AdminWindows
     /// Starts the helper if it isn't running: <paramref name="ask"/> first (false: nothing happens),
     /// then Windows' own prompt. True if it runs now.
     /// </summary>
-    public static async Task<bool> StartAsync(Func<bool> ask)
+    public static Task<bool> StartAsync(Func<bool> ask)
     {
-        if (Running) return true;
+        if (Running) return Task.FromResult(true);
+        // Asked again while Windows' prompt is still up: the same start, not a second helper.
+        if (_starting is { IsCompleted: false } starting) return starting;
+        return _starting = StartNowAsync(ask);
+    }
+
+    private static Task<bool>? _starting;
+
+    private static async Task<bool> StartNowAsync(Func<bool> ask)
+    {
         if (!ask()) return false;
         Stop();
         try

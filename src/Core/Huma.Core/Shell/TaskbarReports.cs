@@ -270,7 +270,7 @@ public sealed class TaskbarReports : IDisposable
     {
         GetWindowThreadProcessId(window, out var pid);
         byte[]? bytes = null;
-        var view = SHLockShared(shared, pid);
+        var view = Readable(shared, pid) ? SHLockShared(shared, pid) : IntPtr.Zero;
         if (view != IntPtr.Zero)
         {
             try
@@ -296,6 +296,30 @@ public sealed class TaskbarReports : IDisposable
         if (_explorer != IntPtr.Zero && IsWindow(_explorer)) SendMessageTimeout(_explorer, (uint)msg, window, shared, SMTO_ABORTIFHUNG, 1000, out result);
         return result;
     }
+
+    /// <summary>
+    /// Whether the memory a program names can be read without ending HDE: as the app bars' (see
+    /// TrayService.RealMemory), a global atom, or a handle of the sender's to memory that's really there
+    /// (not only set aside, nor a file's). Never with HDE's own process ID.
+    /// </summary>
+    private static bool Readable(IntPtr shared, uint pid)
+    {
+        if ((long)shared is >= 0xC000 and <= 0xFFFF && GlobalGetAtomNameW((ushort)shared, new char[256], 256) > 0) return true;
+        if (shared == IntPtr.Zero || pid == 0 || pid == Environment.ProcessId) return false;
+        var process = OpenProcess(0x40 /* PROCESS_DUP_HANDLE */, false, pid);
+        if (process == IntPtr.Zero) return false;
+        var copied = DuplicateHandle(process, shared, GetCurrentProcess(), out var mine, 0, false, 0x2 /* DUPLICATE_SAME_ACCESS */);
+        CloseHandle(process);
+        if (!copied) return false;
+        try { return TrayService.RealMemory(mine); }
+        finally { CloseHandle(mine); }
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern uint GlobalGetAtomNameW(ushort atom, char[] name, int size);
+    [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] private static extern bool DuplicateHandle(IntPtr fromProcess, IntPtr handle, IntPtr toProcess, out IntPtr copy, uint access, bool inherit, uint options);
+    [DllImport("kernel32.dll")] private static extern IntPtr GetCurrentProcess();
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
 
     private void Read(int msg, IntPtr wParam, IntPtr lParam)
     {
