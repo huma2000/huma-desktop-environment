@@ -262,9 +262,13 @@ internal sealed partial class LooseDesktop
         var desktop = DesktopPaths.UserDesktop;
         var outside = files.Where(f => !string.Equals(Path.GetDirectoryName(f), desktop, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (move && outside.Length == 0) return; // cut and pasted where they are: nothing to do
+        // Only what lands where nothing was can be undone: a name already on the desktop is the
+        // user's own file, whether the shell then replaced it or skipped it.
+        var moved = Landing(outside, desktop);
+        var made = Landing(files, desktop).Select(i => i.To).ToList();
         PortalDrop.Run(move ? outside : files, desktop, move ? DragDropEffects.Move : DragDropEffects.Copy);
-        if (move) Remember(new Undo.Moved(outside.Select(f => (f, Path.Combine(desktop, Path.GetFileName(f)))).ToList()));
-        else if (outside.Length == files.Length) Remember(new Undo.Copied(files.Select(f => Path.Combine(desktop, Path.GetFileName(f))).ToList()));
+        if (move) Remember(new Undo.Moved(moved));
+        else if (outside.Length == files.Length) Remember(new Undo.Copied(made));
         if (move) try { Clipboard.Clear(); } catch (Exception) { /* as Explorer: a cut is pasted once */ }
     }
 
@@ -280,6 +284,16 @@ internal sealed partial class LooseDesktop
     }
 
     private readonly List<Undo> _undo = new();
+
+    /// <summary>Nothing is at <paramref name="path"/>.</summary>
+    internal static bool Free(string path) => !File.Exists(path) && !Directory.Exists(path);
+
+    /// <summary>
+    /// Where <paramref name="files"/> will land in <paramref name="folder"/>, if nothing is there yet:
+    /// what a copy or move about to start can undo. Called before it starts.
+    /// </summary>
+    internal static List<(string From, string To)> Landing(IEnumerable<string> files, string folder) =>
+        files.Select(f => (From: f, To: Path.Combine(folder, Path.GetFileName(f)))).Where(i => Free(i.To)).ToList();
 
     internal void Remember(Undo step)
     {
@@ -302,7 +316,7 @@ internal sealed partial class LooseDesktop
                     else if (File.Exists(r.To)) File.Move(r.To, r.From);
                     break;
                 case Undo.Moved m:
-                    foreach (var group in m.Items.Where(i => File.Exists(i.To) || Directory.Exists(i.To))
+                    foreach (var group in m.Items.Where(i => !Free(i.To) && Free(i.From)) // never over something made since
                                  .GroupBy(i => Path.GetDirectoryName(i.From) ?? "", StringComparer.OrdinalIgnoreCase))
                         if (group.Key.Length > 0) PortalDrop.Run(group.Select(i => i.To).ToArray(), group.Key, DragDropEffects.Move);
                     break;

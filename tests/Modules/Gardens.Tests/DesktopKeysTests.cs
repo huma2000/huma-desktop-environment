@@ -84,4 +84,18 @@ public class DesktopKeysTests
         File.WriteAllBytes(Path.Combine(temp.Path, "$Ibad"), new byte[5]);
         Assert.Null(RecycleBin.Read(Path.Combine(temp.Path, "$Ibad")));
     }
+
+    [Fact]
+    public void Undoing_a_paste_never_touches_a_file_that_was_already_there()
+    {
+        using var from = new TempFolder();
+        using var desktop = new TempFolder();
+        var report = from.File("report.pdf");
+        var photo = from.File("photo.jpg");
+        desktop.File("report.pdf"); // the user's own, before the paste
+
+        var landing = LooseDesktop.Landing([report, photo], desktop.Path);
+
+        Assert.Equal([(photo, Path.Combine(desktop.Path, "photo.jpg"))], landing);
+    }
 }

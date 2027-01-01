@@ -583,8 +583,9 @@ internal sealed partial class LooseDesktop
                     if (into == RecycleBin) _owner.Remember(new Undo.Recycled(Services.RecycleBin.Recycle(all)));
                     else
                     {
+                        var moved = Landing(all, into); // what was there already isn't undone
                         PortalDrop.Run(all, into, how);
-                        if (how == DragDropEffects.Move) _owner.Remember(new Undo.Moved(all.Select(f => (f, Path.Combine(into, Path.GetFileName(f)))).ToList()));
+                        if (how == DragDropEffects.Move) _owner.Remember(new Undo.Moved(moved));
                     }
                 }
                 e.Effects = how == DragDropEffects.Move ? DragDropEffects.None : how;
