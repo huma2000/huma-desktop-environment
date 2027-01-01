@@ -35,16 +35,6 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _mutex = new Mutex(true, HumaInstance.MutexName, out _ownsMutex);
-        if (!_ownsMutex)
-        {
-            // Already running (started again from the Start menu, or by Windows' menu): hand over
-            // what a module recognizes; anything else opens the settings.
-            if (!_modules.Any(m => m.ForwardToRunning(e.Args))) InstanceSignals.RequestShow();
-            Shutdown();
-            return;
-        }
-
         base.OnStartup(e);
         DispatcherUnhandledException += (_, args) =>
         {
@@ -52,9 +42,21 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // A tool (the diagnostics) runs in a process of its own, also while HUMA is running: the debug
+        // package starts one from the running HUMA. It doesn't start HUMA, so it isn't the instance.
         foreach (var module in _modules)
         {
             if (!module.RunTool(e.Args)) continue;
+            Shutdown();
+            return;
+        }
+
+        _mutex = new Mutex(true, HumaInstance.MutexName, out _ownsMutex);
+        if (!_ownsMutex)
+        {
+            // Already running (started again from the Start menu, or by Windows' menu): hand over
+            // what a module recognizes; anything else opens the settings.
+            if (!_modules.Any(m => m.ForwardToRunning(e.Args))) InstanceSignals.RequestShow();
             Shutdown();
             return;
         }
