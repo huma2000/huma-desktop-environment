@@ -203,6 +203,11 @@ public sealed partial class TrayService : IDisposable
         if (FindWindow(TrayClass, null) != _window)
             SetWindowPos(_window, (IntPtr)(-1), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         if (_explorer == IntPtr.Zero || !IsWindow(_explorer)) _explorer = ExplorerTray();
+        // Programs find the taskbar's tasks (progress, badges, thumbnail buttons) by a property of the
+        // first taskbar window, which is this one: it says what Explorer's says (HDE's reports, when
+        // they've taken it, else Explorer's own).
+        if (_explorer != IntPtr.Zero && GetProp(_explorer, TaskbandProperty) is var band && band != IntPtr.Zero && GetProp(_window, TaskbandProperty) != band)
+            SetProp(_window, TaskbandProperty, band);
         // Programs that read the taskbar's place from its window read the right one.
         if (_explorer != IntPtr.Zero && GetWindowRect(_explorer, out var bar) && GetWindowRect(_window, out var mine)
             && (bar.Left, bar.Top, bar.Right, bar.Bottom) != (mine.Left, mine.Top, mine.Right, mine.Bottom))
@@ -213,6 +218,12 @@ public sealed partial class TrayService : IDisposable
                 SetWindowPos(_notify, IntPtr.Zero, r.Left - bar.Left, r.Top - bar.Top, r.Width, r.Height, SWP_NOZORDER | SWP_NOACTIVATE);
         }
     }
+
+    private const string TaskbandProperty = "TaskbandHWND";
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetProp(IntPtr hwnd, string name);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetProp(IntPtr hwnd, string name, IntPtr value);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr RemoveProp(IntPtr hwnd, string name);
 
     private static IntPtr FindChild(IntPtr parent, string cls) => FindWindowEx(parent, IntPtr.Zero, cls, null);
 
@@ -248,6 +259,7 @@ public sealed partial class TrayService : IDisposable
                     }
                     return IntPtr.Zero;
                 case WM_CLOSE when hwnd == _window:
+                    RemoveProp(_window, TaskbandProperty);
                     DestroyWindow(_window);
                     return IntPtr.Zero;
                 case WM_DESTROY when hwnd == _window:
