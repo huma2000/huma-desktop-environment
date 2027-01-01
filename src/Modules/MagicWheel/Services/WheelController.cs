@@ -231,6 +231,7 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
 
     public void Close()
     {
+        WindowActions.Target = IntPtr.Zero; // a command run from elsewhere later acts on the window in front
         _hold.Stop();
         _state = State.Closed;
         if (_hook is not null) _hook.Open = false;
@@ -295,6 +296,7 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
     public void Cancelled()
     {
         if (_state != State.Pending) return;
+        WindowActions.Target = IntPtr.Zero;
         _hold.Stop();
         _state = State.Closed;
         _roots.Clear();
@@ -382,6 +384,7 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
             Show(State.Clicking);
             return;
         }
+        var target = WindowActions.Target;
         Close();
         if (slice.Run is not { } run) return;
         // Once the menu is gone, and the window it opened over still in front.
@@ -392,7 +395,7 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
                 Settings.Used(used, DateTime.Now);
                 _store.Save(Settings);
             }
-            run();
+            RunOn(target, run);
         }, DispatcherPriority.Background);
     }
 
@@ -404,8 +407,17 @@ internal sealed class WheelController : WheelMouseHook.IListener, Gamepad.IListe
             return;
         }
         var action = _menu.Center;
+        var target = WindowActions.Target;
         Close();
-        if (action is not null) _ui.InvokeAsync(() => HumaActions.Run(action), DispatcherPriority.Background);
+        if (action is not null) _ui.InvokeAsync(() => RunOn(target, () => HumaActions.Run(action)), DispatcherPriority.Background);
+    }
+
+    /// <summary>A chosen command, acting on the window the wheel was opened over: only while it runs.</summary>
+    private static void RunOn(IntPtr target, Action run)
+    {
+        WindowActions.Target = target;
+        try { run(); }
+        finally { WindowActions.Target = IntPtr.Zero; }
     }
 
     private void Back()
