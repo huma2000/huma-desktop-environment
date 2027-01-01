@@ -310,6 +310,16 @@ public static class WindowApps
         SetForegroundWindow(hwnd);
     }
 
+    /// <summary>
+    /// Restores a minimized or maximized window before this returns, so a place given to it next is its
+    /// normal place (a posted restore, handled later, would put back the one it had before).
+    /// </summary>
+    public static void RestoreNow(IntPtr hwnd)
+    {
+        if (IsZoomed(hwnd) || IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+        SetForegroundWindow(hwnd);
+    }
+
     /// <summary>Maximizes a window, and brings it forward.</summary>
     public static void Maximize(IntPtr hwnd)
     {
@@ -414,5 +424,6 @@ public static class WindowApps
     [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int cmd);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
 }

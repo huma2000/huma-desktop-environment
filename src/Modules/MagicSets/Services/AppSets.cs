@@ -237,7 +237,7 @@ public static class AppSets
         if (screens.Count == 0) return;
         var screen = screens.FirstOrDefault(s => string.Equals(s.Device, item.Screen, StringComparison.OrdinalIgnoreCase));
         var to = OpenWindows.Map(item.Frame, item.ScreenWork, screen.Device is null ? screens[0].Work : screen.Work);
-        Huma.Core.Native.WindowApps.Restore(hwnd);
+        Huma.Core.Native.WindowApps.RestoreNow(hwnd); // before it's placed: a restore handled later would undo the place
         Huma.Core.Native.WindowFrames.Place(hwnd, new Huma.Core.Native.WindowFrames.RECT { Left = to.Left, Top = to.Top, Right = to.Right, Bottom = to.Bottom });
         if (item.State == SetWindowState.Maximized) Huma.Core.Native.WindowApps.Maximize(hwnd);
         else if (item.State == SetWindowState.Minimized) Huma.Core.Native.WindowApps.Minimize(hwnd);

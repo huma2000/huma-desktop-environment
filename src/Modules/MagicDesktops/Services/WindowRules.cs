@@ -104,7 +104,7 @@ public static class WindowRules
             if (rule.Frame is { } frame)
             {
                 var to = Placement(rule, frame, OpenWindows.Screens());
-                Huma.Core.Native.WindowApps.Restore(hwnd);
+                Huma.Core.Native.WindowApps.RestoreNow(hwnd); // before it's placed: a restore handled later would undo the place
                 Place(hwnd, to);
                 if (settle)
                 {
