@@ -284,7 +284,7 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
         if (key is null) return;
         Guard.Session session;
         try { session = guard.Open(cell, key, user, client.Pid); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (Faults.OneProgram(ex))
         {
             store.Note($"couldn't open {path}: {ex.Message}");
             client.Write(P.No, "It couldn't be opened: " + ex.Message);
@@ -329,10 +329,10 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                 guard.WatchFiles();
                 client.Write(P.Ok);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            catch (Exception ex) when (Faults.OneProgram(ex))
             {
                 store.Note($"couldn't {verb} {path}: {ex.Message}");
-                try { cell.Recover(Vault.Load(store)); } catch (Exception again) when (again is IOException or UnauthorizedAccessException or CryptographicException) { }
+                try { cell.Recover(Vault.Load(store)); } catch (Exception again) when (Faults.OneProgram(again)) { }
                 client.Write(P.No, ex.Message);
             }
         }
@@ -364,10 +364,10 @@ internal sealed class Server(Store store, Guard guard, Keys keys, string pipeNam
                     cell.Free(key, [user]);
                     store.Note($"set free {path}, by {user}, for HDE's uninstall");
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                catch (Exception ex) when (Faults.OneProgram(ex))
                 {
                     store.Note($"couldn't set free {path}: {ex.Message}");
-                    try { cell.Recover(vault); } catch (Exception again) when (again is IOException or UnauthorizedAccessException or CryptographicException) { }
+                    try { cell.Recover(vault); } catch (Exception again) when (Faults.OneProgram(again)) { }
                     failed ??= $"{Path.GetFileName(path)}: {ex.Message}";
                 }
             }

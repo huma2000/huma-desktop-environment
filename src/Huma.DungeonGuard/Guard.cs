@@ -124,7 +124,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
                     if (cell.State() is CellState.Locked or CellState.NotLocked) continue;
                     store.Note($"{program} changed: it was {cell.Recover(vault())}, now {cell.State()}");
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                catch (Exception ex) when (Faults.OneProgram(ex))
                 {
                     store.Note($"{program} changed, and couldn't be locked yet: {ex.Message}");
                     Touched(program); // tried again
@@ -142,7 +142,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
             foreach (var program in store.Programs())
             {
                 try { store.Note($"recovered {program}: it was {new Cell(store, program).Recover(current)}"); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException)
+                catch (Exception ex) when (Faults.OneProgram(ex))
                 {
                     store.Note($"couldn't recover {program}: {ex.Message}");
                 }
@@ -375,7 +375,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
             Native.TerminateProcess(process, 1223);
             store.Note($"ended a start of {program} by {session.User}: not opened");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or CryptographicException)
+        catch (Exception ex) when (Faults.OneProgram(ex))
         {
             Native.TerminateProcess(process, 1223);
             store.Note($"ended a start of {program} by {session.User}: {ex.Message}");
@@ -400,7 +400,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
                     store.Note($"closed {session.Cell.Program}: it was {was}");
                     if (!session.Cell.Sweep()) _toSweep.Add(session.Cell.Program);
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or System.ComponentModel.Win32Exception)
+                catch (Exception ex) when (Faults.OneProgram(ex))
                 {
                     store.Note($"couldn't close {session.Cell.Program}: {ex.Message}");
                     _toSweep.Add(session.Cell.Program); // tried again
@@ -415,7 +415,7 @@ internal sealed class Guard(Store store, Func<Vault> vault, Keys keys)
                     if (cell.State() is CellState.Open or CellState.Updated) cell.Recover(vault());
                     if (cell.Sweep()) _toSweep.Remove(program);
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or System.ComponentModel.Win32Exception) { }
+                catch (Exception ex) when (Faults.OneProgram(ex)) { }
             }
         }
     }

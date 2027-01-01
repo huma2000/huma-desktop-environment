@@ -33,6 +33,21 @@ internal static class Launchers
     public static void Make(string template, string? like, string to)
     {
         var fresh = to + "-new";
+        try
+        {
+            Build(template, like, fresh);
+        }
+        catch (Exception ex) when (like is not null && ex is not OutOfMemoryException)
+        {
+            // Its icon and name are only for looks: a program whose resources or header can't be read
+            // (broken, or made to break readers) gets a plain launcher, which still guards it.
+            Build(template, null, fresh);
+        }
+        File.Move(fresh, to, overwrite: true);
+    }
+
+    private static void Build(string template, string? like, string fresh)
+    {
         File.Copy(template, fresh, overwrite: true);
         if (like is not null) Dress(fresh, like);
         using (var file = new FileStream(fresh, FileMode.Open, FileAccess.ReadWrite))
@@ -53,7 +68,6 @@ internal static class Launchers
             file.Write(Encoding.ASCII.GetBytes(Mark));
             file.Flush(flushToDisk: true);
         }
-        File.Move(fresh, to, overwrite: true);
     }
 
     private static long SubsystemAt(FileStream exe)
@@ -89,21 +103,38 @@ internal static class Launchers
                 return false;
             }, 0);
             if (group != 0) Take(14, group);
-            if (found.Count > 0)
-            {
-                var icons = found[0].Data;
-                for (var i = 0; i < BitConverter.ToUInt16(icons, 4); i++) Take(3, BitConverter.ToUInt16(icons, 6 + i * 14 + 12));
-            }
+            if (found.Count > 0) foreach (var icon in IconsOf(found[0].Data)) Take(3, icon);
             Take(16, 1); // its version's texts: Task Manager's name for it
             var update = BeginUpdateResource(launcher, false);
-            if (found.Any(f => f.Type == 16)) UpdateResource(update, 16, 1, 0, null, 0); // its own, which would win over one in a language
-            foreach (var (type, name, language, data) in found) UpdateResource(update, type, name, language, data, data.Length);
+            if (update == 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+            var done = false;
+            try
+            {
+                if (found.Any(f => f.Type == 16)) UpdateResource(update, 16, 1, 0, null, 0); // its own, which would win over one in a language
+                foreach (var (type, name, language, data) in found) UpdateResource(update, type, name, language, data, data.Length);
+                done = true;
+            }
+            finally
+            {
+                if (!done) EndUpdateResource(update, true); // half made: thrown away, the copy left as it was
+            }
             if (!EndUpdateResource(update, false)) throw new Win32Exception(Marshal.GetLastWin32Error());
         }
         finally
         {
             FreeLibrary(module);
         }
+    }
+
+    /// <summary>
+    /// The icon ids an icon group names: its count at 4, then 14-byte entries from 6, each with its id at 12.
+    /// Entries past the data's end are left out, so a group that lies about its count can't read past it.
+    /// </summary>
+    internal static IEnumerable<ushort> IconsOf(byte[] group)
+    {
+        if (group.Length < 6) yield break;
+        var count = BitConverter.ToUInt16(group, 4);
+        for (var i = 0; i < count && 6 + (i + 1) * 14 <= group.Length; i++) yield return BitConverter.ToUInt16(group, 6 + i * 14 + 12);
     }
 
     private delegate bool NameFound(nint module, nint type, nint name, nint more);
