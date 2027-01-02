@@ -56,10 +56,13 @@ public class AdminWindowsTests
     public async Task The_helper_obeys_only_the_HDE_that_started_it(bool rightPid, int exit)
     {
         var name = "HUMA-admin-test-" + Guid.NewGuid().ToString("N");
-        using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1);
+        using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.Out, 1,
+            System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
+        // Waited for before the helper starts: refusing, it's gone at once, maybe before a wait begun after.
+        var connected = server.WaitForConnectionAsync();
         var pid = rightPid ? Environment.ProcessId : Environment.ProcessId + 1;
         var helper = Task.Run(() => Jobs.Run([AdminProtocol.Windows, name, pid.ToString()], _ => true));
-        server.WaitForConnection();
+        await connected.WaitAsync(TimeSpan.FromSeconds(10));
         if (rightPid)
         {
             // Not a window run as administrator (none here): refused, and the helper goes on.

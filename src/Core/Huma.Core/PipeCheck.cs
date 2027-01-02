@@ -13,13 +13,18 @@ namespace Huma.Core;
 public static class PipeCheck
 {
     private static readonly SecurityIdentifier Me = WindowsIdentity.GetCurrent().User!;
+    /// <summary>Who Windows makes the owner of what this program creates: this user, or Administrators when it runs as administrator.</summary>
+    private static readonly SecurityIdentifier? MyOwner = WindowsIdentity.GetCurrent().Owner;
 
     /// <summary>Throws when this user doesn't own the pipe: someone else made the name first.</summary>
     public static void MustOwn(NamedPipeServerStream pipe)
     {
-        if (pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier owner || owner != Me)
+        if (!Mine(pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) as SecurityIdentifier, Me, MyOwner))
             throw new UnauthorizedAccessException("Another user made the pipe first; not served");
     }
+
+    internal static bool Mine(SecurityIdentifier? owner, SecurityIdentifier me, SecurityIdentifier? myOwner) =>
+        owner is not null && (owner == me || owner == myOwner);
 
     /// <summary>The program connected runs as this user (false if that can't be told).</summary>
     public static bool ClientIsMe(NamedPipeServerStream pipe)
