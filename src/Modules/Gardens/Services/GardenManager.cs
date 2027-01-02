@@ -610,12 +610,35 @@ public sealed partial class GardenManager
         RequestSave();
     }
 
+    private static IntPtr _ownChecked;
+    private static bool _canOwn;
+
+    /// <summary>
+    /// Whether HDE may make windows owned by the desktop window: not when Explorer runs as
+    /// administrator and HDE doesn't (Windows Sandbox does that), where making the garden would fail
+    /// with "access denied". Tried once per desktop window with a small window of its own.
+    /// </summary>
+    private static bool CanOwn(IntPtr progman)
+    {
+        if (progman == _ownChecked) return _canOwn;
+        var probe = CreateWindowExW(0, "STATIC", null, 0, 0, 0, 0, 0, progman, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        _canOwn = probe != IntPtr.Zero;
+        if (_canOwn) DestroyWindow(probe);
+        else Log.Error($"Gardens can't be owned by the desktop window ({System.Runtime.InteropServices.Marshal.GetLastWin32Error()}): shown without it");
+        _ownChecked = progman;
+        return _canOwn;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr CreateWindowExW(int exStyle, string cls, string? name, int style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hwnd);
+
     private void OpenView(GardenModel f)
     {
         var w = new GardenWindow(f, this);
         // Owned by the desktop window: sits above the icons, below normal apps, survives Win+D.
         var progman = DesktopShell.Progman;
-        if (progman != IntPtr.Zero) new WindowInteropHelper(w).Owner = progman;
+        if (progman != IntPtr.Zero && CanOwn(progman)) new WindowInteropHelper(w).Owner = progman;
 
         var view = new GardenView(w, _backdrops.Create());
         w.Closed += (_, _) => OnWindowClosed(f, view);
