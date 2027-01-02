@@ -1549,6 +1549,8 @@ approved); when Windows locks, locked programs are hidden until their prompt.
   a device no longer takes calls away from the one they were given
   - apps' devices go through the class Windows' settings use (`Windows.Media.Internal.AudioPolicyConfig`),
     which isn't documented: where it's missing, the button isn't there
+  - checked on a real PC: a player's sound moves while it plays, and back; Windows' old sound calls
+    (`PlaySound`) stay on the device they started on
 - [x] Icons of programs already running (EarTrumpet) come to the notification area
 - [x] Flyouts open right above their dock, and windows get the space, also with a Windows taskbar set to
   hide by itself (Explorer may keep its band clear all the same)
