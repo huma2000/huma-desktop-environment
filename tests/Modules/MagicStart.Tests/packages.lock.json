@@ -141,7 +141,7 @@
       "magicstart": {
         "type": "Project",
         "dependencies": {
-          "Huma.Core": "[0.37.7, )",
+          "Huma.Core": "[0.37.8, )",
           "System.Data.OleDb": "[11.0.1, )"
         }
       }
