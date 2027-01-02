@@ -56,9 +56,8 @@ public sealed partial class TrayService : IDisposable
     private const string TrayClass = "Shell_TrayWnd", NotifyClass = "TrayNotifyWnd";
     private const uint WM_COPYDATA = 0x4A, WM_COMMAND = 0x111, WM_ACTIVATEAPP = 0x1C, WM_TIMER = 0x113, WM_CLOSE = 0x10,
         WM_DESTROY = 0x2, WM_USER = 0x400, WM_WINDOWPOSCHANGING = 0x46;
-    private const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETFOCUS = 3, NIM_SETVERSION = 4;
-    private const uint NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_STATE = 0x8, NIF_INFO = 0x10, NIF_GUID = 0x20, NIF_SHOWTIP = 0x80;
-    private const uint NIS_HIDDEN = 0x1;
+    private const uint NIM_ADD = 0, NIM_MODIFY = 1;
+    private const uint NIF_INFO = 0x10, NIF_GUID = 0x20;
     private const uint SMTO_ABORTIFHUNG = 0x2;
     private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40, SWP_HIDEWINDOW = 0x80;
     private const int TopTimer = 1, CheckTimer = 2, AgainTimer = 3;
@@ -69,18 +68,15 @@ public sealed partial class TrayService : IDisposable
     private readonly Thread _thread;
     private readonly ManualResetEventSlim _ready = new();
     private readonly object _lock = new();
-    private readonly Dictionary<string, NotificationIcon> _icons = new();
+    private readonly TrayIconTable _icons = new(IsWindow, ProgramOf);
     private WndProcDelegate? _proc; // kept alive while the window is
     private IntPtr _window, _notify, _explorer;
     /// <summary>Explorer's taskbar when programs were last asked for their icons.</summary>
     private IntPtr _askedOf;
-    /// <summary>More than any desktop has: a program adding icons without end is turned down.</summary>
-    private const int MostIcons = 512, MostIconsPerWindow = 64;
     /// <summary>The largest Shell_NotifyIcon call read: the signature, the call and NOTIFYICONDATA (956 bytes).</summary>
     private const int MostData = 4096;
     private uint _threadId, _taskbarCreated;
     private bool _broadcasting, _changePending;
-    private long _order;
 
     /// <summary>Icons were added, changed or removed (raised on the UI thread, once per burst).</summary>
     public event Action? Changed;
@@ -111,7 +107,7 @@ public sealed partial class TrayService : IDisposable
     {
         get
         {
-            lock (_lock) return _icons.Values.OrderBy(i => i.Order).ToList();
+            lock (_lock) return _icons.All;
         }
     }
 
@@ -325,12 +321,16 @@ public sealed partial class TrayService : IDisposable
                 var mine = call is not null && Apply(call);
                 // Explorer's taskbar keeps every icon too. Either keeping it is success for the program.
                 var explorers = Forward(WM_COPYDATA, wParam, lParam);
+                // An icon only Explorer knows (its program missed HUMA's asking, or answered it with a change
+                // instead of adding it again): taken from the change, and the program told once that it
+                // failed, as after Explorer restarts, for it to add the icon again in full.
+                if (!mine && explorers != IntPtr.Zero && call is { Message: NIM_MODIFY } && Missed(call)) return IntPtr.Zero;
                 // A balloon: Explorer shows it while it runs; without Explorer (HDE as the shell) HDE does.
                 if (mine && call is { Message: NIM_ADD or NIM_MODIFY, Info.Length: > 0 } && (call.Flags & NIF_INFO) != 0 && _explorer == IntPtr.Zero
                     && FindKey(call.Window, call.Id, (call.Flags & NIF_GUID) != 0 ? call.Guid : Guid.Empty) is { } key)
                 {
                     NotificationIcon? icon;
-                    lock (_lock) _icons.TryGetValue(key, out icon);
+                    lock (_lock) icon = _icons[key];
                     if (icon is not null) _ui.BeginInvoke(() => Balloon?.Invoke(icon, call.InfoTitle, call.Info));
                 }
                 return mine || explorers != IntPtr.Zero ? (IntPtr)1 : IntPtr.Zero;
@@ -400,90 +400,27 @@ public sealed partial class TrayService : IDisposable
         return new IconQuestion(U(data, 4), (IntPtr)(int)U(data, 16), U(data, 20), data.Length >= 40 ? new Guid(data.AsSpan(24, 16)) : Guid.Empty);
     }
 
-    private static string KeyOf(IntPtr window, uint id, Guid guid) => guid != Guid.Empty ? guid.ToString("B") : $"{(long)window:X}:{id}";
-
     private string? FindKey(IntPtr window, uint id, Guid guid)
     {
-        var key = KeyOf(window, id, guid);
-        lock (_lock) return _icons.ContainsKey(key) ? key : null;
+        lock (_lock) return _icons.Find(window, id, guid)?.Key;
     }
 
     /// <summary>The call applied to HUMA's icons; whether it worked (as Explorer would answer).</summary>
     private bool Apply(NotifyData call)
     {
-        var guid = (call.Flags & NIF_GUID) != 0 ? call.Guid : Guid.Empty;
-        var key = KeyOf(call.Window, call.Id, guid);
-        bool done;
-        lock (_lock)
-        {
-            _icons.TryGetValue(key, out var icon);
-            switch (call.Message)
-            {
-                case NIM_ADD:
-                    if (icon is not null || call.Window == IntPtr.Zero || !IsWindow(call.Window)) return false;
-                    if (_icons.Count >= MostIcons || _icons.Values.Count(i => i.Window == call.Window) >= MostIconsPerWindow) return false;
-                    var program = ProgramOf(call.Window);
-                    icon = new NotificationIcon
-                    {
-                        Key = key, Window = call.Window, Id = call.Id, Guid = guid, Program = program, Order = ++_order,
-                        Identity = guid != Guid.Empty ? guid.ToString("B") : $"{program?.ToLowerInvariant() ?? "?"}|{call.Id}",
-                    };
-                    _icons[key] = Update(icon, call);
-                    done = true;
-                    break;
-                case NIM_MODIFY:
-                    if (icon is null) return false;
-                    var changed = Update(icon, call);
-                    _icons[key] = changed;
-                    // Programs send the same icon and tip again and again (every few seconds, some of them):
-                    // nothing to draw again then.
-                    if (changed == icon) return true;
-                    done = true;
-                    break;
-                case NIM_DELETE:
-                    done = _icons.Remove(key);
-                    break;
-                case NIM_SETVERSION:
-                    if (icon is null || call.Version > 4) return false;
-                    _icons[key] = icon with { Version = call.Version };
-                    done = true;
-                    break;
-                case NIM_SETFOCUS:
-                    return icon is not null;
-                default:
-                    return false;
-            }
-        }
-        if (done) Notify();
+        bool done, changed;
+        lock (_lock) done = _icons.Apply(call, out changed);
+        if (changed) Notify();
         return done;
     }
 
-    private static NotificationIcon Update(NotificationIcon icon, NotifyData call)
+    /// <summary>A change to an icon HUMA doesn't know: whether its program is to be told it failed.</summary>
+    private bool Missed(NotifyData call)
     {
-        if ((call.Flags & NIF_MESSAGE) != 0) icon = icon with { CallbackMessage = call.CallbackMessage };
-        if ((call.Flags & NIF_ICON) != 0 && Picture(call.Icon) is var picture && !SamePixels(picture, icon.Image)) icon = icon with { Image = picture };
-        if ((call.Flags & NIF_TIP) != 0) icon = icon with { Tip = call.Tip };
-        if ((call.Flags & NIF_STATE) != 0 && (call.StateMask & NIS_HIDDEN) != 0) icon = icon with { Hidden = (call.State & NIS_HIDDEN) != 0 };
-        return icon with { ShowTip = (call.Flags & NIF_SHOWTIP) != 0 || (icon.ShowTip && (call.Flags & NIF_TIP) == 0) };
-    }
-
-    /// <summary>
-    /// The program's icon, copied now (it may destroy it once the call returns), frozen to be drawn
-    /// on HUMA's UI thread. Tray icons are drawn small: 64 pixels is plenty at any scale.
-    /// </summary>
-    private static ImageSource? Picture(IntPtr icon) => IconImages.FromHandle(icon, 64);
-
-    /// <summary>Whether two of these pictures show the same pixels (a program sent its icon again).</summary>
-    private static bool SamePixels(ImageSource? a, ImageSource? b)
-    {
-        if (ReferenceEquals(a, b)) return true;
-        if (a is not BitmapSource x || b is not BitmapSource y || x.PixelWidth != y.PixelWidth || x.PixelHeight != y.PixelHeight || x.Format != y.Format) return false;
-        var stride = (x.PixelWidth * x.Format.BitsPerPixel + 7) / 8;
-        var first = new byte[stride * x.PixelHeight];
-        var second = new byte[first.Length];
-        x.CopyPixels(first, stride, 0);
-        y.CopyPixels(second, stride, 0);
-        return first.AsSpan().SequenceEqual(second);
+        bool tell, changed;
+        lock (_lock) tell = _icons.Missed(call, out changed);
+        if (changed) Notify();
+        return tell;
     }
 
     /// <summary>The window's program, asked when its icon is added (a process number alone may be reused).</summary>
@@ -506,11 +443,7 @@ public sealed partial class TrayService : IDisposable
     private void DropClosed()
     {
         bool any;
-        lock (_lock)
-        {
-            var gone = _icons.Where(i => !IsWindow(i.Value.Window)).Select(i => i.Key).ToList();
-            foreach (var key in gone) _icons.Remove(key);
-            any = gone.Count > 0;        }
+        lock (_lock) any = _icons.DropClosed();
         if (any) Notify();
     }
 
