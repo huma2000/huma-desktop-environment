@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Threading;
 using Gardens.Models;
 
@@ -32,6 +33,67 @@ public sealed partial class GardenManager
         Config.NewSince[path] = DateTime.Now;
         RequestSave();
         return true;
+    }
+
+    // ------------------------------------------------------------ none missed
+
+    /// <summary>The desktop is looked at again now and then, whatever Windows told of it.</summary>
+    private readonly DispatcherTimer _catchUpTimer = new() { Interval = TimeSpan.FromMinutes(2) };
+
+    /// <summary>From now on no new item is missed; those that came while HDE wasn't running are sorted at once.</summary>
+    public void StartCatchingUp()
+    {
+        _catchUpTimer.Tick += (_, _) => CatchUp();
+        _catchUpTimer.Start();
+        CatchUp();
+    }
+
+    /// <summary>
+    /// Desktop items not seen before are sorted as if they came now: those added while HDE wasn't
+    /// running, or that Windows didn't tell of. The ones left loose, or taken out of a garden, were
+    /// seen: they stay where they are. The first look only notes what's there.
+    /// </summary>
+    public void CatchUp()
+    {
+        if (_shuttingDown || IsInteracting || DateTime.UtcNow < _userMovesUntil) return; // at the next look
+        var present = new HashSet<string>(DesktopSetup.DesktopItems(), Names);
+        if (Config.DesktopSeen is null)
+        {
+            Config.DesktopSeen = new HashSet<string>(present, Names);
+            RequestSave();
+            return;
+        }
+        // Deleted while HDE wasn't running: one that comes back with its name is new (not while its folder can't be read).
+        if (Config.DesktopSeen.RemoveWhere(p => !present.Contains(p) && Directory.Exists(Path.GetDirectoryName(p)) && !File.Exists(p) && !Directory.Exists(p)) > 0) RequestSave();
+        foreach (var path in NewItems.Missed(present, Config.DesktopSeen, DateTime.UtcNow, Arrived)) OnDesktopItemCreated(path);
+    }
+
+    private static DateTime Arrived(string path)
+    {
+        try { return File.GetCreationTimeUtc(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return default; }
+    }
+
+    /// <summary>Notes an item as seen. False: it was already.</summary>
+    private bool Seen(string path)
+    {
+        if (Config.DesktopSeen is not { } seen) return true;
+        if (!seen.Add(path)) return false;
+        RequestSave();
+        return true;
+    }
+
+    /// <summary>A shortcut no rule took may not have been written in full yet (an installer's): the rules once more in a moment.</summary>
+    private void AgainLater(string path)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (_shuttingDown || IsInteracting || FindGardenContaining(path) is not null || !IsSortable(path)) return;
+            if (MatchRule(path) is { } target) FollowRule(path, target);
+        };
+        timer.Start();
     }
 
     /// <summary>
@@ -107,4 +169,17 @@ public static class NewItems
 {
     /// <summary>An item that arrived at <paramref name="since"/> has been new for <paramref name="days"/> days by <paramref name="now"/>.</summary>
     public static bool HasAged(DateTime since, int days, DateTime now) => now - since >= TimeSpan.FromDays(days);
+
+    /// <summary>
+    /// What's on the desktop and wasn't seen before. Not what came in the last seconds: it's still
+    /// being written, and Windows tells of it.
+    /// </summary>
+    public static List<string> Missed(IEnumerable<string> present, IReadOnlySet<string> seen, DateTime now, Func<string, DateTime> arrived) =>
+        present.Where(p => !seen.Contains(p) && !IsUnfinished(p) && !(now - arrived(p) is var age && age >= TimeSpan.Zero && age < TimeSpan.FromSeconds(3))).ToList();
+
+    private static readonly string[] Unfinished = { ".crdownload", ".part", ".partial", ".opdownload", ".download", ".tmp", ".temp" };
+
+    /// <summary>A name browsers and programs give a file while they write it; renamed when it's done.</summary>
+    public static bool IsUnfinished(string path) =>
+        Path.GetFileName(path).StartsWith('~') || Unfinished.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 }

@@ -727,6 +727,12 @@ public sealed class AppConfig
     /// </summary>
     public bool RestartAfterSessionEnd { get; set; }
 
+    /// <summary>
+    /// The desktop's items when last looked at: one that's there and not among them is new, though it
+    /// came while HDE wasn't running. Null: never looked (an earlier version's settings).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public HashSet<string>? DesktopSeen { get; set; }
+
     public List<GardenModel> Gardens { get; set; } = new();
 
     /// <summary>Sorting rules, in priority order.</summary>
@@ -770,6 +776,7 @@ public sealed class AppConfig
         // Read from a file, the dictionary compares names case-sensitively: paths don't.
         OpenCounts = Services.OpenCounts.Clean(OpenCounts);
         Labels = new Dictionary<string, ItemLabel>((Labels ?? new()).Where(kv => kv.Value != ItemLabel.None && Enum.IsDefined(kv.Value)), StringComparer.OrdinalIgnoreCase);
+        if (DesktopSeen is not null) DesktopSeen = new HashSet<string>(DesktopSeen.Where(p => p is not null), StringComparer.OrdinalIgnoreCase);
         NewSince = new Dictionary<string, DateTime>(NewSince ?? new(), StringComparer.OrdinalIgnoreCase);
         if (QuickHiddenAt is { } spots)
         {

@@ -1542,6 +1542,19 @@ approved); when Windows locks, locked programs are hidden until their prompt.
 - [x] The updater takes a signed installer only if it is HDE's own (its UpgradeCode and maker), not
   just signed by a certificate that signs many projects
 
+### After 0.37.8: the mixer, and new icons
+- [x] **A volume mixer as complete as EarTrumpet's**, in the volume widget: every device with its apps, a
+  program's streams as one line, loudness meters, each app's own output device, calls' device apart,
+  middle click to mute, and commands (`AudioMixer.cs`, `AudioRouting.cs`, `MixerView.cs`). Choosing
+  a device no longer takes calls away from the one they were given
+  - apps' devices go through the class Windows' settings use (`Windows.Media.Internal.AudioPolicyConfig`),
+    which isn't documented: where it's missing, the button isn't there
+- [x] Icons of programs already running (EarTrumpet) come to the notification area
+- [x] Flyouts open right above their dock, and windows get the space, also with a Windows taskbar set to
+  hide by itself (Explorer may keep its band clear all the same)
+- [x] No new desktop item is missed: the shared desktop, what came while HDE wasn't running, and a look
+  every two minutes for what Windows didn't tell
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The free signing for open source

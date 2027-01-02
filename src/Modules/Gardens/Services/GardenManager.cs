@@ -2218,25 +2218,31 @@ public sealed partial class GardenManager
     public void OnDesktopItemCreated(string path)
     {
         if (TryRestoreRenamedAway(path)) return;
+        if (NewItems.IsUnfinished(path)) return; // its real name comes when it's done
         if (FindGardenContaining(path) is { } owner)
         {
             // Saved by delete + recreate: Explorer may have put it elsewhere. Put it back.
             _expected.Remove(path);
             LayoutSoon(owner.Id);
+            Seen(path);
             return;
         }
-        if (!File.Exists(path) && !Directory.Exists(path) || !IsSortable(path)) return;
+        if (!File.Exists(path) && !Directory.Exists(path) || !IsSortable(path)) return; // hidden for now: looked at again later
+        if (!Seen(path)) return; // a loose one, saved by delete + recreate: it stays where it is
         if (TakeNewItem(path)) return; // the "New on the desktop" garden first; the rules when it leaves
         if (MatchRule(path) is { } target) FollowRule(path, target);
+        else if (RuleEngine.NeedsTargets(Config.Rules)) AgainLater(path);
     }
 
     public void OnDesktopItemRenamed(string oldPath, string newPath)
     {
+        Config.DesktopSeen?.Remove(oldPath);
         if (FindGardenContaining(oldPath) is not { } f || f.TabContaining(oldPath) is not { } tab)
         {
             OnDesktopItemCreated(newPath); // also restores a member saved Office-style (see below)
             return;
         }
+        if (!NewItems.IsUnfinished(newPath)) Seen(newPath);
         var tabItems = tab.Items;
         tabItems[tabItems.FindIndex(n => Names.Equals(n, oldPath))] = newPath;
         // Renamed to a temporary name: probably a "safe save" (rename the original away, give the new
@@ -2332,6 +2338,7 @@ public sealed partial class GardenManager
     public void OnDesktopWatcherError()
     {
         PruneMissingMembers();
+        CatchUp(); // and what came meanwhile
         _layoutAll = true;
         RequestPoll();
     }
@@ -2346,6 +2353,7 @@ public sealed partial class GardenManager
         {
             t.Stop();
             if (File.Exists(path) || Directory.Exists(path)) return;
+            if (Config.DesktopSeen?.Remove(path) == true) RequestSave(); // back some day, it's new again
             if (FindGardenContaining(path) is { } f)
             {
                 RemoveName(f, path);
@@ -2369,8 +2377,8 @@ public sealed partial class GardenManager
         {
             var needsTarget = RuleEngine.NeedsTargets(new[] { rule });
             var now = DateTime.Now;
-            var matching = Directory.EnumerateFileSystemEntries(DesktopPaths.UserDesktop)
-                .Where(p => FindGardenContaining(p) is null && IsSortable(p)
+            var matching = DesktopSetup.DesktopItems()
+                .Where(p => FindGardenContaining(p) is null
                             && RuleEngine.Read(p, needsTarget) is { } facts && RuleEngine.Matches(rule, facts, now))
                 .ToList();
             if (matching.Count > 0)
@@ -2387,9 +2395,9 @@ public sealed partial class GardenManager
     public int ApplyRulesNow()
     {
         var moved = 0;
-        foreach (var p in Directory.EnumerateFileSystemEntries(DesktopPaths.UserDesktop))
+        foreach (var p in DesktopSetup.DesktopItems().ToList())
         {
-            if (FindGardenContaining(p) is not null || !IsSortable(p)) continue;
+            if (FindGardenContaining(p) is not null) continue;
             if (MatchRule(p) is not { } target) continue;
             FollowRule(p, target);
             moved++;
@@ -2451,6 +2459,7 @@ public sealed partial class GardenManager
         cfg.RestartAfterSessionEnd = false;
         cfg.HiddenByGardens = null;
         cfg.IconsHiddenByGardens = false;
+        cfg.DesktopSeen = Config.DesktopSeen; // what came since isn't new
         cfg.QuickHiddenAt = Config.QuickHiddenAt; // where quick-hidden icons go back to: about now, not the file's time
         cfg.IconsParkedByGardens = Config.IconsParkedByGardens || _parked.Count > 0;
         if (IsPeeking) SetPeek(false);

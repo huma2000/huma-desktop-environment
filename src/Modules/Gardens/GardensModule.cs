@@ -98,6 +98,7 @@ public sealed class GardensModule : IHumaModule
             _tray.ShowBalloon(Loc.Format("SettingsRecovered", day.ToString("D", Loc.Culture)));
         }
         _watcher = new DesktopWatcher(_manager, dispatcher);
+        _manager.StartCatchingUp(); // once watched, so nothing comes in between
 
         _hook = new DesktopMouseHook(dispatcher, _manager);
         _hook.Install();
