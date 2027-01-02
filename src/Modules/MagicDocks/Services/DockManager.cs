@@ -88,7 +88,7 @@ internal sealed class DockManager : IDisposable
         if (screens.Count == 0 && _taskbar is null) return;
         if (_taskbar is null)
         {
-            _taskbar = new TaskbarHider();
+            _taskbar = new TaskbarHider((device, edge) => _bands.TryGetValue((device.ToUpperInvariant(), edge), out var band) ? band.Thickness : 0);
             _taskbar.WorkAreaChanged += PlaceAll;
         }
         _taskbar.Want(screens);

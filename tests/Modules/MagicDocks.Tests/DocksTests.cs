@@ -868,10 +868,10 @@ public class TaskbarHiderTests
         Assert.Equal(DockEdge.Top, TaskbarHider.EdgeOf(R(3440, 0, 5360, 48), bounds));
 
         // Explorer's area stops at the taskbar: widened over it; a dock reserving above it keeps its share.
-        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1032), bounds, bar, DockEdge.Bottom));
-        Assert.Equal(R(3440, 0, 5360, 1022), TaskbarHider.Widen(R(3440, 0, 5360, 974), bounds, bar, DockEdge.Bottom));
+        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1032), bounds, DockEdge.Bottom, 48, 0, false));
+        Assert.Equal(R(3440, 0, 5360, 1022), TaskbarHider.Widen(R(3440, 0, 5360, 974), bounds, DockEdge.Bottom, 48, 58, false));
         // Already widened (or the taskbar isn't in it): left as it is.
-        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1080), bounds, bar, DockEdge.Bottom));
+        Assert.Equal(R(3440, 0, 5360, 1080), TaskbarHider.Widen(R(3440, 0, 5360, 1080), bounds, DockEdge.Bottom, 48, 0, false));
 
         Assert.Equal(R(3440, 0, 5360, 1032), TaskbarHider.Narrow(R(3440, 0, 5360, 1080), bar, DockEdge.Bottom));
         Assert.Equal(R(3440, 0, 5360, 1022), TaskbarHider.Narrow(R(3440, 0, 5360, 1022), bar, DockEdge.Bottom));
@@ -882,13 +882,10 @@ public class TaskbarHiderTests
     public void A_dock_thicker_than_the_taskbar_doesnt_count_as_hiding_that_failed()
     {
         var bounds = R(0, 0, 2736, 1824);
-        var bar = R(0, 1728, 2736, 1824);          // 96 thick
         var explorers = R(0, 0, 2736, 1604);       // less the taskbar and a dock of 124
-        var set = TaskbarHider.Widen(explorers, bounds, bar, DockEdge.Bottom);
+        var set = TaskbarHider.Widen(explorers, bounds, DockEdge.Bottom, 96, 124, false);
         Assert.Equal(R(0, 0, 2736, 1700), set);
-        Assert.True(TaskbarHider.BandTaken(set, bounds, bar, DockEdge.Bottom, set));
-        Assert.False(TaskbarHider.BandTaken(explorers, bounds, bar, DockEdge.Bottom, set)); // Explorer took it back
-        Assert.True(TaskbarHider.BandTaken(bounds, bounds, bar, DockEdge.Bottom, null));
+        Assert.Equal(set, TaskbarHider.Widen(set, bounds, DockEdge.Bottom, 96, 124, false)); // and stays so
     }
 
     /// <summary>Windows' own auto-hide: the taskbar takes nothing from windows, so there's nothing to give them or take back.</summary>
@@ -903,10 +900,23 @@ public class TaskbarHiderTests
         var band = TaskbarHider.AtEdge(bounds, edge);
         foreach (var work in new[] { bounds, R(124, 124, 2612, 1700) })
         {
-            Assert.Equal(work, TaskbarHider.Widen(work, bounds, band, edge));
+            Assert.Equal(work, TaskbarHider.Widen(work, bounds, edge, 96, work.Equals(bounds) ? 0 : 124, true));
             Assert.Equal(work, TaskbarHider.Narrow(work, band, edge));
-            Assert.True(TaskbarHider.BandTaken(work, bounds, band, edge, null));
         }
+    }
+
+    /// <summary>Some Windows builds keep the taskbar's band clear though it hides by itself: under the docks' (90 of 48 and 42), or in the same place (48).</summary>
+    [Theory]
+    [InlineData(1350, 42, 1398)]
+    [InlineData(1392, 42, 1398)]
+    [InlineData(1392, 0, 1440)]
+    [InlineData(1398, 42, 1398)] // only the dock's: right as it is
+    [InlineData(1392, 48, 1392)] // a dock as thick as the taskbar: its own
+    [InlineData(1410, 0, 1410)]  // another program's bar
+    public void A_taskbar_that_hides_by_itself_but_keeps_its_band_gives_it_too(int explorers, int dock, int wanted)
+    {
+        var bounds = R(0, 0, 3440, 1440);
+        Assert.Equal(R(0, 0, 3440, wanted), TaskbarHider.Widen(R(0, 0, 3440, explorers), bounds, DockEdge.Bottom, 48, dock, true));
     }
 
     [Fact]

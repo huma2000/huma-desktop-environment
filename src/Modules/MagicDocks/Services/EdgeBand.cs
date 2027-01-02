@@ -46,6 +46,9 @@ internal sealed class EdgeBand : IDisposable
 
     public bool IsEmpty => _docks.Count == 0;
 
+    /// <summary>As much as the thickest dock on it needs; 0 if Windows refused.</summary>
+    public int Thickness => _given is null || IsEmpty ? 0 : _docks.Values.Max();
+
     /// <summary>
     /// <paramref name="dock"/> needs <paramref name="thickness"/> pixels along the edge of the screen
     /// (<paramref name="bounds"/>): the band Windows keeps for all the docks on it, or null if it refused.

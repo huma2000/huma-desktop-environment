@@ -61,6 +61,9 @@ public class WidgetTests
         // At the end of a dock at the bottom: still above it, kept inside the work area.
         var corner = new NativeMethods.RECT { Left = 1880, Top = 990, Right = 1918, Bottom = 1030 };
         Assert.Equal((1712, 682), WidgetFlyout.FlyoutPlace(corner, work, 200, 300, 8));
+        // The work area stops well above the dock (a hidden taskbar's space kept clear as well): still right above it.
+        var narrow = new NativeMethods.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 950 };
+        Assert.Equal((1712, 682), WidgetFlyout.FlyoutPlace(corner, narrow, 200, 300, 8));
         // On a dock at the top: below it.
         var top = new NativeMethods.RECT { Left = 900, Top = 4, Right = 960, Bottom = 44 };
         Assert.Equal((830, 52), WidgetFlyout.FlyoutPlace(top, work, 200, 300, 8));

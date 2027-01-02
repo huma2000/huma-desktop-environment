@@ -15,7 +15,8 @@ namespace MagicDocks.Services;
 /// which would put both back. Explorer recomputes the work area now and then (an app bar moved, a
 /// screen changed, it restarted), so that's watched and done again, for as long as a dock asks for
 /// it: on a Windows build where the taskbar doesn't stay hidden, it's also made see-through and let
-/// clicks pass. A taskbar that hides by itself (Windows' own setting) has no band to give.
+/// clicks pass. A taskbar that hides by itself (Windows' own setting) should have no band to give,
+/// but on some builds Explorer keeps one clear for it all the same: that's given too.
 /// <para>
 /// The taskbar always comes back: when HUMA stops, crashes (the watchdog, <see cref="RunWatchdog"/>),
 /// at the next start, on <c>--exit</c> and on uninstall. A marker file says it was hidden.
@@ -42,7 +43,7 @@ internal sealed class TaskbarHider : IDisposable
     /// <summary>The taskbars hidden now, and their band (their place when hidden).</summary>
     private readonly Dictionary<IntPtr, Hidden> _hidden = new();
     /// <summary>The work area set per screen (Explorer's own differs: it recomputed).</summary>
-    private readonly Dictionary<string, RECT> _set = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (RECT Work, int Kept)> _set = new(StringComparer.OrdinalIgnoreCase);
     private bool _watchdog;
     /// <summary>Explorer redoing it over and over (a loop): left alone for a while.</summary>
     private readonly Queue<long> _redone = new();
@@ -58,8 +59,11 @@ internal sealed class TaskbarHider : IDisposable
     private bool _fade;
     private bool _bandSaid;
 
-    /// <summary>A taskbar's place when it was hidden; with Windows' auto-hide, a band of nothing at the screen's edge (windows have its space already).</summary>
-    private sealed record Hidden(string Device, RECT Bar, DockEdge Edge, bool AutoHide);
+    /// <summary>A taskbar's place when it was hidden; with Windows' auto-hide, a band of nothing at the screen's edge (Explorer puts docks right at it). Thick: the taskbar's own.</summary>
+    private sealed record Hidden(string Device, RECT Bar, DockEdge Edge, bool AutoHide, int Thick);
+
+    /// <summary>How much of a screen's edge the docks there keep clear.</summary>
+    private readonly Func<string, DockEdge, int> _kept;
 
     /// <summary>A screen's work area changed (docks there place themselves again).</summary>
     public event Action? WorkAreaChanged;
@@ -74,8 +78,9 @@ internal sealed class TaskbarHider : IDisposable
         }
     }
 
-    public TaskbarHider()
+    public TaskbarHider(Func<string, DockEdge, int> kept)
     {
+        _kept = kept;
         _window = new HwndSource(new HwndSourceParameters("HUMA taskbar")
         {
             WindowStyle = unchecked((int)0x80000000), // a popup, never shown
@@ -173,7 +178,7 @@ internal sealed class TaskbarHider : IDisposable
     private static Hidden BandOf(MonitorInfo monitor, RECT rect, bool autoHide)
     {
         var edge = EdgeOf(rect, monitor.Bounds);
-        return new Hidden(monitor.Device, autoHide ? AtEdge(monitor.Bounds, edge) : rect, edge, autoHide);
+        return new Hidden(monitor.Device, autoHide ? AtEdge(monitor.Bounds, edge) : rect, edge, autoHide, Thickness(rect, edge));
     }
 
     /// <summary>The band a taskbar that hides by itself takes from windows: none, at its edge.</summary>
@@ -239,7 +244,7 @@ internal sealed class TaskbarHider : IDisposable
         var setup = DisplaySetup.Current();
         var hidden = _hidden.Keys.All(bar => IsWindow(bar) && !IsWindowVisible(bar));
         var band = _hidden.Values.All(h => setup.ByDevice(h.Device) is { } monitor
-            && BandTaken(monitor.Work, monitor.Bounds, h.Bar, h.Edge, _set.TryGetValue(h.Device, out var mine) ? mine : null));
+            && (IsSet(h, monitor) || Wanted(h, monitor).Equals(monitor.Work)));
         if (hidden && band)
         {
             _failures = 0;
@@ -261,23 +266,24 @@ internal sealed class TaskbarHider : IDisposable
     }
 
     /// <summary>
-    /// Whether a work area has the hidden taskbar's band in it: it's the one HDE set (a dock thicker
-    /// than the taskbar may reserve its own space there, so it can still stop before the taskbar's
-    /// place), or it reaches over that place.
+    /// The screen's work area is the one HDE set, for as much as the docks keep now (another program's
+    /// bar may keep more, so it can still stop before the taskbar's place).
     /// </summary>
-    internal static bool BandTaken(RECT work, RECT bounds, RECT bar, DockEdge edge, RECT? set) =>
-        set is { } mine && mine.Equals(work) || Widen(work, bounds, bar, edge).Equals(work);
+    private bool IsSet(Hidden hidden, MonitorInfo monitor) =>
+        _set.TryGetValue(hidden.Device, out var mine) && mine.Work.Equals(monitor.Work) && mine.Kept == _kept(hidden.Device, hidden.Edge);
+
+    private RECT Wanted(Hidden hidden, MonitorInfo monitor) =>
+        Widen(monitor.Work, monitor.Bounds, hidden.Edge, hidden.Thick, _kept(hidden.Device, hidden.Edge), hidden.AutoHide);
 
     /// <summary>The taskbar's band added to the screen's work area, unless it's in it already.</summary>
     private bool TakeBand(Hidden hidden, MonitorInfo monitor)
     {
-        var work = monitor.Work;
-        if (_set.TryGetValue(monitor.Device, out var mine) && mine.Equals(work)) return false;
-        var wider = Widen(work, monitor.Bounds, hidden.Bar, hidden.Edge);
-        if (wider.Equals(work)) return false;
+        if (IsSet(hidden, monitor)) return false;
+        var wider = Wanted(hidden, monitor);
+        if (wider.Equals(monitor.Work)) return false;
         if (Redone()) return false;
         SystemParametersInfo(SPI_SETWORKAREA, 0, ref wider, 0); // Explorer isn't told: it would take the band back
-        _set[monitor.Device] = wider;
+        _set[monitor.Device] = (wider, _kept(hidden.Device, hidden.Edge));
         return true;
     }
 
@@ -312,16 +318,27 @@ internal sealed class TaskbarHider : IDisposable
         return true;
     }
 
-    /// <summary>The work area with the taskbar's band in it (only if the area stops at the band).</summary>
-    internal static RECT Widen(RECT work, RECT bounds, RECT bar, DockEdge edge)
+    /// <summary>
+    /// The work area with the taskbar's band (<paramref name="thick"/>) in it, if the area stops at the
+    /// band or before; never over what the docks there keep clear (<paramref name="kept"/>).
+    /// A taskbar that hides by itself (<paramref name="autoHide"/>) needn't have one: only what's just
+    /// as thick is taken for it, beyond the docks' or, as Explorer may put both in the same place, over them.
+    /// </summary>
+    internal static RECT Widen(RECT work, RECT bounds, DockEdge edge, int thick, int kept, bool autoHide)
     {
-        var t = Thickness(bar, edge);
+        var clear = edge switch
+        {
+            DockEdge.Bottom => bounds.Bottom - work.Bottom, DockEdge.Top => work.Top - bounds.Top,
+            DockEdge.Left => work.Left - bounds.Left, _ => bounds.Right - work.Right,
+        };
+        if (clear < thick || autoHide && clear != thick + kept && (clear != thick || kept >= thick)) return work;
+        clear = Math.Max(kept, clear - thick);
         switch (edge)
         {
-            case DockEdge.Bottom when work.Bottom <= bar.Top: work.Bottom = Math.Min(bounds.Bottom, work.Bottom + t); break;
-            case DockEdge.Top when work.Top >= bar.Bottom: work.Top = Math.Max(bounds.Top, work.Top - t); break;
-            case DockEdge.Left when work.Left >= bar.Right: work.Left = Math.Max(bounds.Left, work.Left - t); break;
-            case DockEdge.Right when work.Right <= bar.Left: work.Right = Math.Min(bounds.Right, work.Right + t); break;
+            case DockEdge.Bottom: work.Bottom = bounds.Bottom - clear; break;
+            case DockEdge.Top: work.Top = bounds.Top + clear; break;
+            case DockEdge.Left: work.Left = bounds.Left + clear; break;
+            default: work.Right = bounds.Right - clear; break;
         }
         return work;
     }

@@ -225,8 +225,15 @@ public sealed class WidgetFlyout : Window
                 y = (anchor.Top + anchor.Bottom - h) / 2;
                 break;
         }
-        x = Math.Clamp(x, work.Left + gap, Math.Max(work.Left + gap, work.Right - gap - w));
-        y = Math.Clamp(y, work.Top + gap, Math.Max(work.Top + gap, work.Bottom - gap - h));
+        // Kept inside the work area, but never further from the widget than the gap: the area may stop
+        // well before the dock (Explorer keeping its hidden taskbar's space too).
+        int left = work.Left, top = work.Top, right = work.Right, bottom = work.Bottom;
+        if (side == 0) bottom = Math.Max(bottom, anchor.Top);
+        else if (side == 1) top = Math.Min(top, anchor.Bottom);
+        else if (side == 2) left = Math.Min(left, anchor.Right);
+        else right = Math.Max(right, anchor.Left);
+        x = Math.Clamp(x, left + gap, Math.Max(left + gap, right - gap - w));
+        y = Math.Clamp(y, top + gap, Math.Max(top + gap, bottom - gap - h));
         return (x, y);
     }
 }
