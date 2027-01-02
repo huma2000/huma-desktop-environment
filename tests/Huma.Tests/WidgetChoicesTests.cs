@@ -104,6 +104,17 @@ public class WidgetChoicesTests
         Assert.True(Math.Ceiling(count / (double)columns) * (height + 24) <= 340);
     }
 
+    [Fact]
+    public void The_phones_flyout_is_filled_again_only_when_something_in_it_changed()
+    {
+        PhoneReading Read(int battery, params PhoneItem[] items) => new(true, new PhoneCard("Phone", "Connected", battery, null, new[] { new PhoneRecent("App", "1 new", "", null) }), 1, items);
+        var message = new PhoneItem(1, PhoneItemKind.Message, "Someone", "Hello", new DateTime(2027, 1, 2), "");
+        Assert.Equal(PhoneWidget.Signature(Read(80, message)), PhoneWidget.Signature(Read(80, message with { })));
+        Assert.NotEqual(PhoneWidget.Signature(Read(80, message)), PhoneWidget.Signature(Read(79, message)));
+        Assert.NotEqual(PhoneWidget.Signature(Read(80, message)), PhoneWidget.Signature(Read(80)));
+        Assert.NotEqual(PhoneWidget.Signature(null), PhoneWidget.Signature(Read(80)));
+    }
+
     private static WindowsToast Toast(string app, string launch) => ToastStore.Parse(1, "Microsoft.YourPhone_8wekyb3d8bbwe!" + app,
         $"<toast launch=\"{launch}\"><visual><binding template=\"ToastGeneric\"><text>Ana</text><text>Hi</text></binding></visual></toast>", DateTime.UtcNow)!;
 

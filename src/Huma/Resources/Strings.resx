@@ -388,6 +388,12 @@ Choose the parts you want to use. The next pages ask a few questions about some 
   <data name="WidgetPrevious" xml:space="preserve"><value>Previous</value></data>
   <data name="WidgetNext" xml:space="preserve"><value>Next</value></data>
   <data name="WidgetPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="WidgetButtons" xml:space="preserve"><value>Show the buttons</value></data>
+  <data name="WidgetShuffleOn" xml:space="preserve"><value>Shuffle: on</value></data>
+  <data name="WidgetShuffleOff" xml:space="preserve"><value>Shuffle: off</value></data>
+  <data name="WidgetRepeatAll" xml:space="preserve"><value>Repeat: everything</value></data>
+  <data name="WidgetRepeatOne" xml:space="preserve"><value>Repeat: this one</value></data>
+  <data name="WidgetRepeatOff" xml:space="preserve"><value>Repeat: off</value></data>
   <data name="WidgetOpenApp" xml:space="preserve"><value>Open {0}</value></data>
   <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Show a calendar's events…</value></data>
   <data name="WidgetCalendarAsk" xml:space="preserve"><value>The calendar's address in iCal format (.ics), or the path of an .ics file. In Google Calendar it's the secret address in the calendar's settings; in Outlook, publish the calendar and copy its ICS link. HDE reads it every half hour and sends it nowhere.</value></data>
@@ -523,6 +529,10 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WidgetPhoneSend" xml:space="preserve"><value>Send files</value></data>
   <data name="WidgetPhoneRecent" xml:space="preserve"><value>Recent</value></data>
   <data name="WidgetPhoneNothing" xml:space="preserve"><value>No notifications from the phone in Windows now.</value></data>
+  <data name="WidgetPhoneNoMessages" xml:space="preserve"><value>No new messages.</value></data>
+  <data name="WidgetPhoneNoCalls" xml:space="preserve"><value>No new calls.</value></data>
+  <data name="WidgetPhoneNoRecent" xml:space="preserve"><value>Nothing recent.</value></data>
+  <data name="WidgetPhoneNew" xml:space="preserve"><value>{0} new</value></data>
   <data name="WidgetPhoneMore" xml:space="preserve"><value>And {0} more…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Show the time</value></data>

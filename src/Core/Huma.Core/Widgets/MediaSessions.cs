@@ -15,6 +15,18 @@ internal sealed record NowPlayingInfo(
 
     public bool IsPlaying => Status == Playing;
 
+    /// <summary>The app lets the position be changed.</summary>
+    public bool CanSeek { get; init; }
+
+    /// <summary>In any order; null: the app doesn't offer it.</summary>
+    public bool? Shuffle { get; init; }
+
+    /// <summary>What plays again; null: the app doesn't offer it.</summary>
+    public MediaRepeat? Repeat { get; init; }
+
+    /// <summary>What the repeat button goes to: everything, this one, nothing.</summary>
+    public static MediaRepeat After(MediaRepeat repeat) => repeat switch { MediaRepeat.None => MediaRepeat.All, MediaRepeat.All => MediaRepeat.One, _ => MediaRepeat.None };
+
     /// <summary>The same piece from the same app (its picture can come a moment later).</summary>
     public string Key => App + "\n" + Title + "\n" + Artist;
 
@@ -27,7 +39,10 @@ internal sealed record NowPlayingInfo(
     }
 }
 
-internal enum MediaCommand { Previous, PlayPause, Next }
+internal enum MediaCommand { Previous, PlayPause, Next, Shuffle, Repeat, Seek }
+
+/// <summary>Windows' own values (MediaPlaybackAutoRepeatMode).</summary>
+internal enum MediaRepeat { None, One, All }
 
 /// <summary>
 /// Windows' media sessions (GlobalSystemMediaTransportControlsSessionManager) through their ABI,
@@ -48,9 +63,10 @@ internal static unsafe class MediaSessions
     private const int Vector_GetAt = 6, Vector_Size = 7;
     private const int Session_AppId = 6, Session_MediaPropertiesAsync = 7, Session_Timeline = 8, Session_PlaybackInfo = 9;
     private const int Session_SkipNext = 16, Session_SkipPrevious = 17, Session_TogglePlayPause = 20;
+    private const int Session_ChangeRepeat = 21, Session_ChangeShuffle = 23, Session_ChangePosition = 24;
     private const int Media_Title = 6, Media_AlbumArtist = 8, Media_Artist = 9, Media_AlbumTitle = 10, Media_Thumbnail = 15;
-    private const int Playback_Controls = 6, Playback_Status = 7;
-    private const int Controls_Next = 12, Controls_Previous = 13, Controls_PlayPauseToggle = 16;
+    private const int Playback_Controls = 6, Playback_Status = 7, Playback_Repeat = 9, Playback_Shuffle = 11, Reference_Value = 6;
+    private const int Controls_Next = 12, Controls_Previous = 13, Controls_PlayPauseToggle = 16, Controls_Shuffle = 17, Controls_Repeat = 18, Controls_Position = 20;
     private const int Timeline_Start = 6, Timeline_End = 7, Timeline_Position = 10, Timeline_LastUpdated = 11;
     private const int AsyncInfo_Status = 7, AsyncInfo_Cancel = 9, AsyncOperation_GetResults = 8;
     private const int StreamReference_OpenReadAsync = 6, IStream_Read = 3;
@@ -70,7 +86,8 @@ internal static unsafe class MediaSessions
     public static Task<NowPlayingInfo?> ReadAsync() => OnWorker(Read, null);
 
     /// <summary>Sends <paramref name="command"/> to <paramref name="app"/>'s session (not whichever is current: it may have just changed).</summary>
-    public static Task<bool> SendAsync(MediaCommand command, string app) => OnWorker(() => Send(command, app), false);
+    /// <param name="value">Shuffle: 1 or 0; repeat: a <see cref="MediaRepeat"/>; seek: the position, in ticks from the start.</param>
+    public static Task<bool> SendAsync(MediaCommand command, string app, long value = 0) => OnWorker(() => Send(command, app, value), false);
 
     private static Task<T> OnWorker<T>(Func<T> work, T failed)
     {
@@ -188,7 +205,9 @@ internal static unsafe class MediaSessions
             }
 
             int status = 0;
-            bool previous = false, next = false, toggle = false;
+            bool previous = false, next = false, toggle = false, seek = false;
+            bool? shuffle = null;
+            MediaRepeat? repeat = null;
             if (Ptr(session, Session_PlaybackInfo, out var playback) == 0 && playback != IntPtr.Zero)
             {
                 try
@@ -201,6 +220,9 @@ internal static unsafe class MediaSessions
                             previous = Bool(controls, Controls_Previous);
                             next = Bool(controls, Controls_Next);
                             toggle = Bool(controls, Controls_PlayPauseToggle);
+                            seek = Bool(controls, Controls_Position);
+                            if (Bool(controls, Controls_Shuffle)) shuffle = Referred(playback, Playback_Shuffle, Bool);
+                            if (Bool(controls, Controls_Repeat)) repeat = Referred(playback, Playback_Repeat, (r, slot) => Int(r, slot, out var mode) == 0 ? (MediaRepeat)mode : MediaRepeat.None);
                         }
                         finally
                         {
@@ -252,7 +274,7 @@ internal static unsafe class MediaSessions
             }
             Release(thumbnail);
             if (title.Length == 0 && artist.Length == 0 && status is not (NowPlayingInfo.Playing or NowPlayingInfo.Paused)) return null;
-            return new NowPlayingInfo(app, title, artist, album, status, previous, next, toggle, position, length, at, _art);
+            return new NowPlayingInfo(app, title, artist, album, status, previous, next, toggle, position, length, at, _art) { CanSeek = seek, Shuffle = shuffle, Repeat = repeat };
         }
         finally
         {
@@ -321,25 +343,52 @@ internal static unsafe class MediaSessions
         }
     }
 
-    private static bool Send(MediaCommand command, string app)
+    /// <summary>The value an IReference property holds; the type's own default if it holds none.</summary>
+    private static T Referred<T>(IntPtr obj, int slot, Func<IntPtr, int, T> read) where T : struct
+    {
+        if (Ptr(obj, slot, out var reference) != 0 || reference == IntPtr.Zero) return default;
+        try
+        {
+            return read(reference, Reference_Value);
+        }
+        finally
+        {
+            Release(reference);
+        }
+    }
+
+    private static bool Send(MediaCommand command, string app, long value)
     {
         var session = SessionOf(app);
         if (session == IntPtr.Zero) return false;
         try
         {
-            var slot = command switch
+            IntPtr op = IntPtr.Zero;
+            var hr = command switch
             {
-                MediaCommand.Previous => Session_SkipPrevious,
-                MediaCommand.Next => Session_SkipNext,
-                _ => Session_TogglePlayPause,
+                MediaCommand.Previous => Ptr(session, Session_SkipPrevious, out op),
+                MediaCommand.Next => Ptr(session, Session_SkipNext, out op),
+                MediaCommand.Shuffle => ((delegate* unmanaged[Stdcall]<IntPtr, byte, IntPtr*, int>)Slot(session, Session_ChangeShuffle))(session, (byte)(value != 0 ? 1 : 0), &op),
+                MediaCommand.Repeat => ((delegate* unmanaged[Stdcall]<IntPtr, int, IntPtr*, int>)Slot(session, Session_ChangeRepeat))(session, (int)value, &op),
+                MediaCommand.Seek => ((delegate* unmanaged[Stdcall]<IntPtr, long, IntPtr*, int>)Slot(session, Session_ChangePosition))(session, Start(session) + value, &op),
+                _ => Ptr(session, Session_TogglePlayPause, out op),
             };
-            if (Ptr(session, slot, out var op) != 0) return false;
+            if (hr != 0) return false;
             return Await(op, results: false) != IntPtr.Zero; // its answer is a boolean, not an object: not asked for
         }
         finally
         {
             Release(session);
         }
+    }
+
+    /// <summary>Where the piece starts on the app's own timeline (not always 0: live streams).</summary>
+    private static long Start(IntPtr session)
+    {
+        if (Ptr(session, Session_Timeline, out var timeline) != 0 || timeline == IntPtr.Zero) return 0;
+        Long(timeline, Timeline_Start, out var start);
+        Release(timeline);
+        return start;
     }
 
     /// <summary>

@@ -84,6 +84,10 @@ public sealed class WidgetSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool EveryDevice { get; set; }
 
+    /// <summary>Now playing: no buttons beside the title on a dock.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NoButtons { get; set; }
+
     /// <summary>Phone: its flyout says how many messages, calls and notifications there are, not what they say.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CountsOnly { get; set; }
@@ -150,5 +154,6 @@ public sealed class WidgetSettings
         StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
         Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl, Drives = Drives?.ToList(), NewDrives = NewDrives,
         DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly, Time = Time, Silent = Silent, EveryDevice = EveryDevice,
+        NoButtons = NoButtons,
     };
 }

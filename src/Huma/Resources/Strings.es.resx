@@ -388,6 +388,12 @@ Elige las partes que quieres usar. Las páginas siguientes hacen unas pocas preg
   <data name="WidgetPrevious" xml:space="preserve"><value>Anterior</value></data>
   <data name="WidgetNext" xml:space="preserve"><value>Siguiente</value></data>
   <data name="WidgetPlay" xml:space="preserve"><value>Reproducir</value></data>
+  <data name="WidgetButtons" xml:space="preserve"><value>Mostrar los botones</value></data>
+  <data name="WidgetShuffleOn" xml:space="preserve"><value>Orden aleatorio: activado</value></data>
+  <data name="WidgetShuffleOff" xml:space="preserve"><value>Orden aleatorio: desactivado</value></data>
+  <data name="WidgetRepeatAll" xml:space="preserve"><value>Repetir: todo</value></data>
+  <data name="WidgetRepeatOne" xml:space="preserve"><value>Repetir: esta pieza</value></data>
+  <data name="WidgetRepeatOff" xml:space="preserve"><value>Repetir: desactivado</value></data>
   <data name="WidgetOpenApp" xml:space="preserve"><value>Abrir {0}</value></data>
   <data name="WidgetCalendarSubscribe" xml:space="preserve"><value>Mostrar los eventos de un calendario…</value></data>
   <data name="WidgetCalendarAsk" xml:space="preserve"><value>La dirección del calendario en formato iCal (.ics), o la ruta de un archivo .ics. En Google Calendar es la dirección secreta de la configuración del calendario; en Outlook, publica el calendario y copia su vínculo ICS. HDE la lee cada media hora y no la envía a ningún sitio.</value></data>
@@ -523,6 +529,10 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WidgetPhoneSend" xml:space="preserve"><value>Enviar archivos</value></data>
   <data name="WidgetPhoneRecent" xml:space="preserve"><value>Reciente</value></data>
   <data name="WidgetPhoneNothing" xml:space="preserve"><value>Ahora no hay notificaciones del teléfono en Windows.</value></data>
+  <data name="WidgetPhoneNoMessages" xml:space="preserve"><value>No hay mensajes nuevos.</value></data>
+  <data name="WidgetPhoneNoCalls" xml:space="preserve"><value>No hay llamadas nuevas.</value></data>
+  <data name="WidgetPhoneNoRecent" xml:space="preserve"><value>No hay nada reciente.</value></data>
+  <data name="WidgetPhoneNew" xml:space="preserve"><value>Nuevos: {0}</value></data>
   <data name="WidgetPhoneMore" xml:space="preserve"><value>Y {0} más…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Marcar como leídos</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Mostrar la hora</value></data>

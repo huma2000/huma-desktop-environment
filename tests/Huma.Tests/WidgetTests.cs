@@ -237,6 +237,22 @@ public class WidgetTests
         Assert.Equal(TimeSpan.FromSeconds(10), paused.PositionNow(at.AddSeconds(5)));
     }
 
+    [Fact]
+    public void Repeat_goes_from_everything_to_this_one_to_nothing()
+    {
+        Assert.Equal(MediaRepeat.All, NowPlayingInfo.After(MediaRepeat.None));
+        Assert.Equal(MediaRepeat.One, NowPlayingInfo.After(MediaRepeat.All));
+        Assert.Equal(MediaRepeat.None, NowPlayingInfo.After(MediaRepeat.One));
+        Assert.Equal((0, 1, 2), ((int)MediaRepeat.None, (int)MediaRepeat.One, (int)MediaRepeat.All)); // Windows' own numbers: None, Track, List
+    }
+
+    [Fact]
+    public void The_now_playing_buttons_choice_is_kept_and_copied()
+    {
+        Assert.True(new WidgetSettings { Kind = WidgetKind.NowPlaying, NoButtons = true }.Copy().NoButtons);
+        Assert.DoesNotContain("NoButtons", System.Text.Json.JsonSerializer.Serialize(new WidgetSettings()));
+    }
+
     [Theory]
     [InlineData("Spotify.exe", "Spotify")]
     [InlineData("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "Microsoft.ZuneMusic")]

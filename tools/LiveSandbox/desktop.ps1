@@ -19,6 +19,7 @@ public static class T {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, int data, IntPtr extra);
+  public static System.Collections.Generic.List<int[]> All(string title) { var f = new System.Collections.Generic.List<int[]>(); EnumWindows((h, l) => { var t = new StringBuilder(100); GetWindowText(h, t, 100); R r; if (t.ToString() == title && IsWindowVisible(h) && GetWindowRect(h, out r) && r.Right > r.Left) f.Add(new[] { r.Left, r.Top, r.Right, r.Bottom }); return true; }, IntPtr.Zero); return f; }
   public static int[] Find(string title) { int[] f = null; EnumWindows((h, l) => { var t = new StringBuilder(100); GetWindowText(h, t, 100); R r; if (t.ToString() == title && IsWindowVisible(h) && GetWindowRect(h, out r) && r.Right > r.Left) { f = new[] { r.Left, r.Top, r.Right, r.Bottom }; return false; } return true; }, IntPtr.Zero); return f; }
 }
 "@
@@ -83,6 +84,40 @@ try {
     Start-Sleep 20; Shot 'again'
     Stop-Mine
 
+    # As the Sandbox's own user: Windows' media service runs per signed-in user, and the test user has none.
+    Say "`n== Now playing's buttons"
+    New-Item -ItemType Directory -Force "$data\MagicDocks" | Out-Null
+    Modules 'false' 'true'
+    Set-Content "$data\MagicDocks\docks.json" '{ "Docks": [ { "Name": "Dock 1", "Edge": "Bottom", "Align": "Center", "Mode": "Reserve", "IconSize": 24, "HideTaskbar": true, "Tabs": [ { "Items": [ { "Kind": "Widget", "Widget": { "Kind": "NowPlaying" } } ] } ] } ] }' -Encoding utf8
+    Start-Process "$hde\Huma.exe" -WorkingDirectory $hde
+    Until { [T]::Find('HUMA dock') } | Out-Null; Start-Sleep 10; Shot 'silent'
+    $asked = "$shared\asked.txt"; $before = [T]::Find('HUMA dock')
+    Start-Process 'C:\Probe\Huma.Tests.exe' "play $asked"
+    Until { Test-Path $asked } 30 | Out-Null; Start-Sleep 6; Shot 'playing'
+    $dock = [T]::Find('HUMA dock'); $y = [int](($dock[1] + $dock[3]) / 2)
+    Check 'the dock grows when something plays' ($dock[2] - $dock[0] -gt $before[2] - $before[0] + 60) "$($before -join ',') then $($dock -join ',')"
+    function Asked($name, $what) { Start-Sleep 3; Check $name (@(Get-Content $asked)[-1] -match $what) @(Get-Content $asked)[-1] }
+    $right = $dock[2] - 10 # the buttons, 20 wide each, from the dock's end
+    Click ($right - 10) $y; Asked 'next' 'button Next'
+    Click ($right - 50) $y; Asked 'previous' 'button Previous'
+    Click ($right - 30) $y; Asked 'pause' 'button Pause'; Shot 'paused'
+    Click ($right - 30) $y; Asked 'play' 'button Play'
+    Check 'no flyout from the buttons' (-not [T]::Find('HUMA widget'))
+    Click ($dock[0] + 50) $y 0x20 0x40; Asked 'the middle button pauses' 'button Pause'
+    Click ($dock[0] + 50) $y; Start-Sleep 2; Shot 'player'
+    if ($f = [T]::Find('HUMA widget')) {
+        # From the bottom: 14 of room, the link (about 30), the buttons (36), the time and the slider above.
+        $mid = [int](($f[0] + $f[2]) / 2); $row = $null
+        foreach ($up in 62, 68, 74) { Click ($mid - 70) ($f[3] - $up); Start-Sleep 2; if (@(Get-Content $asked)[-1] -match 'shuffle') { $row = $f[3] - $up; break } }
+        Check 'shuffle' ($null -ne $row) @(Get-Content $asked)[-1]
+        if ($row) { Click ($mid + 70) $row; Asked 'repeat' 'repeat List' }
+        foreach ($up in 100, 108, 116, 124, 132) { Click $mid ($f[3] - $up); Start-Sleep 2; if (@(Get-Content $asked)[-1] -match 'position') { break } }
+        Check 'the middle of the slider is the middle of the piece' (@(Get-Content $asked)[-1] -match 'position 1(19|20|21)') @(Get-Content $asked)[-1]
+        Shot 'player-after'
+    } else { Check 'the flyout opens' $false }
+    Get-Process Huma.Tests -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Process "$hde\Huma.exe" '--exit' -WorkingDirectory $hde -Wait; Start-Sleep 3; Get-Process Huma -ErrorAction SilentlyContinue | Stop-Process -Force; Copy-Item "$data\huma.log" "$results\playing.log"
+
     # The Sandbox's Explorer runs as administrator, unlike a real PC's: the test user's own takes its place.
     Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0 -Type DWord
     Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
@@ -123,6 +158,21 @@ try {
     if ((Get-Content "$shared\route.txt" -Raw) -match 'sent: False') { Say 'NOT CHECKED  a program is given a device: Windows refuses it here (0x80070032; the Sandbox only has "Remote Audio")' }
     else { Check 'a program is given a device and it reads back' ((Get-Content "$shared\route.txt" -Raw) -match 'reads back the same: True') }
 
+    Stop-Hde
+
+    Say "`n== A dock that grows, next to one with only a clock"
+    Set-Content "$data\MagicDocks\docks.json" '{ "Docks": [ { "Name": "Dock 1", "Edge": "Bottom", "Align": "Center", "Mode": "Reserve", "IconSize": 24, "HideTaskbar": true, "RunningWindows": "ThisScreenAndDesktop", "Tabs": [ { "Items": [] } ] }, { "Name": "Dock 2", "Edge": "Bottom", "Align": "End", "Mode": "Reserve", "IconSize": 24, "Tabs": [ { "Items": [ { "Kind": "Widget", "Widget": { "Kind": "Clock", "Date": true } } ] } ] } ] }' -Encoding utf8
+    AsUser "$hde\Huma.exe" $null $hde
+    Until { [T]::All('HUMA dock').Count -ge 2 } | Out-Null; Start-Sleep 12
+    function Docks($when) {
+        $tops = @([T]::All('HUMA dock') | ForEach-Object { $_[1] }); $work = [int](Work)
+        Check "windows end exactly at both docks, $when" ($tops.Count -eq 2 -and $tops[0] -eq $tops[1] -and $work -eq $tops[0]) "work area to $work, docks at $($tops -join ' and ')"
+    }
+    Docks 'with no window open'
+    AsUser "$env:WINDIR\System32\charmap.exe"; Start-Sleep 10; Shot 'grown'
+    Docks 'with one open'
+    Get-Process charmap -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 10
+    Docks 'with it closed again'
     Stop-Hde
     Copy-Item "$data\huma.log" $results -ErrorAction SilentlyContinue
 }

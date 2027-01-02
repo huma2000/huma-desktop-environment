@@ -10,12 +10,14 @@ namespace Huma.Core.Widgets;
 
 /// <summary>
 /// The phone, through Windows' Phone Link (<see cref="PhoneLink"/>): how much is unread on the face;
-/// clicked, its battery and connection, the messages, calls and notifications, and ways into Phone Link.
+/// clicked, its battery and connection, a tab each for messages, calls, notifications and what's
+/// recent, and ways into Phone Link.
 /// </summary>
 internal sealed class PhoneWidget : Widget
 {
     private const string Phone = "\uE8EA";
-    private const int MostOfEach = 4;
+    private const int MostOfEach = 30;
+    private const double Wide = 340, ListHeight = 236;
 
     // Shared by every widget: read once for all, on another thread, every few seconds at most.
     private static volatile PhoneReading? _latest;
@@ -95,22 +97,36 @@ internal sealed class PhoneWidget : Widget
 
     protected override FrameworkElement Details()
     {
-        var panel = new StackPanel { Width = 320 };
-        PhoneReading? shown = null;
-        var any = false;
+        var panel = new StackPanel { Width = Wide };
+        string? shown = null;
+        var at = new Place();
         WidgetTicker.Follow(panel, () =>
         {
             var now = Latest();
-            if (any && ReferenceEquals(now, shown)) return; // a row isn't replaced under the pointer for nothing
-            (shown, any) = (now, true);
-            panel.Children.Clear();
-            Fill(panel, now, Settings.CountsOnly);
+            var signature = Signature(now);
+            if (signature == shown) return; // a row isn't replaced under the pointer for nothing
+            shown = signature;
+            Fill(panel, now, Settings.CountsOnly, at);
         });
         return panel;
     }
 
-    internal static void Fill(StackPanel panel, PhoneReading? phone, bool countsOnly)
+    /// <summary>What the flyout shows, in short: it's filled again only when it changes.</summary>
+    internal static string Signature(PhoneReading? phone) => phone is null ? "" :
+        $"{phone.Installed}{phone.Unread}{phone.Card?.Name}|{phone.Card?.Status}|{phone.Card?.Battery}|{phone.Card?.ScreenUrl}|"
+        + string.Join("|", phone.Items) + "|" + string.Join("|", phone.Card?.Recent.Select(r => $"{r.Title}{r.Detail}{r.Url}{r.Picture?.Length}") ?? Array.Empty<string>());
+
+    /// <summary>Where the user is in the open flyout: kept when it's filled again.</summary>
+    internal sealed class Place
     {
+        /// <summary>The tab clicked ("WidgetPhoneCalls"); null: none yet, so the first with something in it.</summary>
+        public string? Tab;
+        public readonly Dictionary<string, double> Scrolled = new();
+    }
+
+    internal static void Fill(StackPanel panel, PhoneReading? phone, bool countsOnly, Place at)
+    {
+        panel.Children.Clear();
         if (phone is null)
         {
             panel.Children.Add(Line(KindName(WidgetKind.Phone)));
@@ -128,24 +144,35 @@ internal sealed class PhoneWidget : Widget
         if (phone.Card?.Battery is { } battery)
         {
             panel.Children.Add(Line(Loc.Format("WidgetPhoneBattery", battery), 0.8));
-            var bar = Bar(320, 4, battery <= 15 ? Theme.Brush(ThemeColor.Attention) : Accent, FlyoutTrack);
+            var bar = Bar(Wide, 4, battery <= 15 ? Theme.Brush(ThemeColor.Attention) : Accent, FlyoutTrack);
             bar.Track.Margin = new Thickness(0, 4, 0, 0);
             Fill(bar, battery / 100.0);
             panel.Children.Add(bar.Track);
         }
 
-        Section(PhoneItemKind.Message, "WidgetPhoneMessages", PhoneLink.Messages);
-        Section(PhoneItemKind.Call, "WidgetPhoneCalls", PhoneLink.Calls);
-        Section(PhoneItemKind.Notification, "WidgetPhoneNotifications", PhoneLink.App);
-        if (phone.Items.Count == 0) panel.Children.Add(Below(Line(Loc.Get("WidgetPhoneNothing"), 0.8), 10));
+        // All in one row, a little smaller if they don't fit (many unread, long words, larger text).
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal };
+        var shown = new ContentControl { Focusable = false };
+        var choices = new List<(string Key, bool Any, Action<bool> Choose)>();
+        Section(PhoneItemKind.Message, "WidgetPhoneMessages", "WidgetPhoneNoMessages", PhoneLink.Messages);
+        Section(PhoneItemKind.Call, "WidgetPhoneCalls", "WidgetPhoneNoCalls", PhoneLink.Calls);
+        Section(PhoneItemKind.Notification, "WidgetPhoneNotifications", "WidgetPhoneNothing", PhoneLink.App);
+        if (!countsOnly)
+        {
+            var recent = phone.Card?.Recent ?? Array.Empty<PhoneRecent>();
+            Tab("WidgetPhoneRecent", 0, recent.Count > 0, recent.Count == 0
+                ? new[] { Line(Loc.Get("WidgetPhoneNoRecent"), 0.8) }
+                : recent.Take(MostOfEach).Select(r => Row(r.Title, r.Detail, "", r.Url, Picture(r.Picture))));
+        }
+        var chosen = choices.FindIndex(c => c.Key == at.Tab);
+        if (chosen < 0) chosen = Math.Max(0, choices.FindIndex(c => c.Any));
+        Choose(choices[chosen].Key);
+        panel.Children.Add(new Viewbox { Child = tabs, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) });
+        var line = new Border { Height = 1, Background = FlyoutTrack };
+        panel.Children.Add(line);
+        panel.Children.Add(shown);
         // The button's number counts what's unread in Phone Link, also what's no longer in Windows' list.
         if (phone.Unread > phone.Items.Count) panel.Children.Add(Below(Line(Loc.Format("WidgetPhoneUnread", phone.Unread), 0.8), 6));
-
-        if (!countsOnly && phone.Card?.Recent is { Count: > 0 } recent)
-        {
-            panel.Children.Add(Heading(Loc.Get("WidgetPhoneRecent")));
-            foreach (var r in recent.Take(MostOfEach)) panel.Children.Add(Row(r.Title, r.Detail, "", r.Url, Picture(r.Picture)));
-        }
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         void Way(string key, string url)
@@ -161,36 +188,88 @@ internal sealed class PhoneWidget : Widget
         Way("WidgetPhoneSend", PhoneLink.SendFiles);
         panel.Children.Add(buttons);
 
-        void Section(PhoneItemKind kind, string key, string all)
+        void Section(PhoneItemKind kind, string key, string none, string all)
         {
             var items = phone.Items.Where(i => i.Kind == kind).ToList();
-            if (items.Count == 0) return;
-            var heading = Heading($"{Loc.Get(key)} ({items.Count})");
-            panel.Children.Add(kind == PhoneItemKind.Message ? WithMark(heading, () => MarkRead(items)) : heading);
-            if (countsOnly) return;
-            foreach (var item in items.Take(MostOfEach))
-                panel.Children.Add(Row(item.Title, item.Text, Moment(item.When), item.Url, null, kind == PhoneItemKind.Message ? () => MarkRead(PhoneRead.Conversation(item, items)) : null));
-            if (items.Count > MostOfEach) panel.Children.Add(Row(Loc.Format("WidgetPhoneMore", items.Count - MostOfEach), "", "", all, null));
+            var rows = new List<FrameworkElement>();
+            if (items.Count == 0) rows.Add(Line(Loc.Get(none), 0.8));
+            else
+            {
+                if (kind == PhoneItemKind.Message) rows.Add(MarkLink(() => MarkRead(items)));
+                if (countsOnly) rows.Add(Line(Loc.Format("WidgetPhoneNew", items.Count)));
+                else
+                {
+                    foreach (var item in items.Take(MostOfEach))
+                        rows.Add(Row(item.Title, item.Text, Moment(item.When), item.Url, null, kind == PhoneItemKind.Message ? () => MarkRead(PhoneRead.Conversation(item, items)) : null));
+                    if (items.Count > MostOfEach) rows.Add(Row(Loc.Format("WidgetPhoneMore", items.Count - MostOfEach), "", "", all, null));
+                }
+            }
+            Tab(key, items.Count, items.Count > 0, rows);
+        }
+
+        void Tab(string key, int count, bool any, IEnumerable<FrameworkElement> rows)
+        {
+            var list = new StackPanel { Margin = new Thickness(8, 6, 8, 4) }; // room for a row's highlight, wider than its words
+            foreach (var row in rows) list.Children.Add(row);
+            var scroll = new ScrollViewer
+            {
+                Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false,
+                // The same whatever tab is shown: the flyout grows upwards, and its tabs would move from under the pointer.
+                Height = countsOnly ? 64 : ListHeight,
+            };
+            scroll.Loaded += (_, _) => scroll.ScrollToVerticalOffset(at.Scrolled.GetValueOrDefault(key));
+            scroll.ScrollChanged += (_, e) => { if (e.VerticalChange != 0) at.Scrolled[key] = e.VerticalOffset; };
+            // Not a TabControl: it would take the keyboard from the window the user works in.
+            var words = new TextBlock { Text = count > 0 ? $"{Loc.Get(key)} ({count})" : Loc.Get(key) };
+            var mark = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 4, 0, 0), Background = Accent };
+            var tab = Rounded(new Border { Padding = new Thickness(7, 4, 7, 0), Margin = new Thickness(0, 0, 2, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = new StackPanel { Children = { words, mark } } });
+            System.Windows.Automation.AutomationProperties.SetName(tab, words.Text);
+            tab.MouseEnter += (_, _) => tab.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+            tab.MouseLeave += (_, _) => tab.Background = Brushes.Transparent;
+            tab.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                at.Tab = key;
+                Choose(key);
+            };
+            tabs.Children.Add(tab);
+            choices.Add((key, any, on =>
+            {
+                mark.Visibility = on ? Visibility.Visible : Visibility.Hidden;
+                words.SetResourceReference(TextBlock.ForegroundProperty, on ? "Huma.MenuForeground" : "Huma.MenuDisabled");
+                if (on) shown.Content = scroll;
+            }));
+        }
+
+        void Choose(string key)
+        {
+            foreach (var choice in choices) choice.Choose(choice.Key == key);
         }
     }
 
     /// <summary>Messages read on the phone or in Phone Link, which can't always be told: the user says so.</summary>
-    private static DockPanel WithMark(TextBlock heading, Action mark)
+    private static TextBlock MarkLink(Action mark)
     {
-        var link = new TextBlock { Text = Loc.Get("WidgetPhoneMarkRead"), Margin = heading.Margin, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Bottom };
+        var link = new TextBlock { Text = Loc.Get("WidgetPhoneMarkRead"), Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Right };
         link.SetResourceReference(TextBlock.ForegroundProperty, "Huma.Accent");
         link.MouseEnter += (_, _) => link.TextDecorations = TextDecorations.Underline;
         link.MouseLeave += (_, _) => link.TextDecorations = null;
-        var row = new DockPanel { Children = { link, heading } };
-        DockPanel.SetDock(link, Dock.Right);
         link.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
             mark();
-            row.IsEnabled = false;
-            row.Opacity = 0.4; // until the flyout is filled again, within a second
+            link.IsEnabled = false;
+            link.Opacity = 0.4; // until the flyout is filled again, within a second
         };
-        return row;
+        return link;
+    }
+
+    /// <summary>A line as wide as the flyout.</summary>
+    private static new TextBlock Line(string text, double opacity = 1)
+    {
+        var line = Widget.Line(text, opacity);
+        line.MaxWidth = Wide;
+        return line;
     }
 
     private static TextBlock Below(TextBlock line, double top)

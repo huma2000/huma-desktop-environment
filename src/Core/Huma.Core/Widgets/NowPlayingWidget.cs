@@ -10,12 +10,14 @@ namespace Huma.Core.Widgets;
 
 /// <summary>
 /// What plays now (music, a video, a podcast: whatever an app tells Windows about), with its picture
-/// and the buttons to go back, pause and skip. Windows is asked every two seconds while a widget
+/// and the buttons to go back, pause and skip (on a dock too, unless turned off); the middle button
+/// pauses. Its flyout also has shuffle and repeat, and goes to another point of the piece. Windows is asked every two seconds while a widget
 /// shows it, and not at all otherwise.
 /// </summary>
 internal sealed class NowPlayingWidget : Widget
 {
-    private const string Music = "", Previous = "", Next = "", Play = "", Pause = "";
+    private const string Music = "", Previous = "", Next = "", Play = "", Pause = "",
+        Shuffle = "\uE8B1", RepeatAll = "\uE8EE", RepeatOne = "\uE8ED";
 
     // Shared by every widget: one question to Windows at a time.
     private static NowPlayingInfo? _latest;
@@ -31,6 +33,8 @@ internal sealed class NowPlayingWidget : Widget
     private string? _shown;
     private ContentControl? _body;
     private ((Border Track, Border Fill) Bar, TextBlock Time)? _progress;
+    private (LevelSlider Slider, TextBlock Time)? _seek;
+    private DateTime _seekShownUntil;
 
     public NowPlayingWidget(WidgetSettings settings, WidgetLook look) : base(settings, look)
     {
@@ -65,14 +69,52 @@ internal sealed class NowPlayingWidget : Widget
             _title.TextAlignment = TextAlignment.Left;
             _title.Margin = new Thickness(6, 0, 0, 0);
             _title.VerticalAlignment = VerticalAlignment.Center;
-            SetFace(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 4, 0), Children = { _glyph, _title } });
+            var face = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 4, 0), Children = { _glyph, _title } };
+            if (!settings.NoButtons)
+            {
+                _buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, -4, 0), VerticalAlignment = VerticalAlignment.Center };
+                face.Children.Add(_buttons);
+            }
+            SetFace(face);
+        }
+        else if (!settings.NoButtons)
+        {
+            _buttons = new StackPanel { Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
+            SetFace(new StackPanel { Children = { _glyph, _buttons } });
         }
         else SetFace(_glyph);
+        MouseDown += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Middle) return;
+            e.Handled = true;
+            if (_latest is { CanToggle: true } info) Command(MediaCommand.PlayPause, info.App);
+        };
+    }
+
+    /// <summary>On a dock (not on the desktop, where there's room for the picture).</summary>
+    private bool Small => Look.Size < 64;
+
+    public override void AddOptions(ItemsControl menu)
+    {
+        if (Small) menu.Items.Add(Check("WidgetButtons", !Settings.NoButtons, on => { Settings.NoButtons = !on; Changed(); }));
+    }
+
+    /// <summary>Tells the app shown (even if another one has just started playing), and shows what came of it once it has answered.</summary>
+    private async void Command(MediaCommand command, string app, long value = 0)
+    {
+        await MediaSessions.SendAsync(command, app, value);
+        foreach (var wait in new[] { 250, 750 }) // some answer at once, some take their time
+        {
+            await Task.Delay(wait);
+            _askedAt = default;
+            await Ask();
+            Update();
+        }
     }
 
     protected override void Update()
     {
-        Ask();
+        _ = Ask();
         var info = _latest;
         var look = Signature(info);
         if (look != _shown)
@@ -81,19 +123,27 @@ internal sealed class NowPlayingWidget : Widget
             Show(info);
             if (_body is { IsLoaded: true }) _body.Content = Body(info);
         }
+        if (_seek is { } s && info is { Length.Ticks: > 0 } && !s.Slider.Dragging && DateTime.UtcNow >= _seekShownUntil)
+        {
+            var now = info.PositionNow(DateTime.UtcNow);
+            s.Slider.Value = now.TotalSeconds / info.Length.TotalSeconds;
+            s.Time.Text = Where(now, info.Length);
+        }
         if (_progress is { } p && info is { Length.Ticks: > 0 })
         {
             var now = info.PositionNow(DateTime.UtcNow);
             Fill(p.Bar, now.TotalSeconds / info.Length.TotalSeconds);
-            p.Time.Text = TimerState.Format(now) + " / " + TimerState.Format(info.Length);
+            p.Time.Text = Where(now, info.Length);
         }
     }
 
     /// <summary>What the face and the flyout show, to redo them only when it changes (not every two seconds).</summary>
     private static string Signature(NowPlayingInfo? i) =>
-        i is null ? "" : $"{i.Key}\n{i.Status}{i.CanPrevious}{i.CanNext}{i.CanToggle}{i.Album}{i.Art?.Length}{(i.Length.Ticks > 0)}{AppNames.GetValueOrDefault(i.App)}";
+        i is null ? "" : $"{i.Key}\n{i.Status}{i.CanPrevious}{i.CanNext}{i.CanToggle}{i.CanSeek}{i.Shuffle}{i.Repeat}{i.Album}{i.Art?.Length}{(i.Length.Ticks > 0)}{AppNames.GetValueOrDefault(i.App)}";
 
-    private static async void Ask()
+    private static string Where(TimeSpan now, TimeSpan length) => TimerState.Format(now) + " / " + TimerState.Format(length);
+
+    private static async Task Ask()
     {
         if (_asking || DateTime.UtcNow - _askedAt < TimeSpan.FromSeconds(2)) return;
         _asking = true;
@@ -171,20 +221,23 @@ internal sealed class NowPlayingWidget : Widget
         if (_buttons is not null)
         {
             _buttons.Children.Clear();
-            if (info is not null) AddButtons(_buttons, info, Math.Round(FaceFont * 0.6), Look.Text);
+            _buttons.Visibility = info is null ? Visibility.Collapsed : Visibility.Visible;
+            if (info is not null && Small) AddButtons(_buttons, info, Math.Round(Look.Size * 0.42), Look.Text, Look.Hover);
+            else if (info is not null) AddButtons(_buttons, info, Math.Round(FaceFont * 0.6), Look.Text);
         }
     }
 
-    private static void AddButtons(Panel row, NowPlayingInfo info, double size, Brush? text)
+    private void AddButtons(Panel row, NowPlayingInfo info, double size, Brush? text, Brush? hover = null)
     {
-        row.Children.Add(Button(info.App, Previous, "WidgetPrevious", MediaCommand.Previous, info.CanPrevious, size, text));
+        var app = info.App;
+        row.Children.Add(Button(app, Previous, "WidgetPrevious", MediaCommand.Previous, info.CanPrevious, size, text, hover));
         row.Children.Add(info.IsPlaying
-            ? Button(info.App, Pause, "WidgetPause", MediaCommand.PlayPause, info.CanToggle, size, text)
-            : Button(info.App, Play, "WidgetPlay", MediaCommand.PlayPause, info.CanToggle, size, text));
-        row.Children.Add(Button(info.App, Next, "WidgetNext", MediaCommand.Next, info.CanNext, size, text));
+            ? Button(app, Pause, "WidgetPause", MediaCommand.PlayPause, info.CanToggle, size, text, hover)
+            : Button(app, Play, "WidgetPlay", MediaCommand.PlayPause, info.CanToggle, size, text, hover));
+        row.Children.Add(Button(app, Next, "WidgetNext", MediaCommand.Next, info.CanNext, size, text, hover));
     }
 
-    private static Border Button(string app, string glyph, string tip, MediaCommand command, bool enabled, double size, Brush? text)
+    private Border Button(string app, string glyph, string tip, MediaCommand command, bool enabled, double size, Brush? text, Brush? hover = null, long value = 0)
     {
         var mark = new TextBlock { Text = glyph, FontFamily = new FontFamily(IconFont), FontSize = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (text is not null) mark.Foreground = text;
@@ -193,14 +246,17 @@ internal sealed class NowPlayingWidget : Widget
             Width = size * 2, Height = size * 2, Background = Brushes.Transparent, Child = mark, ToolTip = Loc.Get(tip),
             Opacity = enabled ? 1 : 0.35, Cursor = enabled ? Cursors.Hand : Cursors.Arrow,
         });
-        button.MouseEnter += (_, _) => { if (enabled) button.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight"); };
+        button.MouseEnter += (_, _) =>
+        {
+            if (!enabled) return;
+            if (hover is not null) button.Background = hover;
+            else button.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
+        };
         button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
-        button.MouseLeftButtonUp += async (_, e) =>
+        button.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true; // the button, not the widget (no flyout)
-            if (!enabled) return;
-            await MediaSessions.SendAsync(command, app); // to the app shown, even if another one has just started playing
-            _askedAt = DateTime.UtcNow - TimeSpan.FromSeconds(1.7); // asked again in a moment, once the app has answered
+            if (enabled) Command(command, app, value);
         };
         return button;
     }
@@ -216,6 +272,7 @@ internal sealed class NowPlayingWidget : Widget
     private FrameworkElement Body(NowPlayingInfo? info)
     {
         _progress = null;
+        _seek = null;
         var panel = new StackPanel();
         panel.Children.Add(Line(info is null ? Loc.Get("WidgetNowPlaying") : AppName(info), 0.7));
         if (info is null)
@@ -242,7 +299,8 @@ internal sealed class NowPlayingWidget : Widget
         }
         top.Children.Add(words);
         panel.Children.Add(top);
-        if (info.Length.Ticks > 0)
+        if (info.Length.Ticks > 0 && info.CanSeek) panel.Children.Add(Seeker(info));
+        else if (info.Length.Ticks > 0)
         {
             var bar = Bar(320, 4, Accent, FlyoutTrack);
             bar.Track.Margin = new Thickness(0, 12, 0, 2);
@@ -252,10 +310,17 @@ internal sealed class NowPlayingWidget : Widget
             _progress = (bar, time);
             var now = info.PositionNow(DateTime.UtcNow);
             Fill(bar, now.TotalSeconds / info.Length.TotalSeconds);
-            time.Text = TimerState.Format(now) + " / " + TimerState.Format(info.Length);
+            time.Text = Where(now, info.Length);
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0) };
+        if (info.Shuffle is { } shuffle)
+            buttons.Children.Add(Lit(Button(info.App, Shuffle, shuffle ? "WidgetShuffleOn" : "WidgetShuffleOff", MediaCommand.Shuffle, true, 16, null, value: shuffle ? 0 : 1), shuffle));
         AddButtons(buttons, info, 18, null);
+        if (info.Repeat is { } repeat)
+            buttons.Children.Add(Lit(Button(info.App, repeat == MediaRepeat.One ? RepeatOne : RepeatAll,
+                repeat switch { MediaRepeat.All => "WidgetRepeatAll", MediaRepeat.One => "WidgetRepeatOne", _ => "WidgetRepeatOff" },
+                MediaCommand.Repeat, true, 16, null, value: (long)NowPlayingInfo.After(repeat)), repeat != MediaRepeat.None));
+        foreach (FrameworkElement button in buttons.Children) button.VerticalAlignment = VerticalAlignment.Center;
         panel.Children.Add(buttons);
         if (info.App.Length > 0)
         {
@@ -263,5 +328,34 @@ internal sealed class NowPlayingWidget : Widget
             panel.Children.Add(Link(Loc.Format("WidgetOpenApp", AppName(info)), () => Launch.Open(InstalledApps.AppsFolder + "\\" + app)));
         }
         return panel;
+    }
+
+    /// <summary>A button that's on: its mark in the accent colour.</summary>
+    private static Border Lit(Border button, bool on)
+    {
+        if (on) ((TextBlock)button.Child).Foreground = Accent;
+        return button;
+    }
+
+    /// <summary>Where the piece is, dragged or clicked to another point of it: the app is told once it's let go.</summary>
+    private FrameworkElement Seeker(NowPlayingInfo info)
+    {
+        var start = info.PositionNow(DateTime.UtcNow);
+        var slider = new LevelSlider { Margin = new Thickness(0, 6, 0, 0), Value = start.TotalSeconds / info.Length.TotalSeconds };
+        var time = Line(Where(start, info.Length), 0.6);
+        TimeSpan At() => TimeSpan.FromSeconds(info.Length.TotalSeconds * slider.Value);
+        void Go()
+        {
+            _seekShownUntil = DateTime.UtcNow.AddSeconds(1); // where it was left, until the app says it's there
+            Command(MediaCommand.Seek, info.App, At().Ticks);
+        }
+        slider.ValueChanged += _ =>
+        {
+            time.Text = Where(At(), info.Length);
+            if (!slider.Dragging) Go(); // the wheel
+        };
+        slider.LetGo += Go;
+        _seek = (slider, time);
+        return new StackPanel { Children = { slider, time } };
     }
 }

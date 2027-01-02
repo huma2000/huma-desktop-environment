@@ -1557,6 +1557,14 @@ approved); when Windows locks, locked programs are hidden until their prompt.
 - [x] No new desktop item is missed: the shared desktop, what came while HDE wasn't running, and a look
   every two minutes for what Windows didn't tell
 
+### After 0.37.9
+- [x] The space for windows follows a dock that grows or shrinks (its first open window came), also where
+  Explorer leaves the area as it was; docks with the same icon size are equally thick whatever is on them
+- [x] **Now playing has its buttons on docks**: back, pause and skip beside the title, the middle button
+  pauses, and its flyout seeks, shuffles and repeats, where the app lets it
+- [x] The phone's flyout has a tab each for messages, calls, notifications and what's recent, which keeps
+  its size from one to another
+
 ### v1.0: release
 - [ ] Every item of both plans above is done, and the memory budgets hold
 - [ ] **Code signing:** free, no Store (decided 2026-12-15). The free signing for open source
