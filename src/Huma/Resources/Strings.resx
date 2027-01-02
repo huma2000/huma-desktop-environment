@@ -526,6 +526,17 @@ Your settings are as they were. What went wrong is in HDE's log; you can turn HD
   <data name="WidgetPhoneMore" xml:space="preserve"><value>And {0} more…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Show the time</value></data>
+  <data name="WidgetMute" xml:space="preserve"><value>Mute</value></data>
+  <data name="WidgetCallsOutput" xml:space="preserve"><value>Calls go to</value></data>
+  <data name="WidgetCallsHere" xml:space="preserve"><value>Calls go to this device</value></data>
+  <data name="WidgetCallsUse" xml:space="preserve"><value>Use this device for calls</value></data>
+  <data name="WidgetAppDevice" xml:space="preserve"><value>Choose the device for {0}</value></data>
+  <data name="WidgetAppDeviceDefault" xml:space="preserve"><value>The device in use</value></data>
+  <data name="WidgetEveryDevice" xml:space="preserve"><value>Show every device</value></data>
+  <data name="WidgetOneDevice" xml:space="preserve"><value>Show less</value></data>
+  <data name="SoundMixerCommand" xml:space="preserve"><value>Open the volume mixer</value></data>
+  <data name="SoundMuteCommand" xml:space="preserve"><value>Mute or unmute the sound</value></data>
+  <data name="SoundNextDeviceCommand" xml:space="preserve"><value>Send the sound to the next device</value></data>
   <data name="WidgetVolumeSound" xml:space="preserve"><value>Play a sound when the volume changes</value></data>
   <data name="DungeonTitle" xml:space="preserve"><value>Magic dungeons</value></data>
   <data name="DungeonLocked" xml:space="preserve"><value>{0} is locked</value></data>

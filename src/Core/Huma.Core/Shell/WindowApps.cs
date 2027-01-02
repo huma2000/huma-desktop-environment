@@ -122,7 +122,8 @@ public static class WindowApps
         }
     }
 
-    private static string? PackageAppId(int processId)
+    /// <summary>The app ID of the packaged app a process is; null if it isn't one.</summary>
+    internal static string? PackageAppId(int processId)
     {
         var process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)processId);
         if (process == IntPtr.Zero) return null;

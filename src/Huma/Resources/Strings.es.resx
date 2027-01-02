@@ -526,6 +526,17 @@ Tu configuración está como estaba. Lo que ha fallado está en el registro de H
   <data name="WidgetPhoneMore" xml:space="preserve"><value>Y {0} más…</value></data>
   <data name="WidgetPhoneMarkRead" xml:space="preserve"><value>Marcar como leídos</value></data>
   <data name="WidgetTime" xml:space="preserve"><value>Mostrar la hora</value></data>
+  <data name="WidgetMute" xml:space="preserve"><value>Silenciar</value></data>
+  <data name="WidgetCallsOutput" xml:space="preserve"><value>Las llamadas salen por</value></data>
+  <data name="WidgetCallsHere" xml:space="preserve"><value>Las llamadas salen por este dispositivo</value></data>
+  <data name="WidgetCallsUse" xml:space="preserve"><value>Usar este dispositivo para las llamadas</value></data>
+  <data name="WidgetAppDevice" xml:space="preserve"><value>Elegir el dispositivo para {0}</value></data>
+  <data name="WidgetAppDeviceDefault" xml:space="preserve"><value>El dispositivo en uso</value></data>
+  <data name="WidgetEveryDevice" xml:space="preserve"><value>Mostrar todos los dispositivos</value></data>
+  <data name="WidgetOneDevice" xml:space="preserve"><value>Mostrar menos</value></data>
+  <data name="SoundMixerCommand" xml:space="preserve"><value>Abrir el mezclador de volumen</value></data>
+  <data name="SoundMuteCommand" xml:space="preserve"><value>Silenciar o activar el sonido</value></data>
+  <data name="SoundNextDeviceCommand" xml:space="preserve"><value>Enviar el sonido al siguiente dispositivo</value></data>
   <data name="WidgetVolumeSound" xml:space="preserve"><value>Reproducir un sonido al cambiar el volumen</value></data>
   <data name="DungeonTitle" xml:space="preserve"><value>Mazmorras mágicas</value></data>
   <data name="DungeonLocked" xml:space="preserve"><value>{0} está bajo llave</value></data>

@@ -80,6 +80,10 @@ public sealed class WidgetSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Silent { get; set; }
 
+    /// <summary>Volume: its flyout has every device with its level and apps, not only the one in use.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EveryDevice { get; set; }
+
     /// <summary>Phone: its flyout says how many messages, calls and notifications there are, not what they say.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CountsOnly { get; set; }
@@ -145,6 +149,6 @@ public sealed class WidgetSettings
         Text = Text, TimerSeconds = TimerSeconds, TimerEnds = TimerEnds, TimerLeft = TimerLeft, StopwatchSince = StopwatchSince,
         StopwatchBefore = StopwatchBefore, Folder = Folder, Place = Place, Latitude = Latitude, Longitude = Longitude,
         Fahrenheit = Fahrenheit, CalendarUrl = CalendarUrl, Drives = Drives?.ToList(), NewDrives = NewDrives,
-        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly, Time = Time, Silent = Silent,
+        DrivesLeftOut = DrivesLeftOut?.ToList(), NoPreview = NoPreview, Cores = Cores, CountsOnly = CountsOnly, Time = Time, Silent = Silent, EveryDevice = EveryDevice,
     };
 }

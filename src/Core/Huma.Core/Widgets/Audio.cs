@@ -1,19 +1,17 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Huma.Core.Widgets;
 
-public sealed record AudioDevice(string Id, string Name, bool IsDefault);
-
-/// <summary>A program playing sound (or able to): its level and mute, as Windows' volume mixer shows it.</summary>
-public sealed record AudioApp(string Key, int ProcessId, string Name, float Level, bool Muted, bool Playing);
+/// <param name="IsDefault">Sound goes to it.</param>
+/// <param name="ForCalls">Calls do (programs that say their sound is a call's).</param>
+public sealed record AudioDevice(string Id, string Name, bool IsDefault, bool ForCalls = false);
 
 /// <summary>
 /// The sound, through Windows' Core Audio: the output devices and which one is used, its level and
-/// mute, and each program's level. Every call reads Windows afresh (widgets ask once a second at
+/// mute (each program's: <see cref="AudioMixer"/>). Every call reads Windows afresh (widgets ask once a second at
 /// most); failures give nothing rather than throw.
 /// </summary>
-public static class Audio
+public static partial class Audio
 {
     private const int eRender = 0, eConsole = 0, eMultimedia = 1, eCommunications = 2, DEVICE_STATE_ACTIVE = 1, CLSCTX_ALL = 23;
     private static readonly Guid NoContext = Guid.Empty;
@@ -27,7 +25,7 @@ public static class Audio
         var devices = new List<AudioDevice>();
         try
         {
-            var current = DefaultId();
+            string? current = DefaultId(eMultimedia), calls = DefaultId(eCommunications);
             Enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, out var collection);
             try
             {
@@ -38,7 +36,7 @@ public static class Audio
                     try
                     {
                         device.GetId(out var id);
-                        devices.Add(new AudioDevice(id, FriendlyName(device) ?? id, id == current));
+                        devices.Add(new AudioDevice(id, FriendlyName(device) ?? id, id == current, id == calls));
                     }
                     finally
                     {
@@ -58,9 +56,9 @@ public static class Audio
         return devices.OrderByDescending(d => d.IsDefault).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    private static string? DefaultId()
+    private static string? DefaultId(int role)
     {
-        if (Enumerator.GetDefaultAudioEndpoint(eRender, eMultimedia, out var device) != 0 || device is null) return null;
+        if (Enumerator.GetDefaultAudioEndpoint(eRender, role, out var device) != 0 || device is null) return null;
         try
         {
             device.GetId(out var id);
@@ -129,13 +127,37 @@ public static class Audio
         }
     }
 
-    /// <summary>Sound goes to this device from now on (for programs, media and calls), as choosing it in Windows' settings does.</summary>
-    public static void SetDefault(string id) => Try("choosing the sound device", () =>
+    /// <summary>
+    /// Sound goes to this device from now on, as choosing it in Windows' settings does. Calls too,
+    /// unless they were given a device of their own (<see cref="SetCalls"/>).
+    /// </summary>
+    public static void SetDefault(string id) => Choose(id, () => Roles(DefaultId(eMultimedia), DefaultId(eCommunications)));
+
+    /// <summary>Calls go to this device; the rest of the sound stays where it is.</summary>
+    public static void SetCalls(string id) => Choose(id, () => new[] { eCommunications });
+
+    /// <summary>What choosing a device for the sound changes: calls go along if they went to the same one.</summary>
+    internal static int[] Roles(string? current, string? calls) =>
+        calls is null || calls == current ? new[] { eConsole, eMultimedia, eCommunications } : new[] { eConsole, eMultimedia };
+
+    /// <summary>Sound goes to the next device, in the order of their names (the first after the last).</summary>
+    public static void NextDevice()
+    {
+        if (Next(Devices()) is { } next) SetDefault(next.Id);
+    }
+
+    internal static AudioDevice? Next(IReadOnlyList<AudioDevice> devices)
+    {
+        var order = devices.OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();
+        return order.Count < 2 ? null : order[(order.FindIndex(d => d.IsDefault) + 1) % order.Count];
+    }
+
+    private static void Choose(string id, Func<int[]> roles) => Try("choosing the sound device", () =>
     {
         var policy = (IPolicyConfig)new PolicyConfigClient();
         try
         {
-            foreach (var role in new[] { eConsole, eMultimedia, eCommunications }) Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(id, role));
+            foreach (var role in roles()) Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(id, role));
         }
         finally
         {
@@ -143,124 +165,6 @@ public static class Audio
         }
         return true;
     });
-
-    // ------------------------------------------------------------ programs
-
-    /// <summary>The programs with sound on the device in use, as the volume mixer lists them.</summary>
-    public static IReadOnlyList<AudioApp> Apps()
-    {
-        var apps = new List<AudioApp>();
-        try
-        {
-            ForEachSession((control, volume) =>
-            {
-                control.GetState(out var state);
-                if (state == 2) return; // expired
-                control.GetProcessId(out var pid);
-                control.GetSessionInstanceIdentifier(out var key);
-                volume.GetMasterVolume(out var level);
-                volume.GetMute(out var muted);
-                var system = control.IsSystemSoundsSession() == 0;
-                apps.Add(new AudioApp(key, (int)pid, system ? Loc.Get("WidgetSystemSounds") : AppName(control, (int)pid), level, muted, state == 1));
-                return;
-            });
-        }
-        catch (Exception ex)
-        {
-            Fail("listing programs' sound", ex);
-        }
-        return apps.OrderByDescending(a => a.Playing).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-    }
-
-    public static void SetAppLevel(string key, float level) => Try("setting a program's volume", () =>
-    {
-        ForEachSession((control, volume) =>
-        {
-            control.GetSessionInstanceIdentifier(out var id);
-            if (id != key) return;
-            var context = NoContext;
-            volume.SetMasterVolume(Math.Clamp(level, 0, 1), ref context);
-            if (level > 0) volume.SetMute(false, ref context);
-        });
-        return true;
-    });
-
-    public static void SetAppMuted(string key, bool muted) => Try("muting a program", () =>
-    {
-        ForEachSession((control, volume) =>
-        {
-            control.GetSessionInstanceIdentifier(out var id);
-            if (id != key) return;
-            var context = NoContext;
-            volume.SetMute(muted, ref context);
-        });
-        return true;
-    });
-
-    private static void ForEachSession(Action<IAudioSessionControl2, ISimpleAudioVolume> use)
-    {
-        if (Enumerator.GetDefaultAudioEndpoint(eRender, eMultimedia, out var device) != 0 || device is null) return;
-        try
-        {
-            var iid = typeof(IAudioSessionManager2).GUID;
-            device.Activate(ref iid, CLSCTX_ALL, IntPtr.Zero, out var activated);
-            var manager = (IAudioSessionManager2)activated;
-            try
-            {
-                manager.GetSessionEnumerator(out var sessions);
-                try
-                {
-                    sessions.GetCount(out var count);
-                    for (var i = 0; i < count; i++)
-                    {
-                        sessions.GetSession(i, out var session);
-                        try
-                        {
-                            use((IAudioSessionControl2)session, (ISimpleAudioVolume)session);
-                        }
-                        finally
-                        {
-                            Marshal.ReleaseComObject(session);
-                        }
-                    }
-                }
-                finally
-                {
-                    Marshal.ReleaseComObject(sessions);
-                }
-            }
-            finally
-            {
-                Marshal.ReleaseComObject(manager);
-            }
-        }
-        finally
-        {
-            Marshal.ReleaseComObject(device);
-        }
-    }
-
-    private static readonly Dictionary<int, (DateTime Started, string Name)> Names = new();
-
-    /// <summary>The program's name as the mixer shows it: the session's own, or its file's description.</summary>
-    private static string AppName(IAudioSessionControl2 control, int pid)
-    {
-        if (control.GetDisplayName(out var shown) == 0 && !string.IsNullOrWhiteSpace(shown) && !shown.StartsWith('@')) return shown;
-        try
-        {
-            using var process = Process.GetProcessById(pid);
-            var started = process.StartTime;
-            if (Names.TryGetValue(pid, out var known) && known.Started == started) return known.Name; // the same process (numbers are reused)
-            var name = process.MainModule?.FileVersionInfo.FileDescription;
-            if (string.IsNullOrWhiteSpace(name)) name = process.ProcessName;
-            Names[pid] = (started, name);
-            return name;
-        }
-        catch (Exception)
-        {
-            return pid.ToString(); // gone, or not ours to read
-        }
-    }
 
     // ------------------------------------------------------------ names and errors
 
@@ -320,6 +224,7 @@ public static class Audio
     {
         [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection devices);
         [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+        [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out IMMDevice device);
     }
 
     [ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -421,6 +326,13 @@ public static class Audio
         [PreserveSig] int GetMasterVolume(out float level);
         [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, ref Guid context);
         [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
+    }
+
+    /// <summary>How loud what's playing is now, on a device or from a program.</summary>
+    [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioMeterInformation
+    {
+        [PreserveSig] int GetPeakValue(out float peak);
     }
 
     /// <summary>Windows' own way to choose the sound device (what its settings use; not documented, the same since Windows 7).</summary>

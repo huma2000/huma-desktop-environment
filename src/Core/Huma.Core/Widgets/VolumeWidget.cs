@@ -6,8 +6,9 @@ using System.Windows.Media;
 namespace Huma.Core.Widgets;
 
 /// <summary>
-/// The sound's level, as the taskbar's speaker shows it; the wheel over it turns it up or down.
-/// A sound lets the new level be heard. Clicked: the device sound goes to, its level, and each program's level (the volume mixer).
+/// The sound's level, as the taskbar's speaker shows it; the wheel over it turns it up or down, the
+/// middle button mutes it. A sound lets the new level be heard. Clicked: the volume mixer
+/// (<see cref="MixerView"/>): the devices, and each program's level, loudness and device.
 /// </summary>
 internal sealed class VolumeWidget : Widget
 {
@@ -25,7 +26,36 @@ internal sealed class VolumeWidget : Widget
             Update();
             if (!Settings.Silent) VolumeSound.Soon();
         };
+        MouseDown += (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Middle) return;
+            e.Handled = true;
+            if (Audio.Master() is not { } master) return;
+            Audio.SetMuted(!master.Muted);
+            Update();
+        };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) Shown.Add(this);
+            else Shown.Remove(this);
+        };
     }
+
+    /// <summary>Those on the screens now.</summary>
+    private static readonly HashSet<VolumeWidget> Shown = new();
+
+    /// <summary>Opens the mixer at a volume widget, the one on the pointer's screen first; Windows' own page if there's none.</summary>
+    public static void OpenMixer()
+    {
+        var setup = DisplaySetup.Current();
+        var here = setup.AtCursor().Device;
+        var widget = Shown.Where(w => PresentationSource.FromVisual(w) is not null)
+            .OrderByDescending(w => setup.FromRect(WidgetFlyout.ScreenRect(w)).Device == here).FirstOrDefault();
+        if (widget is not null) widget.Open();
+        else Open(MixerPage);
+    }
+
+    internal const string MixerPage = "ms-settings:apps-volume", SoundPage = "ms-settings:sound";
 
     /// <summary>The taskbar's speaker: muted, or with as many waves as the level.</summary>
     internal static string Glyph(float level, bool muted) =>
@@ -47,160 +77,65 @@ internal sealed class VolumeWidget : Widget
 
     private static string Percent(float level) => Math.Round(level * 100) + "%";
 
-    protected override Action? Program => () => Open("ms-settings:sound");
+    protected override Action? Program => () => Open(SoundPage);
 
     public override void AddOptions(ItemsControl menu)
     {
+        if (Audio.Master() is { } master) menu.Items.Add(Check("WidgetMute", master.Muted, on => { Audio.SetMuted(on); Update(); }));
+        var devices = Audio.Devices();
+        if (devices.Count > 1)
+        {
+            menu.Items.Add(Pick("WidgetOutput", devices, d => d.IsDefault, Audio.SetDefault));
+            menu.Items.Add(Pick("WidgetCallsOutput", devices, d => d.ForCalls, Audio.SetCalls));
+            menu.Items.Add(Check("WidgetEveryDevice", Settings.EveryDevice, on => { Settings.EveryDevice = on; Changed(); }));
+        }
         menu.Items.Add(Check("WidgetVolumeSound", !Settings.Silent, on => { Settings.Silent = !on; Changed(); }));
-        menu.Items.Add(Entry(Loc.Get("WidgetSoundSettings"), () => Open("ms-settings:sound")));
-        menu.Items.Add(Entry(Loc.Get("WidgetMixer"), () => Open("ms-settings:apps-volume")));
+        menu.Items.Add(Entry(Loc.Get("WidgetSoundSettings"), () => Open(SoundPage)));
+        menu.Items.Add(Entry(Loc.Get("WidgetMixer"), () => Open(MixerPage)));
     }
 
-    // ------------------------------------------------------------ the flyout
+    /// <summary>A menu of the devices, the chosen one ticked.</summary>
+    private static MenuItem Pick(string key, IReadOnlyList<AudioDevice> devices, Func<AudioDevice, bool> chosen, Action<string> choose)
+    {
+        var menu = new MenuItem { Header = Loc.Get(key) };
+        foreach (var device in devices)
+        {
+            // Text, not the name itself: a menu takes an underscore in it for a shortcut's mark.
+            var item = new MenuItem { Header = new TextBlock { Text = device.Name }, IsChecked = chosen(device) };
+            item.Click += (_, _) => choose(device.Id);
+            menu.Items.Add(item);
+        }
+        return menu;
+    }
 
     protected override FrameworkElement Details()
     {
-        var panel = new StackPanel { Width = 320 };
-        var devices = new StackPanel();
-        var master = new LevelRow(true);
-        var apps = new StackPanel();
-        panel.Children.Add(Line(Loc.Get("WidgetVolume"), 0.7));
-        panel.Children.Add(master);
-        panel.Children.Add(Heading(Loc.Get("WidgetOutput")));
-        panel.Children.Add(devices);
-        panel.Children.Add(Heading(Loc.Get("WidgetApps")));
-        panel.Children.Add(apps);
+        var view = new MixerView(Settings, Update, Keep);
         var links = new StackPanel { Orientation = Orientation.Horizontal };
-        var mixer = Link(Loc.Get("WidgetMixer"), () => Launch.Open("ms-settings:apps-volume"));
+        var mixer = Link(Loc.Get("WidgetMixer"), () => Launch.Open(MixerPage));
         mixer.Margin = new Thickness(0, 12, 16, 0);
         links.Children.Add(mixer);
-        links.Children.Add(Link(Loc.Get("WidgetSoundSettings"), () => Launch.Open("ms-settings:sound")));
-        panel.Children.Add(links);
+        links.Children.Add(Link(Loc.Get("WidgetSoundSettings"), () => Launch.Open(SoundPage)));
 
-        master.LevelChanged += level => { Audio.SetLevel(level); Update(); };
-        master.Settled += now =>
+        // As tall as the screen lets it, and scrolled beyond that (many devices and programs).
+        var monitor = DisplaySetup.Current().FromRect(WidgetFlyout.ScreenRect(this));
+        var panel = new DockPanel { Width = MixerView.Wide };
+        DockPanel.SetDock(links, Dock.Bottom);
+        panel.Children.Add(links);
+        panel.Children.Add(new ScrollViewer
         {
-            if (Settings.Silent) return;
-            if (now) VolumeSound.Now();
-            else VolumeSound.Soon();
-        };
-        master.MuteClicked += muted => { Audio.SetMuted(muted); Update(); };
-        string? devicesKey = null, appsKey = null;
-        var rows = new Dictionary<string, LevelRow>();
-        WidgetTicker.Follow(panel, () =>
-        {
-            if (Audio.Master() is { } m) master.Show(m.Name, m.Level, m.Muted);
-            var list = Audio.Devices();
-            var key = string.Join("|", list.Select(d => d.Id + d.IsDefault));
-            if (key != devicesKey)
-            {
-                devicesKey = key;
-                devices.Children.Clear();
-                foreach (var device in list) devices.Children.Add(DeviceRow(device));
-            }
-            var playing = Audio.Apps();
-            key = string.Join("|", playing.Select(a => a.Key));
-            if (key != appsKey)
-            {
-                appsKey = key;
-                apps.Children.Clear();
-                rows.Clear();
-                foreach (var app in playing)
-                {
-                    var row = new LevelRow(false);
-                    var id = app.Key;
-                    row.LevelChanged += level => Audio.SetAppLevel(id, level);
-                    row.MuteClicked += muted => Audio.SetAppMuted(id, muted);
-                    rows[id] = row;
-                    apps.Children.Add(row);
-                }
-                if (playing.Count == 0) apps.Children.Add(Line(Loc.Get("WidgetNoApps"), 0.6));
-            }
-            foreach (var app in playing) rows[app.Key].Show(app.Name, app.Level, app.Muted);
+            Content = view, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            MaxHeight = Math.Max(200, monitor.Work.Height / monitor.Scale - 140), Focusable = false,
         });
         return panel;
-    }
-
-    private static FrameworkElement DeviceRow(AudioDevice device)
-    {
-        var row = Widget.Rounded(new Border { Padding = new Thickness(6, 4, 6, 4), Background = Brushes.Transparent, Cursor = Cursors.Hand });
-        var check = new TextBlock
-        {
-            Text = device.IsDefault ? "\uE73E" : "", FontFamily = new FontFamily(IconFont), Width = 20, VerticalAlignment = VerticalAlignment.Center, Foreground = Accent,
-        };
-        row.Child = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Children = { check, new TextBlock { Text = device.Name, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 270 } },
-        };
-        row.MouseEnter += (_, _) => row.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
-        row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
-        row.MouseLeftButtonUp += (_, e) =>
-        {
-            e.Handled = true;
-            if (!device.IsDefault) Audio.SetDefault(device.Id);
-        };
-        return row;
-    }
-
-    /// <summary>A name over a mute button, a slider and the level: the device's or a program's.</summary>
-    private sealed class LevelRow : StackPanel
-    {
-        private readonly TextBlock _name = new() { TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 6, 0, 2) };
-        private readonly TextBlock _mute = new() { FontFamily = new FontFamily(IconFont), FontSize = 16, VerticalAlignment = VerticalAlignment.Center };
-        private readonly TextBlock _value = new() { Width = 38, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-        private readonly LevelSlider _slider = new() { Width = 220, Margin = new Thickness(8, 0, 4, 0) };
-        private bool _muted;
-
-        public event Action<float>? LevelChanged;
-        public event Action<bool>? MuteClicked;
-        /// <summary>The level's chosen: true once the slider is let go, false at each notch of the wheel.</summary>
-        public event Action<bool>? Settled;
-
-        public LevelRow(bool master)
-        {
-            if (!master) Children.Add(_name);
-            var muteButton = Widget.Rounded(new Border { Width = 28, Height = 28, Background = Brushes.Transparent, Child = _mute, Cursor = Cursors.Hand });
-            _mute.HorizontalAlignment = HorizontalAlignment.Center;
-            muteButton.MouseEnter += (_, _) => muteButton.SetResourceReference(Border.BackgroundProperty, "Huma.MenuHighlight");
-            muteButton.MouseLeave += (_, _) => muteButton.Background = Brushes.Transparent;
-            muteButton.MouseLeftButtonUp += (_, e) =>
-            {
-                e.Handled = true;
-                _muted = !_muted;
-                _mute.Text = Glyph((float)_slider.Value, _muted);
-                MuteClicked?.Invoke(_muted);
-            };
-            _slider.ValueChanged += level =>
-            {
-                _value.Text = Percent(level);
-                _mute.Text = Glyph(level, _muted && level <= 0);
-                LevelChanged?.Invoke(level);
-                if (!_slider.Dragging) Settled?.Invoke(false);
-            };
-            _slider.LetGo += () => Settled?.Invoke(true);
-            Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, master ? 4 : 0, 0, 0), Children = { muteButton, _slider, _value } });
-        }
-
-        /// <summary>Windows' values now (not while the user drags the slider).</summary>
-        public void Show(string name, float level, bool muted)
-        {
-            _name.Text = name;
-            ToolTip = name;
-            _muted = muted;
-            _mute.Text = Glyph(level, muted);
-            if (_slider.Dragging) return;
-            _slider.Value = level;
-            _value.Text = Percent(level);
-        }
     }
 }
 
 /// <summary>A level from 0 to 1, dragged or clicked: a track, its filled part in the accent colour, and a knob.</summary>
 public sealed class LevelSlider : Grid
 {
-    private readonly Border _track, _fill, _knob;
-    private double _value;
+    private readonly Border _track, _fill, _knob, _loud;
+    private double _value, _peak;
 
     public event Action<float>? ValueChanged;
 
@@ -225,6 +160,12 @@ public sealed class LevelSlider : Grid
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left,
         };
         _knob.SetResourceReference(Border.BorderBrushProperty, "Huma.MenuBackground");
+        _loud = new Border
+        {
+            Height = 2, CornerRadius = new CornerRadius(1), Background = accent, Opacity = 0.7, Width = 0, Margin = new Thickness(0, 0, 0, 3),
+            VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false,
+        };
+        Children.Add(_loud);
         Children.Add(_track);
         Children.Add(_fill);
         Children.Add(_knob);
@@ -263,6 +204,19 @@ public sealed class LevelSlider : Grid
         {
             _value = Math.Clamp(value, 0, 1);
             Draw();
+        }
+    }
+
+    /// <summary>How loud it is now (0 to 1), a thin line under the track, no longer than the level lets it be.</summary>
+    public double Peak
+    {
+        set
+        {
+            // Up at once, down little by little, as meters do; in steps that can be seen, so silence draws nothing.
+            _peak = Math.Max(Math.Clamp(value, 0, 1), _peak * 0.8);
+            if (_peak < 0.005) _peak = 0;
+            var width = Math.Round((ActualWidth - _knob.Width / 2) * _peak * _value);
+            if (width >= 0 && _loud.Width != width) _loud.Width = width;
         }
     }
 

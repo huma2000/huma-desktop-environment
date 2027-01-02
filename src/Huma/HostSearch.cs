@@ -23,6 +23,7 @@ internal static class HostSearch
         HumaSearch.AddSource("desktops", Desktops);
 
         HumaActions.Register(FindCommand, () => Loc.Get("HumaFindCommand"), Find);
+        Huma.Core.Widgets.SoundCommands.Register();
 
         _server = new HumaSearchServer(ui, Texts);
         _server.Start();
