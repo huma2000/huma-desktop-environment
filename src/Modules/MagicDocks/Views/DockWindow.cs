@@ -531,6 +531,10 @@ internal sealed partial class DockWindow : Window
     {
         var horizontal = DockLayout.IsHorizontal(_dock.Edge);
         _items.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
+        // As thick as with icons whatever is on it (nothing yet, only a clock): docks side by side line up,
+        // and one that shows open windows doesn't grow when the first one opens.
+        _items.MinHeight = horizontal ? DockLook.ItemSpace(_dock.IconSize) : 0;
+        _items.MinWidth = horizontal ? 0 : DockLook.ItemSpace(_dock.IconSize);
         // Filling its edge as a taskbar: from the start; otherwise in the middle of what room there is.
         _items.HorizontalAlignment = LabelsBeside ? HorizontalAlignment.Stretch : _dock.Fills && horizontal ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         _items.VerticalAlignment = _dock.Fills && !horizontal ? VerticalAlignment.Top : VerticalAlignment.Center;

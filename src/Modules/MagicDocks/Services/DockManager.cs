@@ -152,7 +152,11 @@ internal sealed class DockManager : IDisposable
             _bands[key] = band;
         }
         var given = band.Reserve(dock, monitor.Bounds, thickness, out var changed);
-        if (changed) PlaceBand(band, dock);
+        if (changed)
+        {
+            PlaceBand(band, dock);
+            _taskbar?.KeptChanged();
+        }
         return given;
     }
 
@@ -169,8 +173,13 @@ internal sealed class DockManager : IDisposable
             {
                 band.Dispose();
                 _bands.Remove(key);
+                _taskbar?.KeptChanged();
             }
-            else if (changed) PlaceBand(band, dock);
+            else if (changed)
+            {
+                PlaceBand(band, dock);
+                _taskbar?.KeptChanged();
+            }
         }
     }
 

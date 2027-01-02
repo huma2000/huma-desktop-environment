@@ -272,8 +272,15 @@ internal sealed class TaskbarHider : IDisposable
     private bool IsSet(Hidden hidden, MonitorInfo monitor) =>
         _set.TryGetValue(hidden.Device, out var mine) && mine.Work.Equals(monitor.Work) && mine.Kept == _kept(hidden.Device, hidden.Edge);
 
-    private RECT Wanted(Hidden hidden, MonitorInfo monitor) =>
-        Widen(monitor.Work, monitor.Bounds, hidden.Edge, hidden.Thick, _kept(hidden.Device, hidden.Edge), hidden.AutoHide);
+    private RECT Wanted(Hidden hidden, MonitorInfo monitor)
+    {
+        var kept = _kept(hidden.Device, hidden.Edge);
+        // Still the area HDE set, but the docks grew or shrank since: Explorer needn't do anything about
+        // it (its own taskbar's band is thicker than both), so the area follows the docks here.
+        return _set.TryGetValue(hidden.Device, out var mine) && mine.Work.Equals(monitor.Work)
+            ? Follow(monitor.Work, monitor.Bounds, hidden.Edge, mine.Kept, kept)
+            : Widen(monitor.Work, monitor.Bounds, hidden.Edge, hidden.Thick, kept, hidden.AutoHide);
+    }
 
     /// <summary>The taskbar's band added to the screen's work area, unless it's in it already.</summary>
     private bool TakeBand(Hidden hidden, MonitorInfo monitor)
@@ -323,16 +330,29 @@ internal sealed class TaskbarHider : IDisposable
     /// band or before; never over what the docks there keep clear (<paramref name="kept"/>).
     /// A taskbar that hides by itself (<paramref name="autoHide"/>) needn't have one: only what's just
     /// as thick is taken for it, beyond the docks' or, as Explorer may put both in the same place, over them.
+    /// An area that reaches under the docks stops at them.
     /// </summary>
     internal static RECT Widen(RECT work, RECT bounds, DockEdge edge, int thick, int kept, bool autoHide)
     {
-        var clear = edge switch
-        {
-            DockEdge.Bottom => bounds.Bottom - work.Bottom, DockEdge.Top => work.Top - bounds.Top,
-            DockEdge.Left => work.Left - bounds.Left, _ => bounds.Right - work.Right,
-        };
+        var clear = Clear(work, bounds, edge);
+        if (clear < kept) return WithClear(work, bounds, edge, kept);
         if (clear < thick || autoHide && clear != thick + kept && (clear != thick || kept >= thick)) return work;
-        clear = Math.Max(kept, clear - thick);
+        return WithClear(work, bounds, edge, Math.Max(kept, clear - thick));
+    }
+
+    /// <summary>The work area once the docks that kept <paramref name="was"/> pixels keep <paramref name="kept"/>; what others keep beyond them stays.</summary>
+    internal static RECT Follow(RECT work, RECT bounds, DockEdge edge, int was, int kept) =>
+        WithClear(work, bounds, edge, Math.Max(kept, Clear(work, bounds, edge) - was + kept));
+
+    /// <summary>How much of the screen's edge the work area leaves out.</summary>
+    private static int Clear(RECT work, RECT bounds, DockEdge edge) => edge switch
+    {
+        DockEdge.Bottom => bounds.Bottom - work.Bottom, DockEdge.Top => work.Top - bounds.Top,
+        DockEdge.Left => work.Left - bounds.Left, _ => bounds.Right - work.Right,
+    };
+
+    private static RECT WithClear(RECT work, RECT bounds, DockEdge edge, int clear)
+    {
         switch (edge)
         {
             case DockEdge.Bottom: work.Bottom = bounds.Bottom - clear; break;
@@ -391,6 +411,9 @@ internal sealed class TaskbarHider : IDisposable
         else if (msg == WM_SETTINGCHANGE && (int)wParam == SPI_SETWORKAREA || msg == WM_DISPLAYCHANGE) Soon();
         return IntPtr.Zero;
     }
+
+    /// <summary>The docks keep more or less of an edge than before: the work area follows.</summary>
+    public void KeptChanged() => Soon();
 
     private void Soon(long milliseconds = 80)
     {

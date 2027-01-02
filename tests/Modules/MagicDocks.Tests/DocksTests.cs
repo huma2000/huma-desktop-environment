@@ -919,6 +919,29 @@ public class TaskbarHiderTests
         Assert.Equal(R(0, 0, 3440, wanted), TaskbarHider.Widen(R(0, 0, 3440, explorers), bounds, DockEdge.Bottom, 48, dock, true));
     }
 
+    /// <summary>A dock grew or shrank, and Explorer left the area HDE set as it was: it follows the dock.</summary>
+    [Theory]
+    [InlineData(1040, 40, 42, 1038)] // its first open window
+    [InlineData(1038, 42, 40, 1040)]
+    [InlineData(1040, 40, 0, 1080)]  // the dock went away
+    [InlineData(1010, 40, 42, 1008)] // another program's bar of 30 beyond the dock stays clear
+    public void The_space_for_windows_follows_a_dock_that_changes_size(int work, int was, int kept, int wanted)
+    {
+        var bounds = R(3440, 0, 5360, 1080);
+        Assert.Equal(R(3440, 0, 5360, wanted), TaskbarHider.Follow(R(3440, 0, 5360, work), bounds, DockEdge.Bottom, was, kept));
+    }
+
+    [Fact]
+    public void Windows_never_reach_under_a_dock_that_keeps_its_space()
+    {
+        var bounds = R(0, 0, 1920, 1080);
+        foreach (var autoHide in new[] { true, false })
+        {
+            Assert.Equal(R(0, 0, 1920, 1038), TaskbarHider.Widen(R(0, 0, 1920, 1040), bounds, DockEdge.Bottom, 48, 42, autoHide));
+            Assert.Equal(R(42, 0, 1920, 1080), TaskbarHider.Widen(bounds, bounds, DockEdge.Left, 48, 42, autoHide));
+        }
+    }
+
     [Fact]
     public void A_reserving_dock_moves_over_the_hidden_taskbar_to_the_edge()
     {

@@ -54,6 +54,12 @@ internal static class DockLook
     /// <summary>The room around an icon inside its button: less around small icons, so a small dock is thin too.</summary>
     public static double ItemPadding(int iconSize) => Math.Clamp(iconSize / 8.0, 1, 4);
 
+    /// <summary>The space an icon's button takes across the dock, its margin included.</summary>
+    public static double ItemSpace(int iconSize) => iconSize + 2 * ItemPadding(iconSize) + 2 * ItemMargin;
+
+    /// <summary>The room around each button.</summary>
+    public const double ItemMargin = 1;
+
     /// <summary>The room between a dock's outline and its buttons.</summary>
     public static double FramePadding(int iconSize) => Math.Clamp(iconSize / 6.4, 1, 5);
 
